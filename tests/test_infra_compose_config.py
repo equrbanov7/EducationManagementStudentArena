@@ -440,6 +440,7 @@ def test_network_zone_settings_reach_app_containers(service):
         "ATTACK_SHIELD_ENABLED",
         "ATTACK_SHIELD_BLOCK_ENABLED",
         "ATTACK_SHIELD_ALLOWLIST",
+        "ATTACK_SHIELD_DATACENTER_ENABLED",
         "SECURITY_TXT_CONTACT",
     ):
         assert key in env, f"{service}: {key} ötürülmür — .env dəyəri tətbiqə çatmır"

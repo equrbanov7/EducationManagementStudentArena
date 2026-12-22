@@ -3,6 +3,7 @@
 Hər hücum siqnalı IP-yə xal yazır (kəşfiyyat yolu 3, anonim zərərli yük 2, mövcud olmayan «admin»
 hesabına giriş 2, 404 seli 3). ``ATTACK_SHIELD_STRIKE_WINDOW`` ərzində cəm ``ATTACK_SHIELD_BLOCK_THRESHOLD``-a
 çatanda IP bloklanır; müddət hər təkrarda artır (defolt 15 dəq → 1 saat → 24 saat, yaddaş 7 gün).
+Data mərkəzi (bulud/hostinq) IP-si isə İLK şübhəli siqnalda bloklanır — ``shield/datacenter.py`` (sahib 2026-12-22).
 
 Təhlükəsizlik toru (yanlış blok qarşısı):
 
@@ -194,10 +195,20 @@ def unblock_ip(ip: str) -> bool:
 
 
 def add_strike(ip: str | None, signal: str, *, reason: str = "") -> Block | None:
-    """Siqnalın xalını yaz; hədd keçilibsə IP-ni blokla və yeni ``Block``-u qaytar."""
+    """Siqnalın xalını yaz; hədd keçilibsə IP-ni blokla və yeni ``Block``-u qaytar.
+
+    Data mərkəzi IP-si (``shield/datacenter.py``, sahib 2026-12-22) üçün xal gözlənilmir: ilk şübhəli siqnal
+    (``credential_spray`` daxil — onun adi xalı yoxdur) dərhal eyni pilləli bloku verir, səbəbdə provayder yazılır."""
     weight = WEIGHTS.get(signal, 0)
     normalized = normalize_ip(ip)
-    if not weight or normalized is None or not blocking_enabled() or is_exempt(normalized):
+    if normalized is None or not blocking_enabled() or is_exempt(normalized):
+        return None
+    provider = _datacenter_provider(normalized, signal)
+    if provider is not None:
+        if get_block(normalized) is not None:
+            return None
+        return block_ip(normalized, reason=f"data mərkəzi IP-si ({provider}) — {reason or signal}")
+    if not weight:
         return None
     key = _key("strikes", normalized)
     try:
@@ -214,6 +225,16 @@ def add_strike(ip: str | None, signal: str, *, reason: str = "") -> Block | None
     if total < block_threshold() or get_block(normalized) is not None:
         return None
     return block_ip(normalized, reason=reason or signal)
+
+
+def _datacenter_provider(ip: str, signal: str) -> str | None:
+    try:
+        from .datacenter import first_strike_provider
+
+        return first_strike_provider(ip, signal)
+    except Exception:  # pragma: no cover - diapazon faylı/tənzimləmə xətası köhnə xal qaydasına düşür
+        logger.warning("shield: datacenter yoxlaması alınmadı", exc_info=True)
+        return None
 
 
 def count_404(ip: str | None) -> bool:

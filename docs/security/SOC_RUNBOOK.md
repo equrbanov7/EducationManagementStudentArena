@@ -15,6 +15,7 @@ Bu sənəd sistemə kənardan gələn hücumları necə **görmək**, **dayandı
 | Tələ adı | mövcud olmayan `admin`/`root`/`test`… ilə giriş → `decoy_login` + 2 xal | eyni |
 | Uğursuzluqdan sonra uğur | ≥ 5 səhvdən sonra uğurlu giriş → `login_after_failures` (yüksək) | eyni |
 | Avtomatik blok | 10 dəq-də ≥ 6 xal → IP bloklanır: 15 dəq → 1 saat → 24 saat (təkrarda artır, 7 gün yadda qalır) | `shield/blocklist.py` |
+| Data mərkəzi IP-si (2026-12-22) | bulud/hostinq ünvanı (AWS, Google Cloud, Azure, Oracle, DigitalOcean, Linode, Vultr, Hetzner, OVH, Contabo, Scaleway, Alibaba, Tencent) **ilk** şübhəli hadisədə (`attack_probe`, anonim `attack_payload`, `decoy_login`, `scan_404_flood`, `credential_spray`) xal gözləmədən eyni pilləli blokla bloklanır; səbəbdə provayder yazılır («data mərkəzi IP-si (Google Cloud) — …»), «Avtomatik blokların tarixçəsi» onu göstərir. Adi sorğu (VPN ilə tələbə, Googlebot) bloklanmır. Diapazonlar repoda: `shield/data/datacenter_ranges.txt`, yeniləmə: `manage.py refresh_datacenter_ranges` (rəsmi siyahılar + hostinq ASN-ləri üçün RIPEstat; Cloudflare və Googlebot daxil deyil) | `shield/datacenter.py`, `shield/datacenter_sources.py` |
 | Bildiriş | hər YENİ yüksək/kritik hadisə → superadminlərə və RİM rəhbərinə «TƏHLÜKƏSİZLİK: …» (eyni növ+mənbə 30 dəq-də 1 dəfə, saatda ≤ 20) | `shield/notify.py` |
 | Metrika / alert | `ems_security_events_total`, `ems_shield_blocks_total`, `ems_shield_blocked_requests_total`; alertlər `emsarena-security` qrupunda | `docker/prometheus/alerts.yml` |
 | WebSocket | bloklanmış IP-nin WS bağlantısı 4432 kodu ilə bağlanır | `apps/accounts/ws_gate.py` |
@@ -65,6 +66,7 @@ python manage.py security_shield revoke-sessions <istifadəçi_adı>
 | `ATTACK_SHIELD_BLOCK_ENABLED=False` | yalnız avtomatik blok; aşkarlama və əl ilə bloklar qalır |
 | `ATTACK_SHIELD_BLOCK_THRESHOLD`, `ATTACK_SHIELD_STRIKE_WINDOW`, `ATTACK_SHIELD_BLOCK_DURATIONS`, `ATTACK_SHIELD_404_THRESHOLD` | həssaslıq |
 | `ATTACK_SHIELD_ALLOWLIST` | vergüllə ayrılmış IP/şəbəkələr — heç vaxt avtomatik bloklanmır (məs. tərəfdaş, monitorinq xidməti) |
+| `ATTACK_SHIELD_DATACENTER_ENABLED=False` | data mərkəzi IP-lərinin ilk şübhəli hadisədə bloklanması söndürülür (adi xal qaydası qalır). UI-dan da: «Sistem tənzimləmələri → Giriş və parol cəhdləri → Data mərkəzi IP-lərini ilk şübhəli hadisədə blokla» |
 | `SECURITY_TXT_CONTACT` | `/.well-known/security.txt` əlaqəsi (məs. `mailto:…`); boşdursa 404 |
 
 Qalxan keşə (Redis) əsaslanır və **açıq uğursuzluq** prinsipi ilə işləyir:

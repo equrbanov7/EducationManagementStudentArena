@@ -221,5 +221,8 @@ ATTACK_SHIELD_BLOCK_DURATIONS = tuple(
 )
 ATTACK_SHIELD_404_THRESHOLD = int(os.getenv("ATTACK_SHIELD_404_THRESHOLD", "60"))
 ATTACK_SHIELD_ALLOWLIST = [item.strip() for item in os.getenv("ATTACK_SHIELD_ALLOWLIST", "").split(",") if item.strip()]
+# Sahib 2026-12-22: data mərkəzi (AWS/Google Cloud/Azure/Hetzner…) IP-si İLK şübhəli hadisədə bloklanır
+# (apps/monitoring/shield/datacenter.py). False → sərt söndürmə; «Sistem tənzimləmələri»ndə də açar var.
+ATTACK_SHIELD_DATACENTER_ENABLED = _env_bool_setting("ATTACK_SHIELD_DATACENTER_ENABLED", True)
 # RFC 9116 /.well-known/security.txt — boşdursa 404 (əlaqə ünvanını sahib verməlidir, məs. mailto:it@wcu.edu.az).
 SECURITY_TXT_CONTACT = os.getenv("SECURITY_TXT_CONTACT", "").strip()

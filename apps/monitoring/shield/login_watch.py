@@ -4,6 +4,7 @@ MITRE ATT&CK T1110.003 (password spraying) / T1110.004 (credential stuffing) aş
 Mövcud qoruma (``apps/accounts/views/auth`` limitləri + ``security.py`` brute-force) GİRİŞİ MƏHDUDLAŞDIRIR;
 bu modul isə NÜMUNƏNİ tanıyıb hadisə + bildiriş yaradır. Heç nə bloklamır — yalnız mövcud olmayan
 klassik hesab adlarına («admin», «root»…) giriş xal yazır (``blocklist.WEIGHTS['decoy_login']``).
+Data mərkəzi IP-si (``datacenter.py``) isə ilk «admin» girişində və ya parol çiləməsində dərhal bloklanır.
 
 Keşdə yalnız istifadəçi adının qısa SHA-256 həşi saxlanır (açıq ad yox), parol heç vaxt toxunulmur.
 """
@@ -78,6 +79,8 @@ def on_login_failed(sender, credentials, request=None, **kwargs):
                     request=request,
                     message=f"Bir IP-dən {SPRAY_THRESHOLD}+ fərqli hesaba uğursuz giriş ({SPRAY_WINDOW // 60} dəq)",
                 )
+                # Adi IP üçün xal yoxdur (WEIGHTS-də yoxdur); data mərkəzi IP-si isə dərhal bloklanır (datacenter.py).
+                _strike(ip, "credential_spray", "parol çiləmə", request)
             ips = _add_to_set(f"shield:v1:target:{user_key}", ip, TARGET_WINDOW)
             if ips == TARGET_IP_THRESHOLD:
                 _record(
@@ -102,20 +105,25 @@ def on_login_failed(sender, credentials, request=None, **kwargs):
                     request=request,
                     message="Sistemdə olmayan klassik hesab adı ilə giriş (bot imzası)",
                 )
-                block = blocklist.add_strike(ip, "decoy_login", reason=f"«{username[:40]}» hesabına bot girişi")
-                if block is not None:
-                    from ..metrics import record_shield_block
-
-                    record_shield_block("decoy_login")
-                    _record(
-                        event_type="ip_blocked",
-                        severity="high",
-                        ip_address=ip,
-                        request=request,
-                        message=f"IP avtomatik bloklandı ({block.level}-ci dəfə). Səbəb: {block.reason}",
-                    )
+                _strike(ip, "decoy_login", f"«{username[:40]}» hesabına bot girişi", request)
     except Exception:  # pragma: no cover - analitika girişi heç vaxt yıxmamalıdır
         logger.exception("shield: login analitikası alınmadı")
+
+
+def _strike(ip, signal: str, reason: str, request) -> None:
+    block = blocklist.add_strike(ip, signal, reason=reason)
+    if block is None:
+        return
+    from ..metrics import record_shield_block
+
+    record_shield_block(signal)
+    _record(
+        event_type="ip_blocked",
+        severity="high",
+        ip_address=ip,
+        request=request,
+        message=f"IP avtomatik bloklandı ({block.level}-ci dəfə). Səbəb: {block.reason}"[:500],
+    )
 
 
 @receiver(user_logged_in, dispatch_uid="shield_login_success")

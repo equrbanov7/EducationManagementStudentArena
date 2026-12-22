@@ -150,6 +150,8 @@ x-app-env: &app-env
   ATTACK_SHIELD_BLOCK_DURATIONS: ${ATTACK_SHIELD_BLOCK_DURATIONS:-900,3600,86400}
   ATTACK_SHIELD_404_THRESHOLD: ${ATTACK_SHIELD_404_THRESHOLD:-60}
   ATTACK_SHIELD_ALLOWLIST: ${ATTACK_SHIELD_ALLOWLIST:-}
+  # Sahib 2026-12-22: data mərkəzi IP-si ilk şübhəli hadisədə bloklanır (False → söndürülür).
+  ATTACK_SHIELD_DATACENTER_ENABLED: ${ATTACK_SHIELD_DATACENTER_ENABLED:-True}
   SECURITY_TXT_CONTACT: ${SECURITY_TXT_CONTACT:-}
   # Sərtləşdirmə 2026-12-19 (docs/ops/SECURITY_HARDENING_2026_12_19.md): imtiyazlı / superadmin hesabı
   # universitet şəbəkəsindən KƏNARDA daxil olanda TOTP tələb olunur (defolt açıq).
