@@ -240,6 +240,7 @@
 #       Defolt dry-run; `batch=undo` (apply) geri qaytarır. Loga YALNIZ saylar.
 #   sync_student_group_journals — RİM 2026-11-06: tələbəni öz qrupunun cari jurnallarına sal (yalnız əlavə; bərpa /
 #       sinxronla qrupa düşüb jurnalda olmayan). `batch` = vergüllə tələbə hesab id-ləri. Defolt dry-run, YALNIZ saylar.
+#       2026-12-22: köhnə qrupun SONRAKI semestr jurnalında qalmış boş sətirləri də öz qrupuna köçürür (future_* saylar).
 #   repair_applications_20261106 — RİM 2026-11-06: MR-236 (136 Si-2 «Çapaqədər» jurnalı → «Psixologiya», Merger keep);
 #       sabit id-lər, defolt dry-run, loga YALNIZ saylar.
 #   fix_ydk236_subject_20261106 — sahib 2026-11-06: QKU-2693 kartı → «Ümumi xarici dil» (236 YDK), səhvən həmin karta

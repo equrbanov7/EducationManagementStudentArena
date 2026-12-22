@@ -14,6 +14,8 @@ Qayda (yalnız BOŞ sətir — dərs / qiymət / qayıb datası olan sətrə tox
 
 from __future__ import annotations
 
+from django.db.models import Exists, OuterRef
+
 from . import journal_hygiene_guard
 from .models import CourseOffering, Enrollment
 
@@ -31,6 +33,51 @@ def move_future_rows(*, record, old_group, new_group, period, by_user) -> dict:
         status=Enrollment.Status.ENROLLED,
     )
     pending = list(future.values_list("pk", "offering__subject_id", "offering__period_id", "kind"))
+    return _move_rows(record=record, new_group=new_group, pending=pending, by_user=by_user)
+
+
+def move_left_behind_rows(*, record, period, by_user) -> dict:
+    """2026-12-19-dan ƏVVƏL köçürülmüş tələbənin köhnə qrupda qalan sonrakı semestr sətirləri (MR-002143, təmir əmri).
+
+    Köhnə qrup məlum deyil, ona görə :func:`move_future_rows`-dan DAR qayda: yalnız indiki qrupunun həmin dövrdə
+    həmin fəndən aktiv adi jurnalı varsa köçür. Səviyyə (dil) / intensiv / alt qrup sətirləri toxunulmur.
+    """
+    empty = {"future_dropped": 0, "future_enrolled": 0}
+    if period is None or period.start_date is None or record.group_id is None:
+        return empty
+    if record.status != "enrolled" or not record.is_active:
+        return empty
+    own = CourseOffering.objects.filter(
+        organization=record.organization,
+        group_id=record.group_id,
+        subject_id=OuterRef("offering__subject_id"),
+        period_id=OuterRef("offering__period_id"),
+        course_format="regular",
+        is_active=True,
+    ).exclude(
+        # Yeni qrupun jurnalından çıxarılmış (tarixçə sətri olan) tələbə köhnədən də itməsin.
+        pk__in=Enrollment.objects.filter(organization=record.organization, student=record.student)
+        .exclude(status=Enrollment.Status.ENROLLED)
+        .values("offering_id")
+    )
+    rows = (
+        Enrollment.objects.filter(
+            Exists(own),
+            organization=record.organization,
+            student=record.student,
+            offering__period__start_date__gt=period.start_date,
+            offering__course_format="regular",
+            offering__group__isnull=False,
+            source_group__isnull=True,
+            status=Enrollment.Status.ENROLLED,
+        )
+        .exclude(offering__group_id=record.group_id)
+        .values_list("pk", "offering__subject_id", "offering__period_id", "kind")
+    )
+    return _move_rows(record=record, new_group=record.group, pending=list(rows), by_user=by_user)
+
+
+def _move_rows(*, record, new_group, pending, by_user) -> dict:
     if not pending:
         return {"future_dropped": 0, "future_enrolled": 0}
     dropped = journal_hygiene_guard.drop_empty_enrollments(
@@ -83,4 +130,4 @@ def join_new_group_journals(*, record, period, by_user) -> int:
     return int(counts["enrollments_added"])
 
 
-__all__ = ["join_new_group_journals", "move_future_rows"]
+__all__ = ["join_new_group_journals", "move_future_rows", "move_left_behind_rows"]

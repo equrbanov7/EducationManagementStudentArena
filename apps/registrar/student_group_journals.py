@@ -101,6 +101,24 @@ def run(*, organization, actor, counts, student_ids) -> None:
     period = current_period(organization)
     for student_id in student_ids:
         sync_student(organization=organization, actor=actor, student_id=student_id, counts=counts, period=period)
+        _move_future(organization=organization, actor=actor, student_id=student_id, counts=counts, period=period)
+
+
+def _move_future(*, organization, actor, student_id, counts, period) -> None:
+    """Köhnə qrupda qalmış SONRAKI semestr sətirləri də öz qrupuna (MR-002143) — bax ``transfer_future``."""
+    from .transfer_future import move_left_behind_rows
+
+    record = (
+        _model("StudentAcademicRecord")
+        .objects.filter(
+            organization=organization, student_id=student_id, is_active=True, status="enrolled", group__isnull=False
+        )
+        .select_related("group", "student", "organization")
+        .order_by("-created_at")
+        .first()
+    )
+    if record is not None:
+        counts.update(move_left_behind_rows(record=record, period=period, by_user=actor))
 
 
 def enroll_new_student(*, organization, actor, student_id) -> dict:

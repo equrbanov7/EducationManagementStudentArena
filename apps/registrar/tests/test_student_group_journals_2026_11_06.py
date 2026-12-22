@@ -5,9 +5,11 @@ from __future__ import annotations
 import pathlib
 from collections import Counter
 
+from apps.organizations.models import AcademicPeriod
 from apps.registrar import student_group_journals as sync
 from apps.registrar.models import CourseOffering, Enrollment, Subject
 from apps.registrar.tests.test_guest_roster import _GuestRosterBase
+from core.constants import AcademicPeriodType
 from core.rls import bypass_rls
 
 WORKFLOW = pathlib.Path(__file__).resolve().parents[3] / ".github" / "workflows" / "prod-data-ops.yml"
@@ -53,6 +55,53 @@ class StudentGroupJournalsTest(_GuestRosterBase):
         self.assertEqual(counts["enrollments_added"], 0)
         with bypass_rls():
             self.assertEqual(Enrollment.objects.get(student=self.host, offering=self.offering).status, "dropped")
+
+    def _future_rows(self):
+        """Yaz: tələbə (G1) köhnə qrupun (G2) iki jurnalında qalıb; yalnız «Tarix»in G1-də öz jurnalı var."""
+        spring = AcademicPeriod.objects.create(
+            organization=self.org,
+            name="2025/2026 Yaz",
+            period_type=AcademicPeriodType.SEMESTER,
+            academic_year="2025/2026",
+            start_date="2026-02-10",
+            end_date="2026-06-30",
+        )
+
+        def journal(subject, group):
+            return CourseOffering.objects.create(organization=self.org, subject=subject, period=spring, group=group)
+
+        own = journal(self.history, self.group1)
+        rows = [
+            Enrollment.objects.create(
+                organization=self.org, student=self.host, offering=journal(subject, self.group2), kind="mandatory"
+            )
+            for subject in (self.history, self.math)
+        ]
+        return own, rows
+
+    def test_left_behind_future_row_moves_to_own_group(self):
+        """MR-002143: köhnə köçürmədən yaz jurnalında qalan boş sətir öz qrupuna keçir; hədəfi olmayan qalır."""
+        with bypass_rls():
+            own, (stale, no_target) = self._future_rows()
+        counts = self._run()
+        self.assertEqual((counts["future_dropped"], counts["future_enrolled"]), (1, 1))
+        with bypass_rls():
+            stale.refresh_from_db()
+            no_target.refresh_from_db()
+            self.assertEqual((stale.status, no_target.status), ("dropped", "enrolled"))
+            self.assertTrue(Enrollment.objects.filter(student=self.host, offering=own, status="enrolled").exists())
+        again = self._run()
+        self.assertEqual((again["future_dropped"], again["future_enrolled"]), (0, 0))
+
+    def test_future_row_stays_when_own_journal_has_history(self):
+        with bypass_rls():
+            own, (stale, _other) = self._future_rows()
+            Enrollment.objects.create(organization=self.org, offering=own, student=self.host, status="dropped")
+        counts = self._run()
+        self.assertEqual(counts["future_dropped"], 0)
+        with bypass_rls():
+            stale.refresh_from_db()
+            self.assertEqual(stale.status, "enrolled")
 
     def test_workflow_wiring(self):
         text = WORKFLOW.read_text(encoding="utf-8")
