@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from django.apps import apps as django_apps
 
+from apps.registrar.public import schedule_buildings
+
 from ..engine import WEEK_FROM_CODE, WEEKS_OF
 
 
@@ -47,6 +49,7 @@ def live_slots(organization, period) -> list:
             "week_type",
             "kind",
             "room",
+            "room_building",
         )
     )
 
@@ -56,21 +59,49 @@ def _norm(text) -> str:
 
 
 def load_rooms(organization) -> list:
-    """Təşkilatın aktiv otaqları (``exams.ExamRoom`` — reverse accessor ilə, import yox)."""
+    """Təşkilatın aktiv otaqları (``exams.ExamRoom`` — reverse accessor ilə, import yox).
+
+    Reyestrdə eyni ad + korpusla iki dəfə yazılmış otaq BİR otaqdır (2026-12-23): ayrı sayılsa eyni otağa
+    eyni saatda iki dərs təklif olunar və dərc toqquşma ilə dayanar."""
     rows = organization.exam_rooms.filter(is_active=True).order_by("building", "name", "code", "pk")
-    out = []
+    buildings = schedule_buildings.BuildingIndex(organization)
+    out, seen = [], {}
     for room in rows.values("pk", "name", "code", "building", "capacity"):
         label = (room["name"] or "").strip() or (room["code"] or "").strip() or str(room["pk"])
-        out.append(
-            {
-                "id": str(room["pk"]),
-                "label": label[:64],
-                "building": (room["building"] or "").strip(),
-                "capacity": int(room["capacity"] or 0),
-                "keys": {key for key in (_norm(room["name"]), _norm(room["code"])) if key},
-            }
-        )
+        keys = {key for key in (_norm(room["name"]), _norm(room["code"])) if key}
+        capacity = int(room["capacity"] or 0)
+        building = (room["building"] or "").strip()
+        same = seen.get((_norm(label), buildings.building_key(building)))
+        if same is not None:
+            same["keys"] |= keys
+            same["capacity"] = same["capacity"] or capacity
+            continue
+        row = {"id": str(room["pk"]), "label": label[:64], "building": building, "capacity": capacity, "keys": keys}
+        seen[(_norm(label), buildings.building_key(building))] = row
+        out.append(row)
     return out
+
+
+def rooms_held(rooms, room_busy) -> set:
+    """Kənar dərslərin tutduğu otaqlar → ``{(otaq indeksi, həftə, t)}``.
+
+    Otaq = ad + KORPUS (2026-12-23, ``schedule_buildings`` — əl ilə cədvəl və dərclə EYNİ qayda): «203» 2-ci
+    korpusda tutulubsa 1-ci korpusun «203»-ü boşdur. Korpusu bilinməyən köhnə dərs həmin adda olan bütün
+    otaqları tutur (toqquşma gizlənməsin)."""
+    buildings = schedule_buildings.BuildingIndex(None, rooms=rooms)
+    by_key: dict = {}
+    for k, room in enumerate(rooms):
+        for key in room["keys"]:
+            by_key.setdefault(key, []).append(k)
+    found: dict = {}
+    held = set()
+    for name, building, wk, t in room_busy:
+        if (name, building) not in found:
+            found[(name, building)] = [
+                k for k in by_key.get(name, ()) if buildings.same_room(name, rooms[k]["building"], name, building)
+            ]
+        held.update((k, wk, t) for k in found[(name, building)])
+    return held
 
 
 def split_slots(slots, run_offering_ids, scope_group_ids, *, periods, weekdays) -> dict:
@@ -97,7 +128,7 @@ def split_slots(slots, run_offering_ids, scope_group_ids, *, periods, weekdays) 
                 if group in scope_group_ids:
                     group_blocked.setdefault(group, set()).add(t)
                 if slot["room"]:
-                    room_busy.append((_norm(slot["room"]), wk, t))
+                    room_busy.append((_norm(slot["room"]), slot["room_building"], wk, t))
     return {"hints": hints, "teacher_busy": teacher_busy, "group_blocked": group_blocked, "room_busy": room_busy}
 
 
@@ -121,4 +152,4 @@ def levels_string(availability, *, weekdays, pairs) -> str:
     return "".join(out)
 
 
-__all__ = ["cells_for", "levels_string", "live_slots", "load_availability", "load_rooms", "split_slots"]
+__all__ = ["cells_for", "levels_string", "live_slots", "load_availability", "load_rooms", "rooms_held", "split_slots"]

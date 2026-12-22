@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from django.utils.translation import pgettext
 
-from apps.registrar.public import schedule, schedule_grid
+from apps.registrar.public import schedule, schedule_buildings, schedule_grid
 
 from ..constants import RunStatus
 
@@ -34,11 +34,16 @@ def kind_labels() -> dict:
 
 
 def draft_rows(run):
-    return list(
+    """Qaralama sətirləri; ``room_text`` — otaq korpusla («203 (Korpus 1)»): ad korpuslar arasında təkrarlanır."""
+    rows = list(
         run.slots.select_related("offering__subject", "offering__group", "teacher").order_by(
             "weekday", "pair", "event_key", "offering__group__name"
         )
     )
+    buildings = {str(pk): name for pk, name in run.organization.exam_rooms.values_list("pk", "building")}
+    for row in rows:
+        row.room_text = schedule_buildings.room_label(row.room, buildings.get(row.room_ref))
+    return rows
 
 
 def events_of(rows) -> list:
@@ -62,7 +67,7 @@ def events_of(rows) -> list:
                 "subject_code": getattr(subject, "code", "") or "",
                 "teacher_id": row.teacher_id,
                 "teacher": _name(row.teacher),
-                "room": row.room,
+                "room": row.room_text,
                 "locked": row.locked,
                 "is_manual": row.is_manual,
                 "reason": row.reason,

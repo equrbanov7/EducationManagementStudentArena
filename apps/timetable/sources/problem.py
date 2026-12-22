@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from django.apps import apps as django_apps
 from django.contrib.auth import get_user_model
 
-from apps.registrar.public import schedule_grid
+from apps.registrar.public import schedule_buildings, schedule_grid
 
 from ..constants import DEFAULT_WEEKDAYS, KIND_LAB, KIND_LECTURE, KIND_SEMINAR, KINDS, StreamPolicy
 from ..engine import (
@@ -235,33 +235,26 @@ def build_problem(*, organization, period, groups, params, locked=None, prioriti
         )
     teacher_index = {teacher_id: i for i, teacher_id in enumerate(teacher_order)}
     rooms_raw = context.load_rooms(organization)
-    building_names = sorted({room["building"] for room in rooms_raw if room["building"]})
-    building_index = {name: i for i, name in enumerate(building_names)}
-    buildings = [
-        Building(key=name, label=name, capacity=sum(1 for room in rooms_raw if room["building"] == name))
-        for name in building_names
-    ]
+    # Korpus adı normallaşdırılmış açarla tutuşdurulur: qrupun korpusu (kampus xəritəsi) ilə otaq reyestrinin
+    # yazılışı fərqli ola bilər («Korpus B» / «korpus b») — tapılmasa dərsə başqa korpusun otağı düşərdi.
+    building_key = schedule_buildings.BuildingIndex(organization, rooms=rooms_raw).building_key
+    building_names = {}
+    for name in sorted({room["building"] for room in rooms_raw if room["building"]}):
+        building_names.setdefault(building_key(name), name)
+    building_index = {key: i for i, key in enumerate(building_names)}
+    per_building = Counter(building_key(room["building"]) for room in rooms_raw)
+    buildings = [Building(key=name, label=name, capacity=per_building[key]) for key, name in building_names.items()]
     rooms = [
         Room(
             key=room["id"],
             label=room["label"],
-            building=building_index.get(room["building"]),
+            building=building_index.get(building_key(room["building"])),
             capacity=room["capacity"],
         )
         for room in rooms_raw
     ]
-    room_lookup = {}
-    for k, room in enumerate(rooms_raw):
-        for key in room["keys"]:
-            room_lookup.setdefault(key, k)
-    room_busy, building_busy = [], Counter()
-    for key, wk, t in slots["room_busy"]:
-        k = room_lookup.get(key)
-        if k is None:
-            continue
-        room_busy.append((k, wk, t))
-        if rooms[k].building is not None:
-            building_busy[(rooms[k].building, wk, t)] += 1
+    room_busy = context.rooms_held(rooms_raw, slots["room_busy"])
+    building_busy = Counter((rooms[k].building, wk, t) for k, wk, t in room_busy if rooms[k].building is not None)
     subjects = sorted({unit.subject_id for unit in units})
     course_index = {subject: i for i, subject in enumerate(subjects)}
     cohort_students = [infos[gid].students for gid in cohort_groups]
@@ -285,7 +278,7 @@ def build_problem(*, organization, period, groups, params, locked=None, prioriti
         row = availability.get(teacher_id)
         subject_prio = int(((row.subject_priorities or {}) if row else {}).get(unit0.subject_id) or 0)
         building_votes = Counter(active[u.group_id].building for u in spec["units"] if active[u.group_id].building)
-        building = building_index.get(building_votes.most_common(1)[0][0]) if building_votes else None
+        building = building_index.get(building_key(building_votes.most_common(1)[0][0])) if building_votes else None
         fixed = locked.get(spec["key"])
         if fixed is not None:
             fixed = (int(fixed[0]), int(fixed[1]))
