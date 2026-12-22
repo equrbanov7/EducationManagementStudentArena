@@ -23,11 +23,22 @@ set -uo pipefail
 
 REPO="${EMS_REPO:-equrbanov7/EducationManagementStudentArena}"
 CI_LABEL='["ems-ci"]'                     # private halda CI öz runner-lərimizə
-MAX_WAIT="${EMS_DEPLOY_MAX_WAIT:-2400}"    # ən çox 40 dəq gözlə, sonra bağla
+MAX_WAIT="${EMS_DEPLOY_MAX_WAIT:-3600}"    # ən çox 60 dəq gözlə; run BÜTÖV bitənə qədər (private-də pullu iş qalmasın)
 
 log(){ echo "[deploy-window $(date -u +%H:%M:%S)] $*"; }
 
 close_window(){
+  # Pulsuz dəqiqə yalnız repo PUBLIC olanda pulsuzdur. Private-ə qayıtdıqdan
+  # sonra GitHub-un runner-ində işləməyə davam edən iş PULLU olardı — ona görə
+  # bağlamazdan əvvəl bitməmiş run (varsa) dayandırılır.
+  if [ -n "${RUN:-}" ]; then
+    st=$(gh run view "$RUN" -R "$REPO" --json status -q .status 2>/dev/null || echo "?")
+    if [ "$st" != "completed" ]; then
+      log "run $RUN hələ bitməyib ($st) — pullu dəqiqə yanmasın deyə dayandırılır"
+      gh run cancel "$RUN" -R "$REPO" 2>/dev/null || true
+      sleep 10
+    fi
+  fi
   log "pəncərə BAĞLANIR → repo private + CI_RUNS_ON bərpa"
   for i in 1 2 3; do
     gh repo edit "$REPO" --visibility private --accept-visibility-change-consequences && break
@@ -47,8 +58,9 @@ gh repo edit "$REPO" --visibility public --accept-visibility-change-consequences
 
 # 2) Deploy tətiyi: main-i push et (əvvəlki run id-sini yadda saxla)
 OLD=$(gh run list -R "$REPO" --workflow ci.yml --branch main --event push -L 1 --json databaseId -q '.[0].databaseId' 2>/dev/null || echo "")
-log "main push olunur..."
-git push origin main
+PUSH_SRC="${EMS_PUSH_SRC:-main}"   # məs. EMS_PUSH_SRC=HEAD (worktree-dən)
+log "$PUSH_SRC → main push olunur..."
+git push origin "$PUSH_SRC:refs/heads/main"
 
 # 3) Yeni run-u tap
 RUN=""
@@ -66,7 +78,6 @@ while :; do
   read -r status conclusion < <(gh run view "$RUN" -R "$REPO" --json status,conclusion -q '.status+" "+(.conclusion//"")' 2>/dev/null || echo "? ?")
   dep=$(gh run view "$RUN" -R "$REPO" --json jobs -q '.jobs[]|select(.name=="deploy-production")|.status+" "+(.conclusion//"")' 2>/dev/null || true)
   if [ "$status" = "completed" ]; then log "CI bitdi: $conclusion (deploy: ${dep:-yox})"; break; fi
-  if [ "$dep" = "completed success" ]; then log "deploy UĞURLU — pəncərə bağlanır (qalan job-lar davam edə bilər)"; break; fi
   if [ "$dep" = "completed failure" ]; then log "deploy UĞURSUZ — köhnə versiya işləməyə davam edir (təhlükəsiz)"; break; fi
   if [ $((SECONDS-s)) -gt "$MAX_WAIT" ]; then log "TIMEOUT (${MAX_WAIT}s) — pəncərə TƏHLÜKƏSİZLİK üçün bağlanır"; break; fi
   sleep 20
