@@ -19,6 +19,7 @@ from collections import defaultdict
 from decimal import Decimal
 
 from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import pgettext
 
 from . import finals, finals_batch, retake_chance, retake_document_chance, retake_rules
@@ -62,12 +63,15 @@ def subject_ids(organization, subject_id) -> set:
 
 
 def _enrollments(organization, ids, student_ids=None) -> list:
+    """Fənnin qeydiyyatları. Qiymət sxemi olmayan jurnalda nə giriş, nə imtahan balı ola bilər — hesablanmır (əks
+    halda siyahını açmaq hər boş jurnala sxem yazardı, ``gradebook.ensure_assessment_scheme``)."""
     students = StudentAcademicRecord.objects.filter(
         organization=organization, is_active=True, status=AcademicStatus.ENROLLED
     )
     queryset = Enrollment.objects.filter(
         organization=organization,
         offering__subject_id__in=ids,
+        offering__assessment_scheme__isnull=False,
         student__is_active=True,
         student_id__in=students.values("student_id"),
     )
@@ -90,7 +94,9 @@ def _enrollments(organization, ids, student_ids=None) -> list:
 def _latest(enrollments, results, graded_offerings) -> dict:
     """``student_id`` → (qeydiyyat, kəsrdirmi); fənni keçmiş tələbə düşmür.
 
-    Balı yazılmamış tələbə yalnız açılışda başqalarının balı artıq varsa göstərilir (imtahanı olub, onunki boşdur)."""
+    Balı yazılmamış tələbə yalnız BİTMİŞ dövrdə, qrup yoldaşlarının balı varsa göstərilir (imtahan olub, onunki
+    boşdur); gedən semestrin hələ imtahan verməmiş tələbəsi kəsr deyil."""
+    today = timezone.localdate()
     passed = {e.student_id for e in enrollments if results[e.pk]["passed"]}
     failed, ungraded = {}, {}
     for enrollment in enrollments:
@@ -98,7 +104,7 @@ def _latest(enrollments, results, graded_offerings) -> dict:
             continue
         if results[enrollment.pk]["failed"]:
             failed[enrollment.student_id] = enrollment
-        elif enrollment.offering_id in graded_offerings:
+        elif enrollment.offering_id in graded_offerings and enrollment.offering.period.end_date < today:
             ungraded[enrollment.student_id] = enrollment
     chosen = {student_id: (enrollment, False) for student_id, enrollment in ungraded.items()}
     chosen.update({student_id: (enrollment, True) for student_id, enrollment in failed.items()})
@@ -157,7 +163,7 @@ def _build_row(enrollment, result, *, failed, applications, limit) -> dict:
 
 
 def roster(*, organization, subject_id, student_ids=None) -> list:
-    """Fəndən kəsilmiş tələbələr — qrup, sonra ad üzrə; ``block`` boşdursa seçilə bilər.
+    """Fəndən kəsilmiş tələbələr — seçilə bilənlər (``block`` boş) yuxarıda, sonra qrup və ad üzrə.
 
     ``student_ids`` — yalnız bu tələbələr (saxlama anının yoxlaması); qayda eynidir."""
     ids = subject_ids(organization, subject_id)
@@ -196,7 +202,7 @@ def roster(*, organization, subject_id, student_ids=None) -> list:
         )
         for student_id, (enrollment, failed) in chosen.items()
     ]
-    rows.sort(key=lambda row: (row["group"], row["name"]))
+    rows.sort(key=lambda row: (bool(row["block"]), row["group"], row["name"]))
     return rows
 
 

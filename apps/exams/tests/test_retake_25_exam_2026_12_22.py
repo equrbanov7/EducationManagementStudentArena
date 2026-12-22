@@ -31,9 +31,18 @@ from apps.exams.services.final_center.eligibility import admission_block_reason
 from apps.exams.services.journal_sync import SKIP_RETAKE_WITHOUT_CHANCE, registrar_block_reasons, sync_final_attempt
 from apps.exams.services.randomizer import generate_random_questions_for_attempt
 from apps.exams.tests.test_exam_center_policy import _assign_user_to_org
+from apps.organizations.models import AcademicPeriod
 from apps.registrar import finals, retake_exam_roster
 from apps.registrar.exam_eligibility import FAIL_REASON_BARRED
-from apps.registrar.models import ExamChanceGrant, FinalGrade, ResitRecord, RetakeApplication, RetakeStatus, Subject
+from apps.registrar.models import (
+    AssessmentScheme,
+    ExamChanceGrant,
+    FinalGrade,
+    ResitRecord,
+    RetakeApplication,
+    RetakeStatus,
+    Subject,
+)
 from apps.registrar.tests.test_exam_score_assessment_2026_10_25 import _MEDIA, MidtermPeriodFixture
 from core.rls import bypass_rls
 
@@ -116,8 +125,20 @@ class RetakeExamTests(MidtermPeriodFixture, TestCase):
         row = rows[self.first.student_id]
         self.assertEqual(row["block"], "")
         self.assertEqual(row["exam_score"], Decimal("10"))
-        # İkinci tələbənin balı yoxdur, amma açılışda bal var → görünür, seçilmir.
-        self.assertIn("əsas imtahan balı", rows[self.second.student_id]["block"])
+        self.assertNotIn(self.second.student_id, rows)  # semestr gedir, hələ imtahan verməyib — kəsr deyil
+        with bypass_rls():
+            AcademicPeriod.objects.filter(pk=self.period.pk).update(
+                start_date=timezone.localdate() - timedelta(days=200),
+                end_date=timezone.localdate() - timedelta(days=60),
+            )
+        # Dövr bitib, qrup yoldaşının balı var, onunki yoxdur → görünür, seçilmir.
+        self.assertIn("əsas imtahan balı", self.rows()[self.second.student_id]["block"])
+
+    def test_opening_list_does_not_write(self):
+        with bypass_rls():
+            AssessmentScheme.objects.filter(offering=self.offering).delete()
+            self.assertEqual(retake_exam.failed_rows(self.org, self.subject.pk), [])
+            self.assertFalse(AssessmentScheme.objects.filter(offering=self.offering).exists())
 
     def test_passed_student_is_not_listed(self):
         self.fail(self.first)
