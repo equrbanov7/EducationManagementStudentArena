@@ -23,6 +23,19 @@ ENTRIES = {
         "Semestr": ("Semester", "Семестр", "Dönem", "Semester"),
         "Bütün semestrlər": ("All semesters", "Все семестры", "Tüm dönemler", "Alle Semester"),
     },
+    # 2026-12-23: «İmtahan şansı» dialoqunda sənəd könüllüdür.
+    "registrar.exam_score_retake": {
+        "Yenidən imtahan şansı (midterm və final) və ya 25%% təkrar imtahan (yalnız final). Əsas sənəd istəyə "
+        "bağlıdır.": (
+            "A new exam chance (midterm and final) or a 25%% resit exam (final only). A supporting document is optional.",
+            "Новая попытка экзамена (мидтерм и финал) или повторный экзамен 25%% (только финал). Документ-основание "
+            "необязателен.",
+            "Yeniden sınav hakkı (ara sınav ve final) veya %%25 telafi sınavı (yalnızca final). Dayanak belge isteğe "
+            "bağlıdır.",
+            "Erneute Prüfungschance (Midterm und Final) oder 25%%-Wiederholungsprüfung (nur Final). Ein Nachweis ist "
+            "optional.",
+        ),
+    },
     "exams.assignees": {
         "25% təkrar imtahanın tələbələri «Redaktə et» pəncərəsində, fəndən kəsilənlər siyahısından seçilir.": (
             "Students of a 25% resit exam are chosen in the “Edit” window from the list of those who failed.",
@@ -218,6 +231,17 @@ ENTRIES = {
     },
     # 2026-12-23: cədvəlin Excel-i və otaqlar.
     "registrar.retake": {
+        "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — tələbə üçün ödənişsiz 25% müraciəti açılır. Əsas sənəd varsa, "
+        "əlavə edin (məcburi deyil).": (
+            "There is no 25% application with a confirmed payment — an unpaid 25% application will be opened for the "
+            "student. Attach a supporting document if there is one (not required).",
+            "Нет заявки 25% с подтверждённой оплатой — для студента будет открыта заявка 25% без оплаты. Если есть "
+            "документ-основание, приложите его (необязательно).",
+            "Ödemesi onaylanmış %25 başvurusu yok — öğrenci için ödemesiz %25 başvurusu açılır. Dayanak belge varsa "
+            "ekleyin (zorunlu değil).",
+            "Es gibt keinen 25%-Antrag mit bestätigter Zahlung — für die Studierenden wird ein unbezahlter 25%-Antrag "
+            "eröffnet. Falls vorhanden, fügen Sie einen Nachweis bei (nicht erforderlich).",
+        ),
         "Kağız üzərində təkrar imtahan": (
             "Resit exam on paper",
             "Повторный экзамен на бумаге",

@@ -1,9 +1,9 @@
-"""«İmtahan şansı» dialoqu — «25% müraciəti» ÖDƏNİŞLİ MÜRACİƏT OLMADAN, əsas sənədlə (sahib 2026-12-10).
+"""«İmtahan şansı» dialoqu — «25% müraciəti» ÖDƏNİŞLİ MÜRACİƏT OLMADAN (sahib 2026-12-10).
 
-Sahib: «burda 25% seçmək olsun, aşağıdakı sənədi yükləmək məcburi olsun amma». Yoxlanır:
+Sahib: «burda 25% seçmək olsun, aşağıdakı sənədi yükləmək məcburi olsun amma»; 2026-12-23: sənəd artıq könüllüdür. Yoxlanır:
 
-* ödənişli müraciət yoxdursa da 25 % seçilə bilir (``disabled`` yox, sənəd yolunun izahı ``hint``-dədir);
-* sənədsiz göndəriş SERVERDƏ rədd olunur — heç bir qeyd, müraciət, cəhd yaranmır; superadmin istisnası bu yolda yoxdur;
+* ödənişli müraciət yoxdursa da 25 % seçilə bilir (``disabled`` yox, izah ``hint``-dədir);
+* sənədsiz də verilir — əsas ``chance_decision``, «sənəd» nişanı yoxdur; dialoqdan kənarda sənəd məcburi qalır;
 * sənədlə: ödənişsiz 25 % müraciəti (``payment_verified_at`` boş, əsas ``chance_document``) açılır, şans qeydi ona
   bağlanır, «Təkrar imtahan (25%)» xanası açılır, bal ekranın POST-u ilə yazılıb qüvvədə olan bal olur, körpü
   (``application_for_attempt`` + ``RESULT_ACCEPTING``) onlayn cəhdi bu müraciətə yönəldir;
@@ -19,7 +19,6 @@ from datetime import timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 
-from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.test import Client, TestCase, override_settings
@@ -154,31 +153,35 @@ class DocumentRetakeChanceTests(MidtermPeriodFixture, TestCase):
         self.assert_nothing_written()
         self.assertFalse(RetakeApplication.objects.filter(student=self.student).exists())
 
-    # ── sənəd məcburidir (server) ───────────────────────────────────────────
-    def test_save_without_document_is_refused_by_server(self):
+    # ── sənəd könüllüdür (2026-12-23) ───────────────────────────────────────
+    def test_grant_without_document_opens_cell_and_records_decision_basis(self):
         self.fail_final()
         response, data = self.grant()
-        self.assertEqual(response.status_code, 400, data)
-        self.assertFalse(data["ok"])
-        self.assert_nothing_written()
-        self.assertFalse(RetakeApplication.objects.filter(student=self.student).exists())
+        self.assertEqual(response.status_code, 200, data)
+        self.assertTrue(data["row"]["score_on"], data["row"])
+        self.assertFalse(data["grants"][0]["by_document"])
+        self.assertEqual(data["grants"][0]["document_url"], "")
+        with bypass_rls():
+            app = RetakeApplication.objects.get(student=self.student, kind=RetakeKind.RETAKE_25)
+            grant = ExamChanceGrant.objects.get(student=self.student)
+        self.assertEqual(app.status, RetakeStatus.EXAM_GRANTED)
+        self.assertIsNone(app.payment_verified_at)
+        self.assertEqual(app.eligibility.get("basis"), "chance_decision")
+        self.assertEqual(grant.application_id, app.pk)
+        self.assertFalse(grant.document)
 
-    def test_superadmin_waiver_does_not_apply_to_document_path(self):
+    def test_document_stays_mandatory_outside_the_dialog(self):
         self.fail_final()
-        superadmin = get_user_model().objects.create_superuser("rdc_sa", "rdc_sa@qku.edu.az", "pw")
+        self.application(RetakeStatus.ADMITTED)
         exam = {"id": self.final_exam.pk, "title": "x", "exam_type": "written", "category": "final"}
         exam["subject_id"] = self.offering.subject_id
-        with (
-            bypass_rls(),
-            self.assertRaisesMessage(ValidationError, retake_document_chance.document_required_message()),
-        ):
+        with bypass_rls(), self.assertRaisesMessage(ValidationError, "sənədsiz cəhd hüququ verilmir"):
             retake_chance.validate(
                 organization=self.org,
                 exam=exam,
                 students=[self.student],
                 reason="retake_25",
-                actor=superadmin,
-                enrollments={self.student.pk: self.enrollment},
+                actor=self.center,
             )
 
     def test_exam_center_section_without_enrollments_still_needs_paid_application(self):

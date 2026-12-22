@@ -3,7 +3,7 @@
 Sahib: «qrup yerində məzun olmuş qruplar da ola bilər, orda tələbə kəsilib qalmış, onun balını düzəltmək, 25% və ya
 alt qrup … qrup nömrəsi yazıram, gəlmir». Yoxlanır: başqa semestrin qrupu seçicidədir və seçiləndə öz semestrində
 açılır; il dəyişəndə qrup itmir; alt qrup ana qrupun jurnalı ilə açılır; əhatə süzgəci qalır; bitmiş semestrdə
-«Kağız üzərində təkrar imtahan» sənədlə 25% xanasını açır və bal qüvvəyə minir, cari semestrdə bu yol yoxdur.
+«Kağız üzərində təkrar imtahan» (sənəd könüllüdür) 25% xanasını açır və bal qüvvəyə minir, cari semestrdə bu yol yoxdur.
 """
 
 from __future__ import annotations
@@ -254,11 +254,7 @@ class OtherSemesterGroupTests(MidtermPeriodFixture, TestCase):
         self.assertEqual(data["exams"], [])
         self.assertEqual(data["paper_exam"]["id"], retake_chance.PAPER_EXAM_ID)
 
-        response, data = self.chance(self.center, "post", exam_id="0", reason="retake_25")
-        self.assertEqual(response.status_code, 400, "sənədsiz verilmir")
-        self.assertFalse(ExamChanceGrant.objects.exists())
-
-        response, data = self.chance(self.center, "post", exam_id="0", reason="retake_25", document=pdf("emr.pdf"))
+        response, data = self.chance(self.center, "post", exam_id="0", reason="retake_25")  # sənədsiz
         self.assertEqual(response.status_code, 200, data)
         self.assertTrue(data["row"]["score_on"], data["row"])
         self.assertFalse(StudentExamAttemptGrant.objects.filter(student=self.student).exists())

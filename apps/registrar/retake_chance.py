@@ -5,13 +5,14 @@ sabitdir (``ExamChanceReason``):
 
 * **25% müraciəti** — yalnız həmin fənn üzrə ödənişi TƏSDİQLƏNMİŞ və BURAXILMIŞ 25% müraciəti olan tələbəyə;
   müraciət qeydə bağlanır və ``admitted`` → ``exam_granted`` olur. 2026-12-10 (sahib): bal ekranının dialoqu
-  qeydiyyatı (``enrollments``) ötürəndə belə müraciət olmadan da verilir — əsas SƏNƏD məcburidir (superadmin
-  istisnası yoxdur), ödənişsiz müraciət açılır (``retake_document_chance``);
+  qeydiyyatı (``enrollments``) ötürəndə belə müraciət olmadan da verilir — ödənişsiz müraciət açılır
+  (``retake_document_chance``);
 * **Universitet güzəşti** — əmr / sərəncam № + tarix + qeyd məcburidir;
 * **Texniki problem**, **Apellyasiya qərarı**, **Digər** — qeyd məcburidir.
 
 2026-10-24 (sahib): HƏR səbəb üçün əsas SƏNƏD (əmr / sərəncam / ərizə — PDF və ya şəkil, 10 MB) məcburidir.
 Fayl bir dəfə yazılır; eyni təqdimatda seçilmiş bütün tələbələrin qeydləri həmin yolu paylaşır.
+2026-12-23 (sahib): bal ekranının dialoqunda sənəd KÖNÜLLÜDÜR (``document_optional``); qeyd / əmr qaydaları qalır.
 
 Yazılı, test və praktiki (kod) imtahanlar üçün eynidir — imtahan növü qeydə snapshot kimi düşür. Exams
 modulu registrar-ı çağırır (əksinə yox): imtahan ``exam`` lüğəti kimi gəlir (id, başlıq, növ, kateqoriya,
@@ -103,9 +104,11 @@ def _clean_date(raw):
         raise ValidationError(pgettext(_CTX, "Əmr tarixi düzgün deyil.")) from None
 
 
-def _clean_document(document):
-    """Əsas sənəd məcburidir; PDF / Word / şəkil, 10 MB, imza-MIME yoxlaması (``core.upload_security``)."""
+def _clean_document(document, *, optional=False):
+    """Əsas sənəd (``optional`` deyilsə məcburi); PDF / Word / şəkil, 10 MB, imza-MIME yoxlaması."""
     if not document or not getattr(document, "name", ""):
+        if optional:
+            return None
         raise ValidationError(
             pgettext(_CTX, "Əsas sənədi (əmr / sərəncam / ərizə) yükləyin — sənədsiz cəhd hüququ verilmir.")
         )
@@ -138,6 +141,7 @@ def validate(
     payment_receipt=None,
     actor=None,
     enrollments=None,
+    document_optional=False,
 ) -> dict:
     """Səbəbin tələblərini yoxla; ``{"reason", "reference_number", "reference_date", "note", "document",
     "applications"}``.
@@ -146,7 +150,10 @@ def validate(
     «Superadmin düzəlişi — sənədsiz» mətni, boş əmr — «SA-…» nömrəsi + bu gün ilə dolur (25% müraciəti qaydası qalır).
 
     ``enrollments`` (``student_id`` → ``Enrollment``, bal ekranı) verilibsə ödənişli müraciəti olmayan tələbəyə
-    25 % şansı SƏNƏDLƏ verilir (``cleaned["documented"]``) — sənəd hər kəs üçün məcburidir.
+    25 % şansı heyətin qərarı ilə verilir (``cleaned["documented"]``).
+
+    ``document_optional`` (bal ekranının dialoqu, sahib 2026-12-23): sənəd yüklənməsə də şans verilir; yüklənibsə
+    eyni fayl yoxlamasından keçir.
     """
     if reason not in ExamChanceReason.values:
         raise ValidationError(pgettext(_CTX, "Cəhdin əsasını seçin."))
@@ -166,7 +173,7 @@ def validate(
         raise ValidationError(pgettext(_CTX, "Universitet güzəşti üçün əmr / sərəncam nömrəsi və tarixi məcburidir."))
     if needs_note and len(text) < NOTE_MIN:
         raise ValidationError(pgettext(_CTX, "Bu səbəb üçün qeyd məcburidir (ən azı {n} simvol).").format(n=NOTE_MIN))
-    document = None if waived else _clean_document(document)
+    document = None if waived else _clean_document(document, optional=document_optional)
     applications: dict = {}
     documented: dict = {}
     if reason == ExamChanceReason.RETAKE_25:
@@ -194,8 +201,6 @@ def validate(
                     "Bu fənn üzrə ödənişi təsdiqlənmiş və buraxılmış 25% müraciəti yoxdur: {names}.",
                 ).format(names=", ".join(missing[:5]))
             )
-        if documented and document is None:
-            raise ValidationError(retake_document_chance.document_required_message())
         for enrollment in documented.values():
             retake_document_chance.check(enrollment)
     return {
@@ -207,6 +212,7 @@ def validate(
         "payment_receipt": _clean_receipt(payment_receipt),
         "applications": applications,
         "documented": documented,
+        "basis": retake_document_chance.BASIS if document else retake_document_chance.BASIS_DECISION,
     }
 
 

@@ -5,9 +5,9 @@
  *   · dialoq JSON-dan dolur (`GET accounts:exam_score_chance`): tələbə, 25 % xanasının vəziyyəti, verilmiş şanslar
  *     (kim / nə vaxt / sənəd), komponentin (final / midterm) imtahanları, səbəb kataloqu («Digər» sonda — mətn məcburi);
  *   · «Şansı ver» — multipart `EMSCore.fetchJSON` (`POST` eyni ünvan); server «İmtahan şansı ver» bölməsinin servisini
- *     işlədir (sənəd MƏCBURİ, səbəb qaydası, audit, bildiriş). Uğurda dialoq təzələnir və SƏTİR YERİNDƏ yenilənir:
+ *     işlədir (sənəd könüllü — sahib 2026-12-23, səbəb qaydası, audit, bildiriş). Uğurda dialoq təzələnir və SƏTİR YERİNDƏ yenilənir:
  *     «Təkrar imtahan (25%)» xanası açılır (`data-on`, tooltip) — səhifə yenilənmir, heç bir bal toxunulmur;
- *   · erkən yoxlama (imtahan, səbəb, sənəd, qeyd, əmr) yalnız UX-dir — server eyni qaydanı tətbiq edir.
+ *   · erkən yoxlama (imtahan, səbəb, qeyd, əmr) yalnız UX-dir — server eyni qaydanı tətbiq edir.
  *
  * CSP: inline yoxdur; mesajlar `[data-ese-chance-body]` data-atributlarından. AJAX-safe: `EMSDelegate` (açarlar
  * `click|[data-ese-chance-open]`, `keydown|[data-ese-chance-open]`, `change|[data-ese-chance-reason]`,
@@ -187,7 +187,7 @@
         var examCount = syncExams(form, info);
         var why = form.querySelector("[data-ese-chance-why]");
         if (why) {
-            // Bağlıdırsa səbəbi; 25 % ödənişli müraciətsizdirsə sənəd yolunun izahı (sənəd məcburidir).
+            // Bağlıdırsa səbəbi; 25 % ödənişli müraciətsizdirsə izah.
             var text = info ? (info.disabled ? info.why : info.hint || "") : "";
             why.textContent = text;
             show(why, !!text);
@@ -339,10 +339,6 @@
             if (!number || !(form.querySelector("[data-ese-chance-ref-date]") || {}).value) {
                 return msg("reference");
             }
-        }
-        var file = form.querySelector("[data-ese-chance-document]");
-        if (!file || !file.files || !file.files.length) {
-            return msg("document");
         }
         return "";
     }

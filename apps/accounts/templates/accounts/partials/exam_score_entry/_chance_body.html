@@ -3,7 +3,6 @@
      data-msg-load="{% trans 'Məlumat yüklənmədi — bağlantını yoxlayıb yenidən cəhd edin.' context 'registrar.exam_score_retake' %}"
      data-msg-exam="{% trans 'İmtahanı seçin.' context 'registrar.exam_score_retake' %}"
      data-msg-reason="{% trans 'Şansın səbəbini seçin.' context 'registrar.exam_score_retake' %}"
-     data-msg-document="{% trans 'Əsas sənədi (əmr / sərəncam / ərizə) yükləyin — sənədsiz şans verilmir.' context 'registrar.exam_score_retake' %}"
      data-msg-note="{% trans 'Bu səbəb üçün qeyd məcburidir (ən azı __N__ simvol).' context 'registrar.exam_score_retake' %}"
      data-msg-reference="{% trans 'Əmr / sərəncam nömrəsi və tarixi məcburidir.' context 'registrar.exam_score_retake' %}"
      data-msg-no-exam="{% trans 'Bu fənn üzrə bu komponentin imtahanı tapılmadı — əvvəlcə İmtahan Mərkəzində imtahan yaradın.' context 'registrar.exam_score_retake' %}"
@@ -50,7 +49,7 @@
     </div>
     <label class="ems-field" data-ese-chance-note-wrap hidden><span class="ems-field__label"><span data-ese-chance-note-label>{% trans "Qeyd" context "registrar.exam_score_retake" %}</span> *</span>
       <textarea class="ems-input" name="note" rows="2" maxlength="2000" data-ese-chance-note></textarea></label>
-    <label class="ems-field"><span class="ems-field__label">{% trans "Əsas sənəd (PDF / Word / şəkil, 10 MB)" context "registrar.exam_score_retake" %} *</span>
+    <label class="ems-field"><span class="ems-field__label">{% trans "Əsas sənəd (PDF / Word / şəkil, 10 MB)" context "registrar.exam_score_retake" %} <span class="ese-chance__optional">— {% trans "istəyə bağlı" context "registrar.exam_score_retake" %}</span></span>
       <input type="file" class="ems-input" name="document" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" data-ese-chance-document></label>
     {% comment %}Sahib 2026-12-13: «25% müraciəti» şansında ödəniş çeki — İSTƏYƏ BAĞLI (icazə sənədindən ayrı).{% endcomment %}
     <label class="ems-field"><span class="ems-field__label">{% trans "Ödəniş çeki (PDF / şəkil, 10 MB)" context "registrar.exam_score_retake" %} <span class="ese-chance__optional">— {% trans "istəyə bağlı" context "registrar.exam_score_retake" %}</span></span>

@@ -139288,3 +139288,11 @@ msgstr "%(room)s ist zu dieser Zeit belegt (%(when)s): %(holders)s."
 msgctxt "registrar.schedule_conflicts"
 msgid "tutulub: %(holders)s"
 msgstr "belegt: %(holders)s"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Yenidən imtahan şansı (midterm və final) və ya 25%% təkrar imtahan (yalnız final). Əsas sənəd istəyə bağlıdır."
+msgstr "Erneute Prüfungschance (Midterm und Final) oder 25%%-Wiederholungsprüfung (nur Final). Ein Nachweis ist optional."
+
+msgctxt "registrar.retake"
+msgid "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — tələbə üçün ödənişsiz 25% müraciəti açılır. Əsas sənəd varsa, əlavə edin (məcburi deyil)."
+msgstr "Es gibt keinen 25%-Antrag mit bestätigter Zahlung — für die Studierenden wird ein unbezahlter 25%-Antrag eröffnet. Falls vorhanden, fügen Sie einen Nachweis bei (nicht erforderlich)."

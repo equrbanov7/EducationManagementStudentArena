@@ -136508,3 +136508,11 @@ msgstr "%(room)s bu saatda tutulub (%(when)s): %(holders)s."
 msgctxt "registrar.schedule_conflicts"
 msgid "tutulub: %(holders)s"
 msgstr "tutulub: %(holders)s"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Yenidən imtahan şansı (midterm və final) və ya 25%% təkrar imtahan (yalnız final). Əsas sənəd istəyə bağlıdır."
+msgstr "Yenidən imtahan şansı (midterm və final) və ya 25%% təkrar imtahan (yalnız final). Əsas sənəd istəyə bağlıdır."
+
+msgctxt "registrar.retake"
+msgid "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — tələbə üçün ödənişsiz 25% müraciəti açılır. Əsas sənəd varsa, əlavə edin (məcburi deyil)."
+msgstr "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — tələbə üçün ödənişsiz 25% müraciəti açılır. Əsas sənəd varsa, əlavə edin (məcburi deyil)."

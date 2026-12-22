@@ -137395,3 +137395,11 @@ msgstr "%(room)s is already taken at this time (%(when)s): %(holders)s."
 msgctxt "registrar.schedule_conflicts"
 msgid "tutulub: %(holders)s"
 msgstr "taken: %(holders)s"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Yenidən imtahan şansı (midterm və final) və ya 25%% təkrar imtahan (yalnız final). Əsas sənəd istəyə bağlıdır."
+msgstr "A new exam chance (midterm and final) or a 25%% resit exam (final only). A supporting document is optional."
+
+msgctxt "registrar.retake"
+msgid "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — tələbə üçün ödənişsiz 25% müraciəti açılır. Əsas sənəd varsa, əlavə edin (məcburi deyil)."
+msgstr "There is no 25% application with a confirmed payment — an unpaid 25% application will be opened for the student. Attach a supporting document if there is one (not required)."

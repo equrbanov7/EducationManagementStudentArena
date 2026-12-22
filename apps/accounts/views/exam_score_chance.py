@@ -2,10 +2,10 @@
 
 Sahib: səhifədən çıxmadan tələbəyə imtahan şansı vermək — SƏBƏB seçimdən: «25% müraciəti» (YALNIZ final), sistemin
 mövcud səbəb kataloqu (``ExamChanceReason``: universitet güzəşti, texniki problem, apellyasiya qərarı) və sonda
-«Digər» (sərbəst mətn məcburi). Əsas sənəd HƏR səbəbdə məcburidir (PDF / Word / şəkil, 10 MB, imza yoxlaması).
+«Digər» (sərbəst mətn məcburi). Əsas sənəd KÖNÜLLÜDÜR (sahib 2026-12-23; PDF / Word / şəkil, 10 MB, imza yoxlaması).
 Yenidən imtahan şansı həm midterm, həm final üçündür; 25 % yalnız final (sahib 2026-12-09 düzəlişi).
-2026-12-10 (sahib): «25% müraciəti» ödənişi təsdiqlənmiş müraciət olmadan da seçilir — onda sənəd superadmin
-üçün də məcburidir və tələbəyə ödənişsiz 25 % müraciəti açılır (``registrar.retake_document_chance``).
+2026-12-10 (sahib): «25% müraciəti» ödənişi təsdiqlənmiş müraciət olmadan da seçilir — onda tələbəyə ödənişsiz
+25 % müraciəti açılır (``registrar.retake_document_chance``).
 
 ``GET  /accounts/imtahan-bali/sans/?offering=&enrollment=&assessment=final|midterm[&org=]`` — dialoqun JSON-u;
 ``POST`` eyni ünvan (multipart): ``exam_id``, ``reason``, ``reference_number`` / ``reference_date``, ``note``,
@@ -19,7 +19,7 @@ müraciət ``exam_granted``). Qapılar:
 * yazı — üstəlik ``exam_center.decide`` («İmtahan şansı ver» bölməsi ilə eyni), view-as rejimində yazı yoxdur;
 * imtahan — həmin fənnin silinməmiş, bu komponentə (final / midterm) aid imtahanı (bu jurnala bağlananlar əvvəldə);
 * 2026-12-23 (sahib): bitmiş semestrin (məzun qrupun) imtahanı sistemdə yoxdur — 25 % səbəbində «Kağız üzərində
-  təkrar imtahan» da seçilir (``retake_chance.paper_exam``): sənəd məcburidir, cəhd / PIN açılmır;
+  təkrar imtahan» da seçilir (``retake_chance.paper_exam``): cəhd / PIN açılmır;
 * 25 % midterm-də rədd olunur (burada və ``retake_chance.validate``-də).
 
 Bal heç vaxt yazılmır / silinmir. Geri alma YOXDUR: şans qeydi append-only-dir və «İmtahan şansı ver» bölməsində də
@@ -152,9 +152,9 @@ def _grant_row(grant) -> dict:
 
 
 def _retake_option(enrollment) -> tuple:
-    """``(why, hint)`` — 25 % şansı verilə bilməzsə ``why``; ödənişli müraciət yoxdursa sənəd yolunun ``hint``-i.
+    """``(why, hint)`` — 25 % şansı verilə bilməzsə ``why``; ödənişli müraciət yoxdursa izah (``hint``).
 
-    Sahib 2026-12-10: ödənişi təsdiqlənmiş + buraxılmış müraciət olmadan da seçilir — onda sənəd məcburidir
+    Sahib 2026-12-10: ödənişi təsdiqlənmiş + buraxılmış müraciət olmadan da seçilir
     (``retake_chance.validate`` + ``retake_document_chance``); bağlı qalır yalnız qayda pozulanda (kəsr deyil,
     qayıb, cəhd limiti, qəbzi yoxlanılan müraciət)."""
     grantable = retake_chance.grantable_applications(
@@ -280,8 +280,9 @@ def _grant(request, offering, assessment, enrollment) -> str:
         document=request.FILES.get("document"),
         payment_receipt=request.FILES.get("payment_receipt"),  # istəyə bağlı (sahib 2026-12-13)
         extra=1,
-        # Sahib 2026-12-10: ödənişli müraciət yoxdursa 25 % sənədlə (sənəd məcburi) — qeydiyyat bu dialoqdandır.
+        # Sahib 2026-12-10: ödənişli müraciət yoxdursa da 25 % verilir — qeydiyyat bu dialoqdandır.
         enrollments={enrollment.student_id: enrollment} if reason == ExamChanceReason.RETAKE_25 else None,
+        document_optional=True,  # sahib 2026-12-23: bu dialoqda sənəd könüllüdür
     )
     if summary.get("duplicate"):
         return pgettext(_CTX, "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı.")

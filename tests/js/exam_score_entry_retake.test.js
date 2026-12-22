@@ -4,8 +4,8 @@
 
    Yoxlanır: xana normalda bağlıdır (tooltip = səbəb), `data-rt-mode="correction"` xanası yalnız RİM rejimində açılır;
    dəyişiklik API-də görünür, yekun / hərf önbaxışı 25 % balından hesablanır (əsas imtahan balını əvəz edir);
-   qaralama dəyərləri bərpa olunur; adına klik dialoqu JSON-la doldurur, «Digər» sərbəst mətn tələb edir, sənədsiz
-   göndərmə dayandırılır, uğurdan sonra sətrin 25 % xanası YERİNDƏ açılır.
+   qaralama dəyərləri bərpa olunur; adına klik dialoqu JSON-la doldurur, «Digər» sərbəst mətn tələb edir, sənəd
+   könüllüdür, uğurdan sonra sətrin 25 % xanası YERİNDƏ açılır.
    Fayllar OLDUĞU KİMİ icra olunur (ems_ajax_init + exam_score_entry + _retake + _chance).
    ═══════════════════════════════════════════════════════════════════════════ */
 "use strict";
@@ -42,7 +42,7 @@ function cell(kind, { on = "0", mode = "", initial = "", why = "Şans verilməyi
 
 const CHANCE_BODY =
     '<div class="ems-overlay" id="eseChanceDialog" hidden><div data-ese-chance-body data-url="/accounts/imtahan-bali/sans/"' +
-    ' data-msg-load="yüklənmədi" data-msg-exam="imtahan" data-msg-reason="səbəb" data-msg-document="sənəd lazımdır"' +
+    ' data-msg-load="yüklənmədi" data-msg-exam="imtahan" data-msg-reason="səbəb"' +
     ' data-msg-note="qeyd __N__" data-msg-free-text="Digər mətn __N__" data-msg-reference="əmr" data-msg-no-exam="yoxdur"' +
     ' data-msg-empty="boş" data-label-by="verən" data-label-document="sənəd" data-label-retake-on="açıqdır"' +
     ' data-label-note="Qeyd" data-label-free-text="Səbəbi yazın" data-label-by-document="sənədlə">' +
@@ -200,7 +200,7 @@ test("draft keeps the appeal teacher and reason of the retake cell", () => {
     window.close();
 });
 
-test("name click opens the dialog; «Digər» needs text; document is mandatory; success opens the row cell", async () => {
+test("name click opens the dialog; «Digər» needs text; document is optional; success opens the row cell", async () => {
     const window = makeWindow();
     const calls = [];
     window.EMSCore = {
@@ -234,18 +234,11 @@ test("name click opens the dialog; «Digər» needs text; document is mandatory;
     assert.equal($(window, "[data-ese-chance-note-label]").textContent, "Səbəbi yazın");
     assert.equal(api.validate(form), "Digər mətn 10");
     $(window, "[data-ese-chance-note]").value = "Tələbə ezamiyyətdə olub";
-    assert.equal(api.validate(form), "sənəd lazımdır");
+    assert.equal(api.validate(form), ""); // sənəd könüllüdür (2026-12-23)
 
     reason.value = "retake_25";
     reason.dispatchEvent(new window.Event("change", { bubbles: true }));
     assert.equal($(window, "[data-ese-chance-note-wrap]").hidden, true);
-    const blocked = new window.Event("submit", { bubbles: true, cancelable: true });
-    form.dispatchEvent(blocked);
-    assert.equal(calls.length, 1); // sənədsiz göndərilmir
-    assert.equal($(window, "[data-ese-chance-error]").textContent, "sənəd lazımdır");
-
-    // Sənədi «seç» (jsdom FileList yaratmır — validate-i keçmək üçün files xassəsini əvəz et).
-    Object.defineProperty($(window, "[data-ese-chance-document]"), "files", { value: [{ name: "emr.pdf" }] });
     window.FormData = class {
         constructor() {
             this.data = {};
@@ -282,10 +275,10 @@ test("a disabled 25% reason shows why and blocks submit", async () => {
     window.close();
 });
 
-test("25% without a paid application is selectable: the document hint shows, the document stays mandatory", () => {
+test("25% without a paid application is selectable: the hint shows, no document is needed", () => {
     const window = makeWindow();
     const reasons = payload().reasons;
-    reasons[0] = { ...reasons[0], disabled: false, why: "", hint: "sənəd məcburidir" };
+    reasons[0] = { ...reasons[0], disabled: false, why: "", hint: "ödənişsiz açılır" };
     const grants = [
         { date: "10.12.2026 10:00", reason: "25% müraciəti", is_retake: true, exam: "CS201 yekun", by: "Mərkəz", note: "", reference: "", document_url: "/m/x.pdf", by_document: true },
     ];
@@ -296,9 +289,9 @@ test("25% without a paid application is selectable: the document hint shows, the
     reason.value = "retake_25";
     reason.dispatchEvent(new window.Event("change", { bubbles: true }));
     assert.equal($(window, "[data-ese-chance-why]").hidden, false);
-    assert.equal($(window, "[data-ese-chance-why]").textContent, "sənəd məcburidir");
+    assert.equal($(window, "[data-ese-chance-why]").textContent, "ödənişsiz açılır");
     assert.equal($(window, "[data-ese-chance-submit]").disabled, false);
-    assert.equal(window.EMSExamScoreEntryChance.validate($(window, "form[data-ese-chance-form]")), "sənəd lazımdır");
+    assert.equal(window.EMSExamScoreEntryChance.validate($(window, "form[data-ese-chance-form]")), "");
     assert.match($(window, "[data-ese-chance-grants]").textContent, /sənədlə/);
     window.close();
 });

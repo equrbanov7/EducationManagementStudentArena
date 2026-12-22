@@ -1,9 +1,9 @@
-"""«25% müraciəti» şansı ÖDƏNİŞLİ MÜRACİƏT OLMADAN — əsas sənəd əsasında (sahib 2026-12-10).
+"""«25% müraciəti» şansı ÖDƏNİŞLİ MÜRACİƏT OLMADAN — heyətin qərarı ilə (sahib 2026-12-10).
 
 Sahib: «burda 25% seçmək olsun, aşağıdakı sənədi yükləmək məcburi olsun amma». Bal ekranının «İmtahan şansı»
 dialoqunda (``accounts.views.exam_score_chance``) tələbənin ödənişi təsdiqlənmiş və buraxılmış 25% müraciəti
-YOXDURSA da «25% müraciəti» seçilir — onda əsas SƏNƏD (əmr / sərəncam / ərizə) superadmin üçün də məcburidir
-(``retake_chance.validate`` superadmin istisnasını bu yolda tətbiq etmir).
+YOXDURSA da «25% müraciəti» seçilir. 2026-12-23 (sahib: «könüllü olsun»): əsas SƏNƏD (əmr / sərəncam / ərizə)
+artıq məcburi deyil — yüklənibsə əsas ``BASIS``, yüklənməyibsə ``BASIS_DECISION`` yazılır.
 
 Nə yaranır (saxta ödəniş YOXDUR): 25 % nəticəsinin bütün zənciri — «Təkrar imtahan (25%)» xanası
 (``exam_score_retake.states_for``), körpü (``retake_results.application_for_attempt`` → ``RESULT_ACCEPTING``),
@@ -40,8 +40,16 @@ _CTX = "registrar.retake"
 
 BASIS_KEY = "basis"
 BASIS = "chance_document"
+#: 2026-12-23 (sahib): eyni dialoq, sənəd yüklənməyib — səlahiyyətli əməkdaşın qərarı.
+BASIS_DECISION = "chance_decision"
 #: 2026-12-22 (sahib): imtahan sehrbazının «Təkrar imtahan (25%)» növü — tələbə siyahıdan seçilir, sənəd istənmir.
 BASIS_EXAM = "retake_exam"
+
+_AUDIT_REASONS = {
+    BASIS: "retake_submitted_by_document",
+    BASIS_DECISION: "retake_submitted_by_decision",
+    BASIS_EXAM: "retake_submitted_by_exam",
+}
 
 #: Artıq imtahana buraxılmış müraciət — yeni cəhd yox, eyni müraciətə yeni şans qeydi.
 ADMITTED_STATUSES = frozenset({RetakeStatus.ADMITTED, RetakeStatus.EXAM_GRANTED})
@@ -52,13 +60,9 @@ ADMITTABLE_STATUSES = frozenset({RetakeStatus.SUBMITTED, RetakeStatus.PAYMENT_VE
 def hint_message() -> str:
     return pgettext(
         _CTX,
-        "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — şans əsas sənədlə verilir: sənəd məcburidir, "
-        "tələbə üçün ödənişsiz 25% müraciəti açılır.",
+        "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — tələbə üçün ödənişsiz 25% müraciəti açılır. "
+        "Əsas sənəd varsa, əlavə edin (məcburi deyil).",
     )
-
-
-def document_required_message() -> str:
-    return pgettext(_CTX, "Ödənişli 25% müraciəti olmadan 25% şansı yalnız əsas sənədlə verilir — sənədi yükləyin.")
 
 
 def not_failed_message() -> str:
@@ -145,6 +149,7 @@ def is_document_based(application) -> bool:
         return False
     return (application.eligibility or {}).get(BASIS_KEY) in {
         BASIS,
+        BASIS_DECISION,
         BASIS_EXAM,
     } or application.status in CONSUMED_STATUSES
 
@@ -180,7 +185,7 @@ def _create(enrollment, row, *, actor, note, request, basis=BASIS) -> RetakeAppl
         user=actor,
         organization=enrollment.organization,
         obj=application,
-        reason="retake_submitted_by_document" if basis == BASIS else "retake_submitted_by_exam",
+        reason=_AUDIT_REASONS[basis],
         request=request,
         resource_type="retake_application",
         resource_id=str(application.pk),
@@ -227,11 +232,11 @@ def open_application(*, enrollment, actor, note="", request=None, basis=BASIS) -
 
 __all__ = [
     "BASIS",
+    "BASIS_DECISION",
     "BASIS_EXAM",
     "BASIS_KEY",
     "block_reason",
     "check",
-    "document_required_message",
     "hint_message",
     "is_document_based",
     "open_application",

@@ -137617,3 +137617,11 @@ msgstr "%(room)s в это время занята (%(when)s): %(holders)s."
 msgctxt "registrar.schedule_conflicts"
 msgid "tutulub: %(holders)s"
 msgstr "занята: %(holders)s"
+
+msgctxt "registrar.exam_score_retake"
+msgid "Yenidən imtahan şansı (midterm və final) və ya 25%% təkrar imtahan (yalnız final). Əsas sənəd istəyə bağlıdır."
+msgstr "Новая попытка экзамена (мидтерм и финал) или повторный экзамен 25%% (только финал). Документ-основание необязателен."
+
+msgctxt "registrar.retake"
+msgid "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — tələbə üçün ödənişsiz 25% müraciəti açılır. Əsas sənəd varsa, əlavə edin (məcburi deyil)."
+msgstr "Нет заявки 25% с подтверждённой оплатой — для студента будет открыта заявка 25% без оплаты. Если есть документ-основание, приложите его (необязательно)."

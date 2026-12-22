@@ -3,7 +3,7 @@
 Real rollarla (superuser yox): İmtahan Mərkəzinin işçisi (bal yazır, şans vermir — ``exam_center.decide`` yoxdur),
 İmtahan Mərkəzinin rəhbəri (şans verir, apellyasiya), müəllim (bal ekranı ``final_score.entry`` tələb edir — 403). Yoxlanır: sütunlar yalnız final səhifəsində və normalda bağlı; dialoq final + midterm-də; 25 % şansı
 yalnız final; midterm-də texniki səbəblə yenidən imtahan şansı (cəhd açılır, bal toxunulmur, tələbə görür); «Digər»
-mətn tələb edir; sənəd HƏR səbəbdə məcburidir (Word də qəbul olunur); şansdan sonra 25 % xanası açılır və bal
+mətn tələb edir; sənəd könüllüdür (sahib 2026-12-23; Word də qəbul olunur); şansdan sonra 25 % xanası açılır və bal
 ekranın POST-u ilə yazılıb qüvvədə olan bal olur.
 """
 
@@ -186,9 +186,6 @@ class RetakeScreenTests(MidtermPeriodFixture, TestCase):
     def test_retake_25_grant_opens_cell_and_score_becomes_effective(self):
         self.final_score(10)
         app = self.admitted_application()
-        response, data = self.grant("final", "retake_25")  # sənədsiz
-        self.assertEqual(response.status_code, 400)
-        self.assertFalse(ExamChanceGrant.objects.exists())
         response, data = self.grant("final", "retake_25", document=pdf("emr.pdf"))
         self.assertEqual(response.status_code, 200, data)
         self.assertTrue(data["row"]["score_on"])
@@ -268,9 +265,8 @@ class RetakeScreenTests(MidtermPeriodFixture, TestCase):
     # ── midterm yenidən imtahan şansı ───────────────────────────────────────
     def test_midterm_technical_chance_end_to_end(self):
         response, data = self.grant("midterm", "technical", note="Kompüter imtahan zamanı söndü")  # sənədsiz
-        self.assertEqual(response.status_code, 400)
-        response, data = self.grant("midterm", "technical", note="Kompüter imtahan zamanı söndü", document=pdf())
         self.assertEqual(response.status_code, 200, data)
+        self.assertEqual(data["grants"][0]["document_url"], "")
         self.assertIsNone(data["row"])  # midterm-də 25 % xanası yoxdur
         with bypass_rls():
             grant = ExamChanceGrant.objects.get(student=self.student)
@@ -286,16 +282,17 @@ class RetakeScreenTests(MidtermPeriodFixture, TestCase):
         self.assertTrue(history[0]["chance_only"])
         self.assertEqual(history[0]["grants"][0].exam_title, "CS201 midterm")
 
-    def test_other_requires_text_and_document_required_for_every_reason(self):
+    def test_text_and_order_stay_mandatory_and_attached_document_is_checked(self):
         response, _ = self.grant("midterm", "other", document=pdf())
         self.assertEqual(response.status_code, 400)
         for reason in ("technical", "appeal", "other"):
             with self.subTest(reason=reason):
-                response, _ = self.grant("final", reason, note="Əsaslı səbəb mətni")
+                response, _ = self.grant("final", reason, note="qısa")
                 self.assertEqual(response.status_code, 400)
-        response, _ = self.grant(
-            "final", "university", note="Rektorun güzəşti", reference_number="45/Ə", reference_date="2026-10-15"
-        )
+        response, _ = self.grant("final", "university", note="Rektorun güzəşti")  # əmr № / tarix yox
+        self.assertEqual(response.status_code, 400)
+        bad = SimpleUploadedFile("emr.exe", b"MZ", content_type="application/octet-stream")
+        response, _ = self.grant("midterm", "other", note="Tələbə ezamiyyətdə olub", document=bad)
         self.assertEqual(response.status_code, 400)
         self.assertFalse(ExamChanceGrant.objects.exists())
         response, data = self.grant("midterm", "other", note="Tələbə ezamiyyətdə olub", document=docx())
@@ -305,3 +302,17 @@ class RetakeScreenTests(MidtermPeriodFixture, TestCase):
         self.assertEqual(grant.document_name, "emr.docx")
         self.assertTrue(grant.document.name.endswith(".docx"))
         self.assertEqual(grant.note, "Tələbə ezamiyyətdə olub")
+
+    def test_every_reason_is_granted_without_a_document(self):
+        cases = {
+            "technical": {"note": "Zalda elektrik kəsildi"},
+            "appeal": {"note": "Apellyasiya komissiyasının qərarı"},
+            "other": {"note": "Tələbə ezamiyyətdə olub"},
+            "university": {"note": "Rektorun güzəşti", "reference_number": "45/Ə", "reference_date": "2026-10-15"},
+        }
+        for reason, fields in cases.items():
+            with self.subTest(reason=reason):
+                response, data = self.grant("midterm", reason, **fields)
+                self.assertEqual(response.status_code, 200, data)
+        with bypass_rls():
+            self.assertEqual(ExamChanceGrant.objects.filter(document="").count(), len(cases))
