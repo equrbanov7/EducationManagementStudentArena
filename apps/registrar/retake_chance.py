@@ -231,7 +231,11 @@ def _record_one(
     enrollment = (cleaned.get("documented") or {}).get(student.pk)
     if application is None and enrollment is not None:
         application = retake_document_chance.open_application(
-            enrollment=enrollment, actor=actor, note=cleaned["note"], request=request
+            enrollment=enrollment,
+            actor=actor,
+            note=cleaned["note"],
+            request=request,
+            basis=cleaned.get("basis") or retake_document_chance.BASIS,
         )
     grant = ExamChanceGrant.objects.create(
         organization=organization,

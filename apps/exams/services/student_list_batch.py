@@ -153,6 +153,7 @@ class StudentExamListBatch:
                 status__in=ATTEMPT_FINISHED_STATUSES,
                 finished_at__date=timezone.localdate(),
                 exam__exam_type_extended__in=SAME_DAY_LIMITED_CATEGORIES,
+                exam__is_retake=False,
             ).values_list("exam_id", flat=True)
         )
 
@@ -200,6 +201,8 @@ class StudentExamListBatch:
                 continue
             if getattr(attempt.exam, "exam_type_extended", None) not in SAME_DAY_LIMITED_CATEGORIES:
                 continue
+            if attempt.exam.is_retake:
+                continue
             if timezone.localdate(attempt.finished_at) == today:
                 exam_ids.add(attempt.exam_id)
         exam_ids.discard(exam.pk)
@@ -214,7 +217,7 @@ class StudentExamListBatch:
                 return True, pgettext("exams.model.access", "other_exam_in_progress")
 
         if getattr(exam, "exam_type_extended", None) in SAME_DAY_LIMITED_CATEGORIES:
-            has_retake_grant = exam.pk in self._grants
+            has_retake_grant = exam.is_retake or exam.pk in self._grants
             if not has_retake_grant and self._same_day_official_blocks(exam):
                 return True, pgettext("exams.model.access", "already_examined_today")
 

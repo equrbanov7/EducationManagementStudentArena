@@ -11,6 +11,7 @@ from apps.exams.domain.question_kinds import ANSWER_MODE_WRITTEN
 from apps.exams.models import ExamAnswer, ExamQuestionOption
 from apps.exams.services.language_variants import effective_needed_count_for_attempt
 from apps.exams.services.mixed_grading import is_mixed_exam
+from apps.exams.services.retake_exam import prefer_unseen, seen_question_ids
 from apps.exams.services.utils import _attempt_has_any_answer
 from core.media_urls import protected_media_url
 
@@ -280,6 +281,8 @@ def _select_questions(exam, attempt, all_qs, total_needed, active_question_filte
     block_usage_counts = _historical_block_usage(exam, attempt) if use_fair_distribution else {}
     difficulty_targets = _build_difficulty_targets(all_qs, total_needed) if use_difficulty_balance else Counter()
     selected_ids = set()
+    # 25% təkrar imtahan: tələbənin əsas imtahanda gördüyü suallar mümkün qədər düşmür (başqa imtahanda boşdur).
+    seen = seen_question_ids(attempt, all_qs)
 
     # Əgər tələb olunan say hamısından çoxdursa -> hamısını götür
     if total_needed >= len(all_qs):
@@ -320,7 +323,7 @@ def _select_questions(exam, attempt, all_qs, total_needed, active_question_filte
                     continue
 
                 picked = _pick_questions(
-                    block_question_map[block.id],
+                    prefer_unseen(block_question_map[block.id], take, seen),
                     take,
                     selected_ids=selected_ids,
                     question_usage_counts=question_usage_counts,
@@ -337,10 +340,12 @@ def _select_questions(exam, attempt, all_qs, total_needed, active_question_filte
 
             # çatmayanı digər suallardan doldur
             if len(selected_qs) < total_needed:
+                missing = total_needed - len(selected_qs)
+                rest = [question for question in all_qs if question.id not in selected_ids] if seen else all_qs
                 selected_qs.extend(
                     _pick_questions(
-                        all_qs,
-                        total_needed - len(selected_qs),
+                        prefer_unseen(rest, missing, seen),
+                        missing,
                         selected_ids=selected_ids,
                         question_usage_counts=question_usage_counts,
                         difficulty_targets=difficulty_targets,
@@ -355,7 +360,7 @@ def _select_questions(exam, attempt, all_qs, total_needed, active_question_filte
         else:
             # blok yoxdursa — ümumi pool-dan seç
             selected_qs = _pick_questions(
-                all_qs,
+                prefer_unseen(all_qs, total_needed, seen),
                 total_needed,
                 selected_ids=selected_ids,
                 question_usage_counts=question_usage_counts,

@@ -19,6 +19,8 @@ import logging
 from django.utils.translation import pgettext
 
 from apps.exams.services.absence_gate import absence_gate_applies
+from apps.exams.services.retake_exam import block_reason as retake_block_reason
+from apps.exams.services.retake_exam import is_retake_exam
 
 logger = logging.getLogger("exams.final_center")
 
@@ -46,6 +48,9 @@ def admission_block_reason(student, exam):
     organization = getattr(exam, "organization", None)
     if not subject_id or organization is None or student is None or not absence_gate_applies(exam):
         return None
+    if is_retake_exam(exam):
+        # 25% imtahanı: yalnız şans verilmiş tələbə; qayıb qaydası şans veriləndə artıq yoxlanıb.
+        return None if exam._user_has_active_attempt(student) else retake_block_reason(exam, student)
     try:
         if exam._user_has_active_attempt(student):
             return None  # davam edən cəhd — imtahanın ortasında kəsilmir

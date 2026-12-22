@@ -21,6 +21,8 @@ from .fields import EncryptedAccessCodeField
 
 User = get_user_model()
 
+RETAKE_EXAM_LABEL = pgettext_lazy("exams.model.exam.choice.exam_type_extended", "Təkrar imtahan (25%)")
+
 
 class Exam(ExamAccessPolicyMixin, models.Model):
     EXAM_TYPE_CHOICES = (
@@ -196,6 +198,12 @@ class Exam(ExamAccessPolicyMixin, models.Model):
         null=True,
         help_text=pgettext_lazy("exams.model.exam.help", "exam_type_extended"),
     )
+    # Sahib 2026-12-22: «Təkrar imtahan (25%)» — kateqoriya «final» qalır (zal, PIN, şəbəkə, apellyasiya eyni yolla),
+    # bal isə yalnız 25% xanasına yazılır və imtahana yalnız şans verilmiş tələbə girir (``services.retake_exam``).
+    # ``db_default`` — növbəli deploy-da köhnə kod sütunu göndərmədən INSERT edir.
+    is_retake = models.BooleanField(
+        pgettext_lazy("exams.model.exam.field", "Təkrar imtahan (25%)"), default=False, db_default=False, editable=False
+    )
     mode = models.CharField(
         pgettext_lazy("exams.model.exam.field", "mode"),
         max_length=20,
@@ -331,6 +339,12 @@ class Exam(ExamAccessPolicyMixin, models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.get_exam_type_display()})"
+
+    def get_exam_type_extended_display(self) -> str:
+        """Kateqoriyanın görünən adı — 25% imtahanı siyahılarda və kabinetdə «Final» kimi görünməsin."""
+        if self.is_retake:
+            return str(RETAKE_EXAM_LABEL)
+        return str(dict(self.EXAM_TYPE_EXTENDED_CHOICES).get(self.exam_type_extended, self.exam_type_extended) or "")
 
     def save(self, *args, **kwargs):
         if self.course_id and getattr(self.course, "organization_id", None):

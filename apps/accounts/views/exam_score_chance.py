@@ -138,7 +138,9 @@ def _grant_row(grant) -> dict:
         "document_url": protected_media_url(grant.document) if grant.document else "",
         "receipt_url": protected_media_url(grant.payment_receipt) if grant.payment_receipt else "",
         "extra": grant.extra_attempts,
-        "by_document": grant.reason == ExamChanceReason.RETAKE_25
+        # Sənədsiz qeyd «Təkrar imtahan (25%)» növündən gəlir (2026-12-22) — «sənədlə» nişanı ona aid deyil.
+        "by_document": bool(grant.document)
+        and grant.reason == ExamChanceReason.RETAKE_25
         and retake_chance.is_document_based(grant.application),
     }
 

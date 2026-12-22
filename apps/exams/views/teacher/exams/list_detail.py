@@ -25,6 +25,7 @@ from apps.exams.views.shared.tenant import get_active_organization, get_teacher_
 from core.permissions import is_superadmin_user
 from core.tenancy import get_request_organization, request_has_active_organization_context
 
+from . import retake_students as _retake
 from . import subject_change_guard as _subject_guard
 from . import unit_assignment as _units
 from . import unit_coverage as _unit_coverage
@@ -173,6 +174,8 @@ def createAndEditExamView(request, slug=None):
             allowed_units, allowed_units_error = _units.resolve_requested_units(
                 request, organization, request.POST, permission=required_permission
             )
+            if form.is_retake:  # 25%: alıcı yalnız fəndən kəsilənlər siyahısındandır, qrup təyinatı yoxdur
+                allowed_units, allowed_units_error, linked_course = [], None, None
 
         subject_decision, subject_reason, subject_blocked = None, "", False
         # 2026-10-27: YENİ əlavə olunan qrupun tələbələri fənnin jurnalında deyilsə — məcburi əlavə + səbəb.
@@ -186,7 +189,7 @@ def createAndEditExamView(request, slug=None):
         units_blocked = unit_check is not None and unit_check.is_blocked
 
         if form.is_valid() and not allowed_units_error and not subject_blocked and not units_blocked:
-            if not is_editing and linked_course is None:
+            if not is_editing and linked_course is None and not form.is_retake:
                 linked_course = _get_requested_course_for_exam(request)
 
             exam_instance = form.save(commit=False)
@@ -200,6 +203,7 @@ def createAndEditExamView(request, slug=None):
 
             exam_instance.save()
             form.save_m2m()  # ManyToMany field-ləri saxla
+            _retake.apply(request, exam_instance, form)
             _units.apply_allowed_units(
                 request, organization, exam_instance, allowed_units, permission=required_permission
             )

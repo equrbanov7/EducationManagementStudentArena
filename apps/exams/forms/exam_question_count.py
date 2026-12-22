@@ -19,6 +19,9 @@ from __future__ import annotations
 
 from django.utils.translation import pgettext
 
+from apps.exams.services.access_policy import FINAL_EXAM_CATEGORY
+from apps.exams.services.retake_exam import RETAKE_CATEGORY
+
 #: Yeni imtahan formasının kateqoriyasız defoltu (əvvəlki sabit davranış).
 NEW_EXAM_DEFAULT_COUNT = 50
 _CTX = "exams.form.exam.help"
@@ -30,8 +33,14 @@ def category_counts() -> dict:
     return category_question_counts()
 
 
+def _count_category(category) -> str:
+    """«Təkrar imtahan (25%)» final kimi sayılır (virtual kateqoriya — ``exam_retake_fields``)."""
+    return FINAL_EXAM_CATEGORY if category == RETAKE_CATEGORY else category or ""
+
+
 def count_hint(category, counts) -> str:
     """Kateqoriyanın avtomatik say ipucu («Midterm üçün 30 sual (Sistem tənzimləmələri)») və ya boş."""
+    category = _count_category(category)
     count = counts.get(category or "")
     if count is None:
         return ""
@@ -98,7 +107,9 @@ def decorate_widget(form, counts) -> None:
     attrs = {
         "data-qcount-final": str(counts.get("final") or ""),
         "data-qcount-midterm": str(counts.get("midterm") or ""),
+        f"data-qcount-{RETAKE_CATEGORY}": str(counts.get("final") or ""),
         "data-qcount-hint-final": count_hint("final", counts),
+        f"data-qcount-hint-{RETAKE_CATEGORY}": count_hint(RETAKE_CATEGORY, counts),
         "data-qcount-hint-midterm": count_hint("midterm", counts),
     }
     if is_auto_value(current, instance=form.instance, counts=counts):

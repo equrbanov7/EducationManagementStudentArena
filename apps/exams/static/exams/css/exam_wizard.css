@@ -572,3 +572,28 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
   .exam-wizard .ew-panel.is-active,
   .ew-confirm-box { animation: none; }
 }
+
+/* ── «Təkrar imtahan (25%)» (sahib 2026-12-22): fəndən kəsilənlər siyahısı ── */
+.exam-wizard .ew-rt { display: none; }
+.ew-is-retake .exam-wizard .ew-rt { display: block; }
+.ew-is-retake .exam-wizard [data-ew-retake-hide] { display: none; }
+.exam-wizard .ew-rt-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.exam-wizard .ew-rt-count { font-size: var(--ems-fs-sm); color: var(--ems-text-muted); }
+.exam-wizard .ew-rt-count b { color: var(--ems-text); }
+.exam-wizard .ew-rt-note { margin: 2px 0 10px; font-size: var(--ems-fs-sm); line-height: 1.5; color: var(--ems-text-muted); }
+.exam-wizard .ew-rt-all { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px; font-size: var(--ems-fs-base); font-weight: 600; color: var(--ems-text); cursor: pointer; }
+.exam-wizard .ew-rt-all[hidden], .exam-wizard .ew-rt-row[hidden], .exam-wizard .ew-rt-state[hidden] { display: none; }
+.exam-wizard .ew-rt-list { max-height: 340px; overflow-y: auto; border: 1px solid var(--ems-border); border-radius: var(--ems-r-lg); background: var(--ems-bg); }
+.exam-wizard .ew-rt-list:empty { display: none; }
+.exam-wizard .ew-rt-row { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 9px 12px; border-bottom: 1px solid var(--ems-border); font-weight: 400; cursor: pointer; }
+.exam-wizard .ew-rt-row:last-child { border-bottom: 0; }
+.exam-wizard .ew-rt-row:hover { background: var(--ems-primary-50); }
+.exam-wizard .ew-rt-row.is-blocked { background: var(--ems-bg-subtle); cursor: default; }
+.exam-wizard .ew-rt-row .create-exam-item-checkbox { flex: none; margin-top: 2px; }
+.exam-wizard .ew-rt-main { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.exam-wizard .ew-rt-name { font-size: var(--ems-fs-base); font-weight: 600; color: var(--ems-text); }
+.exam-wizard .ew-rt-meta { font-size: var(--ems-fs-sm); color: var(--ems-text-muted); }
+.exam-wizard .ew-rt-why { margin-top: 2px; font-size: var(--ems-fs-sm); color: var(--ems-warning-700); }
+.exam-wizard .ew-rt-side { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; max-width: 45%; font-size: var(--ems-fs-sm); color: var(--ems-text-muted); text-align: right; }
+.exam-wizard .ew-rt-score { font-variant-numeric: tabular-nums; color: var(--ems-text); }
+.exam-wizard .ew-rt-state { margin: 8px 0; font-size: var(--ems-fs-base); color: var(--ems-text-muted); }

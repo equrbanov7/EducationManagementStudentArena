@@ -37,6 +37,8 @@ import logging
 from prometheus_client import Counter
 
 from apps.exams.services.absence_gate import absence_gate_applies
+from apps.exams.services.retake_exam import block_reasons as retake_block_reasons
+from apps.exams.services.retake_exam import is_retake_exam
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +73,8 @@ SKIP_SUPERSEDED_ATTEMPT = "superseded_attempt"
 #: qeydiyyatı (bağlı jurnalda da) yoxdur — bal HEÇ YERƏ yazılmadı. Əvvəl bu hal səssiz no-op idi; midterm
 #: körpüsü kimi (``midterm_no_enrollment``) indi WARNING + sayğac. Bərpa: ``manage.py sync_final_scores``.
 SKIP_NO_ENROLLMENT = "no_enrollment"
+#: 2026-12-22: 25% imtahanının cəhdi üçün şans qeydi yoxdur (məs. çıxarılıb) — əsas imtahan balına da YAZILMIR.
+SKIP_RETAKE_WITHOUT_CHANCE = "retake_without_chance"
 #: Cəhddən sonra yazılmış rəsmi manual/sənədli nəticə avtomatik təkrar yazıdan qorunur.
 SKIP_OVERRIDDEN_RESULT = "overridden"
 
@@ -296,6 +300,19 @@ def _skipped(reason, attempt, *, level=logging.WARNING):
     return reason, None
 
 
+def _has_retake_chance(attempt, subject_id, organization) -> bool:
+    """25% imtahanının cəhdi şans qeydinə bağlanırmı (bağlanmırsa balı əsas imtahan xanasına düşərdi)."""
+    from apps.registrar.public import retake_exam_roster
+
+    try:
+        return retake_exam_roster.attempt_has_chance(
+            student=attempt.user, subject_id=subject_id, organization=organization, attempt=attempt
+        )
+    except Exception:  # fail-closed: yoxlanmayan bal rəsmi xanaya yazılmır
+        logger.exception("journal_sync: retake chance lookup failed for attempt %s", getattr(attempt, "id", "?"))
+        return False
+
+
 def sync_final_attempt(attempt, *, actor=None, appeal_id=None):
     """Fənnə bağlı, sınaq olmayan, BİTMİŞ cəhdin yekun balı → ``(status, FinalGrade | ResitRecord | None)``.
 
@@ -316,6 +333,8 @@ def sync_final_attempt(attempt, *, actor=None, appeal_id=None):
     except Exception:  # hədəf yoxlanmadan rəsmi balı dəyişmə
         logger.exception("journal_sync: target resolution failed for attempt %s", getattr(attempt, "id", "?"))
         return _skipped(SKIP_WRITE_FAILED, attempt, level=None)
+    if is_retake_exam(exam) and not _has_retake_chance(attempt, subject_id, organization):
+        return _skipped(SKIP_RETAKE_WITHOUT_CHANCE, attempt)
     if superseded:
         # Audit 2026-09-28 EXA-01 / EX28-06: köhnə cəhdin apellyasiyası / gecikmiş
         # yoxlaması sonrakı (rəsmi) cəhdin balını əzməsin — gözlənilən hal, INFO.
@@ -412,6 +431,8 @@ def registrar_block_reason(request, exam):
     user = getattr(request, "user", None)
     if organization is None or user is None or not user.is_authenticated:
         return None
+    if is_retake_exam(exam):
+        return retake_block_reasons([exam], user).get(exam.pk)
     try:
         from apps.registrar.public import exam_eligibility
 
@@ -437,6 +458,10 @@ def registrar_block_reasons(request, exams):
     user = getattr(request, "user", None)
     if user is None or not user.is_authenticated:
         return reasons
+
+    # 25% imtahanı qayıba yox, şans qeydinə baxır (qayıb qaydası şans veriləndə yoxlanıb).
+    reasons.update(retake_block_reasons(exams, user))
+    exams = [exam for exam in exams if not is_retake_exam(exam)]
 
     by_organization = {}
     for exam in exams:

@@ -48,6 +48,7 @@ WIZARD_STEP_FIELDS = {
         UNITS_FIELD_NAME,
         "allowed_users",
         "excluded_users",
+        "retake_students",
     ),
 }
 

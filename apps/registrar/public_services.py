@@ -52,6 +52,7 @@ from . import oversight_cells  # noqa: F401 — «Dəyişikliklərə nəzarət»
 from . import part_time  # noqa: F401 — qiyabi əlaməti (fəallıqda 1 qiymət, sahib 2026-12-03)
 from . import retake_access  # noqa: F401 — 25% / alt qrup müraciəti: açar + əhatə (2026-10-18)
 from . import retake_chance  # noqa: F401 — «İmtahan şansı ver» rəsmi qeydi (2026-10-18)
+from . import retake_exam_roster  # noqa: F401 — «Təkrar imtahan (25%)» imtahan növü: kəsilənlər + şans (2026-12-22)
 from . import retake_fees  # noqa: F401 — 25% təxmini məbləği + təhsil haqqı cədvəli (2026-10-19)
 from . import retake_window  # noqa: F401 — 25% müraciət pəncərəsi (İmtahan mərkəzi, 2026-10-19)
 from . import schedule  # noqa: F401
@@ -263,6 +264,7 @@ __all__ = [
     "exempt_final",
     "exempt_final_write",
     "retake_chance",
+    "retake_exam_roster",
     "retake_fees",
     "retake_window",
     "schedule",

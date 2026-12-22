@@ -77,6 +77,12 @@
 
         var stepWord = i18n("step", gettext("Addım"));
 
+        /* «Təkrar imtahan (25%)» seçilibsə tələbə siyahısı modulu (retake_students.js), yoxsa null. */
+        function retakeModule() {
+            var api = window.EMSExamCreateEditModal && window.EMSExamCreateEditModal.retakeStudents;
+            return api && api.isRetake(form) ? api : null;
+        }
+
         function setTitleFor(index) {
             var panel = panels[index];
             if (titleEl && panel.getAttribute("data-ew-step-title")) {
@@ -162,7 +168,10 @@
             var typeLabel = typeOption ? form.querySelector('label[for="' + typeOption.id + '"] .ew-tc-name') : null;
 
             var recipients;
-            if (isPublic && isPublic.checked) {
+            var retake = retakeModule();
+            if (retake) {
+                recipients = i18n("reviewStudents", gettext("Tələbələr")) + ": " + retake.selectedCount(form);
+            } else if (isPublic && isPublic.checked) {
                 recipients = i18n("reviewPublic", gettext("Hamıya açıq"));
             } else {
                 var g = String((unitsCount ? parseInt(unitsCount.textContent, 10) || 0 : 0) +
@@ -322,7 +331,7 @@
            Addım 2 (vaxt): başlama və son təhvil vaxtı.
            Sahə boş qalarsa növbəti addıma keçid bağlanır. */
         /* Fənn yalnız Final/Midterm kateqoriyasında məcburidir (sahib 2026-10-11) — ulduz da ona görə görünür. */
-        var SUBJECT_REQUIRED_CATEGORIES = ["final", "midterm"];
+        var SUBJECT_REQUIRED_CATEGORIES = ["final", "midterm", "retake_25"];
         function subjectRequired() {
             var category = form.querySelector('[name="exam_type_extended"]');
             return !!category && SUBJECT_REQUIRED_CATEGORIES.indexOf(category.value) !== -1;
@@ -402,6 +411,13 @@
                         firstInvalid = item.input;
                     }
                 });
+            }
+
+            var retakeList = index === 2 ? retakeModule() : null;
+            if (retakeList && !retakeList.selectedCount(form)) {
+                var retakeBlock = form.querySelector("[data-ew-retake-block]");
+                firstInvalid = retakeBlock.querySelector("[data-rt-search]");
+                markInvalid(firstInvalid, retakeBlock.getAttribute("data-text-required"));
             }
 
             if (firstInvalid) {

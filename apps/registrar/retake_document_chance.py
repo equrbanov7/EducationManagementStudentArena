@@ -40,6 +40,8 @@ _CTX = "registrar.retake"
 
 BASIS_KEY = "basis"
 BASIS = "chance_document"
+#: 2026-12-22 (sahib): imtahan sehrbazının «Təkrar imtahan (25%)» növü — tələbə siyahıdan seçilir, sənəd istənmir.
+BASIS_EXAM = "retake_exam"
 
 #: Artıq imtahana buraxılmış müraciət — yeni cəhd yox, eyni müraciətə yeni şans qeydi.
 ADMITTED_STATUSES = frozenset({RetakeStatus.ADMITTED, RetakeStatus.EXAM_GRANTED})
@@ -104,19 +106,26 @@ def _assess(enrollment) -> tuple:
     if row is None:
         # Yekun nəticə hələ yazılmayıbsa — xananın öz izahı (bal ekranında eyni mətn), «kəsr deyil» yox.
         return None, None, no_final_message() if not _has_final(enrollment) else not_failed_message()
+    return row, None if row["fail_reason"] == FAIL_REASON_BARRED else row["active"], row_block(row)
+
+
+def row_block(row) -> str:
+    """Kəsr sətrinin (``fail_reason`` / ``active`` / ``attempts_*``) 25 % şansına mane olan səbəbi, yoxdursa "".
+
+    Sorğusuzdur — «Təkrar imtahan (25%)» imtahanının toplu siyahısı (``retake_exam_roster``) da eyni qaydanı işlədir."""
     if row["fail_reason"] == FAIL_REASON_BARRED:
-        return row, None, barred_message()
+        return barred_message()
     active = row["active"]
     if active is not None and active.kind != RetakeKind.RETAKE_25:
         # Alt qrup müraciəti də «bir fənn — bir aktiv müraciət» qaydasına düşür.
-        return row, active, subgroup_message()
+        return subgroup_message()
     if active is not None and active.status in ADMITTED_STATUSES:
-        return row, active, ""
+        return ""
     if active is not None and active.status not in ADMITTABLE_STATUSES:
-        return row, active, receipt_message()
+        return receipt_message()
     if row["attempts_used"] >= row["attempts_limit"]:
-        return row, active, limit_message(row["attempts_used"], row["attempts_limit"])
-    return row, active, ""
+        return limit_message(row["attempts_used"], row["attempts_limit"])
+    return ""
 
 
 def block_reason(enrollment) -> str:
@@ -134,12 +143,12 @@ def is_document_based(application) -> bool:
     """Ödənişsiz, sənədlə imtahana buraxılmış 25 % müraciəti (ödənişli müraciətdə ``payment_verified_at`` doludur)."""
     if application is None or application.kind != RetakeKind.RETAKE_25 or application.payment_verified_at:
         return False
-    return (application.eligibility or {}).get(BASIS_KEY) == BASIS or application.status in CONSUMED_STATUSES
+    return (application.eligibility or {}).get(BASIS_KEY) in {BASIS, BASIS_EXAM} or application.status in CONSUMED_STATUSES
 
 
-def _create(enrollment, row, *, actor, note, request) -> RetakeApplication:
+def _create(enrollment, row, *, actor, note, request, basis=BASIS) -> RetakeApplication:
     result = row["result"]
-    eligibility = {**retake_eligibility.snapshot(row), BASIS_KEY: BASIS}
+    eligibility = {**retake_eligibility.snapshot(row), BASIS_KEY: basis}
     application = RetakeApplication.objects.create(
         organization=enrollment.organization,
         student=enrollment.student,
@@ -161,23 +170,23 @@ def _create(enrollment, row, *, actor, note, request) -> RetakeApplication:
         role=RetakeActorRole.EXAM_CENTER,
         to_status=RetakeStatus.SUBMITTED,
         note=note,
-        metadata={"kind": RetakeKind.RETAKE_25.value, BASIS_KEY: BASIS, "eligibility": eligibility},
+        metadata={"kind": RetakeKind.RETAKE_25.value, BASIS_KEY: basis, "eligibility": eligibility},
     )
     log_action(
         AuditAction.CREATE,
         user=actor,
         organization=enrollment.organization,
         obj=application,
-        reason="retake_submitted_by_document",
+        reason="retake_submitted_by_document" if basis == BASIS else "retake_submitted_by_exam",
         request=request,
         resource_type="retake_application",
         resource_id=str(application.pk),
-        new_values={"kind": RetakeKind.RETAKE_25.value, "subject_id": str(application.subject_id), BASIS_KEY: BASIS},
+        new_values={"kind": RetakeKind.RETAKE_25.value, "subject_id": str(application.subject_id), BASIS_KEY: basis},
     )
     return application
 
 
-def open_application(*, enrollment, actor, note="", request=None) -> RetakeApplication:
+def open_application(*, enrollment, actor, note="", request=None, basis=BASIS) -> RetakeApplication:
     """Çağıran (``retake_chance.record``) tranzaksiyanın içindədir; ``admitted`` / ``exam_granted`` müraciət qaytarır.
 
     Qayda yazı anında YENİDƏN yoxlanır (tələbə sətri çağıranda ``FOR UPDATE`` kilidlidir)."""
@@ -188,7 +197,7 @@ def open_application(*, enrollment, actor, note="", request=None) -> RetakeAppli
         return lock(active.pk, enrollment.organization)
     text = (note or "").strip()[:2000]
     if active is None:
-        application = _create(enrollment, row, actor=actor, note=text, request=request)
+        application = _create(enrollment, row, actor=actor, note=text, request=request, basis=basis)
     else:
         application = lock(active.pk, enrollment.organization)
     application.attempt_number = row["attempts_used"] + 1
@@ -205,7 +214,7 @@ def open_application(*, enrollment, actor, note="", request=None) -> RetakeAppli
         metadata={
             "attempt_number": application.attempt_number,
             "attempts_limit": row["attempts_limit"],
-            BASIS_KEY: BASIS,
+            BASIS_KEY: basis,
         },
         fields=("attempt_number", "decided_by", "decided_at", "decision_note"),
         request=request,
@@ -215,6 +224,7 @@ def open_application(*, enrollment, actor, note="", request=None) -> RetakeAppli
 
 __all__ = [
     "BASIS",
+    "BASIS_EXAM",
     "BASIS_KEY",
     "block_reason",
     "check",
@@ -222,4 +232,5 @@ __all__ = [
     "hint_message",
     "is_document_based",
     "open_application",
+    "row_block",
 ]

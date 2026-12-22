@@ -252,17 +252,20 @@ def application_for_attempt(*, student, subject_id, organization, attempt):
     started = getattr(attempt, "started_at", None) or getattr(attempt, "finished_at", None)
     if started is None:
         return None
+    grants = ExamChanceGrant.objects.filter(
+        organization=organization,
+        student=student,
+        exam_id=attempt.exam_id,
+        reason=ExamChanceReason.RETAKE_25,
+        application__isnull=False,
+        application__kind=RetakeKind.RETAKE_25,
+        created_at__lte=started,
+    )
+    if not getattr(getattr(attempt, "exam", None), "is_retake", False):
+        # «Təkrar imtahan (25%)» növündə qeyd imtahanın özünə bağlıdır: kəsr eyni adlı dublikat kartda ola bilər.
+        grants = grants.filter(application__subject_id=subject_id)
     grant = (
-        ExamChanceGrant.objects.filter(
-            organization=organization,
-            student=student,
-            exam_id=attempt.exam_id,
-            reason=ExamChanceReason.RETAKE_25,
-            application__isnull=False,
-            application__subject_id=subject_id,
-            application__kind=RetakeKind.RETAKE_25,
-            created_at__lte=started,
-        )
+        grants
         .select_related("application")
         .order_by("-created_at")
         .first()

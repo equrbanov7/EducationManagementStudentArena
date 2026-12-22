@@ -219,7 +219,7 @@ class ExamAccessPolicyMixin:
         2. **Eyni gündə bir rəsmi imtahan** — bu imtahan final/midtermdirsə
            və tələbə həmin gün BAŞQA final/midterm verib(sə), yenisi bloklanır.
            İSTİSNA: imtahan mərkəzi bu imtahan üçün retake (əlavə cəhd) veribsə
-           (``StudentExamAttemptGrant``), gün qaydası tətbiq olunmur.
+           (``StudentExamAttemptGrant``) və ya imtahanın özü 25% təkrar imtahandırsa, gün qaydası tətbiq olunmur.
 
         Qaytarır: ``(bloklandı, lokalizə-səbəb)``. ``other_active`` — çağıran
         digər imtahanların açıq rəsmi cəhdlərini artıq oxuyubsa (``_open_attempts_split``).
@@ -245,7 +245,8 @@ class ExamAccessPolicyMixin:
         # Sahib 2026-10-27: «bir gündə birdən çox midterm vermək olsun» — gün qaydası YALNIZ final üçündür
         # (əvvəlki tələb də «final imtahanında gündə 1 fənn» idi); midterm nə bloklanır, nə də bloklayır.
         if getattr(self, "exam_type_extended", None) in SAME_DAY_LIMITED_CATEGORIES:
-            has_retake_grant = self.attempt_grants.filter(student=user).exists()
+            # «Təkrar imtahan (25%)» özü əlavə şansdır: nə gün qaydasına düşür, nə də başqa finalı bağlayır.
+            has_retake_grant = self.is_retake or self.attempt_grants.filter(student=user).exists()
             if not has_retake_grant:
                 from django.utils import timezone
 
@@ -257,6 +258,7 @@ class ExamAccessPolicyMixin:
                         status__in=ATTEMPT_FINISHED_STATUSES,
                         finished_at__date=today,
                         exam__exam_type_extended__in=tuple(SAME_DAY_LIMITED_CATEGORIES),
+                        exam__is_retake=False,
                     )
                     .exclude(exam_id=self.pk)
                     .exists()

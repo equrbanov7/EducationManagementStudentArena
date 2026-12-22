@@ -101,7 +101,7 @@
 
     // Final/midterm imtahanlarında hər sual üçün standart vaxt (Kahoot tipli
     // canlı axın üçündür) məntiqsizdir — kateqoriya seçiminə görə gizlədirik.
-    var SECURE_CATEGORY_VALUES = { final: true, midterm: true };
+    var SECURE_CATEGORY_VALUES = { final: true, midterm: true, retake_25: true };
 
     function initCategoryVisibility(form) {
         if (!form) {

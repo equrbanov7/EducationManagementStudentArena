@@ -344,7 +344,11 @@ def _build_exam_items(page_object_list, user, request, live_map):
                 "mechanic_type": mechanic_type,
                 "mechanic_label": _type_label(mechanic_type),
                 "category_type": category_type,
-                "category_label": _type_label(category_type) if category_type else "",
+                "category_label": (
+                    (exam.get_exam_type_extended_display() if exam.is_retake else _type_label(category_type))
+                    if category_type
+                    else ""
+                ),
                 "is_live": is_live,
                 "live": live_info,
                 "history_url": build_exam_history_url(exam, return_to=request.get_full_path()),

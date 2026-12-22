@@ -146,8 +146,8 @@ def exam_coverage_warnings(exam) -> list:
     if not getattr(exam, "pk", None) or not getattr(exam, "subject_id", None) or exam.organization_id is None:
         return []
     try:
-        if not _exam_writes_to_journal(exam):
-            return []
+        if not _exam_writes_to_journal(exam) or exam.is_retake:
+            return []  # 25%: tələbə köhnə dövrün jurnalındadır, balı şans qeydi ilə öz xanasına düşür
         from apps.exams.services.exam_journal_link import exam_group_ids, linked_offering_ids
 
         link_ids = linked_offering_ids(exam)

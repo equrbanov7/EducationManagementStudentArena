@@ -266,6 +266,11 @@ def exam_assignees_update(request, slug):
     handler = ACTIONS.get(action)
     if handler is None:
         return JsonResponse({"success": False, "error": pgettext(_CTX, "Naməlum əməliyyat.")}, status=400)
+    if exam.is_retake:  # alıcı = verilmiş 25% şansı; siyahıdan kənar təyinat şanssız tələbə yaradardı
+        message = pgettext(
+            _CTX, "25% təkrar imtahanın tələbələri «Redaktə et» pəncərəsində, fəndən kəsilənlər siyahısından seçilir."
+        )
+        return JsonResponse({"success": False, "error": message}, status=400)
 
     from apps.notifications.public import get_exam_assigned_user_ids
 

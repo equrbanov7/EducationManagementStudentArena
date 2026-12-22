@@ -24,6 +24,10 @@
             ns.subjectSelect.init(form);
         }
 
+        if (ns.retakeStudents) {
+            ns.retakeStudents.init(form); // «Təkrar imtahan (25%)» — fəndən kəsilənlər (2026-12-22)
+        }
+
         // Initialize Bootstrap selects for dynamically loaded form content
         if (window.EMSBootstrapSelect && typeof window.EMSBootstrapSelect.init === "function") {
             window.EMSBootstrapSelect.init(form);
@@ -143,6 +147,10 @@
             var supervision = form.querySelector('[name="supervision_enabled"]');
             rows.push([t("rowSupervision", gettext("Nəzarət")), (supervision && supervision.checked) ? t("on", gettext("Aktiv")) : t("off", gettext("Deaktiv"))]);
 
+            if (ns.retakeStudents && ns.retakeStudents.isRetake(form)) {
+                rows.push([t("rowTotal", gettext("Tələbə sayı (ümumi)")), String(ns.retakeStudents.selectedCount(form))]);
+                return rows;
+            }
             var isPublic = form.querySelector('[name="is_public"]');
             if (isPublic && isPublic.checked) {
                 rows.push([t("rowRecipients", gettext("Alıcılar")), t("publicAll", gettext("Hamıya açıq"))]);
@@ -201,6 +209,9 @@
         }
 
         function fetchConfirmTotal(overlay) {
+            if (ns.retakeStudents && ns.retakeStudents.isRetake(form)) {
+                return; // say siyahının özündəndir; qrup / jurnal xəbərdarlıqları 25%-ə aid deyil
+            }
             var isPublic = form.querySelector('[name="is_public"]');
             if (isPublic && isPublic.checked) {
                 return;

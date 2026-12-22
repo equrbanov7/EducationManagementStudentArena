@@ -1,0 +1,43 @@
+{% load i18n %}
+{% comment %}
+  «Təkrar imtahan (25%)» (sahib 2026-12-22) — «Kimlər üçün» addımı: seçilmiş fəndən kəsilən BÜTÜN tələbələr.
+  * Yalnız bu kateqoriyada görünür (forma `ew-is-retake` sinfi; qrup / fərdi tələbə / hamıya açıq bloku gizlənir).
+  * Siyahı `exams:retake_failed_students`-dən gəlir; seçilə bilməyən tələbə də görünür, səbəbi sətirdədir.
+  * Siyahı yüklənənə qədər saxlanmış seçim gizli sahələrdədir — «Yadda saxla» seçimi itirmir.
+  JS: exam_create_edit_modal/retake_students.js; stil: exam_wizard.css (`.ew-rt`). Server avtoritetdir.
+{% endcomment %}
+<div class="form-group form-group-full ew-rt" data-ew-retake-block
+     data-url="{% url 'exams:retake_failed_students' %}"
+     data-exam="{% if is_editing and exam %}{{ exam.slug }}{% endif %}"
+     data-text-no-subject="{% trans 'Əvvəlcə «Əsaslar» addımında fənni seçin.' context 'exams.retake_exam' %}"
+     data-text-loading="{% trans 'Kəsilən tələbələr yüklənir…' context 'exams.retake_exam' %}"
+     data-text-empty="{% trans 'Bu fəndən kəsilən tələbə tapılmadı.' context 'exams.retake_exam' %}"
+     data-text-no-match="{% trans 'Axtarışa uyğun tələbə yoxdur.' context 'exams.retake_exam' %}"
+     data-text-error="{% trans 'Siyahı yüklənmədi. İnterneti yoxlayıb yenidən cəhd edin.' context 'exams.retake_exam' %}"
+     data-text-required="{% trans 'Ən azı bir tələbə seçin.' context 'exams.retake_exam' %}"
+     data-text-main="{% trans 'Əsas imtahan' context 'exams.retake_exam' %}"
+     data-text-retake="{% trans '25%' context 'exams.retake_exam' %}"
+     data-text-locked="{% trans 'İmtahana başlayıb — siyahıdan çıxarılmır.' context 'exams.retake_exam' %}"
+     data-text-students="{% trans 'Tələbələr' context 'exams.retake_exam' %}">
+    <div class="ew-rt-head">
+        <label class="ew-label" for="createExamRetakeSearch">{{ form.retake_students.label }}</label>
+        <span class="ew-rt-count" role="status">{% trans "Seçilib" context "exams.retake_exam" %}: <b data-rt-selected>{{ form.retake_selected_ids|length }}</b> / <span data-rt-total>0</span></span>
+    </div>
+    <p class="ew-rt-note">{% trans "Yadda saxlayanda seçilmiş hər tələbəyə 25% imtahan şansı və fərdi PIN avtomatik verilir. Sənəd tələb olunmur. Əsas imtahan balı dəyişmir." context "exams.retake_exam" %}</p>
+    <div class="create-exam-search-wrap">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input type="text" id="createExamRetakeSearch" class="create-exam-search-input" data-rt-search autocomplete="off"
+               placeholder="{% trans 'Ad, istifadəçi adı və ya qrup üzrə axtar…' context 'exams.retake_exam' %}">
+    </div>
+    <label class="ew-rt-all" data-rt-all-wrap hidden>
+        <input type="checkbox" class="create-exam-item-checkbox" data-rt-all>
+        <span>{% trans "Göstərilənlərin hamısını seç" context "exams.retake_exam" %}</span>
+    </label>
+    <div class="ew-rt-list" data-rt-list></div>
+    <p class="ew-rt-state" data-rt-state hidden></p>
+    <button type="button" class="ew-btn ew-btn--ghost" data-rt-retry hidden>{% trans "Yenidən yüklə" context "exams.retake_exam" %}</button>
+    <div data-rt-initial>
+        {% for student_id in form.retake_selected_ids %}<input type="hidden" name="retake_students" value="{{ student_id }}">{% endfor %}
+    </div>
+    {% if form.retake_students.errors %}<div class="field-error">{{ form.retake_students.errors.0 }}</div>{% endif %}
+</div>

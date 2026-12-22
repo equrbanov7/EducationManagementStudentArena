@@ -27,6 +27,7 @@ from .exam_exclusions import excluded_users_within_assignment, requested_unit_id
 from .exam_journal_teacher import JournalTeacherFieldMixin
 from .exam_mixed_fields import MixedExamFieldsMixin
 from .exam_question_count import category_counts, decorate_widget, initial_count, resolve_submitted_count
+from .exam_retake_fields import RetakeExamFieldsMixin
 from .exam_subject_change import SubjectChangeGuardMixin
 
 User = get_user_model()
@@ -34,6 +35,7 @@ User = get_user_model()
 
 class ExamForm(
     SubjectChangeGuardMixin,
+    RetakeExamFieldsMixin,
     JournalTeacherFieldMixin,
     MixedExamFieldsMixin,
     CodingExamFieldsMixin,
@@ -271,6 +273,7 @@ class ExamForm(
                 ("", pgettext_lazy("exams.form.exam.placeholder", "exam_type_extended_none"))
             ] + extended_choices
             self._lock_single_category(extended_choices)
+        self._init_retake()  # 2026-12-22: «Təkrar imtahan (25%)» növü
 
         if allow_organization_selection:
             from apps.organizations.models import Organization
@@ -454,7 +457,7 @@ class ExamForm(
         self.exam_category_locked = {"value": value, "label": label}
 
     def clean_exam_type_extended(self):
-        value = self.cleaned_data.get("exam_type_extended") or None
+        value = self._split_retake_category(self.cleaned_data.get("exam_type_extended") or None)
         locked = getattr(self, "exam_category_locked", None)
         if locked and not value:
             # Gizli input silinib/boşaldılıbsa da kateqoriya avtomatik «Sınaq»dır.
@@ -557,6 +560,7 @@ class ExamForm(
                 "subject",
                 pgettext_lazy("exams.form.exam.error", "subject_required_for_final_midterm"),
             )
+        self._clean_retake(cleaned_data)
         self._clean_journal_link(cleaned_data)  # müəllim seçilibsə fənn onun cari dövr fənlərindən olmalıdır
         # H-1 (2026-09-25): jurnala YALNIZ «Final» yazılır — fənnə bağlanan imtahanda kateqoriya
         # məcburidir ki, unudulmuş kateqoriya balı səssizcə itirməsin (və əvvəlki kimi əzməsin).

@@ -110,6 +110,9 @@
       if (shared && shared.subjectSelect && typeof shared.subjectSelect.init === "function") {
         shared.subjectSelect.init(form);
       }
+      if (shared && shared.retakeStudents) {
+        shared.retakeStudents.init(form);
+      }
       if (shared && shared.toggles && typeof shared.toggles.initCategoryVisibility === "function") {
         shared.toggles.initCategoryVisibility(form);
       }

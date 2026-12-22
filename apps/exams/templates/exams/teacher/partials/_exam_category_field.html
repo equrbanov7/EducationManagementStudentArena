@@ -28,7 +28,7 @@
         <div class="bootstrap-single-select">
             {{ form.exam_type_extended }}
         </div>
-        <small class="form-text">{% trans "İmtahanın kateqoriyasını seçin: Sınaq, Midterm və ya Final." context "exams.template.create_exam_modal_form" %}</small>
+        <small class="form-text">{% trans "İmtahanın kateqoriyasını seçin: Sınaq, Midterm və ya Final." context "exams.template.create_exam_modal_form" %}{% if form.can_choose_retake %} {% trans "Fəndən kəsilənlər üçün — «Təkrar imtahan (25%)»." context "exams.retake_exam" %}{% endif %}</small>
     {% endif %}
     {% if form.exam_type_extended.errors %}<div class="field-error">{{ form.exam_type_extended.errors.0 }}</div>{% endif %}
 </div>

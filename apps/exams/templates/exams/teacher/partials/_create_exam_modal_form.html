@@ -13,7 +13,7 @@
   söndürülmüş gizli sahə) saxta toggle kimi deyil, oxunan status kimi göstərilir;
   nəzarət bloklarının `style="display:…"` atributları `hidden`-ə keçdi (CSP).
 {% endcomment %}
-<form id="createExamModalForm" method="post" action="{{ request.get_full_path }}" novalidate data-exam-wizard
+<form id="createExamModalForm" method="post" action="{{ request.get_full_path }}" novalidate data-exam-wizard{% if form.is_retake %} class="ew-is-retake"{% endif %}
       data-editing="{% if is_editing %}1{% else %}0{% endif %}"
       data-assigned-count-url="{% url 'exams:assigned_student_count' %}"
       {% if wizard_error_step is not None and wizard_error_step != "" %}data-ew-error-step="{{ wizard_error_step }}"{% endif %}
@@ -254,7 +254,7 @@
                             {% if form.ai_difficulty_balance_enabled.errors %}<div class="field-error">{{ form.ai_difficulty_balance_enabled.errors.0 }}</div>{% endif %}
                         </div>
 
-                        <div class="form-group">
+                        <div class="form-group" data-ew-retake-hide>
                             <label class="ew-label" for="{{ form.max_attempts_per_user.id_for_label }}">{{ form.max_attempts_per_user.label }}</label>
                             {{ form.max_attempts_per_user }}
                             {% if form.max_attempts_per_user.errors %}<div class="field-error">{{ form.max_attempts_per_user.errors.0 }}</div>{% endif %}
@@ -288,7 +288,7 @@
                             {% if form.is_active.errors %}<div class="field-error">{{ form.is_active.errors.0 }}</div>{% endif %}
                         </div>
 
-                        <div class="form-group form-group-full">
+                        <div class="form-group form-group-full" data-ew-retake-hide>
                             <label class="modal-check-label modal-check-label--public">
                                 {{ form.is_public }}
                                 <span class="modal-check-label-text">{% trans "is_public" context "exams.template.create_exam_modal_form" %}
@@ -308,7 +308,7 @@
                             {% if form.enable_paint.errors %}<div class="field-error">{{ form.enable_paint.errors.0 }}</div>{% endif %}
                         </div>
 
-                        <div class="form-group form-group-full">
+                        <div class="form-group form-group-full" data-ew-retake-hide>
                             <div class="ew-fsec ew-fsec--stack">
                                 <span class="ew-fs-ic ew-fs-ic--success"><i class="fas fa-users" aria-hidden="true"></i></span>
                                 <h4>{% trans "access_rights" context "exams.template.create_exam_modal_form" %}</h4>
@@ -317,7 +317,8 @@
                             </div>
                         </div>
 
-                        <div id="createExamAccessRestrictions" class="form-group form-group-full create-exam-access-block">
+                        {% include "exams/teacher/partials/_exam_retake_students.html" %}
+                        <div id="createExamAccessRestrictions" class="form-group form-group-full create-exam-access-block" data-ew-retake-hide>
                             <div class="create-exam-access-grid">
                                 {% comment %}2026-09-14 (W4 `w4wizard`, R2): əsas seçici qrup REYESTRİDİR
                                    (OrgUnit GROUP, məs. «634 ing»). Köhnə imtahan kohortları (`StudentGroup`)
