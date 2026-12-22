@@ -60,7 +60,19 @@ gh repo edit "$REPO" --visibility public --accept-visibility-change-consequences
 OLD=$(gh run list -R "$REPO" --workflow ci.yml --branch main --event push -L 1 --json databaseId -q '.[0].databaseId' 2>/dev/null || echo "")
 PUSH_SRC="${EMS_PUSH_SRC:-main}"   # məs. EMS_PUSH_SRC=HEAD (worktree-dən)
 log "$PUSH_SRC → main push olunur..."
-git push origin "$PUSH_SRC:refs/heads/main"
+# Görünürlük dəyişəndən dərhal sonra GitHub repo-nu qısa müddət «disabled» göstərir (push 403 alır) —
+# repo yenidən əlçatan olana qədər gözlə və push-u bir neçə dəfə təkrarla (2026-12-22 hadisəsi).
+for i in $(seq 1 12); do
+  vis=$(gh repo view "$REPO" --json visibility -q .visibility 2>/dev/null || echo "?")
+  [ "$vis" = "PUBLIC" ] && git ls-remote origin HEAD >/dev/null 2>&1 && break
+  log "repo hələ hazır deyil ($vis) — gözlənilir..."; sleep 10
+done
+PUSHED=""
+for i in 1 2 3 4 5 6; do
+  if git push origin "$PUSH_SRC:refs/heads/main"; then PUSHED=1; break; fi
+  log "push alınmadı (cəhd $i) — 20 s sonra yenidən"; sleep 20
+done
+[ -n "$PUSHED" ] || { log "push alınmadı — pəncərə bağlanır"; exit 1; }
 
 # 3) Yeni run-u tap
 RUN=""
