@@ -537,6 +537,9 @@
                 clearFiles(root);
                 filterTargets(root, "");
                 autoGrow(byId("notifMessage"));
+                if (window.EMSPublishNotifPerson && window.EMSPublishNotifPerson.reset) {
+                    window.EMSPublishNotifPerson.reset(root);
+                }
                 sync(root);
             }, 0);
         });

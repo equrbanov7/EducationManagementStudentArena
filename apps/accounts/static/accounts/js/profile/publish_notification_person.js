@@ -66,7 +66,21 @@
         }
     }
 
-    window.EMSPublishNotifPerson = { state: state, mode: mode };
+    // Forma sıfırlananda əsas modulun YEGANƏ «reset» dinləyicisi (publish_notification.js) bunu çağırır —
+    // eyni EMSDelegate açarı iki faylda qeydə alınmır.
+    function resetPerson(root) {
+        if (!root) {
+            return;
+        }
+        var select = document.getElementById("pnPerson");
+        if (select && window.EMSBootstrapSelect && window.EMSBootstrapSelect.refresh) {
+            window.EMSBootstrapSelect.refresh(select);
+        }
+        applyMode(root);
+        applyWarning();
+    }
+
+    window.EMSPublishNotifPerson = { state: state, mode: mode, reset: resetPerson };
 
     if (!window.EMSReady || !window.EMSDelegate) {
         return;
@@ -87,22 +101,6 @@
         });
         D.on("change", "#notifWarning", function () {
             applyWarning();
-        });
-        D.on("reset", "#pnForm", function (event, form) {
-            var root = rootOf(form);
-            if (!root) {
-                return;
-            }
-            // Brauzer dəyərləri hadisədən SONRA qaytarır → növbəti tick-də tətbiq et.
-            window.setTimeout(function () {
-                var select = document.getElementById("pnPerson");
-                if (select && window.EMSBootstrapSelect && window.EMSBootstrapSelect.refresh) {
-                    window.EMSBootstrapSelect.refresh(select);
-                }
-                applyMode(root);
-                applyWarning();
-                sync(root);
-            }, 0);
         });
     });
 

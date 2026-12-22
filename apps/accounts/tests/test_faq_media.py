@@ -57,9 +57,9 @@ class FAQMediaAccessTests(TestCase):
         }
         self.assertTrue({"grades", "journal-limit", "grade-reconciliation"} <= visible)
         self.assertFalse({"teacher-journal-support", "room-monitor", "journal-entry", "schedule-admin"} & visible)
-        self.assertNotIn(
-            "tour-telebe", visible
-        )  # This member lacks the appeal and support operations in the full tour.
+        # Sahib 2026-12-22: rol filmi rol üzvlüyü ilə açılır — çəkiliş vaxtı olan əməliyyat bayraqları tələb olunmur
+        # (məcburi video səhifəsi ilə FAQ eyni filmi göstərməlidir).
+        self.assertIn("tour-telebe", visible)
         self.assertNotIn("tour-muellim", visible)
         media = {g.video for g in GUIDES if g.key in visible}
         self.assertIn("document-verify", media)
@@ -76,7 +76,8 @@ class FAQMediaAccessTests(TestCase):
         for ext in ("mp4", "vtt"):
             self.assertEqual(staff.head(_url("journal-entry", ext)).status_code, 200)
             self.assertEqual(staff.head(_url("journal-limit", ext)).status_code, 404)
-            self.assertEqual(staff.head(_url("tour-muellim", ext)).status_code, 404)
+            # Bu təşkilatda müəllim üzvüdür → müəllim filmi açıqdır (rol üzvlüyü kifayətdir, 2026-12-22).
+            self.assertEqual(staff.head(_url("tour-muellim", ext)).status_code, 200)
             self.assertEqual(staff.head(_url("tour-telebe", ext)).status_code, 404)
 
     def test_public_login_and_byte_ranges(self):
