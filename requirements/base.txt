@@ -8,30 +8,30 @@
 # ═══════════════════════════════════════════════════════════════════════════
 # CORE DJANGO
 # ═══════════════════════════════════════════════════════════════════════════
-Django==5.2.20  # security: 2026-12-12 CVE-2026-132092/115868/125673 (+6) — əvvəl PYSEC-2026-3717
+Django==6.1.4  # security: 2026-12-12 CVE-2026-132092/115868/125673 (+6) — əvvəl PYSEC-2026-3717
 # P2-10 (Codex audit, 2026-09-13): setuptools yalnız build-time deyil, image-də
 # runtime paketi kimi də qalır (pkg_resources istifadə edən asılılıqlar) —
 # CVE-2025-47273 (<78.1.1) və CVE-2024-6345 (<70.0) üçün alt hədd. Dəqiq pin
 # deyil, floor: Dockerfile.prod `pip install --upgrade setuptools` ilə ən
 # yenisini qurur, floor isə lokal venv/CI-də köhnə versiyanı keçirmir.
-setuptools>=84.1.0
+setuptools>=84.2.1
 sqlparse==0.6.1  # security: PYSEC-2026-3696..3699, CVE-2026-112307
-asgiref==3.11.0
-tzdata==2025.2
-typing_extensions==4.15.0
+asgiref==3.14.0
+tzdata==2026.6
+typing_extensions==4.16.0
 
 # ═══════════════════════════════════════════════════════════════════════════
 # DATABASE (PostgreSQL Support)
 # ═══════════════════════════════════════════════════════════════════════════
-dj-database-url==2.0.0
+dj-database-url==3.2.0
 
 # Legacy migration source (pure-Python MariaDB/MySQL client)
-PyMySQL==1.2.0  # read-only legacy MariaDB/MySQL source adapter
+PyMySQL==1.2.4  # read-only legacy MariaDB/MySQL source adapter
 
 # ═══════════════════════════════════════════════════════════════════════════
 # ENVIRONMENT VARIABLES
 # ═══════════════════════════════════════════════════════════════════════════
-python-dotenv==1.2.2
+python-dotenv==1.2.4
 
 # ═══════════════════════════════════════════════════════════════════════════
 # IMAGE PROCESSING
@@ -41,52 +41,52 @@ pillow==13.0.0
 # ═══════════════════════════════════════════════════════════════════════════
 # PRODUCTION SERVER & STATIC FILES
 # ═══════════════════════════════════════════════════════════════════════════
-whitenoise==6.5.0
+whitenoise==6.12.0
 
 # ═══════════════════════════════════════════════════════════════════════════
 # REALTIME / WEBSOCKETS (Live Exam - Kahoot Style)
 # ═══════════════════════════════════════════════════════════════════════════
 channels==4.3.2
 channels_redis==4.3.0
-daphne==4.2.2
+daphne==4.2.3
 # Opt-in alternativ ASGI server (ASGI_SERVER=uvicorn, ASGI_WORKERS=N — bax
 # docker/prod-entrypoint.sh, docs/operations/ASGI_SERVER.md). Defolt Daphne-dir.
 # uvicorn[standard] əvəzinə yalnız lazım olanlar: watchfiles/python-dotenv/PyYAML
 # prod image-ə düşmür. websockets → `websockets-sansio` impl; uvloop Windows-da yoxdur.
-uvicorn==0.53.0
-httptools==0.8.0
-websockets==17.1
-uvloop==0.22.1 ; sys_platform != "win32"
-redis==7.1.0
+uvicorn==0.58.0
+httptools==0.9.0
+websockets==17.4
+uvloop==0.24.0 ; sys_platform != "win32"
+redis==8.2.1
 
 # ═══════════════════════════════════════════════════════════════════════════
 # BACKGROUND TASK PROCESSING (Celery + Redis broker)
 # ═══════════════════════════════════════════════════════════════════════════
-celery==5.5.2
+celery==5.7.0
 
 # Channels/Daphne Dependencies (WebSocket Support)
-attrs==25.4.0
-autobahn==26.10.1  # security: CVE-2026-116579 (Brotli ölçü həddi bypass-ı); GHSA-pjh6-c8mg-3x7m
+attrs==26.1.0
+autobahn==26.11.2  # security: CVE-2026-116579 (Brotli ölçü həddi bypass-ı); GHSA-pjh6-c8mg-3x7m
 Automat==25.4.16
-cffi==2.0.0
+cffi==2.1.1
 constantly==23.10.4
-cryptography==50.0.2
+cryptography==51.0.1
 hyperlink==21.0.0
 Incremental==24.11.0
 pyasn1==0.6.5
 pyasn1_modules==0.4.2
-pycparser==2.23
-pyOpenSSL==26.4.0
-service-identity==24.2.0
+pycparser==3.12
+pyOpenSSL==26.5.1
+service-identity==26.1.0
 Twisted==26.10.0
-txaio==26.6.1  # autobahn 26.10.1 → txaio>=25.12.2
-zope.interface==8.1.1
+txaio==26.11.1  # autobahn 26.10.1 → txaio>=25.12.2
+zope.interface==8.7
 
 # ═══════════════════════════════════════════════════════════════════════════
 # PHONE NUMBER SUPPORT
 # ═══════════════════════════════════════════════════════════════════════════
-django-phonenumber-field==8.0.0
-phonenumbers==8.13.50
+django-phonenumber-field==9.1.0
+phonenumbers==9.0.45
 
 # ═══════════════════════════════════════════════════════════════════════════
 # SECURITY - RATE LIMITING
@@ -102,30 +102,30 @@ django-csp==4.0
 # DOCUMENT PROCESSING
 # ═══════════════════════════════════════════════════════════════════════════
 python-docx==1.2.0
-lxml==6.1.0
-pypdf==7.2.0            # PDF mətn çıxarışı (imtahan suallarının PDF-dən import edilməsi) — 6.21.2: CVE-2026-115572/115580/115585, 7.2.0: CVE-2026-150312 (PDF DoS) qapanır
-PyMuPDF==1.24.14       # PDF layout/anchor analizi, annotation cavabları, OCR geometry və source-faithful render
+lxml==6.2.1
+pypdf==7.4.2            # PDF mətn çıxarışı (imtahan suallarının PDF-dən import edilməsi) — 6.21.2: CVE-2026-115572/115580/115585, 7.2.0: CVE-2026-150312 (PDF DoS) qapanır
+PyMuPDF==2.3       # PDF layout/anchor analizi, annotation cavabları, OCR geometry və source-faithful render
 
 # ═══════════════════════════════════════════════════════════════════════════
 # QR CODE GENERATION (Live Exam Lobby)
 # ═══════════════════════════════════════════════════════════════════════════
-qrcode==8.2
+qrcode==8.3.1
 
 # ═══════════════════════════════════════════════════════════════════════════
 # HTTP CLIENT (Gemini/Piston inteqrasiyaları)
 # ═══════════════════════════════════════════════════════════════════════════
 requests==2.34.2
-urllib3==2.8.0
-idna==3.15
-charset-normalizer==3.4.4
-certifi==2026.10.19
+urllib3==2.8.1
+idna==3.22
+charset-normalizer==3.5.3
+certifi==2026.11.20
 
 # ═══════════════════════════════════════════════════════════════════════════
 # UTILITIES
 # ═══════════════════════════════════════════════════════════════════════════
-python-dateutil==2.9.0.post0
+python-dateutil==4.0.0
 six==1.17.0
-packaging==26.3
+packaging==26.4
 
 # ═══════════════════════════════════════════════════════════════════════════
 # SERIALIZATION
@@ -133,15 +133,15 @@ packaging==26.3
 # serializasiyası). ujson/cbor2/py-ubjson silindi — yalnız autobahn-ın
 # istifadə olunmayan WAMP extras-ları idi (Faza 3, audit 2026-07-02).
 # ═══════════════════════════════════════════════════════════════════════════
-msgpack==1.2.3
+msgpack==1.2.4
 # autobahn 26.x-in MƏCBURİ asılılıqları (WAMP serializer-ləri; biz istifadə etmirik, amma import zamanı tələb olunur)
-cbor2==6.1.4
-ujson==6.0.0
+cbor2==6.3.0
+ujson==6.1.0
 
 # ═══════════════════════════════════════════════════════════════════════════
 # MONITORING & METRICS
 # ═══════════════════════════════════════════════════════════════════════════
-prometheus-client==0.24.1
+prometheus-client==0.27.0
 
 # ═══════════════════════════════════════════════════════════════════════════
 # OBJECT STORAGE (S3-compatible: Linode Object Storage, AWS S3, MinIO)
