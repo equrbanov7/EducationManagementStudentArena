@@ -491,6 +491,12 @@
 #       (testuseraz1 … testuseraz20, parol koddadır — sahibin istəyi), kök «testqrupaz» qrupunda; ilk-giriş / OTP / profil
 #       tamamlama qapısı yoxdur. Məntiq create_quiz_test_accounts_20261120 ilə eynidir. `batch` boş — yarat; `batch=undo`
 #       — sil (apply=true + confirm=APPLY). Loga YALNIZ saylar (`quiz_test_az:`), parol çap olunmur.
+#   archive_test_accounts_20261222 — sahib 2026-12-22: bizim test üçün yaratdığımız hesabları ARXİVLƏ (silmə):
+#       dörd quiz dəsti (ad + işarə e-poçtu — testuser*/testuseraz*/testuserw*/testuseru*) və QA hesabları (qa.* +
+#       @qa.local / qa_live siyahısı); testuser1, testuser2, testteacher HEÇ VAXT toxunulmur. Mexanizm — mövcud
+#       «Hesabı dayandır» (is_active=False + blok izi, səbəb «Digər», müraciət RİM), açıq sessiyalar bitir.
+#       `batch` boş — önizləmə / apply (apply `batch=testarch-…` çap edir); `batch=undo` — ən son paketi, `batch=testarch-…`
+#       — həmin paketi geri qaytar (apply=false — önizləmə). Loga `test_archive:` sətirləri (test istifadəçi adları).
 #   create_quiz_test_accounts_20261120 — sahib 2026-11-20: quiz üçün 30 MÜVƏQQƏTİ test tələbə hesabı (testuser1 …
 #       testuser30, parol koddadır — sahibin istəyi), hamısı yeni kök «TestQrup» qrupunda (arxiv test proqramı, enrolled
 #       qeyd); ilk-giriş / OTP / profil tamamlama qapısı yoxdur. İdempotent (parol + blok yenilənir). `batch` boş —
@@ -815,6 +821,7 @@ on:
           - move_politologiya_rows_20261109
           - move_psixologiya_rows_20261115
           - move_ekologiya_rows_20261117
+          - archive_test_accounts_20261222
           - create_quiz_test_accounts_20261120
           - create_quiz_test_accounts_az_20261203
           - create_quiz_test_accounts_w_20261212
@@ -2351,6 +2358,19 @@ jobs:
                 echo "batch yalnız 'undo' ola bilər" >&2; exit 2
               fi
               ;;
+            archive_test_accounts_20261222)
+              # Sahib 2026-12-22: test hesablarını «Hesabı dayandır» ilə arxivlə (testuser1/2 + testteacher qalır).
+              # batch boş — önizləmə / apply; batch=undo — ən son paket, batch=testarch-… — həmin paket geri qaytarılır.
+              actor="$(superadmin_actor)"; test -n "$actor" || { echo "aktiv superadmin tapılmadı" >&2; exit 1; }
+              echo "::add-mask::$actor"
+              args=(--org "$ORG" --actor "$actor")
+              if [ "$BATCH" = "undo" ]; then
+                args+=(--undo)
+              elif [ -n "$BATCH" ]; then
+                match "$BATCH" '^testarch-[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$' || { echo "batch: boş, 'undo' və ya testarch-…" >&2; exit 2; }
+                args+=(--undo --batch "$BATCH")
+              fi
+              ;;
             create_quiz_test_accounts_20261120)
               # Sahib 2026-11-20: quiz üçün 30 müvəqqəti test hesabı (testuser1..30, TestQrup; sabitlər koddadır).
               # batch boş — yarat / yenilə; batch=undo — bu əmrin yaratdıqlarını sil (apply=true + confirm=APPLY).
@@ -3772,6 +3792,17 @@ jobs:
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" -ne 0 ]; then
               grep -oE 'CommandError: [a-z_]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "archive_test_accounts_20261222" ]; then
+            # Loga YALNIZ «test_archive:» açar=dəyər sətirləri (test istifadəçi adları, saylar, paket id) və rədd kodu.
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^test_archive: [a-z_]+=[^[:space:]]+( [a-z_]+=[^[:space:]]+)*$' "$RUNNER_TEMP/out.log" | head -n 600 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" != 0 ]; then
+              grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
               rm -f "$RUNNER_TEMP/out.log"
               exit "$status"
             fi
