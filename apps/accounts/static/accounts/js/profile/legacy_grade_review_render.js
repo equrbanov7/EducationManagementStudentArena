@@ -71,6 +71,11 @@
         }
         host.innerHTML = "";
         (rows || []).forEach(function (row) {
+            // Bu görünüşdə heç bir sətri olmayan kateqoriya çipi göstərilmir (seçilibsə qalır,
+            // ki, istifadəçi onu söndürə bilsin) — məs. «Arayış üçün»-də canlı bal fərqi olmur.
+            if (!Number(row.total) && active.indexOf(row.code) === -1) {
+                return;
+            }
             var chip = el("button", "lgr-chip is-" + row.severity);
             // Uzun kateqoriya adı çipi bir neçə sətrə açırdı (sahib, 2026-09-09):
             // mətn tək sətirdə kəsilir, tam adı tooltip-də qalır.
@@ -176,14 +181,19 @@
         return cell;
     }
 
-    /** Canlı sistem güzgüsü — köçürmənin dəqiqliyi məhz burada görünür. */
+    /** İndiki sistemdəki bal — köhnə xanadakı kimi ADLANDIRILMIŞ rəqəm («İmtahan 8»). */
     function liveCell(row, labels) {
         var cell = document.createElement("td");
         if (!row.is_live) {
             cell.appendChild(el("span", "lgr-muted", labels.noLive));
             return cell;
         }
-        cell.appendChild(el("b", "lgr-live", row.live_exam_score));
+        var list = el("ul", "lgr-raw");
+        var item = el("li", "lgr-raw__item");
+        item.appendChild(el("span", "lgr-raw__key", labels.liveExam || labels.exam));
+        item.appendChild(el("b", "lgr-raw__value lgr-live", row.live_exam_score_display || row.live_exam_score));
+        list.appendChild(item);
+        cell.appendChild(list);
         return cell;
     }
 
@@ -197,6 +207,10 @@
         (row.categories || []).forEach(function (category) {
             var item = el("li", "lgr-reason is-" + category.severity);
             item.appendChild(el("span", "lgr-reason__label", category.label));
+            // Sətrin öz rəqəmləri ilə bir cümlə («Köhnə sistemdə imtahan balı 17, indiki sistemdə 8 — fərqlidir»).
+            if (category.reason) {
+                item.appendChild(el("span", "lgr-reason__text", category.reason));
+            }
             item.title = category.hint || "";
             list.appendChild(item);
         });

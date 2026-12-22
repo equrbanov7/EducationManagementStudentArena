@@ -105,18 +105,15 @@ def legacy_review_queue(request):
 def queue_payload(*, organization, user, filters, page_number=1, page_size=DEFAULT_PAGE_SIZE, can_review=False):
     """Növbə ekranının bütün cavabı — view və qiymət testləri EYNİ funksiyanı çağırır.
 
-    Sorğular (data həcmindən asılı deyil): sayğac aqreqatı + sıralanmış səhifə
-    ``pk``-ları + səhifənin 25 sətri + yoxlama tarixçəsi (prefetch).
+    Sorğular (data həcmindən asılı deyil): BİR oxuma (sayğaclar + süzgəclənmiş növbənin
+    sıralı ``pk``-ları, ``queue_snapshot``) + səhifənin sətirləri + yoxlama tarixçəsi.
+
+    Səhifələyici sıralı ``pk`` siyahısının ÖZÜ üzərində qurulur, ona görə «cədvəldə N
+    sətir, başlıqda M» uyğunsuzluğu konstruksiya etibarilə mümkün deyil (əvvəlki
+    ``_paginator`` qısayolu bu razılaşmaya söykənirdi).
     """
-    queryset = review_read.review_queue(
-        organization=organization,
-        user=user,
-        categories=filters["categories"],
-        filters=filters,
-    )
-    # İrəliləyiş və bütün kateqoriya çipləri BİR aqreqat sorğudan gəlir.
-    counts = counts_read.queue_counts(organization=organization, user=user, filters=filters)
-    paginator = _paginator(rows_read.ordered_ids(queryset, organization), page_size, filters, counts)
+    snapshot = counts_read.queue_snapshot(organization=organization, user=user, filters=filters)
+    paginator = Paginator(snapshot.ordered_ids, page_size)
     page = paginator.get_page(page_number)
     facts = rows_read.load_page(page.object_list, organization)
     return {
@@ -129,26 +126,9 @@ def queue_payload(*, organization, user, filters, page_number=1, page_size=DEFAU
         "total": paginator.count,
         "has_next": page.has_next(),
         "has_previous": page.has_previous(),
-        "progress": counts["progress"],
-        "categories": counts["categories"],
+        "progress": snapshot.counts["progress"],
+        "categories": snapshot.counts["categories"],
     }
-
-
-def _paginator(prepared, size, filters, counts):
-    """Səhifələyici — məlum olduqda öz ``COUNT``-unu təkrar ETMİR.
-
-    ``Paginator.count`` növbənin bütün süzgəclərlə ölçüsüdür; irəliləyiş
-    məxrəci isə eyni ölçüdür, sadəcə status süzgəci OLMADAN. Deməli status
-    seçilməyibsə iki rəqəm TƏRİFƏ GÖRƏ eynidir və ikinci dəfə saymağa ehtiyac
-    yoxdur (169 min sətirlik cədvəldə bu, bir tam skan deməkdir).
-
-    Status seçiləndə isə bazalar ayrılır — orada ``Paginator`` öz sayını özü
-    edir, yəni doğruluq «bilirik deyə» qısaldılmır.
-    """
-    paginator = Paginator(prepared, size)
-    if not filters.get("status"):
-        paginator.count = counts["progress"]["total"]
-    return paginator
 
 
 @never_cache

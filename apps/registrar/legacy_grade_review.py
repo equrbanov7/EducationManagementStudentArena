@@ -59,7 +59,6 @@ from .models.legacy_grade import LEGACY_GRADE_REVIEW_PERMISSION
 # Tərcümə konteksti hər çağırışda HƏRFİ sətirdir, dəyişən DEYİL: ``xgettext``
 # ``pgettext``-in kontekst arqumentini yalnız hərfi sətir olanda oxuya bilir —
 # dəyişən verilsə sətri SƏSSİZCƏ atır və mətn heç bir dilə çıxmır.
-
 # Range review uses source-aware predicates, not the importer's blanket 50 cap.
 
 
@@ -188,8 +187,10 @@ def _reviewed_fact_ids(organization, *, code: str = ""):
 
 
 def reviewed_condition(organization) -> Q:
-    """«Bu fakta ən azı bir qərar yazılıb» — sayğac və status süzgəcinin şərti."""
-    return Q(pk__in=_reviewed_fact_ids(organization))
+    """«Baxılıb» — qərar yazılıb VƏ son qərar «avtomatik təsdiq geri alındı» deyil."""
+    from .legacy_grade_auto_confirm import withdrawn_fact_ids  # dövri import olmasın deyə gec
+
+    return Q(pk__in=_reviewed_fact_ids(organization)) & ~Q(pk__in=withdrawn_fact_ids(organization))
 
 
 def _reviewed_under(organization, code: str) -> Q:
@@ -413,7 +414,9 @@ def review_queue(*, organization, user=None, categories=(), filters=None):
     ``categories`` boşdursa BÜTÜN kateqoriyalar; tanınmayan kod SƏSSİZCƏ
     atılmır — sadəcə heç nə seçmir, çünki xəritədə yoxdur.
     """
-    specs = category_map(organization)
+    from .legacy_grade_review_page import page_specs
+
+    specs = {spec.code: spec for spec in page_specs(category_specs(organization), (filters or {}).get("view"))}
     selected = [specs[code] for code in categories if code in specs] or list(specs.values())
     condition = Q(pk__in=())
     for spec in selected:
@@ -429,6 +432,9 @@ def apply_filters(queryset, *, organization, filters):
     məntiqi ilə işləyir, ona görə kaskadın hansı pilləsindən gəldiyinin fərqi
     yoxdur — hamısı ``offering.group``-un ata-ağacına düşür.
     """
+    from .legacy_grade_review_page import scope_to_view
+
+    queryset = scope_to_view(queryset, filters.get("view"))  # əsas / arayış görünüşü
     for key in ("faculty", "kafedra", "specialty", "group"):
         unit_id = str(filters.get(key) or "").strip()
         if unit_id:
@@ -499,21 +505,30 @@ def _latest_reviews(organization):
     ).order_by()
 
 
-def _apply_status_filter(queryset, status, organization):
+def status_condition(status, organization):
+    """«Baxış statusu» süzgəcinin şərti; tanınmayan / boş status → ``None`` (süzgəc yoxdur)."""
     from .legacy_grade_review_actions import REASON_CORRECTED
 
     if status == STATUS_PENDING:
-        return queryset.filter(~reviewed_condition(organization))
+        return ~reviewed_condition(organization)
     latest = _latest_reviews(organization)
     if status == STATUS_CORRECTED:
         latest = latest.filter(reason_code=REASON_CORRECTED)
     elif status == STATUS_VERIFIED:
         latest = latest.filter(decision=LegacyGradeReviewDecision.VERIFIED).exclude(reason_code=REASON_CORRECTED)
     elif status == STATUS_DISPUTED:
-        latest = latest.exclude(reason_code=REASON_CORRECTED).exclude(decision=LegacyGradeReviewDecision.VERIFIED)
+        from .legacy_grade_auto_confirm import REASON_AUTO_WITHDRAWN
+
+        latest = latest.exclude(reason_code__in=(REASON_CORRECTED, REASON_AUTO_WITHDRAWN))
+        latest = latest.exclude(decision=LegacyGradeReviewDecision.VERIFIED)
     else:
-        return queryset
-    return queryset.filter(pk__in=Subquery(latest.values("fact_id")))
+        return None
+    return Q(pk__in=Subquery(latest.values("fact_id")))
+
+
+def _apply_status_filter(queryset, status, organization):
+    condition = status_condition(status, organization)
+    return queryset if condition is None else queryset.filter(condition)
 
 
 def progress(*, organization, user=None, filters=None):
@@ -579,5 +594,6 @@ __all__ = [
     "review_conditions",
     "reviewed_condition",
     "review_queue",
+    "status_condition",
     "unit_subtree_ids",
 ]

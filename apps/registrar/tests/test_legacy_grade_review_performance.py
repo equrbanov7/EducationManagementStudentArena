@@ -22,16 +22,16 @@ from decimal import Decimal
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
-from apps.accounts.views.legacy_review.api import DEFAULT_PAGE_SIZE, _paginator
+from apps.accounts.views.legacy_review.api import queue_payload
 from apps.registrar import legacy_grade_review as review_read
 from apps.registrar import legacy_grade_review_counts as counts_read
-from apps.registrar import legacy_grade_review_rows as rows_read
 from apps.registrar.models import LegacyGradeMappingStatus
 from apps.registrar.tests.test_legacy_grade_review import _ReviewSetup
 from core.rls import bypass_rls
 
-#: Növbə ekranının BÜTÜN qiyməti: sayğac aqreqatı + səhifə + yoxlama tarixçəsi.
-#: Bu rəqəm məlumat həcmindən ASILI DEYİL — testlər bunu ayrıca sübut edir.
+#: Növbə ekranının BÜTÜN qiyməti: bir oxuma (sayğaclar + sıralı pk-lar) + səhifənin
+#: sətirləri + yoxlama tarixçəsi. Bu rəqəm məlumat həcmindən ASILI DEYİL — testlər
+#: bunu ayrıca sübut edir.
 QUEUE_SCREEN_QUERY_BUDGET = 3
 
 
@@ -61,10 +61,8 @@ class QueueScreenCostTests(_ReviewSetup):
     """`legacy_review_queue` view-nun ETDİYİ işin eynisi, sorğu sayğacı ilə.
 
     View-nun özünü çağırmırıq (o, sessiya/tenant middleware-i tələb edir və bu
-    testin mövzusu icazə deyil, QİYMƏTDİR); əvəzində view-nun işlətdiyi EYNİ
-    funksiyalar eyni ardıcıllıqla çağırılır — ``_paginator`` və ``queue_counts``
-    birbaşa view modulundan import olunur ki, view dəyişəndə test də onunla
-    birlikdə sürüşsün.
+    testin mövzusu icazə deyil, QİYMƏTDİR); əvəzində view-nun gövdəsi olan
+    ``queue_payload`` birbaşa çağırılır — view dəyişəndə test də onunla sürüşür.
     """
 
     def _seed(self, count, *, start=1):
@@ -80,25 +78,7 @@ class QueueScreenCostTests(_ReviewSetup):
     def _queue_screen(self, filters=None, page=1):
         """View-nun gövdəsi — cavabın hər hissəsi həqiqətən istehsal olunur."""
         filters = filters if filters is not None else _filters()
-        queryset = review_read.review_queue(
-            organization=self.org,
-            user=None,
-            categories=filters["categories"],
-            filters=filters,
-        )
-        prepared = rows_read.order_by_severity(
-            rows_read.prepared_page_queryset(queryset, self.org),
-            self.org,
-        )
-        counts = counts_read.queue_counts(organization=self.org, user=None, filters=filters)
-        paginator = _paginator(prepared, DEFAULT_PAGE_SIZE, filters, counts)
-        page_obj = paginator.get_page(page)
-        return {
-            "results": rows_read.serialize_page(page_obj.object_list, self.org, can_correct=True),
-            "total": paginator.count,
-            "progress": counts["progress"],
-            "categories": counts["categories"],
-        }
+        return queue_payload(organization=self.org, user=None, filters=filters, page_number=page, can_review=True)
 
     def _measure(self):
         with CaptureQueriesContext(connection) as captured:
@@ -180,22 +160,14 @@ class QueueScreenCostTests(_ReviewSetup):
         )
 
 
-class PaginatorShortcutHonestyTests(_ReviewSetup):
-    """``_paginator`` qısayolu HƏMİŞƏ həqiqəti deməlidir.
+class PaginatorHonestyTests(_ReviewSetup):
+    """Səhifələyicinin sayı HƏMİŞƏ süzgəcin həqiqi sətir sayıdır.
 
-    ``_paginator`` status süzgəci seçilməyəndə ``Paginator.count``-u irəliləyiş
-    məxrəcindən götürür və bir tam skandan (169 min sətir) qaçır.  Qənaət realdır,
-    LAKİN o, iki modul arasında YAZILMAMIŞ razılaşmaya söykənir:
-    «irəliləyiş məxrəci == süzgəclənmiş növbənin həqiqi ölçüsü».
-
-    Düşmən baxışı bu razılaşmanın qorunmadığını sübut etdi: qısayol süzgəc
-    altında qəsdən yalançı ediləndə (``+ 7``) 36 testin HAMISI keçirdi.
-    Belə bir sürüşmə səssizdir və istifadəçiyə belə görünür — cədvəldə N sətir,
-    başlıqda və səhifələmədə M rəqəmi.
-
-    Bu dəst razılaşmanı bərabərlik kimi kilidləyir: hansı süzgəc qoyulursa
-    qoyulsun, ``paginator.count`` həmin süzgəcin HƏQİQİ sətir sayına bərabər
-    olmalıdır.
+    Əvvəl ``_paginator`` status süzgəci olmayanda ``Paginator.count``-u irəliləyiş
+    məxrəcindən götürürdü — iki modul arasında yazılmamış razılaşma. İndi səhifələyici
+    ``queue_snapshot``-ın sıralı ``pk`` siyahısının özü üzərində qurulur; bu dəst
+    hər süzgəcdə ``total``-un köhnə DB yolunun (``review_queue``) sayına bərabər
+    olduğunu kilidləyir.
     """
 
     def _seed_mixed(self):
@@ -217,56 +189,49 @@ class PaginatorShortcutHonestyTests(_ReviewSetup):
                 final_score=Decimal("42"),
             )
 
-    def _prepared_and_counts(self, filters):
-        queryset = review_read.review_queue(
-            organization=self.org,
-            user=None,
-            categories=filters["categories"],
-            filters=filters,
-        )
-        prepared = rows_read.order_by_severity(
-            rows_read.prepared_page_queryset(queryset, self.org),
-            self.org,
-        )
-        counts = counts_read.queue_counts(organization=self.org, user=None, filters=filters)
-        return prepared, counts
-
     def _assert_honest(self, filters, label):
-        prepared, counts = self._prepared_and_counts(filters)
-        paginator = _paginator(prepared, DEFAULT_PAGE_SIZE, filters, counts)
+        payload = queue_payload(organization=self.org, user=None, filters=filters, page_size=5)
+        expected = review_read.review_queue(
+            organization=self.org, user=None, categories=filters["categories"], filters=filters
+        ).count()
         self.assertEqual(
-            paginator.count,
-            prepared.count(),
+            payload["total"],
+            expected,
             f"{label}: səhifələyicinin sayı süzgəcin həqiqi sətir sayından FƏRQLİDİR "
             f"— istifadəçi cədvəldə bir rəqəm, başlıqda başqasını görər",
         )
+        self.assertEqual(payload["num_pages"], max(1, -(-expected // 5)), label)
 
-    def test_the_shortcut_is_honest_with_no_filter(self):
+    def test_the_count_is_honest_with_no_filter(self):
         with bypass_rls():
             self._seed_mixed()
             self._assert_honest(_filters(), "süzgəcsiz")
 
-    def test_the_shortcut_is_honest_under_a_category_filter(self):
-        """Kateqoriya süzgəci status süzgəci DEYİL — qısayol yenə də işləyir."""
+    def test_the_count_is_honest_under_a_category_filter(self):
         with bypass_rls():
             self._seed_mixed()
             self._assert_honest(_filters(categories=["conflict"]), "kateqoriya süzgəci")
 
-    def test_the_shortcut_is_honest_under_a_text_search(self):
+    def test_the_count_is_honest_under_a_text_search(self):
         with bypass_rls():
             self._seed_mixed()
             self._assert_honest(_filters(q="117"), "mətn axtarışı")
 
-    def test_the_shortcut_is_honest_under_a_status_filter(self):
-        """Status seçiləndə qısayol İŞLƏMİR — Paginator öz sayını özü etməlidir."""
+    def test_the_count_is_honest_under_a_status_filter(self):
         with bypass_rls():
             self._seed_mixed()
             self._assert_honest(_filters(status="pending"), "status süzgəci")
 
-    def test_the_shortcut_is_honest_when_filters_are_combined(self):
+    def test_the_count_is_honest_when_filters_are_combined(self):
         with bypass_rls():
             self._seed_mixed()
             self._assert_honest(
                 _filters(categories=["unresolved"], q="117"),
                 "kateqoriya + axtarış",
             )
+
+    def test_the_count_is_honest_in_both_page_views(self):
+        with bypass_rls():
+            self._seed_mixed()
+            for view in ("main", "reference"):
+                self._assert_honest(_filters(view=view), f"görünüş {view}")

@@ -1,4 +1,4 @@
-"""Dəqiqləşdirmə növbəsinin SAYĞACLARI — hamısı TƏK sorğuda.
+"""Dəqiqləşdirmə növbəsinin SAYĞACLARI və SIRASI — hamısı TƏK sorğuda.
 
 NİYƏ AYRI MODUL
 ---------------
@@ -6,31 +6,37 @@ NİYƏ AYRI MODUL
 (600 sətir) yaxındır. Sayğaclar isə öz-özlüyündə bir mövzudur: «növbədə nə qədər
 var, neçəsinə baxılıb, hansı çip neçə sətir göstərir».
 
-NİYƏ TƏK SORĞU
---------------
-Əvvəllər hər sayğac ayrıca ``COUNT`` idi: irəliləyiş 2 + kateqoriya 7×2 = **16
-sorğu**, hər biri 169 min faktlıq cədvəli baştan sona oxuyurdu. Süzgəci
-dəyişmək, səhifə çevirmək, çipə klikləmək — hamısı bu qiyməti ödəyirdi.
+TARİXÇƏ
+-------
+* Əvvəl hər sayğac ayrıca ``COUNT`` idi: 16 sorğu, hər biri 169 min faktı oxuyurdu.
+* Sonra hamısı bir ``COUNT(*) FILTER (WHERE …)`` aqreqatına yığıldı (1 sorğu). Amma
+  hər ``FILTER`` bütün faktlar üzərində bütün şərtləri yenidən hesablayırdı, səhifə
+  sorğusu isə eyni şərtlərlə cədvəli İKİNCİ dəfə oxuyub sıralayırdı (prod
+  2026-12-22: ilk səhifə 33,7 s).
+* İndi (2026-12-22) **bir oxuma**: cədvəl bir dəfə oxunur, YALNIZ növbəyə düşən
+  sətirlər (hansısa kateqoriyada olanlar — prod-da ~23 min / 169 min) qayıdır, hər
+  biri üçün kateqoriya bayraqları ilə. Sayğaclar, irəliləyiş və sıralanmış ``pk``
+  siyahısı bu dar nəticədən Python-da çıxarılır; səhifənin 25 sətri sonra ayrıca
+  (``legacy_grade_review_rows.load_page``) yüklənir.
 
-Halbuki bütün sayğaclar EYNİ bazadan çıxır və yalnız şərtləri ilə fərqlənir.
-Postgres-in ``COUNT(*) FILTER (WHERE …)`` konstruksiyası (Django-da
-``Count(filter=…)``) məhz bunun üçündür: cədvəl BİR DƏFƏ oxunur, hər sətir isə
-eyni anda bütün şərtlərdən keçirilir.
+⚠️ DOĞRULUQ: şərtlər burada YENİDƏN YAZILMIR. Hər bayraq ``CategorySpec.condition``-un
+ÖZÜDÜR (``CASE WHEN şərt THEN true ELSE false``), yəni ``FILTER (WHERE şərt)`` ilə
+eyni üç-qiymətli məntiq: ``NULL`` sayılmır. Sıra da köhnə ``order_by_severity`` ilə
+eynidir: əvvəl şiddət dərəcəsi, sonra ``source_table``, ``source_pk`` — mətn sırası
+Python-da yox, BAZANIN collation-u ilə (sorğu onları DB-də sıralayır, şiddət
+isə üstündən sabit — stable — sıralama ilə tətbiq olunur). Köhnə və yeni yolun
+eyni nəticə verdiyi ``test_legacy_grade_review_equivalence``-də sübut olunur.
 
-⚠️ DOĞRULUQ: şərtlər burada YENİDƏN YAZILMIR. Hər sayğac
-``CategorySpec.condition``-un ÖZÜNÜ işlədir — yəni süzgəcin tapdığı sətirlə
-sayğacın saydığı sətir eyni ``Q`` obyektindən çıxır. Sayğac «təxmini» DEYİL,
-dəqiqdir.
-
-⚠️ ALIAS-LAR MÖVQEYƏ GÖRƏDİR (``t_0``, ``r_0``, …), kateqoriya koduna görə yox.
-Kateqoriyaların bir hissəsi ``LegacyGradeMappingStatus`` enum-undan doğulur;
-enum-a Python identifikatoru kimi yararsız kod (məsələn defisli) gələn gün
-kod-əsaslı alias SQL-i səssizcə sındırardı. Mövqe həmişə etibarlıdır.
+⚠️ SƏTİR ADLARI MÖVQEYƏ GÖRƏDİR (``f_0``, ``f_1``, …), kateqoriya koduna görə yox:
+kateqoriyaların bir hissəsi enum-dan doğulur və enum-a Python identifikatoru kimi
+yararsız kod gələn gün kod-əsaslı alias SQL-i səssizcə sındırardı.
 """
 
 from __future__ import annotations
 
-from django.db.models import Count, Q
+from typing import NamedTuple
+
+from django.db.models import BooleanField, Case, Q, Value, When
 
 from .legacy_grade_review import (
     SEVERITY_LABELS,
@@ -39,30 +45,28 @@ from .legacy_grade_review import (
     apply_filters,
     category_specs,
     reviewed_condition,
+    status_condition,
 )
+from .legacy_grade_review_page import page_specs
 
-_TOTAL = "t_"
-_REVIEWED = "r_"
-_QUEUE_TOTAL = "queue_total"
-_QUEUE_REVIEWED = "queue_reviewed"
+_FLAG = "f_"
+_REVIEWED = "rv_"
+_STATUS = "st_"
 
 #: Heç bir sətri seçməyən neytral şərt (``|=`` üçün başlanğıc dəyər).
 _NOTHING = Q(pk__in=())
 
 
-def _any_of(specs) -> Q:
-    condition = _NOTHING
-    for spec in specs:
-        condition |= spec.condition
-    return condition
+def _flag(condition):
+    return Case(When(condition, then=Value(True)), default=Value(False), output_field=BooleanField())
 
 
 def counted_base(*, organization, user=None, filters=None):
-    """Sayğacların ORTAQ bazası: struktur/fənn/müəllim/dövr/axtarış süzgəcləri.
+    """Sayğacların ORTAQ bazası: struktur/fənn/müəllim/dövr/axtarış/görünüş süzgəcləri.
 
-    ``status`` və ``severity`` QƏSDƏN çıxarılır — onlar sayğacın bazası deyil,
-    sayğacın ŞƏRTİ olur (aşağıda ``FILTER`` içinə düşür). Belə olmasa «baxılmayıb»
-    seçiləndə məxrəc də daralar və faiz həmişə 0 görünərdi.
+    ``status`` və ``severity`` QƏSDƏN çıxarılır — onlar bazanı deyil, sayğacın ŞƏRTİNİ
+    dəyişir. Belə olmasa «baxılmayıb» seçiləndə məxrəc də daralar və faiz həmişə 0
+    görünərdi.
     """
     scoped = dict(filters or {})
     scoped.pop("status", None)
@@ -74,45 +78,98 @@ def counted_base(*, organization, user=None, filters=None):
     )
 
 
-def _queue_condition(specs, filters) -> Q:
-    """İrəliləyiş məxrəcinin şərti: seçilmiş kateqoriyalar (+ şiddət süzgəci)."""
-    by_code = {spec.code: spec for spec in specs}
-    selected = [by_code[code] for code in (filters.get("categories") or ()) if code in by_code]
-    condition = _any_of(selected or specs)
-    severity = str(filters.get("severity") or "").strip()
-    if severity in SEVERITY_ORDER:
-        condition &= _any_of([spec for spec in specs if spec.severity == severity])
-    return condition
+class QueueSnapshot(NamedTuple):
+    """Bir oxumanın nəticəsi: səthin sayğac formatı + süzgəclənmiş növbənin sıralı ``pk``-ları."""
+
+    counts: dict
+    ordered_ids: list
 
 
-def queue_counts(*, organization, user=None, filters=None):
-    """İrəliləyiş + hər kateqoriyanın (ümumi, baxılmış) cütü — BİR sorğu.
+def _rank(flags, severity_of) -> int:
+    """``order_by_severity``-nin ``CASE``-i: ən ağır uyğun şiddətin sırası, yoxdursa sonuncu."""
+    for rank, severity in enumerate(SEVERITY_ORDER):
+        if any(flag and severity_of[index] == severity for index, flag in enumerate(flags)):
+            return rank
+    return len(SEVERITY_ORDER)
 
-    Nəticə: ``{"progress": {...}, "categories": [...]}`` — səthin gözlədiyi
-    formatın eynisi, sadəcə 16 sorğu əvəzinə bir dənə ilə.
+
+def queue_snapshot(*, organization, user=None, filters=None) -> QueueSnapshot:
+    """Növbə ekranının sayğacları + sıralı ``pk`` siyahısı — BİR sorğu.
+
+    ``ordered_ids`` ``review_queue`` + ``order_by_severity`` ilə eyni sətirlər, eyni
+    sıra (kateqoriya, şiddət və status süzgəci daxil); ``counts`` isə əvvəlki
+    ``queue_counts`` formatıdır (status süzgəcindən asılı deyil).
     """
     filters = dict(filters or {})
-    specs = category_specs(organization)
-    reviewed = reviewed_condition(organization)
+    all_specs = category_specs(organization)
+    shown = page_specs(all_specs, filters.get("view"))
+    shown_index = [all_specs.index(spec) for spec in shown]
+    severity_of = [spec.severity for spec in all_specs]
 
-    aggregates = {
-        _QUEUE_TOTAL: Count("pk", filter=_queue_condition(specs, filters)),
-        _QUEUE_REVIEWED: Count("pk", filter=_queue_condition(specs, filters) & reviewed),
-    }
-    for index, spec in enumerate(specs):
-        aggregates[f"{_TOTAL}{index}"] = Count("pk", filter=spec.condition)
-        aggregates[f"{_REVIEWED}{index}"] = Count("pk", filter=spec.condition & reviewed)
+    by_code = {spec.code: index for spec, index in zip(shown, shown_index)}
+    selected = [by_code[code] for code in (filters.get("categories") or ()) if code in by_code] or shown_index
+    severity = str(filters.get("severity") or "").strip()
+    severity_index = (
+        [index for index in shown_index if severity_of[index] == severity] if severity in SEVERITY_ORDER else None
+    )
+    status = status_condition(str(filters.get("status") or "").strip(), organization)
 
-    values = counted_base(organization=organization, user=user, filters=filters).aggregate(**aggregates)
+    annotations = {f"{_FLAG}{index}": _flag(spec.condition) for index, spec in enumerate(all_specs)}
+    annotations[_REVIEWED] = _flag(reviewed_condition(organization))
+    if status is not None:
+        annotations[_STATUS] = _flag(status)
+    # ⚠️ SIRA VACİBDİR: bayraqlar süzgəclərdən ƏVVƏL annotasiya olunur, növbə isə bayraqların
+    # özü ilə süzülür. ORM şərtə ``IS NOT NULL`` əlavə edib-etməməsini o anda mövcud join-ların
+    # növündən asılı qurur; şərt başqa süzgəcdən SONRA qurulsa, bağlanmamış və ya sxemsiz
+    # sətirlər üçün üç-qiymətli nəticə dəyişə bilir (bu, testdə tutulub). ``review_queue``
+    # da şərti əvvəl, struktur süzgəclərini sonra tətbiq edir — eyni sıra.
+    scoped = dict(filters)
+    scoped.pop("status", None)
+    scoped.pop("severity", None)
+    flagged = apply_filters(
+        annotated_facts(organization=organization, user=user).annotate(**annotations),
+        organization=organization,
+        filters=scoped,
+    )
+    in_any = _NOTHING
+    for index in shown_index:
+        in_any |= Q(**{f"{_FLAG}{index}": True})
+    rows = (
+        # Yalnız HANSISA göstərilən kateqoriyada olan sətirlər qayıdır: hər sayğacın şərti bu
+        # birləşmənin alt çoxluğudur, ona görə rəqəmlər dəyişmir.
+        flagged.filter(in_any)
+        # Mətn sırası DB collation-u ilə; şiddət sırası aşağıda sabit sıralama ilə.
+        .order_by("source_table", "source_pk", "pk").values_list("pk", *annotations)
+    )
 
-    total = values[_QUEUE_TOTAL] or 0
-    done = values[_QUEUE_REVIEWED] or 0
-    return {
+    flag_count = len(all_specs)
+    totals = dict.fromkeys(shown_index, 0)
+    reviewed = dict.fromkeys(shown_index, 0)
+    queue_total = queue_reviewed = 0
+    page = []
+    for row in rows:
+        pk, flags, is_reviewed = row[0], row[1 : flag_count + 1], row[flag_count + 1]
+        for index in shown_index:
+            if flags[index]:
+                totals[index] += 1
+                reviewed[index] += int(is_reviewed)
+        in_queue = any(flags[index] for index in selected) and (
+            severity_index is None or any(flags[index] for index in severity_index)
+        )
+        if not in_queue:
+            continue
+        queue_total += 1
+        queue_reviewed += int(is_reviewed)
+        if status is None or row[flag_count + 2]:
+            page.append((_rank(flags, severity_of), pk))
+    page.sort(key=lambda item: item[0])  # stable: eyni şiddətdə DB sırası qalır
+
+    counts = {
         "progress": {
-            "total": total,
-            "reviewed": done,
-            "pending": max(total - done, 0),
-            "percent": int(round(done * 100 / total)) if total else 0,
+            "total": queue_total,
+            "reviewed": queue_reviewed,
+            "pending": max(queue_total - queue_reviewed, 0),
+            "percent": int(round(queue_reviewed * 100 / queue_total)) if queue_total else 0,
         },
         "categories": [
             {
@@ -122,12 +179,18 @@ def queue_counts(*, organization, user=None, filters=None):
                 "severity": spec.severity,
                 "severity_label": str(SEVERITY_LABELS[spec.severity]),
                 "source": spec.source,
-                "total": values[f"{_TOTAL}{index}"] or 0,
-                "reviewed": values[f"{_REVIEWED}{index}"] or 0,
+                "total": totals[index],
+                "reviewed": reviewed[index],
             }
-            for index, spec in enumerate(specs)
+            for spec, index in zip(shown, shown_index)
         ],
     }
+    return QueueSnapshot(counts=counts, ordered_ids=[pk for _rank_value, pk in page])
 
 
-__all__ = ["counted_base", "queue_counts"]
+def queue_counts(*, organization, user=None, filters=None):
+    """İrəliləyiş + hər kateqoriyanın (ümumi, baxılmış) cütü — BİR sorğu."""
+    return queue_snapshot(organization=organization, user=user, filters=filters).counts
+
+
+__all__ = ["QueueSnapshot", "counted_base", "queue_counts", "queue_snapshot"]

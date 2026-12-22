@@ -43,6 +43,7 @@
             exam: D.exam || "",
             resit: D.resit || "",
             final: D.final || "",
+            liveExam: D.liveExam || "",
             progress: D.progress || "",
             progressOf: D.progressOf || ""
         };
@@ -55,7 +56,10 @@
         var progressText = root.querySelector("[data-lgr-progress-text]");
         var filters = root.querySelector("[data-lgr-filters]");
 
-        var state = { page: 1, categories: [], pickers: {}, pendingFact: "", lastPage: null };
+        var viewTabs = root.querySelectorAll("[data-lgr-view]");
+        var viewNotes = root.querySelectorAll("[data-lgr-view-note]");
+
+        var state = { page: 1, categories: [], pickers: {}, pendingFact: "", lastPage: null, view: "main" };
 
         function fetchJSON(url, options) {
             if (window.EMSCore && window.EMSCore.fetchJSON) {
@@ -104,6 +108,7 @@
             state.categories.forEach(function (code) {
                 params.append("category", code);
             });
+            params.set("view", state.view);
             params.set("page", String(state.page));
             params.set("page_size", root.dataset.pageSize || "25");
             return params;
@@ -166,6 +171,35 @@
             state.page = 1;
             load(opts && opts.quiet ? opts : null);
         }
+
+        /* Görünüş (sahib 2026-12-22): «Əsas iş siyahısı» — indiki tələbəyə bağlı sətirlər;
+           «Arayış üçün» — heç bir indiki qeydiyyata bağlanmayanlar. Kateqoriya seçimi görünüşə
+           aiddir, ona görə keçiddə sıfırlanır; digər süzgəclər hər iki görünüşdə işləyir. */
+        function showView(view) {
+            state.view = view === "reference" ? "reference" : "main";
+            Array.prototype.forEach.call(viewTabs, function (tab) {
+                if (tab.dataset.lgrView === state.view) {
+                    tab.setAttribute("aria-current", "page");
+                } else {
+                    tab.removeAttribute("aria-current");
+                }
+            });
+            Array.prototype.forEach.call(viewNotes, function (note) {
+                note.hidden = note.dataset.lgrViewNote !== state.view;
+            });
+        }
+
+        Array.prototype.forEach.call(viewTabs, function (tab) {
+            tab.addEventListener("click", function () {
+                if (tab.dataset.lgrView === state.view) {
+                    return;
+                }
+                showView(tab.dataset.lgrView);
+                state.categories = [];
+                reload();
+            });
+        });
+        showView("main");
 
         function toggleCategory(code) {
             var index = state.categories.indexOf(code);

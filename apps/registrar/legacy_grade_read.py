@@ -79,7 +79,12 @@ def _latest_review(fact):
 
 
 def _fact_dict(fact) -> dict:
+    from .legacy_grade_auto_confirm import REASON_AUTO_WITHDRAWN  # dövri import olmasın deyə gec
+
     latest = _latest_review(fact)
+    # Geri alınmış avtomatik təsdiq → yenidən «baxılmayıb».
+    if latest is not None and latest.reason_code == REASON_AUTO_WITHDRAWN:
+        latest = None
     decision = latest.decision if latest else "pending"
     review_required = latest is None or latest.decision != LegacyGradeReviewDecision.VERIFIED
     return {

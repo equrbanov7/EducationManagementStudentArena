@@ -23,6 +23,7 @@ from django.db.models import BooleanField, Case, IntegerField, Prefetch, Q, Valu
 from django.utils.translation import pgettext_lazy
 
 from .legacy_grade_review import SEVERITY_LABELS, category_specs
+from .legacy_grade_review_explain import explain, plain_number
 from .models import FinalGrade, LegacyGradeEvidenceKind, LegacyGradeReview, LegacyGradeReviewDecision
 
 # Tərcümə konteksti hər çağırışda HƏRFİ sətirdir, dəyişən DEYİL: ``xgettext``
@@ -48,6 +49,7 @@ _DECISION_LABELS = {
 }
 
 _PENDING_LABEL = pgettext_lazy("registrar.legacy_grade_review", "Baxılmayıb")
+_AUTO_MATCHED_LABEL = pgettext_lazy("registrar.legacy_grade_review", "Avtomatik təsdiqlənib")
 _NO_STUDENT_LABEL = pgettext_lazy("registrar.legacy_grade_review", "Qeydiyyata bağlanmayıb")
 
 #: Annotasiya adının prefiksi — sətir lüğətində kateqoriya kodlarına açılır.
@@ -91,6 +93,29 @@ def order_by_severity(queryset, organization):
     return ranked.order_by("severity_rank", "source_table", "source_pk")
 
 
+def load_page(ids, organization):
+    """Səhifənin ``pk``-ları → tam hazırlanmış faktlar, ``ids`` SIRASI ilə.
+
+    Perf 2026-12-22: əvvəl səhifə bir sorğuda həm sıralanır, həm də hər sətir üçün
+    ``select_related`` (tələbə, fənn, qrup, dövr, müəllim) + kateqoriya ``CASE``-ləri
+    qurulurdu — 169 min sətir genişləndirilir, sonra 25-i götürülürdü. İndi sıra və
+    sayğaclar ``legacy_grade_review_counts.queue_snapshot``-dan gəlir, ağır hissə isə
+    yalnız səhifənin 25 sətri üçün işləyir.
+
+    ``ids`` artıq aktorun əhatəsi və süzgəclərlə seçilib (``queue_snapshot``), ona
+    görə burada yalnız təşkilat sərhədi təkrarlanır — əhatə sorğuları ikinci dəfə
+    atılmır. Başqa təşkilatın id-si ötürülsə sadəcə tapılmır.
+    """
+    from .legacy_grade_review import annotated_facts
+
+    ids = list(ids)
+    if not ids:
+        return []
+    facts = prepared_page_queryset(annotated_facts(organization=organization).filter(pk__in=ids), organization)
+    by_pk = {fact.pk: fact for fact in facts}
+    return [by_pk[pk] for pk in ids if pk in by_pk]
+
+
 def prepared_page_queryset(queryset, organization):
     """Səhifə üçün hazır queryset: annotasiyalar + join-lar + yoxlama tarixçəsi."""
     reviews = LegacyGradeReview.objects.select_related("reviewed_by").order_by("created_at", "id")
@@ -122,6 +147,8 @@ def _matched_categories(fact, specs):
                     "code": spec.code,
                     "label": str(spec.label),
                     "hint": str(spec.hint),
+                    # Sətrin öz rəqəmləri ilə bir cümlə — «Niyə burada» xanasının əsas mətni.
+                    "reason": explain(fact, spec),
                     "severity": spec.severity,
                     "severity_label": str(SEVERITY_LABELS[spec.severity]),
                 }
@@ -138,11 +165,13 @@ def _worst_severity(categories):
 
 def _review_state(fact):
     """Sonuncu append-only qərar → təqdimat statusu (köhnə qərarlar silinmir)."""
+    from .legacy_grade_auto_confirm import REASON_AUTO_MATCHED, REASON_AUTO_WITHDRAWN
     from .legacy_grade_review import STATUS_CORRECTED, STATUS_DISPUTED, STATUS_PENDING, STATUS_VERIFIED
     from .legacy_grade_review_actions import REASON_CORRECTED
 
     history = getattr(fact, "_review_history", ()) or ()
-    if not history:
+    # Geri alınmış avtomatik təsdiq → sətir yenidən «Baxılmayıb» (tarixçə saxlanır).
+    if not history or history[-1].reason_code == REASON_AUTO_WITHDRAWN:
         return {
             "status": STATUS_PENDING,
             "status_label": str(_PENDING_LABEL),
@@ -150,9 +179,21 @@ def _review_state(fact):
             "reviewed_by": "",
             "reviewed_at": "",
             "note": "",
-            "history_count": 0,
+            "history_count": len(history),
         }
     latest = history[-1]
+    if latest.reason_code == REASON_AUTO_MATCHED:
+        # Sistem köhnə və indiki balın üst-üstə düşdüyünü görüb təsdiqləyib — qeyd görünür qalır.
+        return {
+            "status": STATUS_VERIFIED,
+            "status_label": str(_AUTO_MATCHED_LABEL),
+            "decision": latest.decision,
+            "decision_label": str(_AUTO_MATCHED_LABEL),
+            "reviewed_by": latest.reviewed_by_name or _person(latest.reviewed_by),
+            "reviewed_at": latest.created_at.date().isoformat() if latest.created_at else "",
+            "note": latest.note,
+            "history_count": len(history),
+        }
     if latest.reason_code == REASON_CORRECTED:
         status = STATUS_CORRECTED
     elif latest.decision == LegacyGradeReviewDecision.VERIFIED:
@@ -238,6 +279,7 @@ def serialize(fact, specs, *, can_correct=False):
         "final_score": _score_text(fact, "final_score_text", "final_score"),
         # ── Canlı sistem güzgüsü ──
         "live_exam_score": _live_score_text(live),
+        "live_exam_score_display": plain_number(live),
         "is_live": live is not None,
         # ── Kim / hara ──
         "student": _person(student) if student is not None else str(_NO_STUDENT_LABEL),
@@ -265,6 +307,7 @@ def serialize_page(facts, organization, *, can_correct=False):
 
 __all__ = [
     "annotate_categories",
+    "load_page",
     "order_by_severity",
     "prepared_page_queryset",
     "serialize",

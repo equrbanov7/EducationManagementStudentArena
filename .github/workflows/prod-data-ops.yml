@@ -497,6 +497,12 @@
 #       «Hesabı dayandır» (is_active=False + blok izi, səbəb «Digər», müraciət RİM), açıq sessiyalar bitir.
 #       `batch` boş — önizləmə / apply (apply `batch=testarch-…` çap edir); `batch=undo` — ən son paketi, `batch=testarch-…`
 #       — həmin paketi geri qaytar (apply=false — önizləmə). Loga `test_archive:` sətirləri (test istifadəçi adları).
+#   confirm_matching_legacy_grades_20261222 — sahib 2026-12-22: «Köçürülmüş nəticələrin dəqiqləşdirilməsi» növbəsində
+#       canlı imtahan balı köhnə balla (rəsmi yekun / sətrin öz balı / eyni qeydiyyatın başqa köhnə balı, dözüm 0.01)
+#       EYNİ olan sətirlərə «Təsdiqlənib» qərarı (rəyçi — təşkilatın sahibi, reason_code=auto_matched_live_score).
+#       Bal DƏYİŞMİR; artıq qərarı olan sətir atlanır. `batch` boş — önizləmə / apply (apply `batch=amlg-…` çap edir);
+#       `batch=undo` — ən son açıq paketi, `batch=amlg-…` — həmin paketi geri al (append-only «geri alındı» qərarı;
+#       apply=false — önizləmə). Loga YALNIZ `legacy_auto_confirm:` sətirləri (saylar, kateqoriya, cədvəl:pk).
 #   create_quiz_test_accounts_20261120 — sahib 2026-11-20: quiz üçün 30 MÜVƏQQƏTİ test tələbə hesabı (testuser1 …
 #       testuser30, parol koddadır — sahibin istəyi), hamısı yeni kök «TestQrup» qrupunda (arxiv test proqramı, enrolled
 #       qeyd); ilk-giriş / OTP / profil tamamlama qapısı yoxdur. İdempotent (parol + blok yenilənir). `batch` boş —
@@ -822,6 +828,7 @@ on:
           - move_psixologiya_rows_20261115
           - move_ekologiya_rows_20261117
           - archive_test_accounts_20261222
+          - confirm_matching_legacy_grades_20261222
           - create_quiz_test_accounts_20261120
           - create_quiz_test_accounts_az_20261203
           - create_quiz_test_accounts_w_20261212
@@ -2371,6 +2378,17 @@ jobs:
                 args+=(--undo --batch "$BATCH")
               fi
               ;;
+            confirm_matching_legacy_grades_20261222)
+              # Sahib 2026-12-22: canlı balı köhnə balla eyni olan növbə sətirlərini avtomatik təsdiqlə (bal dəyişmir).
+              # batch boş — önizləmə / apply; batch=undo — ən son açıq paket, batch=amlg-… — həmin paket geri alınır.
+              args=(--org "$ORG")
+              if [ "$BATCH" = "undo" ]; then
+                args+=(--undo)
+              elif [ -n "$BATCH" ]; then
+                match "$BATCH" '^amlg-[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$' || { echo "batch: boş, 'undo' və ya amlg-…" >&2; exit 2; }
+                args+=(--undo "$BATCH")
+              fi
+              ;;
             create_quiz_test_accounts_20261120)
               # Sahib 2026-11-20: quiz üçün 30 müvəqqəti test hesabı (testuser1..30, TestQrup; sabitlər koddadır).
               # batch boş — yarat / yenilə; batch=undo — bu əmrin yaratdıqlarını sil (apply=true + confirm=APPLY).
@@ -3800,6 +3818,17 @@ jobs:
             # Loga YALNIZ «test_archive:» açar=dəyər sətirləri (test istifadəçi adları, saylar, paket id) və rədd kodu.
             docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
             grep -E '^test_archive: [a-z_]+=[^[:space:]]+( [a-z_]+=[^[:space:]]+)*$' "$RUNNER_TEMP/out.log" | head -n 600 > "$RUNNER_TEMP/summary.log" || true
+            cat "$RUNNER_TEMP/summary.log"
+            if [ "${status:-0}" != 0 ]; then
+              grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true
+              rm -f "$RUNNER_TEMP/out.log"
+              exit "$status"
+            fi
+            rm -f "$RUNNER_TEMP/out.log"
+          elif [ "$COMMAND" = "confirm_matching_legacy_grades_20261222" ]; then
+            # Loga YALNIZ «legacy_auto_confirm:» açar=dəyər sətirləri (saylar, kateqoriya kodları, cədvəl:pk, paket id).
+            docker exec -i "$APP_CONTAINER" python manage.py "$COMMAND" "${args[@]}" > "$RUNNER_TEMP/out.log" 2>&1 || status=$?
+            grep -E '^legacy_auto_confirm: [a-z_]+=[^[:space:]]+( [a-z_]+=[^[:space:]]+)*$' "$RUNNER_TEMP/out.log" | head -n 200 > "$RUNNER_TEMP/summary.log" || true
             cat "$RUNNER_TEMP/summary.log"
             if [ "${status:-0}" != 0 ]; then
               grep -Eo 'CommandError: [a-z_0-9]+' "$RUNNER_TEMP/out.log" | head -n 1 || true

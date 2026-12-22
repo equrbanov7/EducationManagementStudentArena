@@ -258,8 +258,9 @@
 
 .lgr-reason {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 2px 6px;
     font-size: var(--ems-fs-sm);
     color: var(--ems-neutral-700);
 }
@@ -475,4 +476,40 @@
     .lgr-kpis.ems-kpis {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+}
+
+/* ── 2026-12-22: izah bloku, görünüş tab-ları, «Niyə burada» cümləsi ─────── */
+
+/* Sətrin öz rəqəmləri ilə izah — nöqtənin altından, etiketin altına düşür. */
+.lgr-reason__text {
+    flex-basis: 100%;
+    padding-left: 12px;
+    color: var(--ems-text);
+    line-height: 1.4;
+}
+
+.lgr-guide {
+    margin: 0;
+}
+
+.lgr-guide__title {
+    margin: 0 0 6px;
+    font-weight: 800;
+}
+
+.lgr-guide__list {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.lgr-guide__list li + li {
+    margin-top: 4px;
+}
+
+.lgr-views {
+    margin-bottom: 0;
+}
+
+.lgr-view-note {
+    margin: 0;
 }

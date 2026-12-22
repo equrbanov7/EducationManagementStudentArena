@@ -8,7 +8,7 @@ axtarışlı, DEBOUNCE-lu, LAZY səhifələnən, kaskadlı (fakültə → kafedr
 → qrup). Cədvəl və kartlar üçün SKELETON yükləyici var — «boş cədvəl» təəssüratı
 yaranmır. Bütün input-lar eyni hündürlükdədir (--ems-* token, CSS-də).
 {% endcomment %}
-<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/legacy_grade_review.css' %}?v=20260910-1">
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/legacy_grade_review.css' %}?v=20261222-1">
 
 {% if not s.has_access %}
   <p class="lgr__denied" role="status">{{ s.access_denied_message }}</p>
@@ -33,8 +33,38 @@ yaranmır. Bütün input-lar eyni hündürlükdədir (--ems-* token, CSS-də).
   {% comment %}⚠️ Başlıq BURADA yazılmır — kabinet qabığı bölmə adını
   `#profileSectionTitle` kimi render edir; ikisi birlikdə səhifədə İKİ eyni
   başlıq verirdi (sahib şikayəti, 2026-09-09).{% endcomment %}
-  {% trans "Köhnə sistemdən gətirilmiş imtahan nəticələri arasında yoxlanmalı olanlar burada toplanır. Siyahı hər dəfə sübut qatından yenidən hesablanır — dondurulmuş fayl deyil. Dəyər doğrudursa təsdiqləyin; səhvdirsə sənədli düzəliş yazın. Köhnə mənbə sətri heç bir halda üzərindən yazılmır." context "accounts.legacy_review" as lgr_subtitle %}
+  {% trans "Köhnə sistemdən köçürülmüş imtahan nəticələrindən yoxlanmalı olanlar burada toplanır. Köhnə sistemdəki dəyər heç vaxt silinmir və üzərindən yazılmır." context "accounts.legacy_review" as lgr_subtitle %}
   {% include "partials/ems_ui/_content_header.html" with header_subtitle=lgr_subtitle header_actions_include="accounts/profile/sections/_legacy_grade_review_actions.html" %}
+
+  {% comment %}İzah bloku (sahib 2026-12-22: «problemin nə olduğu aydın deyil») — səhifənin
+  nə üçün olduğu, sütunların mənası və nə etmək lazım olduğu. Texniki termin yoxdur.{% endcomment %}
+  <div class="ems-msg ems-msg--info lgr-guide">
+    <i class="fas fa-circle-info ems-msg__icon" aria-hidden="true"></i>
+    <div>
+      <p class="lgr-guide__title">{% trans "Bu səhifədə nə etməli?" context "accounts.legacy_review" %}</p>
+      <ul class="lgr-guide__list">
+        <li>{% trans "«Köhnə sistemdəki bal» — köhnə sistemdən olduğu kimi gətirilmiş ballar: giriş, imtahan, təkrar imtahan və yekun." context "accounts.legacy_review" %}</li>
+        <li>{% trans "«İndiki sistemdəki bal» — həmin tələbənin bu fənn üzrə hazırda sistemdə saxlanan imtahan balı." context "accounts.legacy_review" %}</li>
+        <li>{% trans "«Niyə burada» — sətrin niyə yoxlamaya düşdüyü, sətrin öz rəqəmləri ilə." context "accounts.legacy_review" %}</li>
+        <li>{% trans "İndiki bal doğrudursa — «Təsdiqlə». Səhvdirsə — «Düzəlt» (təsdiqedici sənədlə). Əmin deyilsinizsə — «Mübahisəli»." context "accounts.legacy_review" %}</li>
+      </ul>
+    </div>
+  </div>
+
+  {% comment %}İki görünüş (sahib 2026-12-22): əsas iş siyahısı — indiki tələbəyə bağlı
+  sətirlər; «Arayış üçün» — heç bir indiki qeydiyyata bağlanmayanlar (indiki ballara təsir
+  etmir). Sayğaclar, çiplər və irəliləyiş seçilmiş görünüşə aiddir.{% endcomment %}
+  <nav class="ems-tabs lgr-views" aria-label="{% trans 'Görünüş' context 'accounts.legacy_review' %}">
+    <button type="button" class="ems-tabs__btn" data-lgr-view="main" aria-current="page">
+      {% trans "Əsas iş siyahısı" context "accounts.legacy_review" %}
+    </button>
+    <button type="button" class="ems-tabs__btn" data-lgr-view="reference">
+      {% trans "Arayış üçün" context "accounts.legacy_review" %}
+    </button>
+  </nav>
+  <p class="ems-msg ems-msg--info lgr-view-note" data-lgr-view-note="reference" hidden>
+    {% trans "Bu sətirlər heç bir indiki tələbə qeydiyyatına bağlanmayıb və indiki ballara təsir etmir — yalnız arayış üçün göstərilir. Onların qrupu və fənni olmadığından struktur, fənn, müəllim və semestr süzgəcləri burada nəticə vermir; köhnə ID ilə axtarın." context "accounts.legacy_review" %}
+  </p>
 
   {% comment %}KPI — rəqəmləri `legacy_grade_review_render.js` `progress()`
   funksiyası `[data-ems-kpi-key]` üzərindən doldurur (server bu sətirləri
@@ -152,8 +182,8 @@ yaranmır. Bütün input-lar eyni hündürlükdədir (--ems-* token, CSS-də).
         <tr>
           <th scope="col">{% trans "Tələbə" context "accounts.legacy_review" %}</th>
           <th scope="col">{% trans "Fənn / qrup" context "accounts.legacy_review" %}</th>
-          <th scope="col">{% trans "Köhnə sistemdə (xam)" context "accounts.legacy_review" %}</th>
-          <th scope="col">{% trans "Canlı sistemdə" context "accounts.legacy_review" %}</th>
+          <th scope="col">{% trans "Köhnə sistemdəki bal" context "accounts.legacy_review" %}</th>
+          <th scope="col">{% trans "İndiki sistemdəki bal" context "accounts.legacy_review" %}</th>
           <th scope="col">{% trans "Niyə burada" context "accounts.legacy_review" %}</th>
           <th scope="col">{% trans "Baxış" context "accounts.legacy_review" %}</th>
           <th scope="col" class="lgr-th--actions">{% trans "Əməl" context "accounts.legacy_review" %}</th>
@@ -243,17 +273,18 @@ yaranmır. Bütün input-lar eyni hündürlükdədir (--ems-* token, CSS-də).
        data-prev="{% trans 'Əvvəlki' context 'accounts.legacy_review' %}"
        data-next="{% trans 'Sonrakı' context 'accounts.legacy_review' %}"
        data-page="{% trans 'Səhifə' context 'accounts.legacy_review' %}"
-       data-no-live="{% trans 'canlı bal yoxdur' context 'accounts.legacy_review' %}"
+       data-no-live="{% trans 'indiki sistemdə bal yoxdur' context 'accounts.legacy_review' %}"
        data-unlinked="{% trans 'Qeydiyyata bağlanmayıb — əvvəlcə sahibi müəyyənləşdirilməlidir.' context 'accounts.legacy_review' %}"
-       data-entry="{% trans 'giriş' context 'accounts.legacy_review' %}"
-       data-exam="{% trans 'imtahan' context 'accounts.legacy_review' %}"
-       data-resit="{% trans 'təkrar' context 'accounts.legacy_review' %}"
-       data-final="{% trans 'yekun' context 'accounts.legacy_review' %}"
+       data-entry="{% trans 'Giriş' context 'accounts.legacy_review' %}"
+       data-exam="{% trans 'İmtahan' context 'accounts.legacy_review' %}"
+       data-resit="{% trans 'Təkrar imtahan' context 'accounts.legacy_review' %}"
+       data-final="{% trans 'Yekun' context 'accounts.legacy_review' %}"
+       data-live-exam="{% trans 'İmtahan' context 'accounts.legacy_review' %}"
        data-saved="{% trans 'Yadda saxlanıldı.' context 'accounts.legacy_review' %}"
        data-note-short="{% trans 'Qeyd çox qısadır.' context 'accounts.legacy_review' %}"></div>
 </div>
 {% endif %}
 
-<script defer src="{% static 'accounts/js/profile/legacy_grade_review_render.js' %}?v=20260910-1"></script>
+<script defer src="{% static 'accounts/js/profile/legacy_grade_review_render.js' %}?v=20261222-1"></script>
 <script defer src="{% static 'accounts/js/profile/legacy_grade_review_actions.js' %}?v=20260910-1"></script>
-<script defer src="{% static 'accounts/js/profile/legacy_grade_review.js' %}?v=20261014-searchux"></script>
+<script defer src="{% static 'accounts/js/profile/legacy_grade_review.js' %}?v=20261222-1"></script>
