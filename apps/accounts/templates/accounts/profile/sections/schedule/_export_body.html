@@ -1,0 +1,36 @@
+{% comment %}«Filtrlə yüklə» pəncərəsinin sahələri (bax `_export.html`). Forma GET-dir — skript işləməsə də göndərilir.
+Fakültə / kafedra seçimi qrup və müəllim siyahısını `data-faculties` / `data-chairs` ilə daraldır
+(`_export_structure`, `schedule_export.js`).{% endcomment %}
+{% load i18n %}
+<form method="get" action="{% url 'accounts:schedule_manage_export' %}" id="seditExportForm" class="sedit-export-form" data-sedit-export-form>
+  <input type="hidden" name="period" value="{{ sec.period.pk }}">
+  <input type="hidden" name="w" value="{{ sec.week.offset }}">
+  <div class="ems-field">
+    <label class="ems-field__label" for="sedit-export-faculty">{% trans "Fakültə" context "accounts.schedule_manage" %}</label>
+    <div class="bootstrap-single-select bootstrap-single-select--ems">
+      <select class="form-select bootstrap-single-select__native" data-bootstrap-select id="sedit-export-faculty" name="faculty" data-sedit-export-parent="faculties"><option value="">{% trans "Hamısı" context "accounts.schedule_manage" %}</option>{% for row in sec.export_structure.faculties %}<option value="{{ row.id }}" data-key="{{ row.key }}">{{ row.name }}</option>{% endfor %}</select>
+    </div>
+  </div>
+  <div class="ems-field">
+    <label class="ems-field__label" for="sedit-export-chair">{% trans "Kafedra" context "accounts.schedule_manage" %}</label>
+    <div class="bootstrap-single-select bootstrap-single-select--ems">
+      <select class="form-select bootstrap-single-select__native" data-bootstrap-select data-live-search="true" id="sedit-export-chair" name="chair" data-sedit-export-parent="chairs"><option value="">{% trans "Hamısı" context "accounts.schedule_manage" %}</option>{% for row in sec.export_structure.chairs %}<option value="{{ row.id }}" data-key="{{ row.key }}">{{ row.name }}</option>{% endfor %}</select>
+    </div>
+  </div>
+  <div class="ems-field">
+    <label class="ems-field__label" for="sedit-export-group">{% trans "Qrup" context "accounts.schedule_manage" %}</label>
+    <div class="bootstrap-single-select bootstrap-single-select--ems">
+      <select class="form-select bootstrap-single-select__native" data-bootstrap-select data-live-search="true" id="sedit-export-group" name="group" data-sedit-export-child><option value="">{% trans "Hamısı" context "accounts.schedule_manage" %}</option>{% for row in sec.groups %}<option value="{{ row.id }}" data-faculties="{{ row.faculty_keys }}" data-chairs="{{ row.chair_keys }}"{% if sec.view_mode == "group" and row.id == sec.group.pk %} selected{% endif %}>{{ row.name }}</option>{% endfor %}</select>
+    </div>
+  </div>
+  <div class="ems-field">
+    <label class="ems-field__label" for="sedit-export-teacher">{% trans "Müəllim" context "accounts.schedule_manage" %}</label>
+    <div class="bootstrap-single-select bootstrap-single-select--ems">
+      <select class="form-select bootstrap-single-select__native" data-bootstrap-select data-live-search="true" id="sedit-export-teacher" name="teacher" data-sedit-export-child><option value="">{% trans "Hamısı" context "accounts.schedule_manage" %}</option>{% for row in sec.scope_teachers %}<option value="{{ row.id }}" data-faculties="{{ row.faculty_keys }}" data-chairs="{{ row.chair_keys }}"{% if sec.teacher and row.id == sec.teacher.pk|stringformat:"s" %} selected{% endif %}>{{ row.name }}</option>{% endfor %}</select>
+    </div>
+  </div>
+  <p class="ems-field__hint sedit-export-form__hint">
+    {% trans "Bir müəllim və ya bir qrup seçsəniz, faylda onun həftəlik cədvəli olur: günlər və saatlar üzrə, korpuslar rənglə ayrılır. Seçməsəniz, faylda açıq olan həftənin və bütün semestrin dərsləri siyahı ilə olur." context "accounts.schedule_manage" %}
+  </p>
+  <p class="ems-msg ems-msg--error sedit-export-form__error" data-sedit-export-error role="alert" hidden></p>
+</form>

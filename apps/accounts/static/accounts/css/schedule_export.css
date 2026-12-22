@@ -1,0 +1,63 @@
+/* «Cədvəl idarəetməsi» — Excel yükləmə düymələri (başlığın sağında) və «Filtrlə yüklə» pəncərəsi.
+   Düymə, sahə və pəncərə görünüşü `ems_ui`-dandır; burada yalnız yerləşmə var. */
+
+/* Xəta mətni düymələrin altındadır və blokun enini böyütmür (uzun mətn başlığı sıxmasın). */
+.sedit-export {
+    display: grid;
+    gap: var(--ems-sp-2, 6px);
+}
+
+.sedit-export__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-3, 8px);
+}
+
+.sedit-export__icon {
+    color: var(--ems-success-700);
+}
+
+.sedit-export__error {
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+}
+
+.sedit-export__error[hidden],
+.sedit-export-form__error[hidden] {
+    display: none;
+}
+
+/* Fayl hazırlanır: düymə rəngini saxlayır, yalnız solğunlaşır. */
+.ems-btn.is-export-busy {
+    opacity: 0.7;
+    cursor: progress;
+}
+
+/* ── «Filtrlə yüklə» pəncərəsi ──────────────────────────────────────────── */
+.sedit-export-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ems-sp-5, 12px);
+}
+
+.sedit-export-form__hint,
+.sedit-export-form__error {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+/* «Sıfırla» altlığın solunda, əsas əməllər sağda. */
+.sedit-export__reset {
+    margin-right: auto;
+}
+
+@media (max-width: 640px) {
+    .sedit-export-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sedit-export__buttons > .ems-btn {
+        flex: 1 1 auto;
+    }
+}

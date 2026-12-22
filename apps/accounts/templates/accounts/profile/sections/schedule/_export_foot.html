@@ -1,0 +1,7 @@
+{% load i18n %}
+<button type="button" class="ems-btn ems-btn--ghost sedit-export__reset" data-sedit-export-reset>{% trans "Sıfırla" context "ui.filters" %}</button>
+<button type="button" class="ems-btn" data-ems-overlay-close>{% trans "Ləğv et" context "ui.dialog" %}</button>
+<button type="submit" form="seditExportForm" class="ems-btn ems-btn--primary" data-sedit-export-submit>
+  <i class="fas fa-file-excel" aria-hidden="true"></i>
+  <span data-sedit-export-label>{% trans "Excel yüklə" context "accounts.schedule_manage" %}</span>
+</button>

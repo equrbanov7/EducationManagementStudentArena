@@ -23,9 +23,11 @@ CONTEXT MÜQAVİLƏSİ (`schedule_manage_section`; UI buna söykənir)
     subjects / teachers / week_types / slot_kinds / weekdays / shifts
     rooms / room_buildings / room_default_building — dialoqun «Korpus → Otaq» seçiciləri
     lesson_periods         — dialoqun «Dərs saatı» seçicisi
+    export_structure / export_actions / export_title / export_subtitle — Excel yükləmə düymələri + süzgəc pəncərəsi
     editor_url / reload_url
 """
 
+from collections import defaultdict
 from urllib.parse import urlencode
 
 from django.urls import reverse
@@ -204,6 +206,61 @@ def _nav_prefix(*, period, view_mode, group, teacher, selected_year):
     return "%s?%s&" % (reverse("accounts:profile"), urlencode(params))
 
 
+def _export_structure(organization, offerings, assignments, groups, teachers):
+    """«Filtrlə yüklə» pəncərəsinin seçimləri + onların bir-birinə bağlılığı (brauzerdə daraltmaq üçün).
+
+    Fakültə / kafedra sətirlərinə qısa ``key`` yazılır; qrup və müəllim sətirlərində ``faculty_keys`` /
+    ``chair_keys`` — aid olduqları açarlar. Tərif serverin ixrac süzgəci ilə eynidir (``management_slots``):
+    fakültə qrupun ağac yolundan, kafedra açılışın dərs yükündən. Müəllim üç yerdən tapılır: açılışın sahibi,
+    dərsin müəllimi, dərs yükü bölgüsü. Sorğu sayı sabitdir (seçim siyahılarına əlavə iki sorğu)."""
+    chair_map = schedule_exports.official_offering_chairs(offerings, organization.pk)
+    structure = schedule_exports.structure_choices(organization, offerings, chairs_by_offering=chair_map)
+    faculty_keys, chair_index = {}, {}
+    for rows, index in ((structure["faculties"], faculty_keys), (structure["chairs"], chair_index)):
+        for key, row in enumerate(rows):
+            row["key"] = index[str(row["id"])] = key
+    # Üst kafedranı seçəndə alt bölmələrinin dərsləri də düşür.
+    chair_keys = {
+        str(row["id"]): {chair_index[part] for part in row["path"].split("/") if part in chair_index} | {row["key"]}
+        for row in structure["chairs"]
+    }
+
+    def faculties_of(path):
+        return {faculty_keys[part] for part in (path or "").split("/") if part in faculty_keys}
+
+    group_chairs, teacher_chairs, teacher_faculties = defaultdict(set), defaultdict(set), defaultdict(set)
+
+    def link(teacher_id, chairs, path):
+        if teacher_id:
+            teacher_chairs[str(teacher_id)] |= chairs
+            teacher_faculties[str(teacher_id)] |= faculties_of(path)
+
+    for pk, group_id, path, owner_id, slot_teacher_id in (
+        offerings.order_by()
+        .values_list("pk", "group_id", "group__path", "instructor_id", "schedule_slots__instructor_id")
+        .distinct()
+    ):
+        chairs = set().union(*(chair_keys.get(chair, ()) for chair in chair_map.get(pk, ())))
+        group_chairs[group_id] |= chairs
+        link(owner_id, chairs, path)
+        link(slot_teacher_id, chairs, path)
+    if assignments is not None:
+        for teacher_id, chair_id, path in (
+            assignments.order_by().values_list("teacher_id", "row__task__chair_id", "row__groups__path").distinct()
+        ):
+            link(teacher_id, chair_keys.get(str(chair_id), set()), path)
+
+    def tokens(keys):
+        return " ".join(str(key) for key in sorted(keys))
+
+    for row in groups:
+        row["faculty_keys"], row["chair_keys"] = tokens(faculties_of(row["path"])), tokens(group_chairs[row["id"]])
+    for row in teachers:
+        row["faculty_keys"] = tokens(teacher_faculties[row["id"]])
+        row["chair_keys"] = tokens(teacher_chairs[row["id"]])
+    return structure
+
+
 def _selection(section, request, organization, period, *, permission):
     """Qrup / müəllim seçimi — YALNIZ aktorun ``permission`` əhatəsindən (fail-closed)."""
     from apps.organizations.models import OrgUnit
@@ -211,7 +268,7 @@ def _selection(section, request, organization, period, *, permission):
     # Redaktorun OXU görünüşü genişlənmiş əhatədir (kafedra fənni olan qruplar, FIX-D 2026-10-17).
     groups = list(
         schedule_manage.scoped_groups(request.user, organization, permission=permission, widened=True).values(
-            "id", "name"
+            "id", "name", "path"
         )
     )
     section["groups"] = groups
@@ -232,7 +289,7 @@ def _selection(section, request, organization, period, *, permission):
     teachers = _teachers_in_scope(scoped, organization=organization, period=period, assignments=assignments)
     section["scope_teachers"] = teachers
     if period and not getattr(request, "is_view_as", False):
-        section["export_structure"] = schedule_exports.structure_choices(organization, scoped)
+        section["export_structure"] = _export_structure(organization, scoped, assignments, groups, teachers)
 
     view_mode = "teacher" if (request.GET.get(PREFIX + "view") or "").strip() == "teacher" else "group"
     section["view_mode"] = view_mode
@@ -362,6 +419,10 @@ def build_schedule_manage_section(request, section, *, active_organization, allo
     section["teacher_pick_needed"] = view_mode == "teacher" and teacher is None
     _mark_editable(section["matrix"], {str(row["id"]) for row in section["groups"]}, enabled=section["can_edit"])
     _dialog_labels(section)
+    if section.get("export_structure") and section["groups"]:
+        section["export_actions"] = "accounts/profile/sections/schedule/_export.html"
+        section["export_title"] = pgettext(_CTX, "Cədvəli Excel-ə yüklə")
+        section["export_subtitle"] = f"{period.season_label}, {period.year_display}"
 
 
 def _mark_editable(matrix, group_ids, *, enabled):

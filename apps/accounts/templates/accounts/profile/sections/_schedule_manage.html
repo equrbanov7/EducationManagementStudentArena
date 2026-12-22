@@ -39,15 +39,11 @@ yoxdur), dinamik dəyərlər `data-*` atributları ilə ötürülür.{% endcomme
      data-teacher-id="{% if sec.teacher %}{{ sec.teacher.pk }}{% endif %}"
      data-can-edit="{{ sec.can_edit|yesno:'1,0' }}">
 
-  {% include "partials/ems_ui/_content_header.html" with header_subtitle=sec.header_subtitle header_note=sec.scope_label %}
+  {% include "partials/ems_ui/_content_header.html" with header_subtitle=sec.header_subtitle header_note=sec.scope_label header_actions_include=sec.export_actions %}
 
   {% include "partials/ems_ui/_kpi_row.html" with kpi_tiles=sec.kpi_tiles %}
 
   {% include "partials/ems_ui/_filter_bar.html" with filter_section="schedule-manage" filter_prefix=sec.filters.prefix filter_fields=sec.filters.fields filter_base_url=profile_base_url filter_auto=True filter_bootstrap=True %}
-
-  {% if sec.period and sec.export_structure %}
-    {% include "accounts/profile/sections/schedule/_export.html" %}
-  {% endif %}
 
   {% if not sec.groups %}
     {% trans "Səlahiyyət sahənizdə qrup yoxdur" context "accounts.schedule_manage" as no_group_title %}
@@ -140,6 +136,11 @@ yoxdur), dinamik dəyərlər `data-*` atributları ilə ötürülür.{% endcomme
        data-reason-short="{% trans 'Məcburi köçürmə üçün ən azı 10 simvolluq səbəb yazın (auditə düşür).' context 'accounts.schedule_manage' %}"
        data-pick-cancel="{% trans 'Köçürmə ləğv edildi.' context 'accounts.schedule_manage' %}"></div>
 </div>
+
+{% if sec.export_actions %}
+{# ── Excel yükləmə: süzgəc pəncərəsi (yalnız-oxu görünüşündə də var) ─────── #}
+{% include "partials/ems_ui/_dialog.html" with dialog_id="seditExport" dialog_wide=True dialog_title=sec.export_title dialog_subtitle=sec.export_subtitle dialog_body_include="accounts/profile/sections/schedule/_export_body.html" dialog_foot_include="accounts/profile/sections/schedule/_export_foot.html" %}
+{% endif %}
 
 {% if not sec.read_only %}
 {# ── Hüceyrə dialoqu (yarat / redaktə et) ────────────────────────────────── #}
