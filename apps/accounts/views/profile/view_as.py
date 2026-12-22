@@ -16,6 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from core.person_names import person_label
 from core.rls import bypass_rls
+from core.roles import ORG_ROLE_DISPLAY_LABELS, resolve_seeded_role_label
 from core.search_text import tolerant_q
 
 from ...models import ProfileRole
@@ -83,8 +84,13 @@ def _serialize_users(page_users, organization):
             if normalized == "alumni":
                 label = pgettext("accounts.view_as", "Məzun / arxiv")
             else:
-                label = PROFILE_ROLE_LABELS.get(
-                    normalized, (getattr(membership.role, "name", "") or "").replace("_", " ").title()
+                # 2026-12-22: siyahıda olmayan rollar İngiliscə «Dean Office Assistant» kimi çıxırdı → AZ ad.
+                raw = getattr(membership.role, "name", "") or ""
+                label = (
+                    PROFILE_ROLE_LABELS.get(normalized)
+                    or ORG_ROLE_DISPLAY_LABELS.get(raw.lower())
+                    or resolve_seeded_role_label(raw, getattr(membership.role, "display_name", "") or "")
+                    or raw.replace("_", " ").title()
                 )
             role_map.setdefault(membership.user_id, [])
             if label not in role_map[membership.user_id]:
