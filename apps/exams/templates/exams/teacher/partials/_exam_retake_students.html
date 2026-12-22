@@ -17,8 +17,7 @@
      data-text-required="{% trans 'Ən azı bir tələbə seçin.' context 'exams.retake_exam' %}"
      data-text-main="{% trans 'Əsas imtahan' context 'exams.retake_exam' %}"
      data-text-retake="{% trans '25%' context 'exams.retake_exam' %}"
-     data-text-locked="{% trans 'İmtahana başlayıb — siyahıdan çıxarılmır.' context 'exams.retake_exam' %}"
-     data-text-students="{% trans 'Tələbələr' context 'exams.retake_exam' %}">
+     data-text-locked="{% trans 'İmtahana başlayıb — siyahıdan çıxarılmır.' context 'exams.retake_exam' %}">
     <div class="ew-rt-head">
         <label class="ew-label" for="createExamRetakeSearch">{{ form.retake_students.label }}</label>
         <span class="ew-rt-count" role="status">{% trans "Seçilib" context "exams.retake_exam" %}: <b data-rt-selected>{{ form.retake_selected_ids|length }}</b> / <span data-rt-total>0</span></span>

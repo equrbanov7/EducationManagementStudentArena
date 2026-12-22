@@ -137385,3 +137385,135 @@ msgstr "Блокировать IP дата-центров при первом п
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda bulud/hostinq serverlərindən (AWS, Google Cloud, Azure, Hetzner və s.) gələn ünvan ilk şübhəli sorğuda (kəşfiyyat skanı, zərərli sorğu, «admin» girişi, parol çiləmə) dərhal müvəqqəti bloklanır. Adi sorğular (məs. VPN ilə daxil olan tələbə) bloklanmır; universitet şəbəkəsi heç vaxt bloklanmır. Söndürüləndə belə ünvanlar da adi xal qaydası ilə yoxlanır."
 msgstr "Если включено, адрес с облачных/хостинговых серверов (AWS, Google Cloud, Azure, Hetzner и др.) сразу временно блокируется при первом подозрительном запросе (разведывательное сканирование, вредоносный запрос, вход как «admin», перебор паролей). Обычные запросы (например, студент через VPN) не блокируются; сеть университета никогда не блокируется. Если выключено, такие адреса проверяются по обычному правилу баллов."
+
+msgctxt "exams.assignees"
+msgid "25% təkrar imtahanın tələbələri «Redaktə et» pəncərəsində, fəndən kəsilənlər siyahısından seçilir."
+msgstr "Студенты повторного экзамена 25% выбираются в окне «Редактировать» из списка не сдавших предмет."
+
+msgctxt "exams.form.exam.error"
+msgid "Tələbə seçimi düzgün deyil."
+msgstr "Неверный выбор студентов."
+
+msgctxt "exams.form.exam.error"
+msgid "Tələbələrə şans verilib — 25% imtahanının fənni dəyişdirilmir."
+msgstr "Студентам уже предоставлена попытка — предмет экзамена 25% изменить нельзя."
+
+msgctxt "exams.form.exam.label"
+msgid "Fəndən kəsilən tələbələr"
+msgstr "Студенты, не сдавшие предмет"
+
+msgctxt "exams.model.exam.choice.exam_type_extended"
+msgid "Təkrar imtahan (25%)"
+msgstr "Повторный экзамен (25%)"
+
+msgctxt "exams.model.exam.field"
+msgid "Təkrar imtahan (25%)"
+msgstr "Повторный экзамен (25%)"
+
+msgctxt "exams.retake_exam"
+msgid "25% şansı yoxlanıla bilmədi — nəzarətçiyə və ya İmtahan Mərkəzinə müraciət edin."
+msgstr "Не удалось проверить попытку 25% — обратитесь к наблюдателю или в Экзаменационный центр."
+
+msgctxt "exams.retake_exam"
+msgid "25%%"
+msgstr "Повторный 25%%"
+
+msgctxt "exams.retake_exam"
+msgid "Ad, istifadəçi adı və ya qrup üzrə axtar…"
+msgstr "Поиск по имени, логину или группе…"
+
+msgctxt "exams.retake_exam"
+msgid "Artıq başqa 25% imtahanına seçilib: «{title}»."
+msgstr "Уже выбран(а) для другого экзамена 25%: «{title}»."
+
+msgctxt "exams.retake_exam"
+msgid "Axtarışa uyğun tələbə yoxdur."
+msgstr "Нет студентов, подходящих под поиск."
+
+msgctxt "exams.retake_exam"
+msgid "Bu fəndən kəsilən tələbə tapılmadı."
+msgstr "Студенты, не сдавшие этот предмет, не найдены."
+
+msgctxt "exams.retake_exam"
+msgid "Bu fənn üzrə 25% təkrar imtahan şansınız yoxdur — İmtahan Mərkəzinə müraciət edin."
+msgstr "У вас нет попытки повторного экзамена 25% по этому предмету — обратитесь в Экзаменационный центр."
+
+msgctxt "exams.retake_exam"
+msgid "Fəndən kəsilənlər üçün — «Təkrar imtahan (25%%)»."
+msgstr "Для не сдавших предмет — «Повторный экзамен (25%%)»."
+
+msgctxt "exams.retake_exam"
+msgid "Göstərilənlərin hamısını seç"
+msgstr "Выбрать всех показанных"
+
+msgctxt "exams.retake_exam"
+msgid "Kəsilən tələbələr yüklənir…"
+msgstr "Загружаются не сдавшие студенты…"
+
+msgctxt "exams.retake_exam"
+msgid "Seçilib"
+msgstr "Выбрано"
+
+msgctxt "exams.retake_exam"
+msgid "Seçilmiş tələbələrdən biri bu fəndən kəsilənlər siyahısında deyil."
+msgstr "Один из выбранных студентов не входит в список не сдавших этот предмет."
+
+msgctxt "exams.retake_exam"
+msgid "Siyahı yüklənmədi. İnterneti yoxlayıb yenidən cəhd edin."
+msgstr "Список не загрузился. Проверьте интернет и повторите попытку."
+
+msgctxt "exams.retake_exam"
+msgid "Yadda saxlayanda seçilmiş hər tələbəyə 25%% imtahan şansı və fərdi PIN avtomatik verilir. Sənəd tələb olunmur. Əsas imtahan balı dəyişmir."
+msgstr "При сохранении каждый выбранный студент автоматически получает попытку экзамена 25%% и личный PIN. Документ не требуется. Балл основного экзамена не меняется."
+
+msgctxt "exams.retake_exam"
+msgid "Yenidən yüklə"
+msgstr "Загрузить снова"
+
+msgctxt "exams.retake_exam"
+msgid "{name} imtahana əlavə olunmadı: {why}"
+msgstr "{name} не добавлен(а) к экзамену: {why}"
+
+msgctxt "exams.retake_exam"
+msgid "İmtahana başlamış tələbəni siyahıdan çıxarmaq olmaz."
+msgstr "Студента, начавшего экзамен, нельзя удалить из списка."
+
+msgctxt "exams.retake_exam"
+msgid "İmtahana başlayıb — siyahıdan çıxarılmır."
+msgstr "Экзамен начат — удалить из списка нельзя."
+
+msgctxt "exams.retake_exam"
+msgid "Ən azı bir tələbə seçin."
+msgstr "Выберите хотя бы одного студента."
+
+msgctxt "exams.retake_exam"
+msgid "Əsas imtahan"
+msgstr "Основной экзамен"
+
+msgctxt "exams.retake_exam"
+msgid "Əvvəlcə «Əsaslar» addımında fənni seçin."
+msgstr "Сначала выберите предмет на шаге «Основное»."
+
+msgctxt "registrar.retake_exam"
+msgid "Qayıbdan kəsilib"
+msgstr "Не допущен(а) из-за пропусков"
+
+msgctxt "registrar.retake_exam"
+msgid "Tələbə 25% təkrar imtahanın siyahısından çıxarıldı."
+msgstr "Студент удалён из списка повторного экзамена 25%."
+
+msgctxt "registrar.retake_exam"
+msgid "Yekun bal çatmır"
+msgstr "Не хватает итогового балла"
+
+msgctxt "registrar.retake_exam"
+msgid "İmtahandan kəsilib"
+msgstr "Не сдал(а) экзамен"
+
+msgctxt "registrar.retake_exam"
+msgid "Əsas imtahan balı yoxdur"
+msgstr "Нет балла основного экзамена"
+
+msgctxt "registrar.retake_exam"
+msgid "Əvvəlcə əsas imtahan balı yazılmalıdır."
+msgstr "Сначала нужно внести балл основного экзамена."

@@ -137163,3 +137163,135 @@ msgstr "Block data-centre IPs on the first suspicious event"
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda bulud/hostinq serverlərindən (AWS, Google Cloud, Azure, Hetzner və s.) gələn ünvan ilk şübhəli sorğuda (kəşfiyyat skanı, zərərli sorğu, «admin» girişi, parol çiləmə) dərhal müvəqqəti bloklanır. Adi sorğular (məs. VPN ilə daxil olan tələbə) bloklanmır; universitet şəbəkəsi heç vaxt bloklanmır. Söndürüləndə belə ünvanlar da adi xal qaydası ilə yoxlanır."
 msgstr "When on, an address from cloud/hosting servers (AWS, Google Cloud, Azure, Hetzner, etc.) is temporarily blocked at once on its first suspicious request (reconnaissance scan, malicious request, «admin» sign-in, password spraying). Ordinary requests (e.g. a student connecting via VPN) are not blocked; the university network is never blocked. When off, such addresses follow the usual points rule."
+
+msgctxt "exams.assignees"
+msgid "25% təkrar imtahanın tələbələri «Redaktə et» pəncərəsində, fəndən kəsilənlər siyahısından seçilir."
+msgstr "Students of a 25% resit exam are chosen in the “Edit” window from the list of those who failed."
+
+msgctxt "exams.form.exam.error"
+msgid "Tələbə seçimi düzgün deyil."
+msgstr "The student selection is not valid."
+
+msgctxt "exams.form.exam.error"
+msgid "Tələbələrə şans verilib — 25% imtahanının fənni dəyişdirilmir."
+msgstr "Students have already been given a chance — the subject of a 25% exam cannot be changed."
+
+msgctxt "exams.form.exam.label"
+msgid "Fəndən kəsilən tələbələr"
+msgstr "Students who failed the subject"
+
+msgctxt "exams.model.exam.choice.exam_type_extended"
+msgid "Təkrar imtahan (25%)"
+msgstr "Resit exam (25%)"
+
+msgctxt "exams.model.exam.field"
+msgid "Təkrar imtahan (25%)"
+msgstr "Resit exam (25%)"
+
+msgctxt "exams.retake_exam"
+msgid "25% şansı yoxlanıla bilmədi — nəzarətçiyə və ya İmtahan Mərkəzinə müraciət edin."
+msgstr "Your 25% chance could not be checked — contact the invigilator or the Exam Center."
+
+msgctxt "exams.retake_exam"
+msgid "25%%"
+msgstr "25%% resit"
+
+msgctxt "exams.retake_exam"
+msgid "Ad, istifadəçi adı və ya qrup üzrə axtar…"
+msgstr "Search by name, username or group…"
+
+msgctxt "exams.retake_exam"
+msgid "Artıq başqa 25% imtahanına seçilib: «{title}»."
+msgstr "Already selected for another 25% exam: “{title}”."
+
+msgctxt "exams.retake_exam"
+msgid "Axtarışa uyğun tələbə yoxdur."
+msgstr "No student matches the search."
+
+msgctxt "exams.retake_exam"
+msgid "Bu fəndən kəsilən tələbə tapılmadı."
+msgstr "No students who failed this subject were found."
+
+msgctxt "exams.retake_exam"
+msgid "Bu fənn üzrə 25% təkrar imtahan şansınız yoxdur — İmtahan Mərkəzinə müraciət edin."
+msgstr "You do not have a 25% resit chance for this subject — contact the Exam Center."
+
+msgctxt "exams.retake_exam"
+msgid "Fəndən kəsilənlər üçün — «Təkrar imtahan (25%%)»."
+msgstr "For those who failed the subject — “Resit exam (25%%)”."
+
+msgctxt "exams.retake_exam"
+msgid "Göstərilənlərin hamısını seç"
+msgstr "Select all shown"
+
+msgctxt "exams.retake_exam"
+msgid "Kəsilən tələbələr yüklənir…"
+msgstr "Loading students who failed…"
+
+msgctxt "exams.retake_exam"
+msgid "Seçilib"
+msgstr "Selected"
+
+msgctxt "exams.retake_exam"
+msgid "Seçilmiş tələbələrdən biri bu fəndən kəsilənlər siyahısında deyil."
+msgstr "One of the selected students is not on the list of those who failed this subject."
+
+msgctxt "exams.retake_exam"
+msgid "Siyahı yüklənmədi. İnterneti yoxlayıb yenidən cəhd edin."
+msgstr "The list did not load. Check your internet connection and try again."
+
+msgctxt "exams.retake_exam"
+msgid "Yadda saxlayanda seçilmiş hər tələbəyə 25%% imtahan şansı və fərdi PIN avtomatik verilir. Sənəd tələb olunmur. Əsas imtahan balı dəyişmir."
+msgstr "On saving, every selected student automatically gets a 25%% exam chance and a personal PIN. No document is required. The main exam score does not change."
+
+msgctxt "exams.retake_exam"
+msgid "Yenidən yüklə"
+msgstr "Reload"
+
+msgctxt "exams.retake_exam"
+msgid "{name} imtahana əlavə olunmadı: {why}"
+msgstr "{name} was not added to the exam: {why}"
+
+msgctxt "exams.retake_exam"
+msgid "İmtahana başlamış tələbəni siyahıdan çıxarmaq olmaz."
+msgstr "A student who has started the exam cannot be removed from the list."
+
+msgctxt "exams.retake_exam"
+msgid "İmtahana başlayıb — siyahıdan çıxarılmır."
+msgstr "Has started the exam — cannot be removed."
+
+msgctxt "exams.retake_exam"
+msgid "Ən azı bir tələbə seçin."
+msgstr "Select at least one student."
+
+msgctxt "exams.retake_exam"
+msgid "Əsas imtahan"
+msgstr "Main exam"
+
+msgctxt "exams.retake_exam"
+msgid "Əvvəlcə «Əsaslar» addımında fənni seçin."
+msgstr "First choose the subject in the “Basics” step."
+
+msgctxt "registrar.retake_exam"
+msgid "Qayıbdan kəsilib"
+msgstr "Failed due to absences"
+
+msgctxt "registrar.retake_exam"
+msgid "Tələbə 25% təkrar imtahanın siyahısından çıxarıldı."
+msgstr "The student was removed from the 25% resit exam list."
+
+msgctxt "registrar.retake_exam"
+msgid "Yekun bal çatmır"
+msgstr "Total score too low"
+
+msgctxt "registrar.retake_exam"
+msgid "İmtahandan kəsilib"
+msgstr "Failed the exam"
+
+msgctxt "registrar.retake_exam"
+msgid "Əsas imtahan balı yoxdur"
+msgstr "No main exam score"
+
+msgctxt "registrar.retake_exam"
+msgid "Əvvəlcə əsas imtahan balı yazılmalıdır."
+msgstr "The main exam score must be entered first."

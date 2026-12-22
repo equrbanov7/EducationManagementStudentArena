@@ -139056,3 +139056,135 @@ msgstr "Rechenzentrums-IPs beim ersten verdächtigen Ereignis sperren"
 msgctxt "core.runtime_settings"
 msgid "Yandırılanda bulud/hostinq serverlərindən (AWS, Google Cloud, Azure, Hetzner və s.) gələn ünvan ilk şübhəli sorğuda (kəşfiyyat skanı, zərərli sorğu, «admin» girişi, parol çiləmə) dərhal müvəqqəti bloklanır. Adi sorğular (məs. VPN ilə daxil olan tələbə) bloklanmır; universitet şəbəkəsi heç vaxt bloklanmır. Söndürüləndə belə ünvanlar da adi xal qaydası ilə yoxlanır."
 msgstr "Wenn aktiviert, wird eine Adresse von Cloud-/Hosting-Servern (AWS, Google Cloud, Azure, Hetzner usw.) beim ersten verdächtigen Request (Erkundungsscan, schädlicher Request, «admin»-Anmeldung, Passwort-Spraying) sofort vorübergehend gesperrt. Normale Requests (z. B. Studierende über VPN) werden nicht gesperrt; das Universitätsnetz wird nie gesperrt. Wenn deaktiviert, gilt für solche Adressen die übliche Punkteregel."
+
+msgctxt "exams.assignees"
+msgid "25% təkrar imtahanın tələbələri «Redaktə et» pəncərəsində, fəndən kəsilənlər siyahısından seçilir."
+msgstr "Die Studierenden einer 25%-Wiederholungsprüfung werden im Fenster „Bearbeiten“ aus der Liste der Durchgefallenen gewählt."
+
+msgctxt "exams.form.exam.error"
+msgid "Tələbə seçimi düzgün deyil."
+msgstr "Die Auswahl der Studierenden ist ungültig."
+
+msgctxt "exams.form.exam.error"
+msgid "Tələbələrə şans verilib — 25% imtahanının fənni dəyişdirilmir."
+msgstr "Die Studierenden haben bereits einen Versuch erhalten — das Fach der 25%-Prüfung ist nicht änderbar."
+
+msgctxt "exams.form.exam.label"
+msgid "Fəndən kəsilən tələbələr"
+msgstr "Studierende, die das Fach nicht bestanden haben"
+
+msgctxt "exams.model.exam.choice.exam_type_extended"
+msgid "Təkrar imtahan (25%)"
+msgstr "Wiederholungsprüfung (25 %)"
+
+msgctxt "exams.model.exam.field"
+msgid "Təkrar imtahan (25%)"
+msgstr "Wiederholungsprüfung (25 %)"
+
+msgctxt "exams.retake_exam"
+msgid "25% şansı yoxlanıla bilmədi — nəzarətçiyə və ya İmtahan Mərkəzinə müraciət edin."
+msgstr "Ihr 25%-Versuch konnte nicht geprüft werden — wenden Sie sich an die Aufsicht oder das Prüfungszentrum."
+
+msgctxt "exams.retake_exam"
+msgid "25%%"
+msgstr "25%%-Wiederholung"
+
+msgctxt "exams.retake_exam"
+msgid "Ad, istifadəçi adı və ya qrup üzrə axtar…"
+msgstr "Nach Name, Benutzername oder Gruppe suchen…"
+
+msgctxt "exams.retake_exam"
+msgid "Artıq başqa 25% imtahanına seçilib: «{title}»."
+msgstr "Bereits für eine andere 25%-Prüfung ausgewählt: „{title}“."
+
+msgctxt "exams.retake_exam"
+msgid "Axtarışa uyğun tələbə yoxdur."
+msgstr "Keine Studierenden entsprechen der Suche."
+
+msgctxt "exams.retake_exam"
+msgid "Bu fəndən kəsilən tələbə tapılmadı."
+msgstr "Es wurden keine Studierenden gefunden, die dieses Fach nicht bestanden haben."
+
+msgctxt "exams.retake_exam"
+msgid "Bu fənn üzrə 25% təkrar imtahan şansınız yoxdur — İmtahan Mərkəzinə müraciət edin."
+msgstr "Sie haben für dieses Fach keinen 25%-Wiederholungsversuch — wenden Sie sich an das Prüfungszentrum."
+
+msgctxt "exams.retake_exam"
+msgid "Fəndən kəsilənlər üçün — «Təkrar imtahan (25%%)»."
+msgstr "Für Durchgefallene — „Wiederholungsprüfung (25 %%)“."
+
+msgctxt "exams.retake_exam"
+msgid "Göstərilənlərin hamısını seç"
+msgstr "Alle angezeigten auswählen"
+
+msgctxt "exams.retake_exam"
+msgid "Kəsilən tələbələr yüklənir…"
+msgstr "Durchgefallene Studierende werden geladen…"
+
+msgctxt "exams.retake_exam"
+msgid "Seçilib"
+msgstr "Ausgewählt"
+
+msgctxt "exams.retake_exam"
+msgid "Seçilmiş tələbələrdən biri bu fəndən kəsilənlər siyahısında deyil."
+msgstr "Eine der ausgewählten Personen steht nicht auf der Liste der in diesem Fach Durchgefallenen."
+
+msgctxt "exams.retake_exam"
+msgid "Siyahı yüklənmədi. İnterneti yoxlayıb yenidən cəhd edin."
+msgstr "Die Liste wurde nicht geladen. Prüfen Sie die Internetverbindung und versuchen Sie es erneut."
+
+msgctxt "exams.retake_exam"
+msgid "Yadda saxlayanda seçilmiş hər tələbəyə 25%% imtahan şansı və fərdi PIN avtomatik verilir. Sənəd tələb olunmur. Əsas imtahan balı dəyişmir."
+msgstr "Beim Speichern erhält jede ausgewählte Person automatisch einen 25%%-Prüfungsversuch und eine persönliche PIN. Es ist kein Dokument nötig. Das Ergebnis der Hauptprüfung bleibt unverändert."
+
+msgctxt "exams.retake_exam"
+msgid "Yenidən yüklə"
+msgstr "Erneut laden"
+
+msgctxt "exams.retake_exam"
+msgid "{name} imtahana əlavə olunmadı: {why}"
+msgstr "{name} wurde nicht zur Prüfung hinzugefügt: {why}"
+
+msgctxt "exams.retake_exam"
+msgid "İmtahana başlamış tələbəni siyahıdan çıxarmaq olmaz."
+msgstr "Wer die Prüfung begonnen hat, kann nicht aus der Liste entfernt werden."
+
+msgctxt "exams.retake_exam"
+msgid "İmtahana başlayıb — siyahıdan çıxarılmır."
+msgstr "Prüfung begonnen — kann nicht entfernt werden."
+
+msgctxt "exams.retake_exam"
+msgid "Ən azı bir tələbə seçin."
+msgstr "Wählen Sie mindestens eine Person aus."
+
+msgctxt "exams.retake_exam"
+msgid "Əsas imtahan"
+msgstr "Hauptprüfung"
+
+msgctxt "exams.retake_exam"
+msgid "Əvvəlcə «Əsaslar» addımında fənni seçin."
+msgstr "Wählen Sie zuerst im Schritt „Grundlagen“ das Fach."
+
+msgctxt "registrar.retake_exam"
+msgid "Qayıbdan kəsilib"
+msgstr "Wegen Fehlzeiten nicht bestanden"
+
+msgctxt "registrar.retake_exam"
+msgid "Tələbə 25% təkrar imtahanın siyahısından çıxarıldı."
+msgstr "Die Person wurde von der Liste der 25%-Wiederholungsprüfung entfernt."
+
+msgctxt "registrar.retake_exam"
+msgid "Yekun bal çatmır"
+msgstr "Gesamtpunktzahl zu niedrig"
+
+msgctxt "registrar.retake_exam"
+msgid "İmtahandan kəsilib"
+msgstr "Prüfung nicht bestanden"
+
+msgctxt "registrar.retake_exam"
+msgid "Əsas imtahan balı yoxdur"
+msgstr "Kein Ergebnis der Hauptprüfung"
+
+msgctxt "registrar.retake_exam"
+msgid "Əvvəlcə əsas imtahan balı yazılmalıdır."
+msgstr "Zuerst muss das Ergebnis der Hauptprüfung eingetragen werden."
