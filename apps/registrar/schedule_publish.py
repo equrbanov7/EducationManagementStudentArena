@@ -39,6 +39,7 @@ from django.utils.translation import pgettext
 from apps.registrar import campus, schedule_conflicts, schedule_lock, schedule_manage, schedule_slot_teachers
 from apps.registrar.models import AcademicStatus, ScheduleSlot, SlotKind, StudentAcademicRecord, WeekType
 from apps.registrar.schedule import effective_instructor_id, stored_instructor_id
+from apps.registrar.schedule_buildings import BuildingIndex
 
 logger = logging.getLogger(__name__)
 
@@ -90,6 +91,7 @@ def _clean(slot) -> dict | None:
         "week_type": week_type,
         "kind": kind,
         "room": str(slot.get("room") or "").strip()[:64],
+        "room_building": str(slot.get("room_building") or "").strip()[:120],
         # «12» / 12 / None → pk (müqayisə və yazı eyni tipdə getsin); yararsız dəyər → None (jurnal sahibi).
         "teacher_id": schedule_slot_teachers.user_pk(slot.get("teacher_id")),
         "stream": str(slot.get("stream") or ""),
@@ -119,8 +121,9 @@ def _conflict_row(kind, new, other, offerings, labels) -> dict:
     }
 
 
-def find_conflicts(*, organization, period, rows, offerings, replaced_ids) -> list[dict]:
-    """Yeni slotların canlı cədvəllə və öz aralarında toqquşmaları (heç nə yazmır)."""
+def find_conflicts(*, organization, period, rows, offerings, replaced_ids, buildings=None) -> list[dict]:
+    """Yeni slotların canlı cədvəllə və öz aralarında toqquşmaları (heç nə yazmır); otaq = ad + korpus."""
+    buildings = buildings or BuildingIndex(organization)
     existing = []
     labels = {}
     queryset = (
@@ -135,6 +138,7 @@ def find_conflicts(*, organization, period, rows, offerings, replaced_ids) -> li
             "end_time": slot.end_time,
             "week_type": slot.week_type,
             "room": (slot.room or "").strip().lower(),
+            "room_building": slot.room_building,
             "teacher_id": effective_instructor_id(slot),
             "group_id": slot.offering.group_id,
             "stream": "",
@@ -166,7 +170,9 @@ def find_conflicts(*, organization, period, rows, offerings, replaced_ids) -> li
                 found.append(_conflict_row(schedule_conflicts.KIND_GROUP, rows[index], other, offerings, labels))
             elif new["teacher_id"] and new["teacher_id"] == other["teacher_id"] and not same_stream:
                 found.append(_conflict_row(schedule_conflicts.KIND_TEACHER, rows[index], other, offerings, labels))
-            elif new["room"] and new["room"] == other["room"] and not same_stream:
+            elif not same_stream and buildings.same_room(
+                new["room"], new.get("room_building"), other["room"], other.get("room_building")
+            ):
                 found.append(_conflict_row(schedule_conflicts.KIND_ROOM, rows[index], other, offerings, labels))
     return found
 
@@ -245,12 +251,14 @@ def publish_slots(
     end_date = getattr(period, "end_date", None)
     if end_date and end_date < timezone.localdate():
         raise PublishError("period_closed", pgettext(_CTX, "Bu semestr bitib — cədvəl dərc edilə bilməz."))
+    buildings = BuildingIndex(organization)
     rows = []
     for raw in slots:
         row = _clean(raw)
         if row is None or row["offering_id"] not in offerings:
             raise PublishError("invalid", pgettext(_CTX, "Qaralamada yararsız slot var — yenidən yaradın."))
         row["instructor_id"] = stored_instructor_id(offerings[row["offering_id"]], row["teacher_id"])
+        row["room_building"] = buildings.canonical(row["room"], row["room_building"])
         rows.append(row)
     overrides = {row["instructor_id"] for row in rows if row["instructor_id"]}
     if overrides - schedule_slot_teachers.authorized_teacher_ids(organization, overrides):
@@ -268,7 +276,12 @@ def publish_slots(
         # paralel redaktor/dərc yoxlamanı keçib üst-üstə düşən slot yarada bilməz.
         schedule_lock.lock_schedule(organization.pk, getattr(period, "pk", None))
         conflicts = find_conflicts(
-            organization=organization, period=period, rows=rows, offerings=offerings, replaced_ids=ids
+            organization=organization,
+            period=period,
+            rows=rows,
+            offerings=offerings,
+            replaced_ids=ids,
+            buildings=buildings,
         )
         if conflicts:
             raise PublishError(
@@ -289,6 +302,7 @@ def publish_slots(
                     start_time=row["start_time"],
                     end_time=row["end_time"],
                     room=row["room"],
+                    room_building=row["room_building"],
                     week_type=row["week_type"],
                     kind=row["kind"],
                     created_by=actor if getattr(actor, "pk", None) else None,

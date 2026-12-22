@@ -19,7 +19,7 @@ yeni xanaya qoyulur. Müəllim = slotun EFFEKTİV müəllimi (`row.teacher`, 202
     </div>
     <p class="sedit-parked__meta">
       {{ row.group }}{% if row.teacher %} · {{ row.teacher }}{% endif %} ·
-      {{ row.weekday_label }} {{ row.start_time }}–{{ row.end_time }}{% if row.room %} · {{ row.room }}{% endif %}
+      {{ row.weekday_label }} {{ row.start_time }}–{{ row.end_time }}{% if row.room %} · {{ row.room_text|default:row.room }}{% endif %}
     </p>
     {% if row.park_reason %}<p class="sedit-parked__reason">{{ row.park_reason }}</p>{% endif %}
     <div class="sedit-parked__actions">
@@ -30,6 +30,8 @@ yeni xanaya qoyulur. Müəllim = slotun EFFEKTİV müəllimi (`row.teacher`, 202
     </div>
     <div class="sedit-suggest sedit-parked__suggest" data-sedit-parked-suggest="{{ row.id }}" hidden>
       <div class="sedit-suggest__list" data-sedit-suggest-list></div>
+      <p class="ems-msg ems-msg--error" data-sedit-parked-error role="alert" hidden></p>
+      {% include "accounts/profile/sections/schedule/_free_rooms.html" %}
     </div>
   </li>
   {% endfor %}

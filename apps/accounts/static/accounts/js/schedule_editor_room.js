@@ -9,11 +9,14 @@
  * QAYDALAR
  *   · yeni xana → korpus qrupun ixtisas korpusu (`data-default-building`; müəllim görünüşündə qrup dialoqda
  *     seçildiyi üçün `action=plan` cavabının `campus`-u — `applyDefault`, planlayıcı çağırır);
- *   · redaktə → kartın otağının korpusu (eyni ad bir neçə korpusdadırsa əvvəl qrupun korpusu); otaq
- *     reyestrdə yoxdursa (köhnə idxal mətni) ayrıca variant kimi SAXLANILIR, korpusdan asılı olmadan görünür;
+ *   · redaktə → dərsin SAXLANMIŞ korpusu (kartın `data-room-building`-i). Köhnə dərsin korpusu bilinmirsə və ad bir
+ *     neçə korpusdadırsa təxmin edilmir; belə otaq və reyestrdə olmayan mətn ayrıca variant kimi SAXLANILIR;
+ *   · variantın `value`-su korpusla birlikdə təkrarsızdır («203|1»), serverə isə `fill` ilə otağın adı (`room`) və
+ *     SEÇİLMİŞ variantın korpusu (`room_building`) gedir — «Bütün korpuslar» seçilsə belə korpus düz olur;
  *   · korpus dəyişəndə otaq həmin korpusda deyilsə sıfırlanır və otağa `change` gedir (adi yoxlama);
- *   · planlayıcının otaq təklifinə klik başqa korpusdandırsa korpus seçicisi də keçir (`pick`).
- *   POST-a yenə yalnız otaq MƏTNİ gedir (`room`); korpus (`room_building`) yalnız `plan` sıralamasındadır.
+ *   · planlayıcının / «Bu vaxtda boş otaqlar»ın otağına klik korpus seçicisini də keçirir (`pick`);
+ *   · seçilmiş vaxtda TUTULMUŞ otaqlar seçilmir (`setStatus`, server cavabı `rooms.taken`): «tutulub: 233 IT, …»
+ *     variantın ikinci sətridir. Bu, yalnız kömək üçündür — yazını server yoxlayır və rədd edir.
  *
  * AJAX-safe: `EMSDelegate` ilə document səviyyəsində; dialoq / seçici yoxdursa heç nə etmir (otaq reyestri
  * boş olanda dialoqda sərbəst mətn sahəsi qalır — bu modul ona toxunmur).
@@ -28,7 +31,7 @@
 
     var DIALOG_ID = "seditCell";
     var EXTRA = "data-sedit-room-extra";
-    var state = { applying: false, touched: false, isNew: true, legacy: false };
+    var state = { applying: false, touched: false, isNew: true, legacy: "" };
 
     function dialog() {
         return document.getElementById(DIALOG_ID);
@@ -99,8 +102,9 @@
         roomOptions(select).forEach(function (opt) {
             var own = opt.getAttribute("data-building") || "";
             var text = opt.getAttribute("data-text") || opt.value;
+            var place = opt.getAttribute("data-building-label") || own;
             opt.hidden = !opt.hasAttribute(EXTRA) && Boolean(building) && own !== building;
-            opt.textContent = building || !own ? text : text + " — " + own;
+            opt.textContent = building || !own ? text : text + " — " + place;
             if (!match && !opt.hidden && opt.value === keep) {
                 match = opt;
             }
@@ -123,46 +127,45 @@
         widget(select, false);
     }
 
-    /* Otağın korpusu: əvvəl `prefer` (qrupun korpusu / cari korpus), sonra siyahıdakı ilk. Reyestrdə yoxdursa null. */
-    function buildingOf(room, prefer) {
-        var select = roomSelect();
-        var found = [];
-        roomOptions(select).forEach(function (opt) {
-            if (!opt.hasAttribute(EXTRA) && opt.value === room) {
-                found.push(opt.getAttribute("data-building") || "");
-            }
+    function roomName(opt) {
+        return (opt.getAttribute("data-room") || "").trim();
+    }
+
+    /* Otağın reyestr variantları; `building` verilibsə yalnız həmin korpusdakı. */
+    function matches(select, room, building) {
+        var key = (room || "").trim().toLowerCase();
+        return roomOptions(select).filter(function (opt) {
+            return !opt.hasAttribute(EXTRA) && roomName(opt).toLowerCase() === key
+                && (!building || (opt.getAttribute("data-building") || "") === building);
         });
-        if (!found.length) {
-            return null;
-        }
-        return found.indexOf(prefer) !== -1 ? prefer : found[0];
     }
 
     function dropLegacy(select) {
         select.querySelectorAll("option[" + EXTRA + "]").forEach(function (opt) {
             opt.remove();
         });
-        state.legacy = false;
+        state.legacy = "";
     }
 
-    function addLegacy(select, room) {
+    /* Siyahıda dəqiq qarşılığı olmayan otaq: reyestrdə yoxdur (`legacy`) və ya korpusu bilinmir (`ambiguous`). */
+    function addLegacy(select, room, building, reason) {
         var opt = document.createElement("option");
-        opt.value = room;
+        opt.value = room + "|" + building + "|";
         opt.textContent = room;
         opt.setAttribute("data-text", room);
+        opt.setAttribute("data-room", room);
+        opt.setAttribute("data-building", building);
         opt.setAttribute(EXTRA, "1");
         var first = select.options[0];
         select.insertBefore(opt, first ? first.nextSibling : null);
-        state.legacy = true;
+        state.legacy = reason;
+        return opt;
     }
 
-    function selectRoom(room) {
+    function selectOption(opt) {
         var select = roomSelect();
-        var match = roomOptions(select).filter(function (opt) {
-            return !opt.hidden && opt.value === room;
-        })[0];
-        if (match) {
-            match.selected = true;
+        if (opt) {
+            opt.selected = true;
         } else {
             select.value = "";
         }
@@ -178,7 +181,7 @@
         }
         var key = "";
         if (state.legacy) {
-            key = "tLegacy";
+            key = state.legacy === "ambiguous" ? "tAmbiguous" : "tLegacy";
         } else if (!korpus.value && korpus.options.length > 1) {
             key = "tPick";
         } else if (state.isNew && !state.touched && korpus.value && korpus.value === defaultBuilding()) {
@@ -188,26 +191,28 @@
         node.hidden = !node.textContent;
     }
 
-    /* Dialoq açılışı: yeni xana → qrupun korpusu; redaktə → otağın korpusu + otağın özü. */
-    function apply(room) {
+    /* Dialoq açılışı: yeni xana → qrupun korpusu; redaktə → saxlanmış korpus + otağın özü. */
+    function apply(room, saved) {
         var select = roomSelect();
         if (!select || !buildingSelect()) {
             return;
         }
         dropLegacy(select);
-        var home = defaultBuilding();
-        var building = home;
+        var building = defaultBuilding();
+        var picked = null;
         if (room) {
-            var own = buildingOf(room, home);
-            if (own === null) {
-                addLegacy(select, room);
+            var found = matches(select, room, saved);
+            if (found.length === 1) {
+                picked = found[0];
+                building = picked.getAttribute("data-building") || "";
             } else {
-                building = own;
+                building = saved || (found.length ? "" : building);
+                picked = addLegacy(select, room, saved || "", found.length ? "ambiguous" : "legacy");
             }
         }
         setBuilding(building);
         filter(buildingSelect().value);
-        selectRoom(room || "");
+        selectOption(picked);
         updateHint();
     }
 
@@ -216,7 +221,101 @@
         var slot = box ? box.querySelector('[data-sedit-field="slot_id"]') : null;
         var id = slot ? slot.value : "";
         var card = id ? document.querySelector('[data-sedit-slot="' + id + '"]') : null;
-        return { isNew: !id, room: card ? (card.getAttribute("data-room") || "").trim() : "" };
+        return {
+            isNew: !id,
+            room: card ? (card.getAttribute("data-room") || "").trim() : "",
+            building: card ? (card.getAttribute("data-room-building") || "").trim() : "",
+        };
+    }
+
+    /* POST-un otağı: seçilmiş variantın adı + ÖZ korpusu. Sərbəst mətn sahəsində (reyestr boşdur) toxunmur. */
+    function fill(payload) {
+        var select = roomSelect();
+        if (!select) {
+            return payload;
+        }
+        var opt = select.options[select.selectedIndex];
+        var korpus = buildingSelect();
+        var chosen = Boolean(opt && opt.value);
+        payload.room = chosen ? roomName(opt) : "";
+        payload.room_building = chosen ? opt.getAttribute("data-building") || "" : (korpus && korpus.value) || "";
+        return payload;
+    }
+
+    /* ── Tutulmuş və boş otaqlar ────────────────────────────────────────── */
+
+    /* `rooms` — `action=plan` cavabının otaqları; vaxt seçilməyibsə / sorğu alınmayıbsa null (işarələr silinir). */
+    function setStatus(rooms) {
+        var select = roomSelect();
+        if (!select) {
+            return;
+        }
+        var taken = {};
+        ((rooms && rooms.taken) || []).forEach(function (row) {
+            taken[row.value] = row.taken_text || "";
+        });
+        var changed = false;
+        roomOptions(select).forEach(function (opt) {
+            var busy = Object.prototype.hasOwnProperty.call(taken, opt.value);
+            var note = busy ? taken[opt.value] : "";
+            if (opt.disabled !== busy || (opt.getAttribute("data-subtext") || "") !== note) {
+                changed = true;
+                opt.disabled = busy;
+                if (note) {
+                    opt.setAttribute("data-subtext", note);
+                } else {
+                    opt.removeAttribute("data-subtext");
+                }
+            }
+        });
+        if (changed) {
+            widget(select, true);
+        }
+        renderFree(dialog(), rooms ? { rows: rooms.free || [], elsewhere: rooms.free_elsewhere } : null, null);
+    }
+
+    /* «Bu vaxtda boş otaqlar» (`schedule/_free_rooms.html`). `scope` — parçanı saxlayan element; `free` —
+       `{rows, elsewhere}` və ya null (gizlədir); `onPick` verilməyibsə otaq dialoqun seçicisində seçilir. */
+    function renderFree(scope, free, onPick) {
+        var host = scope ? scope.querySelector("[data-sedit-free]") : null;
+        if (!host) {
+            return;
+        }
+        var list = host.querySelector("[data-sedit-free-list]");
+        var note = host.querySelector("[data-sedit-free-note]");
+        list.textContent = "";
+        host.hidden = !free;
+        if (!free) {
+            return;
+        }
+        var rows = free.rows || [];
+        note.textContent = (!rows.length ? host.dataset.tNone : free.elsewhere ? host.dataset.tElsewhere : "") || "";
+        note.hidden = !note.textContent;
+        rows.forEach(function (row) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "sedit-suggest__btn" + (row.is_current ? " is-current" : "");
+            btn.setAttribute("data-sedit-free-pick", "1");
+            btn.setAttribute("aria-pressed", row.is_current ? "true" : "false");
+            var name = document.createElement("span");
+            name.className = "sedit-suggest__when";
+            name.textContent = row.text || row.label;
+            btn.appendChild(name);
+            if (row.building) {
+                var place = document.createElement("span");
+                place.className = "sedit-suggest__shift";
+                place.textContent = row.building_label || row.building;
+                btn.appendChild(place);
+            }
+            btn.addEventListener("click", function () {
+                if (onPick) {
+                    onPick(row);
+                } else {
+                    pick(row.label, row.building);
+                }
+            });
+            list.appendChild(btn);
+        });
     }
 
     /* ⚠️ `EMSDelegate.on` açarı «hadisə|selektor»dur — eyni açar əvvəlkini ƏVƏZ edir; digər modullar
@@ -228,7 +327,7 @@
         var info = slotRoom();
         state.isNew = info.isNew;
         state.touched = false;
-        apply(info.room);
+        apply(info.room, info.building);
     });
 
     DELEGATE.on("change", "select[data-sedit-room-building]", function (event, select) {
@@ -263,7 +362,7 @@
             notify(korpus);
         }
         state.touched = true;
-        selectRoom(room);
+        selectOption(matches(select, room, building)[0] || null);
         notify(select);
         updateHint();
         return true;
@@ -287,5 +386,13 @@
         updateHint();
     }
 
-    window.EMSScheduleRoom = { apply: apply, pick: pick, applyDefault: applyDefault, filter: filter };
+    window.EMSScheduleRoom = {
+        apply: apply,
+        pick: pick,
+        applyDefault: applyDefault,
+        filter: filter,
+        fill: fill,
+        setStatus: setStatus,
+        renderFree: renderFree,
+    };
 })(window, document);

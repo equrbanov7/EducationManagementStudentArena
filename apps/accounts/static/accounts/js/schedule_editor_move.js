@@ -163,11 +163,38 @@
         }
     }
 
+    /* Otaq tutulubsa boş otaqlar; klik → dərs həmin otaqla köçür (yenidən yoxlanır). */
+    function showFree(result) {
+        if (!window.EMSScheduleRoom || !pending) {
+            return;
+        }
+        var move = pending;
+        move.free = (result && result.free_rooms) || (move.room ? move.free : null) || null;
+        window.EMSScheduleRoom.renderFree(box(), move.free, function (row) {
+            if (pending !== move) {
+                return;
+            }
+            move.room = { label: row.label, building: row.building, text: row.text, place: row.building_label };
+            showSummary(move);
+            checkMove(move);
+        });
+    }
+
+    /* Seçilmiş otaq yoxdursa server dərsin öz otağını (korpusu ilə) saxlayır. */
+    function withRoom(payload, move) {
+        if (move.room) {
+            payload.room = move.room.label;
+            payload.room_building = move.room.building;
+        }
+        return payload;
+    }
+
     /* Serverin hökmü (check_move və ya 409 gövdəsi) → dialoq vəziyyəti. */
     function applyVerdict(result) {
         var editor = api();
         var conflicts = (result && result.conflicts) || [];
         editor.renderConflicts(conflicts, part("[data-sedit-move-conflicts]"));
+        showFree(result);
         var errors = (result && result.errors) || {};
         var firstError = Object.keys(errors).map(function (key) {
             return errors[key];
@@ -203,37 +230,51 @@
             slot_id: card.getAttribute("data-sedit-slot"),
             weekday: cell.getAttribute("data-weekday"),
             time_slot: cell.getAttribute("data-time-slot"),
+            room: null,
+            free: null,
         };
-        var summaryNode = part("[data-sedit-move-summary]");
-        if (summaryNode) {
-            summaryNode.textContent = summary(card, cell);
-        }
-        editor.renderConflicts([], part("[data-sedit-move-conflicts]"));
+        showSummary(pending);
+        showFree(null);
         var reason = part("[data-sedit-move-reason]");
         if (reason) {
             reason.value = "";
         }
+        if (window.EMSOverlay) {
+            window.EMSOverlay.open(MOVE_ID);
+        }
+        checkMove(pending);
+    }
+
+    function showSummary(move) {
+        var node = part("[data-sedit-move-summary]");
+        if (node) {
+            var room = move.room ? [move.room.text, move.room.place].filter(Boolean).join(", ") : "";
+            node.textContent = summary(move.card, move.cell) + (room ? " · " + room : "");
+        }
+    }
+
+    /* Quru yoxlama (`check_move`) — açılışda və otaq seçiləndə; köhnə cavab atılır. */
+    function checkMove(move) {
+        var editor = api();
+        editor.renderConflicts([], part("[data-sedit-move-conflicts]"));
         showForce(false);
         setError("");
         setConfirmEnabled(false);
         setVerdict("is-busy", texts().checking || "");
-        if (window.EMSOverlay) {
-            window.EMSOverlay.open(MOVE_ID);
-        }
-        var ticket = pending;
+        var ticket = (move.ticket = (move.ticket || 0) + 1);
         var payload = editor.basePayload();
         payload.action = "check_move";
-        payload.slot_id = pending.slot_id;
-        payload.weekday = pending.weekday;
-        payload.time_slot = pending.time_slot;
-        editor.post(payload)
+        payload.slot_id = move.slot_id;
+        payload.weekday = move.weekday;
+        payload.time_slot = move.time_slot;
+        editor.post(withRoom(payload, move))
             .then(function (result) {
-                if (pending === ticket) {
+                if (pending === move && move.ticket === ticket) {
                     applyVerdict(result);
                 }
             })
             .catch(function (err) {
-                if (pending !== ticket) {
+                if (pending !== move || move.ticket !== ticket) {
                     return;
                 }
                 var body = err && err.payload;
@@ -287,7 +328,7 @@
         }
         var rollback = placeCard(move.card, move.cell);
         announce(texts().moving || "");
-        editor.post(payload)
+        editor.post(withRoom(payload, move))
             .then(function () {
                 pending = null;
                 announce(texts().moved || "");

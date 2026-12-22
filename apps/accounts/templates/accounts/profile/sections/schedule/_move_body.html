@@ -9,6 +9,8 @@ doldurulur — inline script YOXDUR.
 <p class="sedit-move__summary" data-sedit-move-summary></p>
 <div class="sedit-verdict" data-sedit-move-verdict role="status" hidden></div>
 <ul class="sedit-conflicts" data-sedit-move-conflicts hidden></ul>
+{# Otaq tutulubsa: boş otağa klik dərsi həmin otaqla köçürür. #}
+{% include "accounts/profile/sections/schedule/_free_rooms.html" %}
 <div class="sedit-force" data-sedit-move-force hidden>
   <label class="ems-field__label" for="sedit-move-reason">{% trans "Məcburi dəyişikliyin səbəbi" context "accounts.schedule_manage" %}</label>
   <textarea class="ems-input sedit-force__reason" id="sedit-move-reason" rows="2" data-sedit-move-reason

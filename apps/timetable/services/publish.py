@@ -30,6 +30,8 @@ def draft_slots(run) -> tuple[list, list]:
     streams = {}
     for row in rows:
         streams.setdefault(row.event_key, set()).add(row.offering_id)
+    # Qaralama otağın pk-sını saxlayır — eyni adlı otaqların korpusu ondan gəlir (2026-12-23).
+    buildings = {str(pk): name for pk, name in run.organization.exam_rooms.values_list("pk", "building")}
     slots = []
     for row in rows:
         if row.weekday is None or row.pair not in periods:
@@ -44,6 +46,7 @@ def draft_slots(run) -> tuple[list, list]:
                 "week_type": row.week_type,
                 "kind": row.kind,
                 "room": row.room,
+                "room_building": buildings.get(row.room_ref) or "",
                 "teacher_id": row.teacher_id,
                 "stream": row.event_key if len(streams[row.event_key]) > 1 else "",
             }

@@ -38,6 +38,7 @@ müəllimə «Jurnalı aç» keçidi verilmir (jurnal sahibinindir; modal keçid
         data-slot-kind="{{ slot.kind }}"
         data-week-type="{{ slot.week_type }}"
         data-weekday="{{ slot.weekday }}"
+        data-room-building="{{ item.building|default:'' }}"
         data-time-slot="{{ slot.start_time|time:'H:i' }}|{{ slot.end_time|time:'H:i' }}"
         {% endif %}
         data-code="{{ off.subject.code }}"
@@ -47,7 +48,7 @@ müəllimə «Jurnalı aç» keçidi verilmir (jurnal sahibinindir; modal keçid
         data-when="{% if cell.date %}{{ cell.date|date:'d.m.Y' }} · {% endif %}{{ row.start_text }}–{{ row.end_text }}"
         data-parity="{{ slot.week_type }}"
         data-parity-label="{% if slot.week_type == 'odd' %}{% trans 'Üst həftə' context 'registrar.schedule' %}{% elif slot.week_type == 'even' %}{% trans 'Alt həftə' context 'registrar.schedule' %}{% else %}{% trans 'Hər həftə' context 'registrar.schedule' %}{% endif %}{% if not item.this_week %} · {% trans 'bu həftə yox' context 'registrar.schedule' %}{% endif %}"
-        data-room="{{ slot.room }}"
+        data-room="{% if matrix_editable and item.editable %}{{ slot.room }}{% else %}{{ item.room_text|default:slot.room }}{% endif %}"
         data-ects="{{ off.subject.ects }}"
         {% if matrix_role == 'student' and teacher %}data-teacher="{{ teacher.get_full_name|default:teacher.username }}"{% endif %}
         {% if matrix_role == 'teacher' %}
@@ -74,7 +75,7 @@ müəllimə «Jurnalı aç» keçidi verilmir (jurnal sahibinindir; modal keçid
         <span class="smtx-card__title">{{ off.subject.name|default:off.subject.code }}</span>
     </span>
     <span class="smtx-card__meta">{{ slot.get_kind_display }}{% if matrix_role == 'teacher' or matrix_show_group %}{% if off.group %} · {{ off.group.name }}{% endif %}{% elif teacher %} · {{ teacher.get_full_name|default:teacher.username }}{% endif %}</span>
-    {% if slot.room %}<span class="smtx-card__room"><i class="fas fa-location-dot" aria-hidden="true"></i> {{ slot.room }}</span>{% endif %}
+    {% if slot.room %}<span class="smtx-card__room"><i class="fas fa-location-dot" aria-hidden="true"></i> {{ item.room_text|default:slot.room }}</span>{% endif %}
 </button>
 {% endwith %}
 {% endwith %}

@@ -7,6 +7,7 @@
  *     xanaların TƏKLİF olunduğunu dəyişir — hesablamanı SERVER edir (`registrar/schedule_suggest.py`);
  *   · təklif olunan xanaya və ya qısa siyahıdakı sətrə klik → «Gün» + «Dərs saatı» dolur;
  *   · seçilmiş vaxt üçün boş otaqlar (tutum + korpus + laboratoriya sırası) — klik → «Otaq» dolur;
+ *     tutulmuş otaqlar seçicidə bağlanır, boş otaqların qısa siyahısı onun altına yazılır (`setStatus`);
  *     sıralama dialoqda SEÇİLMİŞ korpusa görədir (`room_building`), başqa korpusun otağına klik korpus
  *     seçicisini də keçirir (`schedule_editor_room.js` → `EMSScheduleRoom.pick`).
  *   Sahə doldurulanda `change` göndərilir ki, əsas skriptin (`schedule_editor.js`) `runCheck`-i
@@ -101,7 +102,8 @@
         FIELDS.forEach(function (name) {
             body[name] = getField(name);
         });
-        return body;
+        body.building_filter = body.room_building;      /* siyahının süzgəci; `room_building` — otağın öz korpusu */
+        return window.EMSScheduleRoom ? window.EMSScheduleRoom.fill(body) : body;
     }
 
     function status(text) {
@@ -145,6 +147,7 @@
                 state.last = data;
                 render(data);
                 if (window.EMSScheduleRoom) {
+                    window.EMSScheduleRoom.setStatus(data.rooms);            /* tutulmuş / boş otaqlar */
                     window.EMSScheduleRoom.applyDefault(data.campus || "");   /* yeni xana: qrupun korpusu */
                 }
             })
@@ -166,6 +169,9 @@
         var warn = part("rooms-warn");
         if (warn) {
             warn.hidden = true;
+        }
+        if (window.EMSScheduleRoom) {
+            window.EMSScheduleRoom.setStatus(null);
         }
     }
 
@@ -333,7 +339,7 @@
         var meta = el("span", "sedit-rooms__info");
         meta.appendChild(el("span", "", row.capacity ? t("tSeats", { n: row.capacity }) : t("tSeatsUnknown")));
         if (row.building) {
-            meta.appendChild(el("span", "", row.building));
+            meta.appendChild(el("span", "", row.building_label || row.building));
         }
         btn.appendChild(meta);
         var badges = el("span", "sedit-rooms__badges");

@@ -34,6 +34,7 @@ from django.utils.translation import pgettext
 from apps.registrar import schedule_conflicts, schedule_editor, schedule_lock, schedule_manage
 from apps.registrar import schedule_manage_actions as base
 from apps.registrar.models import ScheduleSlot
+from apps.registrar.schedule_buildings import BuildingIndex
 
 _CTX = "registrar.schedule_editor"
 _RESOURCE_TYPE = "registrar.ScheduleSlot"
@@ -99,7 +100,8 @@ def parked_rows(*, organization, period=None, group=None, actor=None) -> list[di
         scoped = schedule_manage.scoped_groups(actor, organization)
         own = schedule_manage.scoped_offerings(actor, organization, widened=True)
         queryset = queryset.filter(Q(offering__group__in=scoped.values("pk")) | Q(offering__in=own.values("pk")))
-    return [base.slot_row(slot) for slot in queryset.order_by("weekday", "start_time")]
+    buildings = BuildingIndex(organization)
+    return [base.slot_row(slot, buildings=buildings) for slot in queryset.order_by("weekday", "start_time")]
 
 
 # ── Park ─────────────────────────────────────────────────────────────────────
@@ -158,10 +160,21 @@ def _apply(slot, cleaned):
     slot.week_type = cleaned["week_type"]
     slot.kind = cleaned["kind"]
     slot.room = cleaned["room"]
+    slot.room_building = cleaned["room_building"]
 
 
 def _guarded_check(
-    *, organization, offering, cleaned, exclude_id, force, actor, reason, request, slot_instructor_id=None
+    *,
+    organization,
+    offering,
+    cleaned,
+    exclude_id,
+    force,
+    actor,
+    reason,
+    request,
+    slot_instructor_id=None,
+    buildings=None,
 ):
     """Konflikt yoxlaması (slotun EFFEKTİV müəllimi ilə) + (force olduqda) toqquşanların parklanması.
 
@@ -181,6 +194,7 @@ def _guarded_check(
         exclude_id=exclude_id,
         slot_instructor_id=slot_instructor_id,
         actor=actor,
+        buildings=buildings,
     )
     if verdict["errors"]:
         raise schedule_editor.CellError(
@@ -191,7 +205,7 @@ def _guarded_check(
     conflicts = verdict["conflicts"]
     if not conflicts:
         return []
-    extra = {"conflicts": conflicts, "suggestions": verdict["suggestions"]}
+    extra = {key: verdict[key] for key in ("conflicts", "suggestions", "free_rooms", "force_allowed")}
     if not force:
         raise schedule_editor.CellError("conflict", conflicts[0]["message"], status=409, extra=extra)
     if not all(row.get("can_force") for row in conflicts):
@@ -201,12 +215,28 @@ def _guarded_check(
             status=403,
             extra=extra,
         )
-    return _force_park(
+    parked = _force_park(
         actor=actor,
         organization=organization,
         conflicts=conflicts,
         reason=_require_reason(reason),
         request=request,
+    )
+    if not parked:
+        return []
+    # ``conflicts`` hər növdən yalnız İLK dərsi verir; axının qalan qrupları otaqda qalmasın (2026-12-23) — yer
+    # tam boşalana qədər eyni qaydalarla yenidən yoxlanır (əhatədən kənar dərs çıxsa 403, tranzaksiya geri qayıdır).
+    return parked + _guarded_check(
+        organization=organization,
+        offering=offering,
+        cleaned=cleaned,
+        exclude_id=exclude_id,
+        force=force,
+        actor=actor,
+        reason=reason,
+        request=request,
+        slot_instructor_id=slot_instructor_id,
+        buildings=buildings,
     )
 
 
@@ -239,7 +269,8 @@ def save_cell(*, actor, organization, group, period, data, request=None) -> dict
     from apps.registrar.models import Subject
 
     slot = get_slot(organization, data.get("slot_id")) if data.get("slot_id") else None
-    cleaned, errors = schedule_editor.parse_cell(data, organization=organization)
+    buildings = BuildingIndex(organization)
+    cleaned, errors = schedule_editor.parse_cell(data, organization=organization, slot=slot, buildings=buildings)
     if errors:
         raise schedule_editor.CellError(
             "invalid", pgettext(_CTX, "Slot yadda saxlanılmadı — məlumatları yoxlayın."), errors=errors
@@ -321,6 +352,7 @@ def save_cell(*, actor, organization, group, period, data, request=None) -> dict
             reason=data.get("reason"),
             request=request,
             slot_instructor_id=getattr(slot_teacher, "pk", None),
+            buildings=buildings,
         )
         old = None
         if slot is None:
@@ -363,7 +395,13 @@ def save_cell(*, actor, organization, group, period, data, request=None) -> dict
 
 
 def move_payload(slot, data) -> dict:
-    """Köçürmənin hüceyrə payload-u — yalnız YER (və istəyə görə həftə/otaq) dəyişir."""
+    """Köçürmənin hüceyrə payload-u — yalnız YER (və istəyə görə həftə/otaq) dəyişir.
+
+    Otaq dəyişmirsə dərsin korpusu da qalır; yeni otaq öz korpusu (``room_building``) ilə gəlir."""
+    room = data.get("room") if data.get("room") is not None else slot.room
+    building = data.get("room_building")
+    if building is None and str(room or "").strip().lower() == (slot.room or "").strip().lower():
+        building = slot.room_building
     return {
         "slot_id": str(slot.pk),
         "subject_id": str(slot.offering.subject_id),
@@ -373,7 +411,8 @@ def move_payload(slot, data) -> dict:
         "time_slot": data.get("time_slot"),
         "week_type": data.get("week_type") or slot.week_type,
         "slot_kind": slot.kind,
-        "room": data.get("room") if data.get("room") is not None else slot.room,
+        "room": room,
+        "room_building": building or "",
         "force": data.get("force"),
         "reason": data.get("reason"),
     }
@@ -382,7 +421,8 @@ def move_payload(slot, data) -> dict:
 def check_move(*, actor, organization, slot, data) -> dict:
     """Sürüklə-buraxın QURU yoxlaması (heç nə yazmır) — təsdiq dialoqu toqquşmanı ƏVVƏLCƏDƏN göstərsin."""
     payload = move_payload(slot, data)
-    cleaned, errors = schedule_editor.parse_cell(payload, organization=organization)
+    buildings = BuildingIndex(organization)
+    cleaned, errors = schedule_editor.parse_cell(payload, organization=organization, slot=slot, buildings=buildings)
     if errors:
         return {"ok": False, "errors": errors, "conflicts": [], "suggestions": [], "force_allowed": False}
     return schedule_editor.check_cell(
@@ -392,6 +432,7 @@ def check_move(*, actor, organization, slot, data) -> dict:
         exclude_id=str(slot.pk),
         slot_instructor_id=slot.instructor_id,
         actor=actor,
+        buildings=buildings,
     )
 
 

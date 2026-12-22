@@ -26,18 +26,13 @@ from django.utils.translation import pgettext_lazy
 
 from apps.registrar.foreign_parallel import foreign_parallel
 from apps.registrar.models import Enrollment, HygieneCategory, JournalHygieneDecision, ScheduleSlot, SlotKind, WeekType
-
-
-def effective_instructor_id(slot):
-    """Slotu FAKTİKİ aparan müəllimin id-si: slotun öz müəllimi, yoxdursa jurnal sahibi."""
-    return slot.instructor_id or getattr(slot.offering, "instructor_id", None)
-
-
-def effective_instructor(slot):
-    """:func:`effective_instructor_id`-in obyekt forması (``select_related("instructor")`` ilə sorğusuz)."""
-    if slot.instructor_id:
-        return slot.instructor
-    return getattr(slot.offering, "instructor", None)
+from apps.registrar.schedule_buildings import BuildingIndex
+from apps.registrar.schedule_joint import (  # noqa: F401 — re-eksport
+    effective_instructor,
+    effective_instructor_id,
+    is_joint_lecture,
+    same_id,
+)
 
 
 def effective_instructor_expr():
@@ -130,11 +125,15 @@ def create_slot(
     kind=SlotKind.LECTURE,
     created_by=None,
     instructor=None,
+    room_building="",
 ):
     """Create a timetable slot, rejecting group/instructor/room clashes.
 
-    ``instructor`` — slotu aparan müəllim (bölünmüş tədris); jurnal sahibi ilə eynidirsə NULL yazılır."""
+    ``instructor`` — slotu aparan müəllim (bölünmüş tədris); jurnal sahibi ilə eynidirsə NULL yazılır.
+    ``room_building`` — otağın korpusu; verilməyibsə otaq reyestrindən (yeganə korpusdadırsa)."""
     room = (room or "").strip()
+    buildings = BuildingIndex(offering.organization)
+    room_building = buildings.resolve(room, room_building) if room else ""
     instructor_id = stored_instructor_id(offering, getattr(instructor, "pk", None))
     from apps.registrar.schedule_lock import lock_for_offering
 
@@ -149,6 +148,8 @@ def create_slot(
         room=room,
         kind=kind,
         instructor_id=instructor_id,
+        room_building=room_building,
+        buildings=buildings,
     )
     if conflict is not None:
         raise ScheduleConflict(conflict)
@@ -159,6 +160,7 @@ def create_slot(
         start_time=start_time,
         end_time=end_time,
         room=room,
+        room_building=room_building,
         week_type=week_type,
         kind=kind,
         created_by=created_by,
@@ -178,6 +180,8 @@ def find_conflict(
     exclude_id=None,
     kind=None,
     instructor_id=None,
+    room_building="",
+    buildings=None,
 ):
     """Return the first clashing slot (same group / instructor / room), or None.
 
@@ -189,9 +193,10 @@ def find_conflict(
     (2) birləşmiş mühazirə (axın, :func:`is_joint_lecture`) toqquşma deyil — qruplar birlikdə oturur;
     qrup toqquşması həmişə toqquşmadır.
     (3) müəllim = EFFEKTİV müəllim (hər iki tərəfdə): mövcud slotda :func:`effective_instructor_id`,
-    yoxlanan slotda ``instructor_id`` (slotun öz müəllimi), verilməyibsə açılışın müəllimi."""
+    yoxlanan slotda ``instructor_id`` (slotun öz müəllimi), verilməyibsə açılışın müəllimi.
+    (4) 2026-12-23: otaq = ad + korpus (``BuildingIndex.same_room``; korpusu bilinməyən eyni ad toqquşur)."""
     teacher_id = instructor_id or offering.instructor_id
-    room_norm = (room or "").strip().lower()
+    buildings = buildings or BuildingIndex(organization)
     candidates = ScheduleSlot.objects.filter(organization=organization, weekday=weekday, is_parked=False)
     if offering.period_id:
         candidates = candidates.filter(offering__period_id=offering.period_id)
@@ -204,51 +209,22 @@ def find_conflict(
             continue
         same_group = offering.group_id and slot.offering.group_id == offering.group_id
         same_instructor = same_id(teacher_id, effective_instructor_id(slot))
-        slot_room = (slot.room or "").strip().lower()
-        same_room = room_norm and room_norm == slot_room
         if not same_group and is_joint_lecture(
             kind=kind,
             subject_id=offering.subject_id,
             teacher_id=teacher_id,
-            room=room_norm,
+            room=room,
             slot=slot,
             subject_name=subject_name,
+            building=room_building,
+            buildings=buildings,
         ):
             continue
         if not same_group and foreign_parallel(organization, offering.group_id, slot):  # əcnəbi qrupları
             continue
-        if same_group or same_instructor or same_room:
+        if same_group or same_instructor or buildings.holds(room, room_building, slot):
             return slot
     return None
-
-
-def same_id(left, right) -> bool:
-    """İki id eynidirmi (``int`` / ``str`` / ``UUID`` fərqi nəzərə alınmır; boş = yox)."""
-    return bool(left) and bool(right) and str(left) == str(right)
-
-
-def is_joint_lecture(*, kind, subject_id, teacher_id, room, slot, subject_name="") -> bool:
-    """Axın (patok): eyni (effektiv) müəllim + eyni fənn + EYNİ növ (2026-10-25: məşğələ də) + eyni/boş otaq.
-
-    2026-11-11 (sahib: patokun 2-ci qrupu eyni saata yazılmırdı): «eyni fənn» = eyni id VƏ YA adı eyni dublikat
-    (``subject_name`` mətn/callable). TƏK qayda (``find_conflict``, ``detect``); eyni qrup HƏMİŞƏ toqquşmadır."""
-    from .subject_duplicates import same_subject_name
-
-    room_norm = (room or "").strip().lower()
-    slot_room = (slot.room or "").strip().lower()
-    return bool(
-        kind
-        and kind == slot.kind
-        and same_id(teacher_id, effective_instructor_id(slot))
-        and (
-            same_id(subject_id, slot.offering.subject_id)
-            or bool(subject_name)
-            and same_subject_name(
-                subject_name() if callable(subject_name) else subject_name, slot.offering.subject.name
-            )
-        )
-        and (not room_norm or not slot_room or room_norm == slot_room)
-    )
 
 
 def _slots_for(queryset):

@@ -131,9 +131,10 @@ Seçimlər JS ilə yenilənəndə `EMSBootstrapSelect.refresh(select)` çağır�
   {% if sec.rooms %}
   {% comment %}«Korpus → Otaq» (sahib 2026-10-17: «korpusa uyğun otaqları düz seç»). Otaq adları korpuslar
   arasında təkrarlanır, ona görə otaq siyahısı YALNIZ seçilmiş korpusun otaqlarıdır
-  (`accounts/js/schedule_editor_room.js`, `option.hidden` + `EMSBootstrapSelect.refresh`). Korpus serverə
-  yazılmır — yalnız süzgəcdir və «Uyğun vaxtlar»ın otaq sıralamasına gedir (`room_building`); POST-un otağı
-  əvvəlki kimi MƏTNDİR (`room`). Yeni xanada korpus qrupun ixtisas korpusudur, redaktədə kartın otağınınkı.{% endcomment %}
+  (`accounts/js/schedule_editor_room.js`, `option.hidden` + `EMSBootstrapSelect.refresh`). 2026-12-23-dən korpus
+  dərsdə SAXLANILIR: `value` korpusla birlikdə təkrarsızdır, POST-a isə seçilmiş variantın `data-room` (`room`) və
+  `data-building`-i (`room_building`) gedir. Yeni xanada korpus qrupun ixtisas korpusudur, redaktədə kartınkı.
+  Seçilmiş vaxtda tutulmuş otaqlar seçilmir — kim tutub, ikinci sətirdə yazılır (`setStatus`).{% endcomment %}
   <div class="ems-field">
     <label class="ems-field__label" for="sedit-room-building">{% trans "Korpus" context "accounts.schedule_manage" %}</label>
     <div class="bootstrap-single-select bootstrap-single-select--ems">
@@ -155,14 +156,16 @@ Seçimlər JS ilə yenilənəndə `EMSBootstrapSelect.refresh(select)` çağır�
               data-live-search-placeholder="{% trans 'Otaq axtar…' context 'accounts.schedule_manage' %}"
               data-live-search-empty="{% trans 'Bu korpusda uyğun otaq yoxdur' context 'accounts.schedule_manage' %}">
         <option value="">{% trans "Otaq seçilməyib" context "accounts.schedule_manage" %}</option>
-        {% for room in sec.rooms %}<option value="{{ room.label }}" data-building="{{ room.building }}" data-text="{{ room.text }}">{{ room.text }}{% if room.building %} — {{ room.building }}{% endif %}</option>{% endfor %}
+        {% for room in sec.rooms %}<option value="{{ room.value }}" data-room="{{ room.label }}" data-building-label="{{ room.building_label }}" data-building="{{ room.building }}" data-text="{{ room.text }}">{{ room.text }}{% if room.building %} — {{ room.building_label }}{% endif %}</option>{% endfor %}
       </select>
     </div>
   </div>
   <p class="ems-field__hint sedit-room-hint" data-sedit-room-hint hidden
      data-t-default="{% trans 'Korpus qrupun ixtisasına görə seçilib — dəyişə bilərsiniz; otaqlar korpusa görə süzülür.' context 'accounts.schedule_manage' %}"
      data-t-pick="{% trans 'Əvvəlcə korpusu seçin — otaq siyahısı həmin korpusun otaqlarıdır.' context 'accounts.schedule_manage' %}"
+     data-t-ambiguous="{% trans 'Bu adda otaq bir neçə korpusda var — korpusu göstərmək üçün otağı siyahıdan seçin.' context 'accounts.schedule_manage' %}"
      data-t-legacy="{% trans 'Bu otaq otaq reyestrində yoxdur — saxlanılır; dəyişmək üçün siyahıdan seçin.' context 'accounts.schedule_manage' %}"></p>
+  {% include "accounts/profile/sections/schedule/_free_rooms.html" %}
   {% else %}
   <div class="ems-field ems-field--wide">
     <label class="ems-field__label" for="sedit-room">{% trans "Otaq (opsional)" context "accounts.schedule_manage" %}</label>

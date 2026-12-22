@@ -70,7 +70,7 @@
     }
 
     function cellSummary(host) {
-        return ["subject_id", "instructor_id", "weekday", "time_slot", "slot_kind", "week_type"]
+        return ["subject_id", "instructor_id", "weekday", "time_slot", "slot_kind", "week_type", "room"]
             .map(function (name) {
                 return selectedLabel(host, name);
             })

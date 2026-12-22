@@ -26,6 +26,8 @@ from django.utils.translation import pgettext
 from apps.registrar import schedule as schedule_service
 from apps.registrar import schedule_lock, schedule_manage
 from apps.registrar.models import AcademicStatus, ScheduleSlot, StudentAcademicRecord
+from apps.registrar.schedule_buildings import room_label
+from apps.registrar.schedule_room_text import person_name, weekday_label
 
 logger = logging.getLogger(__name__)
 
@@ -51,24 +53,13 @@ class ScheduleManageError(Exception):
         self.status = status
 
 
-def _weekday_label(weekday) -> str:
-    for num, label in schedule_service.WEEKDAYS:
-        if num == weekday:
-            return str(label)
-    return str(weekday)
-
-
-def _person_name(user) -> str:
-    if user is None:
-        return ""
-    return (getattr(user, "get_full_name", lambda: "")() or "").strip() or str(getattr(user, "username", "") or "")
-
-
-def slot_row(slot) -> dict:
+def slot_row(slot, *, buildings=None) -> dict:
     """Slotun UI/audit müqaviləsi (JSON) — açar adları dəyişməz (yalnız artır).
 
     ``instructor_id``/``instructor`` — jurnal sahibi (açılış); ``slot_instructor_id`` — slotun öz
-    müəllimi (boş = jurnal sahibi); ``teacher_id``/``teacher`` — EFFEKTİV müəllim (göstəriş üçün)."""
+    müəllimi (boş = jurnal sahibi); ``teacher_id``/``teacher`` — EFFEKTİV müəllim (göstəriş üçün).
+    ``room_building`` — YAZILMIŞ korpus; ``room_text`` — «203 (Korpus 1)» (``buildings`` verilibsə köhnə sətrin
+    korpusu da reyestrdən müəyyən edilir)."""
     offering = slot.offering
     instructor = getattr(offering, "instructor", None)
     teacher = schedule_service.effective_instructor(slot)
@@ -81,16 +72,18 @@ def slot_row(slot) -> dict:
         "group": getattr(offering.group, "name", "") or "",
         "group_id": str(offering.group_id or ""),
         "instructor_id": str(offering.instructor_id or ""),
-        "instructor": _person_name(instructor),
+        "instructor": person_name(instructor),
         "slot_instructor_id": str(slot.instructor_id or ""),
         "teacher_id": str(schedule_service.effective_instructor_id(slot) or ""),
-        "teacher": _person_name(teacher),
+        "teacher": person_name(teacher),
         "weekday": slot.weekday,
-        "weekday_label": _weekday_label(slot.weekday),
+        "weekday_label": weekday_label(slot.weekday),
         "start_time": slot.start_time.strftime("%H:%M"),
         "end_time": slot.end_time.strftime("%H:%M"),
         "time_slot": "%s|%s" % (slot.start_time.strftime("%H:%M"), slot.end_time.strftime("%H:%M")),
         "room": slot.room or "",
+        "room_building": slot.room_building or "",
+        "room_text": room_label(slot.room, buildings.of_slot(slot) if buildings else slot.room_building),
         "week_type": slot.week_type,
         "kind": slot.kind,
         "is_parked": bool(slot.is_parked),
@@ -149,7 +142,7 @@ def notify_schedule_change(*, offering, row, removed=False, old_row=None) -> int
     # Mətnlər oxuyanın dilində göstərilir (``LText`` — bax `apps/notifications/i18n.py`).
     message = LText("Slot cədvəldən silindi.", _CTX) if removed else LText("Cədvələ yeni slot əlavə edildi.", _CTX)
     if row["room"]:
-        message = lformat("{0} ({1}: {2})", message, LText("auditoriya", _CTX), row["room"])
+        message = lformat("{0} ({1}: {2})", message, LText("auditoriya", _CTX), row.get("room_text") or row["room"])
     link = "%s?section=my-schedule" % reverse("accounts:profile")
     created = create_notification_for_users(
         recipients=recipients,
@@ -217,6 +210,7 @@ def create_slot(*, actor, organization, offering, data, request=None) -> dict:
             start_time=cleaned["start_time"],
             end_time=cleaned["end_time"],
             room=cleaned["room"],
+            room_building=cleaned["room_building"],
             week_type=cleaned["week_type"],
             kind=cleaned["kind"],
             created_by=actor,

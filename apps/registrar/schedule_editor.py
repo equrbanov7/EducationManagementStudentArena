@@ -37,6 +37,7 @@ from django.utils.translation import pgettext
 from apps.registrar import schedule as schedule_service
 from apps.registrar import schedule_conflicts, schedule_grid, schedule_manage, schedule_slot_teachers
 from apps.registrar.models import CourseOffering, SlotKind, Subject, WeekType
+from apps.registrar.schedule_buildings import BuildingIndex
 from core.person_names import person_label, person_label_from_parts
 
 _CTX = "registrar.schedule_editor"
@@ -212,12 +213,15 @@ def _teacher_choices(organization) -> list[dict]:
 # ── Payload ──────────────────────────────────────────────────────────────────
 
 
-def parse_cell(data, *, organization) -> dict:
+def parse_cell(data, *, organization, slot=None, buildings=None) -> tuple:
     """Hüceyrə dialoqunun xam sözlüyünü təmizlənmiş dəyərlərə çevirir.
 
     Vaxt YALNIZ nömrələnmiş dərs saatlarından seçilə bilər (grid sətirləri
     məhz onlardır); köhnə sərbəst vaxtlı slotlar redaktə edilərkən öz
     dəyərlərini saxlasın deyə mövcud slotun açarı da qəbul edilir.
+
+    ``room_building`` — dialoqda seçilmiş korpus, otaq reyestri ilə yoxlanır (``BuildingIndex.canonical``): otaq
+    həmin korpusda yoxdursa korpus reyestrdən müəyyən edilir və ya boş qalır. ``slot`` — redaktə olunan dərs.
     """
     errors: dict = {}
     cleaned: dict = {}
@@ -249,6 +253,8 @@ def parse_cell(data, *, organization) -> dict:
     if len(room) > 64:
         errors["room"] = pgettext(_CTX, "Auditoriya adı 64 simvoldan uzun ola bilməz.")
     cleaned["room"] = room
+    buildings = buildings or BuildingIndex(organization)
+    cleaned["room_building"] = buildings.canonical(room, str(data.get("room_building") or "")[:120], slot=slot)
     return cleaned, errors
 
 
@@ -448,7 +454,9 @@ def scope_filter(actor, organization):
     return visible
 
 
-def check_cell(*, organization, offering, cleaned, exclude_id=None, slot_instructor_id=None, actor=None) -> dict:
+def check_cell(
+    *, organization, offering, cleaned, exclude_id=None, slot_instructor_id=None, actor=None, buildings=None
+) -> dict:
     """Saxlama-öncəsi tam yoxlama: dövr pəncərəsi + konfliktlər + tövsiyələr.
 
     Müəllim toqquşması slotun EFFEKTİV müəllimi ilə yoxlanır: ``slot_instructor_id`` (dialoqda
@@ -457,8 +465,12 @@ def check_cell(*, organization, offering, cleaned, exclude_id=None, slot_instruc
     eyni qaydalar (bax ``schedule_conflicts`` modul başlığı).
 
     ``actor`` (2026-10-14) — redaktor: onun əhatəsindən KƏNAR toqquşma minimal açıqlama ilə və
-    ``can_force=False`` qayıdır (başqa fakültənin dərsi parklanmır, detalı sızmır)."""
+    ``can_force=False`` qayıdır (başqa fakültənin dərsi parklanmır, detalı sızmır).
+
+    Otaq toqquşması varsa ``free_rooms`` — həmin vaxtda boş otaqlar (``schedule_suggest.free_rooms_for``)."""
     teacher_id = slot_instructor_id or offering.instructor_id
+    buildings = buildings or BuildingIndex(organization)
+    room_rule = {"room_building": cleaned.get("room_building", ""), "buildings": buildings}
     rules = {
         "period_id": offering.period_id,
         "subject_id": offering.subject_id,
@@ -486,6 +498,7 @@ def check_cell(*, organization, offering, cleaned, exclude_id=None, slot_instruc
             week_type=cleaned["week_type"],
             room=cleaned["room"],
             exclude_id=exclude_id,
+            **room_rule,
         )
     )
     if duplicate is not None and not duplicate.is_parked:
@@ -503,6 +516,7 @@ def check_cell(*, organization, offering, cleaned, exclude_id=None, slot_instruc
         instructor_id=teacher_id,
         exclude_ids=(exclude_id,) if exclude_id else (),
         visible=scope_filter(actor, organization),
+        **room_rule,
         **rules,
     )
     suggestions = []
@@ -516,13 +530,27 @@ def check_cell(*, organization, offering, cleaned, exclude_id=None, slot_instruc
             shift=schedule_grid.shift_of(cleaned["start_time"]),
             exclude_ids=(exclude_id,) if exclude_id else (),
             limit=6,
+            **room_rule,
             **rules,
+        )
+    free_rooms = None
+    if any(row["kind"] == schedule_conflicts.KIND_ROOM for row in conflicts):
+        from apps.registrar.schedule_suggest import free_rooms_for
+
+        free_rooms = free_rooms_for(
+            organization=organization,
+            offering=offering,
+            cleaned=cleaned,
+            teacher_id=teacher_id,
+            exclude_id=exclude_id,
+            buildings=buildings,
         )
     return {
         "ok": not conflicts,
         "errors": errors,
         "conflicts": conflicts,
         "suggestions": suggestions,
+        "free_rooms": free_rooms,
         # UI yalnız bunu oxuyur: «Yenə də yerləşdir» düyməsi göstərilsinmi (qrup / əhatədən kənar
         # toqquşmada YOX). Server `save`/`move`-da eyni qaydanı yenidən tətbiq edir.
         "force_allowed": bool(conflicts) and all(row.get("can_force") for row in conflicts),

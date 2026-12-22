@@ -1,0 +1,11 @@
+{% load i18n %}
+{% comment %}«Bu vaxtda boş otaqlar» — klik otağı (korpusu ilə) seçir (sahib 2026-12-23).
+Sətirlər SERVERDƏN gəlir (`plan` → `rooms.free`, toqquşmada `free_rooms`), çəkən: `EMSScheduleRoom.renderFree`
+(`accounts/js/schedule_editor_room.js`). Dialoq, köçürmə təsdiqi və parklanmış dərslər eyni parçanı işlədir.{% endcomment %}
+<div class="sedit-suggest sedit-free" data-sedit-free hidden
+     data-t-elsewhere="{% trans 'Seçilmiş korpusda uyğun boş otaq yoxdur — başqa otaqlar göstərilir.' context 'accounts.schedule_manage' %}"
+     data-t-none="{% trans 'Bu saatda boş otaq yoxdur.' context 'accounts.schedule_manage' %}">
+  <p class="sedit-suggest__title">{% trans "Bu vaxtda boş otaqlar" context "accounts.schedule_manage" %}</p>
+  <p class="sedit-suggest__empty" data-sedit-free-note hidden></p>
+  <div class="sedit-suggest__list" data-sedit-free-list></div>
+</div>

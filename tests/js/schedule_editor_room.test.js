@@ -5,6 +5,7 @@
      · korpus dəyişəndə otaq siyahısı (native + stilli menyu) yalnız həmin korpusun otaqlarıdır;
      · yeni xanada korpus qrupun korpusudur, redaktədə kartın otağının korpusu (köhnə mətn saxlanılır);
      · planlayıcının başqa korpusdan otaq təklifi korpus seçicisini də keçirir;
+     · otaq korpusu ilə göndərilir, tutulmuş otaq bağlanır, boş otağa klik onu seçir (sahib 2026-12-23);
      · gizli dialoqda seçicilər BİR dəfə qurulur (təkrar init ikinci toggle yaratmır).
    ═══════════════════════════════════════════════════════════════════════════ */
 "use strict";
@@ -30,12 +31,12 @@ const ROOMS = [
     ["33", "Korpus B", "33 · 40 nəfər"],
 ];
 
-function plan(rows, campus) {
+function plan(rows, campus, extra) {
     return {
         ok: true, mode: "both", has_teacher: true, days: [], periods: [], cells: [], top: [],
         campus: campus === undefined ? "Korpus A" : campus, campus_selected: "Korpus A", group_size: 20,
         rooms: { rows, free_total: rows.length, fitting: rows.length, small: 0, capacity_known: true,
-            registry_empty: false, size: 20, joint_groups: [], stream_room: "", current_busy: false },
+            registry_empty: false, size: 20, joint_groups: [], stream_room: "", current_busy: false, ...(extra || {}) },
     };
 }
 
@@ -50,7 +51,7 @@ function page(opts) {
         '<option value="Korpus B">Korpus B</option></select>');
     const room = wrap('<select data-bootstrap-select data-sedit-field="room" data-sedit-room data-live-search="true">' +
         '<option value="">Otaq seçilməyib</option>' + ROOMS.map(([label, b, text]) =>
-        '<option value="' + label + '" data-building="' + b + '" data-text="' + text + '">' + text + " — " + b +
+        '<option value="' + label + "|" + b + '" data-room="' + label + '" data-building-label="' + b + '" data-building="' + b + '" data-text="' + text + '">' + text + " — " + b +
         "</option>").join("") + "</select>");
     const planner = '<section data-sedit-plan data-t-other-campus="başqa korpus" data-t-seats="{n} yer">' +
         '<p data-sedit-plan-status></p><div data-sedit-plan-top></div><table data-sedit-plan-grid></table>' +
@@ -59,14 +60,17 @@ function page(opts) {
         '<div data-sedit-root data-editor-url="/ed/" data-reload-url="/r?" data-group-id="G1" data-period-id="P1" ' +
         'data-view="' + (o.view || "group") + '" data-can-edit="1">' +
         '<div data-sedit-i18n hidden data-clean="ok" data-checking="..."></div>' +
-        '<div data-sedit-slot="S9" data-room="' + (o.cardRoom || "203") + '" data-weekday="1" ' +
+        '<div data-sedit-slot="S9" data-room="' + (o.cardRoom || "203") + '" data-room-building="' + (o.cardBuilding || "") + '" data-weekday="1" ' +
         'data-time-slot="08:30|10:00" data-subject-id="SUB" data-slot-kind="lecture" data-week-type="all"></div></div>' +
         '<div class="ems-overlay" id="seditCell" hidden><form data-sedit-form>' +
         '<input type="hidden" data-sedit-field="slot_id" value="">' +
         select("subject_id", ["SUB"]) + select("instructor_id", ["", "5"]) + select("slot_kind", ["lecture"]) +
         select("week_type", ["all"]) + select("weekday", ["1", "2"]) + select("time_slot", ["08:30|10:00"]) +
         building + room +
-        '<p data-sedit-room-hint hidden data-t-default="defolt" data-t-pick="korpus seç" data-t-legacy="köhnə"></p>' +
+        '<p data-sedit-room-hint hidden data-t-default="defolt" data-t-pick="korpus seç" data-t-ambiguous="bir neçə korpus" ' +
+        'data-t-legacy="köhnə"></p>' +
+        '<div data-sedit-free hidden data-t-elsewhere="başqa otaqlar" data-t-none="boş otaq yoxdur">' +
+        '<p data-sedit-free-note hidden></p><div data-sedit-free-list></div></div>' +
         '<div data-sedit-verdict hidden></div><ul data-sedit-conflicts hidden></ul>' +
         '<div data-sedit-suggest hidden><div data-sedit-suggest-list></div></div>' +
         '<div data-sedit-force hidden><textarea data-sedit-field="reason"></textarea></div>' +
@@ -105,7 +109,12 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const $ = (window, sel) => window.document.querySelector(sel);
 const visible = (window) => Array.from($(window, "[data-sedit-room]").options)
     .filter((opt) => opt.value && !opt.hidden)
-    .map((opt) => opt.value + "@" + opt.getAttribute("data-building"));
+    .map((opt) => opt.getAttribute("data-room") + "@" + opt.getAttribute("data-building"));
+const picked = (window) => {
+    const select = $(window, "[data-sedit-room]");
+    const opt = select.options[select.selectedIndex];
+    return opt && opt.value ? opt.getAttribute("data-room") + "@" + opt.getAttribute("data-building") : "";
+};
 /* Menyu tənbəldir (PERF-2 H3): düymələr ilk açılışda qurulur — açılışı `api.build()` ilə təqlid edirik. */
 const menu = (window) => {
     const select = $(window, "[data-sedit-room]");
@@ -151,7 +160,7 @@ test("changing the korpus filters rooms and resets a room that is not in it", as
     const window = page();
     await openNew(window);
     const room = $(window, "[data-sedit-room]");
-    change(window, room, "101");
+    change(window, room, "101|Korpus A");
     window.calls.length = 0;
     change(window, $(window, "[data-sedit-room-building]"), "Korpus B");
     assert.deepEqual(visible(window), ["203@Korpus B", "33@Korpus B"]);
@@ -171,19 +180,28 @@ test("editing keeps the card's room and its korpus; unknown room text is kept", 
     $(window, "[data-sedit-slot]").click();
     await wait(50);
     assert.equal($(window, "[data-sedit-room-building]").value, "Korpus B");
-    assert.equal($(window, "[data-sedit-room]").value, "33");
+    assert.equal(picked(window), "33@Korpus B");
+    window.close();
+
+    window = page({ cardRoom: "203", cardBuilding: "Korpus B" });
+    $(window, "[data-sedit-slot]").click();
+    await wait(50);
+    assert.equal($(window, "[data-sedit-room-building]").value, "Korpus B", "saxlanmış korpus açılır");
+    assert.equal(picked(window), "203@Korpus B");
     window.close();
 
     window = page({ cardRoom: "203" });
     $(window, "[data-sedit-slot]").click();
     await wait(50);
-    assert.equal($(window, "[data-sedit-room-building]").value, "Korpus A", "eyni ad — qrupun korpusu əvvəl");
+    assert.equal($(window, "[data-sedit-room-building]").value, "", "korpus bilinmir — təxmin edilmir");
+    assert.equal(picked(window), "203@");
+    assert.equal($(window, "[data-sedit-room-hint]").textContent, "bir neçə korpus");
     window.close();
 
     window = page({ cardRoom: "Akt zalı" });
     $(window, "[data-sedit-slot]").click();
     await wait(50);
-    assert.equal($(window, "[data-sedit-room]").value, "Akt zalı");
+    assert.equal(picked(window), "Akt zalı@");
     assert.equal($(window, "[data-sedit-room-hint]").textContent, "köhnə");
     window.close();
 });
@@ -201,11 +219,12 @@ test("a room suggestion from another korpus switches the korpus select", async (
     window.calls.length = 0;
     pick.click();
     assert.equal($(window, "[data-sedit-room-building]").value, "Korpus B");
-    assert.equal($(window, "[data-sedit-room]").value, "33");
+    assert.equal(picked(window), "33@Korpus B");
     assert.equal($(window, "[data-sedit-room]").closest(".bootstrap-single-select")
         .querySelector(".bootstrap-single-select__label-text").textContent, "33 · 40 nəfər");
     await wait(200);
-    assert.ok(window.calls.some((call) => call.action === "check" && call.room === "33"), "adi yoxlama gedir");
+    assert.ok(window.calls.some((call) => call.action === "check" && call.room === "33" &&
+        call.room_building === "Korpus B"), "adi yoxlama gedir");
     window.close();
 });
 
@@ -215,5 +234,47 @@ test("teacher view: the korpus default comes from the plan reply of the picked g
     await wait(250);
     assert.equal($(window, "[data-sedit-room-building]").value, "Korpus B");
     assert.deepEqual(visible(window), ["203@Korpus B", "33@Korpus B"]);
+    window.close();
+});
+
+const free = (label, building, extra) => ({ value: label + "|" + building, label, building, building_label: building,
+    text: label + " · 40 nəfər", ...(extra || {}) });
+
+test("«Bütün korpuslar»: same-named rooms post the building of the picked option", async () => {
+    const window = page();
+    await openNew(window);
+    change(window, $(window, "[data-sedit-room-building]"), "");
+    window.calls.length = 0;
+    change(window, $(window, "[data-sedit-room]"), "203|Korpus B");
+    await wait(200);
+    const check = window.calls.find((call) => call.action === "check");
+    assert.deepEqual([check.room, check.room_building], ["203", "Korpus B"]);
+    const replan = window.calls.find((call) => call.action === "plan");
+    assert.deepEqual([replan.room, replan.room_building, replan.building_filter], ["203", "Korpus B", ""]);
+    window.close();
+});
+
+test("taken rooms are disabled with the holder; free rooms are chips that pick building and room", async () => {
+    const window = page({ plan: plan([], "Korpus A", {
+        taken: [{ value: "203|Korpus A", taken_text: "tutulub: 233 IT, A. Məmmədov" }],
+        free: [free("101", "Korpus A"), free("33", "Korpus B")], free_elsewhere: false }) });
+    await openNew(window);
+    const select = $(window, "[data-sedit-room]");
+    const busy = Array.from(select.options).filter((opt) => opt.disabled);
+    assert.deepEqual(busy.map((opt) => opt.value), ["203|Korpus A"], "digər korpusun 203-ü boşdur");
+    select._bootstrapSelectApi.build();
+    const row = Array.from(select.closest(".bootstrap-single-select")
+        .querySelectorAll(".bootstrap-single-select__option")).find((btn) => /203/.test(btn.textContent));
+    assert.equal(row.disabled, true, "stilli menyuda da seçilmir");
+    assert.match(row.textContent, /tutulub: 233 IT, A\. Məmmədov/);
+    const chips = window.document.querySelectorAll("[data-sedit-free-pick]");
+    assert.equal(chips.length, 2);
+    chips[1].click();
+    assert.equal($(window, "[data-sedit-room-building]").value, "Korpus B");
+    assert.equal(picked(window), "33@Korpus B");
+    window.planReply = plan([], "Korpus A", { taken: [], free: [], free_elsewhere: false });
+    await wait(250);
+    assert.equal(Array.from(select.options).some((opt) => opt.disabled), false, "vaxt dəyişəndə işarə silinir");
+    assert.equal($(window, "[data-sedit-free-note]").textContent, "boş otaq yoxdur");
     window.close();
 });

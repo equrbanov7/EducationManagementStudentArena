@@ -49,6 +49,7 @@ def replace_alias_slot(*, actor, organization, slot, target, reason):
             organization=organization,
             offering=target,
             exclude_id=exact[0].pk,
+            room_building=slot.room_building,
             **{field: getattr(slot, field) for field in SLOT_FIELDS},
         )
         if conflict is not None:
@@ -58,6 +59,7 @@ def replace_alias_slot(*, actor, organization, slot, target, reason):
         offering=target,
         created_by=actor,
         instructor=slot.instructor,
+        room_building=slot.room_building,
         **{field: getattr(slot, field) for field in SLOT_FIELDS if field != "instructor_id"},
     )
     schedule_editor_actions._audit(
@@ -82,6 +84,7 @@ def restore_alias_slot(*, actor, organization, slot, reason):
         organization=organization,
         offering=slot.offering,
         exclude_id=slot.pk,
+        room_building=slot.room_building,
         **{field: getattr(slot, field) for field in SLOT_FIELDS},
     )
     if conflict is not None:

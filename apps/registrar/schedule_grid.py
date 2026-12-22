@@ -37,6 +37,7 @@ from django.utils.translation import pgettext_lazy
 
 from apps.registrar import schedule as schedule_service
 from apps.registrar.models import WeekType
+from apps.registrar.schedule_buildings import BuildingIndex, room_label
 
 _CTX = "registrar.schedule_grid"
 
@@ -145,10 +146,13 @@ def _day_headers(weekdays, week_context, exams_by_day=None):
     ]
 
 
-def _item(slot, parity):
-    """Hüceyrə elementi — slot + «bu həftə keçirilirmi» bayrağı."""
+def _item(slot, parity, buildings=None):
+    """Hüceyrə elementi — slot + «bu həftə keçirilirmi» bayrağı + otağın korpusu ilə mətni («203 (Korpus 1)»)."""
+    building = buildings.of_slot(slot) if buildings is not None and slot.room else ""
     return {
         "slot": slot,
+        "building": building,
+        "room_text": room_label(slot.room, building),
         "this_week": slot.week_type == WeekType.ALL or slot.week_type == parity,
     }
 
@@ -168,11 +172,13 @@ def build_matrix(*, slots, organization=None, week_context=None, exams_by_day=No
     today = (week_context or {}).get("today")
     day_numbers = [num for num, _label in weekdays]
 
+    # Reyestr yalnız korpusu yazılmamış otaq olanda, BİR dəfə oxunur (slot sayından asılı deyil).
+    buildings = BuildingIndex(organization) if organization is not None else None
     buckets: dict = {}
     extra_keys: dict = {}
     for slot in slots:
         key = _slot_key(slot)
-        buckets.setdefault(key, {}).setdefault(slot.weekday, []).append(_item(slot, parity))
+        buckets.setdefault(key, {}).setdefault(slot.weekday, []).append(_item(slot, parity, buildings))
         extra_keys.setdefault(key, (slot.start_time, slot.end_time))
 
     periods = lesson_periods(organization)

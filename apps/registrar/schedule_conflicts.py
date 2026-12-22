@@ -42,7 +42,10 @@ QAYDALAR
   ``schedule.manage`` əhatəsindən kənar — başqa fakültə/kafedra) MİNİMAL açıqlama ilə qaytarılır:
   yalnız «fənn · qrup» (müəllim adı, otaq, slot id-si YOX) və ``can_force=False`` — onu parklamaq
   olmaz. Qrup toqquşması da (əhatədə olarsa) səbəblə məcburi keçilir — toqquşan dərs parklanır (sahib
-  2026-11-07: «müəllim ya da qrup tərəfdən … başqa xana dolu olsa da məcbur edərək, səbəb yazaraq keçid olsun»).
+  2026-11-07: «müəllim ya da qrup tərəfdən … başqa xana dolu olsa da məcbur edərək, səbəb yazaraq keçid olsun»);
+* OTAQ = AD + KORPUS (sahib 2026-12-23): eyni adlı otaq bir neçə korpusda ola bilər — müqayisə
+  ``schedule_buildings.BuildingIndex.same_room`` ilədir, korpusu bilinməyən köhnə sətir ehtiyatla eyni otaq sayılır.
+  Otaq toqquşmasının mətni otağı tutan BÜTÜN qrupları və müəllimi göstərir (əhatədən kənar dərsdə də).
 """
 
 from __future__ import annotations
@@ -56,7 +59,16 @@ from django.utils.translation import pgettext
 
 from apps.registrar.foreign_parallel import foreign_ids, foreign_parallel
 from apps.registrar.models import ScheduleSlot, SlotKind, WeekType
-from apps.registrar.schedule import effective_instructor, effective_instructor_id, is_joint_lecture, same_id
+from apps.registrar.schedule_buildings import BuildingIndex, room_label
+from apps.registrar.schedule_joint import effective_instructor, effective_instructor_id, is_joint_lecture, same_id
+from apps.registrar.schedule_room_text import (
+    holder_of,
+    merge_holders,
+    person_name,
+    taken_message,
+    week_type_label,
+    weekday_label,
+)
 
 _CTX = "registrar.schedule_conflicts"
 
@@ -77,57 +89,22 @@ def time_ranges_overlap(start_a, end_a, start_b, end_b) -> bool:
     return start_a < end_b and start_b < end_a
 
 
-def _weekday_label(weekday) -> str:
-    from apps.registrar import schedule as schedule_service
-
-    for num, label in schedule_service.WEEKDAYS:
-        if num == weekday:
-            return str(label)
-    return str(weekday)
-
-
-def _week_type_label(week_type) -> str:
-    if week_type == WeekType.ODD:
-        return pgettext(_CTX, "üst həftə")
-    if week_type == WeekType.EVEN:
-        return pgettext(_CTX, "alt həftə")
-    return pgettext(_CTX, "hər həftə")
-
-
-def _person_name(user) -> str:
-    if user is None:
-        return ""
-    full = (getattr(user, "get_full_name", lambda: "")() or "").strip()
-    return full or str(getattr(user, "username", "") or "")
-
-
 def _message(kind, slot, *, redacted=False) -> str:
-    """İstifadəçiyə göstərilən açıq cümlə (sahibin nümunəsi ilə eyni forma).
+    """Müəllim / qrup toqquşmasının açıq cümləsi (otağınkı — ``schedule_room_text.taken_message``).
 
     ``redacted`` — əhatədən kənar slot: yalnız «fənn · qrup» açılır."""
     offering = slot.offering
-    if redacted:
-        short = {
-            "subject": getattr(offering.subject, "code", "") or getattr(offering.subject, "name", "") or "",
-            "group": getattr(offering.group, "name", "") or pgettext(_CTX, "təyin edilməmiş qrup"),
-            "room": slot.room or "",
-        }
-        if kind == KIND_ROOM:
-            return pgettext(_CTX, "%(room)s auditoriyası bu saatda tutulub: %(subject)s · %(group)s.") % short
-        return pgettext(_CTX, "Müəllimin bu saatda başqa dərsi var: %(subject)s · %(group)s.") % short
     params = {
-        "day": _weekday_label(slot.weekday),
+        "day": weekday_label(slot.weekday),
         "time": slot.start_time.strftime("%H:%M"),
         "group": getattr(offering.group, "name", "") or pgettext(_CTX, "təyin edilməmiş qrup"),
         "subject": getattr(offering.subject, "code", "") or getattr(offering.subject, "name", "") or "",
-        "teacher": _person_name(effective_instructor(slot)) or pgettext(_CTX, "müəllim təyin edilməyib"),
-        "room": slot.room or "",
     }
+    if redacted:
+        return pgettext(_CTX, "Müəllimin bu saatda başqa dərsi var: %(subject)s · %(group)s.") % params
     if kind == KIND_TEACHER:
         return pgettext(_CTX, "Müəllimin %(day)s %(time)s-da %(group)s qrupunda dərsi var (%(subject)s).") % params
-    if kind == KIND_GROUP:
-        return pgettext(_CTX, "Qrupun %(day)s %(time)s-da artıq dərsi var (%(subject)s).") % params
-    return pgettext(_CTX, "%(room)s auditoriyası %(day)s %(time)s-da %(group)s qrupu tərəfindən tutulub.") % params
+    return pgettext(_CTX, "Qrupun %(day)s %(time)s-da artıq dərsi var (%(subject)s).") % params
 
 
 def kind_label(kind) -> str:
@@ -139,50 +116,41 @@ def kind_label(kind) -> str:
     return pgettext(_CTX, "auditoriya")
 
 
-def describe(slot, kind, *, in_scope=True) -> dict:
-    """Konflikt slotunun JSON müqaviləsi — UI açar adları DƏYİŞMƏZ.
+def describe(slot, kind, *, in_scope=True, room_slots=(), buildings=None) -> dict:
+    """Konflikt slotunun JSON müqaviləsi — UI açar adları DƏYİŞMƏZ (yalnız əlavə olunur).
 
-    ``in_scope=False`` — redaktorun əhatəsindən kənar slot: minimal açıqlama (bax modul başlığı)."""
+    ``in_scope=False`` — redaktorun əhatəsindən kənar slot: minimal açıqlama (bax modul başlığı); otaq
+    toqquşmasında müəllimin adı yenə görünür — «otaq kim üçün tutulub» (sahib 2026-12-23).
+    ``room_slots`` — otağı eyni vaxtda tutan bütün dərslər (axının hər qrupu); ``holders`` ondan yığılır."""
     offering = slot.offering
-    can_force = bool(in_scope)
-    if not in_scope:
-        return {
-            "kind": kind,
-            "kind_label": kind_label(kind),
-            "slot_id": "",
-            "message": _message(kind, slot, redacted=True),
-            "subject_code": getattr(offering.subject, "code", "") or "",
-            "subject_name": getattr(offering.subject, "name", "") or "",
-            "group": getattr(offering.group, "name", "") or "",
-            "instructor": "",
-            "room": slot.room if kind == KIND_ROOM else "",
-            "weekday": slot.weekday,
-            "weekday_label": _weekday_label(slot.weekday),
-            "start_time": slot.start_time.strftime("%H:%M"),
-            "end_time": slot.end_time.strftime("%H:%M"),
-            "week_type": slot.week_type,
-            "week_type_label": _week_type_label(slot.week_type),
-            "in_scope": False,
-            "can_force": False,
-        }
+    is_room = kind == KIND_ROOM
+    building, holders = "", []
+    if is_room or in_scope:
+        building = buildings.of_slot(slot) if buildings else getattr(slot, "room_building", "")
+    if is_room:
+        holders = merge_holders(holder_of(row) for row in (room_slots or (slot,)))
     return {
         "kind": kind,
         "kind_label": kind_label(kind),
-        "slot_id": str(slot.pk),
-        "message": _message(kind, slot),
+        "slot_id": str(slot.pk) if in_scope else "",
+        "message": (
+            taken_message(slot, holders, building=building) if is_room else _message(kind, slot, redacted=not in_scope)
+        ),
         "subject_code": getattr(offering.subject, "code", "") or "",
         "subject_name": getattr(offering.subject, "name", "") or "",
         "group": getattr(offering.group, "name", "") or "",
-        "instructor": _person_name(effective_instructor(slot)),
-        "room": slot.room or "",
+        "instructor": person_name(effective_instructor(slot)) if in_scope or is_room else "",
+        "room": (slot.room or "") if in_scope or is_room else "",
+        "room_building": building,
+        "holders": holders,
         "weekday": slot.weekday,
-        "weekday_label": _weekday_label(slot.weekday),
+        "weekday_label": weekday_label(slot.weekday),
         "start_time": slot.start_time.strftime("%H:%M"),
         "end_time": slot.end_time.strftime("%H:%M"),
         "week_type": slot.week_type,
-        "week_type_label": _week_type_label(slot.week_type),
-        "in_scope": True,
-        "can_force": can_force,
+        "week_type_label": week_type_label(slot.week_type),
+        "in_scope": bool(in_scope),
+        "can_force": bool(in_scope),
     }
 
 
@@ -228,7 +196,7 @@ def live_slots(organization, *, weekday=None, period_id=None):
 
 #: Otaq məşğulluğu üçün yüngül sətir (PERF-1 F-07, 2026-10-17): ``_busy_rooms`` / otaq toqquşması
 #: yalnız bu sahələri oxuyur — bütün semestr üçün tam model obyekti qurulmur.
-RoomRow = namedtuple("RoomRow", "pk weekday start_time end_time week_type room")
+RoomRow = namedtuple("RoomRow", "pk weekday start_time end_time week_type room room_building")
 
 
 def _sql_pk(field, value):
@@ -269,16 +237,15 @@ def room_rows(organization, *, period_id=None, exclude_ids=()) -> list:
     queryset = ScheduleSlot.objects.filter(organization=organization, is_parked=False).exclude(room="")
     if period_id:
         queryset = queryset.filter(offering__period_id=period_id)
-    fields = ("pk", "weekday", "start_time", "end_time", "week_type", "room")
-    return [RoomRow(*row) for row in queryset.values_list(*fields) if str(row[0]) not in excluded]
+    return [RoomRow(*row) for row in queryset.values_list(*RoomRow._fields) if str(row[0]) not in excluded]
 
 
-def _room_taken(rows, *, weekday, start_time, end_time, week_type, room_norm) -> bool:
+def _room_taken(rows, *, weekday, start_time, end_time, week_type, room, room_building, buildings) -> bool:
     return any(
         row.weekday == weekday
         and time_ranges_overlap(start_time, end_time, row.start_time, row.end_time)
         and week_types_overlap(week_type, row.week_type)
-        and room_norm == (row.room or "").strip().lower()
+        and buildings.holds(room, room_building, row)
         for row in rows
     )
 
@@ -301,6 +268,8 @@ def detect(
     offering_id=None,
     visible=None,
     subject_name=None,
+    room_building="",
+    buildings=None,
 ) -> list[dict]:
     """Bu yerləşdirmənin BÜTÜN toqquşmaları — növ + açıq mətn ilə.
 
@@ -313,9 +282,12 @@ def detect(
     köhnə davranış); ``subject_id`` + ``kind`` — axın qaydası üçün (verilməyibsə qayda
     işləmir, köhnə davranış); ``offering_id`` — paralel alt qrup qaydası üçün; ``visible`` —
     ``callable(slot) -> bool`` (redaktorun əhatəsi; False = minimal açıqlama). Bax modul başlığı.
+
+    ``room_building`` — otağın korpusu (boşdursa reyestrdən müəyyən edilir); ``buildings`` — hazır
+    ``BuildingIndex`` (çoxlu xana üçün bir dəfə yüklənir), verilməyibsə yaradılır və yalnız lazım olanda yüklənir.
     """
     excluded = {str(value) for value in (exclude_ids or ()) if value}
-    room_norm = (room or "").strip().lower()
+    buildings = buildings or BuildingIndex(organization)
     rows = candidates if candidates is not None else live_slots(organization, weekday=weekday, period_id=period_id)
 
     if subject_name is None:
@@ -325,6 +297,7 @@ def detect(
         return subject_family(subject_name())
 
     found: dict = {}
+    room_slots = []
     foreign = foreign_ids(organization) if group_id else frozenset()  # sorğu sayı slotlardan asılı olmasın
     for slot in rows:
         if slot.weekday != weekday or str(slot.pk) in excluded:
@@ -342,9 +315,11 @@ def detect(
             kind=kind,
             subject_id=subject_id,
             teacher_id=instructor_id,
-            room=room_norm,
+            room=room,
             slot=slot,
             subject_name=subject_name,
+            building=room_building,
+            buildings=buildings,
         ):
             continue
         if not same_group and foreign_parallel(organization, group_id, slot, ids=foreign):  # əcnəbi (2026-11-25)
@@ -353,10 +328,17 @@ def detect(
             found.setdefault(KIND_TEACHER, slot)
         if same_group:
             found.setdefault(KIND_GROUP, slot)
-        if room_norm and room_norm == (slot.room or "").strip().lower():
+        if buildings.holds(room, room_building, slot):
             found.setdefault(KIND_ROOM, slot)
+            room_slots.append(slot)
     result = [
-        describe(found[key], key, in_scope=visible is None or bool(visible(found[key])))
+        describe(
+            found[key],
+            key,
+            in_scope=visible is None or bool(visible(found[key])),
+            room_slots=room_slots,
+            buildings=buildings,
+        )
         for key in KIND_ORDER
         if key in found
     ]
@@ -367,7 +349,9 @@ def detect(
                 kind=kind,
                 subject_id=subject_id,
                 name=subject_name,
-                room=room_norm if row["in_scope"] else "",
+                room=room if row["in_scope"] else "",
+                building=room_building,
+                buildings=buildings,
             )
             row["message"] = f"{row['message']} {hint}".strip()
     return result
@@ -388,7 +372,7 @@ def subject_name_lookup(subject_id):
     return lookup
 
 
-def patok_hint(slot, *, kind, subject_id, name, room) -> str:
+def patok_hint(slot, *, kind, subject_id, name, room, building="", buildings=None) -> str:
     """Müəllim toqquşması patoka (axına) NİYƏ çevrilmədi — istifadəçiyə açıq səbəb (sahib 2026-11-11).
 
     Patok = eyni müəllim + eyni fənn (və ya adı eyni dublikat) + eyni növ + eyni/boş otaq, qruplar fərqli
@@ -404,11 +388,12 @@ def patok_hint(slot, *, kind, subject_id, name, room) -> str:
         return pgettext(_CTX, "Patok (birgə dərs) yalnız eyni dərs növü üçündür: orada %(kind)s keçirilir.") % {
             "kind": slot.get_kind_display()
         }
-    if room and (slot.room or "").strip() and room != (slot.room or "").strip().lower():
+    buildings = buildings or BuildingIndex(slot.organization)
+    if (room or "").strip() and (slot.room or "").strip() and not buildings.holds(room, building, slot):
         return pgettext(
             _CTX,
             "Bu, eyni fənnin patokudursa auditoriya eyni olmalıdır (%(room)s) və ya auditoriyanı boş saxlayın.",
-        ) % {"room": slot.room.strip()}
+        ) % {"room": room_label(slot.room, buildings.of_slot(slot))}
     return ""
 
 
@@ -441,6 +426,8 @@ def suggest(
     subject_id=None,
     kind=None,
     offering_id=None,
+    room_building="",
+    buildings=None,
 ) -> list[dict]:
     """Həm müəllimin, həm qrupun BOŞ olduğu hüceyrələr — sıralanmış.
 
@@ -458,7 +445,7 @@ def suggest(
     # PERF-1 F-07: tam obyekt yalnız qrupun/müəllimin slotları üçün; qalan slotlar yalnız OTAQ
     # toqquşması verə bilər (axın/paralel qayda müəllim/qrup tələb edir) — onlar yüngül sətirdir.
     rows = owner_slots(organization, period_id=period_id, group_id=group_id, instructor_id=instructor_id)
-    room_norm = (room or "").strip().lower()
+    buildings = buildings or BuildingIndex(organization)
     mine_ids = {str(slot.pk) for slot in rows}
     others = (
         [
@@ -466,7 +453,7 @@ def suggest(
             for row in room_rows(organization, period_id=period_id, exclude_ids=exclude_ids)
             if str(row.pk) not in mine_ids
         ]
-        if room_norm
+        if (room or "").strip()
         else []
     )
     periods = [row for row in schedule_grid.lesson_periods(organization) if not shift or row["shift"] == shift]
@@ -482,7 +469,9 @@ def suggest(
                 start_time=period["start"],
                 end_time=period["end"],
                 week_type=week_type,
-                room_norm=room_norm,
+                room=room,
+                room_building=room_building,
+                buildings=buildings,
             ):
                 continue
             clashes = detect(
@@ -501,6 +490,8 @@ def suggest(
                 kind=kind,
                 offering_id=offering_id,
                 subject_name=name,
+                room_building=room_building,
+                buildings=buildings,
             )
             if clashes:
                 continue

@@ -34,20 +34,31 @@ qalan hər şey Python-dadır (48 xana × yalnız müəllim/qrupa aid slotlar).
 
 OTAQ = MƏTN
 -----------
-``ScheduleSlot.room`` sərbəst mətndir (``exams.ExamRoom`` reyestrinin adı və ya kodu yazılır);
-otaq məşğulluğu ``detect`` ilə eyni normallaşdırma ilə (kiçik hərf, kənar boşluqsuz) müqayisə olunur.
+``ScheduleSlot.room`` sərbəst mətndir (``exams.ExamRoom`` reyestrinin adı və ya kodu yazılır), korpusu
+``room_building``-dir; boş / tutulmuş otaqların hesabı və sıralaması — :mod:`apps.registrar.schedule_room_status`.
 """
 
 from __future__ import annotations
 
 from collections import Counter
 
-from django.db.models import Count
 from django.utils.translation import pgettext, pgettext_lazy
 
 from apps.registrar import campus, schedule_conflicts, schedule_grid
-from apps.registrar.models import AcademicStatus, Enrollment, SlotKind, StudentAcademicRecord, WeekType
-from apps.registrar.schedule import effective_instructor_id, is_joint_lecture, same_id
+from apps.registrar.models import SlotKind, WeekType
+from apps.registrar.schedule_buildings import BuildingIndex, room_label
+from apps.registrar.schedule_joint import effective_instructor_id, is_joint_lecture, same_id
+from apps.registrar.schedule_room_status import (
+    busy_rooms,
+    foreign_slots,
+    group_sizes,
+    load_rooms,
+    overlaps,
+    rank_rooms,
+    room_fits,
+    slot_holders,
+    taken_rooms,
+)
 
 _CTX = "registrar.schedule_suggest"
 
@@ -62,9 +73,8 @@ STATUS_TEACHER = "teacher"
 STATUS_GROUP = "group"
 STATUS_BOTH = "both"
 
-#: Qısa siyahıda və otaq siyahısında göstərilən sətir sayı.
+#: Qısa siyahıda göstərilən sətir sayı.
 TOP_LIMIT = 6
-ROOM_LIMIT = 12
 #: Gündə bu qədər (və çox) dərs varsa həmin gün «yüklü» sayılır — ora əlavə təklif sonra gəlir.
 DAY_OVERLOAD = 4
 
@@ -79,148 +89,6 @@ SHORT_DAYS = {
 }
 
 
-def _norm(text) -> str:
-    """Otaq mətni — ``schedule_conflicts.detect`` ilə EYNİ normallaşdırma."""
-    return (text or "").strip().lower()
-
-
-def _overlaps(slot, weekday, start, end, week_type) -> bool:
-    return (
-        slot.weekday == weekday
-        and schedule_conflicts.time_ranges_overlap(start, end, slot.start_time, slot.end_time)
-        and schedule_conflicts.week_types_overlap(week_type, slot.week_type)
-    )
-
-
-# ── Qrup sayı ────────────────────────────────────────────────────────────────
-
-
-def group_sizes(organization, group_ids, offering_ids=()) -> dict:
-    """Qrup → aktiv tələbə sayı: akademik qeydlər (``enrolled``) və ya açılışın aktiv qeydiyyatları.
-
-    İkisindən BÖYÜYÜ götürülür: alt qrupa bölünmüş qrupun tələbələri alt qrupda otura bilər və
-    jurnala qonaq qeydiyyatla düşür (``subgroup_rollup``) — o halda qeyd sayı 0, qeydiyyat sayı
-    real olur. İki aqreqat sorğu, nəticə ``{str(group_id): n}``."""
-    ids = [gid for gid in group_ids if gid]
-    sizes = {str(gid): 0 for gid in ids}
-    if not ids:
-        return sizes
-    records = (
-        StudentAcademicRecord.objects.filter(
-            organization=organization, group_id__in=ids, status=AcademicStatus.ENROLLED
-        )
-        .values("group_id")
-        .annotate(n=Count("id"))
-    )
-    for row in records:
-        sizes[str(row["group_id"])] = max(sizes.get(str(row["group_id"]), 0), row["n"])
-    offering_ids = [oid for oid in offering_ids if oid]
-    if offering_ids:
-        enrolled = (
-            Enrollment.objects.filter(
-                organization=organization, offering_id__in=offering_ids, status=Enrollment.Status.ENROLLED
-            )
-            .values("offering__group_id")
-            .annotate(n=Count("id"))
-        )
-        for row in enrolled:
-            key = str(row["offering__group_id"])
-            sizes[key] = max(sizes.get(key, 0), row["n"])
-    return sizes
-
-
-# ── Otaqlar ──────────────────────────────────────────────────────────────────
-
-
-def load_rooms(organization) -> list[dict]:
-    """Təşkilatın aktiv otaqları (``exams.ExamRoom`` — REVERSE accessor, registrar → exams idxalı yox)."""
-    rows = organization.exam_rooms.filter(is_active=True).order_by("building", "name", "code")
-    out = []
-    for room in rows.values("pk", "name", "code", "building", "capacity", "computer_count", "notes"):
-        label = (room["name"] or "").strip() or (room["code"] or "").strip()
-        if not label:
-            continue
-        kind_text = campus.normalize_unit_name(f"{room['notes'] or ''} {room['name'] or ''}")
-        out.append(
-            {
-                "id": str(room["pk"]),
-                "label": label[:64],
-                "building": (room["building"] or "").strip(),
-                "capacity": int(room["capacity"] or 0),
-                "is_lab": bool(room["computer_count"]) or "laborator" in kind_text,
-                "keys": {key for key in (_norm(room["name"]), _norm(room["code"])) if key},
-            }
-        )
-    return out
-
-
-def _busy_rooms(rows, weekday, start, end, week_type, *, partner_ids=()) -> set:
-    """Bu vaxtda tutulan otaq mətnləri — axın yoldaşlarının otağı BİZİMDİR (məşğul sayılmır)."""
-    skip = {str(pk) for pk in partner_ids}
-    return {
-        _norm(slot.room)
-        for slot in rows
-        if slot.room and str(slot.pk) not in skip and _overlaps(slot, weekday, start, end, week_type)
-    }
-
-
-def _room_fits(room, size):
-    """``True`` — sığır, ``False`` — kiçikdir, ``None`` — tutum və ya qrup sayı məlum deyil."""
-    if not room["capacity"] or not size:
-        return None
-    return room["capacity"] >= size
-
-
-def rank_rooms(rooms, *, busy, size, building="", kind=SlotKind.LECTURE, current="", limit=ROOM_LIMIT) -> dict:
-    """Boş otaqları sırala: kiçik otaq sonda → qrupun korpusu → dərs növü (lab) → tutum məlum → ən kiçik uyğun.
-
-    Sıralama açarı (kiçik = yaxşı): ``(kiçikdir, başqa korpus, növ uyğunsuz, tutum naməlum, tutum, ad)``.
-    Laboratoriya dərsinə laboratoriya əvvəl; mühazirə/məşğələyə isə adi otaq əvvəl (laboratoriyalar
-    laboratoriya dərsləri üçün qalsın)."""
-    home = campus.normalize_unit_name(building)
-    want_lab = kind == SlotKind.LAB
-    capacity_known = any(room["capacity"] for room in rooms)
-    candidates = []
-    for room in rooms:
-        if room["keys"] & busy:
-            continue
-        fits = _room_fits(room, size)
-        same = bool(home) and campus.normalize_unit_name(room["building"]) == home
-        key = (
-            fits is False,
-            bool(home) and not same,
-            room["is_lab"] != want_lab,
-            fits is None,
-            room["capacity"] if fits else -room["capacity"],
-            room["label"].lower(),
-        )
-        candidates.append((key, room, fits, same))
-    candidates.sort(key=lambda item: item[0])
-    small = sum(1 for _key, _room, fits, _same in candidates if fits is False)
-    current_norm = _norm(current)
-    rows = [
-        {
-            "id": room["id"],
-            "label": room["label"],
-            "building": room["building"],
-            "capacity": room["capacity"],
-            "fits": fits,
-            "same_campus": same,
-            "is_lab": room["is_lab"],
-            "is_current": bool(current_norm) and current_norm in room["keys"],
-        }
-        for _key, room, fits, same in candidates[: max(1, int(limit or ROOM_LIMIT))]
-    ]
-    return {
-        "rows": rows,
-        "free_total": len(candidates),
-        "fitting": sum(1 for _key, _room, fits, _same in candidates if fits is not False),
-        "small": small,
-        "capacity_known": capacity_known,
-        "registry_empty": not rooms,
-    }
-
-
 # ── Şəbəkə ───────────────────────────────────────────────────────────────────
 
 
@@ -228,8 +96,20 @@ class _Plan:
     """Bir sorğunun girişləri + bir dəfə yüklənmiş slot dəsti (xanalar arasında paylaşılır)."""
 
     def __init__(
-        self, *, organization, group, teacher_id, period_id, subject_id, kind, week_type, offering_id, exclude
+        self,
+        *,
+        organization,
+        group,
+        teacher_id,
+        period_id,
+        subject_id,
+        kind,
+        week_type,
+        offering_id,
+        exclude,
+        buildings,
     ):
+        self.buildings = buildings
         self.organization = organization
         self.group = group
         self.group_id = getattr(group, "pk", None)
@@ -253,10 +133,9 @@ class _Plan:
         for slot in schedule_conflicts.room_rows(organization, period_id=period_id, exclude_ids=self.exclude):
             self.room_rows.setdefault(slot.weekday, []).append(slot)
 
-    def busy_rooms(self, weekday, start, end, partners) -> set:
-        return _busy_rooms(
-            self.room_rows.get(weekday, ()), weekday, start, end, self.week_type, partner_ids=[s.pk for s in partners]
-        )
+    def busy_rooms(self, weekday, start, end, skip_ids):
+        rows = self.room_rows.get(weekday, ())
+        return busy_rooms(rows, weekday, start, end, self.week_type, buildings=self.buildings, skip_ids=skip_ids)
 
     def is_group(self, slot) -> bool:
         return same_id(self.group_id, slot.offering.group_id)
@@ -281,6 +160,7 @@ class _Plan:
             offering_id=self.offering_id,
             visible=visible,
             subject_name=self.subject_name,
+            buildings=self.buildings,
         )
 
     def partners(self, weekday, start, end):
@@ -289,7 +169,7 @@ class _Plan:
             slot
             for slot in self.mine
             if not self.is_group(slot)
-            and _overlaps(slot, weekday, start, end, self.week_type)
+            and overlaps(slot, weekday, start, end, self.week_type)
             and is_joint_lecture(
                 kind=self.kind,
                 subject_id=self.subject_id,
@@ -382,28 +262,29 @@ def _rank_key(cell, *, days, other_days, shift):
     )
 
 
-def _room_issue(context, rooms, sizes, *, weekday, period, room, building):
+def _room_issue(context, rooms, sizes, *, weekday, period, room, room_building, building):
     """Müəllim + qrup boş olan xananın OTAQ problemi (mətn) və ``building`` daxilində uyğun boş otaq sayı."""
     partners = context.partners(weekday, period["start"], period["end"])
-    busy = context.busy_rooms(weekday, period["start"], period["end"], partners)
-    stream_room = next((slot.room for slot in partners if slot.room), "")
-    if room and stream_room and _norm(room) != _norm(stream_room):
+    busy = context.busy_rooms(weekday, period["start"], period["end"], [slot.pk for slot in partners])
+    stream = next((slot for slot in partners if slot.room), None)
+    if room and stream is not None and not context.buildings.holds(room, room_building, stream):
+        stream_room = room_label(stream.room, context.buildings.of_slot(stream))
         return (
             pgettext(_CTX, "Axın mühazirəsi %(room)s otağındadır — eyni otaq seçilməlidir.") % {"room": stream_room},
             0,
         )
-    if room and _norm(room) in busy:
-        return pgettext(_CTX, "%(room)s otağı bu saatda tutulub.") % {"room": room}, 0
+    if room and busy.holds(room, room_building):
+        return pgettext(_CTX, "%(room)s otağı bu saatda tutulub.") % {"room": room_label(room, room_building)}, 0
     size = _joint_size(context, sizes, partners)
     home = campus.normalize_unit_name(building)
     free = [
         r
         for r in rooms
-        if not (r["keys"] & busy)
-        and _room_fits(r, size) is not False
+        if not busy.holders(r)
+        and room_fits(r, size) is not False
         and (not home or campus.normalize_unit_name(r["building"]) == home)
     ]
-    if rooms and not room and not stream_room and not free:
+    if rooms and not room and stream is None and not free:
         return pgettext(_CTX, "Bu saatda qrupa uyğun boş otaq yoxdur."), 0
     return "", len(free)
 
@@ -454,12 +335,16 @@ def plan(
     time_slot="",
     room="",
     building="",
+    room_building=None,
     visible=None,
 ) -> dict:
     """«Uyğun vaxtlar» paneli + seçilmiş vaxt üçün otaq tövsiyəsi (bax modul başlığı).
 
-    ``building`` — dialoqda SEÇİLMİŞ korpus (boşdursa qrupun korpusu): otaqlar ona görə sıralanır."""
+    ``building`` — dialoqda SEÇİLMİŞ korpus (boşdursa qrupun korpusu): otaqlar ona görə sıralanır.
+    ``room_building`` — seçilmiş OTAĞIN korpusu (verilməyibsə ``building``)."""
     mode = mode if mode in MODES else MODE_BOTH
+    rooms = load_rooms(organization)
+    index = BuildingIndex(organization, rooms=rooms)
     context = _Plan(
         organization=organization,
         group=group,
@@ -470,13 +355,15 @@ def plan(
         week_type=week_type,
         offering_id=offering_id,
         exclude=exclude_ids,
+        buildings=index,
     )
     periods = schedule_grid.lesson_periods(organization)
-    rooms = load_rooms(organization)
-    buildings = sorted({row["building"] for row in rooms if row["building"]})
+    buildings = index.buildings
+    room_building = index.canonical(room, building if room_building is None else room_building)
+    only_building = campus.match_building(buildings, building)
     home = campus.default_building_for_group(organization, group)
     home = campus.match_building(buildings, home) or home
-    building = campus.match_building(buildings, building) or home
+    building = only_building or home
     partner_offerings = {slot.offering_id for slot in context.mine if not context.is_group(slot)}
     group_ids = {context.group_id} | {slot.offering.group_id for slot in context.mine if not context.is_group(slot)}
     sizes = group_sizes(organization, group_ids, {offering_id, *partner_offerings})
@@ -490,7 +377,14 @@ def plan(
             issue, free_rooms = ("", 0)
             if not teacher_busy and not group_busy:
                 issue, free_rooms = _room_issue(
-                    context, rooms, sizes, weekday=day, period=period, room=room, building=building
+                    context,
+                    rooms,
+                    sizes,
+                    weekday=day,
+                    period=period,
+                    room=room,
+                    room_building=room_building,
+                    building=building,
                 )
             status = _status(teacher_busy, group_busy, issue)
             cells.append(
@@ -551,11 +445,22 @@ def plan(
         "campus": home,
         "campus_selected": building,
         "group_size": sizes.get(str(context.group_id), 0),
-        "rooms": _rooms_for_time(context, rooms, sizes, periods, weekday, time_slot, room, building),
+        "rooms": _rooms_for_time(
+            context,
+            rooms,
+            sizes,
+            periods,
+            weekday,
+            time_slot,
+            room=room,
+            room_building=room_building,
+            building=building,
+            only_building=only_building,
+        ),
     }
 
 
-def _rooms_for_time(context, rooms, sizes, periods, weekday, time_slot, room, building):
+def _rooms_for_time(context, rooms, sizes, periods, weekday, time_slot, **chosen):
     """Seçilmiş gün + saat üçün otaq tövsiyəsi — vaxt seçilməyibsə ``None``."""
     period = next((row for row in periods if row["key"] == time_slot), None)
     try:
@@ -564,22 +469,88 @@ def _rooms_for_time(context, rooms, sizes, periods, weekday, time_slot, room, bu
         weekday = 0
     if period is None or not 1 <= weekday <= 7:
         return None
-    partners = context.partners(weekday, period["start"], period["end"])
-    busy = context.busy_rooms(weekday, period["start"], period["end"], partners)
+    result = _rooms_at(context, rooms, sizes, weekday, period["start"], period["end"], **chosen)
+    return {**result, "time_slot": period["key"]}
+
+
+def _rooms_at(context, rooms, sizes, weekday, start, end, *, room, room_building, building, only_building):
+    """Bu vaxtda boş (sıralanmış) və tutulmuş (kim tutub) otaqlar."""
+    partners = context.partners(weekday, start, end)
+    shared = {slot.pk for slot in partners}
+    held = [
+        row.pk
+        for row in context.room_rows.get(weekday, ())
+        if row.pk not in shared and overlaps(row, weekday, start, end, context.week_type)
+    ]
+    holders = slot_holders(held)
+    shared |= foreign_slots(context.organization, context.group_id, holders)
+    busy = context.busy_rooms(weekday, start, end, shared)
     size = _joint_size(context, sizes, partners)
-    ranked = rank_rooms(rooms, busy=busy, size=size, building=building, kind=context.kind, current=room)
-    joint = sorted({slot.offering.group.name for slot in partners if slot.offering.group_id})
+    stream = next((slot for slot in partners if slot.room), None)
+    ranked = rank_rooms(
+        rooms,
+        busy=busy,
+        size=size,
+        building=building,
+        kind=context.kind,
+        current=room,
+        current_building=room_building,
+        only_building=only_building,
+        shared=(lambda label, place: context.buildings.holds(label, place, stream)) if stream is not None else None,
+    )
     ranked.update(
         {
+            "taken": taken_rooms(rooms, busy=busy, holders=holders),
             "weekday": weekday,
-            "time_slot": period["key"],
             "size": size,
-            "joint_groups": joint,
-            "stream_room": next((slot.room for slot in partners if slot.room), ""),
-            "current_busy": bool(room) and _norm(room) in busy,
+            "joint_groups": sorted({slot.offering.group.name for slot in partners if slot.offering.group_id}),
+            "stream_room": stream.room if stream is not None else "",
+            "stream_building": context.buildings.of_slot(stream) if stream is not None else "",
+            "current_busy": busy.holds(room, room_building),
         }
     )
     return ranked
+
+
+def free_rooms_for(*, organization, offering, cleaned, teacher_id=None, exclude_id=None, buildings=None) -> dict:
+    """Otaq toqquşmasında (saxlama / köçürmə) təklif olunan boş otaqlar: ``{"rows": [...], "elsewhere": bool}``.
+
+    ``cleaned`` — ``schedule_editor.parse_cell`` nəticəsi. Toqquşan otağın korpusu əvvəl gəlir."""
+    rooms = load_rooms(organization)
+    index = buildings or BuildingIndex(organization, rooms=rooms)
+    context = _Plan(
+        organization=organization,
+        group=offering.group,
+        teacher_id=teacher_id or offering.instructor_id,
+        period_id=offering.period_id,
+        subject_id=offering.subject_id,
+        kind=cleaned["kind"],
+        week_type=cleaned["week_type"],
+        offering_id=None if offering._state.adding else offering.pk,
+        exclude=(exclude_id,),
+        buildings=index,
+    )
+    start, end = cleaned["start_time"], cleaned["end_time"]
+    partners = context.partners(cleaned["weekday"], start, end)
+    sizes = group_sizes(
+        organization,
+        {offering.group_id, *(slot.offering.group_id for slot in partners)},
+        {context.offering_id, *(slot.offering_id for slot in partners)},
+    )
+    room_building = cleaned.get("room_building", "")
+    result = _rooms_at(
+        context,
+        rooms,
+        sizes,
+        cleaned["weekday"],
+        start,
+        end,
+        room=cleaned["room"],
+        room_building=room_building,
+        building=room_building or campus.default_building_for_group(organization, offering.group),
+        only_building=room_building,
+    )
+    return {"rows": result["free"], "elsewhere": result["free_elsewhere"]}
 
 
 __all__ = [
@@ -592,6 +563,7 @@ __all__ = [
     "STATUS_GROUP",
     "STATUS_ROOM",
     "STATUS_TEACHER",
+    "free_rooms_for",
     "group_sizes",
     "load_rooms",
     "plan",

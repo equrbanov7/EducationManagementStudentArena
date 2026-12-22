@@ -284,8 +284,8 @@ class EndpointTest(_SuggestBase):
 def test_week_parity_helper_is_the_conflict_engine():
     """Şəbəkə öz parite qaydasını YAZMIR — ``schedule_conflicts.week_types_overlap``-i işlədir."""
     slot = ScheduleSlot(weekday=1, start_time=_t("10:10"), end_time=_t("11:40"), week_type=WeekType.ODD)
-    assert schedule_suggest._overlaps(slot, 1, _t("10:10"), _t("11:40"), WeekType.EVEN) is False
-    assert schedule_suggest._overlaps(slot, 1, _t("10:10"), _t("11:40"), WeekType.ALL) is True
+    assert schedule_suggest.overlaps(slot, 1, _t("10:10"), _t("11:40"), WeekType.EVEN) is False
+    assert schedule_suggest.overlaps(slot, 1, _t("10:10"), _t("11:40"), WeekType.ALL) is True
 
 
 class LeanSlotLoadingTest(_SuggestBase):

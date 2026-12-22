@@ -28,6 +28,7 @@ from django.utils import timezone
 from apps.registrar import schedule_conflicts, schedule_lock
 from apps.registrar.models import ScheduleSlot
 from apps.registrar.schedule import effective_instructor_id, stored_instructor_id
+from apps.registrar.schedule_buildings import BuildingIndex
 from apps.registrar.schedule_docx_match import Resolver
 from apps.registrar.schedule_docx_parse import ParseResult, fold
 
@@ -335,6 +336,7 @@ def _write(plan: Plan, *, organization, period, actor, source: str) -> None:
     from core.constants import AuditAction
 
     now = timezone.now()
+    buildings = BuildingIndex(organization)  # sənəddə korpus yoxdur — yalnız yeganə korpusdakı otaq üçün yazılır
     if plan.replaced_ids:
         ScheduleSlot.all_objects.filter(pk__in=plan.replaced_ids, is_deleted=False).update(
             is_deleted=True, deleted_at=now, is_parked=False, updated_at=now
@@ -350,6 +352,7 @@ def _write(plan: Plan, *, organization, period, actor, source: str) -> None:
             start_time=new["start_time"],
             end_time=new["end_time"],
             room=row.entry.room,
+            room_building=buildings.resolve(row.entry.room),
             week_type=new["week_type"],
             kind=new["kind"],
             created_by=actor if getattr(actor, "pk", None) else None,

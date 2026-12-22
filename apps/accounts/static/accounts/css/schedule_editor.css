@@ -126,6 +126,26 @@
     margin: calc(-1 * var(--ems-sp-2, 6px)) 0 0;
 }
 
+/* «Bu vaxtda boş otaqlar» — formanın tam eni (otaq seçicisinin altında). */
+.sedit-free {
+    grid-column: 1 / -1;
+    margin-top: 0;
+}
+
+.sedit-free .sedit-suggest__empty {
+    margin: 0 0 6px;
+}
+
+.sedit-move__summary ~ .sedit-free,
+.sedit-parked__suggest .sedit-free {
+    margin-top: var(--ems-sp-4, 10px);
+}
+
+.sedit-suggest__btn.is-current {
+    border-color: var(--ems-primary-600);
+    box-shadow: inset 0 0 0 1px var(--ems-primary-600);
+}
+
 .sedit-form__extra {
     display: flex;
     flex-wrap: wrap;

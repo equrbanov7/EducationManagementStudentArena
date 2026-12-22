@@ -12,7 +12,8 @@ burada YALNIZ redaktorun interaktiv əməlləri var:
 * ``suggest``  — «hara boşdur» tövsiyələri (səhər/günorta növbəsi);
 * ``options``  — seçilmiş qrupun fənn + müəllim seçiciləri;
 * ``plan``     — «Uyğun vaxtlar» şəbəkəsi (müəllim / qrup / ortaq boş) + seçilmiş vaxt üçün otaq
-  tövsiyəsi (tutum + korpus; 2026-10-17, ``registrar.schedule_suggest``);
+  tövsiyəsi (tutum + korpus; 2026-10-17, ``registrar.schedule_suggest``) və tutulmuş otaqlar — kim tutub
+  (2026-12-23, ``registrar.schedule_room_status``);
 * ``slot_teachers`` — «Dərsi aparan müəllim» seçicisi (seçilmiş fənn + qrup açılışını apara
   bilənlər; bölünmüş tədris, 2026-09-25). Seçimin özü ``check``/``save``-də SERVERDƏ yoxlanır.
 
@@ -31,7 +32,7 @@ from django.utils.translation import pgettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from apps.registrar.public import schedule_editor
+from apps.registrar.public import schedule_buildings, schedule_editor
 from apps.registrar.public import schedule_editor_actions as editor
 from apps.registrar.public import schedule_manage
 from apps.registrar.public import schedule_manage_actions as base
@@ -122,7 +123,8 @@ def _check(request, organization, data):
     if group is None and parse_uuid(data.get("group_id")) is not None:
         return _group_not_found()  # «plan» / «save» ilə eyni cavab (əvvəl 400 «seçilməlidir» idi)
     period = _period(organization, data)
-    cleaned, errors = schedule_editor.parse_cell(data, organization=organization)
+    buildings = schedule_buildings.BuildingIndex(organization)  # otaq reyestri sorğuda bir dəfə oxunur
+    cleaned, errors = schedule_editor.parse_cell(data, organization=organization, buildings=buildings)
     if errors:
         # F-10 (2026-09-13): validasiya xətası 400. `schedule_editor.js` `runCheck`
         # reject-də `body.message` göstərir — ona görə ilk sahə xətası `message`
@@ -161,6 +163,7 @@ def _check(request, organization, data):
         exclude_id=str(data.get("slot_id") or "").strip() or None,
         slot_instructor_id=getattr(slot_teacher, "pk", None),
         actor=request.user,
+        buildings=buildings,
     )
     return JsonResponse(verdict)
 
@@ -240,6 +243,7 @@ def _plan(request, organization, data):
     teacher_id, subject_id, offering_id = schedule_editor.plan_target(
         organization=organization, group=group, period=period, data=data
     )
+    room_building = str(data.get("room_building") or "").strip()[:120]
     result = schedule_suggest.plan(
         organization=organization,
         group=group,
@@ -254,7 +258,9 @@ def _plan(request, organization, data):
         weekday=data.get("weekday"),
         time_slot=str(data.get("time_slot") or "").strip(),
         room=str(data.get("room") or "").strip()[:64],
-        building=str(data.get("room_building") or "").strip()[:120],
+        # «Bütün korpuslar» altında seçilmiş otağın öz korpusu var — siyahının süzgəci ondan ayrıdır.
+        building=str(data.get("building_filter", room_building) or "").strip()[:120],
+        room_building=room_building,
         visible=schedule_suggest.scope_visible(request.user, organization),
     )
     return JsonResponse({"ok": True, **result})

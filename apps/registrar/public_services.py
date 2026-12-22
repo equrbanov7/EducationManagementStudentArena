@@ -58,6 +58,7 @@ from . import retake_fees  # noqa: F401 — 25% təxmini məbləği + təhsil ha
 from . import retake_window  # noqa: F401 — 25% müraciət pəncərəsi (İmtahan mərkəzi, 2026-10-19)
 from . import schedule  # noqa: F401
 from . import schedule_alias  # noqa: F401
+from . import schedule_buildings  # noqa: F401 — slotun korpusu, «203 (Korpus 1)» (2026-12-23)
 from . import schedule_conflicts  # noqa: F401
 from . import schedule_docx_match  # noqa: F401 — cədvəl → tapşırıq sətri (workload, 2026-10-15)
 from . import schedule_docx_parse  # noqa: F401
@@ -271,6 +272,7 @@ __all__ = [
     "retake_window",
     "schedule",
     "schedule_alias",
+    "schedule_buildings",
     "schedule_conflicts",
     "schedule_docx_match",
     "schedule_docx_parse",

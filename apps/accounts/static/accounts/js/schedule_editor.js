@@ -150,7 +150,11 @@
             "time_slot", "room"].forEach(function (name) {
             payload[name] = getField(name);
         });
-        return payload;
+        return rooms() ? rooms().fill(payload) : payload;     /* otaq adı + korpusu (`schedule_editor_room.js`) */
+    }
+
+    function rooms() {
+        return window.EMSScheduleRoom || null;
     }
 
     function post(payload) {
@@ -344,6 +348,9 @@
             suggest.hidden = !(result.suggestions && result.suggestions.length);
             renderSuggestions(result.suggestions, suggest.querySelector("[data-sedit-suggest-list]"), pickCell);
         }
+        if (result.free_rooms && rooms()) {
+            rooms().renderFree(box, result.free_rooms, null);
+        }
         var hasConflict = Boolean(result.conflicts && result.conflicts.length);
         showForce(hasConflict && forceAllowed(result));
         if (hasConflict) {
@@ -414,6 +421,9 @@
                 var body = err && err.payload;
                 if (body && body.conflicts) {
                     applyVerdict(body);
+                    if (window.EMSSchedulePlanner) {
+                        window.EMSSchedulePlanner.refresh();     /* otağı bu arada başqası tutub */
+                    }
                     return;
                 }
                 verdict("is-clash", firstError(body && body.errors) || (body && body.message) || texts().error || "");
@@ -434,13 +444,37 @@
         payload.slot_id = slotId;
         post(payload).then(function (result) {
             renderSuggestions(result.suggestions, host.querySelector("[data-sedit-suggest-list]"), function (row) {
-                var body = basePayload();
-                body.action = "place";
-                body.slot_id = slotId;
-                body.weekday = row.weekday;
-                body.time_slot = row.time_slot;
-                post(body).then(reload);
+                placeParked(host, slotId, row, null);
             });
+        });
+    }
+
+    /* Otaq (və ya başqa şey) tutulubsa server rədd edir: səbəb + boş otaqlar; otağa klik dərsi ora qoyur. */
+    function placeParked(host, slotId, row, room) {
+        var body = basePayload();
+        body.action = "place";
+        body.slot_id = slotId;
+        body.weekday = row.weekday;
+        body.time_slot = row.time_slot;
+        if (room) {
+            body.room = room.label;
+            body.room_building = room.building;
+        }
+        var error = host.querySelector("[data-sedit-parked-error]");
+        if (error) {
+            error.hidden = true;
+        }
+        post(body).then(reload).catch(function (err) {
+            var reply = (err && err.payload) || {};
+            if (error) {
+                error.textContent = firstError(reply.errors) || reply.message || texts().error || "";
+                error.hidden = false;
+            }
+            if (rooms()) {
+                rooms().renderFree(host, reply.free_rooms || null, function (picked) {
+                    placeParked(host, slotId, row, picked);
+                });
+            }
         });
     }
 

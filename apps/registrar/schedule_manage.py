@@ -39,6 +39,7 @@ from django.utils.translation import pgettext
 
 from apps.registrar import journal_scope, schedule
 from apps.registrar.models import CourseOffering, ScheduleSlot, SlotKind, WeekType
+from apps.registrar.schedule_buildings import BuildingIndex
 
 #: Cədvəl slotlarını idarə etmək icazəsi (kataloq: organizations.permissions).
 SCHEDULE_PERMISSION = "schedule.manage"
@@ -297,6 +298,7 @@ def parse_payload(data) -> tuple[dict, dict]:
     if len(room) > 64:
         errors["room"] = pgettext(_CTX, "Auditoriya adı 64 simvoldan uzun ola bilməz.")
     cleaned["room"] = room
+    cleaned["room_building"] = str(data.get("room_building") or "").strip()[:120]  # reyestrlə `check_slot`-da yoxlanır
     return cleaned, errors
 
 
@@ -316,8 +318,20 @@ def period_window_error(offering) -> str:
     return ""
 
 
-def duplicate_slot(*, offering, weekday, start_time, end_time, week_type, room, exclude_id=None):
-    """Eyni açılış üçün EYNİ slot artıq varmı (təkrar yazılış)."""
+def duplicate_slot(
+    *,
+    offering,
+    weekday,
+    start_time,
+    end_time,
+    week_type,
+    room,
+    exclude_id=None,
+    room_building="",
+    buildings=None,
+):
+    """Eyni açılış üçün EYNİ slot artıq varmı (təkrar yazılış); otaq korpusu ilə müqayisə olunur."""
+    buildings = buildings or BuildingIndex(offering.organization)
     queryset = ScheduleSlot.objects.filter(
         organization_id=offering.organization_id,
         offering=offering,
@@ -328,9 +342,9 @@ def duplicate_slot(*, offering, weekday, start_time, end_time, week_type, room, 
     )
     if exclude_id:
         queryset = queryset.exclude(pk=exclude_id)
-    room_norm = (room or "").strip().lower()
     for slot in queryset:
-        if (slot.room or "").strip().lower() == room_norm:
+        no_rooms = not (room or "").strip() and not (slot.room or "").strip()
+        if no_rooms or buildings.holds(room, room_building, slot):
             return slot
     return None
 
@@ -366,11 +380,34 @@ def describe_conflict(conflict, *, offering=None, instructor_id=None) -> dict:
         "instructor": (getattr(teacher, "get_full_name", lambda: "")() or "").strip()
         or str(getattr(teacher, "username", "") or ""),
         "room": conflict.room or "",
+        "room_building": conflict.room_building or "",
         "weekday": conflict.weekday,
         "start_time": conflict.start_time.strftime("%H:%M"),
         "end_time": conflict.end_time.strftime("%H:%M"),
         "week_type": conflict.week_type,
     }
+
+
+def _room_message(offering, cleaned, room_rule, exclude_id) -> str:
+    """Otağı tutan bütün dərslər (axının hər qrupu) — redaktorla eyni mətn (``schedule_room_text``)."""
+    from apps.registrar.schedule_conflicts import KIND_ROOM, detect
+
+    rows = detect(
+        organization=offering.organization,
+        weekday=cleaned["weekday"],
+        start_time=cleaned["start_time"],
+        end_time=cleaned["end_time"],
+        week_type=cleaned["week_type"],
+        group_id=offering.group_id,
+        instructor_id=cleaned.get("instructor_id") or offering.instructor_id,
+        exclude_ids=(exclude_id,) if exclude_id else (),
+        period_id=offering.period_id,
+        subject_id=offering.subject_id,
+        kind=cleaned.get("kind"),
+        offering_id=offering.pk,
+        **room_rule,
+    )
+    return next((row["message"] for row in rows if row["kind"] == KIND_ROOM), "")
 
 
 def check_slot(*, offering, cleaned, exclude_id=None) -> dict:
@@ -387,14 +424,17 @@ def check_slot(*, offering, cleaned, exclude_id=None) -> dict:
     if errors:
         return errors
 
+    buildings = BuildingIndex(offering.organization)
+    cleaned["room_building"] = buildings.canonical(cleaned["room"], cleaned.get("room_building", ""))
+    room_rule = {"room": cleaned["room"], "room_building": cleaned["room_building"], "buildings": buildings}
     duplicate = duplicate_slot(
         offering=offering,
         weekday=cleaned["weekday"],
         start_time=cleaned["start_time"],
         end_time=cleaned["end_time"],
         week_type=cleaned["week_type"],
-        room=cleaned["room"],
         exclude_id=exclude_id,
+        **room_rule,
     )
     if duplicate is not None:
         errors["time_slot"] = pgettext(_CTX, "Bu slot artıq cədvəldədir.")
@@ -408,10 +448,10 @@ def check_slot(*, offering, cleaned, exclude_id=None) -> dict:
         start_time=cleaned["start_time"],
         end_time=cleaned["end_time"],
         week_type=cleaned["week_type"],
-        room=cleaned["room"],
         exclude_id=exclude_id,
         kind=cleaned.get("kind"),
         instructor_id=instructor_id,
+        **room_rule,
     )
     if conflict is not None:
         reason = conflict_reason(offering=offering, conflict=conflict, instructor_id=instructor_id)
@@ -427,9 +467,13 @@ def check_slot(*, offering, cleaned, exclude_id=None) -> dict:
                 kind=cleaned.get("kind"),
                 subject_id=offering.subject_id,
                 name=lambda: offering.subject.name,
-                room=(cleaned["room"] or "").strip().lower(),
+                room=cleaned["room"],
+                building=cleaned["room_building"],
+                buildings=buildings,
             )
             errors["conflict"] = f"{errors['conflict']} {hint}".strip()
+        elif reason == pgettext(_CTX, "auditoriya"):  # otaq KİM üçün tutulub (sahib 2026-12-23)
+            errors["conflict"] = _room_message(offering, cleaned, room_rule, exclude_id) or errors["conflict"]
         errors["_conflict"] = describe_conflict(conflict, offering=offering, instructor_id=instructor_id)
     return errors
 

@@ -21,6 +21,7 @@ const GRID = read("apps/registrar/static/registrar/js/schedule_grid.js");
 const AJAX = read("static/js/ems_ajax_init.js");
 const EDITOR = read("apps/accounts/static/accounts/js/schedule_editor.js");
 const MOVE = read("apps/accounts/static/accounts/js/schedule_editor_move.js");
+const ROOM = read("apps/accounts/static/accounts/js/schedule_editor_room.js");
 const KEYS = read("apps/accounts/static/accounts/js/schedule_editor_move_keys.js");
 
 function cell(day, slot, inner) {
@@ -48,9 +49,14 @@ function page() {
         '</div>' +
         '<div class="ems-overlay" id="seditMove" hidden><p data-sedit-move-summary></p>' +
         '<div data-sedit-move-verdict hidden></div><ul data-sedit-move-conflicts hidden></ul>' +
+        '<div data-sedit-free hidden data-t-elsewhere="başqa otaqlar" data-t-none="boş otaq yoxdur">' +
+        '<p data-sedit-free-note hidden></p><div data-sedit-free-list></div></div>' +
         '<div data-sedit-move-force hidden><textarea data-sedit-move-reason></textarea></div>' +
         '<p data-sedit-move-error hidden></p><button type="button" data-sedit-move-confirm>Köçür</button></div>' +
-        '<div class="ems-overlay" id="seditCell" hidden></div>';
+        '<div class="ems-overlay" id="seditCell" hidden></div>' +
+        '<button type="button" data-sedit-place="P7">yer</button><div data-sedit-parked-suggest="P7" hidden>' +
+        '<div data-sedit-suggest-list></div><p data-sedit-parked-error hidden></p><div data-sedit-free hidden>' +
+        '<p data-sedit-free-note hidden></p><div data-sedit-free-list></div></div></div>';
     const dom = new JSDOM("<!doctype html><html><body>" + html + "</body></html>", {
         runScripts: "outside-only",
         pretendToBeVisual: true,
@@ -72,7 +78,7 @@ function page() {
     window.EMSProfileLoadSection = function () { window.reloaded = true; };
     window.scrollBy = function () {};          // jsdom: layout/scroll yoxdur
     window.eval(AJAX);
-    [GRID, EDITOR, MOVE, KEYS].forEach((src) => window.eval(src));
+    [GRID, EDITOR, ROOM, MOVE, KEYS].forEach((src) => window.eval(src));
     return window;
 }
 
@@ -164,5 +170,55 @@ test("keyboard M mode picks a cell with arrows and opens the move dialog", async
     await tick();
     assert.equal(doc.getElementById("seditMove").hidden, false);
     assert.equal(window.calls[0].action, "check_move");
+    window.close();
+});
+
+test("a taken room offers free rooms; picking one re-checks and moves the lesson with that room", async () => {
+    const window = page();
+    const doc = window.document;
+    const target = doc.querySelectorAll("[data-sedit-drop]")[1];
+    const row = { value: "12|Korpus B", label: "12", building: "Korpus B", building_label: "Korpus B", text: "12 · 40 nəfər" };
+    window.replies.push({ ok: false, conflicts: [{ kind: "room", message: "203 tutulub", can_force: true }],
+        free_rooms: { rows: [row], elsewhere: false } }, { ok: true, conflicts: [], free_rooms: null }, { ok: true });
+    drag(window, target);
+    await tick();
+    const box = doc.getElementById("seditMove");
+    assert.equal(window.calls[0].room, undefined, "otaq seçilməyibsə dərs öz otağını saxlayır");
+    const chip = box.querySelector("[data-sedit-free-pick]");
+    assert.ok(chip, "boş otaq təklif olunur");
+    chip.click();
+    await tick();
+    assert.deepEqual([window.calls[1].action, window.calls[1].room, window.calls[1].room_building],
+        ["check_move", "12", "Korpus B"]);
+    assert.match(box.querySelector("[data-sedit-move-summary]").textContent, /12 · 40 nəfər, Korpus B/);
+    assert.equal(box.querySelector("[data-sedit-move-confirm]").disabled, false);
+    box.querySelector("[data-sedit-move-confirm]").click();
+    await tick();
+    await tick();
+    assert.deepEqual([window.calls[2].action, window.calls[2].room, window.calls[2].room_building],
+        ["move", "12", "Korpus B"]);
+    assert.equal(window.reloaded, true);
+    window.close();
+});
+
+test("a parked lesson whose room is taken shows the reason and can be placed in a free room", async () => {
+    const window = page();
+    const doc = window.document;
+    const row = { value: "12|Korpus B", label: "12", building: "Korpus B", building_label: "Korpus B", text: "12" };
+    window.replies.push({ ok: true, suggestions: [{ weekday: 2, weekday_label: "Ç.a.", time_slot: "10:10|11:40",
+        start_time: "10:10", end_time: "11:40" }] }, { reject: { message: "203 tutulub", conflicts: [{ kind: "room" }],
+        free_rooms: { rows: [row], elsewhere: false } } }, { ok: true });
+    doc.querySelector('[data-sedit-place="P7"]').click();
+    await tick();
+    const host = doc.querySelector('[data-sedit-parked-suggest="P7"]');
+    host.querySelector("[data-sedit-suggest-list] button").click();
+    await tick();
+    await tick();
+    assert.equal(host.querySelector("[data-sedit-parked-error]").textContent, "203 tutulub");
+    host.querySelector("[data-sedit-free-pick]").click();
+    await tick();
+    const last = window.calls[window.calls.length - 1];
+    assert.deepEqual([last.action, last.slot_id, last.room, last.room_building], ["place", "P7", "12", "Korpus B"]);
+    assert.equal(window.reloaded, true);
     window.close();
 });
