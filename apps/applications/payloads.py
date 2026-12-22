@@ -7,9 +7,14 @@ məhz həmin istifadəçi üçün hesablanır.
 
 from __future__ import annotations
 
+import re
+
 from django.db.models import Prefetch
 from django.urls import reverse
 from django.utils import timezone
+
+from core.roles import role_key_label
+from core.staff_position import is_placeholder_role_name
 
 from .constants import (
     ATTACHMENT_ACCEPT,
@@ -24,6 +29,7 @@ from .constants import (
     STATUS_PALETTE,
     ApplicationStatus,
     EventKind,
+    SenderFamily,
 )
 from .models import ApplicationContentRevision
 from .services import access
@@ -130,7 +136,47 @@ def attachment_payload(attachment) -> dict:
     }
 
 
-def event_payload(event, *, sender_id=None, viewer=None, moderatable_ids=None) -> dict:
+#: Avtomatik hadisələr (``maintenance``): ad artıq «Sistem»-dir — rol sətri təkrar yazılmır.
+_HIDDEN_ACTOR_ROLES = frozenset({"system"})
+#: Rol açarı / ailə kodu formatı (``student``, ``exam_center_staff``); qalanı insan mətnidir.
+_ROLE_KEY_CHARS = re.compile(r"^[a-z0-9_]+$")
+
+
+def actor_role_label(value, display_name="") -> str:
+    """Hadisənin ``actor_role_name`` snapshot-u → AZ rol etiketi (2026-12-22).
+
+    Saxlanan dəyər rol açarıdır (``workflow._write_event`` → ``handler_role_for``: ``exam_center_staff``,
+    ``monitoring_head``…), göndərənin ailəsidir (``submit``: ``student``/``teacher``/``staff``) və ya ``system``.
+    Göstərmə anında tərcümə olunur — köhnə hadisələr də düzgün görünür. Xam snake_case açar HEÇ VAXT qaytarılmır:
+    tanınmayan açar boş sətir verir (UI rol sətrini gizlədir). Artıq insan mətnidirsə toxunulmur.
+    """
+    raw = str(value or "").strip()
+    if not raw or raw in _HIDDEN_ACTOR_ROLES or is_placeholder_role_name(raw):
+        return ""
+    if not _ROLE_KEY_CHARS.match(raw):
+        return raw
+    label = role_key_label(raw, display_name)
+    if label:
+        return str(label)
+    if raw in SenderFamily.values:
+        return str(SenderFamily(raw).label)
+    return ""
+
+
+def actor_role_labels(organization_id, values) -> dict:
+    """``{saxlanan dəyər: AZ etiket}`` — təşkilatın ``Role.display_name``-i ilə, BİR sorğu."""
+    from apps.organizations.models import Role
+
+    keys = {str(value or "").strip() for value in values} - {""}
+    displays = {}
+    if keys and organization_id:
+        displays = dict(
+            Role.objects.filter(organization_id=organization_id, name__in=keys).values_list("name", "display_name")
+        )
+    return {key: actor_role_label(key, displays.get(key, "")) for key in keys}
+
+
+def event_payload(event, *, sender_id=None, viewer=None, moderatable_ids=None, role_labels=None) -> dict:
     """Zaman xəttinin bir sətri.
 
     ``sender_id`` verilirsə hadisə YAZIŞMA tərəfi ilə işarələnir
@@ -139,12 +185,15 @@ def event_payload(event, *, sender_id=None, viewer=None, moderatable_ids=None) -
     """
     text, revision = current_reply(event)
     deleted = event.application.deleted_at is not None
+    stored_role = str(event.actor_role_name or "").strip()
+    if role_labels is None or stored_role not in role_labels:
+        role_labels = actor_role_labels(event.organization_id, [stored_role])
     return {
         "id": str(event.pk),
         "kind": event.kind,
         "kind_label": str(EventKind(event.kind).label),
         "actor": event.actor_name or person(event.actor)["name"],
-        "actor_role": event.actor_role_name,
+        "actor_role": role_labels.get(stored_role, ""),
         "actor_is_sender": bool(sender_id is not None and event.actor_id and event.actor_id == sender_id),
         "from_unit": event.from_unit.name if event.from_unit_id else "",
         "to_unit": event.to_unit.name if event.to_unit_id else "",
@@ -235,8 +284,15 @@ def detail_payload(application, *, user) -> dict:
     moderatable = set() if application.deleted_at else moderatable_event_ids(user, application, event_list)
     for event in event_list:
         event.application = application
+    role_labels = actor_role_labels(application.organization_id, [event.actor_role_name for event in event_list])
     timeline = [
-        event_payload(event, sender_id=application.created_by_id, viewer=user, moderatable_ids=moderatable)
+        event_payload(
+            event,
+            sender_id=application.created_by_id,
+            viewer=user,
+            moderatable_ids=moderatable,
+            role_labels=role_labels,
+        )
         for event in event_list
     ]
     # SEC-04 (2026-10-07): daxili qeydə qoşulan sənəd də daxili qeyd kimi gizlidir — əvvəl

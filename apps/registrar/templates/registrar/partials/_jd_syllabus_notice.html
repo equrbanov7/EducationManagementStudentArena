@@ -34,8 +34,10 @@ Rəng birbaşa yazılmır: ton adı (`is-danger`/`is-warning`/`is-info`) CSS-də
     </div>
     {% comment %}«Sillabus yarat» yalnız jurnalın müəllimində — başqasının açılışına sillabus yaratmaq əməli yoxdur
     (``accounts`` «create» əməli ``instructor=request.user`` tələb edir). Müəllimdə bu keçid əvvəlcə «dəyişmədən
-    tətbiq et» təklifini açır (journal_syllabus_peers.js); JS olmasa keçid əvvəlki kimi işləyir.{% endcomment %}
-    {% if syllabus_notice.state != 'missing' or offering.instructor_id == request.user.pk or request.user.is_superuser %}
+    tətbiq et» təklifini açır (journal_syllabus_peers.js); JS olmasa keçid əvvəlki kimi işləyir.
+    Digər vəziyyətlərdə düymə yalnız onu işlədə bilənə — `syllabus_notice.can_act` (redaktə qapısı `edit_target`,
+    oxu əməlində `can_view`; sahib 2026-12-22). Yalnız-oxu baxan (monitorinq) düyməsiz status sətri görür.{% endcomment %}
+    {% if syllabus_notice.state == 'missing' and offering.instructor_id == request.user.pk or syllabus_notice.state == 'missing' and request.user.is_superuser or syllabus_notice.can_act %}
     {# Sahib 2026-11-15: «yoxdusa klikdə avtomatik sillabusun içinə keçməliydi» — missing-də keçid dosyeni yaradır. #}
     <a class="jd2-sylbar__cta" href="{{ syllabus_notice.action_url }}" data-jd-syl-cta
        {% if syllabus_notice.state == 'missing' %}data-jd-syl-create="{% url 'accounts:syllabus_action' %}"
@@ -44,7 +46,7 @@ Rəng birbaşa yazılmır: ton adı (`is-danger`/`is-warning`/`is-info`) CSS-də
     </a>
     {% endif %}
 </div>
-{% if syllabus_notice.state == 'missing' or syllabus_notice.state == 'draft' %}
+{% if syllabus_notice.state == 'missing' or syllabus_notice.state == 'draft' and syllabus_notice.can_act %}
 {% include "registrar/partials/_jd_syllabus_peers.html" %}
 {% endif %}
 {% endif %}

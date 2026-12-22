@@ -29,6 +29,7 @@ from core.tenancy import get_request_organization
 from ._shared import (
     _ALLOWED_SORTS,
     _ALLOWED_STATUSES,
+    _can_mutate_bank,
     _ensure_bank_mutation_allowed,
     _normalize_format,
 )
@@ -413,6 +414,10 @@ def question_bank_detail(request, bank_id):
         base_params["flag"] = active_flag
     filters_params = {key: value for key, value in base_params.items() if key != "flag"}
     profile_bank_url = f"{reverse('accounts:profile')}?section=question-bank"
+    # Sahib 2026-12-22: 403-ə aparan düymə göstərilmir. Mutasiya endpoint-ləri (tək/toplu əlavə, redaktə, aktiv/deaktiv,
+    # sil) `_ensure_bank_mutation_allowed`-dən keçir — düymələr EYNİ qapı ilə (`_can_mutate_bank`) açılır. İmtahan
+    # mərkəzi kimi yalnız-oxu baxan sualları görür, əməl düymələrini görmür.
+    can_mutate = _can_mutate_bank(request.user, bank)
 
     context = {
         "exam": None,
@@ -449,9 +454,11 @@ def question_bank_detail(request, bank_id):
         "qm_base_url": reverse("exams:question_bank_detail", kwargs={"bank_id": bank.id}),
         "qm_back_url": profile_bank_url,
         "qm_back_label": pgettext("exams.template.question_bank_detail", "Banklar"),
-        "qm_bulk_add_url": reverse("exams:question_bank_bulk_add", kwargs={"bank_id": bank.id}),
+        "qm_bulk_add_url": (reverse("exams:question_bank_bulk_add", kwargs={"bank_id": bank.id}) if can_mutate else ""),
         "qm_bulk_add_label": pgettext("exams.template.question_bank_detail", "Toplu sual əlavə et"),
-        "qm_add_single_url": reverse("exams:bank_question_add", kwargs={"bank_id": bank.id}),
+        "qm_add_single_url": reverse("exams:bank_question_add", kwargs={"bank_id": bank.id}) if can_mutate else "",
+        # Sual səviyyəli əməllər (seçim, toplu əməl zolağı, kartda redaktə/aktiv-deaktiv/sil) — bax `_card.html`.
+        "qm_can_mutate": can_mutate,
         "qm_show_language_filter": True,
         # Bank redaktə/sil (yalnız sahib)
         "qm_is_owner": bank.created_by_id == request.user.id,

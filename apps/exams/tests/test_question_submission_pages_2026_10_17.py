@@ -127,7 +127,9 @@ class SubmissionPagesQueryBudgetTests(_Base):
     # (dərs deyirmi yoxlaması — vəzifəli müəllim də bölməni görsün, sahib 2026-10-27) → chair 27 → 28, center 23 → 24.
     # 2026-11-07: «Lab qrupları» menyu qaydası `grade.input` daşıyan müəllim üçün +1 sorğu edir (lab saatlı öz jurnalı
     # varmı — TƏK EXISTS) → detail_edit 27 → 28, detail_view 23 → 24.
-    BUDGET = {"detail_edit": 28, "detail_view": 24, "chair": 28, "center": 24}
+    # center 24 → 27 (2026-12-22): the cabinet menu now checks the «Struktur üzvləri» page gate
+    # (permissions, scope, role level) before linking it for exam-centre roles — 3 constant queries.
+    BUDGET = {"detail_edit": 28, "detail_view": 24, "chair": 28, "center": 27}
 
     def _pair(self, make, client, url_name):
         small, large = make(3), make(30)

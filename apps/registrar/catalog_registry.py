@@ -31,6 +31,7 @@ from core.permissions import has_permission
 from core.search_text import tolerant_q
 
 from .catalog_scope import (
+    catalog_group_program_q,
     catalog_owner_scope,
     catalog_scope,
     scope_programs,
@@ -183,7 +184,9 @@ def build_programs_registry(request, organization) -> dict:
     # Əhatə (2026-10-14): dekan/kafedra müdiri yalnız öz alt-ağacının ixtisaslarını görür —
     # sətirlər, KPI-lər və «Kafedra» seçimləri eyni əhatədən (bax `catalog_scope`).
     scope = catalog_scope(request, organization)
-    scoped = scope_programs(Program.objects.filter(organization=organization), scope)
+    # Qrup əhatəli aktor (əcnəbi tələbələr şöbəsi, 2026-12-22) — öz qruplarının ixtisasları; başqalarında ``None``.
+    group_q = catalog_group_program_q(request, organization, scope)
+    scoped = scope_programs(Program.objects.filter(organization=organization), scope, group_q)
     queryset = scoped.select_related("specialty_unit", "specialty_unit__parent", "specialty_unit__parent__parent")
     total_count = queryset.count()
     queryset = queryset.filter(is_archived=show_archived) if show_archived else queryset.filter(is_archived=False)

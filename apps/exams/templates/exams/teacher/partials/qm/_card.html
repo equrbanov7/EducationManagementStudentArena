@@ -2,12 +2,16 @@
 {% comment %}Sual kartı (imtahan sualı və ya bank sualı). JS qarmaqları: `.qb-card` (kartı klikləmək
 seçir, `is-selected`), `.question-checkbox`, `.js-open-question-form-modal`,
 `.js-single-question-action`, `.js-open-delete-modal` (teacher_questions_bank.js).
-Keyfiyyət nişanları ikon + MƏTN (yalnız rəng/ikon yox).{% endcomment %}
+Keyfiyyət nişanları ikon + MƏTN (yalnız rəng/ikon yox).
+Seçim qutusu və əməl düymələri yalnız `qm_can_mutate`-də (sahib 2026-12-22: 403-ə aparan düymə olmaz) — yalnız-oxu
+baxan sualı görür; boş `__select` sütunu düzülüşü saxlayır.{% endcomment %}
 {% with meta=q.analysis_meta %}
 <article class="eqb-card qb-card{% if not q.is_active %} is-inactive{% endif %}{% if meta and meta.top_severity != 'none' %} eqb-card--{{ meta.top_severity }}{% endif %}" id="qcard-{{ q.id }}">
     <div class="eqb-card__select">
+        {% if qm_can_mutate %}
         <input type="checkbox" class="question-checkbox eqb-check" name="selected_question_ids" value="{{ q.id }}"
                aria-label="{% if qm_context == 'exam' %}#{{ q.order }}{% else %}#{{ forloop.counter0|add:page_obj.start_index }}{% endif %} — {{ q.text|striptags|truncatechars:60 }}">
+        {% endif %}
     </div>
     <div class="eqb-card__main">
         <div class="eqb-card__top">
@@ -86,6 +90,7 @@ Keyfiyyət nişanları ikon + MƏTN (yalnız rəng/ikon yox).{% endcomment %}
         </details>
         {% endif %}
 
+        {% if qm_can_mutate %}
         <div class="eqb-card__actions">
             {% if qm_context == 'exam' %}
             <a href="{% url 'exams:edit_exam_question' exam.slug q.id %}" class="ems-btn js-open-question-form-modal"
@@ -111,6 +116,7 @@ Keyfiyyət nişanları ikon + MƏTN (yalnız rəng/ikon yox).{% endcomment %}
                 <i class="fas fa-trash" aria-hidden="true"></i>{% trans "action_delete" context "exams.template.teacher_questions_bank" %}
             </button>
         </div>
+        {% endif %}
     </div>
 </article>
 {% endwith %}

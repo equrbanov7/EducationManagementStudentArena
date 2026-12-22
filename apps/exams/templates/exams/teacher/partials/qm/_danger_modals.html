@@ -1,7 +1,7 @@
 {% load i18n %}
 {% comment %}Təhlükəli əməllərin modalları — canlı bölgədən KƏNARDA (dinləyicilər bir dəfə bağlanır; məzmun
 süzgəcdən asılı deyil). Sayğaclar JS ilə düymənin `data-count`-undan doldurulur.{% endcomment %}
-{% if qm_show_delete_all %}
+{% if qm_show_delete_all and qm_can_mutate %}
 {# Yazılı təsdiq: düymə yalnız imtahanın adı düz yazılanda aktivləşir. #}
 <div class="modal fade etp-modal" id="qbTypedConfirmModal" tabindex="-1" aria-hidden="true" aria-labelledby="qbTypedConfirmTitle">
     <div class="modal-dialog modal-dialog-centered">

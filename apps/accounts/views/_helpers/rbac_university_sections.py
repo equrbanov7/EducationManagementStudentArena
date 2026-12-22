@@ -19,6 +19,23 @@ MÜQAVİLƏ:
 from __future__ import annotations
 
 
+def _members_registry_open(user, organization) -> bool:
+    """«Struktur üzvləri» səhifəsi bu aktora AÇILARMI — səhifənin öz qapısı (``members_access_granted``).
+
+    Sahib 2026-12-22: menyu «icazə yoxdur»-a aparan link göstərmir. İmtahan mərkəzi işçisi (səviyyə 60,
+    org-scoped, ``member.view``) linki görürdü, ``resolve_members_access`` isə rədd edirdi (bölmə əhatəsi yox,
+    səviyyə < 65). Açarlar menyunun digər qapıları ilə eyni mənbədən (``_collect_actor_permissions``).
+    """
+    if user is None or organization is None:
+        return False
+    from apps.organizations.public import members_access_granted
+
+    from .rbac_memberships import _collect_actor_permissions
+
+    permissions, _grantable = _collect_actor_permissions(user, organization)
+    return members_access_granted(user, organization, permissions)
+
+
 def university_role_sections(
     *,
     is_superadmin: bool,
@@ -34,8 +51,14 @@ def university_role_sections(
     can_close_journals: bool,
     can_enter_exam_scores: bool,
     can_view_unit_analytics: bool,
+    user=None,
+    organization=None,
 ) -> set:
-    """Rol bayraqlarından törəyən universitet bölmələri (yeni dəst qaytarır)."""
+    """Rol bayraqlarından törəyən universitet bölmələri (yeni dəst qaytarır).
+
+    ``user`` / ``organization`` yalnız tyutor / imtahan mərkəzi qolunda «Struktur üzvləri» linkini səhifənin
+    öz giriş qapısı ilə yoxlamaq üçündür (bax ``_members_registry_open``); verilməsə həmin link açılmır.
+    """
     sections: set = set()
 
     # Universitet kabineti (U12): registrar səhifələri profil shell-inin İÇİNDƏ
@@ -85,9 +108,11 @@ def university_role_sections(
         # kafedra təyinatını idarə edir; unit CRUD düymələri icazə flag-ları
         # ilə gizlənir (unit.create/edit/delete HR-da yoxdur).
         sections.update({"org-faculties", "org-kafedras", "org-members"})
-    elif is_tutor or is_exam_center:
+    elif (is_tutor or is_exam_center) and _members_registry_open(user, organization):
         # İmtahan mərkəzi org-wide, tyutor isə yalnız öz alt-ağacı üzrə
         # üzv siyahısı görür (data scoping organizations.scoping-də tətbiq olunur).
+        # Sahib 2026-12-22: link yalnız səhifə açılanda — imtahan mərkəzi İŞÇİSİ (60) «icazə yoxdur» alırdı;
+        # rəhbər (85) və bölməyə bağlı tyutor saxlayır.
         sections.add("org-members")
 
     if is_superadmin or is_org_admin:

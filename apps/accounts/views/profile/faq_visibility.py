@@ -39,6 +39,14 @@ def guide_allowed(guide, sections, capabilities):
     tour = tour_catalog().get(role)
     if not tour or not {"dashboard", "faq"} <= set(sections):
         return False
+    from apps.accounts.cabinet_film import FILM_ROLES
+
+    if role in FILM_ROLES:
+        # The new role film is the same one the mandatory video page shows to every
+        # member (owner, 2026-12-22: a student saw the old clips here instead). Flags
+        # recorded while filming (an appealable exam, an assignment) are situational,
+        # so membership alone (``tour_member_<role>`` in ``guide.flags``) decides.
+        return True
     for name in tour["sections"]:
         flag = _EXTERNAL_FLAGS.get(name)
         if flag and not capabilities.get(flag):

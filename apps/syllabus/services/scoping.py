@@ -167,13 +167,49 @@ def has_escalated_decision_scope(actor: SyllabusActor, permission: str = PERM_AP
     return False
 
 
+#: Akademik QRUP vahidinin tipi (``core.constants.OrgUnitType.GROUP``).
+GROUP_UNIT_TYPE = "group"
+
+
+def group_scope_units(actor: SyllabusActor, scope, permission: str = PERM_VIEW) -> tuple:
+    """``permission`` əhatəsinin QRUP tipli kökləri (sorğusuz — memoizasiya olunmuş üzvlük sətirləri).
+
+    Sahib 2026-12-22: əhatəsi qrup olan aktorun (əcnəbi tələbələr şöbəsi — üzvlük hər əcnəbi qrupuna) «Sillabuslar»
+    siyahısı boş idi — dosye ``chair_unit`` ilə süzülür, qrup alt-ağacında kafedra yoxdur. Qayda ROL ADINA deyil,
+    əhatə kökünün TİPİNƏ baxır; kafedra / fakültə / org-wide əhatəli aktorda boşdur (onların filtri dəyişmir).
+    """
+    if actor.is_superadmin or actor.user is None or not scope.is_unit_scoped:
+        return ()
+    from apps.organizations.public import permission_scope_units
+
+    root_ids = frozenset(scope.unit_ids)
+    return tuple(
+        unit
+        for unit in permission_scope_units(actor.user, actor.organization, permission)
+        if unit.unit_type == GROUP_UNIT_TYPE and unit.pk in root_ids
+    )
+
+
 def can_view(actor: SyllabusActor, syllabus) -> bool:
-    """Baxış hüququ: müəllif / jurnalın cari müəllimi HƏMİŞƏ, digərləri icazə + kafedra əhatəsi ilə."""
+    """Baxış hüququ: müəllif / jurnalın cari müəllimi HƏMİŞƏ, digərləri icazə + kafedra əhatəsi ilə.
+
+    Qrup əhatəli aktor (sahib 2026-12-22) əlavə olaraq öz qruplarına tədris olunan fənlərin dosyelərini görür —
+    siyahı ilə EYNİ qayda (``queries.group_taught_q``); yalnız kafedra yoxlaması keçməyəndə, qrup kökü varsa.
+    """
     if is_editor(actor, syllabus):
         return True
     if not actor.has(PERM_VIEW):
         return False
-    return actor.covers_unit(syllabus.chair_unit_id, PERM_VIEW)
+    if actor.covers_unit(syllabus.chair_unit_id, PERM_VIEW):
+        return True
+    units = group_scope_units(actor, actor.scope_for(PERM_VIEW))
+    if not units:
+        return False
+    from .queries import group_taught_q
+
+    model = type(syllabus)
+    single = model.objects.filter(pk=syllabus.pk, organization_id=syllabus.organization_id)
+    return single.filter(group_taught_q(actor.organization, units)).exists()
 
 
 def has_decision_scope(actor: SyllabusActor, permission: str = PERM_APPROVE) -> bool:
@@ -200,6 +236,7 @@ def has_decision_scope(actor: SyllabusActor, permission: str = PERM_APPROVE) -> 
 __all__ = [
     "SyllabusActor",
     "can_view",
+    "group_scope_units",
     "has_decision_scope",
     "has_escalated_decision_scope",
     "is_author",

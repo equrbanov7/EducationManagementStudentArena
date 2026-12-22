@@ -19,10 +19,11 @@ from core.constants import OrgUnitType
 from core.staff_position import visible_role_label
 
 from ..models import Membership, OrgUnit
+from ..permissions import has_permission
 from ..scoping import get_permission_scope, scope_memberships_by_unit
 from ..services import get_user_org_role_level
 from ..student_privacy import request_holds_student_key, student_only_q
-from ..views import _can_manage_organization, _has_org_permission, _visible_units_queryset
+from ..views import _can_manage_organization, _visible_units_queryset
 from ..views.org_admin.context import _has_org_wide_membership
 from ..views.shared._helpers import _user_holds_org_permission
 from .constants import TEACHER_ROLE_NAMES
@@ -168,16 +169,28 @@ class MembersAccess:
     units: object
 
 
+def members_access_granted(user, organization, permissions, *, scope=None, request=None) -> bool:
+    """Üzv reyestrinin GİRİŞ qapısı — ``resolve_members_access`` və kabinet menyusu («Struktur üzvləri») TƏK yerdən.
+
+    ``permissions`` — aktorun aktiv təşkilatdakı effektiv açarları (səhifədə ``request.org_permissions``, menyuda
+    ``_collect_actor_permissions``). Qayda: idarəetmə rolu VƏ YA ``member.view`` + (bölmə əhatəsi və ya rol
+    səviyyəsi ≥ ``MEMBER_VIEW_MIN_LEVEL``). Sahib 2026-12-22: menyu bu qapını keçməyənə linki göstərmir (əvvəl
+    imtahan mərkəzi işçisi — səviyyə 60, org-scoped — linki görüb «icazə yoxdur» alırdı).
+    """
+    if _can_manage_organization(user, organization):
+        return True
+    if not has_permission(list(permissions or []), "member.view"):
+        return False
+    if scope is None:
+        scope = get_permission_scope(user, organization, "member.view", request=request)
+    return bool(scope.is_unit_scoped or get_user_org_role_level(user, organization) >= MEMBER_VIEW_MIN_LEVEL)
+
+
 def resolve_members_access(request, organization) -> MembersAccess:
     """Köhnə `build_organization_members_context` ilə EYNİ qapı + əhatə (fail-closed)."""
     scope = get_permission_scope(request.user, organization, "member.view", request=request)
-    can_manage = _can_manage_organization(request.user, organization)
-    has_access = bool(
-        can_manage
-        or (
-            _has_org_permission(request, "member.view")
-            and (scope.is_unit_scoped or get_user_org_role_level(request.user, organization) >= MEMBER_VIEW_MIN_LEVEL)
-        )
+    has_access = members_access_granted(
+        request.user, organization, getattr(request, "org_permissions", None), scope=scope, request=request
     )
     # Sahib 2026-10-11: platforma superadmini (`is_superuser`) təşkilatın heyəti DEYİL — bazada rol üzvlüyü
     # (məs. «Rektor») olsa belə üzv reyestrində, KPI-lərdə, ixracda və ümumi baxışda göstərilmir. Girişi

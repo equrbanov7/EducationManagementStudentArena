@@ -148,6 +148,20 @@ PERIODS = {
     "fall": ("Payız", date(2026, 9, 15), date(2027, 1, 31)),
     "spring": ("Yaz", date(2027, 2, 1), date(2027, 6, 30)),
 }
+
+
+def period_dates(season: str, academic_year: str) -> tuple:
+    """Yeni yaradılan dövrün tarixləri tədris ilindən («2027/2028» → payız 15.09.2027–31.01.2028,
+    yaz 01.02.2028–30.06.2028); il oxunmasa ``PERIODS``-dakı tarixlər."""
+    match = re.search(r"\d{4}", academic_year or "")
+    if not match:
+        return PERIODS[season][1:]
+    year = int(match.group())
+    if season == "fall":
+        return date(year, 9, 15), date(year + 1, 1, 31)
+    return date(year + 1, 2, 1), date(year + 1, 6, 30)
+
+
 _SPLIT_RE = re.compile(r"[\n|;,]+|\s{3,}")
 _ITEM_RE = re.compile(r"^\s*\d+[.)]\s*")
 _QKU_CODE_RE = re.compile(r"^QKU-(\d+)$")

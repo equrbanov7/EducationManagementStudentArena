@@ -31,7 +31,7 @@ xəbərdarlıq varsa bağlıdır (§8 qayda 11).{% endcomment %}
             {{ plan.next_label }}
         </button>
         {% endif %}
-        {% if plan.status != "draft" and plan.status != "returned" %}
+        {% if plan.status != "draft" and plan.status != "returned" and not plan.read_only %}
         <button type="button" class="ems-btn ems-btn--danger"
                 data-tof-open="tofPlanReturnDialog"
                 data-tof-prefill='{"action": "return", "plan": "{{ plan.id }}"}'

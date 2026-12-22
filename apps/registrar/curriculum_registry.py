@@ -26,6 +26,7 @@ from django.utils.translation import pgettext
 
 from core.permissions import has_permission
 
+from .catalog_scope import group_program_q, group_root_units
 from .curriculum_state import EDITABLE_STATUSES, next_transition, permission_for
 from .models import Curriculum, CurriculumSubject, Program, Subject
 from .models.curriculum_meta import (
@@ -242,11 +243,20 @@ def _row_payload(row) -> dict:
     }
 
 
-def plan_options(organization, *, program_id: str = "", scope=None) -> list:
-    """Plan seçicisi — proqram + qəbul ili + versiya (ən yenisi əvvəldə). ``scope`` — oxu əhatəsi."""
+def _read_program_q(scope, group_q, prefix: str = "") -> Q:
+    """Oxu əhatəsinin ``Program`` Q-su + qrup köklərinin ixtisasları (``group_q`` ``None`` → əvvəlki Q)."""
+    read_q = program_scope_q(scope, prefix=prefix)
+    return read_q if group_q is None else read_q | group_q
+
+
+def plan_options(organization, *, program_id: str = "", scope=None, group_q=None) -> list:
+    """Plan seçicisi — proqram + qəbul ili + versiya (ən yenisi əvvəldə). ``scope`` — oxu əhatəsi.
+
+    ``group_q`` — qrup əhatəli aktorun qruplarının ixtisasları (``prefix="program__"``, sahib 2026-12-22).
+    """
     queryset = Curriculum.objects.filter(organization=organization).select_related("program")
     if scope is not None:
-        queryset = queryset.filter(program_scope_q(scope, prefix="program__"))
+        queryset = queryset.filter(_read_program_q(scope, group_q, prefix="program__"))
     if program_id:
         queryset = queryset.filter(program_id=program_id)
     return [
@@ -333,9 +343,13 @@ def build_curriculum_editor(request, organization) -> dict:
     # QA-2 F-02 (2026-10-17): OXU `plan.view` əhatəsi ilə (fakültəyə genişlənir) — bax `read_scope.py`.
     # Əhatədən kənar `cu_plan` «tapılmadı» kimidir: seçilmir, sətirləri qayıtmır.
     scope = plan_read_scope(request, organization)
-    plans = plan_options(organization, program_id=program_id, scope=scope)
+    # Sahib 2026-12-22: qrup əhatəli aktor (əcnəbi tələbələr şöbəsi) öz qruplarının ixtisaslarının planlarını YALNIZ
+    # OXU görür; kafedra / fakültə / org əhatəsində ``None`` — sorğular əvvəlki kimi.
+    groups = group_root_units(getattr(request, "user", None), organization, scope, PERM_VIEW)
+    group_plan_q = group_program_q(groups, prefix="program__")
+    plans = plan_options(organization, program_id=program_id, scope=scope, group_q=group_plan_q)
     visible_plans = Curriculum.objects.filter(organization=organization).filter(
-        program_scope_q(scope, prefix="program__")
+        _read_program_q(scope, group_plan_q, prefix="program__")
     )
     plan = None
     if plan_id:
@@ -346,7 +360,7 @@ def build_curriculum_editor(request, organization) -> dict:
     program_choices = [
         {"value": str(item.id), "label": item.display_label}
         for item in Program.objects.filter(organization=organization, is_archived=False)
-        .filter(program_scope_q(scope))
+        .filter(_read_program_q(scope, group_program_q(groups)))
         .order_by("name")[:500]
     ]
     # «Yeni plan» yalnız `plan.edit` əhatəsində ən azı bir ixtisas varsa (yazı `program_in_scope` ilə yoxlayır);
@@ -396,6 +410,13 @@ def build_curriculum_editor(request, organization) -> dict:
     can_return = plan.status not in EDITABLE_STATUSES and plan.status != PlanStatus.APPROVED
     if can_return:
         can_return = has_permission(permissions, permission_for("return", plan.status))
+    in_read_scope = visible_plans.filter(pk=plan.pk).filter(program_scope_q(scope, prefix="program__"))
+    # Plan yalnız QRUP kökü ilə görünür → YALNIZ OXU: keçid / qaytarma / redaktə düymələri ümumiyyətlə çıxmır
+    # (sahib 2026-12-22; başqa aktorlarda handoff §4 «disabled» qaydası dəyişmir).
+    group_only = group_plan_q is not None and not in_read_scope.exists()
+    if group_only:
+        can_advance = can_return = False
+        payload["can_create"] = payload["can_edit"] = False
     payload.update(
         {
             "plan": {
@@ -430,6 +451,8 @@ def build_curriculum_editor(request, organization) -> dict:
             ],
         }
     )
+    if group_only:
+        payload["plan"].update({"read_only": True, "next_action": "", "next_label": ""})
     return payload
 
 

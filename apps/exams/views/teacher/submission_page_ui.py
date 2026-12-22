@@ -17,6 +17,8 @@ from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import pgettext
 
+from core.roles import role_value_label
+
 ROLE_TEACHER = "teacher"
 ROLE_CHAIR = "chair"
 ROLE_CENTER = "center"
@@ -188,8 +190,10 @@ def timeline(events):
     entries = []
     for event in events:
         who = event.actor_label or "—"
-        if event.actor_role:
-            who = f"{who} · {event.actor_role}"
+        # 2026-12-22: ``actor_role`` xam açardır (``exam_center``, ``chair_head``) — AZ etiket göstərilir.
+        role = role_value_label(event.actor_role)
+        if role:
+            who = f"{who} · {role}"
         entries.append(
             {
                 "who": who,

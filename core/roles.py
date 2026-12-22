@@ -9,6 +9,8 @@ QAYDA: bu fayl heç bir app modulunu import edə bilməz (core→apps qadağand�
 yalnız sabitlər və istifadəçi obyektinin attribute-ları üzərində pure məntiq.
 """
 
+import re
+
 from django.utils.translation import pgettext_lazy
 
 
@@ -325,3 +327,45 @@ def resolve_seeded_role_label(role_name, raw_display_name=""):
         return raw_display_name
     key = str(role_name or "").strip().lower()
     return ORG_ROLE_DISPLAY_LABELS.get(key, raw_display_name)
+
+
+_RAW_ROLE_KEY_RE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)+$")
+
+
+def looks_like_role_key(value) -> bool:
+    """``exam_center_staff`` kimi xam snake_case rol açarıdırmı (istifadəçiyə göstərilməməlidir)."""
+
+    return bool(_RAW_ROLE_KEY_RE.match(str(value or "").strip()))
+
+
+def role_key_label(role_name, raw_display_name="", default=""):
+    """Rol açarı (+ ``Role.display_name``) → istifadəçiyə göstərilən AZ etiket (2026-12-22).
+
+    Zəncir: seed/admin etiketi (``resolve_seeded_role_label``) → ``ORG_ROLE_DISPLAY_LABELS`` →
+    kabinet filmi rol kataloqu (``core.runtime_settings_cabinet_film.ROLE_LABELS``) → ``default``.
+    Nəticə heç vaxt xam açar deyil: etiket açarın özüdürsə və ya snake_case-dirsə növbəti mənbəyə keçilir.
+    """
+
+    key = str(role_name or "").strip().lower()
+    # Açardan avtomatik düzəlmiş ad («monitoring_head» → «Monitoring Head») admin etiketi deyil — keçilir.
+    generated = key.replace("_", " ").casefold()
+    for candidate in (resolve_seeded_role_label(key, raw_display_name), ORG_ROLE_DISPLAY_LABELS.get(key)):
+        text = str(candidate or "").strip()
+        if text and text.casefold() not in {key, generated} and not looks_like_role_key(text):
+            return text
+    from core.runtime_settings_cabinet_film import ROLE_LABELS as _FILM_ROLE_LABELS
+
+    text = str(_FILM_ROLE_LABELS.get(key) or "").strip()
+    return text or default
+
+
+def role_value_label(value, raw_display_name="") -> str:
+    """Saxlanmış rol dəyəri → AZ etiket: açar tərcümə olunur, tanınmayan açar ``""``, insan mətni toxunulmur."""
+
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    label = str(role_key_label(text, raw_display_name) or "")
+    if label:
+        return label
+    return "" if re.fullmatch(r"[a-z0-9_]+", text) else text

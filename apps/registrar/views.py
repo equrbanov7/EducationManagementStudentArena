@@ -307,7 +307,7 @@ def journal_detail(request, offering_id):
         # Sillabus vəziyyəti: xəbərdarlıq zolağı + «Sillabusa bax» keçidi.
         # ⚠️ Jurnalı KİLİDLƏMİR — yalnız məlumat verir (bax syllabus_notice.py).
         "syllabus_notice": syllabus_notice.journal_syllabus_notice(
-            offering, has_lessons=journal["has_lessons"], journal_closed=journal_locked
+            offering, has_lessons=journal["has_lessons"], journal_closed=journal_locked, request=request
         ),
         # README §8/2 qapısı — ORG SİYASƏTİ (default söndürülü).  Açıq olduqda
         # təsdiqlənmiş sillabusu olmayan jurnal YALNIZ-OXU olur (`can_edit`

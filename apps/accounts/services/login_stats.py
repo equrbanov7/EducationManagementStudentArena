@@ -28,6 +28,7 @@ from django.utils import timezone
 
 from core.constants import AuditAction
 from core.rls import bypass_rls
+from core.roles import ORG_ROLE_DISPLAY_LABELS, role_key_label
 from core.search_text import tolerant_q
 
 from .login_stats_traits import (  # noqa: F401 — əlamət API-si bu moduldan da ixrac olunur
@@ -220,7 +221,8 @@ def _user_roles(organization, user_ids) -> dict:
     )
     active, past = {}, {}
     for user_id, name, display, is_active in rows:
-        (active if is_active else past).setdefault(user_id, []).append((name, display or name))
+        # 2026-12-22: seed-in İngiliscə adı («Teacher») / xam açar göstərilmir — AZ etiket.
+        (active if is_active else past).setdefault(user_id, []).append((name, _role_label(name, display)))
     out = {}
     for user_id in user_ids:
         current = active.get(user_id) or []
@@ -384,16 +386,22 @@ def summary(organization, filters) -> dict:
 # ── Seçim siyahıları ────────────────────────────────────────────────────────
 
 
+def _role_label(name, display) -> str:
+    """Rol açarı → AZ etiket (tanınmayan açar «Üzv»; xam açar və seed İngiliscəsi heç vaxt göstərilmir)."""
+    return str(role_key_label(name, display, default=ORG_ROLE_DISPLAY_LABELS["member"]))
+
+
 def role_options(organization) -> list[dict]:
+    """Rol süzgəci — DƏYƏR rol açarıdır (süzgəc ``role__name`` ilə işləyir), ETİKET AZ-dır (2026-12-22)."""
     from apps.organizations.models import Role
 
     rows = (
         Role.objects.filter(organization_id=organization.pk, memberships__isnull=False)
         .values_list("name", "display_name")
         .distinct()
-        .order_by("display_name")
     )
-    return [{"value": name, "label": display or name} for name, display in rows]
+    options = [{"value": name, "label": _role_label(name, display)} for name, display in rows]
+    return sorted(options, key=lambda option: (option["label"].casefold(), option["value"]))
 
 
 def _options(labels: dict) -> list[dict]:

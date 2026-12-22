@@ -78,6 +78,7 @@ from .structure_views import chair_detail_context  # noqa: F401
 from .structure_views import visible_chairs  # noqa: F401
 from .structure_views.constants import KAFEDRA_UNIT_TYPES  # noqa: F401
 from .structure_views.constants import TEACHER_ROLE_NAMES  # noqa: F401
+from .structure_views.members_base import members_access_granted  # noqa: F401
 from .structure_views.members_base import resolve_members_access  # noqa: F401
 from .structure_views.registry import unit_type_label  # noqa: F401
 from .structure_views.registry_base import registry_flags as unit_registry_flags  # noqa: F401
@@ -185,6 +186,7 @@ __all__ = [
     "request_holds_student_key",
     "resolve_ancestor",
     "resolve_members_access",
+    "members_access_granted",
     "save_review_identity_reveal",
     "scope_memberships_by_unit",
     "scope_org_units",

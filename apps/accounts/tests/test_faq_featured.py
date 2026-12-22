@@ -97,12 +97,14 @@ class ProgramChapterTests(SimpleTestCase):
                 self.assertEqual(full["playlist"], [tour.key, editor.key])
                 self.assertEqual(full["targets"][editor.key], {"key": editor.key, "source": editor.key, "start": 0})
 
-    def test_revoked_operation_without_a_sidebar_change_rejects_the_whole_video(self):
+    def test_revoked_operation_keeps_the_role_film_but_drops_its_operation_links(self):
         full = for_role("muellim")["featured"]
         self.assertIn("tour-muellim", full["playlist"])
         self.assertEqual(full["targets"]["locked-mark"]["start"], 50.701)
         limited = for_role("muellim", missing_flag="faq_write_own_journal")["featured"]
-        self.assertNotIn("tour-muellim", limited["targets"])
+        # Owner 2026-12-22: the role film is the mandatory cabinet introduction, so a
+        # missing operation hides only that operation's answers, never the whole film.
+        self.assertEqual(limited["playlist"][0], "tour-muellim")
         self.assertNotIn("locked-mark", limited["targets"])
         self.assertNotIn("journal-entry", limited["targets"])
         self.assertIn("teacher-schedule", limited["targets"])

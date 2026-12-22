@@ -24,6 +24,7 @@ from django.utils import timezone
 
 from core.audit import log_action
 from core.constants import AuditAction
+from core.roles import role_key_label
 
 logger = logging.getLogger(__name__)
 
@@ -112,10 +113,12 @@ def role_labels(organization, user_ids) -> dict:
         _staff_memberships(organization)
         .filter(user_id__in=list(user_ids))
         .order_by("user_id", "-is_primary", "-role__level")
-        .values_list("user_id", "role__display_name", "scope_unit__name")
+        .values_list("user_id", "role__name", "role__display_name", "scope_unit__name")
     )
-    for user_id, role_name, unit_name in rows:
+    for user_id, role_key, role_display, unit_name in rows:
         if user_id not in labels:
+            # 2026-12-22: seed-in İngiliscə adı / xam açar yox — AZ etiket (tanınmayan açar buraxılır).
+            role_name = str(role_key_label(role_key, role_display) or "")
             labels[user_id] = " · ".join(part for part in (role_name, unit_name) if part)
     return labels
 

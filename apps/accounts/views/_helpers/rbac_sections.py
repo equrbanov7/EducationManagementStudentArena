@@ -425,6 +425,9 @@ def apply_permission_section_gates(
     ):
         if enabled:
             allowed_sections.add(section)
+    # «Kafedra profili» — əhatəsi YALNIZ qrup olan aktora (əcnəbi tələbələr şöbəsi) gizli: kafedrası yoxdur (2026-12-22).
+    if "chair-profile" in allowed_sections and not _chair_profile_visible(user, organization, privileged=privileged):
+        allowed_sections.discard("chair-profile")
     # «Fakültələr» — yalnız əhatəsində fakültə olan aktora (kafedra müdirinə yox; 2026-10-14).
     if "org-faculties" in allowed_sections and not faculties_section_visible(user, organization, privileged=privileged):
         allowed_sections.discard("org-faculties")
@@ -493,6 +496,29 @@ def apply_permission_section_gates(
 
 
 __all__ = ["apply_permission_section_gates"]
+
+
+def _chair_profile_visible(user, organization, *, privileged: bool) -> bool:
+    """«Kafedra profili» — ``visible_chairs`` (dar ``unit.view`` əhatəsindəki kafedralar) boş olan QRUP köklü aktora gizli.
+
+    Qrup alt-ağacında kafedra yoxdur (əcnəbi tələbələr şöbəsi, sahib 2026-12-22). Kökləri arasında qrup OLMAYAN
+    aktor sorğusuz əvvəlki kimi görür (kabinet qabığı sorğu büdcəlidir); qrup kökü olanda bölmə ilə EYNİ yoxlama —
+    əhatədə aktiv kafedra varmı (tək ``EXISTS``).
+    """
+    if privileged or organization is None:
+        return True
+    from apps.organizations.public import get_permission_scope, kafedra_unit_types, permission_scope_units
+
+    units = permission_scope_units(user, organization, "unit.view")
+    if not any(unit.unit_type == "group" for unit in units):
+        return True
+    scope = get_permission_scope(user, organization, "unit.view")
+    if not scope.is_unit_scoped:
+        return scope.is_org_wide
+    from apps.organizations.models import OrgUnit
+
+    chairs = OrgUnit.objects.filter(organization=organization, is_active=True)
+    return chairs.filter(unit_type__in=kafedra_unit_types(organization)).filter(scope.unit_subtree_q()).exists()
 
 
 def _retake_desk_visible(user, organization) -> bool:

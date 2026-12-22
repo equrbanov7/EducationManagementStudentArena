@@ -450,6 +450,8 @@ def _role_capabilities(user, profile):
         can_close_journals=can_close_journals,
         can_enter_exam_scores=can_enter_exam_scores,
         can_view_unit_analytics=can_view_unit_analytics,
+        user=user,
+        organization=active_organization,
     )
     if can_notify(user, active_organization, is_superadmin=is_superadmin, is_owner=is_owner_of_active_org):
         allowed_sections.add("publish-notification")  # B14 (2026-10-13): rol bayrağı yox, `notification.publish`

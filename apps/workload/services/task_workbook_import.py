@@ -43,7 +43,6 @@ from apps.workload.services.task_workbook_parsing import (
     _QKU_CODE_RE,
     _SPLIT_RE,
     GROUP_CODE_SPECIALTY,
-    PERIODS,
     SHEET_CHAIR_RENAMES,
     SHEET_TO_CHAIR,
     SPECIALTY_ALIASES,
@@ -58,6 +57,7 @@ from apps.workload.services.task_workbook_parsing import (
     split_tokens,
     with_choice,
 )
+from apps.workload.services.task_workbook_periods import ensure_season_periods
 from apps.workload.services.task_workbook_teachers import TeacherResolverMixin
 from apps.workload.services.tasks import resolve_specialty_and_faculty
 from core.constants import OrgUnitType
@@ -125,25 +125,8 @@ class Importer(TeacherResolverMixin):
         return fields
 
     def ensure_periods(self):
-        for season, (name, start, end) in PERIODS.items():
-            period = AcademicPeriod.objects.filter(organization=self.org, name=name, academic_year=self.year).first()
-            if period is None:
-                self.counters["period_created"] += 1
-                if self.apply:
-                    period = AcademicPeriod.objects.create(
-                        organization=self.org,
-                        name=name,
-                        period_type="semester",
-                        academic_year=self.year,
-                        start_date=start,
-                        end_date=end,
-                        is_current=(season == "fall"),
-                        is_active=True,
-                    )
-            elif season == "fall" and not period.is_current and self.apply:
-                period.is_current = True
-                period.save(update_fields=["is_current", "updated_at"])
-            self.periods[season] = period
+        # 2026-12-22: mövcud semestr adından asılı olmayaraq tapılır; «cari» bayrağa toxunulmur.
+        self.periods.update(ensure_season_periods(self.org, self.year, apply=self.apply, counters=self.counters))
 
     def chair_for_sheet(self, title: str):
         slug = slug_name(title)

@@ -278,6 +278,7 @@ def teacher_questions_bank(request, slug):
         qm_bulk_add_url = _append_navigation_query(
             reverse("exams:create_question_bank", kwargs={"slug": exam.slug}), navigation_query
         )
+    can_manage = can_manage_exam_questions(request.user, exam)
     qm_context = {
         "qm_context": "exam",
         "qm_title": exam.title,
@@ -297,6 +298,8 @@ def teacher_questions_bank(request, slug):
         "qm_show_delete_all": True,
         "qm_show_report": True,
         "qm_is_owner": False,
+        # Sual əməlləri (kart / toplu / təhlükəli zona) — POST qapısı `ensure_can_manage_exam_questions` ilə EYNİ.
+        "qm_can_mutate": can_manage,
         # Word export — imtahan suallarını import-uyğun .docx kimi endir.
         "qm_word_export_url": reverse("exams:exam_questions_word_export", kwargs={"slug": exam.slug}),
     }
@@ -321,7 +324,7 @@ def teacher_questions_bank(request, slug):
             ),
             **qm_context,
             "qm_show_bulk_all": True,
-            "can_manage_exam_questions": can_manage_exam_questions(request.user, exam),
+            "can_manage_exam_questions": can_manage,
             "key_correction_url": reverse("appeals:manage_appeals"),
             "page_obj": page_obj,
             "search_query": search_query,

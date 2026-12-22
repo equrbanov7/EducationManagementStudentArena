@@ -105,6 +105,10 @@ _ACTION_LABEL = {
     STATE_ARCHIVED: pgettext_lazy(_CTX, "Yeni versiya yarat"),
 }
 
+#: Əməli yalnız OXU olan vəziyyətlər («Sillabusa bax» / «Səbəbi oxu») — düymə baxış hüququ ilə açılır; qalanları
+#: (qaralama / düzəliş / arxiv) redaktə əməlidir və redaktə qapısı ilə açılır. ``missing`` şablonda ayrıca qapılıdır.
+_READ_ONLY_ACTION_STATES = frozenset({STATE_PENDING, STATE_REJECTED})
+
 #: «Səbəb» sətrinin etiketi (düzəliş/rədd bannerində).
 REASON_LABEL = pgettext_lazy(_CTX, "Kafedra müdirinin qeydi")
 
@@ -115,7 +119,26 @@ def profile_link(section: str, **params) -> str:
     return f"{reverse('accounts:profile')}?section={section}{query}"
 
 
-def journal_syllabus_notice(offering, *, has_lessons: bool | None = None, journal_closed: bool = False) -> dict:
+def _viewer_can_act(request, offering, syllabus, key) -> bool:
+    """Bannerin əməl düyməsi bu baxana İŞLƏYƏRMİ (sahib 2026-12-22: «access denied»-ə aparan düymə olmaz).
+
+    Qapı YENİ deyil — jurnalın «Sillabusa bax» panelindəki «Sillabusu redaktə et» ilə EYNİ servis qapısıdır
+    (``apps.syllabus.services.edit_target``: ``syllabus.edit`` açarı + müəllif / jurnalın cari müəllimi). Oxu
+    əməlləri (``_READ_ONLY_ACTION_STATES``) redaktorun baxış qapısı ``can_view`` ilə açılır. ``missing`` burada
+    deyil — onun qaydası şablondadır (yaratma əməli jurnalın müəllimindədir). ``request`` yoxdursa → ``False``.
+    """
+    user = getattr(request, "user", None)
+    if syllabus is None or user is None or not getattr(user, "is_authenticated", False):
+        return False
+    actor = syllabus_services.resolve_actor(user, offering.organization, request=request)
+    if key in _READ_ONLY_ACTION_STATES:
+        return bool(syllabus_services.can_view(actor, syllabus))
+    return syllabus_services.edit_target(actor, syllabus, offering) is not None
+
+
+def journal_syllabus_notice(
+    offering, *, has_lessons: bool | None = None, journal_closed: bool = False, request=None
+) -> dict:
     """Jurnal başlığındakı vəziyyət zolağı üçün kontekst.
 
     ``has_lessons is False`` (jurnalda HEÇ dərs yox — süzgəcdən asılı olmayaraq) → «Dərslər başlayıb» demir; ``journal_closed`` (RİM bağlayıb) → banner yoxdur: bağlı
@@ -124,6 +147,9 @@ def journal_syllabus_notice(offering, *, has_lessons: bool | None = None, journa
     HƏMİŞƏ dict qaytarır (``None`` yox): təsdiqlənmiş halda da şablon
     «Sillabusa bax» keçidini bu dict-dən oxuyur, sadəcə ``show_banner`` False
     olur — dizayn tələbi «APPROVED → banner yox, yalnız keçid».
+
+    ``request`` verilərsə ``can_act`` baxanın əməl düyməsini (və qaralamada «mövcud sillabuslar» blokunu) işlədə
+    bildiyini deyir — yalnız-oxu baxan (məs. monitorinq) düyməsiz status sətri görür. Verilməzsə ``False``.
     """
     syllabus = syllabus_services.syllabus_for_offering_obj(offering)
     state = syllabus_services.offering_syllabus_state(syllabus)
@@ -151,6 +177,8 @@ def journal_syllabus_notice(offering, *, has_lessons: bool | None = None, journa
         "action_label": _ACTION_LABEL.get(key),
         "action_url": link,
         "show_banner": key != STATE_APPROVED and not journal_closed,
+        # Əməl düyməsi yalnız onu işlədə bilənə (bax ``_viewer_can_act``); ``missing`` şablonda qapılıdır.
+        "can_act": key not in (STATE_APPROVED, STATE_MISSING) and _viewer_can_act(request, offering, syllabus, key),
         # «Sillabusa bax» yalnız oxunacaq məzmun VARSA göstərilir.
         "can_open": state["syllabus"] is not None and version is not None,
         "syllabus_id": str(syllabus.pk) if syllabus is not None else "",

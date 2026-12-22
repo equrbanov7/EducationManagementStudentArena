@@ -55,13 +55,54 @@ def catalog_owner_scope(request, organization):
     return _org_unit_model().user_permission_scope(getattr(request, "user", None), organization, PERM_VIEW)
 
 
-def scope_programs(queryset, scope):
-    """``Program`` queryset-i — ``specialty_unit`` alt-ağacı ilə (fail-closed)."""
+#: Akademik QRUP vahidinin tipi (``core.constants.OrgUnitType.GROUP``).
+GROUP_UNIT_TYPE = "group"
+
+
+def group_root_units(user, organization, scope, permission: str) -> tuple:
+    """Əhatənin (genişlənmədən SONRA da) QRUP olaraq qalan kökləri — sorğusuz (memoizasiya olunmuş üzvlüklər).
+
+    Sahib 2026-12-22: əcnəbi tələbələr şöbəsinin əhatəsi qrupun özüdür (``scoping_exact`` — fakültəyə genişlənmir);
+    ixtisas isə qrupun ƏCDADIDIR, alt-ağacında deyil — «İxtisaslar» / «Tədris planı» boş qalırdı. Fakültəyə
+    genişlənən qrup kökü (tyutor) burada YOXDUR — onun əhatəsi onsuz da ixtisası örtür.
+    """
+    if not scope.is_unit_scoped or organization is None:
+        return ()
+    from apps.organizations.public import permission_scope_units
+
+    root_ids = frozenset(scope.unit_ids)
+    return tuple(
+        unit
+        for unit in permission_scope_units(user, organization, permission)
+        if unit.unit_type == GROUP_UNIT_TYPE and unit.pk in root_ids
+    )
+
+
+def group_program_q(units, prefix: str = "") -> Q | None:
+    """Qrup köklərinin İXTİSASLARI (``Program.specialty_unit`` qrupun əcdadıdır); qrup kökü yoxdursa ``None``."""
+    ancestor_ids = sorted({part for unit in units for part in str(unit.path or "").split("/")[:-1] if part})
+    if not ancestor_ids:
+        return None
+    return Q(**{f"{prefix}specialty_unit_id__in": ancestor_ids})
+
+
+def catalog_group_program_q(request, organization, scope) -> Q | None:
+    """«İxtisaslar» oxusu üçün qrup köklərinin əlavə Q-su (``catalog.view``); kafedra/fakültə/org əhatəsində ``None``."""
+    return group_program_q(group_root_units(getattr(request, "user", None), organization, scope, PERM_VIEW))
+
+
+def scope_programs(queryset, scope, group_q=None):
+    """``Program`` queryset-i — ``specialty_unit`` alt-ağacı ilə (fail-closed).
+
+    ``group_q`` — qrup əhatəli aktorun qruplarının ixtisasları (:func:`catalog_group_program_q`); ``None`` olanda
+    filtr əvvəlki ilə EYNİDİR.
+    """
     if scope.is_org_wide:
         return queryset
     if not scope.is_unit_scoped:
         return queryset.none()
-    return queryset.filter(scope.unit_subtree_q(path_field="specialty_unit__path", id_field="specialty_unit_id"))
+    subtree_q = scope.unit_subtree_q(path_field="specialty_unit__path", id_field="specialty_unit_id")
+    return queryset.filter(subtree_q if group_q is None else subtree_q | group_q)
 
 
 def subject_scope_q(organization, scope, owner_scope=None) -> Q | None:
@@ -128,16 +169,21 @@ def program_visible(request, organization, program_id) -> bool:
     """«Ətraflı» çekmecəsi (birbaşa ``id`` parametri) — ixtisas aktorun əhatəsindədirmi."""
     Program = django_apps.get_model("registrar", "Program")
     scope = catalog_scope(request, organization)
+    group_q = catalog_group_program_q(request, organization, scope)
     try:
-        return scope_programs(Program.objects.filter(organization=organization, pk=program_id), scope).exists()
+        return scope_programs(Program.objects.filter(organization=organization, pk=program_id), scope, group_q).exists()
     except (TypeError, ValueError, ValidationError):
         return False
 
 
 __all__ = [
+    "GROUP_UNIT_TYPE",
     "PERM_VIEW",
+    "catalog_group_program_q",
     "catalog_owner_scope",
     "catalog_scope",
+    "group_program_q",
+    "group_root_units",
     "program_visible",
     "scope_programs",
     "scope_subjects",

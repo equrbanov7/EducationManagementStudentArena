@@ -80,3 +80,19 @@ class RoleTourTests(SimpleTestCase):
             subgroup = chapters["system-settings-journal"]
             self.assertEqual(sections["system-settings-journal"], subgroup["title"])
             self.assertNotEqual(subgroup["start"], chapters["system-settings"]["start"])
+
+
+class FilmRoleMembershipDecidesTests(SimpleTestCase):
+    """Owner 2026-12-22: a student without an appealable exam saw the old clips, not the film."""
+
+    def test_film_role_member_sees_film_without_recorded_flags(self):
+        from apps.accounts.cabinet_film import FILM_ROLES
+        from apps.accounts.views.profile.faq_catalog import BUILTIN_BY_KEY
+        from apps.accounts.views.profile.faq_visibility import guide_allowed
+
+        guide = BUILTIN_BY_KEY["tour-telebe"]
+        self.assertIn("telebe", FILM_ROLES)
+        sections = {"dashboard", "faq"}
+        self.assertTrue(guide_allowed(guide, sections, {"tour_member_telebe": True}))
+        self.assertFalse(guide_allowed(guide, sections, {}))
+        self.assertFalse(guide_allowed(guide, {"dashboard"}, {"tour_member_telebe": True}))

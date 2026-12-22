@@ -1,5 +1,5 @@
 {% load i18n %}
-{# Sual siyahısı + seçim zolağı + səhifələmə — canlı hissə `data-qb-live="list"`. #}
+{# Sual siyahısı + seçim zolağı + səhifələmə — canlı hissə `data-qb-live="list"`. Seçim/toplu əməl yalnız `qm_can_mutate`-də. #}
 <form method="post" id="bulkForm" class="eqb-bulk">
     {% csrf_token %}
     {% include "exams/teacher/partials/qm/_state_fields.html" %}
@@ -8,7 +8,7 @@
         <div class="eqb-list__head">
             <h2 class="eqb-list__title" id="eqbListTitle">{% trans "Suallar" context "exams.template.teacher_questions_bank" %}
                 <span class="ems-badge ems-badge--neutral etp-num">{{ page_obj.paginator.count }}</span></h2>
-            {% if page_obj.object_list %}
+            {% if page_obj.object_list and qm_can_mutate %}
             <div class="eqb-list__tools">
             {% comment %}Filtr-şüurlu seçim: aktiv süzgəcə görə «bütün xətalıları… seç» (yalnız cari səhifə).{% endcomment %}
             <button type="button" id="selectAllPageBtn" class="ems-btn ems-btn--ghost" data-active-flag="{{ active_flag }}">
@@ -38,7 +38,7 @@
             {% include "exams/teacher/partials/qm/_empty.html" %}
         {% endif %}
     </section>
-    {% if page_obj.object_list %}
+    {% if page_obj.object_list and qm_can_mutate %}
     <div class="etp-actionbar eqb-actionbar" role="region" aria-label="{% trans 'Seçilmiş suallar' context 'exams.template.teacher_questions_bank' %}">
         <span id="selectedCountLabel" class="etp-actionbar__count" aria-live="polite" data-total="{{ page_obj.paginator.count }}">{% trans "selected_count_zero" context "exams.template.teacher_questions_bank" %}</span>
         <div class="etp-actionbar__actions">

@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from django.db.models import Count, Q
 
+from core.roles import ORG_ROLE_DISPLAY_LABELS, role_key_label
+
 from ._shared import (
     STUDENT_ROLE_NAMES,
     TEACHER_ROLE_NAMES,
@@ -25,6 +27,31 @@ from ._shared import (
     distribution,
     pct,
 )
+
+
+def role_rows(memberships) -> list[dict]:
+    """«Üzvlər rol üzrə» — rol AÇARI üzrə qruplaşdırılır, etiket AZ-dır (2026-12-22).
+
+    Əvvəl xam ``role__display_name`` üzrə qruplaşırdı və seed-in İngiliscə adları («Student», «Teacher»)
+    istifadəçiyə çıxırdı. İndi açar → ``core.roles.role_key_label`` (seed İngiliscəsi AZ-a çevrilir, admin
+    etiketi toxunulmur, xam açar heç vaxt göstərilmir). Fərqli açarlar EYNİ etiketə düşərsə birləşdirilir və
+    say həmin rolların ayrıca ``distinct user`` sorğusu ilə DƏQİQ hesablanır (bir şəxs iki dəfə sayılmır).
+    """
+    grouped = memberships.values("role__name", "role__display_name").annotate(n=Count("user", distinct=True)).order_by()
+    # Tanınmayan açar (nə admin etiketi, nə kataloq) — `members_base.role_text` kimi «Üzv».
+    other = str(ORG_ROLE_DISPLAY_LABELS["member"])
+    buckets: dict[str, dict] = {}
+    for row in grouped:
+        name = row["role__name"] or ""
+        label = str(role_key_label(name, row["role__display_name"], default=other) or other)
+        bucket = buckets.setdefault(label, {"label": label, "n": 0, "names": []})
+        bucket["n"] += int(row["n"] or 0)
+        bucket["names"].append(name)
+    for bucket in buckets.values():
+        if len(bucket["names"]) > 1:
+            bucket["n"] = memberships.filter(role__name__in=bucket["names"]).values("user").distinct().count()
+    rows = [{"label": bucket["label"], "n": bucket["n"]} for bucket in buckets.values()]
+    return sorted(rows, key=lambda row: (-row["n"], row["label"]))
 
 
 def org_metrics(*, organization, window: Window, period=None, scoped_unit_ids=None) -> dict:
@@ -52,7 +79,7 @@ def org_metrics(*, organization, window: Window, period=None, scoped_unit_ids=No
     members = int(member_agg["members"] or 0)
     students = int(member_agg["students"] or 0)
     teachers = int(member_agg["teachers"] or 0)
-    roles_rows = memberships.values("role__display_name").annotate(n=Count("user", distinct=True)).order_by("-n")
+    roles_rows = role_rows(memberships)
 
     records = StudentAcademicRecord.objects.filter(organization=organization, is_active=True)
     if scoped:
@@ -125,7 +152,7 @@ def org_metrics(*, organization, window: Window, period=None, scoped_unit_ids=No
             "students": students,
             "teachers": teachers,
             "staff": max(members - students - teachers, 0),
-            "by_role": distribution(roles_rows, label_key="role__display_name"),
+            "by_role": distribution(roles_rows, label_key="label"),
         },
         "records": {
             "total": int(record_agg["total"] or 0),

@@ -2,7 +2,9 @@
 {% comment %}«Təhlükəli əməliyyatlar» zonası + gizli POST formaları (sahib 2026-10-10): geri qaytarılmayan
 əməllər əsas əməlin yanında deyil, səhifənin sonundadır; «Bütün sual bankını sil» imtahanın adını
 yazmaqla təsdiqlənir. POST müqaviləsi (bulk_action=delete_all/delete_language, bankın silinməsi)
-dəyişməyib; JS: teacher_questions_bank.js (+ bankManagement.js bank səhifəsində).{% endcomment %}
+dəyişməyib; JS: teacher_questions_bank.js (+ bankManagement.js bank səhifəsində).
+Bütün zona + gizli formalar yalnız `qm_can_mutate`-də (view-un POST qapısı ilə EYNİ; sahib 2026-12-22).{% endcomment %}
+{% if qm_can_mutate %}
 {% if qm_show_bulk_all and all_questions_total %}
 {# Sahib 2026-11-11: bütün bankı SİLMƏDƏN söndür / yandır (cavablar və nəticələr qalır; audit olunur). #}
 <section class="ems-card eqb-bulkall" aria-labelledby="qmBulkAllTitle">
@@ -118,4 +120,5 @@ dəyişməyib; JS: teacher_questions_bank.js (+ bankManagement.js bank səhifəs
     <input type="hidden" name="bulk_action" value="delete_all">
     {% include "exams/teacher/partials/qm/_state_fields.html" %}
 </form>
+{% endif %}
 {% endif %}

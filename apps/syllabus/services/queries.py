@@ -22,6 +22,7 @@ from ..constants import (
     SyllabusStatus,
 )
 from ..models import Syllabus, SyllabusReview, SyllabusShare, SyllabusVersion
+from .scoping import group_scope_units
 
 #: Siyahının icazə verilən sıralama açarları (README §3.1 — 4 variant).
 SORT_KEYS = {
@@ -103,6 +104,35 @@ def in_current_year(syllabus, actor) -> bool:
     return not year or syllabus.period.academic_year == year
 
 
+def group_taught_q(organization, units) -> Q:
+    """QRUP kökləri (``units`` — ``OrgUnit``, alt qruplar daxil) üçün: həmin qruplara tədris olunan fənlərin dosyeləri.
+
+    Sahib 2026-12-22 (əcnəbi tələbələr şöbəsi): tələbələr bir çox kafedranın fənnini oxuyur — kafedra ilə
+    məhdudlaşmır. Jurnalın dosye axtarışının (``offerings.syllabus_for_offering``) pillələri ilə eyni bağlar, qrupun
+    AKTİV açılışları üzrə: açılışın öz dosyesi, ona paylaşılan dosye, fənn + semestr dosyesi (açılışsız), fənn +
+    müəllim «baza» dosyesi (açılışsız, semestrsiz). Başqa qrupun açılışına bağlı dosye düşmür.
+    """
+    group_q = Q(group_id__in=[unit.pk for unit in units])
+    for unit in units:
+        if unit.path:
+            group_q |= Q(group__path__startswith=f"{unit.path}/")
+    offerings = (
+        apps.get_model("registrar", "CourseOffering")
+        .objects.filter(organization_id=getattr(organization, "pk", organization), is_active=True)
+        .filter(group_q)
+        .order_by()
+    )
+    shared = SyllabusShare.objects.filter(offering_id__in=offerings.values("pk")).order_by().values("syllabus_id")
+    semester = Exists(offerings.filter(subject_id=OuterRef("subject_id"), period_id=OuterRef("period_id")))
+    base = Exists(offerings.filter(subject_id=OuterRef("subject_id"), instructor_id=OuterRef("author_id")))
+    return (
+        Q(offering_id__in=offerings.values("pk"))
+        | Q(pk__in=shared)
+        | (Q(offering__isnull=True, period__isnull=False) & semester)
+        | (Q(offering__isnull=True, period__isnull=True) & base)
+    )
+
+
 def _scope_filter(queryset, actor):
     """Aktorun görə bildiyi sillabuslar (fail-closed)."""
     if actor.is_superadmin:
@@ -116,6 +146,10 @@ def _scope_filter(queryset, actor):
     if not scope.is_unit_scoped:
         return queryset.filter(own)
     unit_q = scope.unit_subtree_q(path_field="chair_unit__path", id_field="chair_unit__id")
+    # Qrup kökü (sahib 2026-12-22) — kafedra / fakültə kökündə boşdur, filtr əvvəlki kimi qalır.
+    groups = group_scope_units(actor, scope)
+    if groups:
+        unit_q |= group_taught_q(actor.organization, groups)
     return queryset.filter(own | unit_q)
 
 
@@ -354,6 +388,7 @@ __all__ = [
     "audit_entries",
     "has_broad_view_scope",
     "list_syllabi",
+    "group_taught_q",
     "own_q",
     "review_queue",
     "status_counts",
