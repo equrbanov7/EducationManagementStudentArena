@@ -154,7 +154,6 @@
         job = job || { form: null, items: writable, confirm: save, discard: discard };
         window.EMSJournalFullEdit.ask(job, lessons(list));
     });
-    window.EMSDelegate.on("change", "form[data-jd-autosave] select", refresh);
 
     window.EMSReady(function () {
         // Səhifə açılandakı jurnal dəyəri: sonra dəyişibsə müəllim xananı bu vərəqdə özü yazıb.
@@ -167,6 +166,10 @@
         if (window.EMSJournalVaultLink) refresh();
     });
     window.EMSReady.once("journal-unwritten-banner", function () {
+        // EMSDelegate YOX: eyni hadisə + seçici journal_grid_autosave.js-in işləyicisini əvəz edər, heç nə yazılmazdı.
+        document.addEventListener("change", function (event) {
+            if (event.target && event.target.closest && event.target.closest("form[data-jd-autosave] select")) refresh();
+        });
         document.addEventListener("jd:unwritten-closed", function (event) {
             (event.detail.cells || []).forEach(function (key) {
                 closed[event.detail.kind + ":" + key] = true;

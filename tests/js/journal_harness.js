@@ -77,11 +77,19 @@ function open({ body = "", store = {}, user = "u1", offering = "o1", scripts = A
         fetchJSON: (url, o) => new Promise((resolve, reject) => calls.push({ url, f: Object.fromEntries([...o.body.entries()]), resolve, reject })),
     };
     w.navigator.sendBeacon = (url, body) => { beacons.push(Object.fromEntries([...body.entries()])); return true; };
+    // Əsl kimi (static/js/ems_ajax_init.js): eyni hadisə + seçici ikinci dəfə yazılanda birinci işləyici ƏVƏZ OLUNUR.
+    const delegated = new Map();
     w.EMSDelegate = {
-        on: (type, selector, fn) => w.document.addEventListener(type, (e) => {
-            const m = e.target && e.target.closest && e.target.closest(selector);
-            if (m) fn(e, m);
-        }),
+        on: (type, selector, fn) => {
+            const key = type + "|" + selector;
+            const known = delegated.has(key);
+            delegated.set(key, fn);
+            if (known) return;
+            w.document.addEventListener(type, (e) => {
+                const m = e.target && e.target.closest && e.target.closest(selector);
+                if (m) delegated.get(key)(e, m);
+            });
+        },
     };
     w.EMSReady = (fn) => fn();
     w.EMSReady.once = (key, fn) => fn();
