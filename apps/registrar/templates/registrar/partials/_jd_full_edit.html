@@ -3,7 +3,8 @@
 Xanalar üçün SƏBƏB dialoqu (izah banneri sahib 2026-12-19 qərarı ilə silindi). Dialoqu avtomatik yadda saxlamanın 409 «reason_required» cavabı açır
 (journal_full_edit.js); yazılan səbəb grid formasının gizli `full_edit_reason` sahəsinə düşür və təkrar göndərilir.
 Dərs modalında səbəb ayrıca sahədədir (_jd_lesson_modal.html). Server həlledicidir — klientə etibar edilmir.{% endcomment %}
-<div class="jd-modal" data-jd-fe-dialog hidden>
+<div class="jd-modal" data-jd-fe-dialog hidden
+     data-msg-reverted="{% trans 'Səbəb yazılmadı — {n} köhnə xana əvvəlki dəyərinə qaytarıldı. Digər qeydlər yadda saxlanılır.' context 'registrar.journal_full_edit' %}">
     <div class="jd-modal-backdrop" data-jd-fe-cancel></div>
     <div class="jd-modal-card jd2-fe-dialog" role="dialog" aria-modal="true" aria-labelledby="jd-fe-dialog-title">
         <div class="jd-modal-head jd2-modal-head">
@@ -12,6 +13,8 @@ Dərs modalında səbəb ayrıca sahədədir (_jd_lesson_modal.html). Server hə
         </div>
         <div class="jd-modal-body">
             <p class="jd-modal-note">{% trans "Bu dəyişiklik keçmiş tarixli, kilidlənmiş və ya bağlanmış jurnaldakı xanaya aiddir. Qısa səbəb yazın — təqdimat və sənəd tələb olunmur. Səbəb bu səhifədəki sonrakı dəyişikliklər üçün də yadda qalır." context "registrar.journal_full_edit" %}</p>
+            <p class="jd-modal-note" data-jd-fe-dialog-lessons data-label="{% trans 'Səbəb gözləyən dərslər (xana sayı):' context 'registrar.journal_full_edit' %}" hidden></p>
+            <p class="jd-modal-note">{% trans "Digər qeydlər yadda saxlanılıb. «İmtina et» yalnız səbəb gözləyən xanaları əvvəlki dəyərinə qaytarır." context "registrar.journal_full_edit" %}</p>
             <textarea class="jd2-fe-dialog__input" rows="3" maxlength="{{ full_edit_reason_max }}" data-jd-fe-dialog-input data-min="{{ full_edit_reason_min }}"
                       placeholder="{% trans 'Məs.: köhnə sistemdən köçməyən davamiyyətin bərpası' context 'registrar.journal_full_edit' %}"
                       aria-label="{% trans 'Dəyişikliyin səbəbi' context 'registrar.journal_full_edit' %}"></textarea>

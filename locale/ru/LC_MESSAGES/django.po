@@ -113444,6 +113444,18 @@ msgid "Səbəb ən azı %(n)s simvol olmalıdır."
 msgstr "Причина должна содержать не менее %(n)s символов."
 
 msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazılmadı — {n} köhnə xana əvvəlki dəyərinə qaytarıldı. Digər qeydlər yadda saxlanılır."
+msgstr "Причина не указана — старых ячеек возвращено к прежнему значению: {n}. Остальные отметки сохраняются."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb gözləyən dərslər (xana sayı):"
+msgstr "Занятия, ожидающие причины (число ячеек):"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Digər qeydlər yadda saxlanılıb. «İmtina et» yalnız səbəb gözləyən xanaları əvvəlki dəyərinə qaytarır."
+msgstr "Остальные отметки сохранены. «Отмена» возвращает к прежнему значению только ячейки, ожидающие причины."
+
+msgctxt "registrar.journal_full_edit"
 msgid "Səbəblə yadda saxla"
 msgstr "Сохранить с причиной"
 

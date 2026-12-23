@@ -305,6 +305,30 @@ class OnMarksTest(_Base):
         self.assertEqual(result, {"written": 1, "rejected": 0})
         self.assertEqual(self._mark().score, Decimal("7"))
 
+    def test_todays_marks_are_saved_next_to_a_cell_waiting_for_a_reason(self):
+        """2026-12-23 (Fizika 236 K): köhnə boş xana səbəb istəyir — bugünkü xana eyni göndərişdə YAZILIR, cavab yalnız
+        gözləyən xananı göstərir."""
+        with bypass_rls():
+            LessonMark.objects.filter(lesson=self.old).delete()
+            today = gradebook.create_lesson(
+                offering=self.offering,
+                date=TODAY(),
+                kind=LessonKind.LECTURE,
+                start_time="08:30",
+                end_time="10:00",
+                topic="Bugün",
+                created_by=self.teacher,
+            )
+        extra = {f"att__{today.id}__{self.enrollment.id}": "absent"}
+        resp = self._cell(self._client(), "present", **extra)
+        body = resp.json()
+        self.assertEqual((resp.status_code, body["code"], body["written"]), (409, "reason_required", 1))
+        self.assertEqual(body["reason_cells"], [f"{self.old.id}__{self.enrollment.id}"])
+        self.assertEqual(body["reason_lessons"], [{"date": self.old.date.strftime("%d.%m.%Y"), "count": 1}])
+        self.assertEqual(body["skipped"], 0)
+        self.assertEqual(self._mark(today).status, AttendanceStatus.ABSENT)
+        self.assertIsNone(self._mark())
+
     def test_unchanged_resend_needs_no_reason(self):
         self._close_journal()
         resp = self._cell(self._client(), "absent")

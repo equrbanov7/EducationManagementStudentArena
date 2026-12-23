@@ -46,7 +46,18 @@
         pendingForm = null;
     }
 
-    function openDialog(form) {
+    // Hansı dərslərin xanası səbəb gözləyir: «08.12.2026 (1), 15.12.2026 (3)» — müəllim köhnə qaralamanı tanısın.
+    function showLessons(box, lessons) {
+        var line = box.querySelector("[data-jd-fe-dialog-lessons]");
+        if (!line) return;
+        var list = (lessons || []).map(function (item) {
+            return item.date + " (" + item.count + ")";
+        });
+        line.hidden = !list.length;
+        line.textContent = (line.getAttribute("data-label") || "") + " " + list.join(", ");
+    }
+
+    function openDialog(form, lessons) {
         var box = dialog();
         if (!box) return;
         pendingForm = form;
@@ -55,6 +66,7 @@
         var stored = form.querySelector("[data-jd-fe-reason]");
         if (input) input.value = stored ? stored.value : "";
         if (error) error.hidden = true;
+        showLessons(box, lessons);
         box.hidden = false;
         if (input) input.focus();
     }
@@ -82,20 +94,30 @@
     // QA 2026-12-19 (D/B3): «İmtina et» əvvəl yalnız dialoqu bağlayırdı — avtomatik yadda saxlama DAYANMIŞ qalırdı,
     // sonrakı ballar səssizcə yazılmırdı. İndi silinməsi istənən («clear») xanalar bazadakı dəyərə qaytarılır və
     // yadda saxlama davam edir (səbəb tələb edən başqa dəyişiklik qalıbsa, status yenə «Yenidən cəhd et» göstərir).
+    // 2026-12-23: səbəbi yazılmayan BÜTÜN xanalar (köhnə dərsin boş xanası da) qayıdır — əvvəl qaralamada qalıb jurnalın
+    // hər açılışında yadda saxlamanı yenidən dayandırırdı (Fizika 236 K).
     function cancelDialog() {
         var form = pendingForm;
+        var box = dialog();
         closeDialog();
         if (!form) return;
-        var reverted = 0;
-        form.querySelectorAll("select[data-jd-semselect]").forEach(function (select) {
+        var auto = window.EMSJournalAutosave;
+        var waiting = auto && typeof auto.parkedCells === "function" ? auto.parkedCells(form) : [];
+        var saved = function (select) {
+            return auto && typeof auto.savedValue === "function" ? auto.savedValue(form, select) : serverValue(select);
+        };
+        var cells = Array.prototype.filter.call(form.querySelectorAll("select[data-jd-semselect]"), function (select) {
             var cell = select.closest("td");
             var att = cell && cell.querySelector("[data-jd-sem-att]");
-            if (!att || att.value !== "clear") return;
-            select.value = serverValue(select);
-            select.dispatchEvent(new Event("change", { bubbles: true }));
-            reverted += 1;
+            return waiting.indexOf(select) >= 0 || (att && att.value === "clear" && select.value !== saved(select));
         });
-        if (!reverted) return;
+        if (!cells.length) return;
+        cells.forEach(function (select) {
+            select.value = saved(select);
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        var note = (box && box.getAttribute("data-msg-reverted")) || "";
+        if (note && window.EMSJournalCellLock) window.EMSJournalCellLock.toast(note.replace("{n}", String(cells.length)));
         var retry = form.querySelector("[data-jd-autosave-retry]");
         if (retry) retry.click();
     }
@@ -156,7 +178,7 @@
             document.addEventListener("jd:autosave-refused", function (event) {
                 var detail = event.detail || {};
                 var form = event.target && event.target.closest ? event.target.closest(FORM) : null;
-                if (form && detail.code === "reason_required") openDialog(form);
+                if (form && detail.code === "reason_required") openDialog(form, detail.lessons);
             });
             document.addEventListener("keydown", function (event) {
                 var box = dialog();

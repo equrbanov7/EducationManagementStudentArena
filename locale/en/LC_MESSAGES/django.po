@@ -113251,6 +113251,18 @@ msgid "Səbəb ən azı %(n)s simvol olmalıdır."
 msgstr "The reason must be at least %(n)s characters long."
 
 msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazılmadı — {n} köhnə xana əvvəlki dəyərinə qaytarıldı. Digər qeydlər yadda saxlanılır."
+msgstr "No reason was given — {n} older cell(s) were returned to their previous value. Other marks are being saved."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb gözləyən dərslər (xana sayı):"
+msgstr "Lessons waiting for a reason (number of cells):"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Digər qeydlər yadda saxlanılıb. «İmtina et» yalnız səbəb gözləyən xanaları əvvəlki dəyərinə qaytarır."
+msgstr "Your other marks have been saved. “Cancel” only returns the cells waiting for a reason to their previous value."
+
+msgctxt "registrar.journal_full_edit"
 msgid "Səbəblə yadda saxla"
 msgstr "Save with reason"
 

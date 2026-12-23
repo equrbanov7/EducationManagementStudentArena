@@ -348,7 +348,7 @@ def handle_save_marks(request, offering):
         result["locked_reason"] = result.get("locked_reason") or cleared[0]["message"]
     if autosave and result.get("reason_required"):  # klient səbəb dialoqunu açıb təkrar göndərir
         message = journal_full_edit.reason_required_message()
-        return journal_autosave.refused(message, code=journal_full_edit.REASON_REQUIRED_CODE)
+        return journal_autosave.reason_response(result, message, sent=len(entries))
     if autosave:  # kilidli xanaya dəyişiklik → 409 + «RİM-ə müraciət» mətni (sahib 2026-10-25)
         return journal_autosave.marks_response(result, sent=len(entries))
     if result.get("reason_required"):

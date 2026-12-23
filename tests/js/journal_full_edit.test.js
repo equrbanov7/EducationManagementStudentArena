@@ -20,11 +20,12 @@ const GRID = JS("journal_grid_draft_store.js") + "\n" + JS("journal_grid.js");
 const AUTOSAVE = JS("journal_grid_autosave.js");
 const FULL_EDIT = JS("journal_full_edit.js");
 
-function cell(lesson, enrollment, att) {
+function cell(lesson, enrollment, att, orig = false) {
     const chosen = att === "absent" ? "qb" : att === "present" ? "ie" : "";
     const opt = (value, label) => '<option value="' + value + '"' + (chosen === value ? " selected" : "") + ">" + label + "</option>";
     return (
         "<td>" +
+        (orig ? '<input type="hidden" name="orig__' + lesson + "__" + enrollment + '" value="' + (att ? att + "|" : "") + '" data-jd-orig>' : "") +
         '<input type="hidden" name="att__' + lesson + "__" + enrollment + '" value="' + att + '" data-jd-att data-jd-sem-att>' +
         '<div class="jd2-semselect"><select data-jd-semselect data-lesson="' + lesson + '">' +
         opt("", "—") + opt("qb", "q/b") + opt("ie", "i/e") +
@@ -32,7 +33,7 @@ function cell(lesson, enrollment, att) {
     );
 }
 
-function page({ fullEdit = true } = {}) {
+function page({ fullEdit = true, orig = false } = {}) {
     const html =
         '<div class="jd-page" data-offering-id="o1">' +
         '<form method="post" data-jd-draft="grid"' + (fullEdit ? " data-jd-full-edit" : "") +
@@ -40,12 +41,12 @@ function page({ fullEdit = true } = {}) {
         '<input type="hidden" name="csrfmiddlewaretoken" value="tok">' +
         '<input type="hidden" name="action" value="save_marks">' +
         (fullEdit ? '<input type="hidden" name="full_edit_reason" value="" data-jd-autosave-extra data-jd-fe-reason>' : "") +
-        "<table><tbody><tr>" + cell("L1", "E1", "absent") + cell("L1", "E2", "") + "</tr></tbody></table>" +
+        "<table><tbody><tr>" + cell("L1", "E1", "absent", orig) + cell("L1", "E2", "", orig) + cell("L2", "E1", "", orig) + "</tr></tbody></table>" +
         '<div class="jd2-savebar"><span data-jd-autosave-status data-msg-saving="saving" data-msg-saved="saved" ' +
         'data-msg-partial="partial {n}" data-msg-retrying="retrying" data-msg-failed="failed"></span>' +
         '<button type="button" data-jd-autosave-retry hidden>retry</button></div>' +
         "</form>" +
-        '<div class="jd-modal" data-jd-fe-dialog hidden><textarea data-jd-fe-dialog-input data-min="3"></textarea>' +
+        '<div class="jd-modal" data-jd-fe-dialog hidden><p data-jd-fe-dialog-lessons data-label="Dərslər:" hidden></p><textarea data-jd-fe-dialog-input data-min="3"></textarea>' +
         '<small data-jd-fe-dialog-error hidden>min</small>' +
         '<button type="button" data-jd-fe-cancel>no</button><button type="button" data-jd-fe-confirm>ok</button></div>' +
         "</div>";
@@ -102,7 +103,8 @@ function page({ fullEdit = true } = {}) {
     };
     const fields = (call) => Object.fromEntries([...call.body.entries()]);
     const settle = () => new Promise((resolve) => setImmediate(resolve));
-    return { window, doc, tick, calls, choose, fields, settle };
+    const drafts = () => Array.from({ length: window.localStorage.length }, (_, i) => window.localStorage.key(i)).filter((k) => k.startsWith("jdDraft:"));
+    return { window, doc, tick, calls, choose, fields, settle, selects, drafts };
 }
 
 test("emptying a filled cell sends att=clear in data recovery mode", () => {
@@ -152,4 +154,77 @@ test("other refusals do not open the dialog", async () => {
     p.calls[0].reject(Object.assign(new Error("HTTP 409"), { status: 409, payload: { ok: false, code: "mark_locked" } }));
     await p.settle();
     assert.equal(p.doc.querySelector("[data-jd-fe-dialog]").hidden, true);
+});
+
+// 2026-12-23 (Fizika 236 K): köhnə dərsin səbəbsiz xanası bütün jurnalın yazısını dayandırırdı — bugünkü davamiyyət getmirdi.
+const reasonError = (cells, extra = {}) =>
+    Object.assign(new Error("HTTP 409"), {
+        status: 409,
+        payload: {
+            ok: false, code: "reason_required", message: "səbəb", written: 0, reason_cells: cells,
+            reason_lessons: [{ date: "08.12.2026", count: cells.length }], ...extra,
+        },
+    });
+
+test("a cell waiting for a reason does not stop today's marks from being saved", async () => {
+    const p = page({ orig: true });
+    p.choose(1, "ie"); // köhnə dərs
+    p.tick(900);
+    p.calls[0].reject(reasonError(["L1__E2"]));
+    await p.settle();
+    assert.equal(p.doc.querySelector("[data-jd-fe-dialog]").hidden, false);
+    assert.match(p.doc.querySelector("[data-jd-fe-dialog-lessons]").textContent, /08\.12\.2026 \(1\)/);
+    p.choose(2, "qb"); // bugünkü dərs — dialoqa cavab verilməyib
+    p.tick(900);
+    assert.equal(p.calls.length, 2, "today's cell is still sent");
+    const sent = p.fields(p.calls[1]);
+    assert.equal(sent.att__L2__E1, "absent");
+    assert.equal("att__L1__E2" in sent, false, "the waiting cell is not resent without a reason");
+    p.calls[1].resolve({ ok: true, written: 1 });
+    await p.settle();
+    p.tick(60000);
+    assert.equal(p.calls.length, 2, "no endless retries");
+    assert.ok(p.drafts().length, "the waiting cell stays in the browser draft");
+    p.doc.querySelector("[data-jd-fe-dialog-input]").value = "internet kəsintisi";
+    p.doc.querySelector("[data-jd-fe-confirm]").click();
+    assert.equal(p.fields(p.calls[2]).att__L1__E2, "present");
+    assert.equal(p.fields(p.calls[2]).full_edit_reason, "internet kəsintisi");
+});
+
+test("cells written in the same request are confirmed, only the waiting one is kept", async () => {
+    const p = page({ orig: true });
+    p.choose(1, "ie");
+    p.choose(2, "ie");
+    p.tick(900);
+    assert.equal(p.calls.length, 1);
+    p.calls[0].reject(reasonError(["L1__E2"], { written: 1 }));
+    await p.settle();
+    p.tick(5000);
+    assert.equal(p.calls.length, 1, "the written cell is not resent");
+    assert.equal(p.doc.querySelector('[name="orig__L2__E1"]').value, "present|");
+    assert.equal(p.doc.querySelector('[name="orig__L1__E2"]').value, "");
+});
+
+test("«İmtina et» returns the waiting cell to the saved value and clears the draft (no refusal on the next opening)", async () => {
+    const p = page({ orig: true });
+    p.choose(1, "ie");
+    p.tick(900);
+    p.calls[0].reject(reasonError(["L1__E2"]));
+    await p.settle();
+    p.doc.querySelector("[data-jd-fe-cancel]").click();
+    p.tick(900);
+    assert.equal(p.selects[1].value, "");
+    assert.equal(p.calls.length, 1);
+    assert.deepEqual(p.drafts(), []);
+});
+
+test("leaving the page with a waiting cell asks first", async () => {
+    const p = page({ orig: true });
+    p.choose(1, "ie");
+    p.tick(900);
+    p.calls[0].reject(reasonError(["L1__E2"]));
+    await p.settle();
+    const event = new p.window.Event("beforeunload", { cancelable: true });
+    p.window.dispatchEvent(event);
+    assert.equal(event.defaultPrevented, true);
 });

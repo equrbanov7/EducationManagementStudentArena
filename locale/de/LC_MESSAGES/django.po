@@ -114607,6 +114607,18 @@ msgid "Səbəb ən azı %(n)s simvol olmalıdır."
 msgstr "Die Begründung muss mindestens %(n)s Zeichen lang sein."
 
 msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazılmadı — {n} köhnə xana əvvəlki dəyərinə qaytarıldı. Digər qeydlər yadda saxlanılır."
+msgstr "Keine Begründung angegeben — {n} ältere Zelle(n) wurden auf den vorherigen Wert zurückgesetzt. Andere Einträge werden gespeichert."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb gözləyən dərslər (xana sayı):"
+msgstr "Stunden, für die eine Begründung fehlt (Anzahl Zellen):"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Digər qeydlər yadda saxlanılıb. «İmtina et» yalnız səbəb gözləyən xanaları əvvəlki dəyərinə qaytarır."
+msgstr "Ihre anderen Einträge wurden gespeichert. „Abbrechen“ setzt nur die Zellen zurück, für die eine Begründung fehlt."
+
+msgctxt "registrar.journal_full_edit"
 msgid "Səbəblə yadda saxla"
 msgstr "Mit Begründung speichern"
 

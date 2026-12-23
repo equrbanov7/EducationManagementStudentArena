@@ -16,7 +16,9 @@ yazılar açılış sətrinin ``FOR UPDATE`` kilidi ilə ardıcıllaşır (bax `
 
 from __future__ import annotations
 
+import json
 import time
+from collections import Counter
 
 from django.http import JsonResponse
 from django.utils.translation import pgettext
@@ -112,6 +114,28 @@ def refused(message, *, code: str = "refused", status: int = 409, locked_cells=(
     if cell_locks:
         payload["cell_locks"] = dict(cell_locks)
     return JsonResponse(payload, status=status)
+
+
+def reason_response(result: dict, message, *, sent: int) -> JsonResponse:
+    """409 ``reason_required`` — YALNIZ ``reason_cells`` yazılmayıb, eyni göndərişin digər xanaları artıq bazadadır.
+
+    2026-12-23 (Fizika 236 K): əvvəl cavab hansı xananın səbəb gözlədiyini demirdi, klient bütün səhifənin yazısını
+    dayandırırdı və bugünkü davamiyyət göndərilmirdi. İndi yazılanların vəziyyəti (kilid, toqquşma) da qayıdır."""
+    from .journal_full_edit import REASON_REQUIRED_CODE
+
+    cells = result["reason_cells"]
+    waiting = len(cells)
+    partial = {**result, "locked": 0}  # kilidli xana varsa da cavab «səbəb»dir; xanalar ``locked_cells``-dədir
+    body = json.loads(marks_response(partial, sent=sent - waiting).content)
+    days = Counter(cells.values())
+    body.update(
+        ok=False,
+        code=REASON_REQUIRED_CODE,
+        message=str(message),
+        reason_cells=list(cells),
+        reason_lessons=[{"date": day.strftime("%d.%m.%Y"), "count": days[day]} for day in sorted(days)],
+    )
+    return JsonResponse(body, status=409)
 
 
 def wrong_user(request):

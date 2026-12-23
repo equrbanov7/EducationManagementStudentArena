@@ -3,43 +3,30 @@
    formu — `form[data-jd-autosave]`.
 
    AXIN
-   * Xananın seçimi dəyişəndə (`change`) ~800 ms gözlənilir (toplu «Hamısına i/e» onlarla `change`
-     göndərir — hamısı BİR sorğuya yığılır), sonra YALNIZ dəyişən xanalar göndərilir.
-   * Dərhal göndərmə: forma fokusu itirəndə, vərəq gizlənəndə (`visibilitychange`), səhifə
-     bağlananda (`pagehide` / `beforeunload` → `navigator.sendBeacon`, yoxdursa `keepalive` fetch).
-   * Eyni anda YALNIZ BİR sorğu; uçuşda gələn dəyişiklik cavabdan sonra ayrıca gedir. Şəbəkə / 5xx
-     xətasında geri çəkilmə ilə təkrar (2 → 4 → … ≤ 30 san.); 4xx (kilid, pəncərə, icazə, sessiya)
-     təkrar edilmir — mətn göstərilir, «Yenidən cəhd et» düyməsi qalır.
-   * «Dəyişən xana» — `select`-in cari dəyəri son TƏSDİQLƏNMİŞ dəyərdən fərqlidir (ilkin dəyər =
-     serverin render etdiyi `option[selected]`; brauzer qaralamasından bərpa olunan xana da dəyişmiş
-     sayılır və yadda saxlanılır). Göndərilən — həmin xananın adlı sahələri (`att__/score__` gizli
-     sahələri və ya `kscore__` select-i), üstəlik CSRF + `action` + `autosave=1`.
+   * `change` → ~800 ms gözləmə (toplu «Hamısına i/e» BİR sorğuya yığılır), sonra YALNIZ dəyişən xanalar gedir; fokus
+     itəndə / vərəq gizlənəndə dərhal, səhifə bağlananda `sendBeacon` (yoxdursa `keepalive` fetch).
+   * Eyni anda BİR sorğu. Şəbəkə / 5xx — geri çəkilmə ilə təkrar (≤ 30 san.); 4xx təkrar edilmir (mətn + düymə).
+   * «Dəyişən xana» — cari dəyəri son TƏSDİQLƏNMİŞ dəyərdən fərqlidir (ilkin: serverin render etdiyi
+     `option[selected]`; qaralamadan bərpa olunan xana da sayılır). Xananın adlı sahələri + CSRF + `autosave=1` gedir.
 
    «GÖRDÜYÜM DƏYƏR» (2026-12-02): xananın gizli `orig__` sahəsi (serverin render etdiyi `status|bal`) də göndərilir;
    bazada başqa dəyər varsa server xananı yazmır (`conflict_cells`) — köhnə vərəq / ikinci cihaz / qaralama daha yeni
    dəyəri silmir. Kilidli xananın 409-u (`mark_locked`) bütün vərəqi dayandırmır.
 
-   YAZILMAYAN XANA (sahib 2026-12-07: «müəllim dəyişibsə itir … bir dəqiqə sonra xana yenidən q/b olmuşdu»): server
-   kilidli / vaxtı keçmiş / «—» ilə silinən xananı yazmır və `locked_cells`-də qaytarır (kod, bazadakı dəyər, mətn).
-   Belə xana ekranda bazadakı dəyərə QAYIDIR (journal_cell_lock_timer.js `refuse`), `orig__` «gördüyüm dəyər» kimi
-   saxlanmamış dəyərə yenilənmir və mətn toast + status sətrində görünür — 200 və 409 cavabında eyni.
-   `pageshow` (bfcache) — «Geri» ilə qayıdanda köhnə grid yox, təzə səhifə (server də `Cache-Control: no-store`).
+   YAZILMAYAN XANA (2026-12-07): kilidli / vaxtı keçmiş xana `locked_cells`-də qayıdır, ekranda bazadakı dəyərə DÖNÜR
+   (journal_cell_lock_timer.js `refuse`), mətn toast + status sətrindədir.
 
-   İNTERNET KƏSİLƏNDƏ (sahib 2026-12-08: «internet olmasa yazılsa nə olacaq»):
-   * Xana ekranda və brauzer qaralamasında (localStorage) qalır; vəziyyət sətrində «İnternet yoxdur …» yazılır.
-   * Təkrar cəhd ≤ 30 san.-dən bir; brauzer `online` deyən kimi DƏRHAL göndərilir. İlişən sorğu 20 san.-də kəsilir.
-   * Cavabı itən sorğu serverə çatıb yazılmış ola bilər: göndərilən dəyər xananın gizli `origsent__` sahəsində
-     saxlanır və növbəti göndərişə qoşulur — server onu bu vərəqin ÖZ yazısı kimi tanıyır, düzəliş «toqquşma» sayılmır
-     (apps/registrar/journal_mark_version.matches_any). Qaralama da bu sahəni saxlayır (yenilənmədən sonra bərpa).
-   * Yazılmamış xana varkən və internet yoxdursa səhifədən çıxmaq brauzerin «Səhifəni tərk edirsiniz?» sualını verir;
-     oflayn `sendBeacon` göndərilmiş sayılmır (qaralama silinməsin).
-   * Çıxışda göndərilən beacon-un çatdığı bilinmir — qaralama səhifə bağlananda HEÇ VAXT silinmir (canlı test
-     2026-12-08: «yenilə»dən sonra 3 xana itmişdi). Şəbəkə xətası (kod 0) «Xəta» yox, «İnternet yoxdur …» göstərir.
+   SƏBƏB GÖZLƏYƏN XANA (2026-12-23, Fizika 236 K — bugünkü davamiyyət yazılmamışdı): 409 `reason_required` cavabındakı
+   `reason_cells` kənara qoyulur (`parked`), qalan xanalar yazılmağa DAVAM edir; «İmtina et» onları bazadakı dəyərə
+   qaytarır (journal_full_edit.js) ki, köhnə qaralama hər açılışda jurnalı yenidən dayandırmasın.
 
-   SERVER həlledicidir: ünvan və qaydalar «Yadda saxla» ilə EYNİDİR (apps/registrar/journal_autosave.py);
-   cavab JSON-dur. Dublikat yoxdur — xana (dərs, qeydiyyat) üzrə unikaldır, təkrar göndəriş eyni dəyəri
-   yazır. «Yadda saxla» düyməsi ehtiyat yol kimi işləyir. Uğurdan sonra brauzer qaralaması silinir
-   (`EMSJournalGrid.clearDraft`, journal_grid.js).
+   İNTERNET KƏSİLƏNDƏ (sahib 2026-12-08): xana ekranda və brauzer qaralamasında qalır, ≤ 30 san.-dən bir və `online`
+   olanda dərhal təkrar göndərilir; ilişən sorğu 20 san.-də kəsilir. Cavabı itən göndəriş `origsent__` sahəsində
+   saxlanır (journal_mark_version.matches_any — öz yazımız toqquşma sayılmır). Oflayn çıxışda brauzer soruşur;
+   qaralama səhifə bağlananda HEÇ VAXT silinmir (beacon-un çatdığı bilinmir).
+
+   SERVER həlledicidir: ünvan və qaydalar «Yadda saxla» ilə EYNİDİR (apps/registrar/journal_autosave.py); xana (dərs,
+   qeydiyyat) üzrə unikaldır. Uğurdan sonra brauzer qaralaması silinir (`EMSJournalGrid.clearDraft`).
    CSP/AJAX-safe: inline yoxdur; mətnlər `[data-jd-autosave-status]` data-atributlarındadır;
    hadisələr `EMSDelegate.on` / `EMSReady.once` ilə BİR dəfə qoşulur. */
 (function () {
@@ -69,6 +56,7 @@
                 stopped: false,
                 stopCode: "",
                 leaving: false,
+                parked: new WeakMap(), // səbəb gözləyən xana → rədd olunmuş dəyər (2026-12-23)
             };
             states.set(form, st);
         }
@@ -89,6 +77,24 @@
     function changed(form, st) {
         return Array.prototype.filter.call(form.querySelectorAll(CONTROL), function (select) {
             return !select.disabled && select.value !== confirmed(st, select);
+        });
+    }
+
+    // Səbəb gözləyən (`reason_cells`) xana hələ yazılmayıb (`changed`), amma səbəb / yeni dəyər olmadan göndərilmir.
+    function isParked(st, select) {
+        return st.parked.has(select) && st.parked.get(select) === select.value;
+    }
+
+    function sendable(form, st) {
+        return changed(form, st).filter(function (select) {
+            return !isParked(st, select);
+        });
+    }
+
+    function parkedCells(form) {
+        var st = state(form);
+        return changed(form, st).filter(function (select) {
+            return isParked(st, select);
         });
     }
 
@@ -169,9 +175,8 @@
         return status ? status + "|" + (score ? score.value : "") : "";
     }
 
-    // MR-1169 (2026-12-04): `orig` serverə GÖNDƏRİLƏN dəyərə çəkilir, cavab gələndə ekranda olan dəyərə yox.
-    // Əks halda sorğu uçuşdaykən edilən düzəliş (məs. səhvən q/b → dərhal 8) «gördüyüm dəyər» kimi yazılır,
-    // növbəti göndəriş serverlə toqquşur və düzəliş atılırdı — ilk toxunulan variant qalırdı.
+    // MR-1169 (2026-12-04): `orig` serverə GÖNDƏRİLƏN dəyərə çəkilir, ekrandakına yox — yoxsa sorğu uçuşdaykən edilən
+    // düzəliş serverlə toqquşub atılırdı.
     function refreshOrig(select, sentValue) {
         var cell = select.closest("td") || select.parentElement;
         var orig = cell && cell.querySelector("input[data-jd-orig]");
@@ -220,9 +225,8 @@
         return window.navigator && window.navigator.onLine === false;
     }
 
-    // QA 2026-12-19 (I/B3): toqquşan xana bazadakı dəyərə qayıdır (`conflict_values`) — ekranda rədd olunmuş dəyər
-    // qalmır, «gördüyüm dəyər» (orig) da bazadakıdır; narıncı işarə qalır. Sorğu uçuşdaykən xana yenidən dəyişibsə
-    // (yeni yazı) toxunulmur — yalnız işarələnir. Dəyər gəlməyibsə (kollokvium) köhnə davranış: yalnız işarə.
+    // QA 2026-12-19 (I/B3): toqquşan xana bazadakı dəyərə qayıdır (`conflict_values`), narıncı işarə qalır. Sorğu
+    // uçuşdaykən xana yenidən dəyişibsə və ya dəyər gəlməyibsə (kollokvium) — yalnız işarələnir.
     function markConflict(select, values, sentValue) {
         var cell = select.closest("td") || select.parentElement;
         if (cell) cell.classList.add("jd-cell--conflict");
@@ -252,9 +256,8 @@
         return { keys: byKey, message: first };
     }
 
-    // Sahib 2026-12-18: yazılmış xananın serverdəki YENİ kilid anı (`cell_locks`) xanaya yazılır — «—»-dən q/b edilən
-    // xana 15 dəq. sonra ekranda da bağlansın (əvvəl səhifənin köhnə «—» müddəti qalırdı). Yalnız kilidi keçən RİM-in
-    // «Data bərpası» rejimində yox (müəllimin data bərpasında da q/b 15 dəq. sonra donur — QA 2026-12-18).
+    // Sahib 2026-12-18: yazılmış xananın serverdəki YENİ kilid anı (`cell_locks`) xanaya yazılır (q/b 15 dəq. sonra ekranda
+    // da bağlansın); kilidi keçən RİM-in «Data bərpası» rejimində yox.
     function applyLocks(form, sentValues, refusedKeys, conflicts, locks, serverNowMs) {
         var api = window.EMSJournalCellLock;
         if (!api) return;
@@ -269,10 +272,8 @@
         if (typeof api.arm === "function") api.arm();
     }
 
-    // Səhifədən çıxılarkən (beacon göndərilib) qaralama SİLİNMİR: beacon-un çatdığı bilinmir (2026-12-08 canlı test —
-    // «yenilə»dən sonra 3 xana itdi: beacon xanaları «göndərilmiş» saydı, `visibilitychange → flush` qaralamanı sildi).
-    // Növbəti açılışda qaralama bərpa olunur; çatmışsa xanalar bazadakı ilə eynidir və ya `orig__` ilə köhnəlmiş sayılır.
-    // QA 2026-12-19 (D/B2): heç nə dəyişməyən (təmiz) tab qaralamanı silmir — o, başqa tabın oflayn xanaları ola bilər.
+    // Səhifədən çıxılarkən qaralama SİLİNMİR — beacon-un çatdığı bilinmir (canlı test 2026-12-08: 3 xana itmişdi).
+    // Heç nə dəyişməyən (təmiz) tab da silmir — o, başqa tabın oflayn xanaları ola bilər (QA 2026-12-19, D/B2).
     function settleClean(form, st) {
         if (st.leaving) return;
         var g = grid();
@@ -280,12 +281,48 @@
         if (!changed(form, st).length && typeof g.clearDraft === "function") g.clearDraft();
     }
 
+    // Serverin cavabı → xanalar: yazılan təsdiqlənir, kilidli / toqquşan bazadakı dəyərə qayıdır, səbəb gözləyən
+    // (`waiting`) kənara qoyulur.
+    function settleSent(form, st, sentValues, data, waiting) {
+        var conflicts = {};
+        (data.conflict_cells || []).forEach(function (key) {
+            conflicts[key] = true;
+        });
+        var refused = applyRefused(form, st, data.locked_cells);
+        sentValues.forEach(function (pair) {
+            var key = cellKey(pair[0]);
+            if (waiting[key]) {
+                st.parked.set(pair[0], pair[1]);
+                return;
+            }
+            if (refused.keys[key]) return; // bazadakı dəyərə qaytarılıb — orig yenilənmir
+            // Toqquşan xana da «göndərilmiş» sayılır (təkrar göndəriş eyni rəddi alar) — amma işarələnir.
+            st.saved.set(pair[0], pair[1]);
+            forgetSent(pair[0]); // server cavab verdi — cavabsız göndəriş yoxdur
+            if (!conflicts[key]) refreshOrig(pair[0], pair[2]);
+            else if (markConflict(pair[0], data.conflict_values, pair[1])) st.saved.set(pair[0], pair[0].value);
+        });
+        applyLocks(form, sentValues, refused.keys, conflicts, data.cell_locks, data.server_now_ms);
+        var lost = (data.skipped || 0) + (data.rejected || 0);
+        if (data.ok !== true) status(form, "error", data.message || message(form, "failed"));
+        else if (refused.message) status(form, "partial", refused.message);
+        else if (data.conflict > 0) status(form, "partial", message(form, "conflict").replace("{n}", String(data.conflict)));
+        else if (lost > 0) status(form, "partial", message(form, "partial").replace("{n}", String(lost)));
+        else status(form, "saved");
+        // Eyni jurnalın digər vərəqləri təzə məlumatla yenilənsin (journal_tab_sync.js, sahib 2026-12-08).
+        if (data.ok === true || data.written) {
+            form.dispatchEvent(new CustomEvent("jd:autosave-saved", { bubbles: true, detail: { written: data.written || 0 } }));
+        }
+        if (sendable(form, st).length) schedule(form);
+        else settleClean(form, st);
+    }
+
     function flush(form) {
         var st = state(form);
         window.clearTimeout(st.timer);
         st.timer = 0;
         if (st.inflight || st.stopped || !document.contains(form)) return;
-        var controls = changed(form, st);
+        var controls = sendable(form, st);
         if (!controls.length) {
             settleClean(form, st);
             return;
@@ -315,29 +352,7 @@
                 }
                 st.inflight = false;
                 st.attempts = 0;
-                var conflicts = {};
-                (data.conflict_cells || []).forEach(function (key) {
-                    conflicts[key] = true;
-                });
-                var refused = applyRefused(form, st, data.locked_cells);
-                sentValues.forEach(function (pair) {
-                    if (refused.keys[cellKey(pair[0])]) return; // bazadakı dəyərə qaytarılıb — orig yenilənmir
-                    // Toqquşan xana da «göndərilmiş» sayılır (təkrar göndəriş eyni rəddi alar) — amma işarələnir.
-                    st.saved.set(pair[0], pair[1]);
-                    forgetSent(pair[0]); // server cavab verdi — cavabsız göndəriş yoxdur
-                    if (!conflicts[cellKey(pair[0])]) refreshOrig(pair[0], pair[2]);
-                    else if (markConflict(pair[0], data.conflict_values, pair[1])) st.saved.set(pair[0], pair[0].value);
-                });
-                applyLocks(form, sentValues, refused.keys, conflicts, data.cell_locks, data.server_now_ms);
-                var lost = (data.skipped || 0) + (data.rejected || 0);
-                if (refused.message) status(form, "partial", refused.message);
-                else if (data.conflict > 0) status(form, "partial", message(form, "conflict").replace("{n}", String(data.conflict)));
-                else if (lost > 0) status(form, "partial", message(form, "partial").replace("{n}", String(lost)));
-                else status(form, "saved");
-                // Eyni jurnalın digər vərəqləri təzə məlumatla yenilənsin (journal_tab_sync.js, sahib 2026-12-08).
-                form.dispatchEvent(new CustomEvent("jd:autosave-saved", { bubbles: true, detail: { written: data.written || 0 } }));
-                if (changed(form, st).length) schedule(form);
-                else settleClean(form, st);
+                settleSent(form, st, sentValues, data, {});
             })
             .catch(function (err) {
                 window.clearTimeout(abortTimer);
@@ -346,9 +361,7 @@
                 if (code >= 400 && code < 500 && code !== 408 && code !== 429) {
                     var text = err.payload && typeof err.payload === "object" ? err.payload.message : "";
                     if (err.payload && err.payload.code === "mark_locked") {
-                        // 2026-12-02: kilidli XANA bütün vərəqin avtomatik yazısını dayandırmır — yalnız həmin
-                        // xanalar göndərilmiş sayılır (təkrar rədd olunar), sonrakı dəyişikliklər yazılmağa davam edir.
-                        // 2026-12-07: `locked_cells` gəlibsə xanalar bazadakı dəyərə qayıdır (ekranda saxlanmamış dəyər qalmır).
+                        // Kilidli XANA vərəqi dayandırmır (2026-12-02); `locked_cells` bazadakı dəyərə qayıdır (2026-12-07).
                         var back = applyRefused(form, st, err.payload.locked_cells);
                         sentValues.forEach(function (pair) {
                             if (back.keys[cellKey(pair[0])]) return;
@@ -363,12 +376,28 @@
                         else settleClean(form, st);
                         return;
                     }
+                    var asked = err.payload && err.payload.code === "reason_required" ? err.payload.reason_cells || [] : [];
+                    if (asked.length) {
+                        // Yalnız səbəb gözləyən xanalar kənara qoyulur, səhifənin yazısı davam edir (2026-12-23).
+                        var waiting = {};
+                        asked.forEach(function (key) {
+                            waiting[key] = true;
+                        });
+                        st.attempts = 0;
+                        settleSent(form, st, sentValues, err.payload, waiting);
+                        form.dispatchEvent(
+                            new CustomEvent("jd:autosave-refused", {
+                                bubbles: true,
+                                detail: { code: "reason_required", status: code, lessons: err.payload.reason_lessons || [] },
+                            })
+                        );
+                        return;
+                    }
                     // Bağlı jurnal / icazə / sessiya / səbəb tələbi — təkrar kömək etməz; qaralama brauzerdə qalır.
                     st.stopped = true;
                     // Sessiya bitib (2026-10-27): xam xəta yox — «yenidən daxil olun, qaralama brauzerdə qalır».
                     if (code === 401 && err.payload && err.payload.session_expired) text = message(form, "session");
                     status(form, "error", text || message(form, "failed"));
-                    // Başqa modullar (məs. «Data bərpası» səbəb dialoqu) rədd koduna reaksiya verə bilsin.
                     var refusedCode = err.payload && typeof err.payload === "object" ? err.payload.code : "";
                     st.stopCode = refusedCode || "";
                     form.dispatchEvent(
@@ -394,14 +423,13 @@
             });
     }
 
-    // Səhifə bağlanır: cavab gözlənilmir — `sendBeacon` (yoxdursa `keepalive` fetch). Uçuşdakı xanalar da
-    // daxildir (təkrar yazı eyni dəyəridir). İkinci hadisə (beforeunload → pagehide) təkrar göndərməsin
-    // deyə göndərilənlər təsdiqlənmiş sayılır.
+    // Səhifə bağlanır: cavab gözlənilmir — `sendBeacon` (yoxdursa `keepalive` fetch). İkinci hadisə (beforeunload →
+    // pagehide) təkrar göndərməsin deyə göndərilənlər təsdiqlənmiş sayılır.
     function beacon(form) {
         var st = state(form);
         window.clearTimeout(st.timer);
         if (st.stopped) return;
-        var controls = changed(form, st);
+        var controls = sendable(form, st);
         if (!controls.length) return;
         // Oflayn göndəriş heç yerə çatmır — «göndərilmiş» sayılsa qaralama sonra silinə bilərdi (2026-12-08).
         if (offline()) return;
@@ -438,10 +466,9 @@
         var risky = false;
         eachForm(function (form) {
             var st = state(form);
-            // 4xx rəddi — səbəb artıq göstərilib, qaralama qalır. QA 2026-12-19 (D/B3): səbəb gözləyən (reason_required)
-            // forma isə riskdədir — xanalar yazılmayıb, səhifədən çıxarkən brauzer soruşsun.
+            // 4xx rəddi — səbəb göstərilib, qaralama qalır; səbəb gözləyən xana isə riskdədir (QA 2026-12-19, D/B3).
             if (st.stopped && !offline() && st.stopCode !== "reason_required") return;
-            if (changed(form, st).length && (offline() || st.attempts > 0)) risky = true;
+            if (parkedCells(form).length || (changed(form, st).length && (offline() || st.attempts > 0))) risky = true;
         });
         return risky;
     }
@@ -450,7 +477,7 @@
     function reconnect() {
         eachForm(function (form) {
             var st = state(form);
-            if (st.stopped || !changed(form, st).length) return;
+            if (st.stopped || !sendable(form, st).length) return;
             st.attempts = 0;
             window.clearTimeout(st.retryTimer);
             flush(form);
@@ -463,6 +490,9 @@
         if (!select.matches(CONTROL)) return;
         var form = select.closest(FORM);
         if (!form) return;
+        // 2026-12-23: yazı dayanıbsa müəllim bunu HƏR qeyddə görür — 36 tələbəni boş yerə işarələməsin.
+        var live = form.querySelector("[data-jd-autosave-status].is-error");
+        if (state(form).stopped && live && window.EMSJournalCellLock) window.EMSJournalCellLock.toast(live.textContent);
         // Sahib 2026-12-18: son anı yaxın olan xana gözləmədən göndərilir — debounce onu son andan sonraya keçirməsin.
         var locks = window.EMSJournalCellLock;
         if (locks && typeof locks.soon === "function" && locks.soon(select) && !state(form).stopped) {
@@ -486,8 +516,10 @@
         var st = state(form);
         st.stopped = false;
         st.stopCode = "";
+        st.parked = new WeakMap(); // səbəb yazılıb / «Yenidən cəhd et» — gözləyən xanalar da gedir
         st.attempts = 0;
         window.clearTimeout(st.retryTimer);
+        if (!sendable(form, st).length) status(form, "idle"); // «İmtina et» — göndəriləcək heç nə qalmayıb
         flush(form);
     });
 
@@ -503,7 +535,7 @@
     function init() {
         eachForm(function (form) {
             // Brauzer qaralamasından bərpa olunmuş (əvvəl yadda saxlanılmamış) xanalar da yazılsın.
-            if (changed(form, state(form)).length) schedule(form);
+            if (sendable(form, state(form)).length) schedule(form);
         });
     }
 
@@ -552,6 +584,10 @@
     var api = {
         flush: flush,
         changed: changed,
+        parkedCells: parkedCells,
+        savedValue: function (form, select) {
+            return confirmed(state(form), select);
+        },
         state: state,
         busy: busy,
         atRisk: atRisk,

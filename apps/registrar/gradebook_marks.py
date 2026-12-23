@@ -218,7 +218,7 @@ def save_marks(
     by_user_id = getattr(by_user, "pk", None)
     # Sahib 2026-12-19 (QA I/B6): RİM-in yazdığı xana müəllim üçün son variantdır; RİM data bərpasında dəyişir.
     rim_ids = rim_cell_locks.admin_mark_ids(offering, existing.values(), actor_id=by_user_id)
-    reason_required = 0  # «Data bərpası»: qapını keçməli, amma səbəbsiz gələn xanalar
+    reason_cells = {}  # «Data bərpası»: qapını keçməli, amma səbəbsiz gələn xanalar (açar → dərs tarixi)
     # Vərəqin gördüyü dəyər bazadakından fərqlidir — yazılmır (journal_mark_version); klientə bazadakı dəyər (I/B3).
     conflict_cells = {}
     unchanged = 0  # bazadakı ilə EYNİ dəyər (təkrar göndəriş) — yazılmır, «yazılmadı» da sayılmır (sahib 2026-12-08)
@@ -310,7 +310,7 @@ def save_marks(
             unchanged += 1
             continue  # dəyişməyən (geri göndərilən) xana — səbəb tələb olunmur
         if bypass and not full_reason:
-            reason_required += 1
+            reason_cells[f"{lesson.id}__{enrollment.id}"] = lesson.date
             continue
         if clearing:
             to_clear.append(mark)
@@ -470,8 +470,8 @@ def save_marks(
         result["cell_locks"] = journal_cell_locks.reply(
             cells, existing, lessons, to_create, to_clear, refused, conflict_cells
         )
-    if reason_required:
-        result["reason_required"] = reason_required
+    if reason_cells:
+        result.update(reason_required=len(reason_cells), reason_cells=reason_cells)
     if conflict_cells:
         result.update(conflict=len(conflict_cells), conflict_cells=list(conflict_cells), conflict_values=conflict_cells)
     if unchanged:
