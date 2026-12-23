@@ -80,23 +80,12 @@ def student_links(organization, student_ids, all_periods, period) -> dict:
     Seçilmiş semestrdə jurnalı varsa o, yoxdursa sonuncu başlamış semestrdəki (məzun / başqa semestrin tələbəsi)."""
     if not student_ids or period is None:
         return {}
-    from apps.registrar.models import Enrollment
+    from apps.registrar.public import exam_chance_lookup
 
     by_id = {item.id: item for item in all_periods}
     today = timezone.localdate()
     best: dict = {}
-    for student_id, period_id, group_id in (
-        Enrollment.objects.filter(
-            organization=organization,
-            student_id__in=student_ids,
-            status=Enrollment.Status.ENROLLED,
-            offering__is_active=True,
-            offering__group__isnull=False,
-        )
-        .order_by("offering__group__name")
-        .values_list("student_id", "offering__period_id", "offering__group_id")
-        .distinct()
-    ):
+    for student_id, period_id, group_id in exam_chance_lookup.student_group_rows(organization, student_ids):
         found = by_id.get(period_id)
         if found is None:
             continue

@@ -44,25 +44,15 @@ def resolve_prefill(organization, params) -> dict:
     student_ids = selected_student_ids(params.get("student"))
     if subject_id is None:
         return {}  # fənn məlum deyil — tələbənin təsadüfi jurnalı açılmasın
-    from apps.registrar.models import CourseOffering, Enrollment
+    from apps.registrar.public import exam_chance_lookup
 
-    offerings = CourseOffering.objects.filter(
-        organization=organization, is_active=True, group__isnull=False, subject_id=subject_id
-    )
     linked = set()
     if exam is not None:
         linked = set(type(exam).objects.filter(pk=exam.pk).values_list("journal_offerings", flat=True))
-    group_name = ""
-    if student_ids:
-        offerings = offerings.filter(
-            enrollments__student_id__in=student_ids, enrollments__status=Enrollment.Status.ENROLLED
-        ).distinct()
-    elif params.get("student_q"):
-        group_name = params["student_q"]
-        offerings = offerings.filter(group__name__iexact=group_name)
+    group_name = "" if student_ids else params.get("student_q") or ""
     today = timezone.localdate()
     best = max(
-        offerings.select_related("period"),
+        exam_chance_lookup.subject_journals(organization, subject_id, student_ids=student_ids, group_name=group_name),
         key=lambda o: (o.pk in linked, o.period.start_date <= today, o.period.start_date, str(o.pk)),
         default=None,
     )

@@ -7,8 +7,6 @@ yoxlayır (``retake_chance.validate``).
 
 from __future__ import annotations
 
-from collections import defaultdict
-
 from django.utils import timezone
 from django.utils.translation import pgettext
 
@@ -39,25 +37,6 @@ def filter_rows(rows, *, status, student_ids=None) -> list:
         STATUS_GRANTED: lambda row: bool(row["chances"]),
     }.get(status, lambda row: True)
     return [row for row in rows if keep(row) and (student_ids is None or row["student"].pk in student_ids)]
-
-
-def _chances(organization, offering, student_ids, assessment) -> dict:
-    """``student_id`` → bu fənn və növ üzrə verilmiş rəsmi şanslar (yenidən köhnəyə)."""
-    from apps.registrar.models import ExamChanceGrant
-
-    found = defaultdict(list)
-    for grant in (
-        ExamChanceGrant.objects.filter(
-            organization=organization,
-            student_id__in=student_ids,
-            subject_id=offering.subject_id,
-            exam_category=assessment,
-        )
-        .select_related("application")
-        .order_by("-created_at")
-    ):
-        found[grant.student_id].append(grant)
-    return found
 
 
 def _is_open_retake(grant) -> bool:
@@ -159,13 +138,16 @@ def _result(row, is_final) -> tuple:
 
 def fill_roster(section, *, organization, offering, assessment, user) -> None:
     """``section["rows"]``, KPI kartları və pəncərənin məlumatı."""
+    from apps.registrar.public import exam_chance_lookup
     from apps.registrar.public import exam_score_entry as service
     from apps.registrar.public import exam_score_retake, retake_exam_roster
     from core.person_names import clean_name_part
 
     is_final = assessment == "final"
     rows = (service if is_final else service.exam_score_midterm).roster_for_offering(offering=offering)["rows"]
-    chances = _chances(organization, offering, [row["student"].pk for row in rows], assessment)
+    chances = exam_chance_lookup.granted_chances(
+        organization, offering, [row["student"].pk for row in rows], assessment
+    )
     if is_final:
         exam_score_retake.attach_rows(rows, user=user, can_appeal=False)
         blocks = _retake_blocks(organization, offering, rows)

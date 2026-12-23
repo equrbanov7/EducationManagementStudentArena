@@ -9,6 +9,7 @@ from . import credit_recognition_read  # noqa: F401 — «Xarici nəticənin tan
 from . import credit_source  # noqa: F401 — tələbənin fənn krediti: plan (fənn + semestr) → kataloq (R01, 2026-10-21)
 from . import dashboard_data  # noqa: F401
 from . import entry_standard  # noqa: F401
+from . import exam_chance_lookup  # noqa: F401 — «Yenidən imtahan cəhdi» bölməsinin jurnal sorğuları (2026-12-23)
 from . import exam_journal_scope  # noqa: F401 — əkiz fənn kartı + sahibin «eyni fənn» cütləri (2026-11-16)
 from . import exam_score_appeals  # noqa: F401 — kağız apellyasiyaları: «Apellyasiya statistikası» (2026-12-07)
 from . import exam_score_concession  # noqa: F401 — güzəşt: imtahan balının daxil edilməsi ekranı (2026-12-08)
@@ -267,6 +268,7 @@ __all__ = [
     "credit_recognition_read",
     "exempt_final",
     "exempt_final_write",
+    "exam_chance_lookup",
     "retake_chance",
     "retake_exam_roster",
     "result_semesters",

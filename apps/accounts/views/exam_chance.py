@@ -25,7 +25,7 @@ from apps.accounts.services.exam_center_decide import can_exam_center_decide
 from apps.exams.models import Exam
 from apps.exams.public import SECURE_EXAM_CATEGORIES, SecondChanceError, is_exam_center_user
 from apps.organizations.public import organization_user_queryset
-from apps.registrar.public import retake_chance
+from apps.registrar.public import exam_chance_lookup, retake_chance
 
 from ._helpers import _append_query_params, _get_active_organization, _render_profile_section, _resolve_next_url
 
@@ -63,29 +63,18 @@ def _is_ajax(request) -> bool:
 
 def _journal(organization, raw_id):
     """Pəncərənin göndərdiyi jurnal (``offering``); boşdursa ``None`` (köhnə forma), yaddırsa 404."""
-    from apps.registrar.models import CourseOffering
-
     if not raw_id:
         return None
     try:
         offering_id = UUID(raw_id)
     except ValueError as exc:
         raise Http404 from exc
-    return get_object_or_404(
-        CourseOffering.objects.select_related("subject", "period"), pk=offering_id, organization=organization
-    )
+    return get_object_or_404(exam_chance_lookup.journals(organization), pk=offering_id)
 
 
 def _enrollments(offering, students) -> dict:
     """``student_id`` → qeydiyyat; hamısı jurnalın aktiv tələbəsi olmalıdır."""
-    from apps.registrar.models import Enrollment
-
-    found = {
-        enrollment.student_id: enrollment
-        for enrollment in Enrollment.objects.filter(
-            offering=offering, student__in=students, status=Enrollment.Status.ENROLLED
-        ).select_related("student", "offering", "offering__subject", "organization")
-    }
+    found = exam_chance_lookup.enrolled_by_student(offering, students)
     if len(found) != len(students):
         raise ValidationError(pgettext("accounts.exam_chance", "Seçilmiş tələbə bu fənnin jurnalında yoxdur."))
     return found
