@@ -1,0 +1,365 @@
+"""Jurnala yazılmayan xanaların server nüsxəsi — tutma, avtomatik bağlama, RİM bərpası (sahib 2026-12-23).
+
+TUTMA «həqiqət» üzrədir, rədd yolları üzrə YOX: :func:`watch` POST-dakı dəyişən xanaları götürür, view-un
+tranzaksiyası bağlandıqdan SONRA (``core.deferred_audit.run_after_view``) bazaya baxılır və göndərilən dəyər orada
+deyilsə sətir yazılır. Beləliklə kilid, toqquşma, səbəb tələbi, bağlı jurnal, 403/404, rollback və 500 eyni cür
+tutulur; sabah əlavə olunan yeni rədd yolu da öz-özünə əhatə olunur.
+
+Cavab JSON-dursa ``safe: true`` əlavə olunur: göndərilən hər xana ya bazadadır, ya da bu siyahıdadır. Klient seyfi
+(``journal_unsent.js``) xananı YALNIZ bu bayraqla silir — bayraq yoxdursa (yazı alınmayıb) dəyər brauzerdə qalır.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import uuid
+
+from django.db import transaction
+from django.utils import timezone
+from django.utils.translation import pgettext, pgettext_lazy
+
+from . import journal_mark_version as mark_version
+from . import kollokvium_version
+
+logger = logging.getLogger(__name__)
+_CTX = "registrar.journal_unwritten"
+MAX_CELLS = 3000
+
+
+def _uuid(text):
+    try:
+        return uuid.UUID(str(text))
+    except (TypeError, ValueError):
+        return None
+
+
+def _posted(post, prefix):
+    for name, raw in post.items():
+        if not name.startswith(prefix):
+            continue
+        parts = name.split("__", 2)
+        if len(parts) != 3:
+            continue
+        target, enrollment = _uuid(parts[1]), _uuid(parts[2])
+        if target is not None and enrollment is not None:
+            yield f"{parts[1]}__{parts[2]}", (target, enrollment), (raw or "").strip()
+
+
+def _mark_cells(post) -> dict:
+    """``{(dərs, qeydiyyat): (açar, dəyər, gördüyü)}`` — yalnız vərəqdə DƏYİŞƏN, boş olmayan xanalar."""
+    cells = {}
+    for key, ids, status in _posted(post, "att__"):
+        score = (post.get(f"score__{key}") or "").strip()
+        if status not in ("present", "absent"):
+            if not score or status:
+                continue  # boş xana / «təmizlə» — itə biləcək dəyər yoxdur
+            status = "present"  # bal yazılıb — iştirak bəllidir (handle_save_marks ilə eyni)
+        value = f"{status}|{'' if status == 'absent' else score}"
+        seen = post.get(f"orig__{key}")
+        if seen is not None and _same_mark(value, seen):
+            continue
+        cells[ids] = (key, value[:40], (seen or "")[:40])
+    return cells
+
+
+def _same_mark(value, seen) -> bool:
+    status, _sep, score = str(seen).partition("|")
+    sent_status, _sep, sent_score = value.partition("|")
+    return status == sent_status and mark_version._score(score) == mark_version._score(sent_score)
+
+
+def _midterm_cells(post) -> dict:
+    cells = {}
+    for key, ids, raw in _posted(post, "kscore__"):
+        seen = post.get(f"korig__{key}")
+        if not raw or (seen is not None and kollokvium_version._same_text(raw, seen)):
+            continue
+        cells[ids] = (key, raw[:40], (seen or "")[:40])
+    return cells
+
+
+def watch(request, offering, kind) -> None:
+    """View-un əvvəlində çağırılır; yoxlama view (və tranzaksiyası) bitəndən sonra işləyir."""
+    from core.deferred_audit import run_after_view
+
+    if request.method != "POST":
+        return
+    cells = _mark_cells(request.POST) if kind == "mark" else _midterm_cells(request.POST)
+    if not cells:
+        return
+    if len(cells) > MAX_CELLS:
+        logger.error("journal unwritten: too many cells offering=%s n=%s", offering.pk, len(cells))
+        return
+    run_after_view(lambda response: _settle(request.user, offering, kind, cells, response))
+
+
+def midterm_gate(request, offering):
+    """``kollokvium_save``-in girişi: başqa hesabın vərəqi → rədd (``JsonResponse``); əks halda :func:`watch`.
+
+    Yalnız jurnalı aça bilən aktorun göndərişi saxlanır — tələbənin uydurma POST-u siyahıya düşmür."""
+    from . import journal_autosave
+    from .journal_access import can_open_journal
+
+    denied = journal_autosave.wrong_user(request)
+    if denied is None and can_open_journal(request, offering):
+        watch(request, offering, "midterm")
+    return denied
+
+
+def _reasons(response) -> tuple[dict | None, dict, str, str]:
+    """(JSON gövdəsi, {açar: (kod, mətn)}, ümumi kod, ümumi mətn)."""
+    status = getattr(response, "status_code", 500)
+    body = None
+    if "json" in str(getattr(response, "headers", {}).get("Content-Type", "")):
+        try:
+            parsed = json.loads(response.content)
+            body = parsed if isinstance(parsed, dict) else None
+        except (ValueError, AttributeError):
+            body = None
+    if body is None:
+        return None, {}, ("not_written" if status < 400 else f"http_{status}"), ""
+    each = {}
+    for info in body.get("locked_cells") or []:
+        each[info.get("key")] = (info.get("code") or "locked", info.get("message") or "")
+    for key in body.get("conflict_cells") or []:
+        each[key] = ("conflict", "")
+    for key in body.get("reason_cells") or []:
+        each[key] = ("reason_required", body.get("message") or "")
+    default = body.get("code") or ("not_written" if status < 400 else f"http_{status}")
+    return body, each, str(default), str(body.get("message") or "")
+
+
+def _in_db(offering, kind, cells) -> set:
+    """Göndərilən dəyəri HAZIRDA bazada olan xanalar."""
+    from .models import ComponentScore, LessonMark
+
+    targets, enrollments = {ids[0] for ids in cells}, {ids[1] for ids in cells}
+    found = set()
+    if kind == "mark":
+        rows = LessonMark.objects.filter(
+            lesson__offering=offering, lesson_id__in=targets, enrollment_id__in=enrollments
+        ).only("lesson_id", "enrollment_id", "status", "score")
+        for mark in rows:
+            ids = (mark.lesson_id, mark.enrollment_id)
+            if ids in cells and mark_version.matches(mark, cells[ids][1]):
+                found.add(ids)
+        return found
+    rows = ComponentScore.objects.filter(
+        component__offering=offering, component_id__in=targets, enrollment_id__in=enrollments
+    ).only("component_id", "enrollment_id", "score")
+    for row in rows:
+        ids = (row.component_id, row.enrollment_id)
+        if ids in cells and kollokvium_version._same(cells[ids][1], row.score):
+            found.add(ids)
+    return found
+
+
+def _labels(offering, kind, targets) -> dict:
+    from .models import AssessmentComponent, Lesson
+
+    if kind == "mark":
+        lessons = Lesson.objects.filter(offering=offering, pk__in=targets)
+        return {row.pk: f"{row.date:%d.%m.%Y} · {row.get_kind_display()}"[:120] for row in lessons}
+    return {row.pk: str(row.name)[:120] for row in AssessmentComponent.objects.filter(offering=offering, pk__in=targets)}
+
+
+def _dedupe(kind, ids, user_id) -> str:
+    return hashlib.md5(f"{kind}:{ids[0]}:{ids[1]}:{user_id}".encode(), usedforsecurity=False).hexdigest()
+
+
+def _settle(user, offering, kind, cells, response) -> None:
+    from core.rls import bypass_rls
+
+    from .models import Enrollment, JournalUnwrittenCell
+
+    body, each, code, text = _reasons(response)
+    # Tranzaksiya rejimli RLS-də (pgbouncer) view-dan sonra kontekst yoxdur — sorğular bu açılışla məhdudlaşır.
+    with transaction.atomic(), bypass_rls():
+        done = _in_db(offering, kind, cells)
+        if done:
+            resolve_written(offering, kind, done)
+        lost = [ids for ids in cells if ids not in done]
+        if lost:
+            known = set(
+                Enrollment.objects.filter(offering=offering, pk__in={ids[1] for ids in lost}).values_list("pk", flat=True)
+            )
+            labels = _labels(offering, kind, {ids[0] for ids in lost})
+            now = timezone.now()
+            rows = []
+            for ids in lost:
+                if ids[1] not in known:
+                    continue  # başqa jurnalın / uydurma id-si — saxlanmır
+                key, value, seen = cells[ids]
+                reason, detail = each.get(key, (code, text))
+                rows.append(
+                    JournalUnwrittenCell(
+                        organization_id=offering.organization_id,
+                        offering=offering,
+                        enrollment_id=ids[1],
+                        kind=kind,
+                        target_id=ids[0],
+                        target_label=labels.get(ids[0], ""),
+                        author=user,
+                        value=value,
+                        seen_value=seen,
+                        reason=str(reason)[:32],
+                        reason_text=str(detail)[:300],
+                        first_at=now,
+                        last_at=now,
+                        dedupe=_dedupe(kind, ids, user.pk),
+                    )
+                )
+            JournalUnwrittenCell.objects.bulk_create(
+                rows,
+                update_conflicts=True,
+                unique_fields=["dedupe"],
+                update_fields=["value", "seen_value", "target_label", "reason", "reason_text", "last_at"],
+                batch_size=500,
+            )
+    if body is not None:
+        body["safe"] = True
+        body["unwritten_cells"] = [cells[ids][0] for ids in lost]
+        response.content = json.dumps(body)
+
+
+def resolve_written(offering, kind, ids_set, *, by_user=None, resolution="written") -> int:
+    """Bu xanaların açıq sətirlərini bağlayır (dəyər artıq jurnaldadır)."""
+    from .models import JournalUnwrittenCell
+
+    rows = JournalUnwrittenCell.objects.filter(
+        offering=offering,
+        kind=kind,
+        resolved_at__isnull=True,
+        target_id__in={ids[0] for ids in ids_set},
+        enrollment_id__in={ids[1] for ids in ids_set},
+    ).values_list("pk", "target_id", "enrollment_id")
+    pks = [pk for pk, target, enrollment in rows if (target, enrollment) in ids_set]
+    return close_rows(pks, by_user=by_user, resolution=resolution) if pks else 0
+
+
+def close_rows(pks, *, by_user, resolution) -> int:
+    from .models import JournalUnwrittenCell
+
+    return JournalUnwrittenCell.objects.filter(pk__in=pks, resolved_at__isnull=True).update(
+        resolved_at=timezone.now(), resolved_by=by_user, resolution=resolution, dedupe=None
+    )
+
+
+# ── Oxu ───────────────────────────────────────────────────────────────────────
+
+
+def can_manage(user, organization) -> bool:
+    """RİM rəhbəri, RİM işçisi (DƏQİQ ``journal.direct_edit``), superadmin, sahib — ``rim_override`` ilə eyni dairə."""
+    if not getattr(user, "is_authenticated", False) or organization is None:
+        return False
+    if getattr(user, "is_superuser", False) or getattr(user, "is_ikt_rehber", False):
+        return True
+    if organization.owner_id == user.pk:
+        return True
+    from apps.organizations.public import journal_direct_edit_key
+
+    return journal_direct_edit_key(user, organization)
+
+
+def visible_rows(user, organization):
+    """RİM — təşkilatın hamısı; müəllim — yalnız öz yazdıqları."""
+    from .models import JournalUnwrittenCell
+
+    rows = JournalUnwrittenCell.objects.filter(organization=organization)
+    return rows if can_manage(user, organization) else rows.filter(author=user)
+
+
+def value_text(kind, value) -> str:
+    if not value:
+        return "—"
+    if kind != "mark":
+        return value
+    status, _sep, score = value.partition("|")
+    if status == "absent":
+        return "q/b"
+    if status == "excused":
+        return "üq"
+    return score or "i/e"
+
+
+_REASONS = {
+    "reason_required": pgettext_lazy(_CTX, "Köhnə dərs üçün səbəb yazılmayıb"),
+    "conflict": pgettext_lazy(_CTX, "Xana başqa vərəqdə və ya kompüterdə dəyişdirilib"),
+    "locked": pgettext_lazy(_CTX, "Jurnal bağlıdır"),
+    "http_403": pgettext_lazy(_CTX, "Bu jurnala yazmaq icazəsi yoxdur"),
+    "http_404": pgettext_lazy(_CTX, "Bu jurnala yazmaq icazəsi yoxdur"),
+    "http_500": pgettext_lazy(_CTX, "Server xətası"),
+}
+
+
+def reason_label(row) -> str:
+    if row.reason in _REASONS and (row.reason != "locked" or not row.reason_text):
+        return str(_REASONS[row.reason])
+    return row.reason_text or pgettext(_CTX, "Qayda ilə yazılmayıb")
+
+
+# ── RİM bərpası ───────────────────────────────────────────────────────────────
+
+
+def restore(rows, *, by_user, request) -> dict:
+    """Seçilmiş davamiyyət/bal sətirlərini MÖVCUD rəsmi yazı yolu ilə (data bərpası, auditli) jurnala yazır.
+
+    Xanada artıq başqa dəyər varsa üzərinə yazılmır (``occupied``); Midterm balını İmtahan Mərkəzi yazır."""
+    from . import gradebook, journal_full_edit
+    from .models import LessonMark, UnwrittenKind, UnwrittenResolution
+
+    result = {"restored": 0, "occupied": 0, "refused": 0}
+    by_offering: dict = {}
+    for row in rows:
+        if row.resolved_at is None and row.kind == UnwrittenKind.MARK:
+            by_offering.setdefault(row.offering_id, []).append(row)
+    for group in by_offering.values():
+        offering = group[0].offering
+        if not (journal_full_edit.active_for(by_user, offering) and journal_full_edit.rim_override(by_user, offering)):
+            result["refused"] += len(group)
+            continue
+        with transaction.atomic():
+            type(offering).objects.select_for_update().filter(pk=offering.pk).exists()
+            marks = {
+                (mark.lesson_id, mark.enrollment_id): mark
+                for mark in LessonMark.objects.filter(
+                    lesson__offering=offering,
+                    lesson_id__in=[row.target_id for row in group],
+                    enrollment_id__in=[row.enrollment_id for row in group],
+                )
+            }
+            entries, sent = [], {}
+            for row in sorted(group, key=lambda item: item.last_at):  # eyni xana: ən son yazılan qalib gəlir
+                ids = (row.target_id, row.enrollment_id)
+                mark = marks.get(ids)
+                if mark is not None and not mark_version.matches(mark, row.value):
+                    if not mark_version.matches(mark, row.seen_value):
+                        result["occupied"] += 1
+                        continue
+                status, _sep, score = row.value.partition("|")
+                sent[ids] = row.value
+                entries.append(
+                    {"lesson_id": ids[0], "enrollment_id": ids[1], "status": status, "score": score}
+                )
+            if not entries:
+                continue
+            names = sorted({row.author.get_full_name() or row.author.username for row in group if row.author})
+            reason = pgettext(_CTX, "Yazılmamış qeydin bərpası — müəllim: %(names)s") % {"names": ", ".join(names)}
+            gradebook.save_marks(
+                offering=offering,
+                entries=entries,
+                by_user=by_user,
+                report=True,
+                request=request,
+                full_edit=True,
+                full_reason=reason[: journal_full_edit.REASON_MAX_LENGTH],
+                override_locks=True,
+            )
+            done = _in_db(offering, "mark", {ids: ("", value, "") for ids, value in sent.items()})
+            if done:
+                resolve_written(offering, "mark", done, by_user=by_user, resolution=UnwrittenResolution.RESTORED)
+            result["restored"] += len(done)
+            result["refused"] += len(sent) - len(done)
+    return result

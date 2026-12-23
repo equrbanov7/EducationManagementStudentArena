@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n registrar_unwritten %}
 {% comment %}Elektron jurnal — Addım 1: Qrup seçimi.
 
 2026-09-20 redizayn (sahib tələbi): token-əsaslı təmiz görünüş (journal_list.css),
@@ -31,6 +31,12 @@ başlığı artıq <h1> verdiyi üçün embed-də <h2>-yə enilir.{% endcomment 
                 <i class="fas fa-user" aria-hidden="true"></i> {% trans "Mənim jurnallarım" context "registrar.journal" %}
             </a>
             {% endif %}
+            {% endif %}
+            {% journal_unwritten_count as unwritten_count %}
+            {% if unwritten_count is not None %}
+            <a class="jl-mine{% if unwritten_count %} jl-mine--alert{% endif %}" href="{% url 'registrar:journal_unwritten' %}">
+                <i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {% trans "Yazılmamış qeydlər" context "registrar.journal_unwritten" %} <b>{{ unwritten_count }}</b>
+            </a>
             {% endif %}
             <span class="jl-count">{% blocktrans context "registrar.journal" with count=page_obj.paginator.count %}<b>{{ count }}</b> jurnal{% endblocktrans %}</span>
         </div>

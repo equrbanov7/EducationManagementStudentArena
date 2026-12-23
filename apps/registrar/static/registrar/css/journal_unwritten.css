@@ -1,0 +1,23 @@
+/* «Yazılmamış qeydlər» (registrar/journal_unwritten.html, sahib 2026-12-23) — yalnız `--ems-*` tokenləri. */
+.jun-page { max-width: 1320px; margin: 0 auto; padding: 20px 16px 40px; }
+.jun-back { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; }
+.jun-title { margin: 10px 0 4px; font-size: 1.4rem; font-weight: 700; color: var(--ems-text); }
+.jun-lead { margin: 0 0 16px; max-width: 72ch; color: var(--ems-text-muted); }
+.jun-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.jun-filter .ems-input { flex: 1 1 260px; max-width: 420px; }
+.jun-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.jun-tab {
+    padding: 7px 14px; border: 1px solid var(--ems-border); border-radius: var(--ems-r-pill);
+    color: var(--ems-text); font-size: 0.85rem; font-weight: 600; text-decoration: none;
+}
+.jun-tab.is-active { background: var(--ems-primary-600); border-color: var(--ems-primary-600); color: var(--ems-neutral-0); }
+.jun-value { color: var(--ems-danger-700, #b91c1c); }
+.jun-resolution { display: block; font-size: 0.78rem; color: var(--ems-text-muted); }
+.jun-actions {
+    position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px;
+    padding: 12px 0; background: var(--ems-neutral-0);
+}
+.jun-count { margin-right: auto; font-weight: 600; }
+@media (max-width: 640px) {
+    .jun-actions .ems-btn { flex: 1 1 auto; min-height: 44px; }
+}

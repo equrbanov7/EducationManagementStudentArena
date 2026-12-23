@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Yazılmamış qeydlər" context "registrar.journal_unwritten" %} - {{ site_brand_name }}{% endblock %}
+
+{% block extraCss %}
+    <link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20261018-pkga">
+    <link rel="stylesheet" href="{% static 'css/ems_ui/badge.css' %}?v=20261018-pkga">
+    <link rel="stylesheet" href="{% static 'css/ems_ui/table.css' %}?v=20261018-pkga">
+    <link rel="stylesheet" href="{% static 'registrar/css/journal_unwritten.css' %}?v=20261223-1">
+{% endblock %}
+
+{% block content %}
+{% include "accounts/profile/_messages.html" %}
+<div class="jun-page" data-jun>
+    <a class="jun-back" href="{% url 'registrar:journal_list' %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {% trans "Jurnallar siyahısı" context "registrar.journal_unwritten" %}</a>
+    <h1 class="jun-title">{% trans "Yazılmamış qeydlər" context "registrar.journal_unwritten" %}</h1>
+    <p class="jun-lead">{% if manages %}{% trans "Müəllimin göndərdiyi, amma jurnala düşməyən davamiyyət və ballar. Qeyd sonradan yazılanda sətir özü bağlanır." context "registrar.journal_unwritten" %}{% else %}{% trans "Göndərdiyiniz, amma jurnala düşməyən qeydlər. Onlar itməyib — RİM bu siyahıdan bərpa edə bilər." context "registrar.journal_unwritten" %}{% endif %}</p>
+
+    <form class="jun-filter" method="get">
+        <input type="hidden" name="veziyyet" value="{{ state }}">
+        <input class="ems-input" type="search" name="q" value="{{ query }}" maxlength="80" aria-label="{% trans 'Axtar' context 'registrar.journal_unwritten' %}" placeholder="{% trans 'Müəllim, qrup, fənn və ya tələbə' context 'registrar.journal_unwritten' %}">
+        <button class="ems-btn ems-btn--primary" type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> {% trans "Axtar" context "registrar.journal_unwritten" %}</button>
+    </form>
+    <nav class="jun-tabs" aria-label="{% trans 'Vəziyyət' context 'registrar.journal_unwritten' %}">
+        <a class="jun-tab{% if state == 'aciq' %} is-active{% endif %}" {% if state == 'aciq' %}aria-current="page"{% endif %} href="?veziyyet=aciq&amp;q={{ query|urlencode }}">{% trans "Yazılmayıb" context "registrar.journal_unwritten" %}</a>
+        <a class="jun-tab{% if state == 'bagli' %} is-active{% endif %}" {% if state == 'bagli' %}aria-current="page"{% endif %} href="?veziyyet=bagli&amp;q={{ query|urlencode }}">{% trans "Bağlanıb" context "registrar.journal_unwritten" %}</a>
+    </nav>
+
+    {% if page_obj.object_list %}
+    <form method="post" action="{% url 'registrar:journal_unwritten_action' %}" data-jun-form>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="restore" data-jun-action>
+        <div class="ems-tablewrap" tabindex="0" role="region" aria-label="{% trans 'Yazılmamış qeydlər' context 'registrar.journal_unwritten' %}">
+            <table class="ems-table ems-table--stack">
+                <thead><tr>
+                    {% if manages and state == 'aciq' %}<th scope="col"><input type="checkbox" data-jun-all aria-label="{% trans 'Hamısını seç' context 'registrar.journal_unwritten' %}"></th>{% endif %}
+                    <th scope="col">{% trans "Müəllim" context "registrar.journal_unwritten" %}</th>
+                    <th scope="col">{% trans "Jurnal" context "registrar.journal_unwritten" %}</th>
+                    <th scope="col">{% trans "Dərs" context "registrar.journal_unwritten" %}</th>
+                    <th scope="col">{% trans "Tələbə" context "registrar.journal_unwritten" %}</th>
+                    <th scope="col">{% trans "Müəllimin yazdığı" context "registrar.journal_unwritten" %}</th>
+                    <th scope="col">{% trans "Jurnalda indi" context "registrar.journal_unwritten" %}</th>
+                    <th scope="col">{% trans "Səbəb" context "registrar.journal_unwritten" %}</th>
+                    <th scope="col">{% trans "Vaxt" context "registrar.journal_unwritten" %}</th>
+                </tr></thead>
+                <tbody>
+                {% for row in page_obj.object_list %}
+                <tr>
+                    {% if manages and state == 'aciq' %}<td><input type="checkbox" name="row" value="{{ row.pk|stringformat:'d' }}" data-jun-row aria-label="{{ row.enrollment.student.get_full_name }}"></td>{% endif %}
+                    <td data-label="{% trans 'Müəllim' context 'registrar.journal_unwritten' %}">{{ row.author.get_full_name|default:row.author.username|default:"—" }}</td>
+                    <td data-label="{% trans 'Jurnal' context 'registrar.journal_unwritten' %}"><a href="{% url 'registrar:journal_detail' row.offering_id %}">{{ row.offering.group.name }} · {{ row.offering.subject.name }}</a></td>
+                    <td data-label="{% trans 'Dərs' context 'registrar.journal_unwritten' %}">{{ row.target_label|default:"—" }}</td>
+                    <td data-label="{% trans 'Tələbə' context 'registrar.journal_unwritten' %}">{{ row.enrollment.student.get_full_name|default:row.enrollment.student.username }}</td>
+                    <td data-label="{% trans 'Müəllimin yazdığı' context 'registrar.journal_unwritten' %}"><b class="jun-value">{{ row.sent_text }}</b></td>
+                    <td data-label="{% trans 'Jurnalda indi' context 'registrar.journal_unwritten' %}">{{ row.now_text }}</td>
+                    <td data-label="{% trans 'Səbəb' context 'registrar.journal_unwritten' %}">{{ row.reason_label }}{% if row.resolution %}<span class="jun-resolution">{{ row.get_resolution_display }}{% if row.resolved_by %} · {{ row.resolved_by.get_full_name }}{% endif %}</span>{% endif %}</td>
+                    <td data-label="{% trans 'Vaxt' context 'registrar.journal_unwritten' %}">{{ row.last_at|date:"d.m.Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if manages and state == 'aciq' %}
+        <div class="jun-actions">
+            <span class="jun-count" data-jun-count data-label="{% trans 'Seçilib:' context 'registrar.journal_unwritten' %}" role="status"></span>
+            <button type="button" class="ems-btn ems-btn--ghost" data-jun-do="dismiss" data-confirm="{% trans 'Seçilən sətirlər jurnala yazılmadan bağlanacaq. Davam edilsin?' context 'registrar.journal_unwritten' %}" disabled>{% trans "Lazım deyil" context "registrar.journal_unwritten" %}</button>
+            <button type="button" class="ems-btn ems-btn--primary" data-jun-do="restore" data-confirm="{% trans 'Seçilən qeydlər müəllimin yazdığı kimi jurnala yazılacaq. Davam edilsin?' context 'registrar.journal_unwritten' %}" disabled><i class="fas fa-rotate-left" aria-hidden="true"></i> {% trans "Jurnala yaz" context "registrar.journal_unwritten" %}</button>
+        </div>
+        {% endif %}
+    </form>
+    {% with extra="veziyyet="|add:state %}{% with query_enc=query|urlencode %}{% with extra_q=extra|add:"&amp;q="|add:query_enc %}{% include "partials/_pagination.html" with extra_query=extra_q|safe %}{% endwith %}{% endwith %}{% endwith %}
+    {% else %}
+    {% trans "Yazılmamış qeyd yoxdur" context "registrar.journal_unwritten" as empty_title %}
+    {% trans "Göndərilən bütün qeydlər jurnaldadır." context "registrar.journal_unwritten" as empty_hint %}
+    {% include "partials/_empty_state.html" with empty_icon="fa-circle-check" empty_title=empty_title empty_hint=empty_hint %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extraJs %}
+    <script src="{% static 'registrar/js/journal_unwritten.js' %}?v=20261223-1"></script>
+{% endblock %}

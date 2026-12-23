@@ -40,6 +40,7 @@
 }
 .jl-mine:hover { border-color: var(--ems-primary-600); color: var(--ems-primary-700); text-decoration: none; }
 .jl-mine.is-active { background: var(--ems-primary-600); border-color: var(--ems-primary-600); color: var(--ems-neutral-0); }
+.jl-mine--alert { border-color: var(--ems-warning-500); background: var(--ems-warning-bg); color: var(--ems-warning-800); }
 .jl-mine__hint { font-weight: 600; opacity: .85; }
 .jl-teacher__kinds { color: var(--ems-text-muted); font-weight: 600; }
 

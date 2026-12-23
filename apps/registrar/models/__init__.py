@@ -82,6 +82,7 @@ from .journal_close_notice import (
 )
 from .journal_hygiene import HYGIENE_REASON_MIN_LENGTH, HygieneCategory, JournalHygieneDecision
 from .journal_removal import REMOVAL_NOTE_MAX_LENGTH, JournalRemoval, RemovalAction, RemovalReason
+from .journal_unwritten_cell import JournalUnwrittenCell, UnwrittenKind, UnwrittenResolution
 from .journal_share import JournalShare, JournalShareSource
 from .kollokvium_window import (
     KOLLOKVIUM_WINDOW_COUNT,
@@ -241,6 +242,9 @@ __all__ = [
     "RemovalAction",
     "RemovalReason",
     "JournalShare",
+    "JournalUnwrittenCell",
+    "UnwrittenKind",
+    "UnwrittenResolution",
     "JournalShareSource",
     "LAB_GROUP_NAME_MAX_LENGTH",
     "LabGroup",

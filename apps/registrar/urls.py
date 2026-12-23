@@ -27,6 +27,7 @@ from . import (
     journal_master_history,
     journal_reviewed_history,
     journal_roster_restore_views,
+    journal_unwritten_views,
     lab_groups_views,
     language_cohort_history,
     language_cohort_views,
@@ -56,6 +57,9 @@ urlpatterns = [
     path("duzelis/<uuid:offering_id>/umumi-uzrlu/", absence_credit_views.apply, name="absence_credit_apply"),
     path("", views.journal_list, name="journal_list"),
     path("birge/<uuid:source_row_id>/<str:kind>/", joint_journal_views.detail, name="joint_journal"),
+    # «Yazılmamış qeydlər» — jurnala düşməyən xanaların server nüsxəsi (sahib 2026-12-23): RİM hamısını, müəllim özününkünü.
+    path("yazilmamis/", journal_unwritten_views.index, name="journal_unwritten"),
+    path("yazilmamis/emel/", journal_unwritten_views.action, name="journal_unwritten_action"),
     # Siyahının «MÜƏLLİM» axtarışlı seçicisi — siyahı ilə EYNİ əhatə (journal_list_scope, 2026-10-29).
     path("axtaris/muellim/", journal_list_lookup.teacher_search, name="journal_list_teachers"),
     path("axtaris/fakulte/", journal_list_unit_lookup.faculty_search, name="journal_list_faculties"),

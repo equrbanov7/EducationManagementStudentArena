@@ -67,12 +67,9 @@ def _can_write_documented_correction(request) -> bool:
 
 
 def _corrector_direct_write_blocked(request, offering, tab=""):
-    """Korrektor (İKT) birbaşa (audit-siz) yazmağa cəhd edirsə RƏDD et.
+    """Korrektor (İKT) birbaşa (audit-siz) yazmağa cəhd edirsə RƏDD et — normal tab-lardan yalnız birbaşa redaktor yazır.
 
-    İKT jurnalı yalnız «Jurnal düzəlişi» rejimində sənədli (audited) dəyişir; normal
-    tab-lardan (sərbəst iş / kollokvium / kurs işi) birbaşa yazma qadağandır. Müəllim /
-    sahib / superuser (birbaşa redaktor) təsirlənmir. Qaytarır: redirect (bloklandı) və
-    ya None (icazə var)."""
+    Qaytarır: redirect (bloklandı) və ya None (icazə var)."""
     if _is_direct_editor(request.user, offering):
         return None
     messages.error(
@@ -352,12 +349,14 @@ def kollokvium_save(request, offering_id):
 
     Açıq pəncərədə 2 saat kilidi bypass olunur; Midterm rejimində tək sütun (tavan — ``max_score``). 2026-12-09: köhnə
     vərəq / qaralama daha yeni balı silmir və üzərinə yazmır — «gördüyüm dəyər» ``korig__`` (``kollokvium_version``)."""
-    from apps.registrar import interim_assessment
+    from apps.registrar import interim_assessment, journal_unwritten
     from apps.registrar import kollokvium_version as kv
     from apps.registrar import kollokvium_windows as kw
     from apps.registrar import language_business_grading
 
     offering = _offering_or_404(request, offering_id)
+    if (denied := journal_unwritten.midterm_gate(request, offering)) is not None:
+        return denied  # hesab dəyişib; əks halda yazılmayan ballar serverdə saxlanır (sahib 2026-12-23)
     spec = interim_assessment.spec_for_offering(offering)
     title = spec.title
     blocked = _corrector_direct_write_blocked(request, offering, "kollokvium")

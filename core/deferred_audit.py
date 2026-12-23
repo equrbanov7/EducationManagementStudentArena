@@ -43,6 +43,23 @@ def log_action_surviving_rollback(**entry) -> None:
     _write(entry)
 
 
+def run_after_view(func) -> None:
+    """``func(response)`` — view-un atomic bloku (commit / rollback) bağlandıqdan SONRA (jurnalın yazılmamış xanaları).
+
+    Request xaricində (middleware yoxdur) heç nə etmir; xətası cavabı sındırmır, log-a düşür."""
+    after = getattr(_local, "after", None)
+    if after is not None:
+        after.append(func)
+
+
+def _run_after(funcs, response) -> None:
+    for func in funcs:
+        try:
+            func(response)
+        except Exception:  # noqa: BLE001 — cavab onsuz da hazırdır
+            logger.exception("after-view hook failed")
+
+
 class DeferredAuditMiddleware:
     """Növbədəki audit sətirlərini view-dan SONRA (atomic blokdan kənarda) yazır."""
 
@@ -52,16 +69,21 @@ class DeferredAuditMiddleware:
     def __call__(self, request):
         # İç-içə request (eyni axında test client / daxili çağırış) xarici növbəni sındırmasın — əvvəlki bərpa olunur.
         outer = getattr(_local, "pending", None)
-        _local.pending = []
+        outer_after = getattr(_local, "after", None)
+        _local.pending, _local.after = [], []
+        response = None
         try:
-            return self.get_response(request)
+            response = self.get_response(request)
+            return response
         finally:
+            after, _local.after = _local.after or [], outer_after
             pending, _local.pending = _local.pending or [], outer
             if outer is not None and transaction.get_connection().in_atomic_block:
                 outer.extend(pending)  # xarici request-in atomic bloku hələ açıqdır — onunla birgə sonra yazılır
                 pending = []
             for entry in pending:
                 _write(entry)
+            _run_after(after, response)
 
 
-__all__ = ["DeferredAuditMiddleware", "log_action_surviving_rollback"]
+__all__ = ["DeferredAuditMiddleware", "log_action_surviving_rollback", "run_after_view"]

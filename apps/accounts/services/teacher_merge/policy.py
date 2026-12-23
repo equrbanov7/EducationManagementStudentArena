@@ -261,6 +261,9 @@ _KEEP_PERSONAL = (
     # «Risk altında» bildiriş jurnalı (2026-12-08) — təkrar göndərməni bloklayan şəxsi iz; (təşkilat, alıcı, açar)
     # unikal olduğu üçün hədəfdə toqquşardı — mənbə hesabda qalır.
     "registrar.AtRiskNotice.recipient",
+    # Yazılmamış jurnal qeydi (2026-12-23) — «kim yazıb» sübutu; açıq sətrin açarı müəllim üzrədir.
+    "registrar.JournalUnwrittenCell.author",
+    "registrar.JournalUnwrittenCell.resolved_by",
 )
 
 #: DB trigger-i UPDATE-i qadağan edən (append-only / dəyişməz) və ya tarixi «kim etdi» sübutu.
