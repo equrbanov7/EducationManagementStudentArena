@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import journal_watch_views, views, views_shield, views_shield_search, views_summary
+from . import journal_watch_views, views, views_shield, views_shield_allow, views_shield_search, views_summary
 
 app_name = "monitoring"
 
@@ -35,4 +35,9 @@ urlpatterns = [
     path("ip-blocks/search/", views_shield_search.ip_block_search_api, name="ip_block_search"),
     path("ip-blocks/groups/", views_shield_search.ip_block_groups_api, name="ip_block_groups"),
     path("ip-blocks/warn/", views_shield_search.ip_block_warn_api, name="ip_block_warn"),
+    # Sahib 2026-12-23: «İcazəli IP-lər» (sifarişli təhlükəsizlik yoxlaması).
+    path("ip-blocks/allow/", views_shield_allow.ip_allow_list_api, name="ip_allow_list"),
+    path("ip-blocks/allow/create/", views_shield_allow.ip_allow_create_api, name="ip_allow_create"),
+    path("ip-blocks/allow/<int:rule_id>/revoke/", views_shield_allow.ip_allow_revoke_api, name="ip_allow_revoke"),
+    path("ip-blocks/allow/<int:rule_id>/activity/", views_shield_allow.ip_allow_activity_api, name="ip_allow_activity"),
 ]

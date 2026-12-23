@@ -11,6 +11,8 @@ Axın:
 4. Kəşfiyyat yolu → hadisə + 3 xal + 404. Zərərli yük → hadisə (+ anonimdirsə 2 xal), sorğu davam edir.
 5. Cavab 404-dürsə və sorğu anonimdirsə — 404 seli sayğacı (yol təxmin edən skaner).
 
+«İcazəli IP-lər» (``allow.py``, sahib 2026-12-23) yalnız 2 və 3-dən azaddır; 4 və 5 onlar üçün də işləyir.
+
 WebSocket (ASGI) yolu bu middleware-dən keçmir — orada ``apps.accounts.ws_gate`` eyni ``blocked_reason``-u çağırır.
 """
 
@@ -23,7 +25,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpResponse, HttpResponseNotFound
 
-from . import blocklist, manual
+from . import allow, blocklist, manual
 from .rules import classify
 
 logger = logging.getLogger(__name__)
@@ -49,22 +51,38 @@ def _has_session(request) -> bool:
 
 
 def blocked_reason(ip: str | None) -> tuple[str, float | None] | None:
-    """Bu IP bloklanıbmı? ``("manual"|"auto", until_ts | None)`` — ws_gate da işlədir."""
+    """Bu IP bloklanıbmı? ``("manual"|"auto", until_ts | None)`` — ws_gate da işlədir.
+
+    İcazəli siyahı yalnız blok TAPILANDA soruşulur — adi sorğuda əlavə keş oxusu yoxdur."""
     if not blocklist.enabled() or not ip:
         return None
+    denied = None
     rule = manual.match(ip)
     if rule is not None:
-        return "manual", rule[1]
-    block = blocklist.is_blocked(ip)
-    if block is not None:
-        return "auto", block.until
-    return None
+        denied = "manual", rule[1]
+    else:
+        block = blocklist.is_blocked(ip)
+        if block is not None:
+            denied = "auto", block.until
+    if denied is None or allow.match(ip) is not None:
+        return None
+    return denied
 
 
 def _record(event_type: str, severity: str, *, ip, request, message: str) -> None:
+    from ..metrics import record_shield_event
     from ..security import record_security_event
 
-    record_security_event(event_type=event_type, severity=severity, ip_address=ip, request=request, message=message)
+    count = 1
+    if allow.match(ip) is not None:
+        # Adi IP iki kəşfiyyat sorğusundan sonra bloklanır; icazəli skaner isə dayanmır — baza yazısı seyrəldilir.
+        count = allow.take_hits(ip, event_type)
+        if not count:
+            record_shield_event(event_type, severity)
+            return
+    record_security_event(
+        event_type=event_type, severity=severity, ip_address=ip, request=request, message=message, count=count
+    )
 
 
 def _record_block(block, request, *, signal: str) -> None:

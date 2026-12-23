@@ -3,11 +3,12 @@
  * window.EMSIpBlockDetail.open({ root, ip, t }) — ip_blocks.js çağırır. Dialoq: #ipb-detail (ems_ui/overlay.js —
  * fokus tələsi, Escape). API: <api>detail/?ip=. Server mətni DOM-a yalnız textContent ilə düşür: uğursuz cəhddə
  * yazılan adı hücumçu özü seçir. Köhnə cavab yenisinin üstünə yazılmır (seq).
+ * window.EMSIpBlockDetail.ui — element qurucuları; «İcazəli IP-lər» (ip_allow.js) də onları işlədir.
  */
 (function (window, document) {
     "use strict";
 
-    if (window.EMSIpBlockDetail) return;
+    if (window.EMSIpBlockDetail && window.EMSIpBlockDetail.ui) return;
 
     var DIALOG_ID = "ipb-detail";
     var seq = 0;
@@ -25,13 +26,13 @@
         });
     }
 
-    function when(iso) {
+    function when(iso, seconds) {
         var d = iso ? new Date(iso) : null;
         if (!d || isNaN(d)) return "—";
         // Chrome-da «az» lokalı yoxdur (ISO-ya düşür) — gg.aa.iiii əl ilə yığılır.
         var two = function (n) { return String(n).padStart(2, "0"); };
         return [two(d.getDate()), two(d.getMonth() + 1), d.getFullYear()].join(".") + " " +
-            two(d.getHours()) + ":" + two(d.getMinutes());
+            two(d.getHours()) + ":" + two(d.getMinutes()) + (seconds ? ":" + two(d.getSeconds()) : "");
     }
 
     function person(username, fullName, extra) {
@@ -46,15 +47,10 @@
         return el("span", "ipb-tag" + (tone ? " ipb-tag--" + tone : ""), text);
     }
 
-    function section(title, head, rows, empty) {
-        var box = el("section", "ipb-detail__part");
-        box.appendChild(el("h3", "ipb-card__title", title));
-        if (!rows.length) {
-            box.appendChild(el("p", "ipb-empty", empty));
-            return box;
-        }
+    function table(head, rows, empty) {
+        if (!rows.length) return el("p", "ipb-empty", empty);
         var wrap = el("div", "ipb-table-wrap");
-        var table = el("table", "ipb-table");
+        var node = el("table", "ipb-table");
         var headRow = el("tr");
         head.forEach(function (label, index) {
             var th = el("th", typeof rows[0][index] === "number" ? "ipb-num" : null, label);
@@ -63,7 +59,7 @@
         });
         var thead = el("thead");
         thead.appendChild(headRow);
-        table.appendChild(thead);
+        node.appendChild(thead);
         var tbody = el("tbody");
         rows.forEach(function (cells) {
             var tr = el("tr");
@@ -75,9 +71,15 @@
             });
             tbody.appendChild(tr);
         });
-        table.appendChild(tbody);
-        wrap.appendChild(table);
-        box.appendChild(wrap);
+        node.appendChild(tbody);
+        wrap.appendChild(node);
+        return wrap;
+    }
+
+    function section(title, head, rows, empty) {
+        var box = el("section", "ipb-detail__part");
+        box.appendChild(el("h3", "ipb-card__title", title));
+        box.appendChild(table(head, rows, empty));
         return box;
     }
 
@@ -108,6 +110,7 @@
         var tags = el("p", "ipb-detail__tags");
         if (data.own) tags.appendChild(tag(t("detailOwn"), "ok"));
         if (data.internal) tags.appendChild(tag(t("internal")));
+        if (data.allowed) tags.appendChild(tag(t("allowed"), "ok"));
         if (data.blocked) tags.appendChild(tag(t("blocked"), "blocked"));
         if (tags.childNodes.length) host.appendChild(tags);
         host.appendChild(el("p", "ipb-hint", fmt(t("detailSummary"), {
@@ -153,7 +156,7 @@
         }).then(function (data) {
             if (current !== seq) return;
             render(host, data, t);
-            block.hidden = Boolean(data.blocked || data.own);
+            block.hidden = Boolean(data.blocked || data.own || data.allowed);
         }).catch(function (error) {
             if (current !== seq) return;
             host.textContent = "";
@@ -161,5 +164,8 @@
         });
     }
 
-    window.EMSIpBlockDetail = { open: open };
+    window.EMSIpBlockDetail = {
+        open: open,
+        ui: { el: el, fmt: fmt, when: when, person: person, tag: tag, table: table, section: section },
+    };
 })(window, document);

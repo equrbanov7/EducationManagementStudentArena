@@ -14,6 +14,9 @@ Təhlükəsizlik toru (yanlış blok qarşısı):
 * Blok yalnız keşdədir (Redis): müddət bitəndə özü düşür; «Sistem Monitorinqi → Təhlükəsizlik» və
   ``manage.py security_shield unblock`` ilə dərhal açılır.
 
+* «İcazəli IP-lər» (``shield/allow.py``, sahib 2026-12-23): sifarişli yoxlama aparan ünvana xal yazılmır və avtomatik
+  blok qoyulmur; hadisələr və 404 sayğacı işləyir.
+
 Bu modul DB-yə toxunmur — hər sorğuda yalnız bir keş oxusu (``is_blocked``).
 """
 
@@ -116,6 +119,12 @@ def is_exempt(ip: str | None) -> bool:
     return ip_is_allowed(normalized, internal + allow)
 
 
+def _allowlisted(ip: str) -> bool:
+    from .allow import match
+
+    return match(ip) is not None
+
+
 def get_block(ip: str | None) -> Block | None:
     normalized = normalize_ip(ip)
     if normalized is None:
@@ -159,10 +168,10 @@ def _index_update(ip: str, until: float | None) -> None:
 def block_ip(ip: str, *, reason: str, seconds: int | None = None, manual: bool = False) -> Block | None:
     """IP-ni blokla. Avtomatik blokda müddət pilləlidir; əl ilə blokda ``seconds`` verilir.
 
-    İstisna ünvan (daxili şəbəkə/allowlist) bloklanmır → ``None``.
+    İstisna ünvan (daxili şəbəkə/allowlist, «İcazəli IP-lər») bloklanmır → ``None``.
     """
     normalized = normalize_ip(ip)
-    if normalized is None or is_exempt(normalized):
+    if normalized is None or is_exempt(normalized) or _allowlisted(normalized):
         return None
     level_key = _key("level", normalized)
     level = int(cache.get(level_key) or 0)
@@ -201,7 +210,7 @@ def add_strike(ip: str | None, signal: str, *, reason: str = "") -> Block | None
     (``credential_spray`` daxil — onun adi xalı yoxdur) dərhal eyni pilləli bloku verir, səbəbdə provayder yazılır."""
     weight = WEIGHTS.get(signal, 0)
     normalized = normalize_ip(ip)
-    if normalized is None or not blocking_enabled() or is_exempt(normalized):
+    if normalized is None or not blocking_enabled() or is_exempt(normalized) or _allowlisted(normalized):
         return None
     provider = _datacenter_provider(normalized, signal)
     if provider is not None:
@@ -238,9 +247,11 @@ def _datacenter_provider(ip: str, signal: str) -> str | None:
 
 
 def count_404(ip: str | None) -> bool:
-    """Anonim 404 sayğacı; pəncərədə hədd keçiləndə ``True`` (bir dəfə)."""
+    """Anonim 404 sayğacı; pəncərədə hədd keçiləndə ``True`` (bir dəfə).
+
+    İstisna ünvan sayılmır — «İcazəli IP-lər»də olan ünvandan başqa: onun nə etdiyi qeydə alınmalıdır."""
     normalized = normalize_ip(ip)
-    if normalized is None or is_exempt(normalized):
+    if normalized is None or (is_exempt(normalized) and not _allowlisted(normalized)):
         return False
     limit = int(_setting("ATTACK_SHIELD_404_THRESHOLD", 60))
     if limit <= 0:

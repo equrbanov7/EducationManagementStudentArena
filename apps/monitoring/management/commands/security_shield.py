@@ -58,13 +58,14 @@ class Command(BaseCommand):
 
     def _block(self, options):
         from apps.monitoring.ip_block_models import IpBlockRule
-        from apps.monitoring.shield import manual
+        from apps.monitoring.shield import allow, manual
 
         try:
             target = manual.validate_target(
                 options["target"], actor_ip=None, internal_networks=getattr(settings, "INTERNAL_NETWORKS", [])
             )
             expires_at = manual.expires_for(options["duration"])
+            allow.refuse_block(target)
         except manual.BlockRuleError as error:
             raise CommandError(str(error)) from error
         rule = IpBlockRule.objects.create(network=target, reason=options["reason"][:300], expires_at=expires_at)

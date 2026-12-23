@@ -6,6 +6,8 @@
 # gedir. Ona görə ban DOCKER-USER zəncirinə yazılır (INPUT-dakı ban təsirsiz olardı).
 # backend=polling: jail.local [DEFAULT]-dakı `backend = systemd` fayl logpath-ını oxumur — burada ləğv edilir.
 # ignoreip: bütün özəl aralıqlar (LAN, docker körpüləri, router hairpin NAT) heç vaxt ban olunmur.
+# ignorecommand (2026-12-23): saytdakı «İcazəli IP-lər» siyahısı — sifarişli yoxlama aparan ünvan ban olunmur; cavab
+# 1 dəqiqə yadda qalır. Artıq ban olunmuş ünvanı açmır (prod-host-maint → fail2ban-unban).
 
 [emsarena-scan]
 enabled           = true
@@ -18,6 +20,8 @@ banaction         = iptables-allports
 chain             = DOCKER-USER
 action            = iptables-allports[name="%(__name__)s", chain="DOCKER-USER", protocol="tcp"]
 ignoreip          = 127.0.0.0/8 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+ignorecommand     = /bin/sh /usr/local/lib/emsarena/allowed-ip.sh <ip>
+ignorecache       = key="<ip>", max-count=200, max-time=1m
 maxretry          = 3
 findtime          = 10m
 bantime           = 24h
@@ -35,6 +39,8 @@ banaction = iptables-allports
 chain     = DOCKER-USER
 action    = iptables-allports[name="%(__name__)s", chain="DOCKER-USER", protocol="tcp"]
 ignoreip  = 127.0.0.0/8 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+ignorecommand = /bin/sh /usr/local/lib/emsarena/allowed-ip.sh <ip>
+ignorecache = key="<ip>", max-count=200, max-time=1m
 maxretry  = 5
 findtime  = 10m
 bantime   = 6h
@@ -50,6 +56,8 @@ banaction = iptables-allports
 chain     = DOCKER-USER
 action    = iptables-allports[name="%(__name__)s", chain="DOCKER-USER", protocol="tcp"]
 ignoreip  = 127.0.0.0/8 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+ignorecommand = /bin/sh /usr/local/lib/emsarena/allowed-ip.sh <ip>
+ignorecache = key="<ip>", max-count=200, max-time=1m
 maxretry  = 300
 findtime  = 5m
 bantime   = 15m

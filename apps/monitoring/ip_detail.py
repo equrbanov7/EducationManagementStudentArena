@@ -158,8 +158,8 @@ def _attempts(scope, ip_filter: IpFilter, since, members, events) -> dict:
     return {"items": items, "truncated": len(rows) > ATTEMPT_LIMIT}
 
 
-def ip_detail(scope, ip_filter: IpFilter, *, now=None) -> dict:
-    """Modalın tam məzmunu. ``scope`` platforma deyilsə və təşkilat məlum deyilsə — boş nəticə (fail-closed)."""
+def ip_detail(scope, ip_filter: IpFilter, *, now=None, since=None) -> dict:
+    """Modalın tam məzmunu (``since`` verilibsə — yalnız o vaxtdan bəri). ``scope`` platforma deyilsə və təşkilat məlum deyilsə — boş nəticə (fail-closed)."""
     empty = {
         "days": WINDOW_DAYS,
         "accounts": {"total": 0, "logins": 0, "hidden": 0, "items": []},
@@ -168,7 +168,7 @@ def ip_detail(scope, ip_filter: IpFilter, *, now=None) -> dict:
     }
     if not scope.platform and not scope.organization_id:
         return empty
-    since = (now or timezone.now()) - timedelta(days=WINDOW_DAYS)
+    since = since or (now or timezone.now()) - timedelta(days=WINDOW_DAYS)
     members = _members(scope)
     events = SecurityEvent.objects.filter(ip_filter.q(), last_seen_at__gte=since)
     if not scope.platform:

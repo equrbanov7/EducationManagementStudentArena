@@ -137881,3 +137881,171 @@ msgstr "Разрешение на повторный экзамен 25%"
 msgctxt "registrar.retake"
 msgid "Bu fənn üzrə 25% icazəsi artıq var: {names}."
 msgstr "Разрешение на 25% по этому предмету уже есть: {names}."
+
+msgctxt "monitoring.ipallow"
+msgid "İcazəli IP-lər"
+msgstr "Разрешённые IP"
+
+msgctxt "monitoring.ipallow"
+msgid "İcazəli IP"
+msgstr "Разрешённый IP"
+
+msgctxt "monitoring.ipallow"
+msgid "Sistemi sizin razılığınızla yoxlayan mütəxəssislərin ünvanları. Hücum qalxanı bu ünvanları bloklamır, amma etdikləri hər şey qeydə alınır. Giriş kilidi, sorğu limitləri və icazələr dəyişmir."
+msgstr "Адреса специалистов, проверяющих систему с вашего согласия. Щит от атак не блокирует эти адреса, но всё, что они делают, записывается. Блокировка входа, лимиты запросов и права не меняются."
+
+msgctxt "monitoring.ipallow"
+msgid "Kim və nə üçün"
+msgstr "Кто и зачем"
+
+msgctxt "monitoring.ipallow"
+msgid "Məs.: şirkətin adı, təhlükəsizlik yoxlaması"
+msgstr "Напр.: название компании, проверка безопасности"
+
+msgctxt "monitoring.ipallow"
+msgid "Siyahıya əlavə et"
+msgstr "Добавить в список"
+
+msgctxt "monitoring.ipallow"
+msgid "Siyahıdan çıxar"
+msgstr "Убрать из списка"
+
+msgctxt "monitoring.ipallow"
+msgid "İzlə"
+msgstr "Наблюдать"
+
+msgctxt "monitoring.ipallow"
+msgid "Yenilə"
+msgstr "Обновить"
+
+msgctxt "monitoring.ipallow"
+msgid "Əvvəlki icazələr"
+msgstr "Прежние разрешения"
+
+msgctxt "monitoring.ipallow"
+msgid "Əlavə edib"
+msgstr "Добавил(а)"
+
+msgctxt "monitoring.ipallow"
+msgid "Son təhlükəsizlik hadisəsi"
+msgstr "Последнее событие безопасности"
+
+msgctxt "monitoring.ipallow"
+msgid "Çıxarılıb: {who}, {when}"
+msgstr "Убран: {who}, {when}"
+
+msgctxt "monitoring.ipallow"
+msgid "İcazəli ünvan yoxdur."
+msgstr "Разрешённых адресов нет."
+
+msgctxt "monitoring.ipallow"
+msgid "Ünvan icazəli siyahıya əlavə edildi."
+msgstr "Адрес добавлен в список разрешённых."
+
+msgctxt "monitoring.ipallow"
+msgid "Ünvan siyahıdan çıxarıldı."
+msgstr "Адрес убран из списка."
+
+msgctxt "monitoring.ipallow"
+msgid "Ünvan siyahıdan çıxarılsın?"
+msgstr "Убрать адрес из списка?"
+
+msgctxt "monitoring.ipallow"
+msgid "{target} üçün hücum qalxanı yenidən adi qaydada işləyəcək və şübhəli sorğularda onu bloklayacaq."
+msgstr "Щит от атак снова будет работать для {target} как обычно и заблокирует его при подозрительных запросах."
+
+msgctxt "monitoring.ipallow"
+msgid "İcazəli ünvanın fəaliyyəti"
+msgstr "Активность разрешённого адреса"
+
+msgctxt "monitoring.ipallow"
+msgid "{ip} ünvanının fəaliyyəti"
+msgstr "Активность адреса {ip}"
+
+msgctxt "monitoring.ipallow"
+msgid "Sorğular"
+msgstr "Запросы"
+
+msgctxt "monitoring.ipallow"
+msgid "Cəmi {total} sorğu, onlardan {errors} xəta cavabı (4xx/5xx) alıb."
+msgstr "Всего запросов: {total}, из них с ответом об ошибке (4xx/5xx): {errors}."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu dövrün ümumi sorğu sayı hesablanmadı."
+msgstr "Общее число запросов за этот период посчитать не удалось."
+
+msgctxt "monitoring.ipallow"
+msgid "Son {count} sorğu göstərilir."
+msgstr "Показаны последние запросы: {count}."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu dövrdə sorğu yoxdur."
+msgstr "За этот период запросов нет."
+
+msgctxt "monitoring.ipallow"
+msgid "Log xidməti hazırda əlçatan deyil — sorğuların siyahısı göstərilə bilmir."
+msgstr "Служба журналов сейчас недоступна — список запросов показать нельзя."
+
+msgctxt "monitoring.ipallow"
+msgid "Metod"
+msgstr "Метод"
+
+msgctxt "monitoring.ipallow"
+msgid "Yol"
+msgstr "Путь"
+
+msgctxt "monitoring.ipallow"
+msgid "Cavab"
+msgstr "Ответ"
+
+msgctxt "monitoring.ipallow"
+msgid "Təfərrüat"
+msgstr "Подробности"
+
+msgctxt "monitoring.ipallow"
+msgid "Say"
+msgstr "Количество"
+
+msgctxt "monitoring.ipallow"
+msgid "Bu dövrdə təhlükəsizlik hadisəsi yoxdur."
+msgstr "За этот период событий безопасности нет."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu dövrdə bu ünvandan heç bir hesab daxil olmayıb."
+msgstr "За этот период с этого адреса никто не входил."
+
+msgctxt "monitoring.ipallow"
+msgid "Yanlış IP ünvanı və ya şəbəkə."
+msgstr "Неверный IP-адрес или сеть."
+
+msgctxt "monitoring.ipallow"
+msgid "Şəbəkə çox genişdir: IPv%(version)s üçün ən geniş /%(prefix)s olar."
+msgstr "Сеть слишком широкая: для IPv%(version)s допускается не шире /%(prefix)s."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu ünvan serverin daxili xidmətlərinə aiddir və ya istifadə olunmur — əlavə olunmur."
+msgstr "Этот адрес относится к внутренним службам сервера или не используется — добавить его нельзя."
+
+msgctxt "monitoring.ipallow"
+msgid "Müddəti seçin."
+msgstr "Выберите срок."
+
+msgctxt "monitoring.ipallow"
+msgid "Kimin üçün və nə məqsədlə olduğunu yazın (ən azı 3 simvol)."
+msgstr "Напишите, для кого и с какой целью (не менее 3 символов)."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu ünvan artıq icazəli siyahıdadır."
+msgstr "Этот адрес уже в списке разрешённых."
+
+msgctxt "monitoring.ipallow"
+msgid "Aktiv icazə tapılmadı."
+msgstr "Действующее разрешение не найдено."
+
+msgctxt "monitoring.ipallow"
+msgid "İcazə tapılmadı."
+msgstr "Разрешение не найдено."
+
+msgctxt "monitoring.ipallow"
+msgid "%(target)s icazəli IP-lər siyahısındadır (%(label)s). Bloklamaq üçün əvvəlcə onu siyahıdan çıxarın."
+msgstr "%(target)s находится в списке разрешённых IP (%(label)s). Чтобы заблокировать, сначала уберите его из списка."

@@ -1,0 +1,9 @@
+{% load i18n %}<form class="ipa-range" data-ipa-range>
+  <fieldset class="ipb-durations">
+    <legend class="ipb-field__label">{% trans "Dövr" context "monitoring.ipblocks" %}</legend>
+    <label class="ipb-chip"><input type="radio" name="range" value="1h"> {% trans "1 saat" context "monitoring.ipblocks" %}</label>
+    <label class="ipb-chip"><input type="radio" name="range" value="24h" checked> {% trans "24 saat" context "monitoring.ipblocks" %}</label>
+    <label class="ipb-chip"><input type="radio" name="range" value="7d"> {% trans "7 gün" context "monitoring.ipblocks" %}</label>
+  </fieldset>
+</form>
+<div class="ipb-detail" data-ipa-activity-body aria-live="polite"></div>

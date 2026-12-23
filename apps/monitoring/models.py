@@ -123,6 +123,7 @@ class SecurityEventType(models.TextChoices):
     SCAN_404_FLOOD = "scan_404_flood", "404 seli (yol təxmini)"
     IP_BLOCKED = "ip_blocked", "IP avtomatik bloklandı"
     IP_BLOCK_MANUAL = "ip_block_manual", "IP əl ilə bloklandı / açıldı"
+    IP_ALLOW_CHANGE = "ip_allow_change", "İcazəli IP əlavə edildi / çıxarıldı"
     BLOCKED_IP_HIT = "blocked_ip_hit", "Bloklanmış IP-dən sorğu"
     CREDENTIAL_SPRAY = "credential_spray", "Parol çiləmə (çox hesab, bir IP)"
     ACCOUNT_TARGETED = "account_targeted", "Hesaba paylanmış hücum (çox IP)"
@@ -178,6 +179,9 @@ class SecurityEvent(models.Model):
     def __str__(self):
         return f"[{self.get_severity_display()}] {self.get_event_type_display()} ×{self.count}"
 
+
+# Sahib 2026-12-23: icazəli IP-lər (sifarişli təhlükəsizlik yoxlaması; platforma cədvəli).
+from .ip_allow_models import IpAllowRule  # noqa: E402,F401
 
 # SOC 2026-12-15: əl ilə IP / şəbəkə blokları (platforma cədvəli).
 from .ip_block_models import IpBlockRule  # noqa: E402,F401

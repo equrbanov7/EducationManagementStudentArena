@@ -5,8 +5,8 @@ görə, və riskli hesablar görünüşü». Hər şey serverdədir, səhifələ
 
 BLOK HESABA NECƏ BAĞLANIR — ``shield/repeat_block.py`` ilə eyni qayda: ünvandan pəncərə ərzində YALNIZ BİR hesab
 uğurla daxil olubsa (``AuditLog(action=login)``) blok o hesabındır; ortaq ünvan (2+ hesab), heç kimin daxil
-olmadığı (anonim) ünvan və universitet şəbəkəsi / allowlist / özəl ünvanlar (``blocklist.is_exempt``) heç kimə
-bağlanmır. Giriş pəncərəsi = seçilmiş dövr, amma xəbərdarlıq pəncərəsindən (defolt 7 gün) qısa deyil — «24 saat»
+olmadığı (anonim) ünvan, universitet şəbəkəsi / allowlist / özəl ünvanlar (``blocklist.is_exempt``) və «İcazəli
+IP-lər» heç kimə bağlanmır. Giriş pəncərəsi = seçilmiş dövr, amma xəbərdarlıq pəncərəsindən (defolt 7 gün) qısa deyil — «24 saat»
 seçiləndə də dünən axşam daxil olmuş hesab tanınsın. Bütün ünvanlar BİR toplu sorğu ilə bağlanır.
 
 ƏHATƏ: RİM rəhbəri yalnız öz təşkilatının aktiv üzvlərinin adlarını görür (``ip_detail`` ilə eyni); başqa hesaba
@@ -32,7 +32,7 @@ from core.search_text import tolerant_q
 
 from .ip_block_models import IpBlockRule
 from .models import SecurityEvent
-from .shield import blocklist, manual
+from .shield import allow, blocklist
 from .shield.repeat_block import WARNING_TEXT, WARNING_TITLE
 
 PERIODS = {"24h": timedelta(hours=24), "7d": timedelta(days=7), "30d": timedelta(days=30)}
@@ -106,8 +106,11 @@ def link_users(ips, since) -> dict[str, int]:
     """Ünvanlar → tək hesab (yalnız bir hesab daxil olubsa); daxili / ortaq / anonim ünvanlar düşmür."""
     from apps.audit.models import AuditLog
 
+    allowed = allow.rules()
     candidates = sorted(
-        {ip for ip in (blocklist.normalize_ip(raw) for raw in ips) if ip and not blocklist.is_exempt(ip)}
+        ip
+        for ip in {blocklist.normalize_ip(raw) for raw in ips}
+        if ip and not blocklist.is_exempt(ip) and allow.match(ip, allowed) is None
     )
     if not candidates:
         return {}
@@ -369,8 +372,7 @@ def _block_payload(row: dict, context: Context, now) -> dict:
             revoked_by=getattr(rule.revoked_by, "username", None),
         )
     else:
-        blocked = manual.match(ip) is not None or blocklist.get_block(ip) is not None
-        payload.update(hits=row["hits"], active=blocked)
+        payload.update(hits=row["hits"], active=allow.is_effectively_blocked(ip))
     return payload
 
 

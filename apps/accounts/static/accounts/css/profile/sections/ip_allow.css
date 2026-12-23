@@ -1,0 +1,19 @@
+/* «IP blokları» → «İcazəli IP-lər» (sahib 2026-12-23). Ümumi üslub ip_blocks.css-dədir (ipb-*). */
+.ipa-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; margin: .9rem 0; }
+.ipa-form__duration { min-width: 150px; }
+.ipa-form__duration .bootstrap-single-select { width: 100%; }
+.ipa .ipb-table td { vertical-align: middle; }
+.ipa .ipb-table code { white-space: nowrap; }
+.ipa-label { display: block; min-width: 11rem; max-width: 420px; overflow-wrap: anywhere; }
+.ipa-actions { display: flex; justify-content: flex-end; gap: .35rem; }
+.ipa-actions .ems-btn { white-space: nowrap; }
+.ipa-history { margin-top: .9rem; }
+.ipa-history > summary { cursor: pointer; font-size: .9rem; font-weight: 600; }
+.ipa-range .ipb-durations { margin: 0 0 1rem; }
+.ipa-path { display: block; min-width: 14rem; overflow-wrap: anywhere; }
+.ipa-scroll .ipb-table-wrap { max-height: 24rem; overflow: auto; }
+.ipa-scroll thead th { position: sticky; top: 0; background: var(--ems-surface, #fff); }
+@media (max-width: 640px) {
+    .ipa-form > .ipb-field, .ipa-form__submit { flex: 1 1 100%; }
+    .ipa .ipb-table { min-width: 54rem; }
+}

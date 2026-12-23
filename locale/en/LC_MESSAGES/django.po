@@ -137659,3 +137659,171 @@ msgstr "Permission for the 25% resit exam"
 msgctxt "registrar.retake"
 msgid "Bu fənn üzrə 25% icazəsi artıq var: {names}."
 msgstr "Already has the 25% permission for this subject: {names}."
+
+msgctxt "monitoring.ipallow"
+msgid "İcazəli IP-lər"
+msgstr "Allowed IPs"
+
+msgctxt "monitoring.ipallow"
+msgid "İcazəli IP"
+msgstr "Allowed IP"
+
+msgctxt "monitoring.ipallow"
+msgid "Sistemi sizin razılığınızla yoxlayan mütəxəssislərin ünvanları. Hücum qalxanı bu ünvanları bloklamır, amma etdikləri hər şey qeydə alınır. Giriş kilidi, sorğu limitləri və icazələr dəyişmir."
+msgstr "Addresses of specialists who test the system with your consent. The attack shield does not block these addresses, but everything they do is recorded. Login lockouts, request limits and permissions stay the same."
+
+msgctxt "monitoring.ipallow"
+msgid "Kim və nə üçün"
+msgstr "Who and why"
+
+msgctxt "monitoring.ipallow"
+msgid "Məs.: şirkətin adı, təhlükəsizlik yoxlaması"
+msgstr "E.g. company name, security test"
+
+msgctxt "monitoring.ipallow"
+msgid "Siyahıya əlavə et"
+msgstr "Add to list"
+
+msgctxt "monitoring.ipallow"
+msgid "Siyahıdan çıxar"
+msgstr "Remove from list"
+
+msgctxt "monitoring.ipallow"
+msgid "İzlə"
+msgstr "Watch"
+
+msgctxt "monitoring.ipallow"
+msgid "Yenilə"
+msgstr "Refresh"
+
+msgctxt "monitoring.ipallow"
+msgid "Əvvəlki icazələr"
+msgstr "Previous permissions"
+
+msgctxt "monitoring.ipallow"
+msgid "Əlavə edib"
+msgstr "Added by"
+
+msgctxt "monitoring.ipallow"
+msgid "Son təhlükəsizlik hadisəsi"
+msgstr "Last security event"
+
+msgctxt "monitoring.ipallow"
+msgid "Çıxarılıb: {who}, {when}"
+msgstr "Removed: {who}, {when}"
+
+msgctxt "monitoring.ipallow"
+msgid "İcazəli ünvan yoxdur."
+msgstr "There are no allowed addresses."
+
+msgctxt "monitoring.ipallow"
+msgid "Ünvan icazəli siyahıya əlavə edildi."
+msgstr "The address was added to the allowed list."
+
+msgctxt "monitoring.ipallow"
+msgid "Ünvan siyahıdan çıxarıldı."
+msgstr "The address was removed from the list."
+
+msgctxt "monitoring.ipallow"
+msgid "Ünvan siyahıdan çıxarılsın?"
+msgstr "Remove the address from the list?"
+
+msgctxt "monitoring.ipallow"
+msgid "{target} üçün hücum qalxanı yenidən adi qaydada işləyəcək və şübhəli sorğularda onu bloklayacaq."
+msgstr "The attack shield will treat {target} as usual again and will block it for suspicious requests."
+
+msgctxt "monitoring.ipallow"
+msgid "İcazəli ünvanın fəaliyyəti"
+msgstr "Activity of the allowed address"
+
+msgctxt "monitoring.ipallow"
+msgid "{ip} ünvanının fəaliyyəti"
+msgstr "Activity of {ip}"
+
+msgctxt "monitoring.ipallow"
+msgid "Sorğular"
+msgstr "Requests"
+
+msgctxt "monitoring.ipallow"
+msgid "Cəmi {total} sorğu, onlardan {errors} xəta cavabı (4xx/5xx) alıb."
+msgstr "{total} requests in total, {errors} of them got an error response (4xx/5xx)."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu dövrün ümumi sorğu sayı hesablanmadı."
+msgstr "The total number of requests for this period could not be calculated."
+
+msgctxt "monitoring.ipallow"
+msgid "Son {count} sorğu göstərilir."
+msgstr "The last {count} requests are shown."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu dövrdə sorğu yoxdur."
+msgstr "There are no requests in this period."
+
+msgctxt "monitoring.ipallow"
+msgid "Log xidməti hazırda əlçatan deyil — sorğuların siyahısı göstərilə bilmir."
+msgstr "The log service is currently unavailable — the list of requests cannot be shown."
+
+msgctxt "monitoring.ipallow"
+msgid "Metod"
+msgstr "Method"
+
+msgctxt "monitoring.ipallow"
+msgid "Yol"
+msgstr "Path"
+
+msgctxt "monitoring.ipallow"
+msgid "Cavab"
+msgstr "Response"
+
+msgctxt "monitoring.ipallow"
+msgid "Təfərrüat"
+msgstr "Details"
+
+msgctxt "monitoring.ipallow"
+msgid "Say"
+msgstr "Count"
+
+msgctxt "monitoring.ipallow"
+msgid "Bu dövrdə təhlükəsizlik hadisəsi yoxdur."
+msgstr "There are no security events in this period."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu dövrdə bu ünvandan heç bir hesab daxil olmayıb."
+msgstr "No account signed in from this address in this period."
+
+msgctxt "monitoring.ipallow"
+msgid "Yanlış IP ünvanı və ya şəbəkə."
+msgstr "Invalid IP address or network."
+
+msgctxt "monitoring.ipallow"
+msgid "Şəbəkə çox genişdir: IPv%(version)s üçün ən geniş /%(prefix)s olar."
+msgstr "The network is too wide: for IPv%(version)s the widest allowed is /%(prefix)s."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu ünvan serverin daxili xidmətlərinə aiddir və ya istifadə olunmur — əlavə olunmur."
+msgstr "This address belongs to the server's internal services or is not in use — it cannot be added."
+
+msgctxt "monitoring.ipallow"
+msgid "Müddəti seçin."
+msgstr "Choose a duration."
+
+msgctxt "monitoring.ipallow"
+msgid "Kimin üçün və nə məqsədlə olduğunu yazın (ən azı 3 simvol)."
+msgstr "Write who it is for and why (at least 3 characters)."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu ünvan artıq icazəli siyahıdadır."
+msgstr "This address is already on the allowed list."
+
+msgctxt "monitoring.ipallow"
+msgid "Aktiv icazə tapılmadı."
+msgstr "No active permission was found."
+
+msgctxt "monitoring.ipallow"
+msgid "İcazə tapılmadı."
+msgstr "The permission was not found."
+
+msgctxt "monitoring.ipallow"
+msgid "%(target)s icazəli IP-lər siyahısındadır (%(label)s). Bloklamaq üçün əvvəlcə onu siyahıdan çıxarın."
+msgstr "%(target)s is on the allowed IPs list (%(label)s). To block it, remove it from the list first."

@@ -1,0 +1,89 @@
+{% load static i18n %}{% comment %}«IP blokları» → «İcazəli IP-lər» (sahib 2026-12-23): sifarişli təhlükəsizlik yoxlaması aparan ünvanlar.
+API: apps/monitoring/views_shield_allow.py (`ip-blocks/allow/…`, eyni `ip_block_manager_required` qapısı).
+JS: accounts/js/monitoring/ip_allow.js (cədvəl qurucusu ip_blocks_detail.js-dən); mətnlər `#ipa-i18n` JSON blokunda.{% endcomment %}
+<link rel="stylesheet" href="{% static 'accounts/css/profile/sections/ip_allow.css' %}?v=20261223-1">
+<section class="ipb-card ipa" id="ipa-card" aria-labelledby="ipa-title">
+  <h3 class="ipb-card__title" id="ipa-title"><i class="fas fa-user-check" aria-hidden="true"></i> {% trans "İcazəli IP-lər" context "monitoring.ipallow" %}</h3>
+  <p class="ipb-hint">{% trans "Sistemi sizin razılığınızla yoxlayan mütəxəssislərin ünvanları. Hücum qalxanı bu ünvanları bloklamır, amma etdikləri hər şey qeydə alınır. Giriş kilidi, sorğu limitləri və icazələr dəyişmir." context "monitoring.ipallow" %}</p>
+  <form class="ipa-form" id="ipa-form" autocomplete="off" novalidate>
+    <label class="ipb-field">
+      <span class="ipb-field__label">{% trans "IP ünvanı və ya şəbəkə" context "monitoring.ipblocks" %}</span>
+      <input type="text" class="ems-input" name="target" maxlength="64" spellcheck="false" autocapitalize="off"
+             placeholder="203.0.113.7 / 203.0.113.0/28" required>
+    </label>
+    <label class="ipb-field ipb-field--grow">
+      <span class="ipb-field__label">{% trans "Kim və nə üçün" context "monitoring.ipallow" %}</span>
+      <input type="text" class="ems-input" name="label" maxlength="300" required
+             placeholder="{% trans 'Məs.: şirkətin adı, təhlükəsizlik yoxlaması' context 'monitoring.ipallow' %}">
+    </label>
+    <div class="ipb-field ipa-form__duration">
+      <span class="ipb-field__label" id="ipa-duration-label">{% trans "Müddət" context "monitoring.ipblocks" %}</span>
+      <div class="bootstrap-single-select bootstrap-single-select--ems">
+        <select class="ems-select bootstrap-single-select__native" name="duration" id="ipa-duration"
+                aria-labelledby="ipa-duration-label" data-bootstrap-select>
+          <option value="1d">{% trans "1 gün" context "monitoring.ipblocks" %}</option>
+          <option value="7d" selected>{% trans "7 gün" context "monitoring.ipblocks" %}</option>
+          <option value="30d">{% trans "30 gün" context "monitoring.ipblocks" %}</option>
+          <option value="permanent">{% trans "Daimi" context "monitoring.ipblocks" %}</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="ems-btn ems-btn--primary ipa-form__submit"><i class="fas fa-plus" aria-hidden="true"></i> {% trans "Siyahıya əlavə et" context "monitoring.ipallow" %}</button>
+  </form>
+  <p class="ipb-error" data-ipa-error role="alert" hidden></p>
+  <div data-ipa-list aria-live="polite"><p class="ipb-empty">{% trans "Yüklənir…" context "monitoring.ipblocks" %}</p></div>
+  <details class="ipa-history" data-ipa-history hidden>
+    <summary>{% trans "Əvvəlki icazələr" context "monitoring.ipallow" %}</summary>
+    <div data-ipa-history-list></div>
+  </details>
+</section>
+{% trans "İcazəli ünvanın fəaliyyəti" context "monitoring.ipallow" as ipa_activity_title %}
+{% include "partials/ems_ui/_dialog.html" with dialog_id="ipa-activity" dialog_title=ipa_activity_title dialog_wide=True dialog_body_include="accounts/profile/sections/superadmin/_ip_allow_activity_body.html" dialog_foot_include="accounts/profile/sections/superadmin/_ip_allow_activity_foot.html" %}
+<script id="ipa-i18n" type="application/json">{
+  "colAddress": "{% filter escapejs %}{% trans 'IP / şəbəkə' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "colLabel": "{% filter escapejs %}{% trans 'Kim və nə üçün' context 'monitoring.ipallow' %}{% endfilter %}",
+  "colUntil": "{% filter escapejs %}{% trans 'Bitir' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "colAddedBy": "{% filter escapejs %}{% trans 'Əlavə edib' context 'monitoring.ipallow' %}{% endfilter %}",
+  "colLastEvent": "{% filter escapejs %}{% trans 'Son təhlükəsizlik hadisəsi' context 'monitoring.ipallow' %}{% endfilter %}",
+  "colState": "{% filter escapejs %}{% trans 'Vəziyyət' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "permanent": "{% filter escapejs %}{% trans 'Daimi' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "expired": "{% filter escapejs %}{% trans 'Müddəti bitib' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "removed": "{% filter escapejs %}{% trans 'Çıxarılıb: {who}, {when}' context 'monitoring.ipallow' %}{% endfilter %}",
+  "empty": "{% filter escapejs %}{% trans 'İcazəli ünvan yoxdur.' context 'monitoring.ipallow' %}{% endfilter %}",
+  "loadError": "{% filter escapejs %}{% trans 'Məlumat alınmadı. Yenidən cəhd edin.' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "watch": "{% filter escapejs %}{% trans 'İzlə' context 'monitoring.ipallow' %}{% endfilter %}",
+  "remove": "{% filter escapejs %}{% trans 'Siyahıdan çıxar' context 'monitoring.ipallow' %}{% endfilter %}",
+  "added": "{% filter escapejs %}{% trans 'Ünvan icazəli siyahıya əlavə edildi.' context 'monitoring.ipallow' %}{% endfilter %}",
+  "removedDone": "{% filter escapejs %}{% trans 'Ünvan siyahıdan çıxarıldı.' context 'monitoring.ipallow' %}{% endfilter %}",
+  "confirmRemoveTitle": "{% filter escapejs %}{% trans 'Ünvan siyahıdan çıxarılsın?' context 'monitoring.ipallow' %}{% endfilter %}",
+  "confirmRemoveBody": "{% filter escapejs %}{% trans '{target} üçün hücum qalxanı yenidən adi qaydada işləyəcək və şübhəli sorğularda onu bloklayacaq.' context 'monitoring.ipallow' %}{% endfilter %}",
+  "activityTitle": "{% filter escapejs %}{% trans '{ip} ünvanının fəaliyyəti' context 'monitoring.ipallow' %}{% endfilter %}",
+  "loading": "{% filter escapejs %}{% trans 'Yüklənir…' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "requestsTitle": "{% filter escapejs %}{% trans 'Sorğular' context 'monitoring.ipallow' %}{% endfilter %}",
+  "requestsSummary": "{% filter escapejs %}{% trans 'Cəmi {total} sorğu, onlardan {errors} xəta cavabı (4xx/5xx) alıb.' context 'monitoring.ipallow' %}{% endfilter %}",
+  "requestsNoTotal": "{% filter escapejs %}{% trans 'Bu dövrün ümumi sorğu sayı hesablanmadı.' context 'monitoring.ipallow' %}{% endfilter %}",
+  "requestsLast": "{% filter escapejs %}{% trans 'Son {count} sorğu göstərilir.' context 'monitoring.ipallow' %}{% endfilter %}",
+  "requestsEmpty": "{% filter escapejs %}{% trans 'Bu dövrdə sorğu yoxdur.' context 'monitoring.ipallow' %}{% endfilter %}",
+  "requestsUnavailable": "{% filter escapejs %}{% trans 'Log xidməti hazırda əlçatan deyil — sorğuların siyahısı göstərilə bilmir.' context 'monitoring.ipallow' %}{% endfilter %}",
+  "colWhen": "{% filter escapejs %}{% trans 'Vaxt' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "colMethod": "{% filter escapejs %}{% trans 'Metod' context 'monitoring.ipallow' %}{% endfilter %}",
+  "colPath": "{% filter escapejs %}{% trans 'Yol' context 'monitoring.ipallow' %}{% endfilter %}",
+  "colStatus": "{% filter escapejs %}{% trans 'Cavab' context 'monitoring.ipallow' %}{% endfilter %}",
+  "eventsTitle": "{% filter escapejs %}{% trans 'Təhlükəsizlik hadisələri' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "eventsEmpty": "{% filter escapejs %}{% trans 'Bu dövrdə təhlükəsizlik hadisəsi yoxdur.' context 'monitoring.ipallow' %}{% endfilter %}",
+  "colType": "{% filter escapejs %}{% trans 'Növ' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "colMessage": "{% filter escapejs %}{% trans 'Təfərrüat' context 'monitoring.ipallow' %}{% endfilter %}",
+  "colHits": "{% filter escapejs %}{% trans 'Say' context 'monitoring.ipallow' %}{% endfilter %}",
+  "accountsTitle": "{% filter escapejs %}{% trans 'Daxil olan hesablar' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "accountsEmpty": "{% filter escapejs %}{% trans 'Bu dövrdə bu ünvandan heç bir hesab daxil olmayıb.' context 'monitoring.ipallow' %}{% endfilter %}",
+  "accountsHidden": "{% filter escapejs %}{% trans 'Əlavə {count} hesab sizin təşkilatın aktiv üzvü deyil — adları göstərilmir.' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "accountInactive": "{% filter escapejs %}{% trans 'hesab deaktivdir' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "colAccount": "{% filter escapejs %}{% trans 'Hesab' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "colRole": "{% filter escapejs %}{% trans 'Rol' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "colLogins": "{% filter escapejs %}{% trans 'Giriş sayı' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "attemptsTitle": "{% filter escapejs %}{% trans 'Uğursuz cəhdlər' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "attemptsEmpty": "{% filter escapejs %}{% trans 'Uğursuz giriş cəhdi qeydə alınmayıb.' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "colTyped": "{% filter escapejs %}{% trans 'Yazılan ad' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "colTries": "{% filter escapejs %}{% trans 'Cəhd' context 'monitoring.ipblocks' %}{% endfilter %}",
+  "colLast": "{% filter escapejs %}{% trans 'Son' context 'monitoring.ipblocks' %}{% endfilter %}"
+}</script>

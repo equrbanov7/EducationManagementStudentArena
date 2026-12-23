@@ -11,8 +11,8 @@ zərərli yük, sessiyasız 404 seli, «admin» tələsi) — ``ip_blocked`` had
 
 * pəncərə ərzində ünvandan YALNIZ BİR hesab daxil olubsa blok o hesaba bağlanır; iki və daha çox hesab varsa
   (ortaq şəbəkə, mobil operator NAT-ı) ünvan heç kimə bağlanmır — günahsız adama xəbərdarlıq getməsin;
-* universitet şəbəkəsi (``INTERNAL_NETWORKS``), allowlist və özəl ünvanlar heç vaxt sayılmır
-  (``blocklist.is_exempt``); heç bir hesabın daxil olmadığı ünvanın bloku heç kimə bağlanmır;
+* universitet şəbəkəsi (``INTERNAL_NETWORKS``), allowlist, özəl ünvanlar (``blocklist.is_exempt``) və «İcazəli
+  IP-lər» (``allow.match``) heç vaxt sayılmır; heç bir hesabın daxil olmadığı ünvanın bloku heç kimə bağlanmır;
 * hesabın pəncərədəki bütün belə ünvanlarının ``ip_blocked`` hadisələri cəmlənir (``count`` daxil).
 
 XƏBƏRDARLIQDAN SONRA: hesab artıq xəbərdarlıq alıbsa yoxlama ``repeat_suspend.check_user``-ə keçir — daha N
@@ -37,7 +37,7 @@ from django.utils import timezone
 
 from core.rls import bypass_rls
 
-from . import blocklist
+from . import allow, blocklist
 
 logger = logging.getLogger(__name__)
 
@@ -69,7 +69,7 @@ def _settings():
 def queue_check(ip) -> None:
     """``ip_blocked`` yazılandan sonra yoxlamanı növbəyə qoy (commit-dən sonra; broker yoxdursa səssiz keçir)."""
     normalized = blocklist.normalize_ip(ip)
-    if normalized is None or blocklist.is_exempt(normalized):
+    if normalized is None or blocklist.is_exempt(normalized) or allow.match(normalized) is not None:
         return
 
     def _send():
@@ -102,7 +102,7 @@ def _login_user_ids(ip: str, since) -> list[int]:
 def linked_user_id(ip: str, since) -> int | None:
     """Ünvan tək bir hesaba bağlıdırsa onun id-si, əks halda ``None`` (anonim / ortaq / daxili şəbəkə)."""
     normalized = blocklist.normalize_ip(ip)
-    if normalized is None or blocklist.is_exempt(normalized):
+    if normalized is None or blocklist.is_exempt(normalized) or allow.match(normalized) is not None:
         return None
     ids = _login_user_ids(normalized, since)
     return ids[0] if len(ids) == 1 else None

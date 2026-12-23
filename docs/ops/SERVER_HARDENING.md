@@ -38,8 +38,9 @@ Hər addım idempotentdir: təkrar işlətmək olar.
 
 - **Ban harada yazılır:** `DOCKER-USER` iptables zəncirinə. nginx docker-in publish etdiyi portdadır, ona görə paket host-un `INPUT` zəncirinə düşmür və orada ban işləməzdi. Zəncir yoxdursa, skript onu yaradır.
 - **Heç vaxt ban olunmayanlar (ignoreip):** `127.0.0.0/8`, `::1`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` — LAN, docker körpüləri, router.
+- **Sifarişli yoxlama (pentest):** saytdakı «IP blokları → İcazəli IP-lər» siyahısındakı ünvan da ban olunmur (`ignorecommand` → `/usr/local/lib/emsarena/allowed-ip.sh`, bazadan oxuyur, cavab 1 dəqiqə yadda qalır). Baza oxunmasa adi qayda işləyir. Ünvan siyahıya ban olunandan SONRA əlavə edilibsə, bölmə 5-dəki `fail2ban-unban` lazımdır.
 - **`backend = polling`:** `jail.local`-dakı `backend = systemd` fayl oxumur, ona görə hər jail onu özü ləğv edir.
-- **Fayllar:** `scripts/ops/fail2ban/` → `/etc/fail2ban/filter.d/emsarena-*.conf`, `/etc/fail2ban/jail.d/emsarena-web.local`, `/etc/logrotate.d/emsarena-nginx` (gündəlik, 14 nüsxə, sıxılmış, `copytruncate`), `/etc/systemd/system/fail2ban.service.d/emsarena-docker.conf` (fail2ban docker-dən sonra qalxır).
+- **Fayllar:** `scripts/ops/fail2ban/` → `/etc/fail2ban/filter.d/emsarena-*.conf`, `/etc/fail2ban/jail.d/emsarena-web.local`, `/usr/local/lib/emsarena/allowed-ip.sh`, `/etc/logrotate.d/emsarena-nginx` (gündəlik, 14 nüsxə, sıxılmış, `copytruncate`), `/etc/systemd/system/fail2ban.service.d/emsarena-docker.conf` (fail2ban docker-dən sonra qalxır).
 - **Qoruma:** fayllar yazılandan sonra `logrotate -d` və `fail2ban-client -t` işləyir. Biri uğursuz olsa, əvvəlki fayllar bərpa olunur, fail2ban reload olunmur və job qırmızı olur.
 
 **Yoxlama:**

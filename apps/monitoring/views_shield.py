@@ -8,7 +8,7 @@
 * ``POST ip-blocks/auto/unblock/``    — avtomatik bloku aç (``ip``).
 
 Hər dəyişiklik audit jurnalına (``core.audit.log_action``) və təhlükəsizlik hadisələrinə (``ip_block_manual``) yazılır.
-Özünü kilidləmə qoruması ``shield/manual.validate_target``-dadır.
+«İcazəli IP-lər» — ``views_shield_allow.py``. Özünü kilidləmə qoruması ``shield/manual.validate_target``-dadır.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from .ip_detail import ip_detail
 from .models import SecurityEvent, SecurityEventType
 from .permissions import ip_block_manager_required
 from .security_ip import InvalidIpFilter, parse_ip_filter
-from .shield import blocklist, manual
+from .shield import allow, blocklist, manual
 
 logger = logging.getLogger(__name__)
 
@@ -96,7 +96,8 @@ def _attackers(since) -> list[dict]:
                 "types": [str(labels.get(code, code)) for code in types],
                 "last_seen": row["last_seen"].isoformat(),
                 "internal": blocklist.is_exempt(ip),
-                "blocked": manual.match(ip) is not None or blocklist.get_block(ip) is not None,
+                "blocked": allow.is_effectively_blocked(ip),
+                "allowed": allow.match(ip) is not None,
             }
         )
     return items
@@ -118,7 +119,7 @@ def _auto_history(since) -> list[dict]:
             "reason": event.message,
             "count": event.count,
             "last_seen": event.last_seen_at.isoformat(),
-            "blocked": manual.match(event.ip_address) is not None or blocklist.get_block(event.ip_address) is not None,
+            "blocked": allow.is_effectively_blocked(event.ip_address),
             "warned": warned.get(str(event.ip_address), []),
         }
         for event in events
@@ -165,7 +166,8 @@ def _traffic() -> dict:
                 "per_minute": round(count / TRAFFIC_MINUTES, 1),
                 "errors": int(error_map.get(ip, 0)),
                 "internal": blocklist.is_exempt(ip),
-                "blocked": manual.match(ip) is not None or blocklist.get_block(ip) is not None,
+                "blocked": allow.is_effectively_blocked(ip),
+                "allowed": allow.match(ip) is not None,
             }
         )
     items.sort(key=lambda item: item["requests"], reverse=True)
@@ -215,7 +217,8 @@ def ip_block_detail_api(request):
     data.update(
         ip=ip_filter.normalized,
         internal=blocklist.is_exempt(address),
-        blocked=manual.match(address) is not None or blocklist.get_block(address) is not None,
+        blocked=allow.is_effectively_blocked(address),
+        allowed=allow.match(address) is not None,
         own=address == _actor_ip(request),
     )
     return JsonResponse({"status": "ok", "data": data})
@@ -262,6 +265,7 @@ def ip_block_create_api(request):
         expires_at = manual.expires_for(request.POST.get("duration", ""))
         if len(reason) < 3:
             raise manual.BlockRuleError("Səbəbi yazın (ən azı 3 simvol).")
+        allow.refuse_block(target)
     except manual.BlockRuleError as error:
         return JsonResponse({"status": "error", "detail": str(error)}, status=400)
     now = timezone.now()

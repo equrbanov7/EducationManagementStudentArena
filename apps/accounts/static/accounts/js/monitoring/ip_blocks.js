@@ -102,6 +102,7 @@
 
         function status(row) {
             if (row.blocked) return '<span class="ipb-tag ipb-tag--blocked">' + esc(t("blocked")) + "</span>";
+            if (row.allowed) return '<span class="ipb-tag ipb-tag--ok">' + esc(t("allowed")) + "</span>";
             if (row.internal) return '<span class="ipb-tag">' + esc(t("internal")) + "</span>";
             return "";
         }
@@ -130,7 +131,7 @@
                 return rowStart(row.ip) + '<td class="ipb-num">' + esc(row.hits) +
                     '</td><td class="ipb-wrap">' + esc((row.types || []).join(", ")) + "</td><td>" +
                     esc(when(row.last_seen)) + "</td><td>" + status(row) + "</td><td>" +
-                    ipButton(row.ip, row.blocked) + "</td></tr>";
+                    ipButton(row.ip, row.blocked || row.allowed) + "</td></tr>";
             });
         }
 
@@ -143,7 +144,7 @@
             var rows = traffic.items.map(function (row) {
                 return rowStart(row.ip) + '<td class="ipb-num">' + esc(row.requests) +
                     '</td><td class="ipb-num">' + esc(row.per_minute) + '</td><td class="ipb-num">' + esc(row.errors) +
-                    "</td><td>" + status(row) + "</td><td>" + ipButton(row.ip, row.blocked) + "</td></tr>";
+                    "</td><td>" + status(row) + "</td><td>" + ipButton(row.ip, row.blocked || row.allowed) + "</td></tr>";
             });
             return table(title, [t("colIp"), t("colRequests"), t("colPerMinute"), t("colErrors"), t("colStatus"), ""],
                 rows, null, button);
@@ -208,6 +209,8 @@
             }).catch(function (error) { showError(error.message); });
         });
 
+        // «İcazəli IP-lər» dəyişəndə (ip_allow.js) avtomatik blok açıla bilər.
+        root.addEventListener("ipb:refresh", function () { load(Boolean(traffic)); });
         root.addEventListener("click", function (event) {
             var target = event.target.closest && event.target.closest("[data-ipb-revoke],[data-ipb-unblock],[data-ipb-fill],[data-ipb-traffic],[data-ipb-detail]");
             if (!target || !root.contains(target)) return;

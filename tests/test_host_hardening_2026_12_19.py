@@ -235,6 +235,7 @@ def test_fail2ban_install_validates_and_restores_on_failure():
         "emsarena-badhost.conf",
         "emsarena-flood.conf",
         "emsarena-web.local",
+        "emsarena-allowed-ip.sh",
         "emsarena-nginx.logrotate",
         "fail2ban-after-docker.conf",
     ):
@@ -269,6 +270,49 @@ def test_jail_thresholds_chain_backend_and_ignoreip(jail, maxretry, findtime, ba
     assert 'name="%(__name__)s"' in section["action"], "hər jail öz f2b-<jail> zənciri"
     ignore = section["ignoreip"].split()
     assert {"127.0.0.0/8", "::1", *PRIVATE_NETS} <= set(ignore)
+    assert section["ignorecommand"] == "/bin/sh /usr/local/lib/emsarena/allowed-ip.sh <ip>"
+
+
+# ── «İcazəli IP-lər» (2026-12-23): fail2ban saytın siyahısını oxuyur ────────
+
+
+@pytest.mark.parametrize(
+    "ip,answer,docker_rc,ignored",
+    [
+        ("203.0.113.7", "1", 0, True),
+        ("2001:db8::1", "1", 0, True),
+        ("203.0.113.7", "", 0, False),
+        ("203.0.113.7", "1", 1, False),  # baza xətası — qoruma sönmür
+        ("1'; DROP TABLE x; --", "1", 0, False),
+        ("", "1", 0, False),
+    ],
+)
+def test_allowed_ip_script_fails_closed(tmp_path, ip, answer, docker_rc, ignored):
+    log = tmp_path / "args"
+    for name, body in {
+        "docker": f'cat >/dev/null; printf "%s\\n" "$@" >"{log}"; echo "{answer}"; exit {docker_rc}',
+        "timeout": 'shift; exec "$@"',
+    }.items():
+        fake = tmp_path / name
+        fake.write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
+        fake.chmod(0o755)
+    run = subprocess.run(
+        ["/bin/sh", str(F2B / "emsarena-allowed-ip.sh"), ip],
+        env={"PATH": f"{tmp_path}:/usr/bin:/bin"},
+        capture_output=True,
+        timeout=30,
+    )
+    assert (run.returncode == 0) is ignored
+    if ignored:
+        assert log.read_text(encoding="utf-8").splitlines()[-1] == ip
+
+
+def test_allowed_ip_query_matches_the_model():
+    sql = _read(F2B / "emsarena-allowed-ip.sh")
+    models = _read(ROOT / "apps/monitoring/ip_allow_models.py")
+    assert "FROM monitoring_ipallowrule" in sql and "class IpAllowRule(" in models and "db_table" not in models
+    for field in ("network", "expires_at", "revoked_at"):
+        assert field in sql and f"{field} = models." in models
 
 
 def test_scan_jail_bantime_increments():

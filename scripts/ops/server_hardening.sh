@@ -43,6 +43,7 @@ F2B_FILES=(
   "emsarena-badhost.conf:/etc/fail2ban/filter.d/emsarena-badhost.conf"
   "emsarena-flood.conf:/etc/fail2ban/filter.d/emsarena-flood.conf"
   "emsarena-web.local:/etc/fail2ban/jail.d/emsarena-web.local"
+  "emsarena-allowed-ip.sh:/usr/local/lib/emsarena/allowed-ip.sh"
   "emsarena-nginx.logrotate:/etc/logrotate.d/emsarena-nginx"
   "fail2ban-after-docker.conf:/etc/systemd/system/fail2ban.service.d/emsarena-docker.conf"
 )

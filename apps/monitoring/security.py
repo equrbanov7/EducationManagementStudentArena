@@ -59,8 +59,13 @@ def record_security_event(
     request=None,
     message: str = "",
     organization=None,
+    count: int = 1,
+    dedup_extra: str = "",
 ):
     """Hadisəni yaz (dedup pəncərəsi ilə); heç vaxt exception atmır.
+
+    ``count`` — bir yazının təmsil etdiyi hadisə sayı; ``dedup_extra`` — ayrıca sətir tələb edən fərq.
+    «İcazəli IP-lər»dən gələn hadisənin mətninə icazənin adı əlavə olunur (``shield/allow.py``, 2026-12-23).
 
     SOC 2026-12-15: hər çağırış Prometheus sayğacını artırır (``ems_security_events_total``); YENİ yaranan
     ``high``/``critical`` hadisə superadminlərə və RİM rəhbərinə bildiriş növbəsinə düşür (``shield/notify.py``, throttled).
@@ -69,15 +74,23 @@ def record_security_event(
 
     from .metrics import record_shield_event
     from .models import SecurityEvent
+    from .shield import allow
 
     record_shield_event(event_type, severity)
     try:
         dedup_key = f"monitoring:sec:{event_type}:{ip_address or '-'}:{username_hint or getattr(user, 'pk', '-')}"
+        if dedup_extra:
+            dedup_key += f":{dedup_extra}"
+        allowed = allow.match(ip_address)
+        if allowed is not None:
+            # Ayrı açar: icazədən əvvəlki (işarəsiz) sətrə qarışmasın.
+            dedup_key += f":allow{allowed.pk}"
+            message = allow.mark(message, allowed)
         existing_id = cache.get(dedup_key)
         with rls_worker_atomic():
             if existing_id:
                 updated = SecurityEvent.objects.filter(pk=existing_id).update(
-                    count=F("count") + 1,
+                    count=F("count") + count,
                     last_seen_at=timezone.now(),
                 )
                 if updated:
@@ -91,6 +104,7 @@ def record_security_event(
                 ip_address=ip_address,
                 request_info=_safe_request_info(request),
                 message=message[:500],
+                count=count,
                 organization=organization,
             )
             _after_block_recorded(event_type, ip_address)

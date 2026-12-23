@@ -136772,3 +136772,171 @@ msgstr "25% təkrar imtahana icazə"
 msgctxt "registrar.retake"
 msgid "Bu fənn üzrə 25% icazəsi artıq var: {names}."
 msgstr "Bu fənn üzrə 25% icazəsi artıq var: {names}."
+
+msgctxt "monitoring.ipallow"
+msgid "İcazəli IP-lər"
+msgstr "İcazəli IP-lər"
+
+msgctxt "monitoring.ipallow"
+msgid "İcazəli IP"
+msgstr "İcazəli IP"
+
+msgctxt "monitoring.ipallow"
+msgid "Sistemi sizin razılığınızla yoxlayan mütəxəssislərin ünvanları. Hücum qalxanı bu ünvanları bloklamır, amma etdikləri hər şey qeydə alınır. Giriş kilidi, sorğu limitləri və icazələr dəyişmir."
+msgstr "Sistemi sizin razılığınızla yoxlayan mütəxəssislərin ünvanları. Hücum qalxanı bu ünvanları bloklamır, amma etdikləri hər şey qeydə alınır. Giriş kilidi, sorğu limitləri və icazələr dəyişmir."
+
+msgctxt "monitoring.ipallow"
+msgid "Kim və nə üçün"
+msgstr "Kim və nə üçün"
+
+msgctxt "monitoring.ipallow"
+msgid "Məs.: şirkətin adı, təhlükəsizlik yoxlaması"
+msgstr "Məs.: şirkətin adı, təhlükəsizlik yoxlaması"
+
+msgctxt "monitoring.ipallow"
+msgid "Siyahıya əlavə et"
+msgstr "Siyahıya əlavə et"
+
+msgctxt "monitoring.ipallow"
+msgid "Siyahıdan çıxar"
+msgstr "Siyahıdan çıxar"
+
+msgctxt "monitoring.ipallow"
+msgid "İzlə"
+msgstr "İzlə"
+
+msgctxt "monitoring.ipallow"
+msgid "Yenilə"
+msgstr "Yenilə"
+
+msgctxt "monitoring.ipallow"
+msgid "Əvvəlki icazələr"
+msgstr "Əvvəlki icazələr"
+
+msgctxt "monitoring.ipallow"
+msgid "Əlavə edib"
+msgstr "Əlavə edib"
+
+msgctxt "monitoring.ipallow"
+msgid "Son təhlükəsizlik hadisəsi"
+msgstr "Son təhlükəsizlik hadisəsi"
+
+msgctxt "monitoring.ipallow"
+msgid "Çıxarılıb: {who}, {when}"
+msgstr "Çıxarılıb: {who}, {when}"
+
+msgctxt "monitoring.ipallow"
+msgid "İcazəli ünvan yoxdur."
+msgstr "İcazəli ünvan yoxdur."
+
+msgctxt "monitoring.ipallow"
+msgid "Ünvan icazəli siyahıya əlavə edildi."
+msgstr "Ünvan icazəli siyahıya əlavə edildi."
+
+msgctxt "monitoring.ipallow"
+msgid "Ünvan siyahıdan çıxarıldı."
+msgstr "Ünvan siyahıdan çıxarıldı."
+
+msgctxt "monitoring.ipallow"
+msgid "Ünvan siyahıdan çıxarılsın?"
+msgstr "Ünvan siyahıdan çıxarılsın?"
+
+msgctxt "monitoring.ipallow"
+msgid "{target} üçün hücum qalxanı yenidən adi qaydada işləyəcək və şübhəli sorğularda onu bloklayacaq."
+msgstr "{target} üçün hücum qalxanı yenidən adi qaydada işləyəcək və şübhəli sorğularda onu bloklayacaq."
+
+msgctxt "monitoring.ipallow"
+msgid "İcazəli ünvanın fəaliyyəti"
+msgstr "İcazəli ünvanın fəaliyyəti"
+
+msgctxt "monitoring.ipallow"
+msgid "{ip} ünvanının fəaliyyəti"
+msgstr "{ip} ünvanının fəaliyyəti"
+
+msgctxt "monitoring.ipallow"
+msgid "Sorğular"
+msgstr "Sorğular"
+
+msgctxt "monitoring.ipallow"
+msgid "Cəmi {total} sorğu, onlardan {errors} xəta cavabı (4xx/5xx) alıb."
+msgstr "Cəmi {total} sorğu, onlardan {errors} xəta cavabı (4xx/5xx) alıb."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu dövrün ümumi sorğu sayı hesablanmadı."
+msgstr "Bu dövrün ümumi sorğu sayı hesablanmadı."
+
+msgctxt "monitoring.ipallow"
+msgid "Son {count} sorğu göstərilir."
+msgstr "Son {count} sorğu göstərilir."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu dövrdə sorğu yoxdur."
+msgstr "Bu dövrdə sorğu yoxdur."
+
+msgctxt "monitoring.ipallow"
+msgid "Log xidməti hazırda əlçatan deyil — sorğuların siyahısı göstərilə bilmir."
+msgstr "Log xidməti hazırda əlçatan deyil — sorğuların siyahısı göstərilə bilmir."
+
+msgctxt "monitoring.ipallow"
+msgid "Metod"
+msgstr "Metod"
+
+msgctxt "monitoring.ipallow"
+msgid "Yol"
+msgstr "Yol"
+
+msgctxt "monitoring.ipallow"
+msgid "Cavab"
+msgstr "Cavab"
+
+msgctxt "monitoring.ipallow"
+msgid "Təfərrüat"
+msgstr "Təfərrüat"
+
+msgctxt "monitoring.ipallow"
+msgid "Say"
+msgstr "Say"
+
+msgctxt "monitoring.ipallow"
+msgid "Bu dövrdə təhlükəsizlik hadisəsi yoxdur."
+msgstr "Bu dövrdə təhlükəsizlik hadisəsi yoxdur."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu dövrdə bu ünvandan heç bir hesab daxil olmayıb."
+msgstr "Bu dövrdə bu ünvandan heç bir hesab daxil olmayıb."
+
+msgctxt "monitoring.ipallow"
+msgid "Yanlış IP ünvanı və ya şəbəkə."
+msgstr "Yanlış IP ünvanı və ya şəbəkə."
+
+msgctxt "monitoring.ipallow"
+msgid "Şəbəkə çox genişdir: IPv%(version)s üçün ən geniş /%(prefix)s olar."
+msgstr "Şəbəkə çox genişdir: IPv%(version)s üçün ən geniş /%(prefix)s olar."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu ünvan serverin daxili xidmətlərinə aiddir və ya istifadə olunmur — əlavə olunmur."
+msgstr "Bu ünvan serverin daxili xidmətlərinə aiddir və ya istifadə olunmur — əlavə olunmur."
+
+msgctxt "monitoring.ipallow"
+msgid "Müddəti seçin."
+msgstr "Müddəti seçin."
+
+msgctxt "monitoring.ipallow"
+msgid "Kimin üçün və nə məqsədlə olduğunu yazın (ən azı 3 simvol)."
+msgstr "Kimin üçün və nə məqsədlə olduğunu yazın (ən azı 3 simvol)."
+
+msgctxt "monitoring.ipallow"
+msgid "Bu ünvan artıq icazəli siyahıdadır."
+msgstr "Bu ünvan artıq icazəli siyahıdadır."
+
+msgctxt "monitoring.ipallow"
+msgid "Aktiv icazə tapılmadı."
+msgstr "Aktiv icazə tapılmadı."
+
+msgctxt "monitoring.ipallow"
+msgid "İcazə tapılmadı."
+msgstr "İcazə tapılmadı."
+
+msgctxt "monitoring.ipallow"
+msgid "%(target)s icazəli IP-lər siyahısındadır (%(label)s). Bloklamaq üçün əvvəlcə onu siyahıdan çıxarın."
+msgstr "%(target)s icazəli IP-lər siyahısındadır (%(label)s). Bloklamaq üçün əvvəlcə onu siyahıdan çıxarın."
