@@ -4,8 +4,8 @@
    * Yazdıqca qaralama `localStorage`-a düşür (istifadəçi + yol + açar); fayl/parol/gizli/CSRF düşmür.
    * Açılışda serverin dəyərindən fərqli qaralama bərpa olunur + «bərpa olundu» zolağı; «Ləğv et» server dəyərini
      qaytarır. Eyni / 7 gündən köhnə qaralama silinir.
-   * `ems:draft-clear` (AJAX uğuru) və tam səhifə POST-dan sonrakı açılış (forma yoxdur / uğur bildirişi) — silinir;
-     xəta bildirişi ilə qayıdanda qalır.
+   * Silinir YALNIZ `ems:draft-clear` (AJAX uğuru) və ya server göndərişin nömrəsini `data-saved`-də təsdiqləyəndə
+     (core/form_drafts.py, 2026-12-23): giriş səhifəsi / xəta səhifəsi / başqa səhifə qaralamanı silmir.
    * Sonradan açılan modal (`scan`), bir formada çox obyekt (`data-ems-draft-item` + `restore`).
    Fayllar OLDUĞU KİMİ icra olunur (ems_ajax_init + core/form_draft).
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -24,9 +24,9 @@ const DRAFT = read("static/js/core/form_draft.js");
 
 const URL = "http://localhost/appeals/create/7/";
 const KEY = "ems-draft:u1:/appeals/create/7/:appeal-create-7";
-const I18N =
+const i18n = (saved) =>
     '<div hidden data-ems-draft-i18n data-user="u1" data-msg-restored="restored" data-msg-discard="discard"' +
-    ' data-msg-offline-request="offline"></div>';
+    ` data-msg-offline-request="offline" data-saved="${saved}"></div>`;
 
 const FORM =
     '<form method="post" action="/appeals/create/7/" data-ems-draft="appeal-create-7">' +
@@ -41,17 +41,15 @@ const FORM =
     '<button type="submit">send</button>' +
     "</form>";
 
-function load({ body = FORM, url = URL, local = {}, session = {}, extra = "", performance } = {}) {
+function load({ body = FORM, url = URL, local = {}, saved = "" } = {}) {
     const virtualConsole = new VirtualConsole(); // jsdom «form submission not implemented» səsini susdur
-    const dom = new JSDOM("<!doctype html><html><body>" + I18N + extra + body + "</body></html>", {
+    const dom = new JSDOM("<!doctype html><html><body>" + i18n(saved) + body + "</body></html>", {
         runScripts: "outside-only",
         url,
         virtualConsole,
     });
     const { window } = dom;
     Object.entries(local).forEach(([k, v]) => window.localStorage.setItem(k, JSON.stringify(v)));
-    Object.entries(session).forEach(([k, v]) => window.sessionStorage.setItem(k, JSON.stringify(v)));
-    if (performance) window.performance.getEntriesByType = () => [performance];
     window.eval(INIT);
     window.eval(DRAFT);
     return window;
@@ -159,54 +157,95 @@ test("`ems:draft-clear` (AJAX success) removes the draft", async () => {
     window.close();
 });
 
-test("a real full-page submit is remembered; the next page without the form clears the draft", async () => {
+const submit = (window) =>
+    $(window, "form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+
+/* Yazıb göndərir: {draft, id} — brauzerdə qalan qaralama və formanın apardığı göndəriş nömrəsi. */
+async function send(body = FORM, text = "posted") {
+    const window = load({ body });
+    await settle();
+    type(window, '[name="comment"]', text);
+    submit(window);
+    const sent = { draft: stored(window), id: $(window, '[name="ems_draft_id"]').value };
+    window.close();
+    return sent;
+}
+
+test("a full-page submit flushes the draft and stamps it with the id the form carries", async () => {
+    const { draft, id } = await send();
+    assert.equal(draft.values["comment#0"], "posted");
+    assert.match(id, /^[A-Za-z0-9-]{8,64}$/, "the server accepts only this shape (core/form_drafts.py)");
+    assert.equal(draft.sent, id);
+});
+
+test("nothing saved: the login page, an error page and Home keep the draft; the form offers it again", async () => {
+    const { draft } = await send();
+    for (const url of ["http://localhost/accounts/login/", "http://localhost/"]) {
+        const other = load({ body: "<p>another page</p>", url, local: { [KEY]: draft }, saved: "other-id-123" });
+        await settle();
+        assert.deepEqual(stored(other), draft, url);
+        other.close();
+    }
+    const back = load({ local: { [KEY]: draft } });
+    await settle();
+    assert.equal($(back, '[name="comment"]').value, "posted");
+    assert.ok($(back, "[data-ems-draft-bar]"));
+    back.close();
+});
+
+test("the server's «saved» marker clears exactly that draft, on any page and even some pages later", async () => {
+    const { draft, id } = await send();
+    const elsewhere = load({ body: "<p>list</p>", url: "http://localhost/appeals/", local: { [KEY]: draft }, saved: `older-id-1 ${id} newer-id-1` });
+    await settle();
+    assert.equal(stored(elsewhere), null);
+    elsewhere.close();
+    const form = load({ local: { [KEY]: draft }, saved: id });
+    await settle();
+    assert.equal($(form, '[name="comment"]').value, "server comment", "a saved form does not offer the old draft");
+    assert.equal($(form, "[data-ems-draft-bar]"), null);
+    form.close();
+});
+
+test("text typed after the submit is a new draft: the old marker does not clear it", async () => {
     const window = load();
     await settle();
-    type(window, '[name="comment"]', "posted");
-    $(window, "form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-    assert.ok(stored(window), "draft flushed immediately before the POST leaves");
-    const pending = JSON.parse(window.sessionStorage.getItem("ems-draft:pending"));
-    assert.equal(pending.key, KEY);
+    type(window, '[name="comment"]', "first");
+    submit(window);
+    const id = $(window, '[name="ems_draft_id"]').value;
+    window.dispatchEvent(new window.Event("pagehide"));
+    assert.equal(stored(window).sent, id, "leaving the page keeps the id");
+    type(window, '[name="comment"]', "first and more");
+    await settle(700);
     const draft = stored(window);
+    assert.equal(draft.sent, undefined);
     window.close();
-
-    const next = load({ body: "<p>list page</p>", url: "http://localhost/appeals/", local: { [KEY]: draft }, session: { "ems-draft:pending": pending } });
+    const next = load({ local: { [KEY]: draft }, saved: id });
     await settle();
-    assert.equal(stored(next), null);
-    assert.equal(next.sessionStorage.getItem("ems-draft:pending"), null);
+    assert.equal($(next, '[name="comment"]').value, "first and more");
     next.close();
+});
+
+test("a rejected form that comes back with the typed text keeps the draft, also when it is sent again", async () => {
+    const { draft } = await send();
+    const echoed = FORM.replace("server comment", "posted");
+    const window = load({ body: echoed, local: { [KEY]: draft } });
+    await settle();
+    assert.ok(stored(window), "the server shows the text, but it is not written yet");
+    submit(window);
+    assert.equal(stored(window).values["comment#0"], "posted");
+    window.close();
 });
 
 test("a prevented submit (client validation / AJAX) is not treated as sent", async () => {
     const window = load();
     await settle();
+    type(window, '[name="comment"]', "typed");
     $(window, "form").addEventListener("submit", (event) => event.preventDefault());
-    $(window, "form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-    assert.equal(window.sessionStorage.getItem("ems-draft:pending"), null);
+    submit(window);
+    assert.equal($(window, '[name="ems_draft_id"]'), null);
+    await settle(700);
+    assert.equal(stored(window).sent, undefined);
     window.close();
-});
-
-test("back on the same form after a POST: an error message keeps the draft, a success message clears it", async () => {
-    const draft = { values: { "comment#0": "posted text" }, at: Date.now() };
-    const pending = { key: KEY, base: KEY, at: Date.now() };
-    const errorToast = '<div class="toast-container"><div class="alert app-toast app-toast--error" data-toast-item>bad</div></div>';
-    const failed = load({ local: { [KEY]: draft }, session: { "ems-draft:pending": pending }, extra: errorToast, performance: { redirectCount: 1 } });
-    await settle();
-    assert.equal($(failed, '[name="comment"]').value, "posted text", "restored after a failed save");
-    assert.ok(stored(failed));
-    failed.close();
-
-    const okToast = '<div class="toast-container"><div class="alert app-toast app-toast--success" data-toast-item>ok</div></div>';
-    const saved = load({ local: { [KEY]: draft }, session: { "ems-draft:pending": pending }, extra: okToast });
-    await settle();
-    assert.equal($(saved, '[name="comment"]').value, "server comment");
-    assert.equal(stored(saved), null);
-    saved.close();
-
-    const redirected = load({ local: { [KEY]: draft }, session: { "ems-draft:pending": pending }, performance: { redirectCount: 1 } });
-    await settle();
-    assert.equal(stored(redirected), null, "redirect without an error message = saved");
-    redirected.close();
 });
 
 test("a form inserted later (AJAX modal) is restored by `EMSFormDraft.scan` and on first focus", async () => {

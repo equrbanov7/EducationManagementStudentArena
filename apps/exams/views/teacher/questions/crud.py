@@ -19,6 +19,7 @@ from apps.exams.services.language_variants import ensure_default_variant
 from apps.exams.services.question_invariants import MODE_DELETE
 from apps.exams.services.question_versioning import save_question_as_new_version, versioning_applies
 from apps.exams.views.shared.tenant import get_teacher_exam_or_404
+from core import form_drafts
 
 from ._mutations import finish_mutation_request, run_question_mutation, wants_partial
 from ._shared import (
@@ -126,6 +127,7 @@ def add_exam_question(request, slug):
             if is_modal_request:
                 return JsonResponse({"success": True, "question_id": question.id})
 
+            form_drafts.mark_saved(request)
             # hansı düyməyə basıldığını yoxlayaq
             if "save_and_continue" in request.POST:
                 # eyni imtahan üçün yenidən boş formada aç
@@ -276,6 +278,7 @@ def edit_exam_question(request, slug, question_id):
                     }
                 )
 
+            form_drafts.mark_saved(request)
             if "save_and_continue" in request.POST:
                 return redirect(
                     _append_navigation_query(

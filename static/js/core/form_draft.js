@@ -20,8 +20,10 @@
  * * Konteyner görünəndə (EMSReady, Bootstrap `shown.bs.modal`, ilk fokus, `EMSFormDraft.scan(root)`) qaralama
  *   serverin göstərdiyindən fərqlidirsə bərpa olunur və zolaq çıxır: «Saxlanılmamış qaralama bərpa olundu» +
  *   «Ləğv et» (serverin dəyərləri qayıdır, qaralama silinir).
- * * Uğurlu göndəriş: tam səhifə POST-dan sonrakı açılışda (forma yoxdur / uğur bildirişi / xətasız yönləndirmə)
- *   və ya AJAX uğurunda `ems:draft-clear` hadisəsi (konteynerdən, bubbles) — qaralama silinir.
+ * * Qaralama YALNIZ server «yazıldı» deyəndə silinir (sahib 2026-12-23: giriş səhifəsinə yönləndirmə və xəta səhifəsi
+ *   uğur sayılırdı, yazılan itirdi). Tam səhifə göndərişi: forma gizli `ems_draft_id` aparır, view yazandan sonra
+ *   `core.form_drafts.mark_saved(request)` çağırır, növbəti səhifə nömrəni `data-saved`-də verir. AJAX uğuru:
+ *   `ems:draft-clear` hadisəsi (konteynerdən, bubbles). Yeni qaralamalı formanın view-u bunlardan birini ETMƏLİDİR.
  * * 7 gündən köhnə qaralamalar silinir. `ems:offline-blocked` (session_keepalive.js) — dərhal yazılır.
  * CSP: inline yoxdur. Bir dəfə yüklənir (base.html); sənəd dinləyiciləri bir dəfə, skan EMSReady ilə.
  */
@@ -31,12 +33,10 @@
     if (window.EMSFormDraft) return;
 
     var PREFIX = "ems-draft:";
-    var PENDING = "ems-draft:pending";
+    var ID_FIELD = "ems_draft_id";
     var TTL_MS = 7 * 24 * 3600 * 1000;
-    var PENDING_TTL_MS = 10 * 60 * 1000;
     var SAVE_DELAY_MS = 600;
     var SKIP_TYPES = /^(file|password|hidden|submit|button|reset|image)$/i;
-    var ERROR_MARKERS = ".is-invalid, [aria-invalid='true'], .errorlist, .invalid-feedback, .qf-error";
     var timers = {};
     var restoring = false;
 
@@ -57,17 +57,6 @@
         return null;
     }
 
-    function session(action, value) {
-        try {
-            if (action === "get") return JSON.parse(window.sessionStorage.getItem(PENDING) || "null");
-            if (action === "set") window.sessionStorage.setItem(PENDING, JSON.stringify(value));
-            else window.sessionStorage.removeItem(PENDING);
-        } catch (err) {
-            return null;
-        }
-        return null;
-    }
-
     function baseKey(el) {
         return PREFIX + (i18n("user") || "anon") + ":" + window.location.pathname + ":" + el.getAttribute("data-ems-draft");
     }
@@ -77,15 +66,17 @@
         return baseKey(el) + (item ? ":" + item : "");
     }
 
-    function purgeExpired() {
+    /* Vaxtı bitmiş və serverin «yazıldı» dediyi (`data-saved`) qaralamalar. */
+    function purge() {
         try {
             var now = Date.now();
+            var saved = i18n("saved").split(/\s+/).filter(Boolean);
             var stale = [];
             for (var i = 0; i < window.localStorage.length; i += 1) {
                 var key = window.localStorage.key(i);
-                if (!key || key.indexOf(PREFIX) !== 0 || key === PENDING) continue;
+                if (!key || key.indexOf(PREFIX) !== 0) continue;
                 var item = store("get", key);
-                if (!item || !item.at || now - item.at > TTL_MS) stale.push(key);
+                if (!item || !item.at || now - item.at > TTL_MS || (item.sent && saved.indexOf(item.sent) !== -1)) stale.push(key);
             }
             stale.forEach(function (key) {
                 window.localStorage.removeItem(key);
@@ -304,7 +295,9 @@
         }
         var changed = Date.now() - (draft.at || 0) > TTL_MS ? 0 : apply(el, values);
         if (changed || skipped) showBanner(el, changed, skipped);
-        else store("remove", key); // köhnəlib və ya artıq yazılıb (server eyni dəyəri göstərir)
+        // Köhnəlib və ya artıq yazılıb (server eyni dəyəri göstərir). Göndərilib, amma təsdiqlənməyibsə server YAZILMAMIŞ
+        // mətni xəta ilə geri göstərə bilər — qalır, təsdiq gələndə `purge` silir (cədvəl formasında belə hal yoxdur).
+        else if (!draft.sent || draft.base || Date.now() - (draft.at || 0) > TTL_MS) store("remove", key);
         return changed;
     }
 
@@ -316,15 +309,30 @@
         return el.__emsDraft;
     }
 
-    function save(el) {
+    /* `sending` — forma göndərilir: serverin geri qaytardığı (xətalı, YAZILMAMIŞ) mətn dəyişmədən yenidən göndəriləndə də
+       saxlanır, POST itsə mətn qalsın. JS ilə doldurulan və cədvəl formalarında dəyişməyən dəyər istifadəçinin deyil. */
+    function save(el, sending) {
         if (!el || !el.__emsDraft) return;
-        window.clearTimeout(timers[el.__emsDraft.key]);
+        var key = el.__emsDraft.key;
+        window.clearTimeout(timers[key]);
+        delete timers[key];
         var values = snapshot(el);
-        if (sameValues(values, el.__emsDraft.base)) store("remove", el.__emsDraft.key);
-        else if (el.hasAttribute("data-ems-draft-cells")) {
+        var cells = el.hasAttribute("data-ems-draft-cells");
+        var keep = sending && !cells && !el.hasAttribute("data-ems-draft-manual");
+        if (!keep && sameValues(values, el.__emsDraft.base)) {
+            store("remove", key);
+            return;
+        }
+        var draft = { values: values, at: Date.now() };
+        if (cells) {
             var edited = differing(values, el.__emsDraft.base);
-            store("set", el.__emsDraft.key, { values: pick(values, edited), base: pick(el.__emsDraft.base, edited), at: Date.now() });
-        } else store("set", el.__emsDraft.key, { values: values, at: Date.now() });
+            draft.values = pick(values, edited);
+            draft.base = pick(el.__emsDraft.base, edited);
+        }
+        // Məzmun dəyişməyibsə göndərişin nömrəsi qalır (iki klik, `pagehide`); dəyişibsə köhnə təsdiq onu silmir.
+        var previous = store("get", key);
+        if (previous && previous.sent && previous.values && sameValues(previous.values, draft.values)) draft.sent = previous.sent;
+        store("set", key, draft);
     }
 
     function schedule(el) {
@@ -357,29 +365,22 @@
         });
     }
 
-    // ── Tam səhifə göndərişindən sonra ────────────────────────────────────────
-    function redirected() {
-        try {
-            var nav = window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType("navigation")[0];
-            return !!(nav && nav.redirectCount > 0);
-        } catch (err) {
-            return false;
+    // ── Tam səhifə göndərişi ──────────────────────────────────────────────────
+    /* Qaralamanı göndərişin nömrəsi ilə işarələyir və nömrəni formaya qoyur (server: `core/form_drafts.py`). */
+    function stamp(form) {
+        var draft = store("get", form.__emsDraft.key);
+        var field = form.querySelector('input[name="' + ID_FIELD + '"]');
+        if (!field) {
+            field = document.createElement("input");
+            field.type = "hidden";
+            field.name = ID_FIELD;
+            form.appendChild(field);
         }
-    }
-
-    function settlePending() {
-        var pending = session("get");
-        session("remove");
-        if (!pending || !pending.key || Date.now() - (pending.at || 0) > PENDING_TTL_MS) return;
-        var host = null;
-        Array.prototype.some.call(document.querySelectorAll("[data-ems-draft]"), function (el) {
-            if (baseKey(el) === pending.base) host = el;
-            return !!host;
-        });
-        var success = document.querySelector(".app-toast--success, .alert-success");
-        var failure = document.querySelector(".app-toast--error, .app-toast--danger, .alert-danger, .alert-error");
-        var invalid = host && host.querySelector(ERROR_MARKERS);
-        if (!host || success || (redirected() && !failure && !invalid)) store("remove", pending.key);
+        if (draft && !draft.sent) {
+            draft.sent = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12) + "x";
+            store("set", form.__emsDraft.key, draft);
+        }
+        field.value = draft ? draft.sent : "";
     }
 
     // ── Hadisələr (bir dəfə) ──────────────────────────────────────────────────
@@ -424,8 +425,8 @@
         if (!form || event.defaultPrevented || !form.hasAttribute || !form.hasAttribute("data-ems-draft")) return;
         if ((form.getAttribute("target") || "_self") !== "_self") return;
         ensure(form, false);
-        save(form); // POST alınmasa qaralama ən son vəziyyətdədir
-        session("set", { key: form.__emsDraft.key, base: baseKey(form), at: Date.now() });
+        save(form, true); // POST alınmasa qaralama ən son vəziyyətdədir
+        stamp(form);
     });
     window.addEventListener("pagehide", function () {
         Array.prototype.forEach.call(document.querySelectorAll("[data-ems-draft]"), function (el) {
@@ -437,8 +438,7 @@
     function boot() {
         if (!booted) {
             booted = true;
-            purgeExpired();
-            settlePending();
+            purge();
         }
         // Səhifə skriptləri (seçici vidcetləri, toggle-lar) özlərini qursun — sonra bərpa + change hadisələri.
         window.setTimeout(function () {

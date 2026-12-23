@@ -19,6 +19,7 @@ from django.utils.translation import pgettext
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.applications.models import ApplicationKind, ApplicationUnit
+from core import form_drafts
 
 from ..constants import (
     ATTACHMENT_ACCEPT,
@@ -216,6 +217,7 @@ def _edit(request, organization, scope, announcement=None):
             except ValidationError as exc:
                 form_errors = exc.messages
             else:
+                form_drafts.mark_saved(request)
                 if request.POST.get("then") == "publish":
                     try:
                         manage.transition(request, organization, scope, saved, "publish")

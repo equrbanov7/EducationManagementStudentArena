@@ -18,6 +18,7 @@ from apps.exams.services.language_variants import ensure_default_variant
 from apps.exams.services.mixed_split import total_count_error
 from apps.exams.views.shared.breadcrumbs import exam_breadcrumbs
 from apps.exams.views.shared.tenant import get_teacher_exam_or_404
+from core import form_drafts
 from core.http_ids import parse_int
 
 from ._helpers import (
@@ -160,6 +161,7 @@ def process_question_bank(request, slug):
         schedule_ai_question_difficulty_warmup(exam, force=True)
 
         messages.success(request, pgettext_lazy("exams.view.question_bank.message", "bank_saved"))
+        form_drafts.mark_saved(request)
         return redirect(
             _append_navigation_query(
                 reverse("exams:teacher_exam_detail", kwargs={"slug": exam.slug}),

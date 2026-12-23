@@ -24,6 +24,7 @@ from apps.exams.public import (
     hall_session_for_attempt,
     tenant_scoped_exams,
 )
+from core import form_drafts
 from core.code_text import render_code_text
 from core.runtime_settings_appeals import appeal_onsite_minutes
 
@@ -239,6 +240,7 @@ def appeal_create(request, attempt_id):
         except ValidationError as exc:
             messages.error(request, exc.messages[0])
         else:
+            form_drafts.mark_saved(request)
             if hall_appeal:
                 # Zal (final/midterm): uğur ekranı → «Bitir» → növün giriş səhifəsi; tələbə zal sessiyasından
                 # ÇIXARILIR (marker + logout) — kabinetə heç vaxt düşmür (sahib 2026-10-21, ``hall_done``).
