@@ -13,28 +13,33 @@
     var MODAL = "[data-jd-lesson-modal]";
     var DEFAULT_HOURS = "2";
 
-    function sync(event) {
-        var modal = event.target;
-        if (!modal || !modal.matches || !modal.matches(MODAL)) return;
-        var select = modal.querySelector("[data-jd-lesson-hours]");
+    /** Gizli köhnə variant yalnız öz dərsinin redaktəsində görünür; yeni dərsdə seçili qalıbsa `fallback`-a qayıdır. */
+    function syncSelect(select, attribute, editing, fallback) {
         if (!select) return;
-        var editing = Boolean(event.detail);
         var current = select.value;
-        var legacySelected = false;
-        Array.prototype.forEach.call(select.querySelectorAll("option[data-jd-hours-legacy]"), function (option) {
+        Array.prototype.forEach.call(select.querySelectorAll("option[" + attribute + "]"), function (option) {
             var show = editing && option.value === current;
-            if (show) legacySelected = true;
             if (option.hidden === show) option.hidden = !show;
         });
         var selected = select.options[select.selectedIndex];
-        if (!editing && selected && selected.hasAttribute("data-jd-hours-legacy") && !legacySelected) {
-            // Yeni dərsə köhnə (3/4) dəyər düşməsin — standart 2 saat.
-            select.value = DEFAULT_HOURS;
+        if (!editing && selected && selected.hasAttribute(attribute) && fallback) {
+            select.value = fallback;
             select.dispatchEvent(new Event("change", { bubbles: true }));
         }
         if (window.EMSBootstrapSelect && typeof window.EMSBootstrapSelect.refresh === "function") {
             window.EMSBootstrapSelect.refresh(select);
         }
+    }
+
+    function sync(event) {
+        var modal = event.target;
+        if (!modal || !modal.matches || !modal.matches(MODAL)) return;
+        var editing = Boolean(event.detail);
+        syncSelect(modal.querySelector("[data-jd-lesson-hours]"), "data-jd-hours-legacy", editing, DEFAULT_HOURS);
+        // «DƏRS TİPİ» (sahib 2026-12-24): fənndə olmayan növ (`data-jd-kind-legacy`) yeni dərsdə seçilmir.
+        var kind = modal.querySelector("select[data-jd-lesson-kind]");
+        var own = kind && kind.querySelector("option:not([data-jd-kind-legacy])");
+        syncSelect(kind, "data-jd-kind-legacy", editing, own ? own.value : "");
     }
 
     function bind() {

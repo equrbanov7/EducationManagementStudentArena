@@ -52,6 +52,14 @@ def handle_add_lesson(request, offering):
         # QA 2026-09-05 (P3-9): naməlum dərs tipi səssizcə «mühazirə»yə çevrilmir.
         messages.error(request, _("Dərs tipi düzgün seçilməyib."))
         return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
+    # Sahib 2026-12-24: müəllim yalnız fənnin öz növlərini yazır (RİM / «Data bərpası» — hamısını).
+    from apps.registrar import corrections, lesson_kind_options
+
+    corrector = full_edit or corrections.can_correct_journal(request)
+    kind_error = lesson_kind_options.post_error(offering, kind, corrector=corrector)
+    if kind_error:
+        messages.error(request, kind_error)
+        return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
     if not date:
         messages.error(request, _("Dərs tarixi tələb olunur."))
         return redirect(reverse("registrar:journal_detail", args=[offering.pk]))

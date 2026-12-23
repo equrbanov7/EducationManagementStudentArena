@@ -140,6 +140,8 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
                         <div class="bootstrap-single-select bootstrap-single-select--ems">
                             <select name="lesson_kind" class="ems-select bootstrap-single-select__native" data-jd-lesson-kind data-bootstrap-select>
                                 {% for value, label in lesson_kinds %}<option value="{{ value }}"{% if value == default_lesson_kind %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                                {# Sahib 2026-12-24: fənndə olmayan növ yalnız həmin növlə yazılmış köhnə dərsin redaktəsində görünür. #}
+                                {% for value, label in lesson_kinds_legacy %}<option value="{{ value }}" hidden data-jd-kind-legacy>{{ label }}</option>{% endfor %}
                             </select>
                         </div>
                         {# Sahib 2026-12-23: saatı dolmuş tip yeni dərsdə seçilmir (passivdən başqa) — journal_lesson_kind_budget.js; server də yoxlayır. #}
@@ -357,6 +359,6 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
 {% if lesson_teacher_choices %}
 <script src="{% static 'registrar/js/journal_lesson_teacher_picker.js' %}"></script>
 {% endif %}
-<script src="{% static 'registrar/js/journal_lesson_hours.js' %}?v=20261115-hours"></script>
+<script src="{% static 'registrar/js/journal_lesson_hours.js' %}?v=20261224-kinds"></script>
 <script src="{% static 'registrar/js/journal_lesson_day_rules.js' %}?v=20261220-nosunday"></script>
 {% if lesson_kind_budgets %}<script src="{% static 'registrar/js/journal_lesson_kind_budget.js' %}?v=20261223-full"></script>{% endif %}

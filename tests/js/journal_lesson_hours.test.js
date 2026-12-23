@@ -105,3 +105,44 @@ test("«Yeni dərs» after a legacy edit hides 3/4 again and falls back to 2", (
     assert.deepEqual(shown(), ["1", "2", "p1", "p2"]);
     assert.equal(hours.value, "2");
 });
+
+/* Sahib 2026-12-24: fənndə olmayan dərs növü yeni dərsdə görünmür, yalnız öz köhnə dərsinin redaktəsində qalır. */
+function kindPage(selected) {
+    const option = (value, legacy) =>
+        `<option value="${value}"${legacy ? " hidden data-jd-kind-legacy" : ""}${value === selected ? " selected" : ""}>${value}</option>`;
+    const dom = new JSDOM(
+        '<!doctype html><html><body><div data-jd-lesson-modal><select data-jd-lesson-kind>' +
+            option("seminar") + option("lecture", true) + option("lab", true) +
+            "</select></div></body></html>",
+        { runScripts: "outside-only" }
+    );
+    dom.window.EMSReady = (fn) => fn();
+    dom.window.EMSReady.once = (key, fn) => fn();
+    dom.window.eval(HOURS_JS);
+    const doc = dom.window.document;
+    return {
+        select: doc.querySelector("select"),
+        open: (detail) =>
+            doc.querySelector("[data-jd-lesson-modal]").dispatchEvent(
+                new dom.window.CustomEvent("jd:lesson-modal-open", { detail, bubbles: true })
+            ),
+        shown: () => [...doc.querySelectorAll("option")].filter((o) => !o.hidden).map((o) => o.value),
+    };
+}
+
+test("yeni dərsdə yalnız fənnin növləri görünür, köhnə səhv növ seçili qalmır", () => {
+    const page = kindPage("lecture");
+    page.open(null);
+    assert.deepEqual(page.shown(), ["seminar"]);
+    assert.equal(page.select.value, "seminar");
+});
+
+test("köhnə növlü dərsin redaktəsində öz növü qalır, sonrakı yeni dərsdə yenə gizlənir", () => {
+    const page = kindPage("lecture");
+    page.open({ kind: "lecture" });
+    assert.deepEqual(page.shown(), ["seminar", "lecture"]);
+    assert.equal(page.select.value, "lecture");
+    page.open(null);
+    assert.deepEqual(page.shown(), ["seminar"]);
+    assert.equal(page.select.value, "seminar");
+});

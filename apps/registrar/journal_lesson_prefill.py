@@ -198,7 +198,9 @@ def _fallback(offering, context, data, held, last_by_kind, memory, today) -> dic
     else:
         kind = _plan_kind(offering, held)
         source = "plan" if kind else ""
-    kind = kind if kind in KINDS else KINDS[0]
+    # Sahib 2026-12-24: təklif fənnin öz növlərindəndir (lesson_kind_options) — səhv növlü köhnə dərs təklifi pozmur.
+    offered = [value for value, _label in context.get("lesson_kinds") or [] if value in KINDS] or list(KINDS)
+    kind = kind if kind in offered else offered[0]
     reference = last_by_kind.get(kind) or last
     return {
         "kind": kind,

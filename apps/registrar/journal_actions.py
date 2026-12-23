@@ -24,11 +24,13 @@ from core.http_ids import parse_uuid
 
 from . import (
     cell_save_report,
+    corrections,
     gradebook,
     journal_extras,
     journal_full_edit,
     journal_share_guard,
     lesson_edit_version,
+    lesson_kind_options,
 )
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .journal_access import offering_or_404 as scoped_offering_or_404
@@ -241,6 +243,12 @@ def lesson_action(request, offering_id, lesson_id):
         # lab / seminar alt qrupu və qeydli dərsin qaydaları ``update_lesson``-da qalır.
         posted_kind = request.POST.get("lesson_kind") or None
         kind = posted_kind if posted_kind in dict(LessonKind.choices) else None
+        kind_error = kind and lesson_kind_options.post_error(  # sahib 2026-12-24: yalnız fənnin öz növləri
+            offering, kind, corrector=corrections.can_correct_journal(request), current=lesson.kind
+        )
+        if kind_error:
+            messages.error(request, kind_error)
+            return _back(offering)
         instructor = _resolve_instructor(offering, request.POST.get("lesson_instructor"))
 
         # Korrektor (İKT): tarix/tip/saat/mövzu/müəllim dəyişikliyi — HƏR lock

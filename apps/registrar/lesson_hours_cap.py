@@ -125,9 +125,9 @@ def _kind_list(offering, kinds) -> str:
     return ", ".join(f"«{_label(offering, kind)}»" for kind in KINDS if kind in kinds)
 
 
-def unplanned_message(offering, kind, *, changing=False) -> str:
+def unplanned_message(offering, kind, *, changing=False, kinds=None) -> str:
     """MR-001747: fənnin planında bu növ yoxdur (digər növlər var) — müəllimə aydın izah."""
-    data = {"label": _label(offering, kind), "kinds": _kind_list(offering, planned_kind_hours(offering))}
+    data = {"label": _label(offering, kind), "kinds": _kind_list(offering, kinds or planned_kind_hours(offering))}
     head = (
         pgettext(
             _CTX,
