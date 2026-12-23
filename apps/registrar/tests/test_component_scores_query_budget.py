@@ -51,7 +51,8 @@ from core.rls import bypass_rls
 User = get_user_model()
 
 #: Ölçülmüş 29 + 3 ehtiyat. Əsas qıfıl «10 tələbə == 40 tələbə»dir.
-KOLLOKVIUM_POST_BUDGET = 32
+# 2026-12-23 (heç bir qeyd itmir): yazıdan sonra SABİT 7 sorğu — bazadakı ballar geri oxunur, yazılmayan siyahıya düşür.
+KOLLOKVIUM_POST_BUDGET = 39
 
 
 class ComponentScoresQueryBudgetTest(TestCase):

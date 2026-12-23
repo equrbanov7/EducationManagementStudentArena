@@ -93,6 +93,10 @@ class JournalAutosaveTest(TestCase):
                 "conflict_cells": [],
                 "locked": 0,  # 2026-12-07: yazılmayan (kilidli) xanalar ayrıca qayıdır
                 "locked_cells": [],
+                "safe": True,  # 2026-12-23: server hər xananın taleyini təsdiqləyir (bazada / «Yazılmamış qeydlər»)
+                "unwritten_cells": [],
+                "unkept_cells": [],
+                "uncleared_cells": [],
             },
         )
         (mark,) = self._marks()

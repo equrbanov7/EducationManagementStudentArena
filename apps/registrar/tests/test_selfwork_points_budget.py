@@ -40,7 +40,8 @@ BASELINE = {
     },
     "legacy_syllabus": {"board": 4, "journal_selfwork_tab": 68, "student_journal_detail": 38},
     # 2026-12-07 (PR #648): jurnal pəncərəsi ``journal_window.default_size`` — dərs sayı üçün +1 SABİT ``COUNT``.
-    "fresh_syllabus": {"board": 4, "journal_selfwork_tab": 68, "student_journal_detail": 37},
+    # 2026-12-23: müəllimin yazılmamış qeydləri (``journal_unwritten``) — jurnal açılışında SABİT +2.
+    "fresh_syllabus": {"board": 4, "journal_selfwork_tab": 70, "student_journal_detail": 37},
 }
 
 #: Lövhə qurucusu TƏK BAŞINA (memo-suz) çağırılanda sillabus strukturu yalnız mövzu yoxdursa /

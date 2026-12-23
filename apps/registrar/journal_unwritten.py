@@ -460,8 +460,10 @@ def reason_label(row) -> str:
 def restore(rows, *, by_user, request) -> dict:
     """Seçilmiş davamiyyət/bal sətirlərini MÖVCUD rəsmi yazı yolu ilə (data bərpası, auditli) jurnala yazır.
 
-    Xanada artıq başqa dəyər varsa üzərinə yazılmır (``occupied``); Midterm balını İmtahan Mərkəzi yazır."""
-    from . import gradebook, journal_full_edit
+    Xanada artıq başqa dəyər varsa üzərinə yazılmır (``occupied``); Midterm balını İmtahan Mərkəzi yazır.
+    «Data bərpası» açarı (``journal.teacher_full_edit``) müəllimlər üçündür və söndürülə bilər — RİM-in bu bərpası
+    ondan ASILI DEYİL: hüquq ``is_direct_editor`` + ``rim_override``-dır, hər yazı auditdədir."""
+    from . import gradebook, journal_access, journal_full_edit
     from .models import LessonMark, UnwrittenKind, UnwrittenResolution
 
     result = {"restored": 0, "occupied": 0, "refused": 0}
@@ -471,7 +473,9 @@ def restore(rows, *, by_user, request) -> dict:
             by_offering.setdefault(row.offering_id, []).append(row)
     for group in by_offering.values():
         offering = group[0].offering
-        if not (journal_full_edit.active_for(by_user, offering) and journal_full_edit.rim_override(by_user, offering)):
+        if not (
+            journal_access.is_direct_editor(by_user, offering) and journal_full_edit.rim_override(by_user, offering)
+        ):
             result["refused"] += len(group)
             continue
         with transaction.atomic():

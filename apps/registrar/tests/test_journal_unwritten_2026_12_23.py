@@ -213,6 +213,21 @@ class UnwrittenCellTests(TestCase):
         self.assertEqual(mark.status, "absent")
         self.assertEqual(self._rows()[0].resolution, "restored")
 
+    @override_settings(JOURNAL_TEACHER_FULL_EDIT=False)
+    def test_restore_works_when_the_teacher_recovery_switch_is_off(self):
+        """«Data bərpası» açarı sönülü olanda da RİM köhnə q/b-ni müəllimin yazdığı i/e ilə əvəz edir."""
+        self._post([(self.today, "absent", "", "")])
+        with bypass_rls():
+            LessonMark.objects.filter(lesson=self.today).update(created_at=timezone.now() - timedelta(minutes=20))
+        self._post([(self.today, "present", "", "absent|")])
+        (row,) = self._rows()
+        self._client(self.owner).post(
+            reverse("registrar:journal_unwritten_action"), {"action": "restore", "row": str(row.pk)}
+        )
+        with bypass_rls():
+            self.assertEqual(LessonMark.objects.get(lesson=self.today).status, "present")
+        self.assertEqual(self._rows()[0].resolution, "restored")
+
     def test_restore_never_overwrites_a_newer_mark(self):
         self._post([(self.today, "present", "8", "")])
         self._post([(self.today, "present", "5", "")])

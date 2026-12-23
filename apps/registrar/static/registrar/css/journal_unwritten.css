@@ -12,6 +12,7 @@
 }
 .jun-tab.is-active { background: var(--ems-primary-600); border-color: var(--ems-primary-600); color: var(--ems-neutral-0); }
 .jun-value { color: var(--ems-danger-700, #b91c1c); }
+@media (min-width: 641px) { .jun-reason { min-width: 280px; } }
 .jun-resolution { display: block; font-size: 0.78rem; color: var(--ems-text-muted); }
 .jun-actions {
     position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px;

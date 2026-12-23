@@ -39,6 +39,11 @@
     position: sticky; bottom: 0; z-index: 30;
     border-top: 1px solid var(--ems-border); background: var(--ems-neutral-0);
 }
+/* `overflow: hidden` sürüşmə qabı yaradır və zolaq cədvəlin sonunda qalırdı (müəllim qırmızını görmürdü); `clip` — yox. */
+.jd2-window:has([data-jd-save-summary]), .jd2-gridcol:has([data-jd-save-summary]) { overflow: clip; }
+.jd2-savebar:has([data-jd-save-summary]) [data-jd-autosave-status] { flex: 0 1 auto; min-width: 0; max-width: 44ch; }
+/* Kömək düyməsi (sağ-aşağı) «Yadda saxla»nın üstünə düşməsin. */
+body:has(.ai-bot-btn) .jd2-savebar:has([data-jd-save-summary]) { padding-right: 84px; }
 .jd2-savesum {
     display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 3px 12px;
     border: 1px solid var(--ems-border); border-radius: var(--ems-r-pill);

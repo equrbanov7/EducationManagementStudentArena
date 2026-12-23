@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20261018-pkga">
     <link rel="stylesheet" href="{% static 'css/ems_ui/badge.css' %}?v=20261018-pkga">
     <link rel="stylesheet" href="{% static 'css/ems_ui/table.css' %}?v=20261018-pkga">
-    <link rel="stylesheet" href="{% static 'registrar/css/journal_unwritten.css' %}?v=20261223-2">
+    <link rel="stylesheet" href="{% static 'registrar/css/journal_unwritten.css' %}?v=20261223-3">
 {% endblock %}
 
 {% block content %}
@@ -54,7 +54,7 @@
                     <td data-label="{% trans 'Tələbə' context 'registrar.journal_unwritten' %}">{{ row.enrollment.student.get_full_name|default:row.enrollment.student.username }}</td>
                     <td data-label="{% trans 'Müəllimin yazdığı' context 'registrar.journal_unwritten' %}"><b class="jun-value">{{ row.sent_text }}</b></td>
                     <td data-label="{% trans 'Jurnalda indi' context 'registrar.journal_unwritten' %}">{{ row.now_text }}</td>
-                    <td data-label="{% trans 'Səbəb' context 'registrar.journal_unwritten' %}">{{ row.reason_label }}{% if row.resolution %}<span class="jun-resolution">{{ row.get_resolution_display }}{% if row.resolved_by %} · {{ row.resolved_by.get_full_name }}{% endif %}</span>{% endif %}</td>
+                    <td class="jun-reason" data-label="{% trans 'Səbəb' context 'registrar.journal_unwritten' %}">{{ row.reason_label }}{% if row.resolution %}<span class="jun-resolution">{{ row.get_resolution_display }}{% if row.resolved_by %} · {{ row.resolved_by.get_full_name }}{% endif %}</span>{% endif %}</td>
                     <td data-label="{% trans 'Vaxt' context 'registrar.journal_unwritten' %}">{{ row.last_at|date:"d.m.Y H:i" }}</td>
                 </tr>
                 {% endfor %}
