@@ -1,0 +1,14 @@
+{% load static i18n %}{% comment %}
+Jurnal seyfi (sahib 2026-12-23: «müəllimlərin yazdığı heç nə itməməlidir») — `registrar/js/journal_unsent.js`.
+Hər səhifədə yüklənir: jurnal bağlanandan sonra da göndərilməmiş xanalar istənilən səhifədən çatdırılır.
+View-as rejimində render olunmur (başqasının adına heç nə göndərilmir). Mətnlər data-atributlardadır (CSP — inline yoxdur).
+`00000000-…` — jurnalın id-si ilə əvəz olunur.
+{% endcomment %}{% if request.user.is_authenticated and not request.is_view_as %}
+<div hidden data-jd-vault
+     data-user-id="{{ request.user.pk|stringformat:'s' }}"
+     data-mark-url="{% url 'registrar:journal_detail' '00000000-0000-0000-0000-000000000000' %}"
+     data-midterm-url="{% url 'registrar:journal_kollokvium_save' '00000000-0000-0000-0000-000000000000' %}"
+     data-msg-written="{% trans 'Əvvəl göndərilməmiş {n} jurnal qeydi indi jurnala yazıldı.' context 'registrar.journal_unwritten' %}"
+     data-msg-kept="{% trans '{n} jurnal qeydi qayda ilə yazılmadı, amma itməyib — «Yazılmamış qeydlər» siyahısında saxlanılıb.' context 'registrar.journal_unwritten' %}"></div>
+<script src="{% static 'registrar/js/journal_unsent.js' %}?v=20261223-1"></script>
+{% endif %}

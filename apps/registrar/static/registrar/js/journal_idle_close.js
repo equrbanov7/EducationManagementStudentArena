@@ -39,14 +39,18 @@
 
     function pending() {
         var api = window.EMSJournalAutosave;
-        if (!api) return { busy: false, unsaved: 0 };
+        // Avtomatik yazılmayan forma (sərbəst iş, kurs işi …) göndərilməyibsə «hamısı yazılıb» deyilmir (2026-12-23).
+        var guard = window.EMSJournalFormGuard;
+        var unsaved = guard && guard.dirty() ? 1 : 0;
+        if (!api) return { busy: false, unsaved: unsaved, held: 0 };
         var busy = false;
-        var unsaved = 0;
+        var held = 0;
         forms().forEach(function (form) {
             if (typeof api.busy === "function" && api.busy(form)) busy = true;
             if (typeof api.changed === "function") unsaved += api.changed(form, api.state(form)).length;
+            if (typeof api.heldCells === "function") held += api.heldCells(form).length;
         });
-        return { busy: busy, unsaved: unsaved };
+        return { busy: busy, unsaved: unsaved, held: held };
     }
 
     function setStatus(key) {
@@ -83,7 +87,7 @@
             });
         }
         settle(Date.now() + FLUSH_WAIT_MS, function (result) {
-            setStatus(result.unsaved > 0 || result.busy ? "unsaved" : "saved");
+            setStatus(result.unsaved > 0 || result.busy ? "unsaved" : result.held > 0 ? "held" : "saved");
             if (result.unsaved === 0 && !result.busy && window.EMSJournalGrid && typeof window.EMSJournalGrid.clearDraft === "function") {
                 window.EMSJournalGrid.clearDraft();
             }
@@ -98,7 +102,19 @@
         if (Date.now() - state.last >= ms) close();
     }
 
+    // Vaxtaşırı yenilənmə (journal_tab_sync.js) hərəkətsizlik saatını sıfırlamasın.
+    function resumeClock() {
+        var page = document.querySelector(".jd-page");
+        var key = "jdIdleLast:" + ((page && page.getAttribute("data-offering-id")) || "");
+        try {
+            var last = Number(window.sessionStorage.getItem(key) || 0);
+            window.sessionStorage.removeItem(key);
+            if (last && last < state.last) state.last = last;
+        } catch (err) { /* ignore */ }
+    }
+
     function wire() {
+        resumeClock();
         ["pointerdown", "keydown", "input", "change", "wheel", "touchstart", "scroll"].forEach(function (type) {
             document.addEventListener(type, touch, { capture: true, passive: true });
         });

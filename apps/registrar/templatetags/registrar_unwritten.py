@@ -22,3 +22,14 @@ def journal_unwritten_count(context):
         return None
     count = journal_unwritten.visible_rows(user, organization).filter(resolved_at__isnull=True).count()
     return count if count or journal_unwritten.can_manage(user, organization) else None
+
+
+@register.simple_tag(takes_context=True)
+def journal_unwritten_cells(context, offering):
+    """Bu jurnalın açıq yazılmamış xanaları (müəllim — özününkü, RİM — hamısı); ``json_script`` üçün siyahı."""
+    from apps.registrar import journal_unwritten
+
+    user = getattr(context.get("request"), "user", None)
+    if not getattr(user, "is_authenticated", False):
+        return []
+    return journal_unwritten.open_cells(user, offering)

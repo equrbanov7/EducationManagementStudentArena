@@ -34,6 +34,7 @@
     var TICK_MS = 5000;
     var EARLY_MS = 3000; // göndəriş yolda ikən son an keçməsin — xana serverdən bir az əvvəl bağlanır
     var armTimer = 0;
+    var reverting = false;
     var refreshWanted = false; // xana yerində kilidlənib, təzə məlumatla reload hələ gözləyir
     var TOUCH_MS = 120000; // müəllimin son toxunuşu bu qədər təzədirsə, taymer kilidi səbəbi toast ilə deyir
     var lastTouch = { el: null, at: 0 };
@@ -194,7 +195,14 @@
         if (orig && value !== undefined) orig.value = value;
         var raw = value === undefined ? (orig ? orig.value : "") : value;
         var target = select.matches("[data-jd-kscore]") ? String(raw || "") : selectValue(raw); // Midterm: sadəcə bal
-        if (select.value !== target) setSelect(select, target);
+        if (select.value !== target) {
+            reverting = true; // seyf (journal_unsent.js) bunu müəllimin qərarı saymasın
+            try {
+                setSelect(select, target);
+            } finally {
+                reverting = false;
+            }
+        }
         return target;
     }
 
@@ -451,7 +459,7 @@
         }
     }
 
-    var api = { text: text, tick: tick, lock: lock, revert: revert, refuse: refuse, selectValue: selectValue,
+    var api = { reverting: function () { return reverting; }, text: text, tick: tick, lock: lock, revert: revert, refuse: refuse, selectValue: selectValue,
         toast: toast, notify: notify, remember: remember, replay: replay, suffix: suffix, elapsed: elapsed, stamp: stamp, update: update, arm: arm, guard: guard, soon: soon, syncClock: syncClock };
     window.EMSJournalCellLock = api;
 

@@ -20,7 +20,7 @@ const JS = (name) => fs.readFileSync(path.join(ROOT, "apps/registrar/static/regi
 const GRID = JS("journal_grid_draft_store.js") + "\n" + JS("journal_grid.js");
 const TIMER = JS("journal_cell_lock_timer.js");
 const SYNC = JS("journal_tab_sync.js");
-const AUTOSAVE = JS("journal_grid_autosave.js");
+const AUTOSAVE = ["journal_cell_state.js", "journal_vault_link.js", "journal_grid_autosave.js"].map(JS).join("\n");
 
 const NOW = Date.UTC(2026, 11, 8, 10, 0) / 1000;
 const FUTURE = new Date((NOW + 600) * 1000).toISOString();

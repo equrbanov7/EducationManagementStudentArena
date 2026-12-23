@@ -1,0 +1,12 @@
+{% load i18n registrar_unwritten %}{% comment %}
+Bu jurnalda yazılmamış qeydlər (sahib 2026-12-23): xəbərdarlıq zolağı + xanaların işarələnməsi üçün siyahı
+(journal_savebar.js). Müəllim özününkünü, RİM hamısını görür. Boşdursa heç nə render olunmur.
+{% endcomment %}{% journal_unwritten_cells offering as unwritten %}{% if unwritten %}
+<div class="jd-unwritten" data-jd-unwritten role="status"
+     data-cell-tpl="{% trans 'Yazılmayıb: {value} — {author}, {at}. Səbəb: {reason}' context 'registrar.journal_unwritten' %}">
+    <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+    <span>{% blocktrans trimmed count n=unwritten|length context "registrar.journal_unwritten" %}Bu jurnalda {{ n }} qeyd yazılmayıb. Qeyd itməyib — siyahıda saxlanılıb, xana qırmızı çərçivə ilə göstərilib.{% plural %}Bu jurnalda {{ n }} qeyd yazılmayıb. Qeydlər itməyib — siyahıda saxlanılıb, xanalar qırmızı çərçivə ilə göstərilib.{% endblocktrans %}</span>
+    <a href="{% url 'registrar:journal_unwritten' %}?q={{ offering.group.name|urlencode }}">{% trans "Siyahıya bax" context "registrar.journal_unwritten" %}</a>
+</div>
+{{ unwritten|json_script:"jd-unwritten-cells" }}
+{% endif %}

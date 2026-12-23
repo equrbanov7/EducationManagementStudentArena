@@ -75,7 +75,7 @@ server tərəfdə clamp olunur, qeyd pəncərədən sonra dondurulur.{% endcomme
     {% if can_edit %}
     <div class="jd2-cw-formcol">
         <div class="jd2-cw-formtitle" data-jd-cw-formtitle>{% trans "Yeni kurs işi" context "registrar.journal" %}</div>
-        <form method="post" action="{% url 'registrar:journal_coursework_save' offering.id %}" data-jd-cw-form>
+        <form method="post" action="{% url 'registrar:journal_coursework_save' offering.id %}" data-jd-cw-form data-ems-draft="coursework">
             {% csrf_token %}
             <div class="jd2-field">
                 <span class="jd2-field-label">{% trans "TƏLƏBƏ" context "registrar.journal" %}</span>

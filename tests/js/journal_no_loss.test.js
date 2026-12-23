@@ -1,0 +1,399 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Sahib 2026-12-23: «müəllimlərin yazdığı heç nə itməməlidir, heç vaxt».
+   Auditin tapdığı 12 itki yolu — hər biri ƏSL DOM-da (jsdom), bütün jurnal skriptləri birgə. İki «səhifə açılışı»
+   eyni localStorage-i paylaşır (`store`).
+   ═══════════════════════════════════════════════════════════════════════════ */
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const { JSDOM } = require("jsdom");
+
+const ROOT = path.resolve(__dirname, "..", "..");
+const JS = (name) => fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js", name), "utf8");
+const VAULT = "journal_unsent.js";
+const ALL = [
+    VAULT, "journal_grid_draft_store.js", "journal_grid.js", "journal_cell_lock_timer.js", "journal_form_guard.js", "journal_tab_sync.js",
+    "journal_cell_state.js", "journal_vault_link.js", "journal_grid_autosave.js", "journal_savebar.js", "journal_idle_close.js",
+];
+
+function cell(enrollment, value = "", { lesson = "L1", lockAt } = {}) {
+    const [status, score = ""] = value.split("|");
+    const now = status === "absent" ? "qb" : score || (status === "present" ? "ie" : "");
+    const opt = (v) => `<option value="${v}"${v === now ? " selected" : ""}>${v}</option>`;
+    const key = `${lesson}__${enrollment}`;
+    return (
+        `<td data-jd-cell="${key}"><input type="hidden" name="orig__${key}" value="${value}" data-jd-orig>` +
+        `<input type="hidden" name="att__${key}" value="${status}" data-jd-att data-jd-sem-att>` +
+        `<input type="hidden" name="score__${key}" value="${score}" data-jd-sem-score>` +
+        `<div class="jd2-semselect"${lockAt ? ` data-jd-lock-at="${lockAt}" data-jd-lock-next="time"` : ""}>` +
+        `<select data-jd-semselect data-lesson="${lesson}">${["", "qb", "ie", "7", "8", "9"].map(opt).join("")}</select></div></td>`
+    );
+}
+
+const BAR =
+    '<span data-jd-save-summary data-msg-clean="clean" data-msg-pending="pending {n}" data-msg-unsaved="unsaved {n}" data-msg-held="held {n}" ' +
+    'data-msg-nostore="nostore" data-msg-asked-ok="asked-ok" data-msg-asked-bad="asked-bad {n}">loading</span>' +
+    '<span data-jd-autosave-status data-msg-saving="saving" data-msg-saved="saved" data-msg-partial="partial {n}" data-msg-conflict="conflict {n}" ' +
+    'data-msg-retrying="retrying" data-msg-offline="offline" data-msg-failed="failed" data-msg-session="session"></span>' +
+    '<button type="button" data-jd-autosave-retry hidden></button><button type="submit">save</button>';
+
+const grid = (cells, attrs = "") =>
+    `<form method="post" data-jd-draft="grid" data-jd-autosave data-jd-autosave-url="/j/o1/" ${attrs}>` +
+    '<input type="hidden" name="csrfmiddlewaretoken" value="tok"><input type="hidden" name="action" value="save_marks">' +
+    `<table><tbody><tr>${cells}</tr></tbody></table>${BAR}</form>`;
+
+function open({ body = "", store = {}, user = "u1", offering = "o1", scripts = ALL, extra = "", journal = true, throwing = false } = {}) {
+    const page = journal ? `<div class="jd-page" data-offering-id="${offering}" data-user-id="${user}">${body}</div>` : body;
+    const vault =
+        `<div hidden data-jd-vault data-user-id="${user}" data-mark-url="/j/00000000-0000-0000-0000-000000000000/" ` +
+        'data-midterm-url="/k/00000000-0000-0000-0000-000000000000/" data-msg-written="written {n}" data-msg-kept="kept {n}"></div>';
+    const dom = new JSDOM(`<!doctype html><html><body>${page}${extra}${vault}</body></html>`, { runScripts: "outside-only", url: "http://localhost/x/" });
+    const w = dom.window;
+    Object.entries(store).forEach(([k, v]) => w.localStorage.setItem(k, v));
+    if (throwing) w.Storage.prototype.setItem = () => { throw new Error("quota"); };
+    let now = w.Date.now();
+    let seq = 0;
+    const timers = new Map();
+    w.Date.now = () => now;
+    w.setTimeout = (fn, ms) => { timers.set(++seq, { fn, at: now + (ms || 0) }); return seq; };
+    w.setInterval = (fn, ms) => { timers.set(++seq, { fn, at: now + ms, every: ms }); return seq; };
+    w.clearTimeout = (id) => timers.delete(id);
+    const tick = (ms) => {
+        const end = now + ms;
+        for (;;) {
+            const due = [...timers.entries()].filter(([, t]) => t.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+            if (!due) break;
+            now = Math.max(now, due[1].at);
+            if (due[1].every) due[1].at += due[1].every;
+            else timers.delete(due[0]);
+            due[1].fn();
+        }
+        now = end;
+    };
+    const calls = [];
+    const beacons = [];
+    const toasts = [];
+    w.EMSToast = { show: (m) => toasts.push(m) };
+    w.EMSCore = {
+        getCsrfToken: () => "tok",
+        fetchJSON: (url, o) => new Promise((resolve, reject) => calls.push({ url, f: Object.fromEntries([...o.body.entries()]), resolve, reject })),
+    };
+    w.navigator.sendBeacon = (url, body) => { beacons.push(Object.fromEntries([...body.entries()])); return true; };
+    w.EMSDelegate = {
+        on: (type, selector, fn) => w.document.addEventListener(type, (e) => {
+            const m = e.target && e.target.closest && e.target.closest(selector);
+            if (m) fn(e, m);
+        }),
+    };
+    w.EMSReady = (fn) => fn();
+    w.EMSReady.once = (key, fn) => fn();
+    w.gettext = (s) => s;
+    w.interpolate = (s) => s;
+    scripts.forEach((name) => w.eval(JS(name)));
+    const selects = [...w.document.querySelectorAll("select")];
+    const reloads = { n: 0 };
+    if (w.EMSJournalTabSync) w.EMSJournalTabSync.reload = () => { reloads.n += 1; };
+    const fire = (name, target = w) => {
+        const e = new w.Event(name, { cancelable: true, bubbles: true });
+        target.dispatchEvent(e);
+        return e;
+    };
+    return {
+        w, tick, calls, beacons, toasts, selects, reloads, fire,
+        choose: (i, v) => { selects[i].value = v; selects[i].dispatchEvent(new w.Event("change", { bubbles: true })); },
+        settle: () => new Promise((r) => setImmediate(r)),
+        dump: () => Object.fromEntries([...Array(w.localStorage.length)].map((_, i) => [w.localStorage.key(i), w.localStorage.getItem(w.localStorage.key(i))])),
+        kept: () => (w.EMSJournalUnsent ? [...w.EMSJournalUnsent.list()].map((e) => e.cell + "=" + e.v).sort() : []), // massiv bu mühitin olsun
+        summary: () => w.document.querySelector("[data-jd-save-summary]").textContent,
+        td: (i) => selects[i].closest("td"),
+    };
+}
+const ok = (more = {}) => ({ ok: true, safe: true, written: 1, skipped: 0, rejected: 0, conflict: 0, conflict_cells: [], unwritten_cells: [], ...more });
+const fail = (status, payload) => Object.assign(new Error("x"), { status, payload });
+
+test("a cell is in the vault the moment it is typed and leaves only after the server's safe answer", async () => {
+    const p = open({ body: grid(cell("E1")) });
+    p.choose(0, "qb");
+    assert.deepEqual(p.kept(), ["L1__E1=absent|"], "before any request");
+    p.tick(900);
+    p.calls[0].resolve(ok({ safe: undefined }));
+    await p.settle();
+    assert.deepEqual(p.kept(), ["L1__E1=absent|"], "an answer without `safe` does not empty the vault");
+    p.choose(0, "8");
+    p.tick(900);
+    p.calls[1].resolve(ok());
+    await p.settle();
+    assert.deepEqual(p.kept(), []);
+    assert.equal(p.w.EMSJournalUnsent.list().length, 0);
+});
+
+test("1. opening another tab / filter of the journal no longer destroys unsent cells — they are sent from there", async () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "qb");
+    a.tick(900);
+    a.calls[0].reject(new TypeError("net"));
+    await a.settle();
+    const b = open({ body: "<p>Yekun</p>", store: a.dump() });
+    assert.deepEqual(b.kept(), ["L1__E1=absent|"]);
+    b.tick(130000);
+    assert.equal(b.calls.length, 1);
+    assert.equal(b.calls[0].url, "/j/o1/");
+    assert.equal(b.calls[0].f.att__L1__E1, "absent");
+    assert.equal(b.calls[0].f.page_user, "u1");
+    assert.equal(b.calls[0].f.action, "save_marks");
+    b.calls[0].resolve(ok());
+    await b.settle();
+    assert.deepEqual(b.kept(), []);
+    assert.deepEqual(b.toasts, ["written 1"]);
+});
+
+test("1b. an old-format draft from before the vault is adopted, not deleted", () => {
+    const draft = JSON.stringify({ orig__L9__E1: "", att__L9__E1: "absent", score__L9__E1: "", orig__L9__E2: "present|", att__L9__E2: "present", score__L9__E2: "", __at: Date.now() - 3600000 });
+    const p = open({ body: grid(cell("E1")), store: { "jdDraft:u1:o1:t:old": draft } });
+    assert.deepEqual(p.kept(), ["L9__E1=absent|"], "only the changed cell");
+});
+
+test("a page outside the journal delivers the cells too; another person's cells are never sent", async () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "9");
+    const other = open({ journal: false, body: "<p>Kabinet</p>", store: a.dump(), user: "u2", scripts: [VAULT] });
+    other.tick(600000);
+    assert.equal(other.calls.length, 0, "u2 sends nothing of u1");
+    const mine = open({ journal: false, body: "<p>Kabinet</p>", store: other.dump(), scripts: [VAULT] });
+    mine.tick(130000);
+    assert.equal(mine.calls.length, 1);
+    mine.calls[0].reject(fail(409, { safe: true, code: "reason_required", unwritten_cells: ["L1__E1"] }));
+    await mine.settle();
+    assert.deepEqual(mine.toasts, ["kept 1"]);
+    assert.deepEqual(mine.kept(), []);
+});
+
+test("2. a correction made while the first save is in flight and then leaving: the beacon names our own first send", () => {
+    const p = open({ body: grid(cell("E1")) });
+    p.choose(0, "8");
+    p.tick(900);
+    p.choose(0, "9");
+    p.fire("pagehide");
+    assert.equal(p.beacons.length, 1);
+    assert.equal(p.beacons[0].score__L1__E1, "9");
+    assert.ok(p.beacons[0].origsent__L1__E1.split(";").includes("present|8"));
+    const again = open({ body: grid(cell("E1", "present|8")), store: p.dump() });
+    assert.equal(again.selects[0].value, "9", "restored over our own earlier value");
+});
+
+test("3. a form without autosave: no refresh over it, no «all saved», the browser asks", () => {
+    const form = '<form method="post"><input name="topic" value=""></form>';
+    const p = open({ body: form });
+    p.w.HTMLElement.prototype.getClientRects = () => [1];
+    const input = p.w.document.querySelector("[name=topic]");
+    p.w.EMSJournalFormGuard.mark(input.form);
+    p.w.EMSJournalTabSync.received({ offering: "o1", tab: "other" });
+    p.tick(60000);
+    assert.equal(p.reloads.n, 0);
+    assert.equal(p.fire("beforeunload").defaultPrevented, true);
+    p.fire("submit", input.form);
+    assert.equal(p.fire("beforeunload").defaultPrevented, false, "our own submit does not ask");
+});
+
+test("4. the session came back: a stopped autosave continues by itself; until then leaving asks", async () => {
+    const p = open({ body: grid(cell("E1") + cell("E2")) });
+    p.choose(0, "ie");
+    p.tick(900);
+    p.calls[0].reject(fail(401, { session_expired: true }));
+    await p.settle();
+    p.choose(1, "qb");
+    p.tick(1000);
+    assert.equal(p.summary(), "unsaved 2");
+    assert.equal(p.fire("beforeunload").defaultPrevented, true);
+    p.w.document.dispatchEvent(new p.w.CustomEvent("ems:session-restored"));
+    assert.equal(p.calls.length, 2);
+    assert.equal(p.calls[1].f.att__L1__E2, "absent");
+});
+
+test("5. «locked» without naming the cell: cells go one by one, only the really refused one is not written", async () => {
+    const p = open({ body: grid(cell("E1") + cell("E2")) });
+    p.choose(0, "ie");
+    p.choose(1, "qb");
+    p.tick(900);
+    p.calls[0].reject(fail(409, { code: "mark_locked", message: "kilid" }));
+    await p.settle();
+    p.tick(900);
+    assert.deepEqual(Object.keys(p.calls[1].f).filter((k) => k.startsWith("att__")), ["att__L1__E1"]);
+    p.calls[1].resolve(ok());
+    await p.settle();
+    p.tick(900);
+    assert.deepEqual(Object.keys(p.calls[2].f).filter((k) => k.startsWith("att__")), ["att__L1__E2"]);
+    p.calls[2].reject(fail(409, { code: "mark_locked", message: "kilid", safe: true, unwritten_cells: ["L1__E2"] }));
+    await p.settle();
+    p.tick(60000);
+    assert.equal(p.calls.length, 3, "no loop");
+    assert.equal(p.summary(), "held 1");
+});
+
+test("6. a cell the server skipped is shown as NOT written", async () => {
+    const p = open({ body: grid(cell("E1") + cell("E2")) });
+    p.choose(0, "ie");
+    p.choose(1, "ie");
+    p.tick(900);
+    p.calls[0].resolve(ok({ skipped: 1, unwritten_cells: ["L1__E2"] }));
+    await p.settle();
+    p.tick(1);
+    assert.equal(p.summary(), "held 1");
+    assert.ok(p.td(1).classList.contains("jd-cell--unwritten"));
+    assert.ok(!p.td(0).classList.contains("jd-cell--unwritten"));
+    assert.deepEqual(p.kept(), [], "kept on the server's list");
+});
+
+test("7. the lock timer reverts the cell on screen, but the typed value stays in the vault and is delivered", async () => {
+    const now = Date.now();
+    const at = new Date(now + 20000).toISOString();
+    const q = open({ body: grid(cell("E1", "absent|", { lockAt: at }), `data-jd-lock-timer data-jd-now="${Math.floor(now / 1000)}"`) });
+    q.choose(0, "ie");
+    q.tick(900);
+    q.calls[0].reject(new TypeError("net"));
+    await q.settle();
+    Object.defineProperty(q.w.navigator, "onLine", { value: false, configurable: true });
+    for (let i = 0; i < 12; i += 1) {
+        q.tick(5000);
+        q.calls.forEach((c) => c.reject(new TypeError("net"))); // hər cəhd cavabsız qalır
+        await q.settle();
+    }
+    assert.equal(q.selects[0].disabled, true, "locked in place");
+    assert.deepEqual(q.kept(), ["L1__E1=present|"]);
+    Object.defineProperty(q.w.navigator, "onLine", { value: true, configurable: true });
+    const before = q.calls.length;
+    q.tick(130000);
+    assert.equal(q.calls.length, before + 1, "the vault sends the locked cell itself");
+});
+
+test("8. «Yadda saxla» stays on the page, sends everything and reports the server's answer", async () => {
+    const p = open({ body: grid(cell("E1") + cell("E2")) });
+    p.choose(0, "ie");
+    const form = p.w.document.querySelector("form");
+    assert.equal(p.fire("submit", form).defaultPrevented, true);
+    assert.equal(p.calls.length, 1);
+    assert.deepEqual(p.toasts, []);
+    p.calls[0].resolve(ok());
+    await p.settle();
+    p.tick(1);
+    assert.deepEqual(p.toasts, ["asked-ok"]);
+    p.choose(1, "qb");
+    p.tick(900);
+    assert.equal(p.calls.length, 2, "autosave is still alive after the button");
+    p.fire("submit", form);
+    p.calls[1].reject(fail(500, null));
+    await p.settle();
+    p.tick(1);
+    assert.equal(p.toasts.at(-1), "asked-bad 1");
+});
+
+test("9. a newer draft that never touched the cell does not hide the older draft's real mark", () => {
+    const d = (e1, e2, at) => JSON.stringify({ orig__L1__E1: "", att__L1__E1: e1, score__L1__E1: "", orig__L1__E2: "", att__L1__E2: e2, score__L1__E2: "", __at: at });
+    const p = open({ body: grid(cell("E1") + cell("E2")), store: { "jdDraft:u1:o1:t:a": d("absent", "", 1), "jdDraft:u1:o1:t:b": d("", "present", 2) } });
+    assert.deepEqual(p.selects.map((s) => s.value), ["qb", "ie"]);
+});
+
+test("10. the grid script did not load: the cell still goes with its value", () => {
+    const p = open({ body: grid(cell("E1")), scripts: [VAULT, "journal_cell_state.js", "journal_vault_link.js", "journal_grid_autosave.js"] });
+    p.choose(0, "8");
+    p.tick(900);
+    assert.equal(p.calls[0].f.att__L1__E1, "present");
+    assert.equal(p.calls[0].f.score__L1__E1, "8");
+});
+
+test("10b. nothing loaded: the bar never claims «saved»", () => {
+    const p = open({ body: grid(cell("E1")), scripts: [] });
+    assert.equal(p.summary(), "loading");
+});
+
+test("11. leaving with 120 cells: beacons under the 64 KB limit; staying on the page sends them again", () => {
+    const p = open({ body: grid([...Array(120)].map((_, i) => cell("E" + i)).join("")) });
+    p.selects.forEach((_, i) => p.choose(i, "ie"));
+    p.fire("beforeunload");
+    p.fire("pagehide");
+    assert.equal(p.beacons.length, 3, "chunks, and the second event does not repeat them");
+    assert.equal(p.kept().length, 120, "a beacon is not a confirmation");
+    p.tick(7000);
+    assert.equal(p.calls.length, 1, "the page is still open (a download link) — the normal save goes on");
+});
+
+test("12. the browser cannot store anything: the bar says so and leaving asks", () => {
+    const p = open({ body: grid(cell("E1")), throwing: true });
+    p.choose(0, "qb");
+    p.tick(1);
+    assert.match(p.summary(), /nostore/);
+    assert.equal(p.fire("beforeunload").defaultPrevented, true);
+});
+
+test("the teacher changing the cell back empties the vault; the lock's revert does not", () => {
+    const p = open({ body: grid(cell("E1", "present|")) });
+    p.choose(0, "8");
+    assert.equal(p.kept().length, 1);
+    p.choose(0, "ie");
+    assert.equal(p.kept().length, 0);
+});
+
+test("a vault cell already written by the server is dropped, not sent forever", () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "8");
+    const b = open({ body: grid(cell("E1", "present|8")), store: a.dump() });
+    b.tick(130000);
+    assert.deepEqual(b.kept(), []);
+    assert.equal(b.calls.length, 0);
+});
+
+test("a value changed on the server meanwhile is not overwritten on screen; the server gets the old one to record", () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "8");
+    const b = open({ body: grid(cell("E1", "absent|")), store: a.dump() });
+    assert.equal(b.selects[0].value, "qb");
+    b.tick(130000);
+    assert.equal(b.calls.length, 1);
+    assert.equal(b.calls[0].f.orig__L1__E1, "", "the server sees what the teacher saw → conflict → kept on the list");
+});
+
+test("a refusal without `safe` is retried with growing pauses, never dropped", async () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "8");
+    const b = open({ journal: false, body: "", store: a.dump(), scripts: [VAULT] });
+    b.tick(130000);
+    b.calls[0].reject(fail(502, null));
+    await b.settle();
+    b.tick(3600000);
+    for (let i = 1; i < 20 && b.calls[i]; i += 1) {
+        b.calls[i].reject(fail(502, null));
+        await b.settle();
+        b.tick(3600000);
+    }
+    assert.deepEqual(b.kept(), ["L1__E1=present|8"]);
+    assert.ok(b.calls.length >= 2 && b.calls.length < 20);
+});
+
+test("periodic refresh: only after work, in a quiet moment and with nothing unsent", async () => {
+    const p = open({ body: grid(cell("E1")) });
+    p.tick(1200000);
+    assert.equal(p.reloads.n, 0, "an untouched page is left alone");
+    p.fire("pointerdown", p.w.document.body);
+    p.choose(0, "8");
+    p.tick(900);
+    p.tick(120000);
+    assert.equal(p.reloads.n, 0, "an unanswered save blocks it");
+    p.calls[0].resolve(ok());
+    await p.settle();
+    p.tick(16000);
+    assert.ok(p.reloads.n >= 1);
+    assert.ok(Number(p.w.sessionStorage.getItem("jdIdleLast:o1")) > 0, "the idle clock is carried over");
+});
+
+test("unwritten cells recorded earlier are marked when the page opens", () => {
+    const list = JSON.stringify([{ key: "L1__E2", kind: "mark", text: "q/b", author: "M", reason: "R", at: "23.12.2026 10:55" }]);
+    const p = open({
+        body: `<div data-jd-unwritten data-cell-tpl="{value} {author} {at} {reason}"></div><script id="jd-unwritten-cells" type="application/json">${list}</script>` + grid(cell("E1") + cell("E2")),
+    });
+    assert.ok(p.td(1).classList.contains("jd-cell--unwritten"));
+    assert.equal(p.td(1).title, "q/b M 23.12.2026 10:55 R");
+    assert.equal(p.summary(), "clean");
+});

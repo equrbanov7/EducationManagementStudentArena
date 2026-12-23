@@ -149,3 +149,38 @@ class UnwrittenCellTests(TestCase):
         self.assertEqual(teacher.post(url, {"action": "dismiss", "row": str(row.pk)}).status_code, 404)
         student = self._client(self.enrollment.student)
         self.assertEqual(student.get(reverse("registrar:journal_unwritten")).status_code, 404)
+
+    def test_changing_mind_closes_own_older_row_but_not_another_teachers(self):
+        self._post([(self.old, "absent", "", "")])
+        self._post([(self.old, "present", "9", "")], full_edit_reason="Səhv qeyd")
+        (row,) = self._rows()
+        self.assertEqual(row.resolution, "written")
+        with bypass_rls():
+            other = JournalUnwrittenCell.objects.create(
+                organization=self.org,
+                offering=self.offering,
+                enrollment=self.enrollment,
+                kind="mark",
+                target_id=self.today.pk,
+                author=self.owner,
+                value="absent|",
+                dedupe="x" * 32,
+                first_at=timezone.now(),
+                last_at=timezone.now(),
+            )
+        self._post([(self.today, "present", "8", "")])
+        with bypass_rls():
+            other.refresh_from_db()
+        self.assertIsNone(other.resolved_at)
+
+    def test_html_error_becomes_json_so_the_browser_knows_it_is_kept(self):
+        with mock.patch("apps.registrar.gradebook.save_marks", side_effect=RuntimeError("boom")):
+            response = self._post([(self.today, "present", "8", "")])
+        self.assertEqual(response.status_code, 500)
+        self.assertTrue(response.json()["safe"])
+
+    def test_cells_are_marked_inside_the_journal(self):
+        self._post([(self.old, "absent", "", "")])
+        page = self._client(self.teacher).get(reverse("registrar:journal_detail", args=[self.offering.pk]))
+        self.assertContains(page, 'id="jd-unwritten-cells"')
+        self.assertContains(page, f"{self.old.pk}__{self.enrollment.pk}")

@@ -15,7 +15,7 @@ const { JSDOM } = require("jsdom");
 const ROOT = path.resolve(__dirname, "..", "..");
 const JS = (name) => fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js", name), "utf8");
 const GRID = JS("journal_grid_draft_store.js") + "\n" + JS("journal_grid.js");
-const AUTOSAVE = JS("journal_grid_autosave.js");
+const AUTOSAVE = ["journal_cell_state.js", "journal_vault_link.js", "journal_grid_autosave.js"].map(JS).join("\n");
 const TIMER = JS("journal_cell_lock_timer.js");
 
 // Per-tab qaralama açarı: `jdDraft:<user>:<offering>:t:<tab>`.

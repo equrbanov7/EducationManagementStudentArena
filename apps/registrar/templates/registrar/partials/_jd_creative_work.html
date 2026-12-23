@@ -11,7 +11,7 @@ Kontekst: `creative_work` = creative_work.tab_context (+ bölünmüş jurnalda `
         <span class="jd2-crw-summary">{% blocktrans with n=cw.entered total=cw.rows|length context "registrar.creative_work" %}Yazılıb: {{ n }} / {{ total }}{% endblocktrans %}{% if cw.mean is not None %} · {% trans "Orta" context "registrar.creative_work" %}: {{ cw.mean|floatformat:"-2" }}{% endif %}</span>
     </div>
     <p class="jd2-crw-note">{% trans "Bu fəndə imtahana qədər bal = davamiyyət 10 + midterm 30 + fərdi yaradıcılıq işi 10. Seminar / laboratoriya balları giriş balına düşmür." context "registrar.creative_work" %}</p>
-    {% if can_edit and not correction_mode and not cw.readonly %}<form method="post" action="{% url 'registrar:journal_creative_work_save' offering.id %}" class="jd2-crw-form">{% csrf_token %}{% endif %}
+    {% if can_edit and not correction_mode and not cw.readonly %}<form method="post" action="{% url 'registrar:journal_creative_work_save' offering.id %}" class="jd2-crw-form" data-ems-draft="creative-work">{% csrf_token %}{% endif %}
     <table class="jd2-cw-table jd2-crw-table">
         <thead>
             <tr>

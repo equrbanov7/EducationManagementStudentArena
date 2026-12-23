@@ -58,6 +58,17 @@
                 if (!field.value || sent.indexOf(field.value) < 0) stale[index + ":" + key] = true;
             });
         });
+        // 2026-12-23: bu qaralamada TOXUNULMAMIŞ xana (dəyər = o anda görünən `orig__`) daha köhnə qaralamadakı əsl qeydi
+        // örtmürdü — indi «tutulmuş» sayılmır.
+        var untouched = {};
+        Object.keys(data).forEach(function (name) {
+            var mark = name.indexOf("orig__") === 0;
+            if (!mark && name.indexOf("korig__") !== 0) return;
+            var key = name.slice(name.indexOf("__") + 2);
+            var att = data["att__" + key];
+            var now = mark ? (att ? att + "|" + (data["score__" + key] || "") : "") : data["kscore__" + key] || "";
+            if (now === data[name]) untouched[key] = true;
+        });
         forms.forEach(function (form, index) {
             form.querySelectorAll("input[name], select[name]").forEach(function (field) {
                 if (!(field.name in data)) return;
@@ -66,7 +77,7 @@
                 if (field.hasAttribute("data-jd-orig")) return; // «gördüyüm dəyər» həmişə təzə render olunandır
                 var cell = index + ":" + (cellOf(field.name) || field.name);
                 if (stale[index + ":" + cellOf(field.name)]) return;
-                if (taken[cell]) return;
+                if (taken[cell] || untouched[cellOf(field.name)]) return;
                 mine[cell] = true; // dəyişməsə də: daha köhnə qaralama bu xanaya toxunmasın
                 if (field.value !== data[field.name]) {
                     field.value = data[field.name];

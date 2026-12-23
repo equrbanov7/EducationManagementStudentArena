@@ -75,7 +75,7 @@ göstərilir (dəyişiklik yalnız sənədli düzəlişlə). Mövzu əlavə olun
             {% endfor %}
         </ol>
         {% if can_edit and selfwork_board.can_add_topic %}
-        <form method="post" action="{% url 'registrar:journal_selfwork_action' offering.id %}" class="jd-sw2-add">
+        <form method="post" action="{% url 'registrar:journal_selfwork_action' offering.id %}" class="jd-sw2-add" data-ems-draft="selfwork-topic">
             {% csrf_token %}
             <input type="hidden" name="action" value="add_topic">
             <input type="text" name="topic_title" maxlength="255"

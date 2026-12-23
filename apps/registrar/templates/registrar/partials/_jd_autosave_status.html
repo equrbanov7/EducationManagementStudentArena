@@ -2,6 +2,14 @@
 {% comment %}Avtomatik yadda saxlamanın kiçik vəziyyət mətni (sahib 2026-10-14) — modal YOX, düymənin yanında.
 Mətnlər JS-ə data-atributla ötürülür (xarici .js şablondan keçmir; CSP — inline yoxdur).
 `{n}` — yazılmayan xana sayı (journal_grid_autosave.js əvəz edir).{% endcomment %}
+<span class="jd2-savesum" data-jd-save-summary data-state="loading"
+      data-msg-clean="{% trans 'Hamısı jurnala yazılıb' context 'registrar.journal_autosave' %}"
+      data-msg-pending="{% trans '{n} qeyd yazılır…' context 'registrar.journal_autosave' %}"
+      data-msg-unsaved="{% trans '{n} qeyd HƏLƏ YAZILMAYIB' context 'registrar.journal_autosave' %}"
+      data-msg-held="{% trans '{n} qeyd yazılmadı — «Yazılmamış qeydlər» siyahısında saxlanılıb' context 'registrar.journal_autosave' %}"
+      data-msg-nostore="{% trans '· Bu brauzer məlumatı cihazda saxlaya bilmir: «Hamısı jurnala yazılıb» görünənədək səhifədən çıxmayın.' context 'registrar.journal_autosave' %}"
+      data-msg-asked-ok="{% trans 'Yoxlanıldı: bütün qeydlər jurnala yazılıb.' context 'registrar.journal_autosave' %}"
+      data-msg-asked-bad="{% trans 'Diqqət: {n} qeyd hələ jurnala yazılmayıb. Səbəb «Yadda saxla» düyməsinin yanında göstərilib.' context 'registrar.journal_autosave' %}">{% trans "Jurnal yüklənir… Bu yazı qalırsa, səhifəni yeniləyin." context "registrar.journal_autosave" %}</span>
 <span class="jd2-autosave" data-jd-autosave-status role="status" aria-live="polite"
       data-msg-idle="{% trans 'Dəyişikliklər avtomatik yadda saxlanılır.' context 'registrar.journal_autosave' %}"
       data-msg-saving="{% trans 'Yadda saxlanılır…' context 'registrar.journal_autosave' %}"
@@ -11,7 +19,7 @@ Mətnlər JS-ə data-atributla ötürülür (xarici .js şablondan keçmir; CSP 
       data-msg-retrying="{% trans 'Xəta — yenidən cəhd edilir…' context 'registrar.journal_autosave' %}"
       data-msg-offline="{% trans 'İnternet bağlantısı yoxdur — yazdıqlarınız bu cihazda saxlanılır və bağlantı bərpa olunan kimi avtomatik göndəriləcək. Səhifəni bağlamayın.' context 'registrar.journal_autosave' %}"
       data-msg-failed="{% trans 'Yadda saxlanılmadı — səhifəni yeniləyin. Dəyişikliklər brauzerdə qaralama kimi qalır.' context 'registrar.journal_autosave' %}"
-      data-msg-session="{% trans 'Sessiya başa çatıb — yenidən daxil olun. Yazılmamış xanalar bu brauzerdə qaralama kimi saxlanılıb və girişdən sonra jurnalda bərpa olunacaq.' context 'registrar.journal_autosave' %}">{% trans "Dəyişikliklər avtomatik yadda saxlanılır." context "registrar.journal_autosave" %}</span>
+      data-msg-session="{% trans 'Sessiya başa çatıb — yenidən daxil olun. Yazılmamış xanalar bu brauzerdə qaralama kimi saxlanılıb və girişdən sonra jurnalda bərpa olunacaq.' context 'registrar.journal_autosave' %}"></span>
 <button type="button" class="jd2-autosave-retry" data-jd-autosave-retry hidden>
     <i class="fas fa-rotate-right" aria-hidden="true"></i> {% trans "Yenidən cəhd et" context "registrar.journal_autosave" %}
 </button>

@@ -211,6 +211,8 @@ JS Django şablonundan keçmir, ona görə data-atributla ötürülür).{% endco
     {% include "partials/_session_keepalive.html" %}
     {# Uzun formaların brauzer qaralaması + oflayn mətnləri (form_draft.js, sahib 2026-12-09) — yalnız daxil olmuşa #}
     {% if request.user.is_authenticated %}{% include "partials/_form_draft.html" %}{% endif %}
+    {# Jurnal seyfi: göndərilməmiş jurnal xanaları istənilən səhifədən çatdırılır (sahib 2026-12-23) #}
+    {% include "partials/_journal_vault.html" %}
     <script src="{% static 'js/ems_ajax_init.js' %}?v=20260905-earlyq"></script>
     <script src="{% static 'js/modal_scroll_lock.js' %}?v=20261205-ignore"></script>
     <script src="{% static 'js/burgerMenu.js' %}?v=20260911-1"></script>

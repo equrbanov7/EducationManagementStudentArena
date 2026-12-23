@@ -9,6 +9,7 @@ Mətnlər data-atributlardadır (CSP — inline yoxdur).
      data-minutes="{{ idle_minutes }}"
      data-msg-saving="{% trans 'Dəyişikliklər yadda saxlanılır…' context 'registrar.journal_idle' %}"
      data-msg-saved="{% trans 'Bütün dəyişikliklər yadda saxlanılıb.' context 'registrar.journal_idle' %}"
+     data-msg-held="{% trans 'Bəzi qeydlər jurnala yazılmadı — onlar «Yazılmamış qeydlər» siyahısında saxlanılıb.' context 'registrar.journal_idle' %}"
      data-msg-unsaved="{% trans 'Bəzi xanalar yadda saxlanılmadı — onlar bu brauzerdə qaralama kimi qalıb və «Davam et» basanda bərpa olunacaq.' context 'registrar.journal_idle' %}">
     <div class="jd-idle__dialog" role="dialog" aria-modal="true" aria-labelledby="jd-idle-title" aria-describedby="jd-idle-text">
         <span class="jd-idle__icon" aria-hidden="true"><i class="fas fa-lock"></i></span>
@@ -23,5 +24,5 @@ Mətnlər data-atributlardadır (CSP — inline yoxdur).
         </div>
     </div>
 </div>
-<script src="{% static 'registrar/js/journal_idle_close.js' %}?v=20261027-1"></script>
+<script src="{% static 'registrar/js/journal_idle_close.js' %}?v=20261223-1"></script>
 {% endif %}

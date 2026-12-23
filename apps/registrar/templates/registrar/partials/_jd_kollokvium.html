@@ -70,7 +70,7 @@ müəllimə açıqdır (0–10; yazılmış bal jurnal balının redaktə müdd�
                         <span class="jd2-stu-name" data-jd-hint-name>{{ row.student|journal_name }}</span>
                     </td>
                     {% for cell in row.cells %}
-                    <td class="jd2-cell">
+                    <td data-jd-cell="{{ cell.component.id }}__{{ row.enrollment.id }}" class="jd2-cell">
                         {% if correction_mode %}
                         {# Düzəliş rejimi: kollokvium xanası → sənədli düzəliş düyməsi (correction.js). #}
                         <button type="button" class="jd2-ro jd2-kcorr {% if cell.score is not None %}jd2-ro--ie{% else %}jd2-ro--empty{% endif %}{% if cell.corrected %} corr-fixed{% endif %}"

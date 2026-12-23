@@ -129,7 +129,9 @@ def action(request):
                 pgettext(_CTX, "%(n)s xanada artıq başqa qeyd var — üzərinə yazılmadı.") % {"n": result["occupied"]},
             )
         if result["refused"]:
-            messages.warning(request, pgettext(_CTX, "%(n)s qeyd jurnal qaydası ilə yazılmadı.") % {"n": result["refused"]})
+            messages.warning(
+                request, pgettext(_CTX, "%(n)s qeyd jurnal qaydası ilə yazılmadı.") % {"n": result["refused"]}
+            )
         if not any(result.values()):
             messages.warning(request, pgettext(_CTX, "Midterm balını İmtahan Mərkəzi yazır."))
         return back

@@ -25,8 +25,10 @@
     var LOCK_GAP_MS = 30000;
     var SETTLE_MS = 1500; // başqa vərəqin yazısı commit olunsun
     var RETRY_MS = 5000;
+    var PERIOD_MS = 600000;
+    var QUIET_MS = 60000;
     var tabId = String(Date.now()) + "-" + String(Math.random()).slice(2, 8);
-    var state = { stale: false, timer: 0, channel: null };
+    var state = { stale: false, timer: 0, channel: null, opened: Date.now(), touched: 0 };
 
     function offering() {
         var page = document.querySelector(".jd-page");
@@ -47,6 +49,8 @@
 
     // Yazılmamış xana yoxdur, uçuşda sorğu yoxdur.
     function clean() {
+        var guard = window.EMSJournalFormGuard; // avtomatik yazılmayan formada göndərilməmiş dəyişiklik (2026-12-23)
+        if (guard && guard.dirty()) return false;
         var api = autosave();
         if (!api) return true;
         return forms().every(function (form) {
@@ -68,7 +72,7 @@
     // İstifadəçi bir şey edir — reload onu kəsməsin.
     function interacting() {
         var root = document.documentElement;
-        if (root.classList.contains("jd-idle-locked") || root.classList.contains("ems-modal-open")) return true;
+        if (root.classList.contains("jd-idle-locked") || root.classList.contains("jd-tab-locked") || root.classList.contains("ems-modal-open")) return true;
         // Açıq pəncərə: özü və heç bir valideyni `hidden` deyil (kartlar gizli `.jd-modal` içində durur).
         var open = Array.prototype.some.call(document.querySelectorAll(".jd-modal, [aria-modal='true'], dialog[open]"), function (el) {
             return !el.closest("[hidden]");
@@ -160,6 +164,21 @@
         state.timer = window.setTimeout(tryRefresh, RETRY_MS);
     }
 
+    // ── Vaxtaşırı yenilənmə (sahib 2026-12-23: «bir müddətdən sonra səhifə refresh edə bilər») ──────────
+    // Səhifə açılandan sonra iş görülübsə və PERIOD_MS keçibsə — sakit anda (QUIET_MS toxunuş yoxdur, yazılmamış xana
+    // yoxdur) bazadakı vəziyyət yenidən göstərilir. İş görülməyən vərəq yenilənmir; hərəkətsizlik saatı itmir
+    // (`jdIdleLast` — journal_idle_close.js ondan davam edir).
+    function periodic() {
+        var now = Date.now();
+        if (!offering() || !forms().length || !state.touched) return;
+        if (now - state.opened < PERIOD_MS || now - state.touched < QUIET_MS) return;
+        if (!online() || stuck() || !clean() || interacting()) return;
+        try {
+            window.sessionStorage.setItem(storageKey("jdIdleLast"), String(state.touched));
+        } catch (err) { /* ignore */ }
+        reload(false);
+    }
+
     function received(msg) {
         if (!msg || msg.tab === tabId || msg.offering !== offering()) return;
         state.stale = true;
@@ -172,6 +191,7 @@
         announce: announce,
         received: received,
         tryRefresh: tryRefresh,
+        periodic: periodic,
         isStale: function () {
             return state.stale;
         },
@@ -199,6 +219,12 @@
                 received(JSON.parse(event.newValue));
             } catch (err) { /* ignore */ }
         });
+        ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (type) {
+            document.addEventListener(type, function () {
+                state.touched = Date.now();
+            }, { capture: true, passive: true });
+        });
+        window.setInterval(periodic, 15000);
         document.addEventListener("jd:autosave-saved", announce);
         // «Yadda saxla» (tam POST) — server yazır, digər vərəqlər SETTLE_MS sonra yenilənir.
         document.addEventListener("submit", function (event) {

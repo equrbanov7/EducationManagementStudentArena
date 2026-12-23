@@ -1,0 +1,140 @@
+/* Jurnalın vəziyyət zolağı (sahib 2026-12-23: «jurnalda nələr save olunub, nələr olunmayıb görünsün»).
+
+   * `[data-jd-save-summary]` — dəqiq saylar: «Hamısı jurnala yazılıb» / «N qeyd yazılır» / «N qeyd HƏLƏ YAZILMAYIB».
+     «Yazılıb» yalnız serverin cavabından sonra deyilir (journal_grid_autosave.js `changed` / `heldCells` / `parkedCells`).
+   * Xana işarələri: `jd-cell--pending` (hələ yazılmayıb), `jd-cell--written` (indicə yazıldı), `jd-cell--unwritten`
+     (server yazmayıb, «Yazılmamış qeydlər»dədir — səhifə yenilənəndə də görünür: `#jd-unwritten-cells` JSON-u).
+   * «Yadda saxla» — səhifəni tərk etmir: bütün gözləyən xanaları göndərir, nəticəni SERVERİN cavabı ilə deyir. Avtomatik
+     yazı skripti işləmirsə düymə əvvəlki kimi tam POST edir.
+   CSP: inline yoxdur; mətnlər zolağın data-atributlarındadır. Xarici HTML yazılmır (textContent / title). */
+(function () {
+    "use strict";
+
+    var FORM = "form[data-jd-autosave]";
+    var MARKS = ["jd-cell--pending", "jd-cell--unwritten"];
+    var asked = new WeakSet(); // «Yadda saxla» basılıb, nəticə gözlənilir
+    var before = new WeakMap(); // form → əvvəlki anda yazılmamış xanalar («indicə yazıldı» işarəsi üçün)
+
+    function auto() {
+        return window.EMSJournalAutosave || null;
+    }
+
+    function text(el, key, count) {
+        return (el.getAttribute("data-msg-" + key) || "").replace("{n}", String(count));
+    }
+
+    function toast(message, kind) {
+        if (message && window.EMSToast && typeof window.EMSToast.show === "function") window.EMSToast.show(message, kind, 9000);
+    }
+
+    // Serverin yadda saxladığı, amma jurnala düşməyən xanalar (səhifə açılanda).
+    function stored() {
+        var el = document.getElementById("jd-unwritten-cells");
+        try {
+            return el ? JSON.parse(el.textContent) || [] : [];
+        } catch (err) {
+            return [];
+        }
+    }
+
+    function markStored() {
+        var root = document.querySelector("[data-jd-unwritten]");
+        if (!root) return;
+        stored().forEach(function (item) {
+            var prefix = item.kind === "midterm" ? "korig__" : "orig__";
+            var field = document.querySelector('input[data-jd-orig][name="' + prefix + item.key + '"]');
+            var cell = field ? field.closest("td") : document.querySelector('[data-jd-cell="' + item.key + '"]');
+            if (!cell) return;
+            cell.classList.add("jd-cell--unwritten");
+            cell.title = (root.getAttribute("data-cell-tpl") || "")
+                .replace("{value}", item.text)
+                .replace("{author}", item.author)
+                .replace("{at}", item.at)
+                .replace("{reason}", item.reason);
+        });
+    }
+
+    function paint(form, open, held) {
+        var api = window.EMSJournalCell;
+        var last = before.get(form) || [];
+        last.forEach(function (select) {
+            var cell = api.cell(select);
+            if (!cell) return;
+            MARKS.forEach(function (name) {
+                cell.classList.remove(name);
+            });
+            if (open.indexOf(select) < 0 && held.indexOf(select) < 0 && !select.disabled && !cell.classList.contains("jd-cell--conflict")) {
+                cell.classList.add("jd-cell--written");
+                window.setTimeout(function () {
+                    cell.classList.remove("jd-cell--written");
+                }, 2500);
+            }
+        });
+        open.forEach(function (select) {
+            api.cell(select).classList.remove("jd-cell--written");
+            api.cell(select).classList.add("jd-cell--pending");
+        });
+        held.forEach(function (select) {
+            api.cell(select).classList.add("jd-cell--unwritten");
+        });
+        before.set(form, open.concat(held));
+    }
+
+    function update(form) {
+        var api = auto();
+        var bar = form.querySelector("[data-jd-save-summary]");
+        if (!api || !bar) return;
+        var st = api.state(form);
+        var open = api.changed(form, st);
+        var held = api.heldCells(form);
+        var vault = window.EMSJournalUnsent;
+        var trouble = st.stopped || st.attempts > 0 || api.parkedCells(form).length > 0;
+        var kind = open.length ? (trouble ? "unsaved" : "pending") : held.length ? "held" : "clean";
+        paint(form, open, held);
+        var label = text(bar, kind, open.length || held.length);
+        if (open.length && vault && vault.enabled() && vault.failed()) label += " " + text(bar, "nostore", 0);
+        if (bar.textContent !== label) bar.textContent = label;
+        bar.setAttribute("data-state", kind);
+        if (asked.has(form) && !api.busy(form)) {
+            asked.delete(form);
+            if (kind === "clean") toast(text(bar, "asked-ok", 0), "success");
+            else toast(text(bar, kind === "held" ? "held" : "asked-bad", open.length || held.length), "warning");
+        }
+    }
+
+    function updateAll() {
+        Array.prototype.forEach.call(document.querySelectorAll(FORM), update);
+    }
+
+    // CAPTURE: digər «submit» işləyiciləri (qaralama, ikiqat göndəriş qapısı, avtomatik yazını dayandıran) işə düşmür.
+    function onSubmit(event) {
+        var form = event.target;
+        var api = auto();
+        if (!form || !form.matches || !form.matches(FORM) || !api || typeof api.saveNow !== "function") return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        asked.add(form);
+        api.saveNow(form);
+        update(form);
+    }
+
+    if (!window.EMSReady) return;
+    window.EMSReady(function () {
+        markStored();
+        updateAll();
+    });
+    var wire = function () {
+        document.addEventListener("submit", onSubmit, true);
+        ["jd:autosave-state", "jd:autosave-refused"].forEach(function (name) {
+            document.addEventListener(name, function (event) {
+                var form = event.target && event.target.closest ? event.target.closest(FORM) : null;
+                if (form) window.setTimeout(function () { update(form); }, 0); // cavabın bütün xanaları emal olunsun
+            });
+        });
+        window.addEventListener("offline", updateAll);
+        window.addEventListener("online", updateAll);
+    };
+    if (window.EMSReady.once) window.EMSReady.once("journal-savebar", wire);
+    else wire();
+    window.EMSJournalSavebar = { update: update };
+})();

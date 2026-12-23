@@ -92,7 +92,10 @@ def watch(request, offering, kind) -> None:
     if len(cells) > MAX_CELLS:
         logger.error("journal unwritten: too many cells offering=%s n=%s", offering.pk, len(cells))
         return
-    run_after_view(lambda response: _settle(request.user, offering, kind, cells, response))
+    # View-as rejimində yazan ƏSL şəxsdir (audit damğası ilə eyni qayda) — sətir təqlid edilən müəllimin adına düşmür.
+    author = getattr(request, "real_user", None) if getattr(request, "is_view_as", False) else None
+    autosave = request.POST.get("autosave") == "1"
+    run_after_view(lambda response: _settle(author or request.user, offering, kind, cells, response, autosave))
 
 
 def midterm_gate(request, offering):
@@ -162,14 +165,16 @@ def _labels(offering, kind, targets) -> dict:
     if kind == "mark":
         lessons = Lesson.objects.filter(offering=offering, pk__in=targets)
         return {row.pk: f"{row.date:%d.%m.%Y} · {row.get_kind_display()}"[:120] for row in lessons}
-    return {row.pk: str(row.name)[:120] for row in AssessmentComponent.objects.filter(offering=offering, pk__in=targets)}
+    return {
+        row.pk: str(row.name)[:120] for row in AssessmentComponent.objects.filter(offering=offering, pk__in=targets)
+    }
 
 
 def _dedupe(kind, ids, user_id) -> str:
     return hashlib.md5(f"{kind}:{ids[0]}:{ids[1]}:{user_id}".encode(), usedforsecurity=False).hexdigest()
 
 
-def _settle(user, offering, kind, cells, response) -> None:
+def _settle(user, offering, kind, cells, response, autosave=False) -> None:
     from core.rls import bypass_rls
 
     from .models import Enrollment, JournalUnwrittenCell
@@ -179,18 +184,29 @@ def _settle(user, offering, kind, cells, response) -> None:
     with transaction.atomic(), bypass_rls():
         done = _in_db(offering, kind, cells)
         if done:
-            resolve_written(offering, kind, done)
+            resolve_written(offering, kind, {ids: cells[ids][1] for ids in done}, author=user)
         lost = [ids for ids in cells if ids not in done]
         if lost:
+            # Tələbə arada başqa qrupa / alt qrupa keçirilə bilər (qeydiyyatı başqa jurnaldadır) — qeyd yenə saxlanır.
             known = set(
-                Enrollment.objects.filter(offering=offering, pk__in={ids[1] for ids in lost}).values_list("pk", flat=True)
+                Enrollment.objects.filter(
+                    offering__organization_id=offering.organization_id, pk__in={ids[1] for ids in lost}
+                ).values_list("pk", flat=True)
             )
+            gone = [ids for ids in lost if ids[1] not in known]
+            if gone:
+                logger.warning(
+                    "journal unwritten: enrollment is gone offering=%s user=%s cells=%s",
+                    offering.pk,
+                    user.pk,
+                    {cells[ids][0]: cells[ids][1] for ids in gone[:50]},
+                )
             labels = _labels(offering, kind, {ids[0] for ids in lost})
             now = timezone.now()
             rows = []
             for ids in lost:
                 if ids[1] not in known:
-                    continue  # başqa jurnalın / uydurma id-si — saxlanmır
+                    continue  # qeydiyyat silinib / uydurma id — yalnız log-da
                 key, value, seen = cells[ids]
                 reason, detail = each.get(key, (code, text))
                 rows.append(
@@ -218,24 +234,39 @@ def _settle(user, offering, kind, cells, response) -> None:
                 update_fields=["value", "seen_value", "target_label", "reason", "reason_text", "last_at"],
                 batch_size=500,
             )
+    if body is None and autosave and response is not None:
+        # HTML cavab (404 / 403 / 500 səhifəsi, yönləndirmə): brauzer də bilsin ki, qeyd serverdə saxlanıb.
+        body = {"ok": not lost, "code": code, "message": ""}
+        response["Content-Type"] = "application/json"
+        if 300 <= response.status_code < 400:
+            del response["Location"]
+            response.status_code = 409 if lost else 200
     if body is not None:
         body["safe"] = True
         body["unwritten_cells"] = [cells[ids][0] for ids in lost]
         response.content = json.dumps(body)
 
 
-def resolve_written(offering, kind, ids_set, *, by_user=None, resolution="written") -> int:
-    """Bu xanaların açıq sətirlərini bağlayır (dəyər artıq jurnaldadır)."""
+def resolve_written(offering, kind, written, *, author=None, by_user=None, resolution="written") -> int:
+    """``written`` = ``{(hədəf, qeydiyyat): bazadakı dəyər}`` — bu xanaların açıq sətirlərini bağlayır.
+
+    Bağlanır: eyni dəyər (kim yazıbsa) və ya müəllifin ÖZ köhnə sətri (fikrini dəyişib başqa dəyər yazıb). Başqa
+    müəllimin fərqli dəyəri açıq qalır — onu RİM görməlidir."""
     from .models import JournalUnwrittenCell
 
     rows = JournalUnwrittenCell.objects.filter(
         offering=offering,
         kind=kind,
         resolved_at__isnull=True,
-        target_id__in={ids[0] for ids in ids_set},
-        enrollment_id__in={ids[1] for ids in ids_set},
-    ).values_list("pk", "target_id", "enrollment_id")
-    pks = [pk for pk, target, enrollment in rows if (target, enrollment) in ids_set]
+        target_id__in={ids[0] for ids in written},
+        enrollment_id__in={ids[1] for ids in written},
+    ).values_list("pk", "target_id", "enrollment_id", "value", "author_id")
+    same = _same_mark if kind == "mark" else kollokvium_version._same_text
+    pks = []
+    for pk, target, enrollment, value, author_id in rows:
+        now = written.get((target, enrollment))
+        if now is not None and (same(value, now) or (author is not None and author_id == author.pk)):
+            pks.append(pk)
     return close_rows(pks, by_user=by_user, resolution=resolution) if pks else 0
 
 
@@ -269,6 +300,27 @@ def visible_rows(user, organization):
 
     rows = JournalUnwrittenCell.objects.filter(organization=organization)
     return rows if can_manage(user, organization) else rows.filter(author=user)
+
+
+def open_cells(user, offering) -> list[dict]:
+    """Jurnalın içində işarələnən xanalar: müəllimə öz yazılmamış qeydləri, RİM-ə hamınınkı."""
+    rows = (
+        visible_rows(user, offering.organization)
+        .filter(offering=offering, resolved_at__isnull=True)
+        .select_related("author")
+        .order_by("last_at")[:500]
+    )
+    return [
+        {
+            "key": f"{row.target_id}__{row.enrollment_id}",
+            "kind": row.kind,
+            "text": value_text(row.kind, row.value),
+            "author": (row.author.get_full_name() or row.author.username) if row.author else "",
+            "reason": reason_label(row),
+            "at": timezone.localtime(row.last_at).strftime("%d.%m.%Y %H:%M"),
+        }
+        for row in rows
+    ]
 
 
 def value_text(kind, value) -> str:
@@ -340,9 +392,7 @@ def restore(rows, *, by_user, request) -> dict:
                         continue
                 status, _sep, score = row.value.partition("|")
                 sent[ids] = row.value
-                entries.append(
-                    {"lesson_id": ids[0], "enrollment_id": ids[1], "status": status, "score": score}
-                )
+                entries.append({"lesson_id": ids[0], "enrollment_id": ids[1], "status": status, "score": score})
             if not entries:
                 continue
             names = sorted({row.author.get_full_name() or row.author.username for row in group if row.author})
@@ -359,7 +409,13 @@ def restore(rows, *, by_user, request) -> dict:
             )
             done = _in_db(offering, "mark", {ids: ("", value, "") for ids, value in sent.items()})
             if done:
-                resolve_written(offering, "mark", done, by_user=by_user, resolution=UnwrittenResolution.RESTORED)
+                resolve_written(
+                    offering,
+                    "mark",
+                    {ids: sent[ids] for ids in done},
+                    by_user=by_user,
+                    resolution=UnwrittenResolution.RESTORED,
+                )
             result["restored"] += len(done)
             result["refused"] += len(sent) - len(done)
     return result

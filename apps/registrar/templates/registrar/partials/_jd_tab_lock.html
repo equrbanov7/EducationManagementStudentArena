@@ -1,0 +1,17 @@
+{% load static i18n %}{% comment %}
+«Bir jurnal — bir vərəq» (sahib 2026-12-23) — `registrar/js/journal_tab_lock.js`. Görünüş `.jd-idle` ilə eynidir.
+{% endcomment %}
+<div class="jd-idle" data-jd-tablock hidden>
+    <div class="jd-idle__dialog" role="dialog" aria-modal="true" aria-labelledby="jd-tablock-title" aria-describedby="jd-tablock-text">
+        <span class="jd-idle__icon" aria-hidden="true"><i class="fas fa-clone"></i></span>
+        <h2 class="jd-idle__title" id="jd-tablock-title">{% trans "Bu jurnal başqa vərəqdə açıqdır" context "registrar.journal_tablock" %}</h2>
+        <p class="jd-idle__text" id="jd-tablock-text">{% trans "Yazılanlar qarışmasın deyə jurnal eyni vaxtda yalnız bir vərəqdə doldurulur. «Burada davam et» basanda o biri vərəq yazdıqlarını yadda saxlayıb bağlanacaq." context "registrar.journal_tablock" %}</p>
+        <div class="jd-idle__actions">
+            <button type="button" class="btn btn-primary" data-jd-tablock-take>
+                <i class="fas fa-arrow-right-to-bracket" aria-hidden="true"></i> {% trans "Burada davam et" context "registrar.journal_tablock" %}
+            </button>
+            <a class="btn btn-outline-secondary" href="{% url 'registrar:journal_list' %}">{% trans "Jurnallar siyahısı" context "registrar.journal_idle" %}</a>
+        </div>
+    </div>
+</div>
+<script src="{% static 'registrar/js/journal_tab_lock.js' %}?v=20261223-1"></script>
