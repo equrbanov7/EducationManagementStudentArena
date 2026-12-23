@@ -212,6 +212,7 @@ test("«İmtina et» returns the waiting cell to the saved value and clears the 
     p.calls[0].reject(reasonError(["L1__E2"]));
     await p.settle();
     p.doc.querySelector("[data-jd-fe-cancel]").click();
+    p.doc.querySelector(".jd-sw-del__ok").click(); // təsdiq
     p.tick(900);
     assert.equal(p.selects[1].value, "");
     assert.equal(p.calls.length, 1);

@@ -339,6 +339,7 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
             {% if can_edit and journal.lessons %}
             <div class="jd2-savebar">
                 {% if not correction_mode %}{% include "registrar/partials/_jd_autosave_status.html" %}{% endif %}
+                {% if full_edit_active and not correction_mode %}{# Səbəb pəncərəsi bağlanıb, qeydlər gözləyir (sahib 2026-12-23) #}<button type="button" class="jd2-fe-reopen" data-jd-fe-reopen data-label="{% trans 'Səbəb yaz ({n})' context 'registrar.journal_full_edit' %}" hidden><i class="fas fa-pen" aria-hidden="true"></i> <span data-jd-fe-reopen-text></span></button>{% endif %}
                 <button type="submit" class="jd2-save-btn"><i class="fas fa-floppy-disk"></i> {% trans "Yadda saxla" context "registrar.journal" %}</button>
             </div>
             {% endif %}

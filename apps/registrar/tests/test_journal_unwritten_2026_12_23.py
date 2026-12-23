@@ -327,3 +327,64 @@ class UnwrittenCellTests(TestCase):
         page = self._client(self.teacher).get(reverse("registrar:journal_detail", args=[self.offering.pk]))
         self.assertContains(page, 'id="jd-unwritten-cells"')
         self.assertContains(page, f"{self.old.pk}__{self.enrollment.pk}")
+
+    # ── Üçüncü yoxlama: səbəb pəncərəsi cavabsız qalıb, jurnal başqa cihazda açılıb ──
+
+    def _page(self, user=None):
+        return self._client(user or self.teacher).get(reverse("registrar:journal_detail", args=[self.offering.pk]))
+
+    def test_own_open_rows_are_on_the_journal_page_with_lesson_student_and_action(self):
+        self._post([(self.old, "absent", "", "")])
+        page = self._page()
+        (item,) = self._cells()
+        self.assertEqual((item["value"], item["seen"], item["mine"]), ("absent|", "", True))
+        self.assertIn(f"{self.old.date:%d.%m.%Y}", item["label"])
+        self.assertTrue(item["student"])
+        self.assertContains(page, "data-jd-unwritten-save")
+        self.assertContains(page, item["student"])
+        self.assertContains(page, "journal_unwritten_banner.js")
+        self.assertContains(page, "data-jd-fe-reopen")
+
+    def _cells(self, user=None):
+        from apps.registrar.journal_unwritten import open_cells
+
+        with bypass_rls():
+            return open_cells(user or self.teacher, self.offering)
+
+    @override_settings(JOURNAL_TEACHER_FULL_EDIT=False)
+    def test_without_the_restore_mode_the_banner_has_no_action(self):
+        self._post([(self.old, "absent", "", "")])
+        page = self._page()
+        self.assertContains(page, "data-jd-unwritten-item")
+        self.assertNotContains(page, "data-jd-unwritten-save")
+
+    def test_the_stored_cell_resent_with_a_reason_is_written_and_leaves_the_banner(self):
+        self._post([(self.old, "absent", "", "")])
+        (item,) = self._cells()
+        status, _sep, score = item["value"].partition("|")
+        body = self._post([(self.old, status, score, item["seen"])], full_edit_reason="İnternet yox idi").json()
+        self.assertEqual((body["written"], body["unwritten_cells"]), (1, []))
+        with bypass_rls():
+            self.assertEqual(LessonMark.objects.get(lesson=self.old, enrollment=self.enrollment).status, "absent")
+        self.assertEqual(self._cells(), [])
+
+    def test_a_journal_without_open_rows_costs_one_query_and_rows_do_not_add_more(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        with bypass_rls(), CaptureQueriesContext(connection) as empty:
+            self.assertEqual(self._cells(), [])
+        self._post([(self.old, "absent", "", "")])
+        self._cells()
+        with bypass_rls(), CaptureQueriesContext(connection) as one:
+            self.assertEqual(len(self._cells()), 1)
+        lessons = [self._lesson(TODAY() - timedelta(days=day)) for day in (21, 22, 23)]
+        self._post([(lesson, "absent", "", "") for lesson in lessons])
+        with bypass_rls(), CaptureQueriesContext(connection) as many:
+            self.assertEqual(len(self._cells()), 4)
+
+        def table(captured):
+            return [q for q in captured.captured_queries if 'FROM "' in q["sql"]]
+
+        self.assertEqual(len(table(empty)), 1)
+        self.assertEqual(len(table(many)), len(table(one)))

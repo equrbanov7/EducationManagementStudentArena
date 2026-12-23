@@ -538,6 +538,7 @@
         var body = triggerForm.getAttribute("data-confirm-body") || "";
         var detail = triggerForm.getAttribute("data-confirm-detail") || "";
         var okLabel = triggerForm.getAttribute("data-confirm-ok") || gettext("Təsdiqlə");
+        var backLabel = triggerForm.getAttribute("data-confirm-cancel"); // verilibsə təhlükəsiz seçim fokuslanır
         var existing = document.querySelector(".jd-sw-del-overlay");
         if (existing) { existing.parentNode.removeChild(existing); }
         var overlay = document.createElement("div");
@@ -549,7 +550,7 @@
             (detail ? '<div class="jd-sw-del__topic">' + escapeHtml(detail) + '</div>' : '') +
             (body ? '<p class="jd-sw-del__body">' + escapeHtml(body) + '</p>' : '') +
             '<div class="jd-sw-del__actions">' +
-            '<button type="button" class="jd-sw-del__cancel">' + gettext("Ləğv et") + '</button>' +
+            '<button type="button" class="jd-sw-del__cancel">' + escapeHtml(backLabel || gettext("Ləğv et")) + '</button>' +
             '<button type="button" class="jd-sw-del__ok">' + escapeHtml(okLabel) + '</button>' +
             '</div></div>';
         function close() { if (overlay.parentNode) { overlay.parentNode.removeChild(overlay); } }
@@ -568,7 +569,7 @@
             if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); }
         });
         document.body.appendChild(overlay);
-        overlay.querySelector(".jd-sw-del__ok").focus();
+        overlay.querySelector(backLabel ? ".jd-sw-del__cancel" : ".jd-sw-del__ok").focus();
     }
 
     document.addEventListener("submit", function (event) {

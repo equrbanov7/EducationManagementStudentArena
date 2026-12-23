@@ -56,6 +56,19 @@
         });
     }
 
+    // Siyahıdakı sətir bağlanıb (yazılıb / imtina edilib) — qırmızı çərçivə qalmasın.
+    function unlist(event) {
+        var detail = event.detail || {};
+        (detail.cells || []).forEach(function (key) {
+            var field = document.querySelector('input[data-jd-orig][name="' + (detail.kind === "midterm" ? "korig__" : "orig__") + key + '"]');
+            var cell = field ? field.closest("td") : document.querySelector('[data-jd-cell="' + key + '"]');
+            if (!cell || !listed.delete(cell)) return;
+            cell.classList.remove("jd-cell--unwritten");
+            cell.removeAttribute("title");
+        });
+        updateAll();
+    }
+
     function paint(form, open, held) {
         var api = window.EMSJournalCell;
         var last = before.get(form) || [];
@@ -103,10 +116,12 @@
         var link = window.EMSJournalVaultLink;
         var alone = link ? link.waiting(form).length : 0; // yalnız brauzer seyfində (kilidlənib / vərəqdə görünmür)
         var missing = open.length + alone;
-        var trouble = alone > 0 || st.stopped || st.attempts > 0 || api.parkedCells(form).length > 0;
+        var parked = api.parkedCells(form).length;
+        var trouble = alone > 0 || st.stopped || st.attempts > 0 || parked > 0;
         var kind = missing ? (trouble ? "unsaved" : "pending") : kept ? "held" : "clean";
         paint(form, open, held);
-        var label = text(bar, kind, missing || kept);
+        // Yalnız səbəb gözləyir («Data bərpası», journal_full_edit.js) — müəllim nə etməli olduğunu görsün.
+        var label = (parked && parked === missing && text(bar, "reason", parked)) || text(bar, kind, missing || kept);
         if (missing && vault && vault.enabled() && vault.failed()) label += " " + text(bar, "nostore", 0);
         if (bar.textContent !== label) bar.textContent = label;
         bar.setAttribute("data-state", kind);
@@ -148,6 +163,7 @@
             });
         });
         document.addEventListener("jd:vault-changed", updateAll);
+        document.addEventListener("jd:unwritten-closed", unlist);
         window.addEventListener("offline", updateAll);
         window.addEventListener("online", updateAll);
     };

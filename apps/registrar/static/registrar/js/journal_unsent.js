@@ -196,12 +196,16 @@
         write(entry.key, now);
     }
 
-    function send(entries, done) {
+    // `extra` — bütün sorğuya qoşulan sahələr (journal_unwritten_banner.js: yazılan səbəb).
+    function send(entries, done, extra) {
         var body = new FormData();
         body.append("csrfmiddlewaretoken", (window.EMSCore.getCsrfToken && window.EMSCore.getCsrfToken()) || "");
         if (entries[0].kind === "mark") body.append("action", "save_marks");
         body.append("autosave", "1");
         body.append("page_user", user());
+        Object.keys(extra || {}).forEach(function (name) {
+            body.append(name, extra[name]);
+        });
         entries.forEach(function (entry) {
             Object.keys(entry.f).forEach(function (name) {
                 body.append(name, entry.f[name]);
@@ -211,7 +215,7 @@
         var settle = function (data) {
             if (!data || typeof data !== "object" || data.safe !== true) {
                 entries.forEach(later);
-                return done(0, 0);
+                return done(0, 0, 0, null);
             }
             var unkept = data.unkept_cells || []; // heç yerdə saxlanmayıb — brauzerdə qalır
             entries.forEach(function (entry) {
@@ -220,7 +224,7 @@
             });
             var missed = (data.unwritten_cells || []).length;
             var stayed = (data.uncleared_cells || []).length;
-            return done(entries.length - missed - stayed, missed - unkept.length, stayed);
+            return done(entries.length - missed - stayed, missed - unkept.length, stayed, data);
         };
         var options = { method: "POST", body: body };
         if (typeof window.AbortController === "function") {
@@ -261,12 +265,45 @@
         window.EMSToast.show(text.replace("{n}", String(count)), "warning", 30000);
     }
 
+    // «Yazılmamış qeydlər»dəki öz sətirləri eyni ünvana, eyni qaydalarla yenidən göndərilir. `done(yazılan açarlar,
+    // serverin cavab vermədiyi xana sayı)`; yazılan sətri server özü bağlayır (journal_unwritten.py `watch`).
+    function deliver(entries, extra, done) {
+        var queue = [];
+        for (var i = 0; i < entries.length; i += CHUNK) queue.push(entries.slice(i, i + CHUNK));
+        var written = [];
+        var silent = 0;
+        var kept = 0;
+        (function next() {
+            if (!queue.length) {
+                toast(written.length, kept);
+                return done(written, silent);
+            }
+            var part = queue.shift();
+            return send(
+                part,
+                function (a, b, c, data) {
+                    if (!data) silent += part.length;
+                    else {
+                        var missed = (data.unwritten_cells || []).concat(data.unkept_cells || [], data.uncleared_cells || []);
+                        part.forEach(function (entry) {
+                            if (missed.indexOf(entry.cell) < 0) written.push(entry.cell);
+                            else kept += 1;
+                        });
+                    }
+                    next();
+                },
+                extra
+            );
+        })();
+    }
+
     // Müəllim yazılmayan qeydindən imtina edib — serverdəki öz sətri bağlanır (bağlantı yoxdursa bir neçə dəfə cəhd).
     // `age` — imtinanın yaşı: gec çatanda ondan SONRA yazılan qeydi bağlamır.
     function withdraw(off, kind, cells, tries, at) {
         var el = root();
         var target = el && el.getAttribute("data-withdraw-url");
         if (!target || !cells.length) return;
+        if (!tries) document.dispatchEvent(new CustomEvent("jd:unwritten-closed", { detail: { kind: kind, cells: cells } }));
         var body = new FormData();
         body.append("csrfmiddlewaretoken", (window.EMSCore.getCsrfToken && window.EMSCore.getCsrfToken()) || "");
         body.append("offering", off);
@@ -352,6 +389,7 @@
         adoptDraft: adoptDraft,
         flush: flush,
         withdraw: withdraw,
+        deliver: deliver,
         busy: function () {
             return state.busy;
         },

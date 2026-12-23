@@ -2,19 +2,24 @@
 {% comment %}«Data bərpası» rejimi (RİM «Sistem tənzimləmələri» → journal.teacher_full_edit, sahib 2026-10-27).
 Xanalar üçün SƏBƏB dialoqu (izah banneri sahib 2026-12-19 qərarı ilə silindi). Dialoqu avtomatik yadda saxlamanın 409 «reason_required» cavabı açır
 (journal_full_edit.js); yazılan səbəb grid formasının gizli `full_edit_reason` sahəsinə düşür və təkrar göndərilir.
+Fon, ✕ və Escape pəncərəni yalnız GİZLƏDİR; gözləyən qeydləri yalnız təsdiqlənən «İmtina et» silir (sahib 2026-12-23).
 Dərs modalında səbəb ayrıca sahədədir (_jd_lesson_modal.html). Server həlledicidir — klientə etibar edilmir.{% endcomment %}
 <div class="jd-modal" data-jd-fe-dialog hidden
-     data-msg-reverted="{% trans 'Səbəb yazılmadı — {n} köhnə xana əvvəlki dəyərinə qaytarıldı. Digər qeydlər yadda saxlanılır.' context 'registrar.journal_full_edit' %}">
-    <div class="jd-modal-backdrop" data-jd-fe-cancel></div>
+     data-msg-reverted="{% trans 'Səbəb yazılmadı — {n} köhnə xana əvvəlki dəyərinə qaytarıldı. Digər qeydlər yadda saxlanılır.' context 'registrar.journal_full_edit' %}"
+     data-discard-title="{% trans 'Qeydlər yazılmasın?' context 'registrar.journal_full_edit' %}"
+     data-discard-body="{% trans '{n} qeyd jurnala YAZILMAYACAQ və siyahıdan çıxarılacaq. Qeydləri saxlamaq üçün geri qayıdıb səbəb yazın.' context 'registrar.journal_full_edit' %}"
+     data-discard-ok="{% trans 'Bəli, yazılmasın' context 'registrar.journal_full_edit' %}"
+     data-discard-back="{% trans 'Geri qayıt' context 'registrar.journal_full_edit' %}">
+    <div class="jd-modal-backdrop" data-jd-fe-backdrop></div>
     <div class="jd-modal-card jd2-fe-dialog" role="dialog" aria-modal="true" aria-labelledby="jd-fe-dialog-title">
         <div class="jd-modal-head jd2-modal-head">
             <h3 id="jd-fe-dialog-title">{% trans "Dəyişikliyin səbəbi" context "registrar.journal_full_edit" %}</h3>
-            <button type="button" class="jd-modal-close jd2-modal-close" data-jd-fe-cancel aria-label="{% trans 'Bağla' context 'registrar.journal' %}"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            <button type="button" class="jd-modal-close jd2-modal-close" data-jd-fe-hide aria-label="{% trans 'Bağla' context 'registrar.journal' %}"><i class="fas fa-xmark" aria-hidden="true"></i></button>
         </div>
         <div class="jd-modal-body">
             <p class="jd-modal-note">{% trans "Bu dəyişiklik keçmiş tarixli, kilidlənmiş və ya bağlanmış jurnaldakı xanaya aiddir. Qısa səbəb yazın — təqdimat və sənəd tələb olunmur. Səbəb bu səhifədəki sonrakı dəyişikliklər üçün də yadda qalır." context "registrar.journal_full_edit" %}</p>
             <p class="jd-modal-note" data-jd-fe-dialog-lessons data-label="{% trans 'Səbəb gözləyən dərslər (xana sayı):' context 'registrar.journal_full_edit' %}" hidden></p>
-            <p class="jd-modal-note">{% trans "Digər qeydlər yadda saxlanılıb. «İmtina et» yalnız səbəb gözləyən xanaları əvvəlki dəyərinə qaytarır." context "registrar.journal_full_edit" %}</p>
+            <p class="jd-modal-note">{% trans "Digər qeydlər yadda saxlanılıb. Pəncərəni bağlasanız, gözləyən qeydlər itmir — səbəbi sonra da yaza bilərsiniz. «İmtina et» onları jurnala yazmadan ləğv edir." context "registrar.journal_full_edit" %}</p>
             <textarea class="jd2-fe-dialog__input" rows="3" maxlength="{{ full_edit_reason_max }}" data-jd-fe-dialog-input data-min="{{ full_edit_reason_min }}"
                       placeholder="{% trans 'Məs.: köhnə sistemdən köçməyən davamiyyətin bərpası' context 'registrar.journal_full_edit' %}"
                       aria-label="{% trans 'Dəyişikliyin səbəbi' context 'registrar.journal_full_edit' %}"></textarea>

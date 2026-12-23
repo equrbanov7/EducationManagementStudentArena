@@ -86,27 +86,31 @@
         return C.stamp(select) === entry.v && !auto.state(select.closest(FORM)).stopped;
     }
 
-    // Bazada dəyər arada dəyişibsə xanaya toxunulmur — seyf özü göndərir, server toqquşmanı görüb siyahıda saxlayır.
+    // Qeydi ekrandakı xanaya qoyur (`true` — xana artıq bu dəyərdədir). Bazada dəyər arada dəyişibsə toxunulmur.
+    function place(entry) {
+        var select = selectOf(entry);
+        if (!select) return false;
+        if (C.stamp(select) === entry.v) return true;
+        var orig = C.orig(select);
+        var seen = String(entry.f[orig.name] || "");
+        var sent = String(entry.f[orig.name.replace("orig__", "origsent__")] || "").split(";");
+        if (orig.value !== seen && (!orig.value || sent.indexOf(orig.value) < 0)) return false;
+        var target = C.selectValue(select, entry.v);
+        var known = Array.prototype.some.call(select.options, function (option) {
+            return option.value === target;
+        });
+        if (!known) return false;
+        select.value = target;
+        var att = entry.v.indexOf("clear") === 0 && C.cell(select).querySelector("[data-jd-sem-att]");
+        if (att) att.value = "clear";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        return true;
+    }
+
+    // Qoyula bilməyəni seyf özü göndərir — server toqquşmanı görüb siyahıda saxlayır.
     function restore() {
         var store = safe();
-        if (!store) return;
-        store.list(offering()).forEach(function (entry) {
-            var select = selectOf(entry);
-            if (!select || C.stamp(select) === entry.v) return;
-            var orig = C.orig(select);
-            var seen = String(entry.f[orig.name] || "");
-            var sent = String(entry.f[orig.name.replace("orig__", "origsent__")] || "").split(";");
-            if (orig.value !== seen && (!orig.value || sent.indexOf(orig.value) < 0)) return;
-            var target = C.selectValue(select, entry.v);
-            var known = Array.prototype.some.call(select.options, function (option) {
-                return option.value === target;
-            });
-            if (!known) return;
-            select.value = target;
-            var att = entry.v.indexOf("clear") === 0 && C.cell(select).querySelector("[data-jd-sem-att]");
-            if (att) att.value = "clear";
-            select.dispatchEvent(new Event("change", { bubbles: true }));
-        });
+        if (store) store.list(offering()).forEach(place);
     }
 
     function waiting(form) {
@@ -153,5 +157,5 @@
         return store ? store.age(offering(), kindOf(form), C.key(select)) : 0;
     }
 
-    window.EMSJournalVaultLink = { elsewhere: elsewhere, refused: refused, age: age, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
+    window.EMSJournalVaultLink = { offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, refused: refused, age: age, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
 })();
