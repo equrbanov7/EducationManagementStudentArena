@@ -372,19 +372,16 @@ class UnwrittenCellTests(TestCase):
         from django.db import connection
         from django.test.utils import CaptureQueriesContext
 
-        with bypass_rls(), CaptureQueriesContext(connection) as empty:
-            self.assertEqual(self._cells(), [])
+        def cost(rows):
+            # Dərhal oxunur: test klientinin növbəti sorğusu `connection.queries_log`-u sıfırlayır.
+            with bypass_rls(), CaptureQueriesContext(connection) as captured:
+                self.assertEqual(len(self._cells()), rows)
+            return len([query for query in captured.captured_queries if 'FROM "' in query["sql"]])
+
+        self.assertEqual(cost(0), 1)
         self._post([(self.old, "absent", "", "")])
-        self._cells()
-        with bypass_rls(), CaptureQueriesContext(connection) as one:
-            self.assertEqual(len(self._cells()), 1)
+        cost(1)  # keşlər dolsun
+        one = cost(1)
         lessons = [self._lesson(TODAY() - timedelta(days=day)) for day in (21, 22, 23)]
         self._post([(lesson, "absent", "", "") for lesson in lessons])
-        with bypass_rls(), CaptureQueriesContext(connection) as many:
-            self.assertEqual(len(self._cells()), 4)
-
-        def table(captured):
-            return [q for q in captured.captured_queries if 'FROM "' in q["sql"]]
-
-        self.assertEqual(len(table(empty)), 1)
-        self.assertEqual(len(table(many)), len(table(one)))
+        self.assertEqual(cost(4), one)
