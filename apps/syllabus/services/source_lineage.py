@@ -38,8 +38,28 @@ def validate_source(*, organization_id, target_id, source):
     Timestamps cannot establish copy order: an old draft may have been replaced
     in place later. No edge is removed or guessed by this guard.
     """
+    if _descends_from_target(organization_id=organization_id, target_id=target_id, source=source):
+        raise TransitionDenied(INVALID)
+
+
+def draft_copy_source(*, organization_id, target_id, source):
+    """Provenance to record when a DRAFT's content is replaced by ``source``; ``None`` for a reverse copy.
+
+    2026-12-23: a teacher copied an empty draft A into B, filled B in and could never bring the text back
+    into A. The content copy is legitimate, only the A → B edge would close a loop, so it is not recorded
+    (the caller's audit entry keeps the real source). Self/foreign/missing refs and cycles that already
+    exist are still refused.
+    """
+    reverse = _descends_from_target(organization_id=organization_id, target_id=target_id, source=source)
+    return None if reverse else source
+
+
+def _descends_from_target(*, organization_id, target_id, source) -> bool:
     lock_lineage(organization_id)
-    seen = {str(target_id)}
+    target = str(target_id)
+    if str(source.pk) == target:
+        raise TransitionDenied(INVALID)
+    seen = set()
     current = source.pk
     for _ in range(MAX_ANCESTORS):
         if str(current) in seen:
@@ -55,5 +75,5 @@ def validate_source(*, organization_id, target_id, source):
             raise TransitionDenied(INVALID)
         current = row["source_version_id"]
         if current is None:
-            return
+            return target in seen
     raise TransitionDenied(INVALID)

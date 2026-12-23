@@ -51,7 +51,7 @@ from ..state_machine import Transition, TransitionDenied, check
 from . import reuse_rules as rules
 from .copy_fit import fit_copied_week
 from .scoping import is_author
-from .source_lineage import lock_lineage, validate_source
+from .source_lineage import draft_copy_source, lock_lineage, validate_source
 
 
 @dataclass(frozen=True)
@@ -407,7 +407,8 @@ def copy_adjust(*, source, target, actor, request=None, previous=False, source_f
         syllabus = _lock(target.syllabus)
         version = _working_draft(syllabus, actor=actor, plan_hours=hours, request=request)
         snapshot = section_data_map(version)
-    validate_source(organization_id=syllabus.organization_id, target_id=version.pk, source=base)
+    # Tərs köçürmə (mənbə vaxtilə bu qaralamadan kopyalanıb): məzmun yazılır, dövrə yaradan əlaqə yazılmır.
+    provenance = draft_copy_source(organization_id=syllabus.organization_id, target_id=version.pk, source=base)
     hours = hours or rules.normalize_hours(version.plan_hours)
     base_map = {row.section_id: row.data for row in base.sections.all()}
     # Bölgü HƏDƏF versiyanın qaydasının standartıdır (sahib 2026-10-10: sərbəst işsiz → midterm 30).
@@ -424,9 +425,9 @@ def copy_adjust(*, source, target, actor, request=None, previous=False, source_f
         data_map[SectionKey.WEEK.value] = {**week, "rows": rows}
     _write_sections(version, data_map, actor.user)
     SyllabusVersion.objects.filter(pk=version.pk).update(
-        change_kind=ChangeKind.COPIED, source_version=base, plan_hours=dict(hours)
+        change_kind=ChangeKind.COPIED, source_version=provenance, plan_hours=dict(hours)
     )
-    version.change_kind, version.source_version, version.plan_hours = ChangeKind.COPIED, base, dict(hours)
+    version.change_kind, version.source_version, version.plan_hours = ChangeKind.COPIED, provenance, dict(hours)
     recompute_completion(version)
     old_values = {"sections": snapshot} if snapshot is not None else None
     _audit(
@@ -439,6 +440,8 @@ def copy_adjust(*, source, target, actor, request=None, previous=False, source_f
             "reuse": "copy_previous" if previous else "copy",
             "source_syllabus": str(source.pk),
             "source_version": base.label,
+            "source_version_id": str(base.pk),
+            "reverse_copy": provenance is None,
             "week_adjusted": adjusted,
             "week_fit": fit,
         },

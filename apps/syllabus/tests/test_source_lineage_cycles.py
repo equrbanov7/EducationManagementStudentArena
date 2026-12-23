@@ -46,16 +46,28 @@ def snapshot(world):
     )
 
 
-def test_reverse_in_place_copy_refused_before_sections_and_keeps_both_drafts(world):
+def test_reverse_in_place_copy_writes_content_without_cyclic_edge(world):
+    """2026-12-23: boş qaralamadan kopyalanan qonşu doldurulub geri köçürülə bilir, dövrə yaranmır."""
     copy(world, "a", "b")
+    row = SyllabusSection.objects.get(version=world["bv"], section_id="desc")
+    row.data = {**row.data, "about": "Doldurulmuş mətn"}
+    row.save(update_fields=["data"])
+    copy(world, "b", "a")
+    world["av"].refresh_from_db()
+    world["bv"].refresh_from_db()
+    assert SyllabusSection.objects.get(version=world["av"], section_id="desc").data["about"] == "Doldurulmuş mətn"
+    assert world["bv"].source_version_id == world["av"].pk
+    assert world["av"].source_version_id is None
+
+
+def test_reverse_copy_inside_existing_cycle_is_still_refused(world):
+    SyllabusVersion.objects.filter(pk=world["av"].pk).update(source_version=world["bv"])
+    SyllabusVersion.objects.filter(pk=world["bv"].pk).update(source_version=world["av"])
     before = snapshot(world)
     with pytest.raises(TransitionDenied) as exc:
         copy(world, "b", "a")
     assert exc.value.code == source_lineage.INVALID
     assert snapshot(world) == before
-    world["bv"].refresh_from_db()
-    assert world["bv"].source_version_id == world["av"].pk
-    assert world["av"].source_version_id is None
 
 
 def test_existing_cycle_is_not_repaired_or_copied_into_a_third_draft(world):
@@ -84,15 +96,15 @@ def test_self_and_foreign_ancestry_are_refused_even_with_bypass(world):
 def test_stale_cached_source_pointer_does_not_bypass_fresh_chain(world):
     cached = Syllabus.objects.select_related("current_version").get(pk=world["a"].pk)
     SyllabusVersion.objects.filter(pk=world["av"].pk).update(source_version=world["bv"])
-    before = snapshot(world)
-    with transaction.atomic(), pytest.raises(TransitionDenied):
+    with transaction.atomic():
         services.reuse.copy_adjust(
             source=cached, target=services.reuse.ReuseTarget(syllabus=world["b"]), actor=actor(world)
         )
-    assert snapshot(world) == before
+    world["bv"].refresh_from_db()
+    assert world["bv"].source_version_id is None  # təzə zəncir oxundu — b → a → b yazılmadı
 
 
-def test_concurrent_reverse_copy_is_busy_then_rejected_by_committed_ancestry(world):
+def test_concurrent_reverse_copy_is_busy_then_sees_committed_ancestry(world):
     def second():
         close_old_connections()
         try:
@@ -106,9 +118,9 @@ def test_concurrent_reverse_copy_is_busy_then_rejected_by_committed_ancestry(wor
         copy(world, "a", "b")
         with ThreadPoolExecutor(max_workers=1) as pool:
             assert pool.submit(second).result(timeout=10) == source_lineage.BUSY
-    with pytest.raises(TransitionDenied) as exc:
-        copy(world, "b", "a")
-    assert exc.value.code == source_lineage.INVALID
+    copy(world, "b", "a")
+    world["av"].refresh_from_db()
+    assert world["av"].source_version_id is None
 
 
 def test_no_body_write_precedes_guard_in_approval_reuse(world):
