@@ -138383,3 +138383,110 @@ msgstr "Не удалось отправить — записи остаются
 msgctxt "registrar.journal_unwritten"
 msgid "Səbəb yazıb yadda saxla ({n})"
 msgstr "Указать причину и сохранить ({n})"
+
+#, python-format
+msgctxt "registrar.cell_save"
+msgid "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — yazdığınız dəyər yazılmadı: %(names)s. Cari dəyəri yoxlayıb lazım olsa yenidən yazın."
+msgstr "Ячеек: %(n)s — уже изменены в другой вкладке или на другом устройстве, ваше значение не записано: %(names)s. Проверьте текущее значение и при необходимости введите его снова."
+
+#, python-format
+msgctxt "registrar.cell_save"
+msgid "%(n)s xana dəyişdirilmədi — redaktə müddəti bitib və ya bal avtomatik yazılıb: %(names)s. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "Ячеек: %(n)s — не изменены: срок редактирования истёк или балл записан автоматически: %(names)s. Для исправления обратитесь в RİM."
+
+#, python-format
+msgctxt "registrar.cell_save"
+msgid "%(n)s xana yazılmadı — tələbə və ya sütun artıq bu jurnalda yoxdur: %(names)s."
+msgstr "Ячеек: %(n)s — не записаны: студента или столбца больше нет в этом журнале: %(names)s."
+
+#, python-format
+msgctxt "registrar.cell_save"
+msgid "%(name)s (indi: %(value)s)"
+msgstr "%(name)s (сейчас: %(value)s)"
+
+msgctxt "registrar.cell_save"
+msgid "Dəyişiklik yoxdur — yazılacaq yeni dəyər tapılmadı."
+msgstr "Изменений нет — новых значений для записи не найдено."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s artıq bu jurnalda yoxdur — kurs işi yazılmadı."
+msgstr "%(name)s — больше нет в этом журнале, курсовая работа не записана."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s — boş qoyduğunuz sahədə əvvəlki dəyər saxlanıldı."
+msgstr "%(name)s — в поле, которое вы оставили пустым, сохранено прежнее значение."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi başqa vərəqdə artıq dəyişdirilib, yazdığınız saxlanılmadı. İndi: %(current)s. Yoxlayıb lazım olsa yenidən yazın."
+msgstr "%(name)s — курсовая работа уже изменена в другой вкладке, ваша запись не сохранена. Сейчас: %(current)s. Проверьте и при необходимости введите снова."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi dəyişdirilmədi: redaktə müddəti bitib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "%(name)s — курсовая работа не изменена: срок редактирования истёк. Для исправления обратитесь в RİM."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi yazılmadı: bal rəqəm, tarix isə düzgün tarix olmalıdır."
+msgstr "%(name)s — курсовая работа не записана: балл должен быть числом, а дата — корректной."
+
+msgctxt "registrar.coursework"
+msgid "Tələbə seçilməyib — heç nə yazılmadı."
+msgstr "Студент не выбран — ничего не записано."
+
+msgctxt "registrar.journal_room"
+msgid "Dərsin hazırkı otağı"
+msgstr "Текущая аудитория занятия"
+
+#, python-format
+msgctxt "registrar.lesson_edit"
+msgid "%(n)s (passiv)"
+msgstr "%(n)s (пассивное)"
+
+msgctxt "registrar.lesson_edit"
+msgid "Dərs elə indi başqa vərəqdə dəyişdirildi — yenidən açıb təkrar yoxlayın."
+msgstr "Занятие только что изменили в другой вкладке — откройте его заново и проверьте."
+
+#, python-format
+msgctxt "registrar.lesson_edit"
+msgid "Dərs yenilənmədi: siz pəncərəni açandan sonra bu sahə başqa vərəqdə dəyişdirilib. İndi: %(fields)s. Dərsi yenidən açıb yoxlayın, lazım olsa dəyişikliyi təkrar edin."
+msgstr "Занятие не обновлено: после того как вы открыли окно, это поле изменили в другой вкладке. Сейчас: %(fields)s. Откройте занятие заново, проверьте и при необходимости повторите изменение."
+
+msgctxt "registrar.lesson_edit"
+msgid "mövzu"
+msgstr "тема"
+
+msgctxt "registrar.lesson_edit"
+msgid "tarix"
+msgstr "дата"
+
+msgctxt "registrar.lesson_edit"
+msgid "dərs saatı"
+msgstr "время занятия"
+
+msgctxt "registrar.lesson_edit"
+msgid "dərsin növü"
+msgstr "вид занятия"
+
+msgctxt "registrar.lesson_edit"
+msgid "saat"
+msgstr "часы"
+
+msgctxt "registrar.lesson_edit"
+msgid "müəllim"
+msgstr "преподаватель"
+
+msgctxt "registrar.lesson_edit"
+msgid "otaq"
+msgstr "аудитория"
+
+msgctxt "registrar.lesson_edit"
+msgid "laboratoriya qrupu"
+msgstr "лабораторная группа"
+
+msgctxt "registrar.lesson_edit"
+msgid "seminar alt qrupu"
+msgstr "семинарская подгруппа"

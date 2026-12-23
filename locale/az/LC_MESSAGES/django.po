@@ -137274,3 +137274,110 @@ msgstr "Göndərmək alınmadı — qeydlər «Yazılmamış qeydlər» siyahıs
 msgctxt "registrar.journal_unwritten"
 msgid "Səbəb yazıb yadda saxla ({n})"
 msgstr "Səbəb yazıb yadda saxla ({n})"
+
+#, python-format
+msgctxt "registrar.cell_save"
+msgid "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — yazdığınız dəyər yazılmadı: %(names)s. Cari dəyəri yoxlayıb lazım olsa yenidən yazın."
+msgstr "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — yazdığınız dəyər yazılmadı: %(names)s. Cari dəyəri yoxlayıb lazım olsa yenidən yazın."
+
+#, python-format
+msgctxt "registrar.cell_save"
+msgid "%(n)s xana dəyişdirilmədi — redaktə müddəti bitib və ya bal avtomatik yazılıb: %(names)s. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "%(n)s xana dəyişdirilmədi — redaktə müddəti bitib və ya bal avtomatik yazılıb: %(names)s. Düzəliş üçün RİM-ə müraciət edin."
+
+#, python-format
+msgctxt "registrar.cell_save"
+msgid "%(n)s xana yazılmadı — tələbə və ya sütun artıq bu jurnalda yoxdur: %(names)s."
+msgstr "%(n)s xana yazılmadı — tələbə və ya sütun artıq bu jurnalda yoxdur: %(names)s."
+
+#, python-format
+msgctxt "registrar.cell_save"
+msgid "%(name)s (indi: %(value)s)"
+msgstr "%(name)s (indi: %(value)s)"
+
+msgctxt "registrar.cell_save"
+msgid "Dəyişiklik yoxdur — yazılacaq yeni dəyər tapılmadı."
+msgstr "Dəyişiklik yoxdur — yazılacaq yeni dəyər tapılmadı."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s artıq bu jurnalda yoxdur — kurs işi yazılmadı."
+msgstr "%(name)s artıq bu jurnalda yoxdur — kurs işi yazılmadı."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s — boş qoyduğunuz sahədə əvvəlki dəyər saxlanıldı."
+msgstr "%(name)s — boş qoyduğunuz sahədə əvvəlki dəyər saxlanıldı."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi başqa vərəqdə artıq dəyişdirilib, yazdığınız saxlanılmadı. İndi: %(current)s. Yoxlayıb lazım olsa yenidən yazın."
+msgstr "%(name)s — kurs işi başqa vərəqdə artıq dəyişdirilib, yazdığınız saxlanılmadı. İndi: %(current)s. Yoxlayıb lazım olsa yenidən yazın."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi dəyişdirilmədi: redaktə müddəti bitib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "%(name)s — kurs işi dəyişdirilmədi: redaktə müddəti bitib. Düzəliş üçün RİM-ə müraciət edin."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi yazılmadı: bal rəqəm, tarix isə düzgün tarix olmalıdır."
+msgstr "%(name)s — kurs işi yazılmadı: bal rəqəm, tarix isə düzgün tarix olmalıdır."
+
+msgctxt "registrar.coursework"
+msgid "Tələbə seçilməyib — heç nə yazılmadı."
+msgstr "Tələbə seçilməyib — heç nə yazılmadı."
+
+msgctxt "registrar.journal_room"
+msgid "Dərsin hazırkı otağı"
+msgstr "Dərsin hazırkı otağı"
+
+#, python-format
+msgctxt "registrar.lesson_edit"
+msgid "%(n)s (passiv)"
+msgstr "%(n)s (passiv)"
+
+msgctxt "registrar.lesson_edit"
+msgid "Dərs elə indi başqa vərəqdə dəyişdirildi — yenidən açıb təkrar yoxlayın."
+msgstr "Dərs elə indi başqa vərəqdə dəyişdirildi — yenidən açıb təkrar yoxlayın."
+
+#, python-format
+msgctxt "registrar.lesson_edit"
+msgid "Dərs yenilənmədi: siz pəncərəni açandan sonra bu sahə başqa vərəqdə dəyişdirilib. İndi: %(fields)s. Dərsi yenidən açıb yoxlayın, lazım olsa dəyişikliyi təkrar edin."
+msgstr "Dərs yenilənmədi: siz pəncərəni açandan sonra bu sahə başqa vərəqdə dəyişdirilib. İndi: %(fields)s. Dərsi yenidən açıb yoxlayın, lazım olsa dəyişikliyi təkrar edin."
+
+msgctxt "registrar.lesson_edit"
+msgid "mövzu"
+msgstr "mövzu"
+
+msgctxt "registrar.lesson_edit"
+msgid "tarix"
+msgstr "tarix"
+
+msgctxt "registrar.lesson_edit"
+msgid "dərs saatı"
+msgstr "dərs saatı"
+
+msgctxt "registrar.lesson_edit"
+msgid "dərsin növü"
+msgstr "dərsin növü"
+
+msgctxt "registrar.lesson_edit"
+msgid "saat"
+msgstr "saat"
+
+msgctxt "registrar.lesson_edit"
+msgid "müəllim"
+msgstr "müəllim"
+
+msgctxt "registrar.lesson_edit"
+msgid "otaq"
+msgstr "otaq"
+
+msgctxt "registrar.lesson_edit"
+msgid "laboratoriya qrupu"
+msgstr "laboratoriya qrupu"
+
+msgctxt "registrar.lesson_edit"
+msgid "seminar alt qrupu"
+msgstr "seminar alt qrupu"

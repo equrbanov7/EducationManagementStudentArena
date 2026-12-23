@@ -140054,3 +140054,110 @@ msgstr "Senden nicht möglich — die Einträge bleiben in der Liste „Nicht ü
 msgctxt "registrar.journal_unwritten"
 msgid "Səbəb yazıb yadda saxla ({n})"
 msgstr "Begründen und speichern ({n})"
+
+#, python-format
+msgctxt "registrar.cell_save"
+msgid "%(n)s xana başqa vərəqdə və ya cihazda artıq dəyişdirilib — yazdığınız dəyər yazılmadı: %(names)s. Cari dəyəri yoxlayıb lazım olsa yenidən yazın."
+msgstr "%(n)s Zelle(n) wurden bereits in einem anderen Tab oder auf einem anderen Gerät geändert — Ihr Wert wurde nicht gespeichert: %(names)s. Prüfen Sie den aktuellen Wert und tragen Sie ihn bei Bedarf erneut ein."
+
+#, python-format
+msgctxt "registrar.cell_save"
+msgid "%(n)s xana dəyişdirilmədi — redaktə müddəti bitib və ya bal avtomatik yazılıb: %(names)s. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "%(n)s Zelle(n) wurden nicht geändert — die Bearbeitungsfrist ist abgelaufen oder die Punktzahl wurde automatisch eingetragen: %(names)s. Wenden Sie sich für eine Korrektur an RİM."
+
+#, python-format
+msgctxt "registrar.cell_save"
+msgid "%(n)s xana yazılmadı — tələbə və ya sütun artıq bu jurnalda yoxdur: %(names)s."
+msgstr "%(n)s Zelle(n) wurden nicht gespeichert — die Person oder Spalte ist nicht mehr in diesem Journal: %(names)s."
+
+#, python-format
+msgctxt "registrar.cell_save"
+msgid "%(name)s (indi: %(value)s)"
+msgstr "%(name)s (jetzt: %(value)s)"
+
+msgctxt "registrar.cell_save"
+msgid "Dəyişiklik yoxdur — yazılacaq yeni dəyər tapılmadı."
+msgstr "Keine Änderungen — es gab keinen neuen Wert zum Speichern."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s artıq bu jurnalda yoxdur — kurs işi yazılmadı."
+msgstr "%(name)s ist nicht mehr in diesem Journal — die Kursarbeit wurde nicht gespeichert."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s — boş qoyduğunuz sahədə əvvəlki dəyər saxlanıldı."
+msgstr "%(name)s — im leer gelassenen Feld wurde der bisherige Wert beibehalten."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi başqa vərəqdə artıq dəyişdirilib, yazdığınız saxlanılmadı. İndi: %(current)s. Yoxlayıb lazım olsa yenidən yazın."
+msgstr "%(name)s — die Kursarbeit wurde bereits in einem anderen Tab geändert, Ihr Eintrag wurde nicht gespeichert. Jetzt: %(current)s. Prüfen Sie dies und tragen Sie es bei Bedarf erneut ein."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi dəyişdirilmədi: redaktə müddəti bitib. Düzəliş üçün RİM-ə müraciət edin."
+msgstr "%(name)s — die Kursarbeit wurde nicht geändert: Die Bearbeitungsfrist ist abgelaufen. Wenden Sie sich für eine Korrektur an RİM."
+
+#, python-format
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi yazılmadı: bal rəqəm, tarix isə düzgün tarix olmalıdır."
+msgstr "%(name)s — die Kursarbeit wurde nicht gespeichert: Die Punktzahl muss eine Zahl und das Datum gültig sein."
+
+msgctxt "registrar.coursework"
+msgid "Tələbə seçilməyib — heç nə yazılmadı."
+msgstr "Keine Person ausgewählt — es wurde nichts gespeichert."
+
+msgctxt "registrar.journal_room"
+msgid "Dərsin hazırkı otağı"
+msgstr "Aktueller Raum der Stunde"
+
+#, python-format
+msgctxt "registrar.lesson_edit"
+msgid "%(n)s (passiv)"
+msgstr "%(n)s (Passivstunde)"
+
+msgctxt "registrar.lesson_edit"
+msgid "Dərs elə indi başqa vərəqdə dəyişdirildi — yenidən açıb təkrar yoxlayın."
+msgstr "Die Stunde wurde soeben in einem anderen Tab geändert — öffnen Sie sie erneut und prüfen Sie sie."
+
+#, python-format
+msgctxt "registrar.lesson_edit"
+msgid "Dərs yenilənmədi: siz pəncərəni açandan sonra bu sahə başqa vərəqdə dəyişdirilib. İndi: %(fields)s. Dərsi yenidən açıb yoxlayın, lazım olsa dəyişikliyi təkrar edin."
+msgstr "Die Stunde wurde nicht aktualisiert: Nachdem Sie das Fenster geöffnet hatten, wurde dieses Feld in einem anderen Tab geändert. Jetzt: %(fields)s. Öffnen Sie die Stunde erneut, prüfen Sie sie und wiederholen Sie die Änderung bei Bedarf."
+
+msgctxt "registrar.lesson_edit"
+msgid "mövzu"
+msgstr "Thema"
+
+msgctxt "registrar.lesson_edit"
+msgid "tarix"
+msgstr "Datum"
+
+msgctxt "registrar.lesson_edit"
+msgid "dərs saatı"
+msgstr "Unterrichtszeit"
+
+msgctxt "registrar.lesson_edit"
+msgid "dərsin növü"
+msgstr "Unterrichtsart"
+
+msgctxt "registrar.lesson_edit"
+msgid "saat"
+msgstr "Stunden"
+
+msgctxt "registrar.lesson_edit"
+msgid "müəllim"
+msgstr "Lehrkraft"
+
+msgctxt "registrar.lesson_edit"
+msgid "otaq"
+msgstr "Raum"
+
+msgctxt "registrar.lesson_edit"
+msgid "laboratoriya qrupu"
+msgstr "Laborgruppe"
+
+msgctxt "registrar.lesson_edit"
+msgid "seminar alt qrupu"
+msgstr "Seminaruntergruppe"
