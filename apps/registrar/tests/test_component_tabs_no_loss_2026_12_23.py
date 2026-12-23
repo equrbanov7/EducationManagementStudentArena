@@ -17,9 +17,9 @@ from django.utils import timezone
 
 from apps.registrar import creative_work, gradebook, journal_extras
 from apps.registrar.models import ComponentScore, CourseWork, SelfWorkMark
+from apps.registrar.tests import test_kollokvium_stale_guard_2026_12_09 as stale_guard
 from apps.registrar.tests.test_creative_work_2026_12_04 import _CreativeFixture
 from apps.registrar.tests.test_documented_change_gates import _JournalGateSetup
-from apps.registrar.tests import test_kollokvium_stale_guard_2026_12_09 as stale_guard
 from core import form_drafts
 from core.rls import bypass_rls
 

@@ -22,9 +22,10 @@ from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 
-from apps.registrar import final_results_store, grade_audit, selfwork_version
+from apps.registrar import final_results_store, grade_audit
 from apps.registrar import selfwork_points as rules
 from apps.registrar import selfwork_structure as structure
+from apps.registrar import selfwork_version
 from apps.registrar.gradebook import journal_is_locked, mark_edit_window
 from apps.registrar.models import Enrollment, SelfWorkMark, SelfWorkTopic
 from core.http_ids import parse_uuid
