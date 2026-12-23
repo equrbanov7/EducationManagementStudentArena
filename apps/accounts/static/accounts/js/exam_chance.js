@@ -18,7 +18,7 @@
 
     var on = window.EMSDelegate.on;
     var picked = { key: "", people: Object.create(null) };
-    var usedPrefill = "";
+    var awaitingPrefill = true;
 
     function one(selector, root) {
         return (root || document).querySelector(selector);
@@ -66,6 +66,7 @@
             name: box.getAttribute("data-name") || "",
             username: box.getAttribute("data-username") || "",
             block: box.getAttribute("data-block") || "",
+            permitted: box.hasAttribute("data-permitted"),
             exams: (box.getAttribute("data-exams") || "").split(",").filter(Boolean),
         };
     }
@@ -147,9 +148,18 @@
         return (config().reasons || []).filter(function (item) { return item.value === value; })[0] || null;
     }
 
+    /* «İmtahan sonra yaradılacaq» — indi yalnız 25% icazəsi verilir (sahib 2026-12-23). */
+    function isLater(examId) {
+        var later = config().later_exam;
+        return !!later && String(later.id) === String(examId);
+    }
+
     function blockOf(person, info, examId) {
         if (!info || !info.is_retake) {
             return "";
+        }
+        if (isLater(examId)) {
+            return person.block || (person.permitted ? text("msg-permitted") : "");
         }
         return person.block || (examId && person.exams.indexOf(examId) !== -1 ? text("msg-already") : "");
     }
@@ -165,9 +175,17 @@
             exams.push(data.paper_exam);
         }
         var select = one("[data-exch-exam]");
+        var wanted = preferred || select.value;
+        if (data.later_exam && info && info.is_retake) {
+            exams.unshift(data.later_exam);
+            // Konkret imtahandan gəlinibsə (nəticələr səhifəsi) o qalır; yoxsa defolt «yalnız icazə».
+            wanted = preferred || (exams.some(function (exam) {
+                return String(exam.id) === String(data.exam_id);
+            }) ? data.exam_id : data.later_exam.id);
+        }
         fill(select, exams.map(function (exam) {
             return { value: exam.id, label: exam.title + (exam.date ? " · " + exam.date : "") };
-        }), exams.length ? "—" : text("msg-no-exam"), preferred || select.value);
+        }), exams.length ? "—" : text("msg-no-exam"), wanted);
     }
 
     function syncNames(info) {
@@ -198,6 +216,9 @@
             : text("msg-some").replace("__N__", String(everyone.length)).replace("__K__", String(ready));
         show(warning, ready < everyone.length);
         one("button[type=submit]", form()).disabled = ready === 0;
+        var later = !!(info && info.is_retake) && isLater(examId);
+        show(one("[data-exch-later]"), later);
+        show(one("[data-exch-effect]"), !later);
         // Ödəniş çeki bir nəfərindir — yalnız tək tələbədə.
         show(one("[data-exch-receipt-wrap]"), !!(info && info.is_retake) && everyone.length === 1);
     }
@@ -220,7 +241,7 @@
         }
         var data = config();
         target.reset();
-        fill(one("[data-exch-reason]"), data.reasons || [], "—", "");
+        fill(one("[data-exch-reason]"), data.reasons || [], "—", data.reason || "");
         sync(data.exam_id || "");
         window.EMSOverlay.open(document.getElementById("exchDialog"));
     }
@@ -308,6 +329,7 @@
         submit.disabled = true;
         window.EMSCore.fetchJSON(target.getAttribute("action"), { method: "POST", body: payload(target) }).then(function (result) {
             picked.people = Object.create(null);
+            paint();
             window.EMSOverlay.close(document.getElementById("exchDialog"));
             if (window.EMSToast && result && result.message) {
                 window.EMSToast.show(result.message, "success");
@@ -330,7 +352,7 @@
             return;
         }
         event.preventDefault();
-        usedPrefill = "";
+        awaitingPrefill = true;
         load(row.getAttribute("data-exch-prefill"));
     });
 
@@ -340,34 +362,32 @@
             return;
         }
         event.preventDefault();
-        usedPrefill = "";
+        awaitingPrefill = true;
         load(link.getAttribute("href"));
     });
 
     window.EMSReady(function () {
         var roster = one("[data-exch-roster]");
         if (!roster) {
+            awaitingPrefill = true;
             return;
         }
         var key = roster.getAttribute("data-offering") + "|" + roster.getAttribute("data-assessment");
         if (picked.key !== key) {
             picked = { key: key, people: Object.create(null) };
         }
-        var params = new window.URLSearchParams(window.location.search);
-        var prefill = [params.get("chance_student"), params.get("chance_exam"), params.get("chance_focus")].join("|");
-        var fresh = !!params.get("chance_student") && prefill !== usedPrefill;
-        if (fresh) {
-            usedPrefill = prefill;
+        var preset = awaitingPrefill
+            ? all("[data-exch-student]").filter(function (box) { return box.defaultChecked; }) : [];
+        awaitingPrefill = false;
+        if (preset.length) {
             picked.people = Object.create(null);
-            all("[data-exch-student]").forEach(function (box) {
-                if (box.defaultChecked) {
-                    box.checked = true;
-                    remember(box);
-                }
+            preset.forEach(function (box) {
+                box.checked = true;
+                remember(box);
             });
         }
         paint();
-        if (fresh && roster.hasAttribute("data-exch-focus")) {
+        if (preset.length && roster.hasAttribute("data-exch-focus")) {
             openDialog();
         }
     });

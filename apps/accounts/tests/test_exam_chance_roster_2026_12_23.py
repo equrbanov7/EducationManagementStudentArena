@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from unittest import mock
+from urllib.parse import parse_qsl, urlsplit
 
 from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
@@ -10,6 +12,7 @@ from django.utils import timezone
 
 from apps.accounts.models import ProfileRole
 from apps.accounts.views.profile._sections.exam_chance import build_exam_chance_section
+from apps.accounts.views.profile._sections.exam_chance_prefill import resolve_prefill
 from apps.exams.models import Exam, StudentExamAttemptGrant
 from apps.exams.services.formal_retake import formal_retake_url
 from apps.exams.tests.test_exam_center_policy import _assign_user_to_org
@@ -156,6 +159,90 @@ class ExamChanceRosterTest(RetakeBase):
         self.assertEqual(StudentExamAttemptGrant.objects.filter(exam=self.final).count(), 2)
         rows = self.journal(chance_assessment="final", chance_status="granted")["rows"]
         self.assertEqual({row["retake_exams"] for row in rows}, {str(self.final.pk)})
+
+    # ── yalnız icazə: imtahan sonra yaradılacaq ─────────────────────────────
+    def test_permission_only_for_two_students(self):
+        self.fail_exam()
+        self.fail_exam(self.other_enrollment)
+        config = self.journal(chance_assessment="final")["dialog_config"]
+        self.assertEqual(config["later_exam"]["id"], "later")
+        response = self.grant(self.student, self.other, reason="retake_25", exam_id="later")
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertIn("25%", response.json()["message"])
+        with bypass_rls():
+            self.assertEqual(set(RetakeApplication.objects.values_list("status", flat=True)), {"admitted"})
+            self.assertEqual(set(ExamChanceGrant.objects.values_list("exam_id", flat=True)), {0})
+        self.assertFalse(StudentExamAttemptGrant.objects.exists())
+        rows = self.journal(chance_assessment="final")["rows"]
+        self.assertTrue(all(row["retake_permitted"] for row in rows if row["student"].pk != self.staff.pk))
+        self.assertEqual({row["retake_exams"] for row in rows}, {""})
+
+    def test_second_permission_is_refused_but_exam_can_follow(self):
+        self.fail_exam()
+        self.grant(self.student, reason="retake_25", exam_id="later")
+        # 60 saniyəlik təkrar pəncərəsindən kənar
+        with mock.patch("apps.registrar.retake_chance.REPLAY_WINDOW_SECONDS", -5):
+            again = self.grant(self.student, reason="retake_25", exam_id="later")
+        self.assertEqual(again.status_code, 400)
+        self.assertIn("artıq var", again.json()["error"])
+        self.assertEqual(self.grant(self.student, reason="retake_25").status_code, 200)
+        with bypass_rls():
+            self.assertEqual(RetakeApplication.objects.get().status, "exam_granted")
+
+    def test_permission_needs_retake_reason(self):
+        self.fail_exam()
+        response = self.grant(self.student, reason="technical", exam_id="later", note="uzun izah mətni burada")
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(self.section_config_later("midterm"))
+
+    def section_config_later(self, assessment):
+        from apps.accounts.views.profile._sections.exam_chance_roster import _config
+
+        with bypass_rls():
+            return _config({"selected_exam_id": ""}, self.offering, assessment)["later_exam"]
+
+    def test_replay_does_not_hide_another_subject(self):
+        """İki fənn üzrə bir dəqiqədə verilən icazə (imtahan id-si 0) bir-birini «təkrar» saymır."""
+        from apps.registrar.public import retake_chance
+
+        self.fail_exam()
+        self.grant(self.student, reason="retake_25", exam_id="later")
+        with bypass_rls():
+            same = retake_chance.permission_exam(self.offering)
+            args = {"organization": self.org, "students": [self.student], "reason": "retake_25"}
+            self.assertTrue(retake_chance.recent_duplicates(exam=same, **args))
+            other = {**same, "subject_id": self.foreign_subject.pk}
+            self.assertFalse(retake_chance.recent_duplicates(exam=other, **args))
+
+    def test_recent_row_without_exam_opens_its_own_subject(self):
+        self.fail_exam()
+        self.grant(self.student, reason="retake_25", exam_id="later")
+        url = self.section()["recent_grants"][0].prefill_url
+        params = dict(parse_qsl(urlsplit(url).query))
+        params.pop("section")
+        section = self.section(**params)
+        self.assertEqual(section["offering"].pk, self.offering.pk)
+        # Fənn məlum deyilsə təsadüfi jurnal açılmır.
+        self.assertEqual(resolve_prefill(self.org, {"student": str(self.student.pk)}), {})
+
+    def test_closed_application_no_longer_blocks_the_exam(self):
+        self.fail_exam()
+        self.grant(self.student, reason="retake_25")
+        with bypass_rls():
+            RetakeApplication.objects.update(status="rejected")
+        row = next(r for r in self.journal(chance_assessment="final")["rows"] if r["student"].pk == self.student.pk)
+        self.assertEqual(row["retake_exams"], "")
+
+    def test_graduates_are_computed_in_bulk(self):
+        from apps.registrar.models import StudentAcademicRecord
+
+        self.fail_exam()
+        self.fail_exam(self.other_enrollment)
+        StudentAcademicRecord.objects.filter(organization=self.org).update(status="graduated")
+        with mock.patch("apps.registrar.retake_chance.document_block") as slow:
+            rows = self.journal(chance_assessment="final")["rows"]
+        slow.assert_not_called()
+        self.assertTrue(rows)
 
     def test_one_blocked_student_stops_the_whole_call(self):
         self.fail_exam()

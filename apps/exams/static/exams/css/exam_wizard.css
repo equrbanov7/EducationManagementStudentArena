@@ -448,6 +448,7 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .ew-unit-cov__name { color: var(--ems-text); font-weight: 800; }
 .ew-unit-cov__count, .ew-unit-cov__nojournal { color: var(--ems-warning-700); font-size: var(--ems-fs-sm); font-weight: 600; }
 .ew-unit-cov__names { color: var(--ems-text-muted); font-size: var(--ems-fs-sm); line-height: 1.45; overflow-wrap: anywhere; }
+.ew-rt-permit-link { justify-self: start; margin-top: 4px; color: var(--ems-primary-600); font-size: var(--ems-fs-base); font-weight: 700; }
 .ew-unit-cov__reason { flex: none; display: grid; gap: 6px; margin: 0 0 16px; text-align: left; }
 .ew-unit-cov__textarea { resize: vertical; min-height: 72px; }
 .ew-unit-coverage__forced { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }

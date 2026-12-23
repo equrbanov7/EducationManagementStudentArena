@@ -13,6 +13,7 @@ itməyəcək … sənəd yükləmək məcburi olmasın, elə hamısı görünsü
 
 from __future__ import annotations
 
+import json
 from datetime import timedelta
 from decimal import Decimal
 from types import SimpleNamespace
@@ -102,7 +103,23 @@ class RetakeExamTests(MidtermPeriodFixture, TestCase):
             url, self.payload(students, **extra), HTTP_X_REQUESTED_WITH="XMLHttpRequest"
         )
 
+    def permit(self, *enrollments):
+        """«Yenidən imtahan cəhdi» → «İmtahan sonra yaradılacaq — indi yalnız icazə»."""
+        for enrollment in enrollments:
+            response = self.client_for(self.center).post(
+                reverse("accounts:exam_chance"),
+                {
+                    "offering": str(enrollment.offering_id),
+                    "student_ids": [str(enrollment.student_id)],
+                    "reason": "retake_25",
+                    "exam_id": "later",
+                },
+                HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+            )
+            self.assertEqual(response.status_code, 200, response.content.decode()[:500])
+
     def create(self, *enrollments):
+        self.permit(*(enrollments or (self.first,)))
         response = self.post([e.student for e in enrollments or (self.first,)])
         self.assertEqual(response.status_code, 200, response.content.decode()[:3000])
         with bypass_rls():
@@ -218,7 +235,9 @@ class RetakeExamTests(MidtermPeriodFixture, TestCase):
             self.assertEqual((exam.is_public, exam.max_attempts_per_user), (False, 1))
             self.assertEqual(list(exam.allowed_users.all()), [self.first.student])
             self.assertFalse(exam.allowed_units.exists() or exam.allowed_groups.exists())
+            application = RetakeApplication.objects.get()  # icazə imtahana bağlandı, ikinci müraciət yaranmadı
             grant = ExamChanceGrant.objects.get(exam_id=exam.pk)
+            self.assertEqual(grant.application_id, application.pk)
             self.assertEqual(grant.student_id, self.first.student_id)
             self.assertFalse(grant.document)
             self.assertEqual(grant.application.status, RetakeStatus.EXAM_GRANTED)
@@ -236,6 +255,79 @@ class RetakeExamTests(MidtermPeriodFixture, TestCase):
             self.assertEqual((response.json()["step"], response.json()["field"]), (2, "retake_students"))
         with bypass_rls():
             self.assertFalse(Exam.objects.exists() or RetakeApplication.objects.exists())
+
+    # ── əvvəlcə icazə (sahib 2026-12-23) ─────────────────────────────────────
+    def test_student_without_permission_is_refused_by_name(self):
+        self.fail(self.first, self.second)
+        self.permit(self.first)
+        response = self.post([self.first.student, self.second.student])
+        self.assertEqual(response.status_code, 400)
+        body = json.dumps(response.json(), ensure_ascii=False)
+        name = self.second.student.get_full_name() or self.second.student.username
+        self.assertIn("Yenidən imtahan cəhdi", body)
+        self.assertIn(name, body)
+        with bypass_rls():
+            self.assertFalse(Exam.objects.exists())
+            self.assertFalse(RetakeApplication.objects.filter(student=self.second.student).exists())
+
+    def test_picker_marks_missing_permission_with_link(self):
+        self.fail(self.first, self.second)
+        self.permit(self.first)
+        url = reverse("exams:retake_failed_students")
+        data = self.client_for(self.center).get(url, {"subject": str(self.subject.pk)}).json()
+        rows = {row["id"]: row for row in data["students"]}
+        self.assertTrue(rows[self.first.student_id]["permitted"])
+        row = rows[self.second.student_id]
+        self.assertEqual((row["permitted"], row["block"]), (False, ""))
+        link = data["journals"][row["journal"]]["url"]
+        # Keçid həmin jurnalı açır, tələbə işarəli gəlir.
+        page = self.client_for(self.center).get(f"{link}&chance_student={self.second.student_id}")
+        self.assertContains(page, f'data-offering="{self.offering.pk}"')
+        section = page.context["exam_chance_section"]
+        self.assertEqual([r["student"].pk for r in section["rows"] if r["selected"]], [self.second.student_id])
+        self.assertTrue(section["focus_grant"])
+        self.assertEqual(section["dialog_config"]["reason"], "retake_25")
+
+    def test_permission_alone_opens_no_attempt(self):
+        self.fail(self.first)
+        self.permit(self.first)
+        with bypass_rls():
+            application = RetakeApplication.objects.get()
+            grant = ExamChanceGrant.objects.get()
+            self.assertEqual((application.status, grant.exam_id), (RetakeStatus.ADMITTED, 0))
+            self.assertEqual(ExamStudentPin.objects.count(), 0)
+
+    def test_permission_closed_meanwhile_is_refused(self):
+        self.fail(self.first)
+        self.permit(self.first)
+        rows = list(self.rows().values())
+        with bypass_rls():
+            RetakeApplication.objects.update(status=RetakeStatus.REJECTED)
+            info = {"id": 999, "title": "x", "exam_type": "test", "category": "final", "subject_id": self.subject.pk}
+            refused = retake_exam_roster.grant(organization=self.org, exam=info, rows=rows, actor=self.center)
+            self.assertEqual(len(refused), 1)
+            self.assertFalse(ExamChanceGrant.objects.filter(exam_id=999).exists())
+
+    def test_chance_section_adds_student_to_existing_retake_exam(self):
+        self.fail(self.first, self.second)
+        exam = self.create(self.first)
+        data = {
+            "offering": str(self.offering.pk),
+            "student_ids": [str(self.second.student_id)],
+            "exam_id": str(exam.pk),
+            "note": "Texniki problem oldu, yenidən girsin",
+        }
+        client = self.client_for(self.center)
+        url = reverse("accounts:exam_chance")
+        refused = client.post(url, {**data, "reason": "technical"}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.assertEqual(refused.status_code, 400)
+        granted = client.post(url, {**data, "reason": "retake_25"}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.assertEqual(granted.status_code, 200, granted.content.decode()[:500])
+        with bypass_rls():
+            self.assertTrue(exam.allowed_users.filter(pk=self.second.student_id).exists())
+            self.assertEqual(exam.attempts_left_for(self.second.student), 1)
+            self.assertEqual(ExamStudentPin.objects.filter(exam=exam).count(), 2)
+            self.assertIsNone(admission_block_reason(self.second.student, exam))
 
     def test_student_in_other_retake_exam_is_blocked(self):
         self.fail(self.first)
@@ -323,20 +415,23 @@ class RetakeExamTests(MidtermPeriodFixture, TestCase):
     def test_edit_adds_and_releases_students(self):
         self.fail(self.first, self.second)
         exam = self.create(self.first)
+        self.permit(self.second)
         self.assertEqual(self.post([self.second.student], exam=exam).status_code, 200)
         with bypass_rls():
             exam.refresh_from_db()
             self.assertTrue(exam.is_retake)
             self.assertEqual(list(exam.allowed_users.all()), [self.second.student])
             statuses = dict(RetakeApplication.objects.values_list("student_id", "status"))
-        self.assertEqual(statuses[self.first.student_id], RetakeStatus.WITHDRAWN)
+        # İcazə İmtahan Mərkəzinin qərarıdır — imtahandan çıxarılanda itmir, başqa 25% imtahanına yarayır.
+        self.assertEqual(statuses[self.first.student_id], RetakeStatus.EXAM_GRANTED)
+        self.assertEqual(self.rows()[self.first.student_id]["block"], "")
         self.assertEqual(statuses[self.second.student_id], RetakeStatus.EXAM_GRANTED)
         # Çıxarılan tələbə yenidən seçilə bilir (cəhd sayılmayıb).
         self.assertEqual(self.post([self.first.student, self.second.student], exam=exam).status_code, 200)
         with bypass_rls():
             self.assertEqual(exam.allowed_users.count(), 2)
             self.assertEqual(retake_exam_roster.granted_student_ids(exam.pk), {e.student_id for e in self.enrollments})
-            self.assertEqual(ExamChanceGrant.objects.filter(student=self.second.student).count(), 1)
+            self.assertEqual(ExamChanceGrant.objects.filter(student=self.second.student, exam_id=exam.pk).count(), 1)
             self.assertEqual(exam.attempts_left_for(self.first.student), 1)
 
     def test_started_student_cannot_be_removed(self):

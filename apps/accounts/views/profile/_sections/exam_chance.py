@@ -32,7 +32,9 @@ _ENTRY_NAMES = ("year", "period", "group", "offering", "assessment")
 
 
 def _params(request) -> dict:
-    return {key[len("chance_") :]: value.strip()[:100] for key, value in request.GET.items() if key[:7] == "chance_"}
+    found = {key[len("chance_") :]: value.strip() for key, value in request.GET.items() if key[:7] == "chance_"}
+    # Tələbə id-ləri imtahan sehrbazından bütün qrup kimi gələ bilər (≤ ``MAX_SELECTED``); qalan dəyərlər qısadır.
+    return {key: value if key == "student" else value[:100] for key, value in found.items()}
 
 
 def _entry_params(request, params):
@@ -175,6 +177,7 @@ def build_exam_chance_section(request, section, *, active_organization, allowed_
     section["selected_exam_id"] = params.get("exam", "") if params.get("exam", "").isdigit() else ""
     section["selected_student_ids"] = selected_student_ids(params.get("student"))
     section["focus_grant"] = params.get("focus") == "grant"
+    section["selected_reason"] = params.get("reason", "")
 
     all_periods = list(AcademicPeriod.objects.filter(organization=organization).order_by("-start_date"))
     for item in all_periods:

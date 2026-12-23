@@ -2,12 +2,17 @@
 
    Forma `ew-is-retake` sinfi alır (exam_wizard.css): qrup / fərdi tələbə / hamıya açıq / cəhd sayı blokları gizlənir,
    tələbə bloku görünür. Seçim `retake_students` adlı sahələrlə göndərilir; başqa kateqoriyada sahələr söndürülür.
-   Seçilə bilməyən tələbə də görünür (səbəbi ilə). Server hər şeyi yenidən yoxlayır (services/retake_exam.py). */
+   Seçilə bilməyən tələbə də görünür (səbəbi ilə). 25% icazəsi olmayan tələbə işarələnibsə (sahib 2026-12-23)
+   «Növbəti» / «Yadda saxla» əvəzinə xəbərdarlıq pəncərəsi açılır: adlar jurnal üzrə + «Yenidən imtahan cəhdi»nə
+   keçid (yeni vərəq — sehrbaz itmir); pəncərəyə qayıdanda siyahı özü yenilənir.
+   Server hər şeyi yenidən yoxlayır (services/retake_exam.py). */
 (function (ns, document) {
     "use strict";
 
     var CATEGORY = "retake_25";
     var FIELD = "retake_students";
+    var guards = new WeakMap();
+    var dialogSeq = 0;
 
     function el(tag, className, text) {
         var node = document.createElement(tag);
@@ -66,6 +71,8 @@
         });
         var loadedSubject = null;
         var token = 0;
+        var journals = {};
+        var overlay = null;
 
         function text(name) {
             return block.getAttribute("data-text-" + name) || "";
@@ -111,6 +118,11 @@
             var box = el("input", "create-exam-item-checkbox");
             box.type = "checkbox";
             box.value = String(item.id);
+            box.setAttribute("data-name", item.name);
+            box.setAttribute("data-journal", item.journal || "");
+            if (item.permitted === false) {
+                box.setAttribute("data-rt-unpermitted", "");
+            }
             if (item.block || item.locked) {
                 box.disabled = true;
                 box.setAttribute("data-rt-fixed", "");
@@ -134,7 +146,7 @@
             if (meta) {
                 main.appendChild(el("span", "ew-rt-meta", meta));
             }
-            var why = item.block || (item.locked ? text("locked") : "");
+            var why = item.block || (item.locked ? text("locked") : "") || (item.permitted === false ? text("no-permit") : "");
             if (why) {
                 main.appendChild(el("span", "ew-rt-why", why));
             }
@@ -178,7 +190,124 @@
             applySearch();
         }
 
-        function load() {
+        /* ── 25% icazəsi olmayanlar: xəbərdarlıq pəncərəsi ── */
+
+        function unpermitted() {
+            return boxes(false).filter(function (box) { return box.checked && box.hasAttribute("data-rt-unpermitted"); });
+        }
+
+        function closeDialog() {
+            window.removeEventListener("focus", recheck);
+            if (overlay && overlay.parentNode) {
+                overlay.parentNode.removeChild(overlay);
+            }
+            overlay = null;
+        }
+
+        function journalItem(id, chosen) {
+            var journal = journals[id] || {};
+            var item = el("li", "ew-unit-cov__group");
+            if (journal.label) {
+                item.appendChild(el("strong", "ew-unit-cov__name", journal.label));
+            }
+            item.appendChild(el("span", "ew-unit-cov__names", chosen.map(function (box) {
+                return box.getAttribute("data-name");
+            }).join(", ")));
+            if (journal.url) {
+                var link = el("a", "ew-rt-permit-link", text("permit-link"));
+                link.href = journal.url + "&chance_student=" + chosen.map(function (box) { return box.value; }).join(",");
+                link.target = "_blank";
+                link.rel = "noopener";
+                item.appendChild(link);
+            }
+            return item;
+        }
+
+        function actionButton(name, tone, handler) {
+            var button = el("button", "ew-btn ew-btn--" + tone, text(name));
+            button.type = "button";
+            button.setAttribute("data-rt-" + name, "");
+            button.addEventListener("click", handler);
+            return button;
+        }
+
+        function renderDialog(rows) {
+            var host = form.closest(".modal-content") || form;
+            closeDialog();
+            dialogSeq += 1;
+            overlay = el("div", "ew-confirm");
+            overlay.setAttribute("data-rt-permit-dialog", "");
+            var box = el("div", "ew-confirm-box ew-confirm-box--review");
+            box.setAttribute("role", "alertdialog");
+            box.setAttribute("aria-modal", "true");
+            box.setAttribute("aria-labelledby", "ewRtPermitTitle" + dialogSeq);
+            var icon = el("span", "ew-confirm-ic");
+            icon.appendChild(el("i", "fas fa-triangle-exclamation"));
+            icon.firstChild.setAttribute("aria-hidden", "true");
+            box.appendChild(icon);
+            var title = el("h4", "", rows.length === 1 ? text("permit-one") : text("permit-many").replace("__N__", String(rows.length)));
+            title.id = "ewRtPermitTitle" + dialogSeq;
+            box.appendChild(title);
+            box.appendChild(el("p", "", text("permit-body")));
+            var groups = el("ul", "ew-unit-cov__groups");
+            var order = [];
+            var byJournal = Object.create(null);
+            rows.forEach(function (row) {
+                var id = row.getAttribute("data-journal");
+                if (!byJournal[id]) {
+                    byJournal[id] = [];
+                    order.push(id);
+                }
+                byJournal[id].push(row);
+            });
+            order.forEach(function (id) { groups.appendChild(journalItem(id, byJournal[id])); });
+            box.appendChild(groups);
+            var actions = el("div", "ew-confirm-actions");
+            actions.appendChild(actionButton("permit-back", "ghost", closeDialog));
+            actions.appendChild(actionButton("permit-drop", "ghost", function () {
+                rows.forEach(function (row) { row.checked = false; });
+                closeDialog();
+                syncCount();
+            }));
+            actions.appendChild(actionButton("permit-retry", "primary", recheck));
+            box.appendChild(actions);
+            overlay.appendChild(box);
+            overlay.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    event.stopPropagation();
+                    closeDialog();
+                }
+            });
+            host.appendChild(overlay);
+            (box.querySelector("a") || box.querySelector("button")).focus();
+            window.addEventListener("focus", recheck);
+        }
+
+        /* Seçim saxlanır, icazələr serverdən təzə oxunur; hamısının icazəsi varsa pəncərə özü bağlanır. */
+        function recheck() {
+            if (!overlay) {
+                return;
+            }
+            window.removeEventListener("focus", recheck);
+            keep = boxes(false).filter(function (box) { return box.checked; }).map(function (box) { return box.value; });
+            load(function () {
+                if (overlay) {
+                    checkPermits();
+                }
+            });
+        }
+
+        function checkPermits() {
+            var rows = unpermitted();
+            if (rows.length) {
+                renderDialog(rows);
+            } else {
+                closeDialog();
+            }
+            return !rows.length;
+        }
+
+        function load(done) {
             var subjectId = subject ? subject.value : "";
             token += 1;
             var current = token;
@@ -206,11 +335,16 @@
                 })
                 .then(function (data) {
                     if (current === token) {
+                        journals = data.journals || {};
                         render(data.students || []);
+                        if (typeof done === "function") {
+                            done();
+                        }
                     }
                 })
                 .catch(function () {
                     if (current === token) {
+                        closeDialog();
                         loadedSubject = null;
                         setState(text("error"), true);
                     }
@@ -251,7 +385,15 @@
         }
         category.addEventListener("change", sync);
         search.addEventListener("input", applySearch);
-        retry.addEventListener("click", load);
+        retry.addEventListener("click", function () { load(); });
+        // Redaktədə «Yadda saxla» istənilən addımda var — eyni yoxlama göndərişdən əvvəl də işləyir.
+        form.addEventListener("submit", function (event) {
+            if (isRetake(form) && !checkPermits()) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        }, true);
+        guards.set(form, checkPermits);
         list.addEventListener("change", function () {
             syncCount();
             clearError();
@@ -265,5 +407,11 @@
         sync();
     }
 
-    ns.retakeStudents = { init: init, isRetake: isRetake, selectedCount: selectedCount };
+    /* true — seçilmişlərin hamısının 25% icazəsi var; yoxdursa xəbərdarlıq pəncərəsi açılır. */
+    function checkPermits(form) {
+        var check = guards.get(form);
+        return check ? check() : true;
+    }
+
+    ns.retakeStudents = { init: init, isRetake: isRetake, selectedCount: selectedCount, checkPermits: checkPermits };
 })(window.EMSExamCreateEditModal = window.EMSExamCreateEditModal || {}, document);

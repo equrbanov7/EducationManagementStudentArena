@@ -22,7 +22,7 @@ from .lookups import _uuid_param
 @login_required
 @require_GET
 def retake_failed_students(request):
-    """``?subject=<uuid>[&exam=<slug>]`` → ``{"students": […], "selectable": n}``."""
+    """``?subject=<uuid>[&exam=<slug>]`` → ``{"students": […], "selectable": n, "journals": {id: {"label", "url"}}}``."""
     _ensure_teacher(request.user)
     if not can_manage_final_exam_content(request.user):
         raise PermissionDenied(
@@ -31,14 +31,21 @@ def retake_failed_students(request):
     organization = _resolve_required_organization(request)
     subject_id = _uuid_param(request, "subject")
     if organization is None or not subject_id:
-        return JsonResponse({"students": [], "selectable": 0})
+        return JsonResponse({"students": [], "selectable": 0, "journals": {}})
     slug = (request.GET.get("exam") or "").strip()
     _ensure_exam_permission(request, "exam.edit" if slug else "exam.create")
     exam = _get_editable_exam_or_404(request, slug) if slug else None
     if exam is not None and not exam.is_retake:
         exam = None
-    rows = retake_exam.picker_rows(organization, subject_id, exam=exam)
-    return JsonResponse({"students": rows, "selectable": sum(1 for row in rows if not row["block"])})
+    failed = retake_exam.failed_rows(organization, subject_id, exam=exam)
+    rows = retake_exam.picker_rows(organization, subject_id, exam=exam, rows=failed)
+    return JsonResponse(
+        {
+            "students": rows,
+            "selectable": sum(1 for row in rows if not row["block"]),
+            "journals": retake_exam.permit_links(failed),
+        }
+    )
 
 
 def apply(request, exam, form) -> None:

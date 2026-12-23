@@ -5,7 +5,9 @@ Sahib: «fənn seçiləcək, 25% təkrar imtahan seçiləcək, o fəndən kəsil
 
 * alıcılar yalnız fəndən kəsilənlər siyahısından seçilir (``registrar.retake_exam_roster``) və ``allowed_users``-ə
   yazılır; qrup / hamıya açıq təyinat yoxdur;
-* saxlananda hər seçilmişə 25% şansı verilir; şansı olmayan tələbə imtahana girə bilmir (:func:`block_reason`);
+* seçilmək üçün tələbənin əvvəlcədən 25% icazəsi olmalıdır (sahib 2026-12-23: «Yenidən imtahan cəhdi» bölməsi);
+  icazəsi olmayan siyahıda görünür, sehrbaz xəbərdarlıq pəncərəsi ilə həmin bölməyə yönəldir (:func:`permit_links`);
+* saxlananda icazə bu imtahana bağlanır (şans qeydi); şansı olmayan tələbə imtahana girə bilmir (:func:`block_reason`);
 * bal yalnız «Təkrar imtahan (25%)» xanasına düşür — şans qeydi tapılmasa heç yerə yazılmır (``journal_sync``);
 * tələbənin həmin fəndən əvvəl gördüyü suallar mümkün qədər düşmür (:func:`seen_question_ids`).
 
@@ -15,10 +17,14 @@ Registrar çağırış anında (lazy) import olunur — modulun qalan hissəsi i
 from __future__ import annotations
 
 import logging
+from urllib.parse import urlencode
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.urls import reverse
 from django.utils.translation import pgettext
+
+from .formal_retake import EXAM_CHANCE_SECTION, FOCUS_PARAM_VALUE
 
 logger = logging.getLogger(__name__)
 
@@ -100,17 +106,45 @@ def _existing_row(user, *, locked) -> dict:
         "block": "",
         "selected": True,
         "locked": locked,
+        "permitted": True,
+        "journal": "",
     }
 
 
-def picker_rows(organization, subject_id, *, exam=None) -> list:
+def permit_links(rows) -> dict:
+    """Jurnal id → ``{"label", "url"}``: icazəsi olmayan tələbələrin «Yenidən imtahan cəhdi»ndəki siyahısı.
+
+    Keçid jurnalı dəqiq açır (il, semestr, qrup, fənn); tələbə id-lərini (``chance_student``) klient əlavə edir."""
+    links = {}
+    for row in rows:
+        offering = row["enrollment"].offering
+        if row["permission"] is not None or row["block"] or str(offering.pk) in links:
+            continue
+        params = {
+            "section": EXAM_CHANCE_SECTION,
+            "chance_year": offering.period.year_display,
+            "chance_period": str(offering.period_id),
+            "chance_group": str(offering.group_id or ""),
+            "chance_offering": str(offering.pk),
+            "chance_assessment": "final",
+            "chance_focus": FOCUS_PARAM_VALUE,
+            "chance_reason": "retake_25",
+        }
+        links[str(offering.pk)] = {
+            "label": " · ".join(part for part in (row["group"], row["period"]) if part),
+            "url": f"{reverse('accounts:profile')}?{urlencode(params)}",
+        }
+    return links
+
+
+def picker_rows(organization, subject_id, *, exam=None, rows=None) -> list:
     """Sehrbazın JSON sətirləri. Redaktədə imtahanın öz tələbələri həmişə görünür (sonradan keçmiş olsalar da);
     imtahana başlamış tələbə siyahıdan çıxarıla bilmir (``locked``)."""
     text = _roster_module().score_text
     chosen = selected_ids(exam) if exam is not None else set()
     started = _finished_or_open_attempt_ids(exam) if chosen else set()
     out = []
-    for row in failed_rows(organization, subject_id, exam=exam):
+    for row in failed_rows(organization, subject_id, exam=exam) if rows is None else rows:
         student_id = row["student_id"]
         selected = student_id in chosen
         out.append(
@@ -127,6 +161,8 @@ def picker_rows(organization, subject_id, *, exam=None) -> list:
                 "block": "" if selected else row["block"],
                 "selected": selected,
                 "locked": selected and student_id in started,
+                "permitted": selected or row["permission"] is not None,
+                "journal": str(row["enrollment"].offering_id),
             }
         )
     missing = chosen - {row["id"] for row in out}
@@ -137,6 +173,15 @@ def picker_rows(organization, subject_id, *, exam=None) -> list:
 
 
 # ── saxlama ──────────────────────────────────────────────────────────────────
+
+
+def _unpermitted_message(names) -> str:
+    shown = ", ".join(names[:10])
+    if len(names) > 10:
+        shown += pgettext(_CTX, " və daha {n} nəfər").format(n=len(names) - 10)
+    return pgettext(
+        _CTX, "Əvvəlcə «Yenidən imtahan cəhdi» bölməsində 25% icazəsi verilməlidir. İcazəsi olmayanlar: {names}."
+    ).format(names=shown)
 
 
 def validate_selection(organization, subject_id, student_ids, *, exam=None) -> tuple:
@@ -157,6 +202,9 @@ def validate_selection(organization, subject_id, student_ids, *, exam=None) -> t
     blocked = [row for row in rows.values() if row["block"]]
     if blocked:
         return [], "{name}: {why}".format(name=blocked[0]["name"], why=blocked[0]["block"])
+    unpermitted = [row["name"] for row in rows.values() if row["permission"] is None]
+    if unpermitted:
+        return [], _unpermitted_message(unpermitted)
     return list(rows.values()), ""
 
 
@@ -172,7 +220,7 @@ def _exam_info(exam) -> dict:
 
 @transaction.atomic
 def apply_selection(exam, *, student_ids, new_rows, actor, request=None) -> list:
-    """Alıcıları yaz, yenilərə şans ver, çıxarılanların şansını bağla → istifadəçiyə göstərilən xəbərdarlıqlar.
+    """Alıcıları yaz, yenilərin icazəsini imtahana bağla, çıxarılanları burax → istifadəçiyə göstərilən xəbərdarlıqlar.
 
     PIN-ləri çağıran yaradır (``provision_exam_student_pins`` — alıcı siyahısından)."""
     roster = _roster_module()
@@ -285,6 +333,7 @@ __all__ = [
     "block_reasons",
     "failed_rows",
     "is_retake_exam",
+    "permit_links",
     "picker_rows",
     "prefer_unseen",
     "seen_question_ids",

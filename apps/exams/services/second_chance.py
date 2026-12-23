@@ -76,6 +76,17 @@ def _reset_final_ticket(exam, student) -> bool:
     return True
 
 
+def _assign_to_retake(exam, students) -> set:
+    """«Təkrar imtahan (25%)» yalnız öz siyahısına açıqdır — siyahıda olmayan tələbə əlavə olunur (id-ləri qaytarır).
+
+    Yeni əlavə olunanın öz bir cəhdi var, ona görə çağıran əlavə cəhd vermir."""
+    if not exam.is_retake:
+        return set()
+    added = {s.pk for s in students} - set(exam.allowed_users.values_list("pk", flat=True))
+    exam.allowed_users.add(*added)
+    return added
+
+
 def _upsert_grant(exam, student, extra, granted_by):
     """Tələbə üçün grant yarat/artır (müəllim endpoint-i ilə eyni semantika)."""
     grant, created = StudentExamAttemptGrant.objects.get_or_create(
@@ -125,8 +136,10 @@ def grant_second_chance(*, exam, students, extra=1, granted_by=None, request=Non
 
     pins_reissued = 0
     tickets_reset = 0
+    newly_assigned = _assign_to_retake(exam, students)
     for student in students:
-        _upsert_grant(exam, student, extra, granted_by)
+        if student.pk not in newly_assigned:
+            _upsert_grant(exam, student, extra, granted_by)
         if exam_requires_student_pins(exam):
             if reissue_student_pin(exam, student):
                 pins_reissued += 1

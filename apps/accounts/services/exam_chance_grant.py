@@ -15,10 +15,12 @@ hüququ və rəsmi qeyddir.
 from __future__ import annotations
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import pgettext
 
 from apps.exams.public import grant_second_chance
-from apps.registrar.public import retake_chance
+from apps.registrar.public import retake_chance, retake_exam_roster
 
 
 def exam_info(exam) -> dict:
@@ -38,6 +40,24 @@ def _lock_students(students) -> None:
     list(get_user_model().objects.select_for_update().filter(pk__in=ids).order_by("pk").values_list("pk", flat=True))
 
 
+def _check_retake_exam(exam, students, reason) -> None:
+    """«Təkrar imtahan (25%)» imtahanına başqa səbəblə (texniki problem …) əlavə cəhd — yalnız 25% şansı olana.
+
+    Şanssız tələbəni giriş qapısı onsuz da buraxmır (``exams.services.retake_exam``); boş yerə cəhd və PIN açılmasın."""
+    if not exam.is_retake or reason == retake_chance.ExamChanceReason.RETAKE_25:
+        return
+    granted = retake_exam_roster.granted_student_ids(exam.pk)
+    names = [(s.get_full_name() or "").strip() or s.username for s in students if s.pk not in granted]
+    if names:
+        raise ValidationError(
+            pgettext(
+                "accounts.exam_chance",
+                "«%(exam)s» 25%% təkrar imtahandır — əvvəlcə 25%% səbəbi ilə şans verin: %(names)s.",
+            )
+            % {"exam": exam.title, "names": ", ".join(names[:5])}
+        )
+
+
 def grant(*, request, organization, exam, students, reason, reference_number="", reference_date=None, note="",
           document=None, payment_receipt=None, extra=1, enrollments=None) -> dict:  # fmt: skip
     """Şansı ver; xülasə ``grant_second_chance``-dəndir (+ ``"grants"`` — yazılmış qeydlər, ``"duplicate"``).
@@ -46,7 +66,8 @@ def grant(*, request, organization, exam, students, reason, reference_number="",
     altında təzə oxunur. Eyni tələbə + imtahan + səbəb üzrə son 60 saniyədə verilmiş şans təkrar verilmir —
     mövcud qeyd uğur kimi qaytarılır (cavabı itmiş göndərişin təkrarı, ikiqat klik, replay).
 
-    ``exam`` lüğətdirsə (``retake_chance.paper_exam``) imtahan kağız üzərindədir: qayda və qeyd eynidir, cəhd açılmır.
+    ``exam`` lüğətdirsə imtahan kağız üzərindədir (``retake_chance.paper_exam``) və ya hələ yaradılmayıb, yalnız 25%
+    icazəsi verilir (``permission_exam``): qayda və qeyd eynidir, cəhd açılmır.
 
     ``enrollments`` (``student_id`` → qeydiyyat; yalnız bal ekranının dialoqu): ödənişli müraciəti olmayan
     tələbəyə də 25 % şansı verilir (sahib 2026-12-10).
@@ -70,6 +91,8 @@ def grant(*, request, organization, exam, students, reason, reference_number="",
             actor=request.user,  # superadmin: əmr və qeyd də istəyə bağlıdır (sahib 2026-10-27)
             enrollments=enrollments,
         )
+        if not paper:
+            _check_retake_exam(exam, students, reason)
         retake_chance.lock_applications(cleaned)
         existing = retake_chance.recent_duplicates(
             organization=organization, exam=info, students=students, reason=reason
@@ -85,6 +108,8 @@ def grant(*, request, organization, exam, students, reason, reference_number="",
                 "grants": list(existing.values()),
                 "duplicate": True,
             }
+        if paper and info.get("permission_only"):
+            retake_chance.check_no_permission(organization=organization, exam=info, students=fresh)
         if paper:
             summary = {"students": len(fresh), "extra": 1, "pins_reissued": 0, "tickets_reset": 0}
         else:

@@ -1,9 +1,12 @@
 """«Yenidən imtahan cəhdi» — ön-doldurma: imtahan + tələbə (və ya qrup adı) → il, semestr, qrup, fənn, imtahan növü.
 
-Çağıranlar: imtahan nəticələri səhifəsi (``exams.services.formal_retake``) və «Son verilən cəhd hüquqları» sətri.
+Çağıranlar: imtahan nəticələri səhifəsi (``exams.services.formal_retake``) və «Son verilən cəhd hüquqları» sətri
+(imtahanı olmayan qeyddə — kağız imtahan, yalnız icazə — jurnal ``chance_subject`` ilə tapılır).
 """
 
 from __future__ import annotations
+
+from uuid import UUID
 
 from django.utils import timezone
 
@@ -25,20 +28,29 @@ def _exam(organization, raw):
     )
 
 
+def _subject_id(raw):
+    try:
+        return UUID(str(raw or ""))
+    except ValueError:
+        return None
+
+
 def resolve_prefill(organization, params) -> dict:
     """Süzgəc parametrləri üzərinə yazılacaq dəyərlər; istifadəçi qrupu özü seçibsə (``group``) heç nə dəyişmir."""
     if params.get("group"):
         return {}
     exam = _exam(organization, params.get("exam"))
+    subject_id = exam.subject_id if exam is not None else _subject_id(params.get("subject"))
     student_ids = selected_student_ids(params.get("student"))
-    if exam is None and not student_ids:
-        return {}
+    if subject_id is None:
+        return {}  # fənn məlum deyil — tələbənin təsadüfi jurnalı açılmasın
     from apps.registrar.models import CourseOffering, Enrollment
 
-    offerings = CourseOffering.objects.filter(organization=organization, is_active=True, group__isnull=False)
+    offerings = CourseOffering.objects.filter(
+        organization=organization, is_active=True, group__isnull=False, subject_id=subject_id
+    )
     linked = set()
     if exam is not None:
-        offerings = offerings.filter(subject_id=exam.subject_id)
         linked = set(type(exam).objects.filter(pk=exam.pk).values_list("journal_offerings", flat=True))
     group_name = ""
     if student_ids:

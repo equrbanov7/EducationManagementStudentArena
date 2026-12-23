@@ -10,6 +10,7 @@
      data-msg-load="{% trans 'Məlumat yüklənmədi — bağlantını yoxlayıb yenidən cəhd edin.' context 'registrar.exam_score_retake' %}"
      data-msg-nobody="{% trans 'Seçilmiş tələbələrin heç birinə 25% verilə bilməz — səbəbi adın yanında yazılıb.' context 'accounts.exam_chance' %}"
      data-msg-some="{% trans '__N__ tələbədən __K__-nə veriləcək; qalanların səbəbi adın yanında yazılıb.' context 'accounts.exam_chance' %}"
+     data-msg-permitted="{% trans '25% icazəsi artıq var' context 'accounts.exam_chance' %}"
      data-msg-already="{% trans 'Bu imtahan üzrə 25% artıq verilib' context 'accounts.exam_chance' %}"
      data-label-note="{% trans 'Qeyd' context 'registrar.exam_score_retake' %}"
      data-label-free-text="{% trans 'Səbəbi yazın' context 'registrar.exam_score_retake' %}">
@@ -57,5 +58,6 @@
     <label class="ems-field__label" for="exchReceipt">{% trans "Ödəniş çeki (PDF / şəkil, 10 MB)" context "registrar.exam_score_retake" %} <span class="ems-field__opt">{% trans "(istəyə bağlı)" context "ui.dialog" %}</span></label>
     <input type="file" id="exchReceipt" name="payment_receipt" class="ems-input exch-file" accept=".pdf,.jpg,.jpeg,.png">
   </div>
-  <p class="ems-field__hint">{% trans "Cəhd hüququ veriləndə: cəhd limiti artır, final/midterm üçün YENİ fərdi PIN yaradılır, finalın köhnə giriş bileti sıfırlanır və imtahan «Təyin olunmuş tapşırıqlar»da yenidən görünür. Qərar əsası və sənədi ilə silinməyən qeydə yazılır və tələbənin 25% izində görünür." context "accounts.exam_chance" %}</p>
+  <p class="ems-msg ems-msg--info exch-dialog__note" data-exch-later hidden>{% trans "Tələbələrə yalnız 25% icazəsi verilir. Sonra «Təkrar imtahan (25%)» növündə imtahan yaradıb onları siyahıdan seçirsiniz — PIN onda yaranır." context "accounts.exam_chance" %}</p>
+  <p class="ems-field__hint" data-exch-effect>{% trans "Cəhd hüququ veriləndə: cəhd limiti artır, final/midterm üçün YENİ fərdi PIN yaradılır, finalın köhnə giriş bileti sıfırlanır və imtahan «Təyin olunmuş tapşırıqlar»da yenidən görünür. Qərar əsası və sənədi ilə silinməyən qeydə yazılır və tələbənin 25% izində görünür." context "accounts.exam_chance" %}</p>
 </div>

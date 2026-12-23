@@ -40,7 +40,7 @@ Kontekst: `s` = exam_chance_section.{% endcomment %}
         {% for row in s.rows %}
         <tr data-exch-row>
           {% if s.can_decide %}<td class="exch-pick"><input type="checkbox" class="exch-check" id="exch-s-{{ row.student.pk }}" name="student_ids" value="{{ row.student.pk }}" data-exch-student
-                 data-name="{{ row.name }}" data-username="{{ row.student.username }}" data-block="{{ row.retake_block }}" data-exams="{{ row.retake_exams }}"{% if row.selected %} checked{% endif %}></td>{% endif %}
+                 data-name="{{ row.name }}" data-username="{{ row.student.username }}" data-block="{{ row.retake_block }}" data-exams="{{ row.retake_exams }}"{% if row.retake_permitted %} data-permitted{% endif %}{% if row.selected %} checked{% endif %}></td>{% endif %}
           <th scope="row">
             <label class="exch-name"{% if s.can_decide %} for="exch-s-{{ row.student.pk }}"{% endif %}>{{ row.name }}</label>
             {% include "accounts/partials/_exam_chance_identity.html" with patronymic=row.patronymic group_name=row.other_group username=row.student.username %}
@@ -55,7 +55,8 @@ Kontekst: `s` = exam_chance_section.{% endcomment %}
           <td><span class="ems-badge ems-badge--{{ row.result_tone }}">{{ row.result_label }}</span></td>
           {% endif %}
           <td>
-            {% if row.chances %}<span class="ems-badge ems-badge--success ems-badge--wrap">{{ row.chances.0.get_reason_display }}</span><span class="exch-ref">{{ row.chance_date }}{% if row.chances|length > 1 %} · {% trans "cəmi" context "accounts.exam_chance" %} {{ row.chances|length }}{% endif %}</span>
+            {% if row.retake_permitted %}<span class="ems-badge ems-badge--success ems-badge--wrap">{% trans "25% icazəsi var" context "accounts.exam_chance" %}</span>{% if row.chances %}<span class="exch-ref">{{ row.chance_date }}</span>{% endif %}
+            {% elif row.chances %}<span class="ems-badge ems-badge--success ems-badge--wrap">{{ row.chances.0.get_reason_display }}</span><span class="exch-ref">{{ row.chance_date }}{% if row.chances|length > 1 %} · {% trans "cəmi" context "accounts.exam_chance" %} {{ row.chances|length }}{% endif %}</span>
             {% elif not s.is_final %}—
             {% elif row.retake_block %}<span class="exch-ref">{{ row.retake_block }}</span>
             {% else %}<span class="ems-badge ems-badge--warning">{% trans "25% verilə bilər" context "accounts.exam_chance" %}</span>{% endif %}

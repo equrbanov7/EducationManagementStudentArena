@@ -17,12 +17,20 @@
      data-text-required="{% trans 'Ən azı bir tələbə seçin.' context 'exams.retake_exam' %}"
      data-text-main="{% trans 'Əsas imtahan' context 'exams.retake_exam' %}"
      data-text-retake="{% trans '25%' context 'exams.retake_exam' %}"
+     data-text-no-permit="{% trans '25% icazəsi verilməyib' context 'exams.retake_exam' %}"
+     data-text-permit-one="{% trans 'Bu tələbəyə 25% icazəsi verilməyib' context 'exams.retake_exam' %}"
+     data-text-permit-many="{% trans '__N__ tələbəyə 25% icazəsi verilməyib' context 'exams.retake_exam' %}"
+     data-text-permit-body="{% trans 'Əvvəlcə «Yenidən imtahan cəhdi» bölməsində icazə verin, sonra bura qayıdın — siyahı özü yenilənəcək.' context 'exams.retake_exam' %}"
+     data-text-permit-link="{% trans 'İcazə ver' context 'exams.retake_exam' %}"
+     data-text-permit-back="{% trans 'Geri' context 'exams.retake_exam' %}"
+     data-text-permit-drop="{% trans 'Seçimdən çıxar' context 'exams.retake_exam' %}"
+     data-text-permit-retry="{% trans 'Yenidən yoxla' context 'exams.retake_exam' %}"
      data-text-locked="{% trans 'İmtahana başlayıb — siyahıdan çıxarılmır.' context 'exams.retake_exam' %}">
     <div class="ew-rt-head">
         <label class="ew-label" for="createExamRetakeSearch">{{ form.retake_students.label }}</label>
         <span class="ew-rt-count" role="status">{% trans "Seçilib" context "exams.retake_exam" %}: <b data-rt-selected>{{ form.retake_selected_ids|length }}</b> / <span data-rt-total>0</span></span>
     </div>
-    <p class="ew-rt-note">{% trans "Yadda saxlayanda seçilmiş hər tələbəyə 25% imtahan şansı və fərdi PIN avtomatik verilir. Sənəd tələb olunmur. Əsas imtahan balı dəyişmir." context "exams.retake_exam" %}</p>
+    <p class="ew-rt-note">{% trans "Yalnız 25% icazəsi olan tələbə imtahana əlavə olunur — icazə «Yenidən imtahan cəhdi» bölməsində verilir. Yadda saxlayanda fərdi PIN avtomatik yaranır. Əsas imtahan balı dəyişmir." context "exams.retake_exam" %}</p>
     <div class="create-exam-search-wrap">
         <i class="fas fa-search" aria-hidden="true"></i>
         <input type="text" id="createExamRetakeSearch" class="create-exam-search-input" data-rt-search autocomplete="off"

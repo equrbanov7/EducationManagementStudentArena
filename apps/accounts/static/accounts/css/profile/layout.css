@@ -16,6 +16,7 @@
 
 .profile-header {
     display: flex;
+    flex-wrap: wrap; /* uzun bölmə adında düymələr səhifənin sağ kənarından çıxmasın */
     justify-content: flex-start;
     align-items: center;
     gap: 0.75rem;

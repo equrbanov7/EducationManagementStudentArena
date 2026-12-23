@@ -37,6 +37,42 @@ ENTRIES = {
         ),
     },
     "accounts.exam_chance": {
+        "%(n)s tələbəyə 25%% icazəsi verildi. İndi «Təkrar imtahan (25%%)» imtahanı yaradanda onları seçə bilərsiniz.": (
+            "The 25%% permission was given to %(n)s student(s). You can now select them when creating a “Resit exam (25%%)”.",
+            "Разрешение на 25%% выдано студентам: %(n)s. Теперь их можно выбрать при создании экзамена «Повторный экзамен (25%%)».",
+            "%(n)s öğrenciye %%25 izni verildi. Artık «Telafi sınavı (%%25)» oluştururken onları seçebilirsiniz.",
+            "Die 25%%-Erlaubnis wurde %(n)s Studierenden erteilt. Sie können sie nun beim Anlegen einer „Wiederholungsprüfung (25%%)“ auswählen.",
+        ),
+        "25%% icazəsi artıq var": (
+            "Already has the 25%% permission",
+            "Разрешение на 25%% уже есть",
+            "%%25 izni zaten var",
+            "25%%-Erlaubnis bereits vorhanden",
+        ),
+        "25%% icazəsi var": (
+            "Has the 25%% permission",
+            "Есть разрешение на 25%%",
+            "%%25 izni var",
+            "25%%-Erlaubnis vorhanden",
+        ),
+        "Tələbələrə yalnız 25%% icazəsi verilir. Sonra «Təkrar imtahan (25%%)» növündə imtahan yaradıb onları siyahıdan seçirsiniz — PIN onda yaranır.": (
+            "Students only get the 25%% permission now. Then create an exam of the type “Resit exam (25%%)” and select them from the list — the PIN is created at that point.",
+            "Сейчас студентам выдаётся только разрешение на 25%%. Затем создайте экзамен типа «Повторный экзамен (25%%)» и выберите их из списка — PIN создаётся в этот момент.",
+            "Öğrencilere şimdi yalnızca %%25 izni verilir. Sonra «Telafi sınavı (%%25)» türünde sınav oluşturup onları listeden seçersiniz — PIN o anda oluşur.",
+            "Die Studierenden erhalten jetzt nur die 25%%-Erlaubnis. Legen Sie danach eine Prüfung der Art „Wiederholungsprüfung (25%%)“ an und wählen Sie sie aus der Liste — die PIN entsteht dann.",
+        ),
+        "«%(exam)s» 25%% təkrar imtahandır — əvvəlcə 25%% səbəbi ilə şans verin: %(names)s.": (
+            "“%(exam)s” is a 25%% resit exam — first give a chance with the 25%% reason: %(names)s.",
+            "«%(exam)s» — повторный экзамен 25%%: сначала дайте попытку с причиной 25%%: %(names)s.",
+            "«%(exam)s» %%25 telafi sınavıdır — önce %%25 gerekçesiyle hak verin: %(names)s.",
+            "„%(exam)s“ ist eine 25%%-Wiederholungsprüfung — geben Sie zuerst eine Chance mit dem Grund 25%%: %(names)s.",
+        ),
+        "İmtahan sonra yaradılacaq — indi yalnız icazə": (
+            "Exam will be created later — permission only for now",
+            "Экзамен будет создан позже — сейчас только разрешение",
+            "Sınav sonra oluşturulacak — şimdi yalnızca izin",
+            "Prüfung wird später angelegt — jetzt nur die Erlaubnis",
+        ),
         # 2026-12-23: tələbə siyahısı və «Şansı ver» pəncərəsi.
         "25% verilə bilənlər": ("Eligible for 25%", "Можно дать 25%", "%25 verilebilecekler", "25 % möglich"),
         "25% verilə bilər": ("25% possible", "Можно дать 25%", "%25 verilebilir", "25 % möglich"),
@@ -246,6 +282,47 @@ ENTRIES = {
     "exams.model.exam.choice.exam_type_extended": {"Təkrar imtahan (25%)": _KIND},
     "exams.model.exam.field": {"Təkrar imtahan (25%)": _KIND},
     "exams.retake_exam": {
+        " və daha {n} nəfər": (" and {n} more", " и ещё {n}", " ve {n} kişi daha", " und {n} weitere"),
+        "25%% icazəsi verilməyib": (
+            "25%% permission not given",
+            "Разрешение на 25%% не выдано",
+            "%%25 izni verilmedi",
+            "25%%-Erlaubnis nicht erteilt",
+        ),
+        "Bu tələbəyə 25%% icazəsi verilməyib": (
+            "This student has no 25%% permission",
+            "Этому студенту не выдано разрешение на 25%%",
+            "Bu öğrenciye %%25 izni verilmedi",
+            "Diese Person hat keine 25%%-Erlaubnis",
+        ),
+        "__N__ tələbəyə 25%% icazəsi verilməyib": (
+            "__N__ students have no 25%% permission",
+            "Разрешение на 25%% не выдано студентам: __N__",
+            "__N__ öğrenciye %%25 izni verilmedi",
+            "__N__ Studierende haben keine 25%%-Erlaubnis",
+        ),
+        "Geri": ("Back", "Назад", "Geri", "Zurück"),
+        "Seçimdən çıxar": ("Remove from selection", "Убрать из выбора", "Seçimden çıkar", "Aus der Auswahl entfernen"),
+        "Yenidən yoxla": ("Check again", "Проверить снова", "Yeniden kontrol et", "Erneut prüfen"),
+        "İcazə ver": ("Give permission", "Выдать разрешение", "İzin ver", "Erlaubnis erteilen"),
+        "Yalnız 25%% icazəsi olan tələbə imtahana əlavə olunur — icazə «Yenidən imtahan cəhdi» bölməsində verilir. Yadda saxlayanda fərdi PIN avtomatik yaranır. Əsas imtahan balı dəyişmir.": (
+            "Only students with the 25%% permission can be added — it is given in the “Re-examination attempt” section. A personal PIN is created automatically on saving. The main exam score does not change.",
+            "Добавить можно только студентов с разрешением на 25%% — оно выдаётся в разделе «Повторная попытка экзамена». При сохранении личный PIN создаётся автоматически. Балл основного экзамена не меняется.",
+            "Yalnızca %%25 izni olan öğrenci eklenebilir — izin «Yeniden sınav hakkı» bölümünde verilir. Kaydederken kişisel PIN otomatik oluşur. Ana sınav puanı değişmez.",
+            "Nur Studierende mit 25%%-Erlaubnis können hinzugefügt werden — sie wird im Bereich „Erneuter Prüfungsversuch“ erteilt. Beim Speichern entsteht automatisch eine persönliche PIN. Das Ergebnis der Hauptprüfung ändert sich nicht.",
+        ),
+        "Əvvəlcə «Yenidən imtahan cəhdi» bölməsində 25% icazəsi verilməlidir. İcazəsi olmayanlar: {names}.": (
+            "The 25% permission must first be given in the “Re-examination attempt” section. Without permission: {names}.",
+            "Сначала нужно выдать разрешение на 25% в разделе «Повторная попытка экзамена». Без разрешения: {names}.",
+            "Önce «Yeniden sınav hakkı» bölümünde %25 izni verilmelidir. İzni olmayanlar: {names}.",
+            "Zuerst muss im Bereich „Erneuter Prüfungsversuch“ die 25%-Erlaubnis erteilt werden. Ohne Erlaubnis: {names}.",
+        ),
+        "Əvvəlcə «Yenidən imtahan cəhdi» bölməsində icazə verin, sonra bura qayıdın — siyahı özü yenilənəcək.": (
+            "First give the permission in the “Re-examination attempt” section, then come back here — the list refreshes by itself.",
+            "Сначала выдайте разрешение в разделе «Повторная попытка экзамена», затем вернитесь сюда — список обновится сам.",
+            "Önce «Yeniden sınav hakkı» bölümünde izin verin, sonra buraya dönün — liste kendiliğinden yenilenir.",
+            "Erteilen Sie zuerst im Bereich „Erneuter Prüfungsversuch“ die Erlaubnis und kehren Sie dann hierher zurück — die Liste aktualisiert sich von selbst.",
+        ),
         "25% şansı yoxlanıla bilmədi — nəzarətçiyə və ya İmtahan Mərkəzinə müraciət edin.": (
             "Your 25% chance could not be checked — contact the invigilator or the Exam Center.",
             "Не удалось проверить попытку 25% — обратитесь к наблюдателю или в Экзаменационный центр.",
@@ -359,6 +436,12 @@ ENTRIES = {
         ),
     },
     "registrar.retake_exam": {
+        "25% icazəsi yoxdur — əvvəlcə «Yenidən imtahan cəhdi» bölməsində icazə verin.": (
+            "No 25% permission — first give it in the “Re-examination attempt” section.",
+            "Нет разрешения на 25% — сначала выдайте его в разделе «Повторная попытка экзамена».",
+            "%25 izni yok — önce «Yeniden sınav hakkı» bölümünde izin verin.",
+            "Keine 25%-Erlaubnis — erteilen Sie sie zuerst im Bereich „Erneuter Prüfungsversuch“.",
+        ),
         "Qayıbdan kəsilib": (
             "Failed due to absences",
             "Не допущен(а) из-за пропусков",
@@ -393,6 +476,18 @@ ENTRIES = {
     },
     # 2026-12-23: cədvəlin Excel-i və otaqlar.
     "registrar.retake": {
+        "25% təkrar imtahana icazə": (
+            "Permission for the 25% resit exam",
+            "Разрешение на повторный экзамен 25%",
+            "%25 telafi sınavına izin",
+            "Erlaubnis für die 25%-Wiederholungsprüfung",
+        ),
+        "Bu fənn üzrə 25% icazəsi artıq var: {names}.": (
+            "Already has the 25% permission for this subject: {names}.",
+            "Разрешение на 25% по этому предмету уже есть: {names}.",
+            "Bu ders için %25 izni zaten var: {names}.",
+            "25%-Erlaubnis für dieses Fach bereits vorhanden: {names}.",
+        ),
         "Ödənişi təsdiqlənmiş 25% müraciəti yoxdur — tələbə üçün ödənişsiz 25% müraciəti açılır. Əsas sənəd varsa, "
         "əlavə edin (məcburi deyil).": (
             "There is no 25% application with a confirmed payment — an unpaid 25% application will be opened for the "

@@ -70,6 +70,35 @@ def paper_exam(offering):
     }
 
 
+def permission_exam(offering) -> dict:
+    """«Yalnız icazə» (sahib 2026-12-23): 25% imtahanı hələ yaradılmayıb — müraciət ``admitted`` qalır, cəhd açılmır.
+
+    İmtahan Mərkəzi «Təkrar imtahan (25%)» imtahanını yaradanda yalnız icazəsi olan tələbəni seçə bilir
+    (``retake_exam_roster``); icazə həmin anda imtahana bağlanır."""
+    return {
+        "id": PAPER_EXAM_ID,
+        "title": pgettext(_CTX, "25% təkrar imtahana icazə"),
+        "exam_type": "",
+        "category": "final",
+        "subject_id": offering.subject_id,
+        "permission_only": True,
+    }
+
+
+def check_no_permission(*, organization, exam, students) -> None:
+    """Eyni icazə ikinci dəfə verilmir (qüvvədə olan icazə onsuz da imtahana seçilməyə bəs edir)."""
+    from .retake_exam_roster import permitted_student_ids
+
+    permitted = permitted_student_ids(
+        organization=organization, subject_id=exam["subject_id"], student_ids=[s.pk for s in students]
+    )
+    names = [(s.get_full_name() or "").strip() or s.username for s in students if s.pk in permitted]
+    if names:
+        raise ValidationError(
+            pgettext(_CTX, "Bu fənn üzrə 25% icazəsi artıq var: {names}.").format(names=", ".join(names[:5]))
+        )
+
+
 def grantable_applications(*, organization, student_ids) -> dict:
     """``student_id`` → «25% müraciəti» səbəbi ilə şans verilə bilən müraciətlər (tək sorğu)."""
     return retake_decisions.grantable_applications(organization=organization, student_ids=student_ids)
@@ -281,7 +310,7 @@ def _record_one(
         retake_files.track(grant.document)
     if payment_receipt is not None and not isinstance(payment_receipt, str):
         retake_files.track(grant.payment_receipt)
-    if application is not None:
+    if application is not None and not exam.get("permission_only"):
         retake_decisions.mark_exam_granted(application=application, actor=actor, grant=grant, request=request)
     return grant
 
@@ -330,6 +359,8 @@ def recent_duplicates(*, organization, exam, students, reason) -> dict:
         reason=reason,
         created_at__gte=since,
     ).order_by("-created_at")
+    if not int(exam["id"]):  # kağız imtahan və «yalnız icazə» 0-dır — növ və fənnə görə ayrılır
+        rows = rows.filter(exam_type=str(exam.get("exam_type") or ""), subject_id=exam.get("subject_id"))
     found: dict = {}
     for row in rows:
         found.setdefault(row.student_id, row)
@@ -356,6 +387,8 @@ def totals(*, organization) -> dict:
 __all__ = [
     "NOTE_MIN",
     "PAPER_EXAM_ID",
+    "check_no_permission",
+    "permission_exam",
     "REQUIREMENTS",
     "REPLAY_WINDOW_SECONDS",
     "document_block",

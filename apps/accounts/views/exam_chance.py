@@ -31,6 +31,9 @@ from ._helpers import _append_query_params, _get_active_organization, _render_pr
 
 User = get_user_model()
 
+#: Pəncərədə «imtahan sonra yaradılacaq» seçimi — yalnız 25% icazəsi (``retake_chance.permission_exam``).
+PERMISSION_ONLY = "later"
+
 
 def _collect_students(organization, student_ids=()):
     """Axtarışdan seçilmiş KONKRET tələbələr (hamısı org üzvlüyünə yoxlanır).
@@ -91,9 +94,11 @@ def _enrollments(offering, students) -> dict:
 def _exam(request, organization, offering):
     """Seçilmiş imtahan; bitmiş semestrdə 25% üçün kağız imtahan da olar (``retake_chance.paper_exam``)."""
     exam_id = (request.POST.get("exam_id") or "").strip()
+    retake = request.POST.get("reason") == retake_chance.ExamChanceReason.RETAKE_25
+    if offering is not None and retake and exam_id == PERMISSION_ONLY:
+        return retake_chance.permission_exam(offering)
     if not exam_id.isdigit():
         raise ValidationError(pgettext("accounts.exam_chance", "İmtahan seçin."))
-    retake = request.POST.get("reason") == retake_chance.ExamChanceReason.RETAKE_25
     if offering is not None and retake and int(exam_id) == retake_chance.PAPER_EXAM_ID:
         paper = retake_chance.paper_exam(offering)
         if paper is not None:
@@ -114,6 +119,11 @@ def _success_text(exam, summary) -> str:
     title = exam["title"] if isinstance(exam, dict) else exam.title
     if summary["duplicate"]:
         return pgettext("accounts.exam_chance", "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı.")
+    if isinstance(exam, dict) and exam.get("permission_only"):
+        return pgettext(
+            "accounts.exam_chance",
+            "%(n)s tələbəyə 25%% icazəsi verildi. İndi «Təkrar imtahan (25%%)» imtahanı yaradanda onları seçə bilərsiniz.",
+        ) % {"n": summary["students"]}
     text = pgettext("accounts.exam_chance", "«%(exam)s» üzrə %(n)s tələbəyə +%(extra)s cəhd verildi.") % {
         "exam": title,
         "n": summary["students"],

@@ -139472,3 +139472,83 @@ msgstr "Chance gewährt"
 msgctxt "accounts.exam_chance"
 msgid "şans veriləcək tələbələri işarələyin."
 msgstr "markieren Sie, wer die Chance erhält."
+
+msgctxt "accounts.exam_chance"
+msgid "%(n)s tələbəyə 25%% icazəsi verildi. İndi «Təkrar imtahan (25%%)» imtahanı yaradanda onları seçə bilərsiniz."
+msgstr "Die 25%%-Erlaubnis wurde %(n)s Studierenden erteilt. Sie können sie nun beim Anlegen einer „Wiederholungsprüfung (25%%)“ auswählen."
+
+msgctxt "accounts.exam_chance"
+msgid "25%% icazəsi artıq var"
+msgstr "25%%-Erlaubnis bereits vorhanden"
+
+msgctxt "accounts.exam_chance"
+msgid "25%% icazəsi var"
+msgstr "25%%-Erlaubnis vorhanden"
+
+msgctxt "accounts.exam_chance"
+msgid "Tələbələrə yalnız 25%% icazəsi verilir. Sonra «Təkrar imtahan (25%%)» növündə imtahan yaradıb onları siyahıdan seçirsiniz — PIN onda yaranır."
+msgstr "Die Studierenden erhalten jetzt nur die 25%%-Erlaubnis. Legen Sie danach eine Prüfung der Art „Wiederholungsprüfung (25%%)“ an und wählen Sie sie aus der Liste — die PIN entsteht dann."
+
+msgctxt "accounts.exam_chance"
+msgid "«%(exam)s» 25%% təkrar imtahandır — əvvəlcə 25%% səbəbi ilə şans verin: %(names)s."
+msgstr "„%(exam)s“ ist eine 25%%-Wiederholungsprüfung — geben Sie zuerst eine Chance mit dem Grund 25%%: %(names)s."
+
+msgctxt "accounts.exam_chance"
+msgid "İmtahan sonra yaradılacaq — indi yalnız icazə"
+msgstr "Prüfung wird später angelegt — jetzt nur die Erlaubnis"
+
+msgctxt "exams.retake_exam"
+msgid " və daha {n} nəfər"
+msgstr " und {n} weitere"
+
+msgctxt "exams.retake_exam"
+msgid "25%% icazəsi verilməyib"
+msgstr "25%%-Erlaubnis nicht erteilt"
+
+msgctxt "exams.retake_exam"
+msgid "Bu tələbəyə 25%% icazəsi verilməyib"
+msgstr "Diese Person hat keine 25%%-Erlaubnis"
+
+msgctxt "exams.retake_exam"
+msgid "__N__ tələbəyə 25%% icazəsi verilməyib"
+msgstr "__N__ Studierende haben keine 25%%-Erlaubnis"
+
+msgctxt "exams.retake_exam"
+msgid "Geri"
+msgstr "Zurück"
+
+msgctxt "exams.retake_exam"
+msgid "Seçimdən çıxar"
+msgstr "Aus der Auswahl entfernen"
+
+msgctxt "exams.retake_exam"
+msgid "Yenidən yoxla"
+msgstr "Erneut prüfen"
+
+msgctxt "exams.retake_exam"
+msgid "İcazə ver"
+msgstr "Erlaubnis erteilen"
+
+msgctxt "exams.retake_exam"
+msgid "Yalnız 25%% icazəsi olan tələbə imtahana əlavə olunur — icazə «Yenidən imtahan cəhdi» bölməsində verilir. Yadda saxlayanda fərdi PIN avtomatik yaranır. Əsas imtahan balı dəyişmir."
+msgstr "Nur Studierende mit 25%%-Erlaubnis können hinzugefügt werden — sie wird im Bereich „Erneuter Prüfungsversuch“ erteilt. Beim Speichern entsteht automatisch eine persönliche PIN. Das Ergebnis der Hauptprüfung ändert sich nicht."
+
+msgctxt "exams.retake_exam"
+msgid "Əvvəlcə «Yenidən imtahan cəhdi» bölməsində 25% icazəsi verilməlidir. İcazəsi olmayanlar: {names}."
+msgstr "Zuerst muss im Bereich „Erneuter Prüfungsversuch“ die 25%-Erlaubnis erteilt werden. Ohne Erlaubnis: {names}."
+
+msgctxt "exams.retake_exam"
+msgid "Əvvəlcə «Yenidən imtahan cəhdi» bölməsində icazə verin, sonra bura qayıdın — siyahı özü yenilənəcək."
+msgstr "Erteilen Sie zuerst im Bereich „Erneuter Prüfungsversuch“ die Erlaubnis und kehren Sie dann hierher zurück — die Liste aktualisiert sich von selbst."
+
+msgctxt "registrar.retake_exam"
+msgid "25% icazəsi yoxdur — əvvəlcə «Yenidən imtahan cəhdi» bölməsində icazə verin."
+msgstr "Keine 25%-Erlaubnis — erteilen Sie sie zuerst im Bereich „Erneuter Prüfungsversuch“."
+
+msgctxt "registrar.retake"
+msgid "25% təkrar imtahana icazə"
+msgstr "Erlaubnis für die 25%-Wiederholungsprüfung"
+
+msgctxt "registrar.retake"
+msgid "Bu fənn üzrə 25% icazəsi artıq var: {names}."
+msgstr "25%-Erlaubnis für dieses Fach bereits vorhanden: {names}."

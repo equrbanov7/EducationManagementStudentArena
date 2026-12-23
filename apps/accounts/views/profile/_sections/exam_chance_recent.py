@@ -97,6 +97,8 @@ def decorate_recent(rows, identities) -> list:
                 section="exam-chance",
                 chance_student=str(student.pk),
                 chance_exam=str(grant_value(row, "exam_id") or ""),
+                # Kağız / silinmiş imtahan / «yalnız icazə»: jurnal fənnə görə tapılır.
+                chance_subject=str((None if isinstance(row, dict) else row.subject_id) or ""),
                 chance_focus="grant",
             ),
         )

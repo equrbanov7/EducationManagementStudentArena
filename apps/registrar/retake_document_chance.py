@@ -99,6 +99,13 @@ def no_final_message() -> str:
     return message()
 
 
+def active_permission(applications):
+    """Qüvvədə olan 25% icazəsi: imtahana buraxılmış (``admitted`` / ``exam_granted``) müraciət, yoxdursa ``None``.
+
+    Sahib 2026-12-23: «əvvəlcə «Yenidən imtahan cəhdi»ndən icazə verilməlidir» — imtahan sehrbazı bunu tələb edir."""
+    return next((a for a in applications if a.kind == RetakeKind.RETAKE_25 and a.status in ADMITTED_STATUSES), None)
+
+
 def _assess(enrollment) -> tuple:
     """``(row, active, block)`` — ``block`` boşdursa sənədlə şans verilə bilər."""
     row = retake_eligibility.row_for_enrollment(
@@ -235,6 +242,7 @@ __all__ = [
     "BASIS_DECISION",
     "BASIS_EXAM",
     "BASIS_KEY",
+    "active_permission",
     "block_reason",
     "check",
     "hint_message",

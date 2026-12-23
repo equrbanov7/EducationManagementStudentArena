@@ -5,7 +5,7 @@ cədvəlində ata adı (``UserProfile.patronymic``) və cari qrup göstərilir. 
 
 * :func:`identity_map` — ``{user_id: {"patronymic", "group"}}``; qrup = cari aktiv akademik qeydin qrupu
   (``StudentAcademicRecord`` — reyestr), yoxdursa təşkilatdakı kohort (``StudentGroup``) adları;
-* :func:`selected_student_ids` — ``chance_student`` parametri (vergüllə id siyahısı, ≤ 20);
+* :func:`selected_student_ids` — ``chance_student`` parametri (vergüllə id siyahısı, ≤ 60);
 * :func:`search_students` — ad / ata adı / istifadəçi adı / qrup üzrə dözümlü axtarış (≤ 40);
 * :func:`student_links` — tapılmış tələbənin qrupunu (il, semestr, qrup) açan süzgəc parametrləri.
 """
@@ -14,7 +14,8 @@ from __future__ import annotations
 
 from django.utils import timezone
 
-MAX_SELECTED = 20
+#: Bir jurnalın bütün tələbələri (imtahan sehrbazının «icazə ver» keçidi, 2026-12-23).
+MAX_SELECTED = 60
 STUDENT_RESULT_LIMIT = 40
 
 

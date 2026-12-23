@@ -2,9 +2,11 @@
 
 İmtahan Mərkəzi sehrbazda «Təkrar imtahan (25%)» növünü və fənni seçir → bu modul həmin fəndən kəsilmiş BÜTÜN
 tələbələri qaytarır (:func:`roster`). Sahib: «sənəd yükləmək məcburi olmasın, elə hamısı görünsün» — ödənişli 25%
-müraciəti və əsas sənəd tələb olunmur. İmtahan saxlananda seçilmişlərin hər birinə şans verilir (:func:`grant`):
-append-only ``ExamChanceGrant`` + ``exam_granted`` müraciəti — balın «Təkrar imtahan (25%)» xanasına düşməsinin
-bütün zənciri (körpü, apellyasiya xanası, bal vərəqi, kabinet) məhz bu ikisinə bağlıdır.
+müraciəti və əsas sənəd tələb olunmur. 2026-12-23 (sahib): imtahana yalnız əvvəlcədən 25% İCAZƏSİ olan tələbə
+seçilir (``permission`` — «Yenidən imtahan cəhdi» bölməsində və ya müraciətlə buraxılıb); icazəsi olmayan siyahıda
+görünür, saxlanmır. İmtahan saxlananda icazə həmin imtahana bağlanır (:func:`grant`): append-only
+``ExamChanceGrant`` + ``exam_granted`` müraciəti — balın «Təkrar imtahan (25%)» xanasına düşməsinin bütün zənciri
+(körpü, apellyasiya xanası, bal vərəqi, kabinet) məhz bu ikisinə bağlıdır.
 
 Kim görünür: aktiv qeydiyyatlı tələbənin fənn üzrə ən son kəsr nəticəsi; fənni sonradan keçibsə görünmür. Eyni adlı
 dublikat fənn kartları (``subject_duplicates`` + sahibin «eyni fənn» cütləri) birlikdə oxunur.
@@ -34,6 +36,7 @@ from .models import (
     RetakeActorRole,
     RetakeApplication,
     RetakeEventAction,
+    RetakeKind,
     RetakeStatus,
     StudentAcademicRecord,
     Subject,
@@ -62,19 +65,19 @@ def subject_ids(organization, subject_id) -> set:
     return found | alias_subject_ids(organization, subject_id)
 
 
-def _enrollments(organization, ids, student_ids=None) -> list:
+def _enrollments(organization, ids, student_ids=None, *, enrolled_only=True) -> list:
     """Fənnin qeydiyyatları. Qiymət sxemi olmayan jurnalda nə giriş, nə imtahan balı ola bilər — hesablanmır (əks
     halda siyahını açmaq hər boş jurnala sxem yazardı, ``gradebook.ensure_assessment_scheme``)."""
-    students = StudentAcademicRecord.objects.filter(
-        organization=organization, is_active=True, status=AcademicStatus.ENROLLED
-    )
     queryset = Enrollment.objects.filter(
         organization=organization,
         offering__subject_id__in=ids,
         offering__assessment_scheme__isnull=False,
-        student__is_active=True,
-        student_id__in=students.values("student_id"),
     )
+    if enrolled_only:
+        students = StudentAcademicRecord.objects.filter(
+            organization=organization, is_active=True, status=AcademicStatus.ENROLLED
+        )
+        queryset = queryset.filter(student__is_active=True, student_id__in=students.values("student_id"))
     if student_ids is not None:
         queryset = queryset.filter(student_id__in=student_ids)
     return list(
@@ -165,17 +168,19 @@ def _build_row(enrollment, result, *, failed, applications, limit) -> dict:
         "total": result["total"] if failed else None,
         "reason": _reason_label(result, failed=failed),
         "block": block,
+        "permission": retake_document_chance.active_permission(applications),
     }
 
 
-def roster(*, organization, subject_id, student_ids=None) -> list:
+def roster(*, organization, subject_id, student_ids=None, enrolled_only=True) -> list:
     """Fəndən kəsilmiş tələbələr — seçilə bilənlər (``block`` boş) yuxarıda, sonra qrup və ad üzrə.
 
-    ``student_ids`` — yalnız bu tələbələr (saxlama anının yoxlaması); qayda eynidir."""
+    ``student_ids`` — yalnız bu tələbələr (saxlama anının yoxlaması); qayda eynidir. ``enrolled_only=False`` — məzun /
+    xaric olunmuş tələbə də hesablanır (məzun qrupun siyahısı, toplu)."""
     ids = subject_ids(organization, subject_id)
     if not ids:
         return []
-    enrollments = _enrollments(organization, ids, student_ids)
+    enrollments = _enrollments(organization, ids, student_ids, enrolled_only=enrolled_only)
     if not enrollments:
         return []
     batch = finals_batch.build(enrollments, organization=organization)
@@ -220,8 +225,35 @@ def score_text(value) -> str:
 # ── şans ─────────────────────────────────────────────────────────────────────
 
 
+def no_permission_message() -> str:
+    return pgettext(_CTX, "25% icazəsi yoxdur — əvvəlcə «Yenidən imtahan cəhdi» bölməsində icazə verin.")
+
+
+def permitted_student_ids(*, organization, subject_id, student_ids) -> set:
+    """Fənn (və eyni adlı kartları) üzrə qüvvədə olan 25% icazəsi olan tələbələr."""
+    return set(
+        RetakeApplication.objects.filter(
+            organization=organization,
+            subject_id__in=subject_ids(organization, subject_id),
+            student_id__in=list(student_ids),
+            kind=RetakeKind.RETAKE_25,
+            status__in=retake_document_chance.ADMITTED_STATUSES,
+        ).values_list("student_id", flat=True)
+    )
+
+
+def _locked_permission(row, organization):
+    """Sətrin icazəsi, kilid altında təzə oxunmuş; bu arada bağlanıbsa ``ValidationError``."""
+    from django.core.exceptions import ValidationError
+
+    application = lock(row["permission"].pk, organization) if row["permission"] is not None else None
+    if application is None or application.status not in retake_document_chance.ADMITTED_STATUSES:
+        raise ValidationError(no_permission_message())
+    return application
+
+
 def grant(*, organization, exam, rows, actor, request=None) -> list:
-    """Seçilmiş sətirlərin hər birinə 25% şansı ver → ``[(sətir, səbəb), …]`` verilməyənlər.
+    """Seçilmiş sətirlərin icazəsini imtahana bağla → ``[(sətir, səbəb), …]`` əlavə olunmayanlar.
 
     Hər tələbə öz savepoint-indədir: siyahı açılandan bəri qaydası dəyişmiş (məsələn, balı düzəlmiş) tələbə
     qalanların şansını ləğv etmir. ``exam`` — ``retake_chance.record`` lüğəti (id, başlıq, növ, kateqoriya, fənn)."""
@@ -237,12 +269,11 @@ def grant(*, organization, exam, rows, actor, request=None) -> list:
             "note": "",
             "document": None,
             "payment_receipt": None,
-            "applications": {},
-            "documented": {student.pk: row["enrollment"]},
-            "basis": retake_document_chance.BASIS_EXAM,
+            "documented": {},
         }
         try:
             with transaction.atomic():
+                cleaned["applications"] = {student.pk: _locked_permission(row, organization)}
                 retake_chance.record(
                     organization=organization,
                     exam=exam,
@@ -337,8 +368,10 @@ __all__ = [
     "attempt_has_chance",
     "grant",
     "granted_student_ids",
+    "no_permission_message",
     "open_chance_exam_ids",
     "pending_exam_ids",
+    "permitted_student_ids",
     "release",
     "roster",
     "score_text",

@@ -420,6 +420,11 @@
                 markInvalid(firstInvalid, retakeBlock.getAttribute("data-text-required"));
             }
 
+            /* Sahib 2026-12-23: 25% icazəsi olmayan seçilibsə — xəbərdarlıq pəncərəsi, irəli keçilmir. */
+            if (retakeList && !firstInvalid && !retakeList.checkPermits(form)) {
+                return false;
+            }
+
             if (firstInvalid) {
                 try {
                     firstInvalid.focus();
