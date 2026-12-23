@@ -44,6 +44,21 @@
 .jd2-savebar:has([data-jd-save-summary]) [data-jd-autosave-status] { flex: 0 1 auto; min-width: 0; max-width: 44ch; }
 /* Kömək düyməsi (sağ-aşağı) «Yadda saxla»nın üstünə düşməsin. */
 body:has(.ai-bot-btn) .jd2-savebar:has([data-jd-save-summary]) { padding-right: 84px; }
+/* Telefon / planşet: səhifə qabığı `sticky`-ni bağlayır (main.css, 2026-10-19) — zolaq ekranın altına bərkidilir. */
+@media (max-width: 768px) {
+    .journal-page.jd2:has([data-jd-save-summary]) { padding-bottom: 150px; }
+    .jd2 .jd2-savebar:has([data-jd-save-summary]) {
+        position: fixed; left: 0; right: 0; z-index: 900; gap: 6px 10px; justify-content: space-between;
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -4px 16px rgb(15 23 42 / 12%);
+    }
+    body:has(.ai-bot-btn) .jd2 .jd2-savebar:has([data-jd-save-summary]) { padding-right: 12px; }
+    body:has(.jd2 [data-jd-save-summary]) .ai-bot-btn { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    .jd2-savebar:has([data-jd-save-summary]) .jd2-autosave[data-jd-autosave-status] {
+        position: static; order: 3; flex: 1 1 100%; max-width: none; min-height: 0; padding: 0;
+        border: 0; border-radius: 0; box-shadow: none; font-size: 0.74rem; line-height: 1.3;
+    }
+    .jd2-savebar:has([data-jd-save-summary]) .jd2-autosave[data-jd-autosave-status]:is(:empty, .is-saving, .is-saved) { display: none; }
+}
 .jd2-savesum {
     display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 3px 12px;
     border: 1px solid var(--ems-border); border-radius: var(--ems-r-pill);
