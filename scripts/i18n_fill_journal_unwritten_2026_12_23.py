@@ -22,8 +22,18 @@ ENTRIES = {
             "Ihre anderen Einträge wurden gespeichert. Wenn Sie das Fenster schließen, gehen die wartenden Einträge nicht verloren — Sie können die Begründung später eingeben. „Abbrechen“ verwirft sie, ohne sie ins Journal zu übernehmen.",
         ),
         "Geri qayıt": ("Go back", "Назад", "Geri dön", "Zurück"),
-        "Qeydlər yazılmasın?": ("Discard the marks?", "Не сохранять отметки?", "Kayıtlar yazılmasın mı?", "Einträge verwerfen?"),
-        "Səbəb yaz ({n})": ("Give a reason ({n})", "Указать причину ({n})", "Gerekçe yaz ({n})", "Begründung eingeben ({n})"),
+        "Qeydlər yazılmasın?": (
+            "Discard the marks?",
+            "Не сохранять отметки?",
+            "Kayıtlar yazılmasın mı?",
+            "Einträge verwerfen?",
+        ),
+        "Səbəb yaz ({n})": (
+            "Give a reason ({n})",
+            "Указать причину ({n})",
+            "Gerekçe yaz ({n})",
+            "Begründung eingeben ({n})",
+        ),
         "{n} qeyd jurnala YAZILMAYACAQ və siyahıdan çıxarılacaq. Qeydləri saxlamaq üçün geri qayıdıb səbəb yazın.": (
             "{n} marks will NOT be written to the journal and will be removed from the list. To keep them, go back and give a reason.",
             "Отметок, которые НЕ будут внесены в журнал и исчезнут из списка: {n}. Чтобы сохранить их, вернитесь и укажите причину.",
@@ -134,7 +144,12 @@ ENTRIES = {
             "Bu defterde yazılmamış kayıt var: {n}. Kayıtlar kaybolmadı — listede saklanıyor, hücreler kırmızı çerçeveyle gösteriliyor.",
             "Nicht übernommene Einträge in diesem Journal: {n}. Nichts ist verloren — sie stehen in der Liste, die Felder sind rot umrandet.",
         ),
-        "Dərslər və tələbələr": ("Lessons and students", "Занятия и студенты", "Dersler ve öğrenciler", "Stunden und Studierende"),
+        "Dərslər və tələbələr": (
+            "Lessons and students",
+            "Занятия и студенты",
+            "Dersler ve öğrenciler",
+            "Stunden und Studierende",
+        ),
         "Göndərmək alınmadı — qeydlər «Yazılmamış qeydlər» siyahısında qalır. Bir azdan yenidən cəhd edin.": (
             "Could not send — the entries stay in the “Unwritten entries” list. Try again in a moment.",
             "Не удалось отправить — записи остаются в списке «Незаписанные отметки». Повторите попытку чуть позже.",
