@@ -1,23 +1,14 @@
 {% load static i18n %}
 {% comment %}
-İmtahan Mərkəzi — «Yenidən imtahan cəhdi» (əvvəlki adı «İmtahan şansı ver»; 2026-10-19 akademik ad). Filtr paneli imtahan
-siyahısını tədris ili / semestr / fakültə / kafedra / ad axtarışı ilə daraldır
-(kafedra seçimləri seçilmiş fakültənin uşaqlarıdır); tələbə axtarışı qrup adı,
-istifadəçi adı və ya ad-soyad üzrə tapır — nəticələr grant formunda checkbox
-kimi seçilir. Grant + yeni PIN + final bileti sıfırlanması auditə yazılır.
-
-2026-09-10 sakit redizayn (apellyasiya statistikası ilə eyni dil):
-⚠️ Başlıq BURADA yazılmır — kabinet qabığı bölmə adını `#profileSectionTitle`
-kimi render edir; əvvəl buradakı `<h2>` ilə səhifədə İKİ eyni başlıq olurdu
-(sahib şikayəti). İndi yalnız `ems_ui/_content_header` alt yazısı var.
-KPI `ems-kpis`, filtr `ems-filters` (avto-submit `exam_chance.js`-dədir —
-`data-ems-filters` qəsdən YOXDUR), kartlar `ems-card`, cədvəl `ems-table`,
-boş vəziyyət `ems-state`. CSP: inline yoxdur.
+İmtahan Mərkəzi — «Yenidən imtahan cəhdi». 2026-12-23 (sahib): «İmtahan balının daxil edilməsi» quruluşu — avto süzgəc
+(tədris ili · semestr · qrup · fənn · imtahan növü · nəticə · tələbə axtarışı; `ems_ui/_filter_bar`), altda tələbələr
+nəticələri ilə (`exam_chance/_roster.html`), işarələnənlərə «Şansı ver» pəncərəsi (`exam_chance/_dialog_body.html`).
+⚠️ Başlıq BURADA yazılmır — kabinet qabığı bölmə adını `#profileSectionTitle` kimi render edir. CSP: inline yoxdur.
 {% endcomment %}
 
-<link rel="stylesheet" href="{% static 'accounts/css/exam_chance.css' %}?v=20261024-formal">
+<link rel="stylesheet" href="{% static 'accounts/css/exam_chance.css' %}?v=20261223-roster">
 
-{% trans "Seçilmiş final/midterm imtahanı üzrə konkret tələbəyə rəsmi səbəblə yenidən cəhd hüququ verin (test, yazılı və praktiki imtahanlar üçün eynidir). Sistem yeni giriş PIN-i yaradır, finalın köhnə girişini yenidən açır, imtahan tələbənin təyin olunmuş tapşırıqlarında yenidən görünür və qərar silinməyən qeydə düşür." context "accounts.exam_chance" as exch_subtitle %}
+{% trans "Qrupu, fənni və imtahan növünü seçin, tələbələri işarələyib «Şansı ver» düyməsini basın — şans bir neçə tələbəyə birdən verilir. 25% təkrar imtahan yalnız final üçündür." context "accounts.exam_chance" as exch_subtitle %}
 
 <div class="exch">
   {% include "partials/ems_ui/_content_header.html" with header_subtitle=exch_subtitle %}
@@ -28,126 +19,50 @@ boş vəziyyət `ems-state`. CSP: inline yoxdur.
     {% include "partials/ems_ui/_empty.html" with state_icon="fa-building" state_title=exch_no_org state_body=exch_no_org_body %}
   {% else %}
 
-  {# ── KPI: filtrə uyğun imtahan + verilmiş cəhd hüquqlarının mənzərəsi ──────────── #}
-  <div class="ems-kpis ems-kpis--4">
-    <div class="ems-kpi">
-      <div class="ems-kpi__label">{% trans "Uyğun imtahan" context "accounts.exam_chance" %}</div>
-      <div class="ems-kpi__value">{{ s.exam_count }}</div>
-      <div class="ems-kpi__note">{% trans "cari süzgəclə" context "accounts.exam_chance" %}</div>
-    </div>
-    <div class="ems-kpi">
-      <div class="ems-kpi__label">{% trans "Verilən cəhd hüququ" context "accounts.exam_chance" %}</div>
-      <div class="ems-kpi__value">{{ s.grant_count }}</div>
-      <div class="ems-kpi__note">{% trans "cəmi qeyd" context "accounts.exam_chance" %}</div>
-    </div>
-    <div class="ems-kpi">
-      <div class="ems-kpi__label">{% trans "Faydalanan tələbə" context "accounts.exam_chance" %}</div>
-      <div class="ems-kpi__value">{{ s.grant_students }}</div>
-      <div class="ems-kpi__note">{% trans "fərqli tələbə" context "accounts.exam_chance" %}</div>
-    </div>
-    <div class="ems-kpi">
-      <div class="ems-kpi__label">{% trans "Əlavə cəhd" context "accounts.exam_chance" %}</div>
-      <div class="ems-kpi__value">{{ s.grant_attempts }}</div>
-      <div class="ems-kpi__note">{% trans "cəmi verilib" context "accounts.exam_chance" %}</div>
-    </div>
-  </div>
+  {% include "partials/ems_ui/_filter_bar.html" with filter_section="exam-chance" filter_prefix="chance_" filter_fields=s.filter_fields filter_auto=True filter_bootstrap=True %}
 
-  {# ── Filtr paneli: imtahan siyahısını daraldır (avto — «Tətbiq et» yoxdur) ── #}
-  <form method="get" action="{{ profile_base_url }}" class="ems-filters ems-filters--auto exch-filters js-exch-filter" role="search">
-    <input type="hidden" name="section" value="exam-chance">
-    {# 2026-10-24: ön-doldurma (imtahan + seçilmiş tələbələr) süzgəc dəyişəndə itməsin — `exam_chance.js` sinxronlaşdırır. #}
-    <input type="hidden" name="chance_exam" value="{{ s.selected_exam_id }}" data-exch-keep-exam>
-    <input type="hidden" name="chance_student" value="{{ s.selected_student_param }}" data-exch-keep-students>
-    <div class="ems-field">
-      <label class="ems-field__label" for="chance-year">{% trans "Tədris ili" context "accounts.exam_chance" %}</label>
-      <div class="bootstrap-single-select bootstrap-single-select--ems">
-        <select id="chance-year" name="chance_year" class="ems-select bootstrap-single-select__native" data-bootstrap-select>
-          <option value="">{% trans "Bütün illər" context "accounts.exam_chance" %}</option>
-          {% for year in s.years %}
-          <option value="{{ year }}" {% if s.filters.year == year %}selected{% endif %}>{{ year }}</option>
-          {% endfor %}
-        </select>
-      </div>
-    </div>
-    <div class="ems-field">
-      <label class="ems-field__label" for="chance-period">{% trans "Semestr" context "accounts.exam_chance" %}</label>
-      <div class="bootstrap-single-select bootstrap-single-select--ems">
-        <select id="chance-period" name="chance_period" class="ems-select bootstrap-single-select__native" data-bootstrap-select>
-          <option value="">{% trans "Bütün semestrlər" context "accounts.exam_chance" %}</option>
-          {% for p in s.periods %}
-          <option value="{{ p.pk }}" {% if s.filters.period == p.pk|stringformat:'s' %}selected{% endif %}>{{ p.name }}{% if not s.filters.year %} · {{ p.academic_year }}{% endif %}</option>
-          {% endfor %}
-        </select>
-      </div>
-    </div>
-    <div class="ems-field">
-      <label class="ems-field__label" for="chance-faculty">{% trans "Fakültə" context "accounts.exam_chance" %}</label>
-      <div class="bootstrap-single-select bootstrap-single-select--ems">
-        <select id="chance-faculty" name="chance_faculty" class="ems-select bootstrap-single-select__native js-exch-faculty" data-bootstrap-select data-live-search="true">
-          <option value="">{% trans "Bütün fakültələr" context "accounts.exam_chance" %}</option>
-          {% for unit in s.faculties %}
-          <option value="{{ unit.pk }}" {% if s.filters.faculty == unit.pk|stringformat:'s' %}selected{% endif %}>{{ unit.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-    </div>
-    <div class="ems-field">
-      <label class="ems-field__label" for="chance-kafedra">{% trans "Kafedra" context "accounts.exam_chance" %}</label>
-      <div class="bootstrap-single-select bootstrap-single-select--ems">
-        <select id="chance-kafedra" name="chance_kafedra" class="ems-select bootstrap-single-select__native" data-bootstrap-select data-live-search="true">
-          <option value="">{% trans "Bütün kafedralar" context "accounts.exam_chance" %}</option>
-          {% for unit in s.kafedras %}
-          <option value="{{ unit.pk }}" {% if s.filters.kafedra == unit.pk|stringformat:'s' %}selected{% endif %}>{{ unit.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-    </div>
-    <div class="ems-field">
-      <label class="ems-field__label" for="chance-reason">{% trans "Cəhdin əsası" context "accounts.exam_chance" %}</label>
-      <div class="bootstrap-single-select bootstrap-single-select--ems">
-        <select id="chance-reason" name="chance_reason" class="ems-select bootstrap-single-select__native" data-bootstrap-select>
-          <option value="">{% trans "Əsas seçin…" context "accounts.exam_chance" %}</option>
-          {% for value, label in s.reasons %}
-          <option value="{{ value }}" {% if s.selected_reason == value %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
-      </div>
-    </div>
-    <div class="ems-field ems-field--wide">
-      <label class="ems-field__label" for="chance-exam-q">{% trans "İmtahan axtarışı" context "accounts.exam_chance" %}</label>
-      <input type="search" id="chance-exam-q" name="chance_exam_q" class="ems-input" value="{{ s.filters.exam_q }}" data-exch-debounce
-             placeholder="{% trans 'İmtahan adı ilə axtar…' context 'accounts.exam_chance' %}" autocomplete="off">
-    </div>
-    <div class="ems-field ems-field--wide">
-      <label class="ems-field__label" for="chance-student-q">{% trans "Tələbə axtarışı" context "accounts.exam_chance" %}</label>
-      <input type="search" id="chance-student-q" name="chance_student_q" class="ems-input" value="{{ s.filters.student_q }}" data-exch-debounce
-             placeholder="{% trans 'Qrup, istifadəçi adı və ya ad-soyad…' context 'accounts.exam_chance' %}" autocomplete="off">
-    </div>
-    <div class="ems-filters__actions">
-      <a class="ems-btn" href="{{ profile_base_url }}?section=exam-chance">{% trans "Sıfırla" context "ui.filters" %}</a>
-    </div>
-  </form>
-
-  {% if not s.exams %}
-    {% trans "Bu şərtlərə uyğun final/midterm imtahanı tapılmadı." context "accounts.exam_chance" as exch_no_exam %}
-    {% trans "Süzgəcləri genişləndirin — tədris ilini, semestri və ya fakültəni dəyişin." context "accounts.exam_chance" as exch_no_exam_body %}
-    {% include "partials/ems_ui/_empty.html" with state_icon="fa-folder-open" state_title=exch_no_exam state_body=exch_no_exam_body %}
-  {% elif not s.can_decide %}
+  {% if not s.can_decide %}
     {# 2026-10-13 (rol auditi B1): işçi / RİM əməkdaşı yalnız görür — cəhd hüququ vermək `exam_center.decide` açarı ilədir. #}
     <div class="ems-msg ems-msg--info exch-note" role="status">
       <i class="fas fa-eye ems-msg__icon" aria-hidden="true"></i>
       <div>{% trans "Yalnız baxış: cəhd hüququnu «İmtahan mərkəzinin qərarları» səlahiyyəti olan istifadəçi (imtahan mərkəzi rəhbəri) verir." context "accounts.exam_chance" %}</div>
     </div>
-  {% else %}
+  {% endif %}
 
-  {% include "accounts/partials/_exam_chance_grant_form.html" %}
+  {% if s.elsewhere %}
+  <div class="exch-found" role="status">
+    <p class="exch-found__title">{% trans "Seçilmiş siyahıda olmayan uyğun tələbələr" context "accounts.exam_chance" %}</p>
+    <ul class="exch-found__list">
+      {% for row in s.elsewhere|slice:":12" %}
+      <li>{% if row.url %}<a class="exch-found__link" href="{{ row.url }}" data-exch-nav title="{% trans 'Tələbənin qrupunu aç' context 'accounts.exam_chance' %}">{{ row.user.get_full_name|default:row.user.username }}</a>{% else %}<span class="exch-muted" title="{% trans 'Tələbənin jurnalı tapılmadı' context 'accounts.exam_chance' %}">{{ row.user.get_full_name|default:row.user.username }}</span>{% endif %}
+        {% include "accounts/partials/_exam_chance_identity.html" with patronymic=row.patronymic group_name=row.group_name username=row.user.username %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if s.offering %}
+    {% include "partials/ems_ui/_kpi_row.html" with kpi_tiles=s.kpi_tiles kpi_variant="4" %}
+    {% include "accounts/partials/exam_chance/_roster.html" %}
+    {% if s.can_decide %}
+    {{ s.dialog_config|json_script:"exch-config" }}
+    {% url "accounts:exam_chance" as exch_action %}
+    {% trans "Şansı ver" context "registrar.exam_score_retake" as exch_submit %}
+    {% include "partials/ems_ui/_form_dialog.html" with form_dialog_id="exchDialog" form_dialog_title=exch_submit form_dialog_subtitle=s.offering.subject_label form_dialog_body_include="accounts/partials/exam_chance/_dialog_body.html" form_dialog_action=exch_action form_dialog_data=s.dialog_attrs form_dialog_submit_label=exch_submit form_dialog_wide=True %}
+    {% endif %}
+  {% elif not s.period %}
+    {% trans "Bu təşkilat üçün akademik semestr yoxdur." context "registrar.exam_score_entry" as exch_empty %}
+    {% include "partials/ems_ui/_empty.html" with state_icon="fa-calendar-xmark" state_title=exch_empty state_body="" %}
+  {% else %}
+    {% trans "Bu seçim üçün açılış tapılmadı." context "registrar.exam_score_entry" as exch_empty %}
+    {% include "partials/ems_ui/_empty.html" with state_icon="fa-users-slash" state_title=exch_empty state_body="" %}
   {% endif %}
 
   <section class="ems-card exch-card">
     <div class="ems-card__head">
       <div>
         <h2 class="ems-card__title">{% trans "Son verilən cəhd hüquqları" context "accounts.exam_chance" %}</h2>
-        <p class="ems-card__sub">{% trans "Rəsmi qeyd: kim, kimə, hansı imtahan, hansı əsasla və sənədlə. Qeydlər silinmir və dəyişdirilmir." context "accounts.exam_chance" %}{% if s.can_decide %} {% trans "Sətrə klikləyin — həmin tələbə və imtahan üçün «Cəhd hüququ ver» forması doldurulur." context "accounts.exam_chance" %}{% endif %}</p>
+        <p class="ems-card__sub">{% trans "Rəsmi qeyd: kim, kimə, hansı imtahan, hansı əsasla və sənədlə. Qeydlər silinmir və dəyişdirilmir." context "accounts.exam_chance" %}{% if s.can_decide %} {% trans "Sətrə klikləyin — həmin tələbə işarələnir və «Şansı ver» pəncərəsi açılır." context "accounts.exam_chance" %}{% endif %}</p>
       </div>
     </div>
     {% if s.recent_grants %}
@@ -170,7 +85,7 @@ boş vəziyyət `ems-state`. CSP: inline yoxdur.
           <tr{% if s.can_decide %} class="exch-row--prefill" data-exch-prefill="{{ grant.prefill_url }}"{% endif %}>
             <th scope="row">
               {% if s.can_decide %}
-              <a class="exch-prefill" href="{{ grant.prefill_url }}" title="{% trans 'Bu tələbə və imtahan üçün «Cəhd hüququ ver» formasını doldur' context 'accounts.exam_chance' %}">{{ grant.student.get_full_name|default:grant.student.username }}</a>
+              <a class="exch-prefill" href="{{ grant.prefill_url }}" title="{% trans 'Bu tələbə üçün «Şansı ver» pəncərəsini aç' context 'accounts.exam_chance' %}">{{ grant.student.get_full_name|default:grant.student.username }}</a>
               {% else %}{{ grant.student.get_full_name|default:grant.student.username }}{% endif %}
               {% include "accounts/partials/_exam_chance_identity.html" with patronymic=grant.student_patronymic group_name=grant.student_group username=grant.student.username %}
             </th>
@@ -202,4 +117,4 @@ boş vəziyyət `ems-state`. CSP: inline yoxdur.
 
   {% endif %}
 </div>
-<script src="{% static 'accounts/js/exam_chance.js' %}?v=20261024-formal" defer></script>
+<script src="{% static 'accounts/js/exam_chance.js' %}?v=20261223-roster" defer></script>

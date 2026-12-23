@@ -57,8 +57,11 @@ class ExamChanceDocumentTest(RetakeBase):
         }
         return self.client_for(self.center).post(reverse("accounts:exam_chance"), payload)
 
-    def _section(self, query=""):
-        url = f"{reverse('accounts:profile')}?section=exam-chance&chance_reason=technical{query}"
+    def _section(self, query="", journal=True):
+        """G1-in keçmiş semestrdəki jurnalı (ön-doldurma testləri qrupu özü tapır — ``journal=False``)."""
+        if journal:
+            query = f"&chance_period={self.past.pk}&chance_group={self.group1.pk}{query}"
+        url = f"{reverse('accounts:profile')}?section=exam-chance{query}"
         return self.client_for(self.center).get(url).content.decode()
 
     # ── əsas sənəd ────────────────────────────────────────────────────────────────────────
@@ -117,12 +120,11 @@ class ExamChanceDocumentTest(RetakeBase):
         self.assertNotRegex(page, r'<input type="file"[^>]*name="document"[^>]*required')
 
     # ── ata adı + qrup ──────────────────────────────────────────────────────────────────────
-    def test_chips_show_patronymic_and_group(self):
+    def test_rows_show_patronymic(self):
         page = self._section("&chance_student_q=Orucov")
         self.assertIn("Elçin", page)
         self.assertIn("Vüqar", page)
         self.assertIn("Ata adı", page)
-        self.assertIn("G1", page)
         self.assertIn(f'name="student_ids" value="{self.student.pk}"', page)
         self.assertIn(f'name="student_ids" value="{self.other.pk}"', page)
 
@@ -132,19 +134,18 @@ class ExamChanceDocumentTest(RetakeBase):
         self.assertNotIn(f'name="student_ids" value="{self.student.pk}"', page)
 
     # ── ön-doldurma ─────────────────────────────────────────────────────────────────────────
-    def test_prefill_checks_student_and_selects_exam(self):
-        page = self._section(f"&chance_exam={self.exam.pk}&chance_student={self.other.pk}&chance_focus=grant")
+    def test_prefill_opens_group_checks_student_and_selects_exam(self):
+        query = f"&chance_exam={self.exam.pk}&chance_student={self.other.pk}&chance_focus=grant"
+        page = self._section(query, journal=False)
         self.assertRegex(page, rf'name="student_ids" value="{self.other.pk}"[^>]*checked')
-        self.assertNotIn(f'name="student_ids" value="{self.student.pk}"', page)
-        self.assertRegex(page, rf'<option value="{self.exam.pk}"[^>]*selected')
-        self.assertIn("data-exch-focus", page)
-        self.assertIn(f'name="chance_student" value="{self.other.pk}"', page)  # süzgəc dəyişəndə qalır
+        self.assertNotRegex(page, rf'name="student_ids" value="{self.student.pk}"[^>]*checked')
+        self.assertIn(f'"exam_id": "{self.exam.pk}"', page)
+        self.assertIn(f'data-offering="{self.offering.pk}" data-assessment="final" data-exch-focus', page)
 
     def test_prefill_ignores_foreign_student(self):
         outsider = User.objects.create_user("rt_outsider", "rt_outsider@qku.edu.az", "pw")
-        page = self._section(f"&chance_student={outsider.pk}")
+        page = self._section(f"&chance_student={outsider.pk}", journal=False)
         self.assertNotIn(f'name="student_ids" value="{outsider.pk}"', page)
-        self.assertIn('name="chance_student" value=""', page)
 
     def test_recent_row_prefills_grant_form(self):
         self._post(student_ids=[str(self.other.pk)], document=pdf())
@@ -152,5 +153,4 @@ class ExamChanceDocumentTest(RetakeBase):
         self.assertIn("data-exch-prefill=", page)
         self.assertIn(f"chance_student={self.other.pk}", page)
         self.assertIn(f"chance_exam={self.exam.pk}", page)
-        self.assertIn("chance_reason=technical", page)
         self.assertIn("Vüqar", page)  # cədvəldə ata adı

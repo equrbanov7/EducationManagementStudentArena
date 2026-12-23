@@ -1,0 +1,61 @@
+{% load i18n %}{% comment %}«Şansı ver» pəncərəsi — bir neçə tələbəyə birdən (2026-12-23, sahib). Siyahı, imtahan və səbəblər
+`exam_chance.js` ilə `#exch-config`-dən dolur; server hər qaydanı yenidən yoxlayır (`registrar.retake_chance.validate`).{% endcomment %}
+<div class="exch-dialog" data-exch-dialog data-waived="{% if superadmin_doc_waiver %}1{% else %}0{% endif %}"
+     data-msg-reason="{% trans 'Şansın səbəbini seçin.' context 'registrar.exam_score_retake' %}"
+     data-msg-exam="{% trans 'İmtahanı seçin.' context 'registrar.exam_score_retake' %}"
+     data-msg-no-exam="{% trans 'Bu fənn üzrə bu komponentin imtahanı tapılmadı — əvvəlcə İmtahan Mərkəzində imtahan yaradın.' context 'registrar.exam_score_retake' %}"
+     data-msg-note="{% trans 'Bu səbəb üçün qeyd məcburidir (ən azı __N__ simvol).' context 'registrar.exam_score_retake' %}"
+     data-msg-free-text="{% trans '«Digər» seçildikdə səbəbi yazmaq məcburidir (ən azı __N__ simvol).' context 'registrar.exam_score_retake' %}"
+     data-msg-reference="{% trans 'Əmr / sərəncam nömrəsi və tarixi məcburidir.' context 'registrar.exam_score_retake' %}"
+     data-msg-load="{% trans 'Məlumat yüklənmədi — bağlantını yoxlayıb yenidən cəhd edin.' context 'registrar.exam_score_retake' %}"
+     data-msg-nobody="{% trans 'Seçilmiş tələbələrin heç birinə 25% verilə bilməz — səbəbi adın yanında yazılıb.' context 'accounts.exam_chance' %}"
+     data-msg-some="{% trans '__N__ tələbədən __K__-nə veriləcək; qalanların səbəbi adın yanında yazılıb.' context 'accounts.exam_chance' %}"
+     data-msg-already="{% trans 'Bu imtahan üzrə 25% artıq verilib' context 'accounts.exam_chance' %}"
+     data-label-note="{% trans 'Qeyd' context 'registrar.exam_score_retake' %}"
+     data-label-free-text="{% trans 'Səbəbi yazın' context 'registrar.exam_score_retake' %}">
+  <p class="ems-field__label">{% trans "Seçilmiş tələbələr" context "accounts.exam_chance" %} (<span data-exch-total>0</span>)</p>
+  <ul class="exch-names" data-exch-names></ul>
+  <p class="ems-msg ems-msg--warning exch-dialog__note" data-exch-some role="status" hidden></p>
+  <div class="exch-grid">
+    <div class="ems-field">
+      <span class="ems-field__label">{% trans "Səbəb" context "registrar.exam_score_retake" %} <span class="ems-field__req">*</span></span>
+      <div class="bootstrap-single-select bootstrap-single-select--ems">
+        <select class="ems-select bootstrap-single-select__native" name="reason" data-bootstrap-select data-exch-reason aria-label="{% trans 'Səbəb' context 'registrar.exam_score_retake' %}"></select>
+      </div>
+    </div>
+    <div class="ems-field">
+      <span class="ems-field__label">{% if s.is_final %}{% trans "Yekun (final) imtahan" context "registrar.exam_score_retake" %}{% else %}{% trans "Midterm imtahanı" context "registrar.exam_score_retake" %}{% endif %} <span class="ems-field__req">*</span></span>
+      <div class="bootstrap-single-select bootstrap-single-select--ems">
+        <select class="ems-select bootstrap-single-select__native" name="exam_id" data-bootstrap-select data-exch-exam aria-label="{% trans 'İmtahan' context 'registrar.exam_score_retake' %}"></select>
+      </div>
+    </div>
+  </div>
+  <div class="exch-grid" data-exch-ref hidden>
+    <div class="ems-field">
+      <label class="ems-field__label" for="exchRefNo">{% trans "Əmr / sərəncam №" context "accounts.exam_chance" %}{% if not superadmin_doc_waiver %} <span class="ems-field__req">*</span>{% endif %}</label>
+      <input type="text" id="exchRefNo" name="reference_number" class="ems-input" maxlength="80" autocomplete="off">
+    </div>
+    <div class="ems-field">
+      <label class="ems-field__label" for="exchRefDate">{% trans "Əmr tarixi" context "accounts.exam_chance" %}{% if not superadmin_doc_waiver %} <span class="ems-field__req">*</span>{% endif %}</label>
+      <input type="date" id="exchRefDate" name="reference_date" class="ems-input ems-input--date">
+    </div>
+  </div>
+  <div class="ems-field" data-exch-note-wrap hidden>
+    <label class="ems-field__label" for="exchNote"><span data-exch-note-label>{% trans "Qeyd" context "registrar.exam_score_retake" %}</span> <span class="ems-field__req">*</span></label>
+    <textarea id="exchNote" name="note" class="ems-textarea" rows="3" maxlength="2000" placeholder="{% trans 'Nə baş verib, kim qərar verib…' context 'accounts.exam_chance' %}"></textarea>
+  </div>
+  <div class="ems-field exch-extra" data-exch-extra-wrap hidden>
+    <label class="ems-field__label" for="exchExtra">{% trans "Əlavə cəhd sayı" context "accounts.exam_chance" %}</label>
+    <input type="number" id="exchExtra" name="extra_attempts" class="ems-input" min="1" max="10" value="1">
+  </div>
+  <div class="ems-field">
+    <label class="ems-field__label" for="exchDocument">{% trans "Sənəd" context "accounts.exam_chance" %} <span class="ems-field__opt">{% trans "(istəyə bağlı)" context "ui.dialog" %}</span></label>
+    <input type="file" id="exchDocument" name="document" class="ems-input exch-file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,application/pdf,image/jpeg,image/png" aria-describedby="exchDocumentHint">
+    <span class="ems-field__hint" id="exchDocumentHint">{% trans "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB." context "accounts.exam_chance" %}</span>
+  </div>
+  <div class="ems-field" data-exch-receipt-wrap hidden>
+    <label class="ems-field__label" for="exchReceipt">{% trans "Ödəniş çeki (PDF / şəkil, 10 MB)" context "registrar.exam_score_retake" %} <span class="ems-field__opt">{% trans "(istəyə bağlı)" context "ui.dialog" %}</span></label>
+    <input type="file" id="exchReceipt" name="payment_receipt" class="ems-input exch-file" accept=".pdf,.jpg,.jpeg,.png">
+  </div>
+  <p class="ems-field__hint">{% trans "Cəhd hüququ veriləndə: cəhd limiti artır, final/midterm üçün YENİ fərdi PIN yaradılır, finalın köhnə giriş bileti sıfırlanır və imtahan «Təyin olunmuş tapşırıqlar»da yenidən görünür. Qərar əsası və sənədi ilə silinməyən qeydə yazılır və tələbənin 25% izində görünür." context "accounts.exam_chance" %}</p>
+</div>

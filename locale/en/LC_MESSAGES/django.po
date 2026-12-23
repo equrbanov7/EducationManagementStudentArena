@@ -137407,3 +137407,175 @@ msgstr "There is no 25% application with a confirmed payment — an unpaid 25% a
 msgctxt "accounts.exam_chance"
 msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB."
 msgstr "A copy of the order, application or decision — PDF, Word, JPG or PNG, up to 10 MB."
+
+msgctxt "accounts.exam_chance"
+msgid "25% verilə bilənlər"
+msgstr "Eligible for 25%"
+
+msgctxt "accounts.exam_chance"
+msgid "25% verilə bilər"
+msgstr "25% possible"
+
+msgctxt "accounts.exam_chance"
+msgid "25%% verilə bilər"
+msgstr "25%% possible"
+
+msgctxt "accounts.exam_chance"
+msgid "25% yalnız finala aiddir"
+msgstr "25% applies to the final only"
+
+msgctxt "accounts.exam_chance"
+msgid "Ad, ata adı, istifadəçi adı və ya qrup…"
+msgstr "Name, father's name, username or group…"
+
+msgctxt "accounts.exam_chance"
+msgid "Bu imtahan seçilmiş fənnə aid deyil."
+msgstr "This exam does not belong to the selected subject."
+
+msgctxt "accounts.exam_chance"
+msgid "Bu imtahan üzrə 25%% artıq verilib"
+msgstr "25%% has already been granted for this exam"
+
+msgctxt "accounts.exam_chance"
+msgid "Bu tələbə üçün «Şansı ver» pəncərəsini aç"
+msgstr "Open the “Grant chance” window for this student"
+
+msgctxt "accounts.exam_chance"
+msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
+msgstr "This chance was granted a moment ago — the repeated submission did not create a new attempt."
+
+msgctxt "accounts.exam_chance"
+msgid "Final nəticələri"
+msgstr "Final results"
+
+msgctxt "accounts.exam_chance"
+msgid "Midterm nəticələri"
+msgstr "Midterm results"
+
+msgctxt "accounts.exam_chance"
+msgid "Fəndən kəsilməyib"
+msgstr "Has not failed the subject"
+
+msgctxt "accounts.exam_chance"
+msgid "Fənn"
+msgstr "Subject"
+
+msgctxt "accounts.exam_chance"
+msgid "Hamısı"
+msgstr "All"
+
+msgctxt "accounts.exam_chance"
+msgid "Hamısını seç"
+msgstr "Select all"
+
+msgctxt "accounts.exam_chance"
+msgid "Keçib"
+msgstr "Passed"
+
+msgctxt "accounts.exam_chance"
+msgid "Kəsilib"
+msgstr "Failed"
+
+msgctxt "accounts.exam_chance"
+msgid "Kəsilib (q/b)"
+msgstr "Failed (absences)"
+
+msgctxt "accounts.exam_chance"
+msgid "Kəsilənlər"
+msgstr "Failed students"
+
+msgctxt "accounts.exam_chance"
+msgid "Nəticə"
+msgstr "Result"
+
+msgctxt "accounts.exam_chance"
+msgid "Nəticə yoxdur"
+msgstr "No result"
+
+msgctxt "accounts.exam_chance"
+msgid "Qrupu, fənni və imtahan növünü seçin, tələbələri işarələyib «Şansı ver» düyməsini basın — şans bir neçə tələbəyə birdən verilir. 25%% təkrar imtahan yalnız final üçündür."
+msgstr "Choose the group, subject and exam type, tick the students and press “Grant chance” — it can be given to several students at once. The 25%% resit exam is for the final only."
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilib"
+msgstr "Selected"
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilmiş siyahıda olmayan uyğun tələbələr"
+msgstr "Matching students not in the selected list"
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilmiş tələbə bu fənnin jurnalında yoxdur."
+msgstr "A selected student is not in this subject's journal."
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilmiş tələbələr"
+msgstr "Selected students"
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilmiş tələbələrin heç birinə 25%% verilə bilməz — səbəbi adın yanında yazılıb."
+msgstr "25%% cannot be granted to any of the selected students — the reason is shown next to each name."
+
+msgctxt "accounts.exam_chance"
+msgid "Seçimi təmizlə"
+msgstr "Clear selection"
+
+msgctxt "accounts.exam_chance"
+msgid "Sətrə klikləyin — həmin tələbə işarələnir və «Şansı ver» pəncərəsi açılır."
+msgstr "Click a row — that student is ticked and the “Grant chance” window opens."
+
+msgctxt "accounts.exam_chance"
+msgid "Tələbənin jurnalı tapılmadı"
+msgstr "No journal was found for the student"
+
+msgctxt "accounts.exam_chance"
+msgid "Tələbənin qrupunu aç"
+msgstr "Open the student's group"
+
+msgctxt "accounts.exam_chance"
+msgid "Yazılmayıb"
+msgstr "Not entered"
+
+msgctxt "accounts.exam_chance"
+msgid "__N__ tələbədən __K__-nə veriləcək; qalanların səbəbi adın yanında yazılıb."
+msgstr "__K__ of __N__ students will get it; the reason for the others is shown next to the name."
+
+msgctxt "accounts.exam_chance"
+msgid "bu fəndən"
+msgstr "in this subject"
+
+msgctxt "accounts.exam_chance"
+msgid "cəmi"
+msgstr "total"
+
+msgctxt "accounts.exam_chance"
+msgid "cəmi, %(n)s fərqli tələbə"
+msgstr "total, %(n)s different students"
+
+msgctxt "accounts.exam_chance"
+msgid "gözlənilir"
+msgstr "pending"
+
+msgctxt "accounts.exam_chance"
+msgid "qaydaya uyğun"
+msgstr "meets the rules"
+
+msgctxt "accounts.exam_chance"
+msgid "seçilmiş qrup və fənn"
+msgstr "selected group and subject"
+
+msgctxt "accounts.exam_chance"
+msgid "İmtahan növü"
+msgstr "Exam type"
+
+msgctxt "accounts.exam_chance"
+msgid "Şans"
+msgstr "Chance"
+
+msgctxt "accounts.exam_chance"
+msgid "Şans verilənlər"
+msgstr "Chance granted"
+
+msgctxt "accounts.exam_chance"
+msgid "şans veriləcək tələbələri işarələyin."
+msgstr "tick the students who will get the chance."

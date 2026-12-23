@@ -90,17 +90,19 @@ class ExamChanceRetakeReasonTest(RetakeBase):
         log = ExamChanceGrant.objects.get(student=self.other)
         self.assertEqual((log.reference_number, str(log.reference_date)), ("45/Ə", "2026-10-15"))
 
-    def test_section_lists_application_and_blocks_students_without_one(self):
+    def test_section_marks_who_can_get_retake(self):
+        """2026-12-23: siyahıda 25% verilə bilən tələbə boş ``data-block``, digəri səbəbi ilə gəlir."""
         self._admit()
         page = (
             self.client_for(self.center)
-            .get(f"{reverse('accounts:profile')}?section=exam-chance&chance_reason=retake_25&chance_student_q=rt_")
+            .get(
+                f"{reverse('accounts:profile')}?section=exam-chance&chance_offering={self.offering.pk}"
+                f"&chance_year=2025/2026&chance_period={self.past.pk}&chance_group={self.group1.pk}"
+            )
             .content.decode()
         )
-        self.assertIn("25% · Proqramlaşdırma", page)
-        self.assertIn("25% müraciəti yoxdur", page)
-        self.assertIn(f'value="{self.student.pk}"', page)
-        self.assertNotIn(f'name="student_ids" value="{self.other.pk}"', page)
+        self.assertRegex(page, rf'value="{self.student.pk}" data-exch-student[^>]*data-block=""')
+        self.assertRegex(page, rf'value="{self.other.pk}" data-exch-student[^>]*data-block="[^"]+"')
 
     def test_attempt_after_grant_is_labelled_retake(self):
         from apps.exams.models import ExamAttempt

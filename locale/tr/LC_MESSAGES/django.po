@@ -136419,3 +136419,175 @@ msgstr "Ödemesi onaylanmış %25 başvurusu yok — öğrenci için ödemesiz %
 msgctxt "accounts.exam_chance"
 msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB."
 msgstr "Emir / talimat, dilekçe veya kararın kopyası — PDF, Word, JPG veya PNG, en fazla 10 MB."
+
+msgctxt "accounts.exam_chance"
+msgid "25% verilə bilənlər"
+msgstr "%25 verilebilecekler"
+
+msgctxt "accounts.exam_chance"
+msgid "25% verilə bilər"
+msgstr "%25 verilebilir"
+
+msgctxt "accounts.exam_chance"
+msgid "25%% verilə bilər"
+msgstr "%%25 verilebilir"
+
+msgctxt "accounts.exam_chance"
+msgid "25% yalnız finala aiddir"
+msgstr "%25 yalnızca final içindir"
+
+msgctxt "accounts.exam_chance"
+msgid "Ad, ata adı, istifadəçi adı və ya qrup…"
+msgstr "Ad, baba adı, kullanıcı adı veya grup…"
+
+msgctxt "accounts.exam_chance"
+msgid "Bu imtahan seçilmiş fənnə aid deyil."
+msgstr "Bu sınav seçilen derse ait değil."
+
+msgctxt "accounts.exam_chance"
+msgid "Bu imtahan üzrə 25%% artıq verilib"
+msgstr "Bu sınav için %%25 zaten verildi"
+
+msgctxt "accounts.exam_chance"
+msgid "Bu tələbə üçün «Şansı ver» pəncərəsini aç"
+msgstr "Bu öğrenci için «Hak ver» penceresini aç"
+
+msgctxt "accounts.exam_chance"
+msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
+msgstr "Bu hak az önce verildi — tekrar gönderim yeni deneme oluşturmadı."
+
+msgctxt "accounts.exam_chance"
+msgid "Final nəticələri"
+msgstr "Final sonuçları"
+
+msgctxt "accounts.exam_chance"
+msgid "Midterm nəticələri"
+msgstr "Vize sonuçları"
+
+msgctxt "accounts.exam_chance"
+msgid "Fəndən kəsilməyib"
+msgstr "Dersten kalmadı"
+
+msgctxt "accounts.exam_chance"
+msgid "Fənn"
+msgstr "Ders"
+
+msgctxt "accounts.exam_chance"
+msgid "Hamısı"
+msgstr "Tümü"
+
+msgctxt "accounts.exam_chance"
+msgid "Hamısını seç"
+msgstr "Tümünü seç"
+
+msgctxt "accounts.exam_chance"
+msgid "Keçib"
+msgstr "Geçti"
+
+msgctxt "accounts.exam_chance"
+msgid "Kəsilib"
+msgstr "Kaldı"
+
+msgctxt "accounts.exam_chance"
+msgid "Kəsilib (q/b)"
+msgstr "Kaldı (devamsızlık)"
+
+msgctxt "accounts.exam_chance"
+msgid "Kəsilənlər"
+msgstr "Kalanlar"
+
+msgctxt "accounts.exam_chance"
+msgid "Nəticə"
+msgstr "Sonuç"
+
+msgctxt "accounts.exam_chance"
+msgid "Nəticə yoxdur"
+msgstr "Sonuç yok"
+
+msgctxt "accounts.exam_chance"
+msgid "Qrupu, fənni və imtahan növünü seçin, tələbələri işarələyib «Şansı ver» düyməsini basın — şans bir neçə tələbəyə birdən verilir. 25%% təkrar imtahan yalnız final üçündür."
+msgstr "Grubu, dersi ve sınav türünü seçin, öğrencileri işaretleyip «Hak ver» düğmesine basın — hak birden fazla öğrenciye aynı anda verilir. %%25 telafi sınavı yalnızca final içindir."
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilib"
+msgstr "Seçildi"
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilmiş siyahıda olmayan uyğun tələbələr"
+msgstr "Seçilen listede olmayan uygun öğrenciler"
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilmiş tələbə bu fənnin jurnalında yoxdur."
+msgstr "Seçilen öğrenci bu dersin defterinde yok."
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilmiş tələbələr"
+msgstr "Seçilen öğrenciler"
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilmiş tələbələrin heç birinə 25%% verilə bilməz — səbəbi adın yanında yazılıb."
+msgstr "Seçilen öğrencilerin hiçbirine %%25 verilemez — nedeni adın yanında yazıyor."
+
+msgctxt "accounts.exam_chance"
+msgid "Seçimi təmizlə"
+msgstr "Seçimi temizle"
+
+msgctxt "accounts.exam_chance"
+msgid "Sətrə klikləyin — həmin tələbə işarələnir və «Şansı ver» pəncərəsi açılır."
+msgstr "Satıra tıklayın — öğrenci işaretlenir ve «Hak ver» penceresi açılır."
+
+msgctxt "accounts.exam_chance"
+msgid "Tələbənin jurnalı tapılmadı"
+msgstr "Öğrencinin defteri bulunamadı"
+
+msgctxt "accounts.exam_chance"
+msgid "Tələbənin qrupunu aç"
+msgstr "Öğrencinin grubunu aç"
+
+msgctxt "accounts.exam_chance"
+msgid "Yazılmayıb"
+msgstr "Girilmedi"
+
+msgctxt "accounts.exam_chance"
+msgid "__N__ tələbədən __K__-nə veriləcək; qalanların səbəbi adın yanında yazılıb."
+msgstr "__N__ öğrenciden __K__ tanesine verilecek; diğerlerinin nedeni adın yanında yazıyor."
+
+msgctxt "accounts.exam_chance"
+msgid "bu fəndən"
+msgstr "bu dersten"
+
+msgctxt "accounts.exam_chance"
+msgid "cəmi"
+msgstr "toplam"
+
+msgctxt "accounts.exam_chance"
+msgid "cəmi, %(n)s fərqli tələbə"
+msgstr "toplam, %(n)s farklı öğrenci"
+
+msgctxt "accounts.exam_chance"
+msgid "gözlənilir"
+msgstr "bekleniyor"
+
+msgctxt "accounts.exam_chance"
+msgid "qaydaya uyğun"
+msgstr "kurala uygun"
+
+msgctxt "accounts.exam_chance"
+msgid "seçilmiş qrup və fənn"
+msgstr "seçilen grup ve ders"
+
+msgctxt "accounts.exam_chance"
+msgid "İmtahan növü"
+msgstr "Sınav türü"
+
+msgctxt "accounts.exam_chance"
+msgid "Şans"
+msgstr "Hak"
+
+msgctxt "accounts.exam_chance"
+msgid "Şans verilənlər"
+msgstr "Hak verilenler"
+
+msgctxt "accounts.exam_chance"
+msgid "şans veriləcək tələbələri işarələyin."
+msgstr "hak verilecek öğrencileri işaretleyin."

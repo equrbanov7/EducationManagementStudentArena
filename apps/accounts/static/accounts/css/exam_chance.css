@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   accounts/css/exam_chance.css — İmtahan Mərkəzi «İmtahan şansı ver»
-   (2026-09-10 sakit redizayn).
+   accounts/css/exam_chance.css — İmtahan Mərkəzi «Yenidən imtahan cəhdi»
+   (2026-09-10 sakit redizayn; 2026-12-23: tələbə siyahısı + «Şansı ver» pəncərəsi).
 
    Baza dizayn ems_ui komponentlərindən gəlir (`ems-header`, `ems-kpis`,
    `ems-filters`, `ems-card`, `ems-table`, `ems-state`, `ems-btn`, `ems-badge`).
@@ -15,166 +15,6 @@
     color: var(--ems-text);
 }
 
-/* ── Filtr paneli ─────────────────────────────────────────────────────────── */
-.exch-filters .ems-field {
-    min-width: 160px;
-    flex: 1 1 170px;
-}
-
-.exch-filters .ems-field--wide {
-    flex: 1 1 240px;
-}
-
-.exch-filters .bootstrap-single-select {
-    width: 100%;
-}
-
-.exch-filters .bootstrap-single-select__toggle {
-    width: 100%;
-    justify-content: space-between;
-}
-
-/* ── Şans forması — iki sütun, «full» sahələr tam eni tutur ───────────────── */
-.exch-form {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--ems-sp-4) var(--ems-sp-5);
-}
-
-.exch-field--full {
-    grid-column: 1 / -1;
-}
-
-.exch-form .bootstrap-single-select {
-    width: 100%;
-}
-
-.exch-form .bootstrap-single-select__toggle {
-    width: 100%;
-    justify-content: space-between;
-}
-
-.exch-optional {
-    font-weight: 500;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--ems-text-muted);
-}
-
-.exch-textarea {
-    min-height: 54px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: var(--ems-fs-sm);
-}
-
-.exch-note {
-    margin-top: var(--ems-sp-4);
-}
-
-.exch-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: var(--ems-sp-4);
-}
-
-@media (max-width: 640px) {
-    .exch-form {
-        grid-template-columns: 1fr;
-    }
-
-    .exch-actions {
-        justify-content: stretch;
-    }
-
-    .exch-actions .ems-btn {
-        width: 100%;
-        justify-content: center;
-    }
-}
-
-/* ── Tələbə axtarış nəticələri (checkbox çipləri) ─────────────────────────── */
-.exch-students {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ems-sp-3);
-}
-
-.exch-stu {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ems-sp-3);
-    padding: 6px 12px 6px 9px;
-    border: 1px solid var(--ems-neutral-300);
-    border-radius: var(--ems-r-pill);
-    background: var(--ems-bg);
-    color: var(--ems-neutral-700);
-    font-size: var(--ems-fs-base);
-    font-weight: 600;
-    cursor: pointer;
-    user-select: none;
-    transition: border-color 0.12s ease, background-color 0.12s ease;
-}
-
-.exch-stu:hover {
-    border-color: var(--ems-neutral-500);
-}
-
-.exch-stu input {
-    position: absolute;
-    width: 0;
-    height: 0;
-    opacity: 0;
-}
-
-.exch-stu__box {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    width: 17px;
-    height: 17px;
-    border: 1px solid var(--ems-neutral-300);
-    border-radius: var(--ems-r-sm);
-    background: var(--ems-bg);
-    color: #fff;
-    font-size: 9px;
-    transition: background-color 0.12s ease, border-color 0.12s ease;
-}
-
-.exch-stu__box .fa-check {
-    opacity: 0;
-    transform: scale(0.6);
-    transition: opacity 0.12s ease, transform 0.12s ease;
-}
-
-.exch-stu input:checked ~ .exch-stu__box {
-    background: var(--ems-primary-600);
-    border-color: var(--ems-primary-600);
-}
-
-.exch-stu input:checked ~ .exch-stu__box .fa-check {
-    opacity: 1;
-    transform: scale(1);
-}
-
-.exch-stu:has(input:checked) {
-    border-color: var(--ems-primary-600);
-    background: var(--ems-primary-50);
-    color: var(--ems-primary-800);
-}
-
-.exch-stu__user {
-    font-size: var(--ems-fs-xs);
-    font-weight: 500;
-    color: var(--ems-text-muted);
-}
-
-.exch-stu input:focus-visible ~ .exch-stu__box {
-    outline: 2px solid var(--ems-primary-500);
-    outline-offset: 2px;
-}
-
 /* ── Son verilən şanslar cədvəli ──────────────────────────────────────────── */
 .exch-table {
     min-width: 720px;
@@ -184,87 +24,14 @@
     margin-left: 6px;
 }
 
-/* ── 2026-10-18: rəsmi şans — addımlar, 25% müraciət çipləri, bağlı tələbə, xülasə ── */
-.exch-step {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--ems-sp-2);
-}
-
-.exch-step__title {
-    display: flex;
-    align-items: center;
-    gap: var(--ems-sp-2);
-    margin-bottom: var(--ems-sp-1);
-    padding: 0;
-    font-size: var(--ems-fs-md);
-    font-weight: 700;
-    color: var(--ems-text);
-}
-
-.exch-step__no {
-    display: inline-grid;
-    place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: var(--ems-r-pill);
-    background: var(--ems-primary-100);
-    color: var(--ems-primary-800);
-    font-size: var(--ems-fs-xs);
-}
-
-.exch-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: var(--ems-sp-3);
-}
-
-.exch-stu.is-disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.exch-apps {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ems-sp-1);
-    width: 100%;
-    margin: var(--ems-sp-1) 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--ems-fs-xs);
-}
-
-.exch-apps__link {
-    padding: 0 var(--ems-sp-2);
-    border-radius: var(--ems-r-pill);
-    background: var(--ems-primary-50);
-    color: var(--ems-primary-800);
-    font-weight: 600;
-}
-
+/* ── Qeydin ikinci sətri (əmr, tarix, 25% verilməməsinin səbəbi) ──────────── */
 .exch-ref {
     display: block;
     color: var(--ems-text-muted);
     font-size: var(--ems-fs-xs);
 }
 
-.exch-summary {
-    margin: var(--ems-sp-2) 0 0;
-    color: var(--ems-text);
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-.exch-stu:has(.exch-apps) {
-    flex-wrap: wrap;
-    border-radius: var(--ems-r-lg);
-}
-
-/* ── 2026-10-24: kimlik (ata adı · qrup · istifadəçi adı), məcburi sənəd, sətirdən ön-doldurma ── */
+/* ── 2026-10-24: kimlik (ata adı · qrup · istifadəçi adı), sənəd, sətirdən ön-doldurma ── */
 .exch-who {
     display: inline-flex;
     flex-wrap: wrap;
@@ -315,4 +82,163 @@ th .exch-who {
 .exch-prefill {
     color: inherit;
     font-weight: 700;
+}
+
+/* ── 2026-12-23: tələbə siyahısı — seçim xanası, alt zolaq ────────────────── */
+.exch-pick {
+    width: 44px;
+    text-align: center;
+}
+
+.exch-check {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    vertical-align: middle;
+    accent-color: var(--ems-primary-600);
+    cursor: pointer;
+}
+
+.exch-name {
+    margin: 0;
+    font-weight: 600;
+    cursor: inherit;
+}
+
+.exch-name[for] {
+    cursor: pointer;
+}
+
+.exch-muted {
+    color: var(--ems-text-muted);
+}
+
+.exch-table tr.is-picked > th,
+.exch-table tr.is-picked > td {
+    background: var(--ems-primary-50);
+}
+
+.exch-table .ems-badge + .exch-ref {
+    margin-left: 6px;
+}
+
+.exch-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ems-sp-3);
+    padding: var(--ems-sp-3) var(--ems-sp-4);
+    border-top: 1px solid var(--ems-border);
+    background: var(--ems-bg);
+}
+
+.exch-bar__count {
+    margin-right: auto;
+    color: var(--ems-text);
+}
+
+/* Axtarış bu siyahıda olmayan tələbəni də tapır. */
+.exch-found {
+    padding: var(--ems-sp-3) var(--ems-sp-4);
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-lg);
+    background: var(--ems-primary-50);
+}
+
+.exch-found__title {
+    margin: 0 0 var(--ems-sp-2);
+    font-weight: 700;
+}
+
+.exch-found__list {
+    display: grid;
+    gap: var(--ems-sp-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.exch-found__link {
+    font-weight: 700;
+}
+
+/* ── «Şansı ver» pəncərəsi ────────────────────────────────────────────────── */
+.exch-dialog {
+    display: grid;
+    gap: var(--ems-sp-4);
+}
+
+.exch-dialog > *,
+.exch-dialog__note {
+    margin: 0;
+}
+
+.exch-dialog [hidden] {
+    display: none;
+}
+
+.exch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ems-sp-4);
+}
+
+.exch-dialog .bootstrap-single-select,
+.exch-dialog .bootstrap-single-select__toggle {
+    width: 100%;
+}
+
+.exch-dialog .bootstrap-single-select__toggle {
+    justify-content: space-between;
+}
+
+.exch-extra .ems-input {
+    max-width: 120px;
+}
+
+.exch-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-2);
+    max-height: 180px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.exch-names__item {
+    padding: 4px 10px;
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-r-lg);
+    background: var(--ems-primary-50);
+    color: var(--ems-primary-800);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.exch-names__item.is-blocked {
+    flex-basis: 100%;
+    background: var(--ems-bg);
+    color: var(--ems-text-muted);
+}
+
+.exch-names__why {
+    display: block;
+    font-size: var(--ems-fs-xs);
+    font-weight: 500;
+}
+
+@media (max-width: 640px) {
+    .exch-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .exch-bar .ems-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
 }

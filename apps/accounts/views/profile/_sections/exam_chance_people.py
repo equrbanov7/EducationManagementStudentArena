@@ -6,12 +6,16 @@ cədvəlində ata adı (``UserProfile.patronymic``) və cari qrup göstərilir. 
 * :func:`identity_map` — ``{user_id: {"patronymic", "group"}}``; qrup = cari aktiv akademik qeydin qrupu
   (``StudentAcademicRecord`` — reyestr), yoxdursa təşkilatdakı kohort (``StudentGroup``) adları;
 * :func:`selected_student_ids` — ``chance_student`` parametri (vergüllə id siyahısı, ≤ 20);
-* :func:`selected_students` — həmin id-lər yalnız təşkilat üzvləri arasından (yad id səssizcə atılır).
+* :func:`search_students` — ad / ata adı / istifadəçi adı / qrup üzrə dözümlü axtarış (≤ 40);
+* :func:`student_links` — tapılmış tələbənin qrupunu (il, semestr, qrup) açan süzgəc parametrləri.
 """
 
 from __future__ import annotations
 
+from django.utils import timezone
+
 MAX_SELECTED = 20
+STUDENT_RESULT_LIMIT = 40
 
 
 def selected_student_ids(raw) -> list[int]:
@@ -25,18 +29,88 @@ def selected_student_ids(raw) -> list[int]:
     return ids
 
 
-def selected_students(organization, ids) -> list:
-    if not ids or organization is None:
-        return []
+def search_students(organization, query):
+    """Org üzvləri arasında qrup adı / istifadəçi adı / ad-soyad axtarışı."""
     from django.contrib.auth import get_user_model
+    from django.db.models import Q
 
+    from apps.exams.public import unit_student_record_filter
     from apps.organizations.public import organization_user_queryset
+    from core.search_text import code_regex, fold_regex, tokens_of
 
     User = get_user_model()
-    by_id = {
-        user.pk: user for user in organization_user_queryset(organization, queryset=User.objects.filter(pk__in=ids))
+    # 2026-09-14 (W5 `w5left`, tapşırıq 1): qrup adı ilə axtarış reyestr qrupunu da
+    # tapır (cari aktiv `StudentAcademicRecord.group` — `unit_assignment` ilə eyni şərt).
+    # 2026-09-26 (sahib): dözümlü axtarış — tokenlər VƏ, hər token sahələr arasında
+    # VƏ YA; adlar az/ing hərf qatlaması, qrup adı kod rejimi («234king» → «234 K ing»).
+    # Qrup şərtləri öz təşkilat/aktiv-qeyd şərti ilə EYNİ `Q`-dadır (tək JOIN dəsti).
+    tokens = tokens_of(query)
+    if not tokens:
+        return []
+    condition = Q()
+    for token in tokens:
+        name_rx = fold_regex(token)
+        code_rx = code_regex(token)
+        condition &= (
+            Q(username__iregex=name_rx)
+            | Q(first_name__iregex=name_rx)
+            | Q(last_name__iregex=name_rx)
+            | Q(profile__patronymic__iregex=name_rx)  # 2026-10-24: ata adı ilə də (eyni adlı tələbələr)
+            | Q(
+                student_groups_as_student__organization=organization,
+                student_groups_as_student__name__iregex=code_rx,
+            )
+            | Q(
+                academic_records__organization=organization,
+                academic_records__group__name__iregex=code_rx,
+                **unit_student_record_filter("academic_records__"),
+            )
+        )
+    return list(
+        organization_user_queryset(organization, queryset=User.objects.filter(condition))
+        .distinct()
+        .order_by("first_name", "last_name", "username")[:STUDENT_RESULT_LIMIT]
+    )
+
+
+def student_links(organization, student_ids, all_periods, period) -> dict:
+    """``student_id`` → tələbənin qrupunu açan süzgəc parametrləri (tək sorğu).
+
+    Seçilmiş semestrdə jurnalı varsa o, yoxdursa sonuncu başlamış semestrdəki (məzun / başqa semestrin tələbəsi)."""
+    if not student_ids or period is None:
+        return {}
+    from apps.registrar.models import Enrollment
+
+    by_id = {item.id: item for item in all_periods}
+    today = timezone.localdate()
+    best: dict = {}
+    for student_id, period_id, group_id in (
+        Enrollment.objects.filter(
+            organization=organization,
+            student_id__in=student_ids,
+            status=Enrollment.Status.ENROLLED,
+            offering__is_active=True,
+            offering__group__isnull=False,
+        )
+        .order_by("offering__group__name")
+        .values_list("student_id", "offering__period_id", "offering__group_id")
+        .distinct()
+    ):
+        found = by_id.get(period_id)
+        if found is None:
+            continue
+        rank = (found.id == period.id, found.start_date <= today, found.start_date)
+        if student_id not in best or rank > best[student_id][0]:
+            best[student_id] = rank, found, group_id
+    return {
+        student_id: {
+            "chance_year": found.year_display,
+            "chance_period": str(found.id),
+            "chance_group": str(group_id),
+            "chance_student": str(student_id),
+        }
+        for student_id, (_rank, found, group_id) in best.items()
     }
-    return [by_id[pk] for pk in ids if pk in by_id]
 
 
 def identity_map(organization, user_ids) -> dict:
@@ -86,4 +160,4 @@ def identity_map(organization, user_ids) -> dict:
     return result
 
 
-__all__ = ["MAX_SELECTED", "identity_map", "selected_student_ids", "selected_students"]
+__all__ = ["MAX_SELECTED", "identity_map", "search_students", "selected_student_ids", "student_links"]

@@ -94,7 +94,7 @@ def _target(request, params):
     return offering, assessment, enrollment
 
 
-def _exams(offering, assessment) -> list:
+def component_exams(offering, assessment) -> list:
     """Həmin fənnin silinməmiş ``assessment`` (final / midterm) imtahanları — bu jurnala bağlananlar əvvəldə."""
     exams = list(
         Exam.objects.filter(
@@ -112,7 +112,7 @@ def _exams(offering, assessment) -> list:
     return sorted(exams, key=lambda exam: exam.pk not in linked)
 
 
-def _exam_row(exam) -> dict:
+def exam_row(exam) -> dict:
     start = exam.start_datetime
     return {
         "id": exam.pk,
@@ -122,7 +122,7 @@ def _exam_row(exam) -> dict:
     }
 
 
-def _paper(offering, assessment):
+def paper_option(offering, assessment):
     return retake_chance.paper_exam(offering) if assessment == FINAL else None
 
 
@@ -217,13 +217,13 @@ def _payload(request, offering, assessment, enrollment) -> dict:
         .select_related("application")
         .order_by("-created_at")
     )
-    paper = _paper(offering, assessment)
+    paper = paper_option(offering, assessment)
     return {
         "ok": True,
         "assessment": assessment,
         "student": {"name": student.get_full_name() or student.username, "username": student.username},
         "can_grant": bool(can_exam_center_decide(request)),
-        "exams": [_exam_row(exam) for exam in _exams(offering, assessment)],
+        "exams": [exam_row(exam) for exam in component_exams(offering, assessment)],
         "paper_exam": {"id": paper["id"], "title": paper["title"], "date": ""} if paper else None,
         "reasons": _reasons(enrollment, assessment),
         "note_min": retake_chance.NOTE_MIN,
@@ -263,9 +263,9 @@ def _grant(request, offering, assessment, enrollment) -> str:
     if reason == ExamChanceReason.RETAKE_25 and assessment != FINAL:
         raise ValidationError(midterm_message())
     exam_id = str(request.POST.get("exam_id") or "").strip()
-    exam = next((e for e in _exams(offering, assessment) if str(e.pk) == exam_id), None)
+    exam = next((e for e in component_exams(offering, assessment) if str(e.pk) == exam_id), None)
     if exam is None and reason == ExamChanceReason.RETAKE_25 and exam_id == str(retake_chance.PAPER_EXAM_ID):
-        exam = _paper(offering, assessment)
+        exam = paper_option(offering, assessment)
     if exam is None:
         raise ValidationError(pgettext(_CTX, "Bu fənnin həmin komponentə aid imtahanını seçin."))
     summary = exam_chance_grant.grant(
@@ -290,4 +290,4 @@ def _grant(request, offering, assessment, enrollment) -> str:
     return pgettext(_CTX, "Yenidən imtahan şansı verildi (+%(n)s cəhd).") % {"n": summary["extra"]}
 
 
-__all__ = ["exam_score_chance", "midterm_message"]
+__all__ = ["component_exams", "exam_row", "exam_score_chance", "midterm_message", "paper_option"]

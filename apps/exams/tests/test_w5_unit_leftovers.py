@@ -288,21 +288,6 @@ class ExamChanceSectionUnitTests(_RegistryFixture):
         )
         return section
 
-    def test_faculty_and_kafedra_filters_include_registry_group_exams(self):
-        exam = self._exam()
-        exam.allowed_units.add(self.group)
-        other = self._exam(title="W5L Other")
-        other.allowed_units.add(self.group_other)
-
-        titles = {e.title for e in self._section(chance_faculty=str(self.faculty.pk))["exams"]}
-        self.assertEqual(titles, {"W5L Final"})
-        titles = {
-            e.title
-            for e in self._section(chance_faculty=str(self.faculty.pk), chance_kafedra=str(self.chair.pk))["exams"]
-        }
-        self.assertEqual(titles, {"W5L Final"})
-        self.assertEqual(self._section(chance_faculty=str(self.faculty.pk))["exam_count"], 1)
-
     def test_student_search_matches_registry_group_name(self):
         results = self._section(chance_student_q="634")["student_results"]
         self.assertEqual({row["user"].username for row in results}, {"w5l_student", "w5l_student2"})

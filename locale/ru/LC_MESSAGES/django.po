@@ -137629,3 +137629,175 @@ msgstr "Нет заявки 25% с подтверждённой оплатой �
 msgctxt "accounts.exam_chance"
 msgid "Əmr / sərəncam, ərizə və ya qərarın surəti — PDF, Word, JPG və ya PNG, ən çox 10 MB."
 msgstr "Копия приказа / распоряжения, заявления или решения — PDF, Word, JPG или PNG, не более 10 МБ."
+
+msgctxt "accounts.exam_chance"
+msgid "25% verilə bilənlər"
+msgstr "Можно дать 25%"
+
+msgctxt "accounts.exam_chance"
+msgid "25% verilə bilər"
+msgstr "Можно дать 25%"
+
+msgctxt "accounts.exam_chance"
+msgid "25%% verilə bilər"
+msgstr "Можно дать 25%%"
+
+msgctxt "accounts.exam_chance"
+msgid "25% yalnız finala aiddir"
+msgstr "25% — только для финального экзамена"
+
+msgctxt "accounts.exam_chance"
+msgid "Ad, ata adı, istifadəçi adı və ya qrup…"
+msgstr "Имя, отчество, имя пользователя или группа…"
+
+msgctxt "accounts.exam_chance"
+msgid "Bu imtahan seçilmiş fənnə aid deyil."
+msgstr "Этот экзамен не относится к выбранному предмету."
+
+msgctxt "accounts.exam_chance"
+msgid "Bu imtahan üzrə 25%% artıq verilib"
+msgstr "По этому экзамену 25%% уже предоставлено"
+
+msgctxt "accounts.exam_chance"
+msgid "Bu tələbə üçün «Şansı ver» pəncərəsini aç"
+msgstr "Открыть окно «Дать попытку» для этого студента"
+
+msgctxt "accounts.exam_chance"
+msgid "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı."
+msgstr "Эта попытка только что предоставлена — повторная отправка не создала новую."
+
+msgctxt "accounts.exam_chance"
+msgid "Final nəticələri"
+msgstr "Результаты финала"
+
+msgctxt "accounts.exam_chance"
+msgid "Midterm nəticələri"
+msgstr "Результаты мидтерма"
+
+msgctxt "accounts.exam_chance"
+msgid "Fəndən kəsilməyib"
+msgstr "Предмет не провален"
+
+msgctxt "accounts.exam_chance"
+msgid "Fənn"
+msgstr "Предмет"
+
+msgctxt "accounts.exam_chance"
+msgid "Hamısı"
+msgstr "Все"
+
+msgctxt "accounts.exam_chance"
+msgid "Hamısını seç"
+msgstr "Выбрать всех"
+
+msgctxt "accounts.exam_chance"
+msgid "Keçib"
+msgstr "Сдал"
+
+msgctxt "accounts.exam_chance"
+msgid "Kəsilib"
+msgstr "Не сдал"
+
+msgctxt "accounts.exam_chance"
+msgid "Kəsilib (q/b)"
+msgstr "Не допущен (пропуски)"
+
+msgctxt "accounts.exam_chance"
+msgid "Kəsilənlər"
+msgstr "Не сдавшие"
+
+msgctxt "accounts.exam_chance"
+msgid "Nəticə"
+msgstr "Результат"
+
+msgctxt "accounts.exam_chance"
+msgid "Nəticə yoxdur"
+msgstr "Нет результата"
+
+msgctxt "accounts.exam_chance"
+msgid "Qrupu, fənni və imtahan növünü seçin, tələbələri işarələyib «Şansı ver» düyməsini basın — şans bir neçə tələbəyə birdən verilir. 25%% təkrar imtahan yalnız final üçündür."
+msgstr "Выберите группу, предмет и вид экзамена, отметьте студентов и нажмите «Дать попытку» — её можно дать сразу нескольким студентам. Повторный экзамен 25%% — только для финала."
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilib"
+msgstr "Выбрано"
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilmiş siyahıda olmayan uyğun tələbələr"
+msgstr "Подходящие студенты вне выбранного списка"
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilmiş tələbə bu fənnin jurnalında yoxdur."
+msgstr "Выбранного студента нет в журнале этого предмета."
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilmiş tələbələr"
+msgstr "Выбранные студенты"
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilmiş tələbələrin heç birinə 25%% verilə bilməz — səbəbi adın yanında yazılıb."
+msgstr "Никому из выбранных студентов нельзя дать 25%% — причина указана рядом с именем."
+
+msgctxt "accounts.exam_chance"
+msgid "Seçimi təmizlə"
+msgstr "Снять выбор"
+
+msgctxt "accounts.exam_chance"
+msgid "Sətrə klikləyin — həmin tələbə işarələnir və «Şansı ver» pəncərəsi açılır."
+msgstr "Нажмите на строку — студент будет отмечен и откроется окно «Дать попытку»."
+
+msgctxt "accounts.exam_chance"
+msgid "Tələbənin jurnalı tapılmadı"
+msgstr "Журнал студента не найден"
+
+msgctxt "accounts.exam_chance"
+msgid "Tələbənin qrupunu aç"
+msgstr "Открыть группу студента"
+
+msgctxt "accounts.exam_chance"
+msgid "Yazılmayıb"
+msgstr "Не внесено"
+
+msgctxt "accounts.exam_chance"
+msgid "__N__ tələbədən __K__-nə veriləcək; qalanların səbəbi adın yanında yazılıb."
+msgstr "Получат __K__ из __N__ студентов; причина для остальных указана рядом с именем."
+
+msgctxt "accounts.exam_chance"
+msgid "bu fəndən"
+msgstr "по этому предмету"
+
+msgctxt "accounts.exam_chance"
+msgid "cəmi"
+msgstr "всего"
+
+msgctxt "accounts.exam_chance"
+msgid "cəmi, %(n)s fərqli tələbə"
+msgstr "всего, разных студентов: %(n)s"
+
+msgctxt "accounts.exam_chance"
+msgid "gözlənilir"
+msgstr "ожидается"
+
+msgctxt "accounts.exam_chance"
+msgid "qaydaya uyğun"
+msgstr "по правилам"
+
+msgctxt "accounts.exam_chance"
+msgid "seçilmiş qrup və fənn"
+msgstr "выбранная группа и предмет"
+
+msgctxt "accounts.exam_chance"
+msgid "İmtahan növü"
+msgstr "Вид экзамена"
+
+msgctxt "accounts.exam_chance"
+msgid "Şans"
+msgstr "Попытка"
+
+msgctxt "accounts.exam_chance"
+msgid "Şans verilənlər"
+msgstr "Попытка предоставлена"
+
+msgctxt "accounts.exam_chance"
+msgid "şans veriləcək tələbələri işarələyin."
+msgstr "отметьте студентов, которым даётся попытка."

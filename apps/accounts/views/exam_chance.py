@@ -1,22 +1,21 @@
-"""İmtahan Mərkəzi — «imtahan şansı ver» (ikinci şans) bölməsinin view-u.
+"""İmtahan Mərkəzi — «Yenidən imtahan cəhdi» bölməsinin view-u.
 
-POST: seçilmiş final/midterm imtahanı üzrə KONKRET tələbələrə yenidən cəhd hüququ verir
-(``grant_second_chance``: grant + yeni PIN + final biletinin sıfırlanması + audit).
-2026-10-18 (sahib): şans RƏSMİDİR — səbəb növü məcburidir (25% müraciəti / universitet güzəşti /
-texniki problem / apellyasiya qərarı / digər), əsas (əmr №, tarix, qeyd) səbəbə görə yoxlanır və hər
-tələbə üçün append-only qeyd yazılır (``registrar.retake_chance``); «25% müraciəti» yalnız ödənişi
-təsdiqlənmiş + buraxılmış müraciəti olan tələbəyə verilir və müraciəti ``exam_granted`` edir. Əsas sənəd
-könüllüdür (sahib 2026-12-23). GET: profil SPA bölməsini render edir —
-sidebar itmir (superadmin_exam_rooms / kollokvium_windows pattern-i).
+GET: profil SPA bölməsini render edir (sidebar itmir). POST: seçilmiş final / midterm imtahanı üzrə KONKRET
+tələbələrə — bir neçəsinə birdən də — rəsmi şans verir. TƏK yazı yolu ``services.exam_chance_grant.grant``-dır (bal
+ekranının dialoqu ilə eyni): səbəb qaydası, cəhd + yeni PIN + bilet, append-only qeyd, audit, bildiriş.
+
+2026-12-23 (sahib): tələbələr jurnalın siyahısından işarələnir, «Şansı ver» pəncərəsi ``offering`` da göndərir —
+onda 25% ödənişli müraciəti olmayan tələbəyə də verilir (qeydiyyat ötürülür) və bitmiş semestrdə «Kağız üzərində
+təkrar imtahan» seçilir. AJAX sorğusuna cavab JSON-dur; adi forma göndərişi əvvəlki kimi yönləndirilir.
 """
 
-import logging
+from uuid import UUID
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.http import HttpResponseForbidden
+from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import pgettext
@@ -26,10 +25,9 @@ from apps.accounts.services.exam_center_decide import can_exam_center_decide
 from apps.exams.models import Exam
 from apps.exams.public import SECURE_EXAM_CATEGORIES, SecondChanceError, is_exam_center_user
 from apps.organizations.public import organization_user_queryset
+from apps.registrar.public import retake_chance
 
 from ._helpers import _append_query_params, _get_active_organization, _render_profile_section, _resolve_next_url
-
-logger = logging.getLogger(__name__)
 
 User = get_user_model()
 
@@ -46,89 +44,148 @@ def _collect_students(organization, student_ids=()):
     return list(organization_user_queryset(organization, queryset=User.objects.filter(pk__in=ids)).order_by("pk"))
 
 
-def _keep_selection(next_url, exam, students):
-    """Xəta halında forma boş açılmasın — imtahan və seçilmiş tələbələr geri ön-doldurulur (2026-10-24)."""
+def _keep_selection(next_url, post):
+    """Xəta halında imtahan və seçilmiş tələbələr geri ön-doldurulur (2026-10-24)."""
     return _append_query_params(
         next_url,
-        chance_exam=str(exam.pk),
-        chance_student=",".join(str(student.pk) for student in students[:20]),
+        chance_exam=(post.get("exam_id") or "").strip(),
+        chance_student=",".join(i for i in post.getlist("student_ids")[:20] if str(i).isdigit()),
         chance_focus="grant",
     )
 
 
+def _is_ajax(request) -> bool:
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+
+def _journal(organization, raw_id):
+    """Pəncərənin göndərdiyi jurnal (``offering``); boşdursa ``None`` (köhnə forma), yaddırsa 404."""
+    from apps.registrar.models import CourseOffering
+
+    if not raw_id:
+        return None
+    try:
+        offering_id = UUID(raw_id)
+    except ValueError as exc:
+        raise Http404 from exc
+    return get_object_or_404(
+        CourseOffering.objects.select_related("subject", "period"), pk=offering_id, organization=organization
+    )
+
+
+def _enrollments(offering, students) -> dict:
+    """``student_id`` → qeydiyyat; hamısı jurnalın aktiv tələbəsi olmalıdır."""
+    from apps.registrar.models import Enrollment
+
+    found = {
+        enrollment.student_id: enrollment
+        for enrollment in Enrollment.objects.filter(
+            offering=offering, student__in=students, status=Enrollment.Status.ENROLLED
+        ).select_related("student", "offering", "offering__subject", "organization")
+    }
+    if len(found) != len(students):
+        raise ValidationError(pgettext("accounts.exam_chance", "Seçilmiş tələbə bu fənnin jurnalında yoxdur."))
+    return found
+
+
+def _exam(request, organization, offering):
+    """Seçilmiş imtahan; bitmiş semestrdə 25% üçün kağız imtahan da olar (``retake_chance.paper_exam``)."""
+    exam_id = (request.POST.get("exam_id") or "").strip()
+    if not exam_id.isdigit():
+        raise ValidationError(pgettext("accounts.exam_chance", "İmtahan seçin."))
+    retake = request.POST.get("reason") == retake_chance.ExamChanceReason.RETAKE_25
+    if offering is not None and retake and int(exam_id) == retake_chance.PAPER_EXAM_ID:
+        paper = retake_chance.paper_exam(offering)
+        if paper is not None:
+            return paper
+    exam = get_object_or_404(
+        Exam,
+        pk=int(exam_id),
+        organization=organization,
+        exam_type_extended__in=SECURE_EXAM_CATEGORIES,
+        is_deleted=False,
+    )
+    if offering is not None and exam.subject_id != offering.subject_id:
+        raise ValidationError(pgettext("accounts.exam_chance", "Bu imtahan seçilmiş fənnə aid deyil."))
+    return exam
+
+
+def _success_text(exam, summary) -> str:
+    title = exam["title"] if isinstance(exam, dict) else exam.title
+    if summary["duplicate"]:
+        return pgettext("accounts.exam_chance", "Bu şans az öncə verilib — təkrar göndəriş yeni cəhd yaratmadı.")
+    text = pgettext("accounts.exam_chance", "«%(exam)s» üzrə %(n)s tələbəyə +%(extra)s cəhd verildi.") % {
+        "exam": title,
+        "n": summary["students"],
+        "extra": summary["extra"],
+    }
+    if summary["pins_reissued"]:
+        text += " " + pgettext("accounts.exam_chance", "Yeni PIN-lər yaradıldı: %(n)s.") % {
+            "n": summary["pins_reissued"]
+        }
+    if summary["tickets_reset"]:
+        text += " " + pgettext("accounts.exam_chance", "Final girişi yenidən açıldı: %(n)s.") % {
+            "n": summary["tickets_reset"]
+        }
+    return text
+
+
+def _grant(request, organization) -> tuple:
+    """``(imtahan, xülasə)`` — ``exam_chance_grant.grant`` (hamısı BİR tranzaksiyada)."""
+    offering = _journal(organization, (request.POST.get("offering") or "").strip())
+    exam = _exam(request, organization, offering)
+    students = _collect_students(organization, request.POST.getlist("student_ids"))
+    enrollments = _enrollments(offering, students) if offering is not None and students else None
+    retake = request.POST.get("reason") == retake_chance.ExamChanceReason.RETAKE_25
+    summary = exam_chance_grant.grant(
+        request=request,
+        organization=organization,
+        exam=exam,
+        students=students,
+        reason=request.POST.get("reason"),
+        reference_number=request.POST.get("reference_number"),
+        reference_date=request.POST.get("reference_date"),
+        note=request.POST.get("note"),
+        document=request.FILES.get("document"),
+        payment_receipt=request.FILES.get("payment_receipt"),
+        extra=request.POST.get("extra_attempts", 1),
+        enrollments=enrollments if retake else None,
+    )
+    return exam, summary
+
+
 @login_required
 def exam_chance(request):
-    """«İmtahan şansı ver» bölməsi (GET render + POST grant)."""
+    """«Yenidən imtahan cəhdi» bölməsi (GET render + POST şans)."""
     if not is_exam_center_user(request.user):
         return HttpResponseForbidden(pgettext("accounts.exam_chance", "Bu bölmə yalnız imtahan mərkəzi üçündür."))
+    if request.method != "POST":
+        return _render_profile_section(request, "exam-chance")
 
-    fallback_next = _append_query_params(reverse("accounts:profile"), section="exam-chance")
+    ajax = _is_ajax(request)
+    # 2026-10-13 (rol auditi B1): işçi və RİM əməkdaşı bölməni GÖRÜR, şans vermək isə `exam_center.decide` açarı
+    # ilədir (şablonda rəhbərdə).
+    if not can_exam_center_decide(request):
+        denied = pgettext("accounts.exam_chance", "Cəhd hüququ vermək üçün qərar səlahiyyətiniz yoxdur.")
+        return JsonResponse({"ok": False, "error": denied}, status=403) if ajax else HttpResponseForbidden(denied)
 
-    if request.method == "POST":
-        # 2026-10-13 (rol auditi B1): əvvəl rol adı (`is_exam_center_user`) kifayət edirdi — işçi və RİM
-        # əməkdaşı da yeni PIN + final biletini sıfırlayan şans verirdi. İndi bölməni GÖRÜRLƏR (siyahı,
-        # son şanslar), şans vermək `exam_center.decide` açarı ilədir (şablonda rəhbərdə).
-        if not can_exam_center_decide(request):
-            return HttpResponseForbidden(
-                pgettext("accounts.exam_chance", "Cəhd hüququ vermək üçün qərar səlahiyyətiniz yoxdur.")
-            )
-        next_url = _resolve_next_url(request, fallback_next)
-        organization = _get_active_organization(request)
+    next_url = _resolve_next_url(request, _append_query_params(reverse("accounts:profile"), section="exam-chance"))
+    organization = _get_active_organization(request)
+    try:
         if organization is None:
-            messages.error(request, pgettext("accounts.exam_chance", "Aktiv təşkilat konteksti tapılmadı."))
-            return redirect(next_url)
-
-        exam_id = (request.POST.get("exam_id") or "").strip()
-        if not exam_id.isdigit():
-            messages.error(request, pgettext("accounts.exam_chance", "İmtahan seçin."))
-            return redirect(next_url)
-        exam = get_object_or_404(
-            Exam,
-            pk=int(exam_id),
-            organization=organization,
-            exam_type_extended__in=SECURE_EXAM_CATEGORIES,
-            is_deleted=False,
-        )
-
-        students = _collect_students(organization, request.POST.getlist("student_ids"))
-        try:
-            # 2026-12-09: TƏK yazı yolu (bal ekranının tələbə dialoqu da bunu çağırır) — validate + şans + rəsmi
-            # qeyd BİR tranzaksiyada; əsas sənəd könüllüdür (sahib 2026-12-23).
-            summary = exam_chance_grant.grant(
-                request=request,
-                organization=organization,
-                exam=exam,
-                students=students,
-                reason=request.POST.get("reason"),
-                reference_number=request.POST.get("reference_number"),
-                reference_date=request.POST.get("reference_date"),
-                note=request.POST.get("note"),
-                document=request.FILES.get("document"),
-                extra=request.POST.get("extra_attempts", 1),
-            )
-        except ValidationError as exc:
-            messages.error(request, "; ".join(str(m) for m in exc.messages))
-            return redirect(_keep_selection(next_url, exam, students))
-        except SecondChanceError as exc:
-            messages.error(request, str(exc))
-            return redirect(_keep_selection(next_url, exam, students))
-
-        message = pgettext(
-            "accounts.exam_chance",
-            "«%(exam)s» üzrə %(n)s tələbəyə +%(extra)s cəhd verildi.",
-        ) % {"exam": exam.title, "n": summary["students"], "extra": summary["extra"]}
-        if summary["pins_reissued"]:
-            message += " " + pgettext("accounts.exam_chance", "Yeni PIN-lər yaradıldı: %(n)s.") % {
-                "n": summary["pins_reissued"]
-            }
-        if summary["tickets_reset"]:
-            message += " " + pgettext("accounts.exam_chance", "Final girişi yenidən açıldı: %(n)s.") % {
-                "n": summary["tickets_reset"]
-            }
-        messages.success(request, message)
-        return redirect(_append_query_params(next_url, chance_exam=str(exam.pk)))
-
-    return _render_profile_section(request, "exam-chance")
+            raise ValidationError(pgettext("accounts.exam_chance", "Aktiv təşkilat konteksti tapılmadı."))
+        exam, summary = _grant(request, organization)
+    except (ValidationError, SecondChanceError) as exc:
+        error = "; ".join(str(m) for m in getattr(exc, "messages", None) or [exc])
+        if ajax:
+            return JsonResponse({"ok": False, "error": error}, status=400)
+        messages.error(request, error)
+        return redirect(_keep_selection(next_url, request.POST))
+    text = _success_text(exam, summary)
+    if ajax:
+        return JsonResponse({"ok": True, "message": text})
+    messages.success(request, text)
+    return redirect(next_url)
 
 
 __all__ = ["exam_chance"]

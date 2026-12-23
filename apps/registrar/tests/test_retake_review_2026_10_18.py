@@ -326,7 +326,7 @@ class LegacyGrantHistoryTest(RetakeBase):
         body = self.client_for(center).get(f"{PROFILE}?section=exam-chance").content.decode()
         self.assertIn("Köhnə qeyd", body)
         self.assertIn("rt_other", body)
-        from apps.accounts.views.profile._sections.exam_chance import _legacy_grants
+        from apps.accounts.views.profile._sections.exam_chance_recent import legacy_grants
 
-        legacy = _legacy_grants(self.org)
+        legacy = legacy_grants(self.org)
         self.assertEqual((legacy["count"], legacy["attempts"], legacy["new_students"]), (1, 2, 1))

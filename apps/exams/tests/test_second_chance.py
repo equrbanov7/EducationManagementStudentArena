@@ -26,7 +26,7 @@ from core.constants import OrganizationType
 
 
 def _pdf():
-    """2026-10-24: «Yenidən imtahan cəhdi»ndə əsas sənəd məcburidir."""
+    """«Yenidən imtahan cəhdi» — əsas sənəd (2026-12-23-dən könüllüdür)."""
     return SimpleUploadedFile("emr.pdf", b"%PDF-1.4\n1 0 obj<<>>endobj\n%%EOF\n", content_type="application/pdf")
 
 
@@ -227,13 +227,11 @@ class ExamChanceViewTests(_Base):
         self.assertEqual(log.exam_type, "test")
 
     def test_section_renders_for_center(self):
-        self._make_exam("final", title="Görünən final")
-        response = self._client_for(self.center).get(
-            f"{reverse('accounts:profile')}?section=exam-chance&chance_reason=other"
-        )
+        """Semestrsiz təşkilatda da səhifə açılır (siyahı testləri: accounts/tests/test_exam_chance_roster_2026_12_23)."""
+        response = self._client_for(self.center).get(f"{reverse('accounts:profile')}?section=exam-chance")
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Görünən final")
-        self.assertContains(response, 'name="exam_id"')
+        self.assertContains(response, 'name="chance_student_q"')
+        self.assertContains(response, "Son verilən cəhd hüquqları")
 
     def test_rejects_non_secure_exam(self):
         exam = self._make_exam("quiz")
@@ -293,86 +291,24 @@ class ExamDetailControlsVisibilityTests(_Base):
 
 
 class ExamChanceFilterTests(_Base):
-    """exam-chance filtr paneli: il/semestr, fakültə→kafedra, imtahan/tələbə axtarışı."""
+    """exam-chance tələbə axtarışı (qrup / ad / istifadəçi adı) — jurnalı olmayan tələbə də tapılır."""
 
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        from apps.organizations.models import AcademicPeriod, OrgUnit
-        from core.constants import AcademicPeriodType, OrgUnitType
-
-        cls.faculty = OrgUnit.objects.create(
-            organization=cls.org, unit_type=OrgUnitType.FACULTY, name="Mühəndislik fakültəsi"
-        )
-        cls.kafedra = OrgUnit.objects.create(
-            organization=cls.org, unit_type=OrgUnitType.CHAIR, name="İnformatika kafedrası", parent=cls.faculty
-        )
-        cls.other_faculty = OrgUnit.objects.create(
-            organization=cls.org, unit_type=OrgUnitType.FACULTY, name="İqtisadiyyat fakültəsi"
-        )
-        cls.other_kafedra = OrgUnit.objects.create(
-            organization=cls.org, unit_type=OrgUnitType.CHAIR, name="Maliyyə kafedrası", parent=cls.other_faculty
-        )
-        cls.group = StudentGroup.objects.create(
-            teacher=cls.teacher, organization=cls.org, name="INF-840i", org_unit=cls.kafedra
-        )
+        cls.group = StudentGroup.objects.create(teacher=cls.teacher, organization=cls.org, name="INF-840i")
         cls.group.students.add(cls.student)
-        cls.period = AcademicPeriod.objects.create(
-            organization=cls.org,
-            name="Payız semestri",
-            period_type=AcademicPeriodType.SEMESTER,
-            academic_year="2026-2027",
-            start_date=timezone.now().date() - timedelta(days=10),
-            end_date=timezone.now().date() + timedelta(days=100),
-            is_active=True,
-        )
 
     def _section(self, query=""):
-        # 2026-10-18: şans forması səbəb seçiləndən sonra görünür (səbəbsiz şans yoxdur).
-        return self._client_for(self.center).get(
-            f"{reverse('accounts:profile')}?section=exam-chance&chance_reason=other{query}"
-        )
-
-    def test_faculty_filter_narrows_exams_and_kafedra_options(self):
-        inside = self._make_exam("final", title="Fakültə daxili final")
-        inside.allowed_groups.add(self.group)
-        self._make_exam("final", title="Fakültəsiz final")
-
-        response = self._section(f"&chance_faculty={self.faculty.pk}")
-        self.assertContains(response, "Fakültə daxili final")
-        self.assertNotContains(response, "Fakültəsiz final")
-        # Kafedra seçimləri yalnız seçilmiş fakültənin uşaqlarıdır.
-        self.assertContains(response, "İnformatika kafedrası")
-        self.assertNotContains(response, "Maliyyə kafedrası")
-
-    def test_year_filter_narrows_exams(self):
-        self._make_exam("final", title="Bu semestr finalı")
-        self._make_exam(
-            "final",
-            title="Köhnə final",
-            start_datetime=timezone.now() - timedelta(days=400),
-            end_datetime=timezone.now() - timedelta(days=399),
-        )
-        response = self._section("&chance_year=2026-2027")
-        self.assertContains(response, "Bu semestr finalı")
-        self.assertNotContains(response, "Köhnə final")
-
-    def test_exam_title_search(self):
-        self._make_exam("final", title="Riyaziyyat finalı")
-        self._make_exam("final", title="Fizika finalı")
-        response = self._section("&chance_exam_q=Riyaziyyat")
-        self.assertContains(response, "Riyaziyyat finalı")
-        self.assertNotContains(response, "Fizika finalı")
+        return self._client_for(self.center).get(f"{reverse('accounts:profile')}?section=exam-chance{query}")
 
     def test_student_search_by_group_username_and_name(self):
-        self._make_exam("final")
         self.student.first_name = "Aygün"
         self.student.last_name = "Məmmədova"
         self.student.save(update_fields=["first_name", "last_name"])
 
         # Qrup adı ilə
         response = self._section("&chance_student_q=INF-840")
-        self.assertContains(response, 'name="student_ids"')
         self.assertContains(response, self.student.username)
         # Ad-soyad ilə
         response = self._section("&chance_student_q=Məmmədova")

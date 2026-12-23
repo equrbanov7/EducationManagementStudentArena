@@ -497,17 +497,15 @@ class _Stage2Mixin:
         # «İmtahan şansı ver» (ikinci şans) bölməsi (İmtahan Mərkəzi).
         self.exam_chance_section = {
             "selected_org": None,
-            "exams": [],
+            "can_decide": False,
+            "filter_fields": [],
             "groups": [],
+            "rows": [],
+            "roster_total": 0,
+            "elsewhere": [],
             "recent_grants": [],
             "student_results": [],
-            "filters": {},
-            "years": [],
-            "periods": [],
-            "faculties": [],
-            "kafedras": [],
             "selected_exam_id": "",
-            "post_next_url": "",
         }
         self.org_structure_section = {
             "organization": self.active_organization,
