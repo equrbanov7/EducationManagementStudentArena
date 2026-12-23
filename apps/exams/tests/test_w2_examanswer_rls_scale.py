@@ -130,6 +130,11 @@ class ExamAnswerRlsScaleTest(TestCase):
             ],
             batch_size=2000,
         )
+        # 2026-12-23: toplu yazıdan sonra statistika yoxdur — planlayıcı 1 sətir güman edib təsadüfən pis plan seçirdi
+        # (CI-də 29,7 s). Canlı bazada statistikanı autovacuum saxlayır; ölçmə də eyni şəraitdə olmalıdır.
+        with connection.cursor() as cursor:
+            for model in (Exam, ExamQuestion, ExamQuestionOption, ExamAttempt, ExamAnswer, through):
+                cursor.execute(f"ANALYZE {connection.ops.quote_name(model._meta.db_table)}")
         cls.attempt_ids = [attempt.id for attempt in attempts]
         cls.sample_attempt = attempts[len(attempts) // 2]
 
