@@ -140010,3 +140010,47 @@ msgstr "{n} Zellen konnten nicht geleert werden – der Eintrag steht weiter im 
 msgctxt "registrar.journal_unwritten"
 msgid "{n} jurnal qeydi bir neçə cəhddən sonra da jurnala yazılmayıb. Qeyd bu brauzerdə saxlanılır — RİM-ə müraciət edin."
 msgstr "{n} Journaleinträge wurden auch nach mehreren Versuchen nicht übernommen. Sie bleiben in diesem Browser gespeichert — wenden Sie sich an das RİM."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Bəli, yazılmasın"
+msgstr "Ja, nicht speichern"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Digər qeydlər yadda saxlanılıb. Pəncərəni bağlasanız, gözləyən qeydlər itmir — səbəbi sonra da yaza bilərsiniz. «İmtina et» onları jurnala yazmadan ləğv edir."
+msgstr "Ihre anderen Einträge wurden gespeichert. Wenn Sie das Fenster schließen, gehen die wartenden Einträge nicht verloren — Sie können die Begründung später eingeben. „Abbrechen“ verwirft sie, ohne sie ins Journal zu übernehmen."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Geri qayıt"
+msgstr "Zurück"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Qeydlər yazılmasın?"
+msgstr "Einträge verwerfen?"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yaz ({n})"
+msgstr "Begründung eingeben ({n})"
+
+msgctxt "registrar.journal_full_edit"
+msgid "{n} qeyd jurnala YAZILMAYACAQ və siyahıdan çıxarılacaq. Qeydləri saxlamaq üçün geri qayıdıb səbəb yazın."
+msgstr "{n} Einträge werden NICHT ins Journal übernommen und aus der Liste entfernt. Um sie zu behalten, gehen Sie zurück und geben Sie eine Begründung ein."
+
+msgctxt "registrar.journal_autosave"
+msgid "{n} qeyd səbəb gözləyir — hələ yazılmayıb"
+msgstr "{n} Einträge warten auf eine Begründung — noch nicht gespeichert"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Bu jurnalda yazılmamış qeyd var: {n}. Qeydlər itməyib — siyahıda saxlanılıb, xanalar qırmızı çərçivə ilə göstərilib."
+msgstr "Nicht übernommene Einträge in diesem Journal: {n}. Nichts ist verloren — sie stehen in der Liste, die Felder sind rot umrandet."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Dərslər və tələbələr"
+msgstr "Stunden und Studierende"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Göndərmək alınmadı — qeydlər «Yazılmamış qeydlər» siyahısında qalır. Bir azdan yenidən cəhd edin."
+msgstr "Senden nicht möglich — die Einträge bleiben in der Liste „Nicht übernommene Einträge“. Versuchen Sie es gleich noch einmal."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Səbəb yazıb yadda saxla ({n})"
+msgstr "Begründen und speichern ({n})"

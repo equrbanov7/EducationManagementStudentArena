@@ -138117,3 +138117,47 @@ msgstr "{n} cells could not be cleared — the entry is still in the journal. To
 msgctxt "registrar.journal_unwritten"
 msgid "{n} jurnal qeydi bir neçə cəhddən sonra da jurnala yazılmayıb. Qeyd bu brauzerdə saxlanılır — RİM-ə müraciət edin."
 msgstr "{n} journal entries are still not in the journal after several attempts. They are kept in this browser — contact the RIM centre."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Bəli, yazılmasın"
+msgstr "Yes, do not save"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Digər qeydlər yadda saxlanılıb. Pəncərəni bağlasanız, gözləyən qeydlər itmir — səbəbi sonra da yaza bilərsiniz. «İmtina et» onları jurnala yazmadan ləğv edir."
+msgstr "Your other marks have been saved. If you close this window, the waiting marks are not lost — you can give the reason later. “Cancel” discards them without writing them to the journal."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Geri qayıt"
+msgstr "Go back"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Qeydlər yazılmasın?"
+msgstr "Discard the marks?"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yaz ({n})"
+msgstr "Give a reason ({n})"
+
+msgctxt "registrar.journal_full_edit"
+msgid "{n} qeyd jurnala YAZILMAYACAQ və siyahıdan çıxarılacaq. Qeydləri saxlamaq üçün geri qayıdıb səbəb yazın."
+msgstr "{n} marks will NOT be written to the journal and will be removed from the list. To keep them, go back and give a reason."
+
+msgctxt "registrar.journal_autosave"
+msgid "{n} qeyd səbəb gözləyir — hələ yazılmayıb"
+msgstr "{n} entries are waiting for a reason — not saved yet"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Bu jurnalda yazılmamış qeyd var: {n}. Qeydlər itməyib — siyahıda saxlanılıb, xanalar qırmızı çərçivə ilə göstərilib."
+msgstr "Unwritten entries in this journal: {n}. Nothing is lost — they are kept in the list and the cells have a red frame."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Dərslər və tələbələr"
+msgstr "Lessons and students"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Göndərmək alınmadı — qeydlər «Yazılmamış qeydlər» siyahısında qalır. Bir azdan yenidən cəhd edin."
+msgstr "Could not send — the entries stay in the “Unwritten entries” list. Try again in a moment."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Səbəb yazıb yadda saxla ({n})"
+msgstr "Give a reason and save ({n})"

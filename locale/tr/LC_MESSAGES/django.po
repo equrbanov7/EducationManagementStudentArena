@@ -137129,3 +137129,47 @@ msgstr "{n} hücre boşaltılamadı — kayıt defterde kaldı. Silmek için Rİ
 msgctxt "registrar.journal_unwritten"
 msgid "{n} jurnal qeydi bir neçə cəhddən sonra da jurnala yazılmayıb. Qeyd bu brauzerdə saxlanılır — RİM-ə müraciət edin."
 msgstr "{n} defter kaydı birkaç denemeden sonra da yazılmadı. Kayıt bu tarayıcıda saklanıyor — RİM'e başvurun."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Bəli, yazılmasın"
+msgstr "Evet, yazılmasın"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Digər qeydlər yadda saxlanılıb. Pəncərəni bağlasanız, gözləyən qeydlər itmir — səbəbi sonra da yaza bilərsiniz. «İmtina et» onları jurnala yazmadan ləğv edir."
+msgstr "Diğer kayıtlar kaydedildi. Pencereyi kapatırsanız bekleyen kayıtlar kaybolmaz — gerekçeyi sonra da yazabilirsiniz. «Vazgeç» onları deftere yazmadan iptal eder."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Geri qayıt"
+msgstr "Geri dön"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Qeydlər yazılmasın?"
+msgstr "Kayıtlar yazılmasın mı?"
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yaz ({n})"
+msgstr "Gerekçe yaz ({n})"
+
+msgctxt "registrar.journal_full_edit"
+msgid "{n} qeyd jurnala YAZILMAYACAQ və siyahıdan çıxarılacaq. Qeydləri saxlamaq üçün geri qayıdıb səbəb yazın."
+msgstr "{n} kayıt deftere YAZILMAYACAK ve listeden çıkarılacak. Kayıtları korumak için geri dönüp gerekçe yazın."
+
+msgctxt "registrar.journal_autosave"
+msgid "{n} qeyd səbəb gözləyir — hələ yazılmayıb"
+msgstr "{n} kayıt gerekçe bekliyor — henüz yazılmadı"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Bu jurnalda yazılmamış qeyd var: {n}. Qeydlər itməyib — siyahıda saxlanılıb, xanalar qırmızı çərçivə ilə göstərilib."
+msgstr "Bu defterde yazılmamış kayıt var: {n}. Kayıtlar kaybolmadı — listede saklanıyor, hücreler kırmızı çerçeveyle gösteriliyor."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Dərslər və tələbələr"
+msgstr "Dersler ve öğrenciler"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Göndərmək alınmadı — qeydlər «Yazılmamış qeydlər» siyahısında qalır. Bir azdan yenidən cəhd edin."
+msgstr "Gönderilemedi — kayıtlar «Yazılmamış kayıtlar» listesinde kalıyor. Biraz sonra yeniden deneyin."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Səbəb yazıb yadda saxla ({n})"
+msgstr "Gerekçe yazıp kaydet ({n})"

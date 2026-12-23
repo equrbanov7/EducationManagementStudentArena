@@ -13,6 +13,24 @@ BASE = Path(__file__).resolve().parents[1]
 LANGS = ("az", "en", "ru", "tr", "de")
 # msgid: (en, ru, tr, de)
 ENTRIES = {
+    "registrar.journal_full_edit": {
+        "Bəli, yazılmasın": ("Yes, do not save", "Да, не сохранять", "Evet, yazılmasın", "Ja, nicht speichern"),
+        "Digər qeydlər yadda saxlanılıb. Pəncərəni bağlasanız, gözləyən qeydlər itmir — səbəbi sonra da yaza bilərsiniz. «İmtina et» onları jurnala yazmadan ləğv edir.": (
+            "Your other marks have been saved. If you close this window, the waiting marks are not lost — you can give the reason later. “Cancel” discards them without writing them to the journal.",
+            "Остальные отметки сохранены. Если закрыть окно, ожидающие отметки не пропадут — причину можно указать позже. «Отмена» удаляет их без записи в журнал.",
+            "Diğer kayıtlar kaydedildi. Pencereyi kapatırsanız bekleyen kayıtlar kaybolmaz — gerekçeyi sonra da yazabilirsiniz. «Vazgeç» onları deftere yazmadan iptal eder.",
+            "Ihre anderen Einträge wurden gespeichert. Wenn Sie das Fenster schließen, gehen die wartenden Einträge nicht verloren — Sie können die Begründung später eingeben. „Abbrechen“ verwirft sie, ohne sie ins Journal zu übernehmen.",
+        ),
+        "Geri qayıt": ("Go back", "Назад", "Geri dön", "Zurück"),
+        "Qeydlər yazılmasın?": ("Discard the marks?", "Не сохранять отметки?", "Kayıtlar yazılmasın mı?", "Einträge verwerfen?"),
+        "Səbəb yaz ({n})": ("Give a reason ({n})", "Указать причину ({n})", "Gerekçe yaz ({n})", "Begründung eingeben ({n})"),
+        "{n} qeyd jurnala YAZILMAYACAQ və siyahıdan çıxarılacaq. Qeydləri saxlamaq üçün geri qayıdıb səbəb yazın.": (
+            "{n} marks will NOT be written to the journal and will be removed from the list. To keep them, go back and give a reason.",
+            "Отметок, которые НЕ будут внесены в журнал и исчезнут из списка: {n}. Чтобы сохранить их, вернитесь и укажите причину.",
+            "{n} kayıt deftere YAZILMAYACAK ve listeden çıkarılacak. Kayıtları korumak için geri dönüp gerekçe yazın.",
+            "{n} Einträge werden NICHT ins Journal übernommen und aus der Liste entfernt. Um sie zu behalten, gehen Sie zurück und geben Sie eine Begründung ein.",
+        ),
+    },
     "core.offline": {
         "{n} xananın dəyəri bu müddətdə başqa yerdə dəyişdirilib — həmin xanalara yazdığınız bərpa olunmadı, yoxlayın": (
             "{n} cells were changed elsewhere in the meantime — what you typed there was not restored, please check",
@@ -22,6 +40,12 @@ ENTRIES = {
         ),
     },
     "registrar.journal_autosave": {
+        "{n} qeyd səbəb gözləyir — hələ yazılmayıb": (
+            "{n} entries are waiting for a reason — not saved yet",
+            "Записей, ожидающих причины: {n} — ещё не сохранены",
+            "{n} kayıt gerekçe bekliyor — henüz yazılmadı",
+            "{n} Einträge warten auf eine Begründung — noch nicht gespeichert",
+        ),
         "Diqqət: {n} qeyd hələ jurnala yazılmayıb. Səbəb «Yadda saxla» düyməsinin yanında göstərilib.": (
             "Attention: {n} entries are not in the journal yet. The reason is shown next to the “Save” button.",
             "Внимание: {n} записей ещё не внесены в журнал. Причина указана рядом с кнопкой «Сохранить».",
@@ -104,6 +128,25 @@ ENTRIES = {
         ),
     },
     "registrar.journal_unwritten": {
+        "Bu jurnalda yazılmamış qeyd var: {n}. Qeydlər itməyib — siyahıda saxlanılıb, xanalar qırmızı çərçivə ilə göstərilib.": (
+            "Unwritten entries in this journal: {n}. Nothing is lost — they are kept in the list and the cells have a red frame.",
+            "Незаписанных отметок в этом журнале: {n}. Они не потеряны — сохранены в списке, ячейки выделены красной рамкой.",
+            "Bu defterde yazılmamış kayıt var: {n}. Kayıtlar kaybolmadı — listede saklanıyor, hücreler kırmızı çerçeveyle gösteriliyor.",
+            "Nicht übernommene Einträge in diesem Journal: {n}. Nichts ist verloren — sie stehen in der Liste, die Felder sind rot umrandet.",
+        ),
+        "Dərslər və tələbələr": ("Lessons and students", "Занятия и студенты", "Dersler ve öğrenciler", "Stunden und Studierende"),
+        "Göndərmək alınmadı — qeydlər «Yazılmamış qeydlər» siyahısında qalır. Bir azdan yenidən cəhd edin.": (
+            "Could not send — the entries stay in the “Unwritten entries” list. Try again in a moment.",
+            "Не удалось отправить — записи остаются в списке «Незаписанные отметки». Повторите попытку чуть позже.",
+            "Gönderilemedi — kayıtlar «Yazılmamış kayıtlar» listesinde kalıyor. Biraz sonra yeniden deneyin.",
+            "Senden nicht möglich — die Einträge bleiben in der Liste „Nicht übernommene Einträge“. Versuchen Sie es gleich noch einmal.",
+        ),
+        "Səbəb yazıb yadda saxla ({n})": (
+            "Give a reason and save ({n})",
+            "Указать причину и сохранить ({n})",
+            "Gerekçe yazıp kaydet ({n})",
+            "Begründen und speichern ({n})",
+        ),
         "{n} jurnal qeydi bir neçə cəhddən sonra da jurnala yazılmayıb. Qeyd bu brauzerdə saxlanılır — RİM-ə müraciət edin.": (
             "{n} journal entries are still not in the journal after several attempts. They are kept in this browser — contact the RIM centre.",
             "{n} записей журнала не внесены даже после нескольких попыток. Они хранятся в этом браузере — обратитесь в RİM.",
