@@ -394,10 +394,12 @@
             saveDraft(); // alınan xanalar ƏVVƏLCƏ öz açarımıza yazılır…
         }
         // …yalnız sonra köhnə açarlar silinir. 2026-12-23: bu vərəqdə görünməyən (başqa bölmə / süzgəc, kilidlənmiş)
-        // xanalar əvvəl seyfə köçürülür — journal_unsent.js onları özü göndərir.
+        // xanalar əvvəl seyfə köçürülür — journal_unsent.js onları özü göndərir. Köçürmə alınmayıbsa (yaddaş doludur)
+        // qaralama yeganə nüsxədir və QALIR.
         try {
             drafts.forEach(function (item) {
-                if (item.data && window.EMSJournalUnsent) window.EMSJournalUnsent.adoptDraft(offeringKey, item.data);
+                var vault = window.EMSJournalUnsent;
+                if (item.data && vault && !vault.adoptDraft(offeringKey, item.data, item.key)) return;
                 window.localStorage.removeItem(item.key);
             });
         } catch (err) { /* ignore */ }

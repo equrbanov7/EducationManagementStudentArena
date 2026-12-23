@@ -6,6 +6,8 @@
      * server `safe: true` cavabı verib (dəyər ya jurnaldadır, ya da «Yazılmamış qeydlər» siyahısındadır —
        apps/registrar/journal_unwritten.py) və seyfdəki dəyər göndərilənlə eynidir;
      * müəllim özü xananı əvvəlki dəyərinə qaytarıb.
+   Brauzer yaddaşı doludursa xana bu səhifənin yaddaşında (`memory`) qalır və oradan göndərilir; köhnə vərəqin
+   qaralaması (`entry.d`) yalnız bütün xanaları təsdiqlənəndən sonra silinir (2026-12-23).
 
    YETİM XANALAR: vərəqdə olmayan (jurnal bağlanıb, başqa bölmə açılıb, brauzer çöküb, xana kilidlənib) xanaları seyf
    İSTƏNİLƏN səhifədən özü göndərir — eyni ünvana, eyni qaydalarla, `page_user` ilə. Yalnız cari istifadəçinin
@@ -25,6 +27,7 @@
     var TIMEOUT_MS = 45000;
     var STUCK_TRIES = 5; // bundan sonra müəllimə deyilir (gündə bir dəfə); qeyd heç vaxt özü silinmir
     var state = { failed: false, busy: false, paused: false };
+    var memory = {}; // yaddaşa yazılmayan xanalar (açar → qeyd); yazılan kimi silinir
 
     function root() {
         return document.querySelector("[data-jd-vault]");
@@ -40,6 +43,7 @@
     }
 
     function read(key) {
+        if (memory[key]) return memory[key]; // yaddaşdakı köhnə dəyərdən yenidir
         try {
             var entry = JSON.parse(window.localStorage.getItem(key) || "null");
             return entry && typeof entry === "object" && entry.v ? entry : null;
@@ -52,14 +56,17 @@
         try {
             window.localStorage.setItem(key, JSON.stringify(entry));
             state.failed = false;
+            delete memory[key];
             return true;
         } catch (err) {
+            memory[key] = entry;
             state.failed = true; // yaddaş dolu / bağlı — vəziyyət zolağı xəbərdarlıq edir, çıxışda soruşulur
             return false;
         }
     }
 
     function removeKey(key) {
+        delete memory[key];
         try {
             window.localStorage.removeItem(key);
         } catch (err) { /* ignore */ }
@@ -73,14 +80,15 @@
         return !!seen && sent.indexOf(seen) >= 0; // öz əvvəlki göndərişimiz çatıb
     }
 
-    function keep(off, kind, cell, value, fields, at) {
+    function keep(off, kind, cell, value, fields, at, draft) {
         if (!user() || !off || !cell) return false;
         var key = keyOf(off, kind, cell);
         var old = read(key);
         // Eyni dəyər (səhifə açılanda ekrana qaytarılan) — YAZILDIĞI an dəyişmir. Jurnaldakı dəyər arada dəyişibsə
         // müəllim onu görüb YENİDƏN yazıb — bu, yeni qeyddir (2026-12-23).
-        if (old && old.v === value && sameBase(old.f || {}, fields || {}, cell)) return write(key, { v: value, f: fields, at: old.at, n: old.n, next: old.next });
-        return write(key, { v: value, f: fields, at: at || Date.now() });
+        var from = draft || (old && old.d); // silinməyən qaralamanın açarı
+        if (old && old.v === value && sameBase(old.f || {}, fields || {}, cell)) return write(key, { v: value, f: fields, at: old.at, n: old.n, next: old.next, d: from });
+        return write(key, { v: value, f: fields, at: at || Date.now(), d: from });
     }
 
     // Qeydin yaşı (saniyə): gec çatan köhnə qeyd müəllimin başqa kompüterdə SONRA yazdığını siyahıda əvəz etməsin.
@@ -97,11 +105,11 @@
     function drop(off, kind, cell, value) {
         if (!user()) return;
         var key = keyOf(off, kind, cell);
-        if (value !== undefined) {
-            var entry = read(key);
-            if (entry && entry.v !== value) return;
-        }
+        var entry = read(key);
+        if (value !== undefined && entry && entry.v !== value) return;
         removeKey(key);
+        var draft = entry && entry.d;
+        if (draft && !list().some(function (item) { return item.d === draft; })) removeKey(draft);
     }
 
     function list(offering) {
@@ -111,9 +119,10 @@
         var keys = [];
         try {
             for (var i = 0; i < window.localStorage.length; i += 1) keys.push(window.localStorage.key(i));
-        } catch (err) {
-            return out;
-        }
+        } catch (err) { /* yaddaş bağlıdır — yalnız `memory` */ }
+        Object.keys(memory).forEach(function (key) {
+            if (keys.indexOf(key) < 0) keys.push(key);
+        });
         keys.forEach(function (key) {
             if (!key || key.indexOf(PREFIX) !== 0) return;
             var bits = key.split(":");
@@ -124,16 +133,16 @@
                 return;
             }
             if (bits[1] !== me || (offering && bits[2] !== offering)) return;
-            out.push({ key: key, off: bits[2], kind: bits[3], cell: bits[4], v: entry.v, f: entry.f || {}, at: entry.at || 0, n: entry.n || 0, next: entry.next || 0 });
+            out.push({ key: key, off: bits[2], kind: bits[3], cell: bits[4], v: entry.v, f: entry.f || {}, at: entry.at || 0, n: entry.n || 0, next: entry.next || 0, d: entry.d });
         });
         return out;
     }
 
     // ── Köhnə qaralama → seyf ─────────────────────────────────────────────
     // Silinməzdən əvvəl qaralamanın DƏYİŞMİŞ xanaları (dəyər ≠ o anda görünən `orig__`) seyfə köçürülür.
-    function adoptDraft(off, data) {
-        if (!user() || !off || !data) return 0;
-        var count = 0;
+    // `false` — ən azı bir xana yaddaşa yazılmadı: çağıran qaralamanı SİLMİR (`source` — onun açarı, `drop` siləcək).
+    function adoptDraft(off, data, source) {
+        var safe = true;
         Object.keys(data).forEach(function (name) {
             var mark = name.indexOf("orig__") === 0;
             if (!mark && name.indexOf("korig__") !== 0) return;
@@ -152,9 +161,9 @@
             (mark ? ["att__", "score__", "orig__", "origsent__"] : ["kscore__", "korig__", "korigsent__"]).forEach(function (prefix) {
                 if (prefix + cell in data) fields[prefix + cell] = data[prefix + cell];
             });
-            if (keep(off, kind, cell, value, fields, data.__at || Date.now() - AGE_MS)) count += 1;
+            if (!keep(off, kind, cell, value, fields, data.__at || Date.now() - AGE_MS, source)) safe = false;
         });
-        return count;
+        return safe;
     }
 
     // ── Yetim xanaların göndərilməsi ──────────────────────────────────────
@@ -347,7 +356,7 @@
             return state.busy;
         },
         failed: function () {
-            return state.failed;
+            return state.failed || Object.keys(memory).length > 0;
         },
         enabled: function () {
             return !!user();

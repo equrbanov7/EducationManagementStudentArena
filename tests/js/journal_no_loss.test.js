@@ -724,3 +724,43 @@ test("when the connection returns, waiting entries go at once", async () => {
     b.tick(1600);
     assert.equal(b.calls.length, 1);
 });
+
+// ── Üçüncü yoxlama (2026-12-23): brauzerin yaddaşı dolu olanda köhnə vərəqin qaralaması ──────────────────────
+const OLD_DRAFT = "jdDraft:u1:o1:t:old";
+const oldDraft = () => ({ [OLD_DRAFT]: JSON.stringify({ orig__L9__E1: "", att__L9__E1: "absent", score__L9__E1: "", __at: Date.now() - 3600000 }) });
+
+test("a full browser storage: the older tab's draft is not deleted, the bar does not say «clean», the mark is still delivered", async () => {
+    const p = open({ body: grid(cell("E1")), store: oldDraft(), throwing: true });
+    assert.ok(p.dump()[OLD_DRAFT], "the draft is the only copy — it stays");
+    assert.equal(p.summary(), "unsaved 1 nostore");
+    assert.equal(p.fire("beforeunload").defaultPrevented, true);
+    p.tick(130000);
+    assert.equal(p.calls.length, 1, "delivered from memory");
+    assert.equal(p.calls[0].f.att__L9__E1, "absent");
+    p.calls[0].reject(fail(502, null));
+    await p.settle();
+    assert.ok(p.dump()[OLD_DRAFT], "no confirmation — still kept");
+    p.tick(130000);
+    p.calls[1].resolve(ok());
+    await p.settle();
+    assert.equal(p.dump()[OLD_DRAFT], undefined, "removed only after the server's safe answer");
+    p.tick(1);
+    assert.equal(p.summary(), "clean");
+});
+
+test("a draft with nothing unsent is still removed when the storage is full", () => {
+    const same = { [OLD_DRAFT]: JSON.stringify({ orig__L9__E1: "present|", att__L9__E1: "present", score__L9__E1: "", __at: 1 }) };
+    const p = open({ body: grid(cell("E1")), store: same, throwing: true });
+    assert.equal(p.dump()[OLD_DRAFT], undefined);
+    assert.equal(p.summary(), "clean");
+});
+
+test("a newer value typed while the storage is full wins over the older stored one", () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "7");
+    const b = open({ body: grid(cell("E1")), store: a.dump(), throwing: true });
+    b.choose(0, "9");
+    assert.deepEqual(b.kept(), ["L1__E1=present|9"]);
+    b.choose(0, "");
+    assert.deepEqual(b.kept(), []);
+});
