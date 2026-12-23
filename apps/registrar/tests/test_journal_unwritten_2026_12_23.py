@@ -9,6 +9,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.organizations.public import build_own_scope
 from apps.registrar import gradebook
 from apps.registrar.models import JournalUnwrittenCell, Lesson, LessonKind, LessonMark
 from apps.registrar.tests.test_journal_rules import _setup_offering
@@ -169,6 +170,14 @@ class UnwrittenCellTests(TestCase):
         with bypass_rls():
             self.assertEqual(LessonMark.objects.get(lesson=self.today).status, "present")
         self.assertEqual(self._open(), ["absent|"])
+        # RİM «Jurnala yaz» desə də müəllimin sonrakı düzəlişi (i/e) yerində qalır.
+        (row,) = self._rows(resolved_at__isnull=True)
+        self._client(self.owner).post(
+            reverse("registrar:journal_unwritten_action"), {"action": "restore", "row": str(row.pk)}
+        )
+        with bypass_rls():
+            self.assertEqual(LessonMark.objects.get(lesson=self.today).status, "present")
+        self.assertEqual(self._open(), ["absent|"])
 
     def test_change_back_after_a_lost_answer_is_written(self):
         """q/b yazılıb, cavab itib; müəllim i/e-yə qaytarır — jurnalda q/b qalmır."""
@@ -199,6 +208,28 @@ class UnwrittenCellTests(TestCase):
         self.assertEqual(self._client(self.teacher).post(url, data).json()["closed"], 1)
         self.assertEqual(self._rows()[0].resolution, "withdrawn")
         self.assertEqual(self._client(self.teacher).post(url, {"cell": ["x", "a__b"]}).json()["closed"], 0)
+
+    def test_late_withdrawal_does_not_close_a_value_typed_after_it(self):
+        self._post([(self.old, "absent", "", "")])
+        key = f"{self.old.pk}__{self.enrollment.pk}"
+        data = {"offering": str(self.offering.pk), "kind": "mark", "cell": [key]}
+        url = reverse("registrar:journal_unwritten_withdraw")
+        self.assertEqual(self._client(self.teacher).post(url, {**data, "age": "20"}).json()["closed"], 0)
+        self.assertEqual(self._open(), ["absent|"])
+        self.assertEqual(self._client(self.teacher).post(url, {**data, "age": "x"}).json()["closed"], 1)
+
+    def test_manager_does_not_see_rows_of_own_study_group(self):
+        """Tələbə + heyət rolu: öz qrupunun jurnalına aid sətri nə görür, nə də bağlaya bilir."""
+        self._post([(self.old, "absent", "", "")])
+        (row,) = self._rows()
+        own = build_own_scope(user_id=self.owner.pk, offering_ids=[self.offering.pk])
+        with mock.patch("apps.registrar.journal_unwritten.own_scope", return_value=own):
+            page = self._client(self.owner).get(reverse("registrar:journal_unwritten"))
+            self.assertEqual(page.context["total"], 0)
+            self._client(self.owner).post(
+                reverse("registrar:journal_unwritten_action"), {"action": "dismiss", "row": str(row.pk)}
+            )
+        self.assertEqual(self._open(), ["absent|"])
 
     def test_manager_restores_through_official_path(self):
         self._post([(self.old, "absent", "", "")])

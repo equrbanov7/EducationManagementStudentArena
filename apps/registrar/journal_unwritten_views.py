@@ -111,8 +111,14 @@ def withdraw(request):
     Əks halda ləğv etdiyi qeyd RİM-in bərpa siyahısında qalıb jurnala yazıla bilərdi. Başqasının sətrinə toxunmur."""
     organization = _organization(request)
     offering, kind = request.POST.get("offering") or "", request.POST.get("kind") or ""
+    age = request.POST.get("age") or ""
     count = service.withdraw(
-        request.user, organization, offering, kind, request.POST.getlist("cell")[: service.MAX_CELLS]
+        request.user,
+        organization,
+        offering,
+        kind,
+        request.POST.getlist("cell")[: service.MAX_CELLS],
+        age=int(age) if age.isascii() and age.isdigit() and len(age) < 7 else 0,
     )
     return JsonResponse({"ok": True, "closed": count})
 

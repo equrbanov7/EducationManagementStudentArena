@@ -21,10 +21,13 @@ import hashlib
 import json
 import logging
 import uuid
+from datetime import timedelta
 
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import pgettext, pgettext_lazy
+
+from apps.organizations.public import own_scope
 
 from . import journal_mark_version as mark_version
 from . import kollokvium_version
@@ -350,8 +353,10 @@ def resolve_written(offering, kind, written, *, author=None, typed=None, by_user
     return count + (close_rows(older, by_user=by_user, resolution="replaced") if older else 0)
 
 
-def withdraw(user, organization, offering_id, kind, keys) -> int:
-    """Müəllim ləğv etdiyi qeydlərin ÖZ açıq sətirlərini bağlayır (``keys`` — ``"<hədəf>__<qeydiyyat>"``)."""
+def withdraw(user, organization, offering_id, kind, keys, *, age=0) -> int:
+    """Müəllim ləğv etdiyi qeydlərin ÖZ açıq sətirlərini bağlayır (``keys`` — ``"<hədəf>__<qeydiyyat>"``).
+
+    ``age`` — imtinanın yaşı (saniyə): şəbəkə kəsilib imtina gec çatanda ondan SONRA yazılan qeyd bağlanmır."""
     from .models import JournalUnwrittenCell, UnwrittenResolution
 
     offering_id = _uuid(offering_id)
@@ -365,6 +370,7 @@ def withdraw(user, organization, offering_id, kind, keys) -> int:
         kind=kind,
         author=user,
         resolved_at__isnull=True,
+        last_at__lte=timezone.now() - timedelta(seconds=age),
         target_id__in={pair[0] for pair in pairs},
         enrollment_id__in={pair[1] for pair in pairs},
     ).values_list("pk", "target_id", "enrollment_id")
@@ -401,7 +407,12 @@ def visible_rows(user, organization):
     from .models import JournalUnwrittenCell
 
     rows = JournalUnwrittenCell.objects.filter(organization=organization)
-    return rows if can_manage(user, organization) else rows.filter(author=user)
+    if not can_manage(user, organization):
+        return rows.filter(author=user)
+    own = own_scope(user, organization)  # tələbə + heyət rolu: öz / öz qrupunun jurnalı görünmür (sahib 2026-11-08)
+    if not own:
+        return rows
+    return rows.exclude(offering_id__in=sorted(own.offering_ids)).exclude(offering__group_id__in=sorted(own.group_ids))
 
 
 def open_cells(user, offering) -> list[dict]:
@@ -494,8 +505,11 @@ def restore(rows, *, by_user, request) -> dict:
             for row in sorted(group, key=lambda item: item.last_at):  # eyni xana: ən son yazılan qalib gəlir
                 ids = (row.target_id, row.enrollment_id)
                 mark = marks.get(ids)
-                if not mark_version.matches(mark, row.value) and not mark_version.matches(mark, row.seen_value):
-                    # Başqa qeyd yazılıb və ya müəllimin gördüyü qeyd sonradan təmizlənib.
+                newer = mark is not None and mark.updated_at > row.last_at
+                if not mark_version.matches(mark, row.value) and (
+                    newer or not mark_version.matches(mark, row.seen_value)
+                ):
+                    # Başqa qeyd yazılıb, müəllimin gördüyü qeyd təmizlənib və ya sonradan yenidən ona qaytarılıb.
                     result["occupied"] += 1
                     continue
                 status, _sep, score = row.value.partition("|")
