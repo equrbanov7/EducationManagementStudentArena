@@ -474,7 +474,9 @@ def restore(rows, *, by_user, request) -> dict:
     for group in by_offering.values():
         offering = group[0].offering
         if not (
-            journal_access.is_direct_editor(by_user, offering) and journal_full_edit.rim_override(by_user, offering)
+            offering.is_active  # birləşdirilmiş / ləğv olunmuş jurnala yazılan qeyd heç kimə görünməzdi
+            and journal_access.is_direct_editor(by_user, offering)
+            and journal_full_edit.rim_override(by_user, offering)
         ):
             result["refused"] += len(group)
             continue

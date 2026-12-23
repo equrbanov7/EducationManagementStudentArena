@@ -228,6 +228,19 @@ class UnwrittenCellTests(TestCase):
             self.assertEqual(LessonMark.objects.get(lesson=self.today).status, "present")
         self.assertEqual(self._rows()[0].resolution, "restored")
 
+    def test_restore_does_not_write_into_a_retired_journal(self):
+        """Birləşdirilib passiv edilmiş jurnala yazılan qeyd heç kimə görünməzdi — sətir açıq qalır."""
+        self._post([(self.old, "absent", "", "")])
+        (row,) = self._rows()
+        with bypass_rls():
+            type(self.offering).objects.filter(pk=self.offering.pk).update(is_active=False)
+        self._client(self.owner).post(
+            reverse("registrar:journal_unwritten_action"), {"action": "restore", "row": str(row.pk)}
+        )
+        with bypass_rls():
+            self.assertFalse(LessonMark.objects.filter(lesson=self.old).exists())
+        self.assertIsNone(self._rows()[0].resolved_at)
+
     def test_restore_never_overwrites_a_newer_mark(self):
         self._post([(self.today, "present", "8", "")])
         self._post([(self.today, "present", "5", "")])

@@ -73,6 +73,9 @@ OFFERING_POLICY = {
     "subject_folder.FolderAssignment.offering": STAY,
     "registrar.LabGroup.offering": BLOCK,
     "registrar.PassiveHour.offering": STAY,  # arxiv (2026-11-14: passiv dərsə çevrilib, dərs kimi köçür)
+    # 2026-12-23: «Yazılmamış qeydlər» — sətir silinmir, RİM siyahısında W jurnalının adı ilə qalır (passiv jurnala
+    # bərpa ``journal_unwritten.restore``-da bağlıdır).
+    "registrar.JournalUnwrittenCell.offering": STAY,
     "registrar.SeminarGroup.offering": BLOCK,
     "registrar.ExamScoreSheet.offering": BLOCK,
     "registrar.LanguageLevelCohort.offering": BLOCK,
@@ -90,6 +93,7 @@ ENROLLMENT_POLICY = {
     "registrar.JournalHygieneDecision.enrollment": STAY,
     "registrar.JournalRemoval.enrollment": STAY,
     "registrar.SubgroupPlacementEvent.enrollment": STAY,
+    "registrar.JournalUnwrittenCell.enrollment": STAY,
     "registrar.CriterionScore.enrollment": BLOCK,
     "registrar.SelfWorkMark.enrollment": BLOCK,
     "registrar.CourseWork.enrollment": BLOCK,
