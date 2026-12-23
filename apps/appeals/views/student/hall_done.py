@@ -16,6 +16,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET
 
 from apps.exams.public import center_exam_kind, end_hall_session
+from core import form_drafts
 
 HALL_DONE_SESSION_KEY = "appeals_hall_done"
 #: Uğur ekranından giriş səhifəsinə avtomatik keçid (saniyə).
@@ -32,7 +33,10 @@ def finish_hall_appeal(request, *, exam, appeal):
         "kind": kind,
         "item_count": appeal.items.count() if appeal is not None else 0,
     }
+    saved_drafts = request.session.get(form_drafts.SESSION_KEY)
     summary["entry_url"] = end_hall_session(request, kind)
+    if saved_drafts:  # logout sessiyanı silir — «yazıldı» təsdiqi çatmasa etirazın mətni ortaq zal kompüterində qalır
+        request.session[form_drafts.SESSION_KEY] = saved_drafts
     request.session[HALL_DONE_SESSION_KEY] = summary
     return redirect(reverse("appeals:hall_appeal_done"))
 

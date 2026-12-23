@@ -209,6 +209,29 @@ class HallAppealSubmitTests(_HallSetup):
         done = self.client.get(response["Location"])
         self.assertContains(done, f'data-hall-done-url="{reverse("exams:final_exam_entry")}"', html=False)
 
+    def test_saved_draft_marker_survives_logout(self):
+        """Etirazın brauzer qaralaması ortaq zal kompüterində qalmır: təsdiq logout-dan sonrakı səhifəyə çatır."""
+        attempt = self._hall_attempt("midterm")
+        self._result(attempt, REMOTE_ADDR=INTERNAL_IP)
+        self._form(attempt, REMOTE_ADDR=INTERNAL_IP)
+        qid = self.question.id
+        response = self.client.post(
+            reverse("appeals:appeal_create", args=[attempt.id]),
+            {
+                f"appeal_q_{qid}": "1",
+                f"appeal_type_{qid}": "wrong_answer_key",
+                f"comment_{qid}": "Cavab açarı səhvdir, B variantı da düzgündür — dərslik 4.2.",
+                "ems_draft_id": "draft-0001x",
+            },
+            REMOTE_ADDR=INTERNAL_IP,
+        )
+        self.assertEqual(response["Location"], reverse("appeals:hall_appeal_done"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+        done = self.client.get(response["Location"])
+        self.assertContains(done, 'data-saved="draft-0001x"', html=False)
+        self.assertContains(done, "js/core/form_draft.js", html=False)
+        self.assertChromeless(done)
+
     def test_done_page_without_summary_goes_to_entry(self):
         self.client.logout()
         response = self.client.get(reverse("appeals:hall_appeal_done"))

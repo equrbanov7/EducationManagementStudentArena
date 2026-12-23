@@ -210,7 +210,8 @@ JS Django şablonundan keçmir, ona görə data-atributla ötürülür).{% endco
     {# Sessiya pingi + təzə CSRF tokeni + «sessiya başa çatdı» pəncərəsi (sahib 2026-10-27) — yalnız daxil olmuşa #}
     {% include "partials/_session_keepalive.html" %}
     {# Uzun formaların brauzer qaralaması + oflayn mətnləri (form_draft.js, sahib 2026-12-09) — yalnız daxil olmuşa #}
-    {% if request.user.is_authenticated %}{% include "partials/_form_draft.html" %}{% endif %}
+    {# …və zal apellyasiyasının çıxışından sonra: «yazıldı» təsdiqi çatsın, mətn ortaq kompüterdə qalmasın (2026-12-24) #}
+    {% if request.user.is_authenticated or request.session.ems_drafts_saved %}{% include "partials/_form_draft.html" %}{% endif %}
     {# Jurnal seyfi: göndərilməmiş jurnal xanaları istənilən səhifədən çatdırılır (sahib 2026-12-23) #}
     {% include "partials/_journal_vault.html" %}
     <script src="{% static 'js/ems_ajax_init.js' %}?v=20260905-earlyq"></script>
