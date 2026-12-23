@@ -16,7 +16,14 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import pgettext
 
-from apps.registrar import grade_audit, journal_edit_windows, lesson_day_rules, lesson_hours_cap, passive_autofill
+from apps.registrar import (
+    grade_audit,
+    journal_edit_windows,
+    lesson_day_rules,
+    lesson_hours_cap,
+    lesson_update_audit,
+    passive_autofill,
+)
 from apps.registrar.models import CourseOffering, Lesson, LessonKind, LessonMark
 from core import academic_rules
 
@@ -373,8 +380,7 @@ def update_lesson(
     offering = lesson.offering
     # «yoxla → yaz» yarışı: create_lesson ilə eyni kilid (açılış sətri) — dublikat yoxlaması seriyalaşır.
     CourseOffering.objects.select_for_update().filter(pk=offering.pk).values_list("pk", flat=True).first()
-    before = {"date": lesson.date, "hours": lesson.hours, "kind": lesson.kind, "is_passive": lesson.is_passive}
-    before.update(lab_group=lesson.lab_group, seminar_group=lesson.seminar_group)
+    before = lesson_update_audit.snapshot(lesson)
     fields = []
     if passive is not UNSET and bool(passive) != lesson.is_passive:
         from .passive_lessons import ensure_can_switch
@@ -478,6 +484,10 @@ def update_lesson(
             _validate_lab_group(offering, kind=lesson.kind, lab_group=lesson.lab_group, lesson=lesson)
         if "seminar_group" in fields:
             _validate_seminar_group(offering, kind=lesson.kind, seminar_group=lesson.seminar_group, lesson=lesson)
+        if lesson.auto_passive and lesson_update_audit.snapshot(lesson) != before:
+            # Sahib 2026-12-23: insanın redaktə etdiyi avtomatik passiv dərs artıq onundur — avtomatik silinmir.
+            lesson.auto_passive = False
+            fields.append("auto_passive")
         lesson.save(update_fields=sorted(set(fields)))
         if "hours" in fields and before["hours"] != lesson.hours:
             # Saat dəyişibsə qayıb saatı (25 % buraxılış həddi) bu dərsin işarələri üzrə yenidən hesablanır.
@@ -486,7 +496,7 @@ def update_lesson(
             marks = LessonMark.objects.filter(lesson=lesson).select_related("enrollment")
             recompute_absence_hours_many([mark.enrollment for mark in marks])
         if audit:
-            _audit_lesson_update(offering, lesson, before, by_user)
+            lesson_update_audit.log(offering, lesson, before, by_user)
         if lesson.off_schedule_reason:
             # 2026-11-03: «cədvəldən kənar» işarəsi yaradılanda qoyulur — dərs indi cədvələ uyğundursa təmizlənir.
             from .off_schedule_flags import reevaluate_lesson
@@ -547,25 +557,6 @@ def _validate_seminar_group(offering, *, kind, seminar_group, lesson=None) -> No
                     "Bu dərsdə başqa alt qrupun tələbələrinə qeyd yazılıb — alt qrupu dəyişmək olmaz.",
                 )
             )
-
-
-def _audit_lesson_update(offering, lesson, before, by_user):
-    """J-02: tarix / saat / növ dəyişikliyi «Dəyişiklik tarixçəsi»nə düşür (qayıb həddinə təsir edir)."""
-    labels = dict(LessonKind.choices)
-    after = {"date": lesson.date, "hours": lesson.hours, "kind": lesson.kind, "is_passive": lesson.is_passive}
-    item = f"{lesson.date} · {lesson.get_kind_display()}"
-    changes = []
-    for field, label in (("date", "tarix"), ("hours", "saat"), ("kind", "növ"), ("is_passive", "passiv")):
-        old, new = before.get(field), after[field]
-        if old == new:
-            continue
-        if field == "kind":
-            old, new = labels.get(old, old), labels.get(new, new)
-        elif field == "is_passive":
-            old, new = ("passiv" if old else "adi"), ("passiv" if new else "adi")
-        changes.append({"student": "—", "item": f"{item} · dərs {label}", "old": str(old), "new": str(new)})
-    if changes:
-        grade_audit.log_grade_changes(offering=offering, by_user=by_user, kind="mark", changes=changes)
 
 
 @transaction.atomic

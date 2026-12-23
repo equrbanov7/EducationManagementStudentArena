@@ -38,7 +38,9 @@ import contextvars
 import functools
 import logging
 
+from django.conf import settings
 from django.db import transaction
+from django.utils import translation
 from django.utils.translation import pgettext
 
 from core import academic_rules
@@ -46,7 +48,7 @@ from core.audit import log_action
 from core.constants import AuditAction
 
 from . import grade_audit
-from .models import CourseOffering, Lesson
+from .models import CourseOffering, Lesson, LessonMark
 from .passive_autofill_calendar import BusyMap, pick_slots, working_days
 
 logger = logging.getLogger(__name__)
@@ -75,6 +77,28 @@ def targets_for(offering) -> dict:
 
 def auto_topic() -> str:
     return pgettext(_CTX, "Passiv saat (avtomatik)")
+
+
+@functools.lru_cache(maxsize=1)
+def _auto_topics() -> frozenset:
+    """Avtomatik mövzunun bütün dillərdəki mətni (dərs hansı dildə yaradılıbsa)."""
+    topics = set()
+    for code, _name in settings.LANGUAGES:
+        with translation.override(code):
+            topics.add(auto_topic())
+    return frozenset(topics)
+
+
+def touched_by_person(lessons) -> set:
+    """Avtomatik passiv dərslərdən insanın toxunduqları: qeydi, öz mövzusu və ya otağı olanlar (sahib 2026-12-23).
+
+    Belə dərs avtomatik SİLİNMİR və əllə açılmış passiv kimi sayılır. Yeni redaktə ``auto_passive``-i özü söndürür
+    (``gradebook_lessons.update_lesson``); bu yoxlama əvvəl redaktə olunmuşları da qoruyur."""
+    autos = [lesson for lesson in lessons if lesson.auto_passive]
+    if not autos:
+        return set()
+    marked = set(LessonMark.objects.filter(lesson__in=[x.pk for x in autos]).values_list("lesson_id", flat=True))
+    return {x.pk for x in autos if x.pk in marked or x.room_id or (x.topic.strip() and x.topic not in _auto_topics())}
 
 
 def _hours_by_kind(lessons) -> dict:
@@ -134,12 +158,14 @@ def plan_offering(offering, *, today=None) -> dict:
         return report
     lessons = list(
         Lesson.objects.filter(organization_id=offering.organization_id, offering=offering).only(
-            "kind", "hours", "date", "lab_group", "seminar_group", "is_passive", "auto_passive"
+            "kind", "hours", "date", "lab_group", "seminar_group", "is_passive", "auto_passive", "topic", "room"
         )
     )
+    own = touched_by_person(lessons)
+    autos = [lesson for lesson in lessons if lesson.auto_passive and lesson.pk not in own]
     held = [lesson for lesson in lessons if not lesson.is_passive]
     counted = _hours_by_kind(held)
-    manual = _student_hours([lesson for lesson in lessons if lesson.is_passive and not lesson.auto_passive])
+    manual = _student_hours([x for x in lessons if x.is_passive and (not x.auto_passive or x.pk in own)])
     until = None
     if offering.is_intensive:
         if "lab" not in targets:  # köhnə intensiv sətir (rəsmi lab yoxdur) — lab dərsi seminar saatına sayılır
@@ -148,7 +174,6 @@ def plan_offering(offering, *, today=None) -> dict:
             manual["seminar"] += manual.pop("lab")  # əllə açılmış passiv lab da seminar hədəfindən çıxılır
             manual["lab"] = 0
         until = max((lesson.date for lesson in held), default=None)  # semestrin əvvəlindən son dərs gününə qədər
-    autos = [lesson for lesson in lessons if lesson.auto_passive]
     auto = _passive_hours(autos)
     # İntensivdə ``plan = 0`` növ də doldurulur (yalnız seminar keçilən intensiv — fənnin mühazirəsi tam passiv olur);
     # adi jurnalda belə növ patok tərəfdaşınındır və toxunulmur. «Çatıb» yoxlaması yalnız saatı olan növlər üzrədir.
@@ -228,7 +253,14 @@ def _apply(offering, report, targets, teachers, *, trigger) -> None:
     with transaction.atomic():
         removed = [str(pk) for entry in report["kinds"] for pk in entry["remove"]]
         if removed:
-            Lesson.objects.filter(offering=offering, auto_passive=True, is_passive=True, pk__in=removed).delete()
+            CourseOffering.objects.select_for_update().filter(pk=offering.pk).exists()
+            rows = Lesson.objects.filter(offering=offering, auto_passive=True, is_passive=True, pk__in=removed)
+            rows = list(rows.select_for_update(of=("self",)))
+            own = touched_by_person(rows)  # plan ilə silinmə arasında redaktə olunubsa / qeyd yazılıbsa qalır
+            removed = [str(row.pk) for row in rows if row.pk not in own]
+            for entry in report["kinds"]:
+                entry["remove"] = [pk for pk in entry["remove"] if str(pk) in removed]
+            Lesson.objects.filter(pk__in=removed).delete()
         created = []
         for entry in report["kinds"]:
             teacher_id = targets.get(entry["kind"], {}).get("teacher_id") or offering.instructor_id

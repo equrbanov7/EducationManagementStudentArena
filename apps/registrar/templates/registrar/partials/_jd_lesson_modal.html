@@ -13,6 +13,7 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
      data-period-end="{% if offering.period %}{{ offering.period.end_date|date:'Y-m-d' }}{% endif %}"
      data-rooms-url="{% url 'registrar:journal_lesson_rooms' offering.id %}"
      data-default-building="{{ lesson_default_building }}"
+     data-current-room-label="{% trans 'Dərsin hazırkı otağı' context 'registrar.journal_room' %}"
      data-offsched-flag="{% if academic_rules.off_schedule_flag %}1{% else %}0{% endif %}"
      {% if full_edit_active %}data-fe-normal-min="{{ full_edit_normal_min|date:'Y-m-d' }}" data-fe-journal-locked="{% if journal_locked %}1{% endif %}" data-fe-delete-body="{% trans 'Bu dərs sütunu və ona aid {n} qeyd (q/b, i/e, bal) birlikdə silinəcək. Səbəb audit jurnalına yazılır.' context 'registrar.journal_full_edit' %}"{% endif %} hidden>
     <div class="jd-modal-backdrop" data-jd-modal-close></div>
@@ -40,6 +41,8 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
             <input type="hidden" name="action" value="add_lesson" data-jd-lesson-action>
             {# Cədvəl slotundan doldurulmuş YENİ dərs: tarix + saat + tip slotla eyni qaldıqca JS doldurur, dəyişən kimi boşaldır. #}
             <input type="hidden" name="slot_id" value="" data-jd-lesson-slot>
+            {# Redaktədə pəncərənin gördüyü dəyərlər (JSON) — toxunulmamış sahə bazadakını əvəz etmir (lesson_edit_version.py). #}
+            <input type="hidden" name="lesson_seen" value="" data-jd-lesson-seen>
             <div class="jd-modal-body">
                 {% if lesson_prefill %}
                 {% comment %}Doldurmanın mənbəyi — yalnız YENİ dərsdə görünür (JS: slot ipucu forma hələ slotla eyni
