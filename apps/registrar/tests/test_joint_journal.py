@@ -360,6 +360,13 @@ class JointJournalTests(TestCase):
         newer.refresh_from_db()
         self.assertEqual(newer.status, "absent")
         self.assertEqual(LessonMark.objects.get(enrollment=self.enrollments[1]).status, "present")
+        # 2026-12-23: only conflicts → nothing was written, so no green «(0 xana)» and the draft is kept.
+        key = f"{lessons[0].pk}__{self.enrollments[0].pk}"
+        only = {"action": "save_marks", f"att__{key}": "present", f"orig__{key}": "", "ems_draft_id": "draft-0001x"}
+        client = self._client()
+        levels = [message.level_tag for message in client.post(url, only, follow=True).context["messages"]]
+        self.assertEqual(levels, ["warning"])
+        self.assertNotIn("ems_drafts_saved", client.session)
         data[f"origsent__{lessons[0].pk}__{self.enrollments[0].pk}"] = "absent|"  # own lost send → not a conflict
         self._client().post(url, data)
         newer.refresh_from_db()

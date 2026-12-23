@@ -60,7 +60,11 @@ class CreativeWorkNoLossTest(_CreativeFixture, TestCase):
         page = self.client_.get(reverse("registrar:journal_detail", args=[self.offering.pk]), {"jt": creative_work.TAB})
         seen = _seen(page)
         cells = {key.replace("crorig__", "crscore__"): value for key, value in seen.items()}
-        return {**seen, **cells}
+        shown = {
+            f"crscore__{self.empty.pk}": "",
+            f"crscore__{self.graded.pk}": "7",
+        }  # qoruma olmasa da brauzer göndərir
+        return {**shown, **seen, **cells}
 
     def _score(self, enrollment):
         with bypass_rls():
