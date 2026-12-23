@@ -135,7 +135,11 @@ class SelfWorkPointsBoardTest(_JournalGateSetup):
         client.post(self.action_url, {key: "6"})  # tavandan yuxarı
         mark.refresh_from_db()
         self.assertEqual(mark.points, Decimal("4.0"))
-        client.post(self.action_url, {key: ""})  # 2 saat içində «—» → bal silinir (0 yazılmır)
+        client.post(self.action_url, {key: ""})  # gördüyünü bildirməyən (köhnə) vərəqin boşu balı silmir (2026-12-23)
+        mark.refresh_from_db()
+        self.assertEqual(mark.points, Decimal("4.0"))
+        # 2 saat içində «—» → bal silinir (0 yazılmır)
+        client.post(self.action_url, {key: "", key.replace("swp__", "sworig__"): "4"})
         mark.refresh_from_db()
         self.assertEqual((mark.done, mark.points), (False, None))
         client.post(self.action_url, {key: "3"})
