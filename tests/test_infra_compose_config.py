@@ -490,3 +490,11 @@ def test_postgres_tracks_io_timing_and_exporter_skips_unused_table_collectors():
     exporter_command = compose["services"]["postgres_exporter"]["command"]
     assert "--no-collector.stat_user_tables" in exporter_command
     assert "--no-collector.statio_user_tables" in exporter_command
+
+
+def test_postgres_has_room_for_parallel_query_segments():
+    """2026-12-23: 64 MB-lıq defolt /dev/shm paralel sorğularda dolurdu → kabinet 500 verirdi."""
+    postgres = yaml.safe_load(COMPOSE_PATH.read_text(encoding="utf-8"))["services"]["postgres"]
+    shm = _size_to_bytes(_interpolation_default(postgres["shm_size"]))
+    limit = _size_to_bytes(_interpolation_default(postgres["deploy"]["resources"]["limits"]["memory"]))
+    assert 512 * 1000**2 <= shm <= limit // 4

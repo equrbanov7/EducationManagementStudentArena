@@ -381,6 +381,11 @@ services:
     # Postgres üçün bu «crash» deməkdir (checkpoint tamamlanmır, restart-da
     # WAL bərpası). 60 s smart/fast shutdown-un bitməsinə imkan verir.
     stop_grace_period: 60s
+    # 2026-12-23: Docker defoltu /dev/shm = 64 MB. Paralel sorğular (max_parallel_workers_per_gather=2)
+    # ortaq yaddaş seqmentlərini orada ayırır; eyni anda bir neçə ağır sorğu 64 MB-ı doldurur →
+    # «could not resize shared memory segment … No space left on device» → /accounts/profile/ 500.
+    # tmpfs-dir: yalnız istifadə olunan qədər RAM tutur və POSTGRES_MEM_LIMIT-in içində sayılır.
+    shm_size: ${POSTGRES_SHM_SIZE:-1gb}
     logging: *default-logging
     security_opt: *no-new-privileges
     # Ən yüksək CPU çəkisi, OOM-killer üçün ən son namizəd (bax x-no-new-privileges altındakı şərh).
