@@ -118,6 +118,7 @@ from .integrity import is_authorized_instructor  # noqa: F401
 from .integrity import validate_active_member as validate_active_student_member  # noqa: F401
 from .journal_assignment_sources import register_joint_journal_candidates  # noqa: F401
 from .journal_assignment_sources import register_teacher_journal_assignments  # noqa: F401
+from .journal_assignment_sources import register_teacher_journal_group_hours  # noqa: F401
 from .journal_assignment_sources import register_teacher_journal_plan_hours  # noqa: F401
 from .journal_workload_shares import sync_workload_journal_shares  # noqa: F401
 from .movements import RULES  # noqa: F401
@@ -163,6 +164,7 @@ __all__ = [
     "create_reviewed_subject",
     "exact_title_candidates",
     "register_teacher_journal_assignments",
+    "register_teacher_journal_group_hours",
     "register_teacher_journal_plan_hours",
     "register_joint_journal_candidates",
     "add_guest_student",

@@ -139720,3 +139720,7 @@ msgstr "Die Freigabe wurde nicht gefunden."
 msgctxt "monitoring.ipallow"
 msgid "%(target)s icazəli IP-lər siyahısındadır (%(label)s). Bloklamaq üçün əvvəlcə onu siyahıdan çıxarın."
 msgstr "%(target)s steht auf der Liste der erlaubten IPs (%(label)s). Entfernen Sie die Adresse zuerst von der Liste, um sie zu sperren."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Saatı dolmuş dərs tipi bağlıdır. Passiv dərs yazmaq üçün əvvəlcə «SAAT» xanasında «Passiv» seçin."
+msgstr "Eine Unterrichtsart, deren Stunden ausgeschöpft sind, ist gesperrt. Um eine passive Stunde einzutragen, wählen Sie zuerst „Passivstunde“ im Feld „STUNDE“."

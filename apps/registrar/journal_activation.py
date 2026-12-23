@@ -346,19 +346,19 @@ def hours_cap_error(offering, hours, *, lab_group=None, seminar_group=None, teac
     from . import journal_extras
     from .gradebook import DEFAULT_LESSON_HOURS
     from .lab_groups import per_student_hours
-    from .models import Lesson
+    from .lesson_hours_state import counted_lessons
 
     own = own_share_cap(offering, teacher)
     summary = own or journal_extras.journal_teaching_summary(offering, joint_plan=False)
     new_hours = hours or DEFAULT_LESSON_HOURS
     after = summary["scheduled_total"] + new_hours
     if own is None and (lab_group is not None or seminar_group is not None):
-        lessons = Lesson.objects.filter(
-            organization_id=offering.organization_id, offering=offering, is_passive=False
-        ).only("hours", "lab_group", "seminar_group")
+        lessons = counted_lessons(offering)
         after = per_student_hours(
             lessons, extra_hours=new_hours, extra_group=lab_group, extra_seminar_group=seminar_group
         )
+        if after <= per_student_hours(lessons):
+            return ""  # Lab-1 plandan çoxdur, dərs isə geridə qalan Lab-2-yə yazılır — heç bir tələbənin saatı aşmır
     if summary["total"] and after > summary["total"]:
         return gettext(
             "Fənnin dərs saatı həddi (%(t)s saat) keçilir — keçirilmiş %(h)s saat, qalan yalnız %(r)s saat."

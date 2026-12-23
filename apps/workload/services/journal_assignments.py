@@ -35,13 +35,15 @@ def _registered_children(organization, groups):
     return found
 
 
-def _assignment_map(*, organization, teacher_id, include_hours=False):
+def _assignment_map(*, organization, teacher_id, include_hours=False, single=None):
     """Canonical (subject, period, group) → kinds; (None, None, id) is an exact intensive offering.
 
     Draft/cancelled/vacant/zero-hour entries and ambiguous free-text subgroup notes
     supply no current journal; on a single-group row such a note names a part of that
     one group, never its registered children. Physical subgroup IDs remain distinct. Explicit
     managed logical aliases are folded without altering any historical FK.
+    ``single`` — hours only: a dict filled in the same pass with the plan of ONE subgroup
+    (the row ``*_plan`` without the subgroup multiplier), see :func:`teacher_journal_group_hours`.
     """
     if organization is None or teacher_id is None:
         return {}
@@ -90,6 +92,8 @@ def _assignment_map(*, organization, teacher_id, include_hours=False):
                     key = (None, None, offering.pk)
                     if include_hours:
                         result[key][assignment.activity] += assignment.hours
+                        if single is not None:
+                            single.setdefault(key, {})[assignment.activity] = result[key][assignment.activity]
                     else:
                         result[key].add(assignment.activity)
             continue
@@ -127,6 +131,10 @@ def _assignment_map(*, organization, teacher_id, include_hours=False):
             for activity, hours in kinds.items():
                 limit = limits.get(activity)
                 result[key][activity] += min(hours, limit) if limit else hours
+                if single is not None:
+                    one = limits.get(("one", activity))
+                    bucket = single.setdefault(key, {})
+                    bucket[activity] = bucket.get(activity, 0) + (min(hours, one) if one else hours)
     for row in partners:
         for parent in row.groups.all():
             if parent.organization_id != organization.pk:
@@ -135,6 +143,8 @@ def _assignment_map(*, organization, teacher_id, include_hours=False):
                 key = (row.subject_id, row.period_id, aliases.get(group.pk, group).pk)
                 if include_hours:
                     result[key]["lecture"] = max(result[key]["lecture"], int(row.lecture_plan))
+                    if single is not None:
+                        single.setdefault(key, {})["lecture"] = result[key]["lecture"]
                 else:
                     result[key].add("lecture")
     return dict(result)
@@ -181,6 +191,7 @@ def _cap(caps, key, row, assignment, share) -> None:
     if not plan:
         return
     bucket = caps.setdefault(key, {})
+    bucket[("one", activity)] = plan  # bir alt qrupun planı — çarpansız (``teacher_journal_group_hours``)
     if activity == Activity.LECTURE:
         bucket[activity] = max(bucket.get(activity, 0), plan)
         return
@@ -202,3 +213,12 @@ def teacher_journal_assignments(*, organization, teacher_id):
 
 def teacher_journal_plan_hours(*, organization, teacher_id):
     return _assignment_map(organization=organization, teacher_id=teacher_id, include_hours=True)
+
+
+def teacher_journal_group_hours(*, organization, teacher_id):
+    """``(jurnal planı, bir alt qrupun planı)`` — eyni keçid, eyni açarlar (növ üzrə saat həddi, sahib 2026-12-23).
+
+    Birincisi başlıqdakı rəqəmdir (seminar 30 × 2 alt qrup = 60), ikincisi bir tələbənin saatıdır (30)."""
+    single: dict = {}
+    plans = _assignment_map(organization=organization, teacher_id=teacher_id, include_hours=True, single=single)
+    return plans, single

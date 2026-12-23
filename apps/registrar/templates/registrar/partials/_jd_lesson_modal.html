@@ -139,7 +139,9 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
                                 {% for value, label in lesson_kinds %}<option value="{{ value }}"{% if value == default_lesson_kind %} selected{% endif %}>{{ label }}</option>{% endfor %}
                             </select>
                         </div>
-                        {% for b in lesson_kind_budgets %}<small class="jd-field-hint{% if b.full %} jd-field-hint--warn{% endif %}" data-jd-kind-budget="{{ b.kind }}"{% if b.kind != default_lesson_kind %} hidden{% endif %}><i class="fas {% if b.full %}fa-triangle-exclamation{% else %}fa-hourglass-half{% endif %}" aria-hidden="true"></i> {{ b.text }}</small>{% endfor %}
+                        {# Sahib 2026-12-23: saatı dolmuş tip yeni dərsdə seçilmir (passivdən başqa) — journal_lesson_kind_budget.js; server də yoxlayır. #}
+                        {% for b in lesson_kind_budgets %}<small class="jd-field-hint{% if b.full %} jd-field-hint--warn{% endif %}" data-jd-kind-budget="{{ b.kind }}" data-group="{{ b.group }}" data-left="{{ b.left }}" data-teacher="{{ b.teacher_id }}"{% if b.full %} data-full{% endif %}{% if b.kind_full %} data-kind-full{% endif %}{% if b.kind != default_lesson_kind %} hidden{% endif %}><i class="fas {% if b.full %}fa-triangle-exclamation{% else %}fa-hourglass-half{% endif %}" aria-hidden="true"></i> {{ b.text }}</small>{% endfor %}
+                        {% if lesson_kind_budgets and passive_lessons_available %}<small class="jd-field-hint" data-jd-kind-passive-hint hidden>{% trans "Saatı dolmuş dərs tipi bağlıdır. Passiv dərs yazmaq üçün əvvəlcə «SAAT» xanasında «Passiv» seçin." context "registrar.lesson_hours_cap" %}</small>{% endif %}
                     </div>
                     <div class="jd2-field">
                         <span class="jd2-field-label">{% trans "SAAT" context "registrar.journal" %}</span>
@@ -354,4 +356,4 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
 {% endif %}
 <script src="{% static 'registrar/js/journal_lesson_hours.js' %}?v=20261115-hours"></script>
 <script src="{% static 'registrar/js/journal_lesson_day_rules.js' %}?v=20261220-nosunday"></script>
-{% if lesson_kind_budgets %}<script src="{% static 'registrar/js/journal_lesson_kind_budget.js' %}?v=20261211-cap"></script>{% endif %}
+{% if lesson_kind_budgets %}<script src="{% static 'registrar/js/journal_lesson_kind_budget.js' %}?v=20261223-full"></script>{% endif %}

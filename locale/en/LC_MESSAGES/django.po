@@ -137827,3 +137827,7 @@ msgstr "The permission was not found."
 msgctxt "monitoring.ipallow"
 msgid "%(target)s icazəli IP-lər siyahısındadır (%(label)s). Bloklamaq üçün əvvəlcə onu siyahıdan çıxarın."
 msgstr "%(target)s is on the allowed IPs list (%(label)s). To block it, remove it from the list first."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Saatı dolmuş dərs tipi bağlıdır. Passiv dərs yazmaq üçün əvvəlcə «SAAT» xanasında «Passiv» seçin."
+msgstr "A lesson type whose hours are used up is closed. To record a passive lesson, first choose “Passive” in the “HOUR” field."

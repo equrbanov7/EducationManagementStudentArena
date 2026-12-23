@@ -132,7 +132,7 @@ ENTRIES = {
             "Der Protokolldienst ist derzeit nicht erreichbar — die Anfragenliste kann nicht angezeigt werden.",
         ),
         "Metod": ("Method", "Метод", "Yöntem", "Methode"),
-        "Yol": ("Path", "Путь", "Yol", "Pfad"),
+        "Yol": ("Path", "Путь", "Adres", "Pfad"),
         "Cavab": ("Response", "Ответ", "Yanıt", "Antwort"),
         "Təfərrüat": ("Details", "Подробности", "Ayrıntı", "Details"),
         "Say": ("Count", "Количество", "Sayı", "Anzahl"),

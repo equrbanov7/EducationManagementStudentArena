@@ -138049,3 +138049,7 @@ msgstr "Разрешение не найдено."
 msgctxt "monitoring.ipallow"
 msgid "%(target)s icazəli IP-lər siyahısındadır (%(label)s). Bloklamaq üçün əvvəlcə onu siyahıdan çıxarın."
 msgstr "%(target)s находится в списке разрешённых IP (%(label)s). Чтобы заблокировать, сначала уберите его из списка."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Saatı dolmuş dərs tipi bağlıdır. Passiv dərs yazmaq üçün əvvəlcə «SAAT» xanasında «Passiv» seçin."
+msgstr "Тип занятия, часы которого исчерпаны, закрыт. Чтобы записать пассивное занятие, сначала выберите «Пассивный» в поле «ЧАС»."

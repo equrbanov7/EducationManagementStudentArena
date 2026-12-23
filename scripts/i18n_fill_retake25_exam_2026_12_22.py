@@ -301,7 +301,7 @@ ENTRIES = {
             "__N__ öğrenciye %%25 izni verilmedi",
             "__N__ Studierende haben keine 25%%-Erlaubnis",
         ),
-        "Geri": ("Back", "Назад", "Geri", "Zurück"),
+        "Geri": ("Back", "Назад", "Geri dön", "Zurück"),
         "Seçimdən çıxar": ("Remove from selection", "Убрать из выбора", "Seçimden çıkar", "Aus der Auswahl entfernen"),
         "Yenidən yoxla": ("Check again", "Проверить снова", "Yeniden kontrol et", "Erneut prüfen"),
         "İcazə ver": ("Give permission", "Выдать разрешение", "İzin ver", "Erlaubnis erteilen"),

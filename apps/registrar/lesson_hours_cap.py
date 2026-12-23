@@ -7,8 +7,10 @@ edəndə desin ki, bu fənn üzrə 30 saat dərs nəzərdə tutulub; səliqəli,
 QAYDA (bir qapı — :func:`apps.registrar.gradebook_lessons.create_lesson` / ``update_lesson``; müəllim modalı, RİM,
 «Aktivləşdir», cədvəldən toplu yaradılma, ortaq jurnal — hamısı oradan keçir):
 
-* PLAN — növ üzrə fənnin BİR QRUP üçün saatı (:func:`.plan_hours.plan_hours_for_offering`: «Dərs yükü» sətrinin rəsmi
-  saatı ``official_*`` üstündür, sonra dil kohortu, ixtisasın planı, yük payı). Fənnin heç bir növ planı yoxdursa —
+* PLAN və YAZILMIŞ saat — tək hesab: :mod:`.lesson_hours_state`. Müəllimin jurnal başlığında gördüyü öz yükü (seminar
+  15-dirsə 15-dən artıq olmaz — sahib 2026-12-23), yükü tapılmırsa növ üzrə fənnin BİR QRUP üçün saatı
+  (:func:`.plan_hours.plan_hours_for_offering`: «Dərs yükü» sətrinin rəsmi saatı ``official_*`` üstündür, sonra dil
+  kohortu, ixtisasın planı, yük payı). Fənnin heç bir növ planı yoxdursa —
   hədd yoxdur. MR-001747 (2026-12-17): yükü «mühazirə + laboratoriya» olan (seminarı olmayan) fənndə «Seminar»
   dərsi yaradılmır və növ ona dəyişdirilmir — səhv növ jurnalda boş seminar bölməsi açıb balı ikiyə bölürdü.
 * SAYILAN — həmin növün passiv OLMAYAN dərslərinin TƏLƏBƏ BAŞINA saatı (alt qruplar paralel —
@@ -31,10 +33,10 @@ from django.utils.translation import pgettext
 
 from core import academic_rules
 
-from .models import Lesson, LessonKind, LessonMark
+from .lesson_hours_state import KINDS, counted_lessons, kind_state, viewer_teacher
+from .models import LessonKind, LessonMark
 
 _CTX = "registrar.lesson_hours_cap"
-KINDS = ("lecture", "seminar", "lab")
 PAIR_HOURS = 2
 
 
@@ -59,38 +61,6 @@ def planned_kind_hours(offering) -> dict:
     memo = {kind: int(plan.get(kind) or 0) for kind in KINDS if int(plan.get(kind) or 0) > 0}
     setattr(offering, _MEMO, memo)
     return dict(memo)
-
-
-def _lessons(offering, *, exclude=None):
-    rows = Lesson.objects.filter(organization_id=offering.organization_id, offering=offering, is_passive=False)
-    if exclude is not None:
-        rows = rows.exclude(pk=exclude)
-    return list(rows.only("kind", "hours", "lab_group", "seminar_group", "is_passive", "instructor_id"))
-
-
-def _scope(offering, kind, teacher, lessons):
-    """``(plan, növün sayılan dərsləri)`` — həmkarlı jurnalda müəllimin öz payı, əks halda fənnin planı."""
-    teacher_id = getattr(teacher, "pk", None)
-    # Həmkar yalnız jurnalda BAŞQA müəllimin bu növdə dərsi varsa ola bilər — əks halda plan sorğusu lazım deyil.
-    if teacher_id is not None and any(
-        lesson.kind == kind and lesson.instructor_id not in (None, teacher_id) for lesson in lessons
-    ):
-        from .journal_teaching_heading import _co_teacher_kinds, _without_co_teachers, current_plan, share_rows
-
-        own = current_plan(offering, teacher)
-        if int(own.get(kind) or 0) > 0:
-            mine = [lesson for lesson in lessons if lesson.kind in own]
-            co_kinds = _co_teacher_kinds(offering, mine, own, teacher)
-            if co_kinds:
-                kept = _without_co_teachers(mine, co_kinds, share_rows(offering, teacher))
-                return int(own[kind]), [lesson for lesson in kept if lesson.kind == kind]
-    return planned_kind_hours(offering).get(kind, 0), [lesson for lesson in lessons if lesson.kind == kind]
-
-
-def _per_student(lessons, **extra) -> int:
-    from .lab_groups import per_student_hours
-
-    return per_student_hours(lessons, **extra)
 
 
 def _label(offering, kind) -> str:
@@ -189,27 +159,24 @@ def cap_error(offering, kind, hours, *, lab_group=None, seminar_group=None, teac
     ARTIRMIRSA — köhnə artıq saat olsa belə — xəta yoxdur)."""
     if kind not in KINDS or not academic_rules.kind_hours_cap_enabled():
         return ""
-    others = _lessons(offering, exclude=getattr(lesson, "pk", None))
-    planned, kind_lessons = _scope(offering, kind, teacher, others)
+    others = counted_lessons(offering, exclude=getattr(lesson, "pk", None))
+    group = lab_group or seminar_group
+    state = kind_state(offering, kind, teacher, others, split=bool(group))
+    planned = state.planned
     if planned <= 0:
         if _unplanned(offering, kind) and not (before is not None and before.get("kind") == kind):
             return unplanned_message(offering, kind, changing=lesson is not None)
         return ""
     new_hours = int(hours or 0)
-    after = _per_student(kind_lessons, extra_hours=new_hours, extra_group=lab_group, extra_seminar_group=seminar_group)
+    after = state.used_with(group, new_hours, group)
     if after <= planned:
         return ""
-    current = _per_student(kind_lessons)
     if before is not None and before.get("kind") == kind and not before.get("is_passive"):
-        previous = _per_student(
-            kind_lessons,
-            extra_hours=int(before.get("hours") or 0),
-            extra_group=before.get("lab_group"),
-            extra_seminar_group=before.get("seminar_group"),
-        )
+        previous = state.used_with(group, before.get("hours"), before.get("lab_group") or before.get("seminar_group"))
         if after <= previous:
             return ""
-    return cap_message(offering, kind, planned=planned, used=current, hours=new_hours, changing=lesson is not None)
+    used = state.used(group)
+    return cap_message(offering, kind, planned=planned, used=used, hours=new_hours, changing=lesson is not None)
 
 
 def ensure_create(offering, *, kind, hours, lab_group=None, seminar_group=None, teacher=None, passive=False):
@@ -240,8 +207,8 @@ def ensure_update(lesson, before, fields, *, cap=True):
         return
     from types import SimpleNamespace
 
-    # Pay DƏRSİN müəllimi üzrədir (yalnız ``pk`` lazımdır — istifadəçi sətri yüklənmir).
-    teacher = SimpleNamespace(pk=lesson.instructor_id) if lesson.instructor_id else None
+    # Pay DƏRSİN müəllimi üzrədir (müəllifsiz köhnə dərs — jurnal sahibinin başlığındadır); yalnız ``pk`` lazımdır.
+    teacher = SimpleNamespace(pk=lesson.instructor_id or lesson.offering.instructor_id)
     error = cap_error(
         lesson.offering,
         lesson.kind,
@@ -285,51 +252,73 @@ def scored_kind_change_error(lesson, old_kind, new_kind) -> str:
     )
 
 
+def _budget_text(label, planned, used) -> str:
+    data = {"label": label, "used": used, "planned": planned, "left": max(0, planned - used)}
+    if used > planned:
+        data["over"] = used - planned
+        return (
+            pgettext(
+                _CTX,
+                "%(label)s: %(used)s / %(planned)s saat keçilib — plandan %(over)s saat çox, yeni dərs əlavə olunmur.",
+            )
+            % data
+        )
+    if not data["left"]:
+        return (
+            pgettext(
+                _CTX, "%(label)s: %(used)s / %(planned)s saat keçilib — hamısı doldurulub, yeni dərs əlavə olunmur."
+            )
+            % data
+        )
+    data["lessons"] = _lessons_left(data["left"])
+    return (
+        pgettext(_CTX, "%(label)s: %(used)s / %(planned)s saat keçilib — qalan %(left)s saat (%(lessons)s dərs).")
+        % data
+    )
+
+
+def _split_groups(offering, kind) -> list:
+    """Növün jurnaldakı alt qrupları ``[(nömrə, ad), …]`` — bölünməyibsə boş."""
+    from . import lab_groups, seminar_groups
+
+    source = {"lab": lab_groups, "seminar": seminar_groups}.get(kind)
+    choices = source.choices(offering) if source is not None else []
+    return choices if len(choices) > 1 else []
+
+
 def modal_budgets(offering, kinds, *, teacher=None) -> list:
-    """«Yeni dərs» modalı üçün növ üzrə göstərici: «Seminar: 28 / 30 saat keçilib — qalan 2 saat (1 dərs)»."""
+    """«Yeni dərs» modalı üçün növ üzrə göstərici: «Seminar: 28 / 30 saat keçilib — qalan 2 saat (1 dərs)».
+
+    Hədd ilə EYNİ hesab (:func:`.lesson_hours_state.kind_state`). Alt qruplu növdə hər alt qrup ayrıca sətirdir
+    (``group``). ``full`` — bu növə (alt qrupa) adi dərs yazılmır, ``kind_full`` — növün bütün sətirləri doludur
+    (modalda seçim bağlanır); ``left`` — qalan saat; ``teacher_id`` — hesab kimin payıdır."""
     if not academic_rules.kind_hours_cap_enabled():
         return []
-    lessons = _lessons(offering)
+    lessons = counted_lessons(offering)
+    teacher = viewer_teacher(offering, teacher, lessons)
     rows = []
     for kind in kinds:
         if kind not in KINDS:
             continue
-        planned, kind_lessons = _scope(offering, kind, teacher, lessons)
-        if planned <= 0:
+        label = _label(offering, kind)
+        groups = _split_groups(offering, kind)
+        state = kind_state(offering, kind, teacher, lessons, split=bool(groups))
+        base = {"kind": kind, "group": "", "teacher_id": getattr(teacher, "pk", None) or ""}
+        if state.planned <= 0:
             if _unplanned(offering, kind):
                 text = pgettext(
                     _CTX, "%(label)s: bu fənn üzrə nəzərdə tutulmayıb — bu növdə yeni dərs əlavə olunmur."
-                ) % {"label": _label(offering, kind)}
-                rows.append({"kind": kind, "text": text, "full": True})
+                ) % {"label": label}
+                rows.append({**base, "text": text, "full": True, "kind_full": True, "left": 0})
             continue
-        used = _per_student(kind_lessons)
-        left = max(0, planned - used)
-        data = {"label": _label(offering, kind), "used": used, "planned": planned, "left": left}
-        if used > planned:
-            data["over"] = used - planned
-            text = (
-                pgettext(
-                    _CTX,
-                    "%(label)s: %(used)s / %(planned)s saat keçilib — plandan %(over)s saat çox, yeni dərs əlavə olunmur.",
-                )
-                % data
-            )
-        elif not left:
-            text = (
-                pgettext(
-                    _CTX, "%(label)s: %(used)s / %(planned)s saat keçilib — hamısı doldurulub, yeni dərs əlavə olunmur."
-                )
-                % data
-            )
-        else:
-            data["lessons"] = _lessons_left(left)
-            text = (
-                pgettext(
-                    _CTX, "%(label)s: %(used)s / %(planned)s saat keçilib — qalan %(left)s saat (%(lessons)s dərs)."
-                )
-                % data
-            )
-        rows.append({"kind": kind, "text": text, "full": used >= planned})
+        found = []
+        for number, name in groups if state.by_group and groups else [(None, "")]:
+            used = state.used(number)
+            text = _budget_text(f"{label} · {name}" if number else label, state.planned, used)
+            left = max(0, state.planned - used)
+            found.append({**base, "group": number or "", "text": text, "full": not left, "left": left})
+        kind_full = all(row["full"] for row in found)
+        rows.extend({**row, "kind_full": kind_full} for row in found)
     return rows
 
 

@@ -136839,3 +136839,7 @@ msgstr "İzin bulunamadı."
 msgctxt "monitoring.ipallow"
 msgid "%(target)s icazəli IP-lər siyahısındadır (%(label)s). Bloklamaq üçün əvvəlcə onu siyahıdan çıxarın."
 msgstr "%(target)s izinli IP listesinde (%(label)s). Engellemek için önce listeden çıkarın."
+
+msgctxt "registrar.lesson_hours_cap"
+msgid "Saatı dolmuş dərs tipi bağlıdır. Passiv dərs yazmaq üçün əvvəlcə «SAAT» xanasında «Passiv» seçin."
+msgstr "Saati dolan ders türü kapalıdır. Pasif ders yazmak için önce «SAAT» alanında «Pasif» seçin."

@@ -5,23 +5,43 @@ from django.utils.translation import gettext
 
 from core.group_identity import canonical_aliases
 
-from .journal_assignment_sources import teacher_journal_plan_hours
+from .journal_assignment_sources import teacher_journal_group_hours
 from .models import Lesson
 from .practical_label import kind_choices
 
+_PLAN_MEMO = "_ems_teacher_plans"
+
 
 def current_plan(offering, user):
+    """Müəllimin bu jurnaldakı CARİ planı (başlıqdakı rəqəm) — həmişə təzə oxunur, nəticə jurnal obyektində qalır."""
+    plans = _read_plans(offering, user)
+    if not hasattr(offering, _PLAN_MEMO):
+        setattr(offering, _PLAN_MEMO, {})
+    getattr(offering, _PLAN_MEMO)[user.pk] = plans
+    return plans[0]
+
+
+def teacher_plans(offering, user):
+    """``(jurnal planı, bir alt qrupun planı)`` — növ üzrə saat həddi üçün. Eyni sorğuda başlıq artıq oxuyubsa
+    (:func:`current_plan`), həmin nəticə götürülür: hədd ilə başlıq eyni rəqəmdir və əlavə sorğu yoxdur."""
+    if user.pk not in getattr(offering, _PLAN_MEMO, {}):
+        current_plan(offering, user)
+    return getattr(offering, _PLAN_MEMO)[user.pk]
+
+
+def _read_plans(offering, user):
     from .language_cohort_journal import hours_for_offering, teacher_assignments
 
     if (None, None, offering.pk) in teacher_assignments(organization=offering.organization, teacher_id=user.pk):
-        return hours_for_offering(offering)
-    plans = teacher_journal_plan_hours(organization=offering.organization, teacher_id=user.pk)
-    intensive = plans.get((None, None, offering.pk))
-    if intensive is not None:
-        return intensive
-    group = offering.group if offering.group_id else None
-    group_id = canonical_aliases([group]).get(group.pk, group).pk if group is not None else None
-    return plans.get((offering.subject_id, offering.period_id, group_id), {})
+        hours = hours_for_offering(offering)
+        return hours, hours
+    plans, single = teacher_journal_group_hours(organization=offering.organization, teacher_id=user.pk)
+    key = (None, None, offering.pk)
+    if key not in plans:
+        group = offering.group if offering.group_id else None
+        group_id = canonical_aliases([group]).get(group.pk, group).pk if group is not None else None
+        key = (offering.subject_id, offering.period_id, group_id)
+    return plans.get(key, {}), single.get(key, {})
 
 
 def _lessons(offering):
@@ -185,7 +205,7 @@ def _co_teacher_kinds(offering, lessons, plan, actor) -> dict:
     }
     co_kinds = {}
     for teacher_id in others:
-        kinds = set(current_plan(offering, _Teacher(teacher_id))) & set(plan)
+        kinds = set(teacher_plans(offering, _Teacher(teacher_id))[0]) & set(plan)
         if kinds:
             co_kinds[teacher_id] = kinds
     return co_kinds
