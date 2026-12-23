@@ -392,7 +392,8 @@ def journal_detail(request, offering_id):
     context.update(subject_exempt.page_context(request.user, offering))
     from apps.registrar import lesson_kind_options  # müəllim yalnız fənnin öz dərs növlərini görür (sahib 2026-12-24)
 
-    lesson_kind_options.restrict_context(context, offering, corrector=can_correct)
+    if is_direct_editor and active_tab == "grid":  # modal yalnız cədvəldədir — digər tablara sorğu əlavə olunmur
+        lesson_kind_options.restrict_context(context, offering, corrector=can_correct)
     from apps.registrar.journal_lesson_prefill import modal_context as lesson_prefill  # «Yeni dərs» dolu (2026-10-10)
 
     context.update(lesson_prefill(offering, context, scope=share_scope))
