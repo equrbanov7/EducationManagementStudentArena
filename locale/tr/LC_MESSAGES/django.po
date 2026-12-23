@@ -136634,7 +136634,7 @@ msgstr "__N__ öğrenciye %%25 izni verilmedi"
 
 msgctxt "exams.retake_exam"
 msgid "Geri"
-msgstr "Geri"
+msgstr "Geri dön"
 
 msgctxt "exams.retake_exam"
 msgid "Seçimdən çıxar"
@@ -136782,7 +136782,7 @@ msgstr "Yöntem"
 
 msgctxt "monitoring.ipallow"
 msgid "Yol"
-msgstr "Yol"
+msgstr "Adres"
 
 msgctxt "monitoring.ipallow"
 msgid "Cavab"
