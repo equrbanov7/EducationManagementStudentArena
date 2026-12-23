@@ -39,6 +39,8 @@ class Migration(migrations.Migration):
                         choices=[
                             ("written", "Sonradan yazılıb"),
                             ("restored", "RİM bərpa edib"),
+                            ("replaced", "Müəllim sonra başqa qeyd yazıb"),
+                            ("withdrawn", "Müəllim özü imtina edib"),
                             ("dismissed", "Lazım deyil"),
                         ],
                         max_length=10,

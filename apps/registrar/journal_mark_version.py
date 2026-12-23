@@ -11,13 +11,17 @@ klient, API, seed) davranış dəyişmir.
 
 from __future__ import annotations
 
+from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 FIELD_PREFIX = "orig__"
 SENT_PREFIX = "origsent__"  # bu vərəqin cavabı gəlməmiş göndərişi (matches_any)
 SENT_LIMIT = 5
+AGE_PREFIX = "age__"  # brauzer seyfindən gec gələn qeydin yaşı (typed_at)
+MAX_AGE_SECONDS = 180 * 86400
 
 
 def field_name(lesson_id, enrollment_id) -> str:
@@ -66,6 +70,29 @@ def matches_any(mark, expected, sent=None) -> bool:
         return True
     candidates = [part.strip() for part in str(sent or "").split(";")[:SENT_LIMIT]]
     return any(part and matches(mark, part) for part in candidates)
+
+
+def typed_at(post, key):
+    """Brauzer seyfindən GEC gələn qeydin yazıldığı an (``age__<xana>`` — yaşı, saniyə); yoxdursa ``None``."""
+    raw = (post.get(f"{AGE_PREFIX}{key}") or "").strip()
+    if not (raw.isascii() and raw.isdigit() and len(raw) < 12):
+        return None
+    return timezone.now() - timedelta(seconds=min(int(raw), MAX_AGE_SECONDS))
+
+
+def accepts(mark, entry) -> bool:
+    """Xana yazıla bilərmi: vərəqin gördüyü dəyər bazadadır və qeyd bazadakından SONRA yazılıb.
+
+    Sahib 2026-12-23: auditoriya kompüterində seyfdə qalmış köhnə q/b, müəllim telefonda i/e-yə qaytarandan sonra
+    gəlirdi — «gördüyüm dəyər» yenə üst-üstə düşür. Yazılma vaxtı köhnədirsə toqquşmadır (siyahıda qalır)."""
+    if not matches_any(mark, entry.get("expected"), entry.get("expected_sent")):
+        return False
+    return not _older(entry, mark) or not matches(mark, entry.get("expected"))
+
+
+def _older(entry, row) -> bool:
+    typed = entry.get("typed_at")
+    return bool(typed and row is not None and row.updated_at > typed)
 
 
 def conflict_message(count) -> str:

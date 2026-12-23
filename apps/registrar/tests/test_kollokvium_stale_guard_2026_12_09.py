@@ -178,6 +178,8 @@ class KollokviumVerdictTest(TestCase):
         self.assertEqual(v({"score": "", "expected": "15"}, None), "unchanged")
         self.assertEqual(v({"score": "9", "expected": ""}, Decimal("15")), "conflict")
         self.assertEqual(v({"score": "12,5", "expected": "12"}, Decimal("12")), "ok")
-        self.assertEqual(v({"score": "", "expected": "", "expected_sent": "15"}, Decimal("15")), "unchanged")
+        # Sahib 2026-12-23: 15 yazılıb, cavab itib, müəllim «—»-ə qaytarıb — ekranda boş, bazada 15 qalmasın.
+        self.assertEqual(v({"score": "", "expected": "", "expected_sent": "15"}, Decimal("15")), "ok")
+        self.assertEqual(v({"score": "", "expected": "", "expected_sent": "12"}, Decimal("15")), "unchanged")
         self.assertEqual(v({"score": ""}, Decimal("15")), "unchanged")
         self.assertEqual(v({"score": "7"}, None), "ok")

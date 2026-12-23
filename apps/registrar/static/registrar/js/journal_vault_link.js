@@ -1,6 +1,9 @@
 /* Jurnal vərəqi ↔ brauzer seyfi (journal_unsent.js) — sahib 2026-12-23. journal_grid_autosave.js-dən ƏVVƏL yüklənir.
      remember(form, select, confirmed) — dəyişən xananı dərhal seyfə yazır (əvvəlki dəyərə qayıdıbsa silir);
      settled(form, sent, data)         — serverin `safe: true` cavabından sonra göndərilən xanaları seyfdən silir;
+     waiting(form)                     — YALNIZ seyfdə olan xanalar (kilidlənib, başqa bölmədədir, bazada dəyər dəyişib):
+                                         vəziyyət zolağı onları da «yazılmayıb» sayır;
+     undone(form, select, st, value)   — müəllim yazılmayan qeydindən imtina edib → server siyahısındakı sətri bağlanır;
      owns(entry)                       — seyfdəki xananı bu vərəqin öz avtomatik yazısı aparır;
      restore()                         — açılışda seyfdə qalan xanaları ekrana qaytarır. */
 (function () {
@@ -31,15 +34,17 @@
         var value = C.value(select);
         var orig = C.orig(select);
         var same = select.value === confirmed || (orig && orig.value === value);
-        if (!value || value.indexOf("clear") === 0 || same) store.drop(offering(), kindOf(form), C.key(select));
-        else store.keep(offering(), kindOf(form), C.key(select), value, C.fields(select));
+        // Cavabı itmiş göndəriş varsa «geri qaytarma» da, boşaldılmış xana da (`-`) saxlanır (2026-12-23).
+        if (same && !C.unanswered(select)) store.drop(offering(), kindOf(form), C.key(select));
+        else store.keep(offering(), kindOf(form), C.key(select), C.stamp(select), C.fields(select));
     }
 
     function settled(form, sentValues, data) {
         var store = safe();
         if (!store || !data || data.safe !== true) return;
+        var unkept = data.unkept_cells || [];
         sentValues.forEach(function (pair) {
-            store.drop(offering(), kindOf(form), C.key(pair[0]), pair[2]);
+            if (unkept.indexOf(C.key(pair[0])) < 0) store.drop(offering(), kindOf(form), C.key(pair[0]), pair[2] || "-");
         });
     }
 
@@ -59,11 +64,11 @@
         var select = selectOf(entry);
         var auto = window.EMSJournalAutosave;
         if (!select || !auto) return false;
-        if (C.orig(select).value === entry.v) {
+        if (C.orig(select).value === entry.v && !C.unanswered(select)) {
             safe().drop(entry.off, entry.kind, entry.cell, entry.v); // artıq jurnaldadır
             return true;
         }
-        return C.value(select) === entry.v && !auto.state(select.closest(FORM)).stopped;
+        return C.stamp(select) === entry.v && !auto.state(select.closest(FORM)).stopped;
     }
 
     // Bazada dəyər arada dəyişibsə xanaya toxunulmur — seyf özü göndərir, server toqquşmanı görüb siyahıda saxlayır.
@@ -72,7 +77,7 @@
         if (!store) return;
         store.list(offering()).forEach(function (entry) {
             var select = selectOf(entry);
-            if (!select || C.value(select) === entry.v) return;
+            if (!select || C.stamp(select) === entry.v) return;
             var orig = C.orig(select);
             var seen = String(entry.f[orig.name] || "");
             var sent = String(entry.f[orig.name.replace("orig__", "origsent__")] || "").split(";");
@@ -83,9 +88,51 @@
             });
             if (!known) return;
             select.value = target;
+            var att = entry.v.indexOf("clear") === 0 && C.cell(select).querySelector("[data-jd-sem-att]");
+            if (att) att.value = "clear";
             select.dispatchEvent(new Event("change", { bubbles: true }));
         });
     }
 
-    window.EMSJournalVaultLink = { remember: remember, settled: settled, owns: owns, restore: restore };
+    function waiting(form) {
+        var store = safe();
+        if (!store) return [];
+        var forms = Array.prototype.slice.call(document.querySelectorAll(FORM));
+        return store.list(offering()).filter(function (entry) {
+            var home = forms.filter(function (item) {
+                return kindOf(item) === entry.kind;
+            })[0];
+            if (form && form !== (home || forms[0])) return false;
+            var select = selectOf(entry);
+            return !select || (C.stamp(select) !== entry.v && C.orig(select).value !== entry.v);
+        });
+    }
+
+    // «İmtina et» / xananı əvvəlki dəyərinə qaytarmaq: RİM siyahıdan ləğv edilmiş qeydi jurnala yazmasın.
+    var gone = {};
+
+    function undone(form, select, st, confirmed) {
+        var locks = window.EMSJournalCellLock;
+        if (select.value !== confirmed || (locks && locks.reverting && locks.reverting())) return;
+        if (!st.held.has(select) && !st.parked.has(select)) return;
+        st.held.delete(select);
+        st.parked.delete(select);
+        var kind = kindOf(form);
+        if (!gone[kind]) {
+            gone[kind] = [];
+            window.setTimeout(function () {
+                var cells = gone[kind];
+                delete gone[kind];
+                if (safe()) safe().withdraw(offering(), kind, cells);
+            }, 0);
+        }
+        gone[kind].push(C.key(select));
+    }
+
+    function age(form, select) {
+        var store = safe();
+        return store ? store.age(offering(), kindOf(form), C.key(select)) : 0;
+    }
+
+    window.EMSJournalVaultLink = { age: age, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
 })();

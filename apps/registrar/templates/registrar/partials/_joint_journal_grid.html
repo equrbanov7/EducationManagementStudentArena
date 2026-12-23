@@ -1,5 +1,5 @@
 {% load i18n journal_names journal_lock_tags %}
-{% if not joint_read_only and not joint_locked %}<form method="post" class="journal-form" id="joint-marks-form" data-joint-marks-form data-ems-draft="joint-marks" data-joint-now="{% jd_now_ts %}" data-joint-lock-title="{% trans 'Xana kilidlidir' context 'registrar.journal_timing' %}">
+{% if not joint_read_only and not joint_locked %}<form method="post" class="journal-form" id="joint-marks-form" data-joint-marks-form data-ems-draft="joint-marks" data-ems-draft-cells data-joint-now="{% jd_now_ts %}" data-joint-lock-title="{% trans 'Xana kilidlidir' context 'registrar.journal_timing' %}">
     {% csrf_token %}<input type="hidden" name="action" value="save_marks">
 {% endif %}
     <div class="joint-grid-layout">

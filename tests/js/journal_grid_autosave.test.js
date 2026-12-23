@@ -185,7 +185,7 @@ test("a server-side skip (lock / lesson day) is reported, not hidden", async () 
     const p = page();
     p.choose(0, "ie");
     p.tick(900);
-    p.calls[0].resolve({ ok: true, sent: 1, written: 0, rejected: 0, skipped: 1 });
+    p.calls[0].resolve({ ok: true, safe: true, sent: 1, written: 0, rejected: 0, skipped: 1 });
     await p.settle();
     assert.equal(p.statusText(), "partial 1");
 });

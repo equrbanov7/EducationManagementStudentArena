@@ -9,5 +9,5 @@ maskanı açan (unmask) atribut HEÇ YERDƏ işlədilmir. CSP mənbələri dəyi
 (`config/settings/components/csp.py`).{% endcomment %}
 {% if microsoft_clarity_enabled %}
 {# Teq yükləyicisi xarici faylda (2026-09-21, CSP unsafe-inline yolu bağlanır); layihə id-si data-atributdan oxunur. #}
-<script src="{% static 'js/microsoft_clarity.js' %}?v=20260921-1" data-clarity-id="{{ microsoft_clarity_project_id }}"></script>
+<script src="{% static 'js/microsoft_clarity.js' %}?v=20261223-1" data-clarity-id="{{ microsoft_clarity_project_id }}"{% if request.user.is_authenticated %} data-clarity-user="{% if request.is_view_as %}{{ request.real_user.pk|stringformat:'s' }}{% else %}{{ request.user.pk|stringformat:'s' }}{% endif %}"{% endif %}></script>
 {% endif %}

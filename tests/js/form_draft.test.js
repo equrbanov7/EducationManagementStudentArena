@@ -267,3 +267,20 @@ test("`ems:offline-blocked` writes the draft immediately (no debounce wait)", as
     assert.equal(stored(window).values["comment#0"], "typed just before the click");
     window.close();
 });
+
+test("a table form keeps only edited cells and never puts an old value over a newer one", async () => {
+    const table = (one, two) =>
+        '<form method="post" data-ems-draft="appeal-create-7" data-ems-draft-cells>' +
+        `<input name="score__L__E1" value="${one}"><input name="score__L__E2" value="${two}"></form>`;
+    const a = load({ body: table("", "7") });
+    type(a, "[name=score__L__E1]", "8");
+    await settle(700);
+    assert.deepEqual(Object.keys(stored(a).values), ["score__L__E1#0"]);
+    const b = load({ body: table("", "9"), local: { [KEY]: stored(a) } }); // başqası E2-ni 9 edib
+    await settle();
+    assert.deepEqual([$(b, "[name=score__L__E1]").value, $(b, "[name=score__L__E2]").value], ["8", "9"]);
+    const c = load({ body: table("5", "7"), local: { [KEY]: stored(a) } }); // E1 özü dəyişib
+    await settle();
+    assert.equal($(c, "[name=score__L__E1]").value, "5");
+    assert.ok($(c, "[data-ems-draft-bar]"), "the teacher is told");
+});

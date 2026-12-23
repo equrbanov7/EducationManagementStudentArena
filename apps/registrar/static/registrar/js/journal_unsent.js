@@ -22,6 +22,8 @@
     var EVERY_MS = 60000;
     var CHUNK = 60;
     var MAX_WAIT_MS = 6 * 3600 * 1000;
+    var TIMEOUT_MS = 45000;
+    var KEEP_TRIES = 12;
     var KEEP_MS = 120 * 86400 * 1000;
     var state = { failed: false, busy: false, paused: false };
 
@@ -66,7 +68,21 @@
 
     function keep(off, kind, cell, value, fields, at) {
         if (!user() || !off || !cell) return false;
-        return write(keyOf(off, kind, cell), { v: value, f: fields, at: at || Date.now() });
+        var key = keyOf(off, kind, cell);
+        var old = read(key);
+        // Eyni dəyər (səhifə açılanda ekrana qaytarılan) — YAZILDIĞI an dəyişmir.
+        if (old && old.v === value) return write(key, { v: value, f: fields, at: old.at, n: old.n, next: old.next });
+        return write(key, { v: value, f: fields, at: at || Date.now() });
+    }
+
+    // Qeydin yaşı (saniyə): gec çatan köhnə qeyd müəllimin başqa kompüterdə SONRA yazdığını siyahıda əvəz etməsin.
+    function ageOf(entry) {
+        return Math.max(0, Math.round((Date.now() - (entry.at || Date.now())) / 1000));
+    }
+
+    function age(off, kind, cell) {
+        var entry = user() ? read(keyOf(off, kind, cell)) : null;
+        return entry ? ageOf(entry) : 0;
     }
 
     // `value` verilibsə yalnız eyni dəyər silinir — arada yazılmış yeni qeydə toxunulmur.
@@ -95,7 +111,8 @@
             var bits = key.split(":");
             if (bits.length !== 5) return;
             var entry = read(key);
-            if (!entry || Date.now() - (entry.at || 0) > KEEP_MS) {
+            // Köhnəlmə yalnız çoxlu uğursuz cəhddən sonra — kompüterin saatı səhvdirsə təzə qeyd silinməsin.
+            if (!entry || (Date.now() - (entry.at || 0) > KEEP_MS && entry.n >= KEEP_TRIES)) {
                 if (bits[1] === me || entry) removeKey(key);
                 return;
             }
@@ -116,8 +133,11 @@
             var cell = name.slice(name.indexOf("__") + 2);
             var score = String(data[(mark ? "score__" : "kscore__") + cell] || "");
             var status = mark ? String(data["att__" + cell] || "") : "";
+            var seen = String(data[name] || "");
             var value = mark ? (status ? status + "|" + score : "") : score;
-            if (!value || status === "clear" || value === String(data[name] || "")) return;
+            var sent = data[(mark ? "origsent__" : "korigsent__") + cell];
+            if (value === seen && !sent) return;
+            value = value || "-"; // boşaldılmış xana (journal_cell_state.js `stamp`)
             var kind = mark ? "mark" : "midterm";
             var old = read(keyOf(off, kind, cell));
             if (old && old.at >= (data.__at || 0)) return;
@@ -145,6 +165,7 @@
 
     function due(now) {
         return list().filter(function (entry) {
+            if (state.force) return !live(entry);
             return now - entry.at >= AGE_MS && now >= entry.next && !live(entry);
         });
     }
@@ -167,29 +188,59 @@
             Object.keys(entry.f).forEach(function (name) {
                 body.append(name, entry.f[name]);
             });
+            body.append("age__" + entry.cell, String(ageOf(entry)));
         });
         var settle = function (data) {
             if (!data || typeof data !== "object" || data.safe !== true) {
                 entries.forEach(later);
                 return done(0, 0);
             }
+            var unkept = data.unkept_cells || []; // heç yerdə saxlanmayıb — brauzerdə qalır
             entries.forEach(function (entry) {
-                drop(entry.off, entry.kind, entry.cell, entry.v);
+                if (unkept.indexOf(entry.cell) < 0) drop(entry.off, entry.kind, entry.cell, entry.v);
+                else later(entry);
             });
-            var kept = (data.unwritten_cells || []).length;
-            return done(entries.length - kept, kept);
+            var missed = (data.unwritten_cells || []).length;
+            var stayed = (data.uncleared_cells || []).length;
+            return done(entries.length - missed - stayed, missed - unkept.length, stayed);
         };
-        window.EMSCore.fetchJSON(url(entries[0]), { method: "POST", body: body }).then(settle, function (err) {
+        var options = { method: "POST", body: body };
+        if (typeof window.AbortController === "function") {
+            var control = new window.AbortController(); // ilişən sorğu bütün vərəqlərin növbəsini saxlamasın
+            options.signal = control.signal;
+            window.setTimeout(function () {
+                control.abort();
+            }, TIMEOUT_MS);
+        }
+        window.EMSCore.fetchJSON(url(entries[0]), options).then(settle, function (err) {
             if (err && err.status === 401) state.paused = true; // sessiya bitib — `ems:session-restored` davam etdirir
             settle(err && err.payload);
         });
     }
 
-    function toast(written, kept) {
+    function toast(written, kept, stayed) {
         var el = root();
         if (!el || !window.EMSToast || typeof window.EMSToast.show !== "function") return;
         if (written) window.EMSToast.show((el.getAttribute("data-msg-written") || "").replace("{n}", String(written)), "success", 9000);
         if (kept) window.EMSToast.show((el.getAttribute("data-msg-kept") || "").replace("{n}", String(kept)), "warning", 12000);
+        if (stayed) window.EMSToast.show((el.getAttribute("data-msg-uncleared") || "").replace("{n}", String(stayed)), "warning", 12000);
+    }
+
+    // Müəllim yazılmayan qeydindən imtina edib — serverdəki öz sətri bağlanır (bağlantı yoxdursa bir neçə dəfə cəhd).
+    function withdraw(off, kind, cells, tries) {
+        var el = root();
+        var target = el && el.getAttribute("data-withdraw-url");
+        if (!target || !cells.length) return;
+        var body = new FormData();
+        body.append("csrfmiddlewaretoken", (window.EMSCore.getCsrfToken && window.EMSCore.getCsrfToken()) || "");
+        body.append("offering", off);
+        body.append("kind", kind);
+        cells.forEach(function (cell) {
+            body.append("cell", cell);
+        });
+        window.EMSCore.fetchJSON(target, { method: "POST", body: body }).catch(function () {
+            if ((tries || 0) < 5) window.setTimeout(withdraw, 20000, off, kind, cells, (tries || 0) + 1);
+        });
     }
 
     function run(finish) {
@@ -204,27 +255,32 @@
         });
         var written = 0;
         var kept = 0;
+        var stayed = 0;
         (function next() {
             if (!queue.length || state.paused) {
-                toast(written, kept);
+                toast(written, kept, stayed);
                 return finish();
             }
-            return send(queue.shift(), function (a, b) {
+            return send(queue.shift(), function (a, b, c) {
                 written += a;
                 kept += b;
+                stayed += c || 0;
                 next();
             });
         })();
     }
 
     // Eyni anda BİR vərəq göndərir (Web Locks; yoxdursa hər vərəq — server eyni dəyəri iki dəfə yazmır).
-    function flush() {
+    // `force` — «Yadda saxla» basılıb: gözləmə müddəti nəzərə alınmır.
+    function flush(force) {
+        state.force = force === true;
         if (state.busy || state.paused || !user() || !window.EMSCore || !window.EMSCore.fetchJSON) return;
         if (window.navigator && window.navigator.onLine === false) return;
         if (!due(Date.now()).length) return;
         state.busy = true;
         var finish = function () {
             state.busy = false;
+            document.dispatchEvent(new CustomEvent("jd:vault-changed")); // journal_savebar.js sayları yeniləyir
         };
         var locks = window.navigator && window.navigator.locks;
         if (!locks || typeof locks.request !== "function") {
@@ -245,10 +301,15 @@
 
     window.EMSJournalUnsent = {
         keep: keep,
+        age: age,
         drop: drop,
         list: list,
         adoptDraft: adoptDraft,
         flush: flush,
+        withdraw: withdraw,
+        busy: function () {
+            return state.busy;
+        },
         failed: function () {
             return state.failed;
         },

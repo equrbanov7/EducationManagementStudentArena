@@ -114,6 +114,8 @@ JOURNAL_MARK_WRITE_URL_NAMES = frozenset(
         # FULL rejimdə (rektor, təşkilat sahibi …) bunlar hədəfin adı ilə yazılırdı. Yeni jurnal yazma
         # marşrutu əlavə olunanda bura da salın — `test_secaudit_20261212_view_as_journal_routes` yıxılır.
         "registrar:journal_creative_work_save",
+        "registrar:journal_unwritten_action",  # yazılmamış qeydin bərpası (2026-12-23)
+        "registrar:journal_unwritten_withdraw",
         "registrar:correction_apply",
         "registrar:correction_delete",
         "registrar:excused_management",

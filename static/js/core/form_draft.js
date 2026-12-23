@@ -10,6 +10,8 @@
  * * `data-ems-draft-item` — JS ilə hər açılışda yenidən doldurulan modal (bir forma, çox obyekt): JS açanda
  *   obyektin id-sini yazır və `EMSFormDraft.restore(el)` çağırır.
  * * `data-ems-draft-manual` — səhifə yüklənəndə avtomatik bərpa olunmur (yalnız `restore()` ilə).
+ * * `data-ems-draft-cells` — cədvəl forması (sahə adı `<nə>__<xana>`): yalnız DƏYİŞƏN xanalar saxlanır; bərpada
+ *   serverdəki dəyəri arada dəyişmiş xanaya toxunulmur (köhnə qaralama yeni balı silməsin, sahib 2026-12-23).
  * * `[data-ems-draft-banner]` — konteyner içində zolağın yeri (yoxdursa konteynerin başına).
  * * `data-ems-draft-skip` (sahədə) — saxlanılmır. Fayl, parol, gizli sahələr və CSRF heç vaxt saxlanılmır.
  *
@@ -231,7 +233,30 @@
         });
     }
 
-    function showBanner(el) {
+    // ── Cədvəl forması (`data-ems-draft-cells`) ───────────────────────────────
+    function groupOf(key) {
+        var name = key.replace(/#\d+$/, "");
+        var at = name.indexOf("__");
+        return at < 0 ? name : name.slice(at + 2);
+    }
+
+    function pick(values, keep) {
+        var out = {};
+        Object.keys(values).forEach(function (key) {
+            if (keep[groupOf(key)]) out[key] = values[key];
+        });
+        return out;
+    }
+
+    function differing(a, b) {
+        var out = {};
+        Object.keys(a).forEach(function (key) {
+            if (key in b && !same(a[key], b[key])) out[groupOf(key)] = true;
+        });
+        return out;
+    }
+
+    function showBanner(el, changed, skipped) {
         removeBanner(el);
         var bar = document.createElement("div");
         bar.className = "ems-draft-bar";
@@ -242,7 +267,8 @@
         icon.setAttribute("aria-hidden", "true");
         var text = document.createElement("span");
         text.className = "ems-draft-bar__text";
-        text.textContent = i18n("msg-restored");
+        var note = skipped ? i18n("msg-skipped").replace("{n}", String(skipped)) : "";
+        text.textContent = [changed ? i18n("msg-restored") : "", note].filter(Boolean).join(". ");
         var discard = document.createElement("button");
         discard.type = "button";
         discard.className = "ems-draft-bar__discard";
@@ -264,8 +290,20 @@
         if (!withRestore) return 0;
         var draft = store("get", key);
         if (!draft || !draft.values) return 0;
-        var changed = Date.now() - (draft.at || 0) > TTL_MS ? 0 : apply(el, draft.values);
-        if (changed) showBanner(el);
+        var values = draft.values;
+        var skipped = 0;
+        if (draft.base && el.hasAttribute("data-ems-draft-cells")) {
+            var stale = differing(draft.base, el.__emsDraft.base);
+            var fresh = {};
+            Object.keys(values).forEach(function (name) {
+                if (!stale[groupOf(name)]) fresh[groupOf(name)] = true;
+            });
+            // Serverdəki yeni dəyər onsuz da müəllimin yazdığıdırsa «bərpa olunmadı» deyilmir.
+            skipped = Object.keys(differing(pick(values, stale), el.__emsDraft.base)).length;
+            values = pick(values, fresh);
+        }
+        var changed = Date.now() - (draft.at || 0) > TTL_MS ? 0 : apply(el, values);
+        if (changed || skipped) showBanner(el, changed, skipped);
         else store("remove", key); // köhnəlib və ya artıq yazılıb (server eyni dəyəri göstərir)
         return changed;
     }
@@ -283,7 +321,10 @@
         window.clearTimeout(timers[el.__emsDraft.key]);
         var values = snapshot(el);
         if (sameValues(values, el.__emsDraft.base)) store("remove", el.__emsDraft.key);
-        else store("set", el.__emsDraft.key, { values: values, at: Date.now() });
+        else if (el.hasAttribute("data-ems-draft-cells")) {
+            var edited = differing(values, el.__emsDraft.base);
+            store("set", el.__emsDraft.key, { values: pick(values, edited), base: pick(el.__emsDraft.base, edited), at: Date.now() });
+        } else store("set", el.__emsDraft.key, { values: values, at: Date.now() });
     }
 
     function schedule(el) {

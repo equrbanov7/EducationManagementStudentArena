@@ -139990,3 +139990,19 @@ msgstr "nicht übernommene Journaleinträge"
 msgctxt "registrar.model.journal_unwritten"
 msgid "Midterm balı"
 msgstr "Midterm-Punkte"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Müəllim sonra başqa qeyd yazıb"
+msgstr "Die Lehrkraft hat später etwas anderes eingetragen"
+
+msgctxt "core.offline"
+msgid "{n} xananın dəyəri bu müddətdə başqa yerdə dəyişdirilib — həmin xanalara yazdığınız bərpa olunmadı, yoxlayın"
+msgstr "{n} Zellen wurden inzwischen anderswo geändert – Ihre Eingaben dort wurden nicht wiederhergestellt, bitte prüfen"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Müəllim özü imtina edib"
+msgstr "Von der Lehrkraft selbst verworfen"
+
+msgctxt "registrar.journal_unwritten"
+msgid "{n} xananı boşaltmaq alınmadı — qeyd jurnalda qalıb. Silmək üçün RİM-ə müraciət edin."
+msgstr "{n} Zellen konnten nicht geleert werden – der Eintrag steht weiter im Journal. Zum Löschen wenden Sie sich an das RİM."

@@ -78,10 +78,12 @@ class UnwrittenCellTests(TestCase):
     def test_retry_updates_one_row_and_later_write_closes_it(self):
         self._post([(self.old, "absent", "", "")])
         self._post([(self.old, "present", "7", "")])
-        (row,) = self._rows()
+        self._post([(self.old, "present", "7", "")])
+        (row,) = self._rows(resolved_at__isnull=True)
         self.assertEqual(row.value, "present|7")
+        self.assertEqual(len(self._rows()), 2)  # əvvəlki «q/b» bağlı siyahıda qalır
         self._post([(self.old, "present", "7", "")], full_edit_reason="Unudulmuşdu")
-        (row,) = self._rows()
+        (row,) = self._rows(value="present|7")
         self.assertEqual((row.resolution, row.dedupe), ("written", None))
 
     def test_conflicting_value_is_kept(self):
@@ -113,8 +115,90 @@ class UnwrittenCellTests(TestCase):
 
     def test_foreign_enrollment_id_is_not_stored(self):
         data = {"action": "save_marks", "autosave": "1", f"att__{self.old.pk}__{self.offering.pk}": "absent"}
-        self._client(self.teacher).post(reverse("registrar:journal_detail", args=[self.offering.pk]), data)
+        response = self._client(self.teacher).post(reverse("registrar:journal_detail", args=[self.offering.pk]), data)
         self.assertEqual(self._rows(), [])
+        # Heç yerdə saxlanmayıb — brauzer bu xananı seyfdən silmir.
+        self.assertEqual(response.json()["unkept_cells"], [f"{self.old.pk}__{self.offering.pk}"])
+
+    def _age(self, lesson, seconds):
+        return {f"age__{lesson.pk}__{self.enrollment.pk}": str(seconds)}
+
+    def _open(self):
+        return [row.value for row in self._rows(resolved_at__isnull=True)]
+
+    def test_older_value_arriving_late_never_replaces_the_newer_one(self):
+        """Auditoriya kompüterində dünən qalmış «q/b» bu gün evdə yazılan 7-ni siyahıdan silmir."""
+        self._post([(self.old, "present", "7", "")])
+        body = self._post([(self.old, "absent", "", "")], **self._age(self.old, 86400)).json()
+        self.assertTrue(body["safe"])
+        self.assertEqual(self._open(), ["present|7"])
+        (late,) = self._rows(resolved_at__isnull=False)
+        self.assertEqual((late.value, late.resolution), ("absent|", "replaced"))
+
+    def test_changed_value_keeps_the_previous_one_in_the_closed_list(self):
+        self._post([(self.old, "absent", "", "")], **self._age(self.old, 600))
+        self._post([(self.old, "present", "7", "")])
+        self.assertEqual(self._open(), ["present|7"])
+        self.assertEqual([row.value for row in self._rows(resolved_at__isnull=False)], ["absent|"])
+
+    def test_late_written_old_value_leaves_the_newer_unwritten_one_open(self):
+        self._post([(self.today, "present", "7", "present|3")])  # toqquşma — siyahıda
+        self.assertEqual(self._open(), ["present|7"])
+        self._post([(self.today, "absent", "", "")], **self._age(self.today, 3600))
+        with bypass_rls():
+            self.assertEqual(LessonMark.objects.get(lesson=self.today).status, "absent")
+        self.assertEqual(self._open(), ["present|7"])
+
+    def test_restore_does_not_fill_a_cell_cleared_later(self):
+        self._post([(self.old, "present", "7", "absent|")])  # müəllim q/b görürdü, RİM sonra təmizləyib
+        (row,) = self._rows()
+        self._client(self.owner).post(
+            reverse("registrar:journal_unwritten_action"), {"action": "restore", "row": str(row.pk)}
+        )
+        with bypass_rls():
+            self.assertFalse(LessonMark.objects.filter(lesson=self.old).exists())
+        self.assertEqual(self._open(), ["present|7"])
+
+    def test_old_vault_value_does_not_overwrite_a_correction_made_later(self):
+        """Kompüterdə q/b (çatıb), telefonda i/e-yə qaytarılıb; kompüter açılanda köhnə q/b yenidən gəlir."""
+        self._post([(self.today, "present", "", "")])
+        self._post([(self.today, "absent", "", "present|")])
+        self._post([(self.today, "present", "", "absent|")])
+        body = self._post([(self.today, "absent", "", "present|")], **self._age(self.today, 3600)).json()
+        self.assertEqual(body["conflict"], 1)
+        with bypass_rls():
+            self.assertEqual(LessonMark.objects.get(lesson=self.today).status, "present")
+        self.assertEqual(self._open(), ["absent|"])
+
+    def test_change_back_after_a_lost_answer_is_written(self):
+        """q/b yazılıb, cavab itib; müəllim i/e-yə qaytarır — jurnalda q/b qalmır."""
+        key = f"{self.today.pk}__{self.enrollment.pk}"
+        self._post([(self.today, "present", "", "")])
+        self._post([(self.today, "absent", "", "present|")])
+        body = self._post([(self.today, "present", "", "present|")], **{f"origsent__{key}": "absent|"}).json()
+        self.assertEqual((body["written"], body["unwritten_cells"]), (1, []))
+        with bypass_rls():
+            self.assertEqual(LessonMark.objects.get(lesson=self.today).status, "present")
+
+    def test_clearing_that_did_not_happen_is_reported(self):
+        key = f"{self.today.pk}__{self.enrollment.pk}"
+        self._post([(self.today, "absent", "", "")])
+        body = self._post([(self.today, "", "", "absent|")]).json()
+        self.assertEqual((body["safe"], body["uncleared_cells"]), (True, [key]))
+        # Vərəq öz q/b-sinin çatdığını bilmir (cavab itib): xananın əsl dəyəri qayıdır.
+        body = self._post([(self.today, "", "", "")], **{f"origsent__{key}": "absent|"}).json()
+        self.assertEqual([(c["key"], c["value"]) for c in body["locked_cells"]], [(key, "absent|")])
+        self.assertEqual(self._rows(), [])
+
+    def test_teacher_withdraws_only_own_cancelled_value(self):
+        self._post([(self.old, "absent", "", "")])
+        key = f"{self.old.pk}__{self.enrollment.pk}"
+        data = {"offering": str(self.offering.pk), "kind": "mark", "cell": [key]}
+        url = reverse("registrar:journal_unwritten_withdraw")
+        self.assertEqual(self._client(self.owner).post(url, data).json()["closed"], 0)
+        self.assertEqual(self._client(self.teacher).post(url, data).json()["closed"], 1)
+        self.assertEqual(self._rows()[0].resolution, "withdrawn")
+        self.assertEqual(self._client(self.teacher).post(url, {"cell": ["x", "a__b"]}).json()["closed"], 0)
 
     def test_manager_restores_through_official_path(self):
         self._post([(self.old, "absent", "", "")])
@@ -154,7 +238,7 @@ class UnwrittenCellTests(TestCase):
         self._post([(self.old, "absent", "", "")])
         self._post([(self.old, "present", "9", "")], full_edit_reason="Səhv qeyd")
         (row,) = self._rows()
-        self.assertEqual(row.resolution, "written")
+        self.assertEqual(row.resolution, "replaced")
         with bypass_rls():
             other = JournalUnwrittenCell.objects.create(
                 organization=self.org,

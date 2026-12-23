@@ -63,6 +63,8 @@ class ClarityGatingTests(TestCase):
         response = self.client.get(reverse("accounts:profile"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, CLARITY_MARKER, html=False)
+        # Sahib 2026-12-23: yazı istifadəçinin nömrəsi ilə tapılır (ad / e-poçt göndərilmir).
+        self.assertContains(response, f'data-clarity-user="{self.user.pk}"', html=False)
 
     @override_settings(MICROSOFT_CLARITY_PROJECT_ID="")
     def test_no_project_id_means_no_tag_anywhere(self):

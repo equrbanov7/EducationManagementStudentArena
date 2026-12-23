@@ -137109,3 +137109,19 @@ msgstr "yazılmamış defter kayıtları"
 msgctxt "registrar.model.journal_unwritten"
 msgid "Midterm balı"
 msgstr "Midterm puanı"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Müəllim sonra başqa qeyd yazıb"
+msgstr "Öğretim elemanı sonradan başka kayıt yazdı"
+
+msgctxt "core.offline"
+msgid "{n} xananın dəyəri bu müddətdə başqa yerdə dəyişdirilib — həmin xanalara yazdığınız bərpa olunmadı, yoxlayın"
+msgstr "{n} hücre bu sürede başka yerde değiştirildi — oraya yazdıklarınız geri yüklenmedi, kontrol edin"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Müəllim özü imtina edib"
+msgstr "Öğretim elemanı kendisi vazgeçti"
+
+msgctxt "registrar.journal_unwritten"
+msgid "{n} xananı boşaltmaq alınmadı — qeyd jurnalda qalıb. Silmək üçün RİM-ə müraciət edin."
+msgstr "{n} hücre boşaltılamadı — kayıt defterde kaldı. Silmek için RİM'e başvurun."

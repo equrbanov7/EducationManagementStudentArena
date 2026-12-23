@@ -397,3 +397,208 @@ test("unwritten cells recorded earlier are marked when the page opens", () => {
     assert.equal(p.td(1).title, "q/b M 23.12.2026 10:55 R");
     assert.equal(p.summary(), "clean");
 });
+
+test("an old entry returned from the vault carries its real age; a fresh one does not", () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "qb");
+    const store = a.dump();
+    const key = Object.keys(store).find((k) => k.startsWith("jdV:"));
+    store[key] = JSON.stringify({ ...JSON.parse(store[key]), at: Date.now() - 7200000 });
+    const b = open({ body: grid(cell("E1") + cell("E2")), store });
+    assert.equal(b.selects[0].value, "qb");
+    b.choose(1, "ie");
+    b.tick(900);
+    assert.ok(Math.abs(Number(b.calls[0].f.age__L1__E1) - 7200) < 5);
+    assert.equal(b.calls[0].f.age__L1__E2, undefined);
+});
+
+test("a cell the server could keep nowhere stays in the browser", async () => {
+    const a = open({ body: grid(cell("E1") + cell("E2")) });
+    a.choose(0, "qb");
+    a.choose(1, "qb");
+    a.tick(900);
+    a.calls[0].resolve(ok({ skipped: 1, unwritten_cells: ["L1__E2"], unkept_cells: ["L1__E2"] }));
+    await a.settle();
+    assert.deepEqual(a.kept(), ["L1__E2=absent|"]);
+});
+
+// ── Müstəqil yoxlamanın tapdıqları (2026-12-23) ─────────────────────────────
+const kcell = (e, v) =>
+    `<td data-jd-cell="C1__${e}"><input type="hidden" name="korig__C1__${e}" value="${v}" data-jd-orig><div class="jd2-semselect">` +
+    `<select data-jd-kscore name="kscore__C1__${e}">${["", "10", "15", "20"].map((o) => `<option value="${o}"${o === v ? " selected" : ""}>${o}</option>`).join("")}</select></div></td>`;
+const kform = (c) =>
+    '<form method="post" data-jd-draft="kollokvium" data-jd-autosave data-jd-autosave-url="/k/o1/">' +
+    `<input type="hidden" name="csrfmiddlewaretoken" value="tok"><table><tbody><tr>${c}</tr></tbody></table>${BAR}</form>`;
+const press = (p) => p.fire("submit", p.w.document.querySelector("form"));
+const lockNow = (p) => Object.defineProperty(p.w.navigator, "onLine", { value: false, configurable: true });
+
+test("a value that lives only in the browser vault is never reported as saved", async () => {
+    const a = open({ body: grid(cell("E1")) });
+    lockNow(a);
+    a.choose(0, "qb");
+    a.tick(900);
+    if (a.calls[0]) { a.calls[0].reject(new TypeError("net")); await a.settle(); }
+    a.selects[0].disabled = true; // kilid taymeri xananı bağlayıb
+    a.w.EMSJournalSavebar.update(a.w.document.querySelector("form"));
+    assert.deepEqual(a.kept(), ["L1__E1=absent|"]);
+    assert.equal(a.summary(), "unsaved 1");
+    assert.equal(a.fire("beforeunload").defaultPrevented, true);
+    press(a);
+    a.tick(10);
+    assert.ok(!a.toasts.includes("asked-ok"));
+});
+
+test("«Yadda saxla» also delivers cells that are not on this page, then says so", async () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "qb");
+    const b = open({ body: grid(cell("E9")), store: a.dump() });
+    assert.equal(b.summary(), "unsaved 1");
+    press(b);
+    assert.equal(b.calls.length, 1, "at once, without the one-minute wait");
+    b.calls[0].resolve(ok());
+    await b.settle();
+    b.tick(10);
+    assert.equal(b.summary(), "clean");
+    assert.ok(b.toasts.includes("asked-ok"));
+});
+
+test("changing back after a lost answer is sent — the wrong mark does not stay in the journal", async () => {
+    const p = open({ body: grid(cell("E1", "present|")) });
+    p.choose(0, "qb");
+    p.tick(900);
+    p.calls[0].reject(new TypeError("net")); // server yazıb, cavab itib
+    await p.settle();
+    p.choose(0, "ie");
+    assert.notEqual(p.summary(), "clean");
+    assert.deepEqual(p.kept(), ["L1__E1=present|"]);
+    p.tick(5000);
+    assert.equal(p.calls.at(-1).f.att__L1__E1, "present");
+    assert.equal(p.calls.at(-1).f.origsent__L1__E1.includes("absent|"), true);
+    const q = open({ body: grid(cell("E1", "absent|")), store: p.dump() });
+    q.tick(1000);
+    assert.equal(q.calls[0].f.att__L1__E1, "present", "the reopened journal finishes the correction");
+    p.calls.at(-1).resolve(ok());
+    await p.settle();
+    p.tick(10);
+    assert.equal(p.summary(), "clean");
+    assert.deepEqual(p.kept(), []);
+});
+
+test("a Midterm conflict shows the journal's value; without one the cell stays unwritten", async () => {
+    const answer = { written: 0, conflict: 1, conflict_cells: ["C1__E1"], unwritten_cells: ["C1__E1"] };
+    const p = open({ body: kform(kcell("E1", "")) });
+    p.choose(0, "15");
+    press(p);
+    p.calls[0].resolve(ok({ ...answer, conflict_values: { C1__E1: "10" } }));
+    await p.settle();
+    p.tick(1);
+    assert.equal(p.selects[0].value, "10");
+    assert.ok(!p.toasts.includes("asked-ok"), "a refused score is not «all saved»");
+    const q = open({ body: kform(kcell("E1", "")) });
+    q.choose(0, "15");
+    press(q);
+    q.calls[0].resolve(ok(answer));
+    await q.settle();
+    q.tick(1);
+    assert.equal(q.summary(), "held 1");
+});
+
+test("cancelling the reason withdraws the value from the server list", async () => {
+    const dialog =
+        '<div data-jd-fe-dialog hidden data-msg-reverted="rev {n}"><input data-jd-fe-dialog-input data-min="3">' +
+        '<p data-jd-fe-dialog-error hidden></p><button data-jd-fe-cancel>c</button><button data-jd-fe-confirm>ok</button></div>';
+    const p = open({ body: grid(cell("E1") + cell("E2"), "data-jd-full-edit"), scripts: [...ALL, "journal_full_edit.js"], extra: dialog });
+    p.w.document.querySelector("[data-jd-vault]").setAttribute("data-withdraw-url", "/w/");
+    p.choose(0, "qb");
+    p.tick(900);
+    p.calls[0].reject(fail(409, { ok: false, safe: true, code: "reason_required", reason_cells: ["L1__E1"], unwritten_cells: ["L1__E1"], written: 0 }));
+    await p.settle();
+    p.tick(1);
+    p.w.document.querySelector("[data-jd-fe-cancel]").click();
+    p.tick(1);
+    const sent = p.calls.filter((c) => c.url === "/w/");
+    assert.equal(sent.length, 1);
+    assert.deepEqual([sent[0].f.offering, sent[0].f.kind, sent[0].f.cell], ["o1", "mark", "L1__E1"]);
+    assert.equal(p.summary(), "clean");
+});
+
+test("clearing a cell survives a network failure, in Midterm and in the RİM mode", async () => {
+    const a = open({ body: kform(kcell("E1", "15")) });
+    a.choose(0, "");
+    a.tick(900);
+    a.calls[0].reject(new TypeError("net"));
+    await a.settle();
+    const b = open({ body: "<p>Yekun</p>", store: a.dump() });
+    b.tick(200000);
+    assert.deepEqual([b.calls[0].f.kscore__C1__E1, b.calls[0].f.korig__C1__E1], ["", "15"]);
+    const at = "data-jd-full-edit data-jd-full-edit-override";
+    const scripts = [...ALL, "journal_full_edit.js"];
+    const c = open({ body: grid(cell("E1", "present|8"), at), scripts });
+    c.choose(0, "");
+    c.tick(900);
+    assert.equal(c.calls[0].f.att__L1__E1, "clear");
+    c.calls[0].reject(new TypeError("net"));
+    await c.settle();
+    const d = open({ body: grid(cell("E1", "present|8"), at), scripts, store: c.dump() });
+    d.tick(1000);
+    assert.equal(d.calls[0].f.att__L1__E1, "clear");
+});
+
+test("«Yadda saxla» on a cell the server refuses does not say that everything is saved", async () => {
+    const p = open({ body: grid(cell("E1", "present|")) });
+    p.choose(0, "8");
+    press(p);
+    p.calls[0].reject(fail(409, {
+        ok: false, safe: true, code: "mark_locked", message: "kilidli", unwritten_cells: ["L1__E1"],
+        locked_cells: [{ key: "L1__E1", code: "time", value: "present|", message: "kilidli" }],
+    }));
+    await p.settle();
+    p.tick(1000);
+    assert.ok(p.toasts.includes("asked-bad 1"));
+    assert.ok(!p.toasts.includes("asked-ok"));
+});
+
+test("an «ok» answer that skips a cell and does not confirm its safety keeps the cell and repeats", async () => {
+    const p = open({ body: grid(cell("E1")) });
+    p.choose(0, "8");
+    p.tick(900);
+    p.calls[0].resolve({ ok: true, written: 0, skipped: 1, rejected: 0, conflict: 0, conflict_cells: [] });
+    await p.settle();
+    p.tick(1);
+    assert.equal(p.summary(), "unsaved 1");
+    assert.deepEqual(p.kept(), ["L1__E1=present|8"]);
+    p.tick(5000);
+    assert.equal(p.calls.length, 2);
+});
+
+test("changing a cell and changing it back at once does not leave «saving…» on the screen", () => {
+    const p = open({ body: grid(cell("E1", "present|")) });
+    p.choose(0, "8");
+    p.choose(0, "ie");
+    p.tick(1000);
+    assert.equal(p.calls.length, 0);
+    assert.notEqual(p.w.document.querySelector("[data-jd-autosave-status]").textContent, "saving");
+});
+
+test("restoring a draft writes it once, not once per cell", () => {
+    const cells = Array.from({ length: 40 }, (_, i) => cell("E" + i)).join("");
+    const a = open({ body: grid(cells) });
+    a.choose(0, "qb");
+    const store = a.dump();
+    const dom = open({ body: grid(cells), store, scripts: [] });
+    let writes = 0;
+    const real = dom.w.Storage.prototype.setItem;
+    dom.w.Storage.prototype.setItem = function (k, v) { if (k.startsWith("jdDraft")) writes += 1; return real.call(this, k, v); };
+    ["journal_grid_draft_store.js", "journal_grid.js"].forEach((name) => dom.w.eval(JS(name)));
+    assert.ok(writes <= 2, String(writes));
+});
+
+test("a wrong computer clock does not delete fresh entries", () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "qb");
+    const b = open({ body: "<p>x</p>", store: a.dump() });
+    b.tick(400 * 86400000 / 1000); // qısa fasilə
+    const key = Object.keys(a.dump()).find((k) => k.startsWith("jdV:"));
+    const old = { ...a.dump(), [key]: JSON.stringify({ ...JSON.parse(a.dump()[key]), at: Date.now() - 400 * 86400000 }) };
+    assert.deepEqual(open({ body: "<p>x</p>", store: old }).kept(), ["L1__E1=absent|"]);
+});

@@ -14,7 +14,8 @@
     var SHOW_MS = 1500; // eyni vərəqin yenilənməsi kilidi bir an saxlayır — pəncərə yanıb-sönməsin
     var GIVE_MS = 6000; // o biri vərəq cavab vermir (donub) → kilid zorla götürülür
     var FLUSH_MS = 5000;
-    var state = { name: "", held: false, release: null, channel: null, waiting: false };
+    var RECHECK_MS = 4000; // boşalan jurnal: o biri vərəq yalnız YENİLƏNİR, yoxsa bağlanıb
+    var state = { name: "", held: false, release: null, channel: null, waiting: false, taken: false, queued: false };
 
     function box() {
         return document.querySelector("[data-jd-tablock]");
@@ -66,12 +67,33 @@
         })();
     }
 
+    // Gözləyən vərəq kilidi alıb. «Burada davam et» basılıbsa — təzə məlumatla açılır. Basılmayıbsa kilid DƏRHAL verilir:
+    // o biri vərəq sadəcə yenilənirdisə onu geri alır (əvvəl iki vərəq bir-birini sonsuz yeniləyirdi); bir neçə saniyə
+    // boş qalıbsa və bu vərəq görünürsə, özü açılır.
+    function recheck() {
+        if (state.held || state.queued || state.taken) return;
+        if (document.visibilityState === "hidden") return; // görünəndə yenidən (start)
+        window.navigator.locks
+            .request(state.name, { ifAvailable: true }, function (lock) {
+                return !!lock;
+            })
+            .then(function (free) {
+                if (state.held || state.queued || state.taken) return;
+                if (free) api.reload();
+                else acquire();
+            });
+    }
+
     function acquired() {
-        var reload = state.waiting; // gözləyirdik — o biri vərəqin yazdıqları görünsün
+        state.queued = false;
+        if (state.waiting && !state.taken) {
+            window.setTimeout(recheck, RECHECK_MS);
+            return undefined;
+        }
         state.held = true;
-        state.waiting = false;
-        if (reload) {
-            api.reload();
+        if (state.waiting) {
+            state.waiting = false;
+            api.reload(); // o biri vərəqin yazdıqları görünsün
             return new Promise(function () {}); // yenilənəndə brauzer kilidi özü buraxır
         }
         show(false);
@@ -81,6 +103,7 @@
     }
 
     function acquire(options) {
+        state.queued = true;
         return window.navigator.locks.request(state.name, options || {}, acquired).catch(function () {
             // `steal`: kilidi başqa vərəq götürüb — burada yazmaq dayanır, yazılmamış xanalar göndərilir.
             if (!state.held) return;
@@ -96,11 +119,9 @@
         var el = box();
         var button = el && el.querySelector("[data-jd-tablock-take]");
         if (button) button.disabled = true;
-        if (!state.waiting) {
-            // Bu vərəq kilidi özü vermişdi — yenidən növbəyə dur.
-            state.waiting = true;
-            acquire();
-        }
+        state.taken = true;
+        state.waiting = true;
+        if (!state.queued) acquire(); // kilidi özü vermişdi və ya boşalmanı gözləyirdi — yenidən növbəyə dur
         if (state.channel) state.channel.postMessage({ type: "give", name: state.name });
         window.setTimeout(function () {
             if (!state.held) acquire({ steal: true });
@@ -122,6 +143,9 @@
             show(true);
         }, SHOW_MS);
         acquire();
+        document.addEventListener("visibilitychange", function () {
+            if (state.waiting) recheck();
+        });
         window.EMSDelegate.on("click", "[data-jd-tablock-take]", take);
     }
 

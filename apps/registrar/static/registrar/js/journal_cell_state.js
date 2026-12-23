@@ -6,6 +6,7 @@
 (function () {
     "use strict";
 
+    var EMPTY = "-";
     var SENT_MAX = 5; // bir xanada yadda saxlanan cavabsız göndəriş sayı
 
     function cellOf(select) {
@@ -52,8 +53,14 @@
         return status ? status + "|" + (score ? score.value : "") : "";
     }
 
+    // Seyfdəki dəyər: boşaldılmış xana da qeyddir (`-`; «Data bərpası»nda `clear|`).
+    function stamp(select) {
+        return value(select) || EMPTY;
+    }
+
     // `status|bal` → seçimin dəyəri (Midterm: olduğu kimi).
     function selectValue(select, raw) {
+        if (raw === EMPTY) return "";
         if (select.matches("select[data-jd-kscore]")) return String(raw || "");
         var bits = String(raw || "").split("|");
         return bits[0] === "absent" ? "qb" : bits[1] || (bits[0] === "present" ? "ie" : "");
@@ -107,6 +114,43 @@
         if (field) field.parentNode.removeChild(field);
     }
 
+    // Cavabı itən göndəriş indiki dəyərdən fərqlidir: bazada O ola bilər — «əvvəlki dəyərə qaytardım» da GÖNDƏRİLİR.
+    function unanswered(select) {
+        var field = sentField(select, false);
+        var now = value(select);
+        return !!field && field.value.split(";").some(function (item) {
+            return item && item !== now;
+        });
+    }
+
+    // QA 2026-12-19 (I/B3): toqquşan xana bazadakı dəyərə qayıdır (`conflict_values`), narıncı işarə qalır. Sorğu
+    // uçuşdaykən xana yenidən dəyişibsə və ya dəyər gəlməyibsə (kollokvium) — yalnız işarələnir.
+    function markConflict(select, values, sentValue) {
+        var cell = cellOf(select);
+        if (cell) cell.classList.add("jd-cell--conflict");
+        var id = key(select);
+        if (!values || !Object.prototype.hasOwnProperty.call(values, id) || select.value !== sentValue) return false;
+        var api = window.EMSJournalCellLock;
+        if (api && typeof api.revert === "function") api.revert(select, String(values[id] || ""));
+        return true;
+    }
+
+    // Sahib 2026-12-18: yazılmış xananın serverdəki YENİ kilid anı (`cell_locks`) xanaya yazılır (q/b 15 dəq. sonra ekranda
+    // da bağlansın); kilidi keçən RİM-in «Data bərpası» rejimində yox.
+    function applyLocks(form, sentValues, refusedKeys, conflicts, locks, serverNowMs) {
+        var api = window.EMSJournalCellLock;
+        if (!api) return;
+        if (serverNowMs && typeof api.syncClock === "function") api.syncClock(form, serverNowMs);
+        if (!locks || typeof locks !== "object" || typeof api.update !== "function") return;
+        if (form.hasAttribute("data-jd-full-edit-override")) return;
+        sentValues.forEach(function (pair) {
+            var id = key(pair[0]);
+            if (refusedKeys[id] || conflicts[id] || !Object.prototype.hasOwnProperty.call(locks, id)) return;
+            api.update(pair[0], locks[id]);
+        });
+        if (typeof api.arm === "function") api.arm();
+    }
+
     // ── Vəziyyət mətni (`[data-jd-autosave-status]`) ──────────────────────
     // Vəziyyət zolağı (journal_savebar.js) sayları bu hadisədən yeniləyir.
     function notify(form) {
@@ -136,7 +180,19 @@
         notify(form);
     }
 
+    // Göndəriləcək heç nə qalmayıb (dəyişib dərhal geri qaytarılıb) — «Yadda saxlanılır…» yazısı ilişib qalmasın.
+    function rest(form) {
+        var el = form.querySelector("[data-jd-autosave-status]");
+        if (el && el.classList.contains("is-saving")) status(form, "idle");
+        else notify(form);
+    }
+
     window.EMSJournalCell = {
+        rest: rest,
+        stamp: stamp,
+        unanswered: unanswered,
+        markConflict: markConflict,
+        applyLocks: applyLocks,
         status: status,
         message: message,
         notify: notify,

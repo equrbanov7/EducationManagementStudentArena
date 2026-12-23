@@ -88,17 +88,21 @@
         var open = api.changed(form, st);
         var held = api.heldCells(form);
         var vault = window.EMSJournalUnsent;
-        var trouble = st.stopped || st.attempts > 0 || api.parkedCells(form).length > 0;
-        var kind = open.length ? (trouble ? "unsaved" : "pending") : held.length ? "held" : "clean";
+        var link = window.EMSJournalVaultLink;
+        var alone = link ? link.waiting(form).length : 0; // yalnız brauzer seyfində (kilidlənib / vərəqdə görünmür)
+        var missing = open.length + alone;
+        var trouble = alone > 0 || st.stopped || st.attempts > 0 || api.parkedCells(form).length > 0;
+        var kind = missing ? (trouble ? "unsaved" : "pending") : held.length ? "held" : "clean";
         paint(form, open, held);
-        var label = text(bar, kind, open.length || held.length);
-        if (open.length && vault && vault.enabled() && vault.failed()) label += " " + text(bar, "nostore", 0);
+        var label = text(bar, kind, missing || held.length);
+        if (missing && vault && vault.enabled() && vault.failed()) label += " " + text(bar, "nostore", 0);
         if (bar.textContent !== label) bar.textContent = label;
         bar.setAttribute("data-state", kind);
-        if (asked.has(form) && !api.busy(form)) {
+        if (asked.has(form) && !api.busy(form) && !(vault && vault.busy())) {
             asked.delete(form);
-            if (kind === "clean") toast(text(bar, "asked-ok", 0), "success");
-            else toast(text(bar, kind === "held" ? "held" : "asked-bad", open.length || held.length), "warning");
+            if (kind === "clean" && st.denied) toast(text(bar, "asked-bad", st.denied), "warning"); // server rədd edib
+            else if (kind === "clean") toast(text(bar, "asked-ok", 0), "success");
+            else toast(text(bar, kind === "held" ? "held" : "asked-bad", missing || held.length), "warning");
         }
     }
 
@@ -131,6 +135,7 @@
                 if (form) window.setTimeout(function () { update(form); }, 0); // cavabın bütün xanaları emal olunsun
             });
         });
+        document.addEventListener("jd:vault-changed", updateAll);
         window.addEventListener("offline", updateAll);
         window.addEventListener("online", updateAll);
     };

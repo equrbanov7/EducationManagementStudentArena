@@ -18,12 +18,13 @@ from apps.accounts.services.view_as_policy import JOURNAL_MARK_WRITE_URL_NAMES, 
 _NAMESPACES = ("registrar:", "accounts:", "appeals:", "retake:", "exams:")
 _SUSPECT = re.compile(
     r"(save|apply|grade|mark|score|correct|bonus|final|kollokvium|exempt|absence|excus|rubric|restore|close|"
-    r"reopen|unlock|appeal|result|decision|retake|annul|check)"
+    r"reopen|unlock|appeal|result|decision|retake|annul|check|unwritten)"
 )
 
 #: Yoxlanıb (2026-12-12): bal / davamiyyət yazmır — oxu, ixrac, tələbənin öz əməli, ayarlar və ya başqa sahə.
 REVIEWED_NOT_MARK_WRITES = frozenset(
     {
+        "registrar:journal_unwritten",  # siyahı — yalnız GET
         "accounts:accounting_rate_save",
         "accounts:cabinet_film_exempt",  # videodan azad etmə — bal deyil; view-as-da view özü 403 verir
         "accounts:exam_score_changes_export",

@@ -112,6 +112,11 @@ CATEGORY_RULES = (
     ("apps/registrar/tasks.py", "D", "Celery (rls_worker_atomic; risk xəbərdarlığı, hər yazılışın öz təşkilatı)"),
     ("apps/surveys/services/pending.py", "D", "anonim cavab buferi köçürməsi (artıq icazəli kampaniya id-si)"),
     (
+        "apps/registrar/journal_unwritten.py",
+        "D",
+        "jurnal göndərişindən SONRA (view tranzaksiyası bağlanıb) yazılmamış xanaların saxlanması; jurnal/təşkilat süzgəcli",
+    ),
+    (
         "apps/registrar/final_results_store.py",
         "D",
         "commit-dən sonra yalnız id → (təşkilat, dövr, açılış) keş açarı xəritəsi; data qaytarılmır",

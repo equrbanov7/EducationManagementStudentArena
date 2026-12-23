@@ -50,6 +50,10 @@
             if (typeof api.changed === "function") unsaved += api.changed(form, api.state(form)).length;
             if (typeof api.heldCells === "function") held += api.heldCells(form).length;
         });
+        var link = window.EMSJournalVaultLink;
+        var vault = window.EMSJournalUnsent;
+        if (link) unsaved += link.waiting().length; // yalnız brauzer seyfində qalanlar
+        if (vault && vault.busy()) busy = true;
         return { busy: busy, unsaved: unsaved, held: held };
     }
 
@@ -85,6 +89,7 @@
                 st.stopped = false; // dayanmış autosave da son dəfə cəhd etsin
                 api.flush(form);
             });
+            if (window.EMSJournalUnsent) window.EMSJournalUnsent.flush(true);
         }
         settle(Date.now() + FLUSH_WAIT_MS, function (result) {
             setStatus(result.unsaved > 0 || result.busy ? "unsaved" : result.held > 0 ? "held" : "saved");

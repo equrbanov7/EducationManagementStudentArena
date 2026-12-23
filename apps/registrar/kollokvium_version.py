@@ -21,9 +21,9 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from .journal_mark_version import SENT_LIMIT
+from .journal_mark_version import SENT_LIMIT, _older
 from .journal_mark_version import _score as _parse
-from .journal_mark_version import conflict_message
+from .journal_mark_version import conflict_message, typed_at
 
 FIELD_PREFIX = "korig__"
 SENT_PREFIX = "korigsent__"
@@ -36,7 +36,7 @@ def seen(post, component_id, enrollment_id) -> dict:
     expected = post.get(FIELD_PREFIX + key)
     if expected is None:
         return {}
-    return {"expected": expected, "expected_sent": post.get(SENT_PREFIX + key) or ""}
+    return {"expected": expected, "expected_sent": post.get(SENT_PREFIX + key) or "", "typed_at": typed_at(post, key)}
 
 
 def _same(raw, score) -> bool:
@@ -62,12 +62,19 @@ def matches_any(score, expected, sent="") -> bool:
     return any(part and _same(part, score) for part in candidates)
 
 
+def _text(score) -> str:
+    return "" if score is None else f"{Decimal(score).normalize():f}"
+
+
 def verdict(entry, score) -> str:
     """Xana üçün qərar: ``ok`` (yaz) | ``unchanged`` (yazılacaq bir şey yoxdur) | ``conflict`` (köhnə vərəq)."""
     raw = entry.get("score")
     if "expected" not in entry:
         return UNCHANGED if _parse(None if raw is None else str(raw)) is None else OK
     expected = entry["expected"]
+    sent = str(entry.get("expected_sent") or "")
+    if _same_text(raw, expected) and sent and not _same(raw, score) and matches_any(score, expected, sent):
+        return OK  # öz cavabı itmiş yazımız bazadadır, müəllim isə əvvəlki dəyərə qaytarıb (sahib 2026-12-23)
     if _same_text(raw, expected):
         return UNCHANGED  # bu vərəqdə toxunulmayıb (gördüyüm boş idisə boş dəyər heç nə silmir)
     if matches_any(score, expected, entry.get("expected_sent")):
@@ -82,20 +89,23 @@ def screen(offering, entries):
     from .models import ComponentScore
 
     type(offering).objects.select_for_update().filter(pk=offering.pk).exists()
-    scores = {
-        (str(row.component_id), str(row.enrollment_id)): row.score
+    rows = {
+        (str(row.component_id), str(row.enrollment_id)): row
         for row in ComponentScore.objects.filter(component__offering=offering, enrollment__offering=offering).only(
-            "component_id", "enrollment_id", "score"
+            "component_id", "enrollment_id", "score", "updated_at"
         )
     }
-    kept, conflicts, unchanged = [], [], 0
+    scores = {ids: row.score for ids, row in rows.items()}
+    kept, conflicts, unchanged = [], {}, 0
     for entry in entries:
         target = (str(entry["component_id"]), str(entry["enrollment_id"]))
         decision = verdict(entry, scores.get(target))
+        if decision == OK and _older(entry, rows.get(target)) and _same(entry.get("expected"), scores.get(target)):
+            decision = CONFLICT  # seyfdən gec gələn köhnə qeyd — bazadakı bal ondan SONRA yazılıb (2026-12-23)
         if decision == OK:
             kept.append(entry)
         elif decision == CONFLICT:
-            conflicts.append("__".join(target))
+            conflicts["__".join(target)] = _text(scores.get(target))
         else:
             unchanged += 1
     return kept, conflicts, unchanged
@@ -112,7 +122,7 @@ def save(offering, entries, *, by_user) -> dict:
 
     with transaction.atomic():
         kept, conflicts, unchanged = screen(offering, entries)
-        kept, conflicts = _drop_center_decided(kept, conflicts)
+        kept, conflicts = _drop_center_decided(offering, kept, conflicts)
         result = gradebook.save_component_scores(
             offering=offering, entries=kept, by_user=by_user, bypass_edit_window=True, report=True
         )
@@ -120,7 +130,8 @@ def save(offering, entries, *, by_user) -> dict:
         "sent": len(entries),
         "written": result["written"],
         "rejected": result["rejected"],
-        "conflict_cells": conflicts,
+        "conflict_cells": list(conflicts),
+        "conflict_values": conflicts,
         "unchanged": unchanged,
     }
 
@@ -134,7 +145,7 @@ def _uuid_key(value) -> str:
         return ""
 
 
-def _drop_center_decided(kept, conflicts):
+def _drop_center_decided(offering, kept, conflicts):
     """Təhlükəsizlik auditi 2026-12-12 (EXAMSCORE-03): İmtahan Mərkəzinin sənədli qərarı (düzəliş, apellyasiya,
     güzəşt) olan Midterm xanasını müəllim pəncərəsi üstündən yazmır — əks halda güzəşt səssizcə əvəzlənir,
     tarixçə ilə əsl bal ayrılır. Belə xana «toqquşma» kimi qaytarılır (səhifə yenilənəndə mərkəzin balı görünür).
@@ -154,10 +165,19 @@ def _drop_center_decided(kept, conflicts):
     }
     if not decided:
         return kept, conflicts
+    from .models import ComponentScore
+
+    scores = {
+        f"{component}__{enrollment}": _text(score)
+        for component, enrollment, score in ComponentScore.objects.filter(
+            component__offering=offering, enrollment_id__in=decided
+        ).values_list("component_id", "enrollment_id", "score")
+    }
     kept_out = []
     for entry in kept:
         if _uuid_key(entry["enrollment_id"]) in decided:
-            conflicts.append(f"{entry['component_id']}__{entry['enrollment_id']}")
+            key = f"{entry['component_id']}__{entry['enrollment_id']}"
+            conflicts[key] = scores.get(key, "")
         else:
             kept_out.append(entry)
     return kept_out, conflicts

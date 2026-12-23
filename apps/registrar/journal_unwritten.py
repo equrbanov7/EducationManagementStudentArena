@@ -7,6 +7,12 @@ tutulur; sabah əlavə olunan yeni rədd yolu da öz-özünə əhatə olunur.
 
 Cavab JSON-dursa ``safe: true`` əlavə olunur: göndərilən hər xana ya bazadadır, ya da bu siyahıdadır. Klient seyfi
 (``journal_unsent.js``) xananı YALNIZ bu bayraqla silir — bayraq yoxdursa (yazı alınmayıb) dəyər brauzerdə qalır.
+``unkept_cells`` — qeydiyyatı silinmiş xanalar: heç yerdə saxlanmayıb, brauzer onları silmir. Xananın təmizlənməsi
+(«clear») itə biləcək dəyər deyil və siyahıya düşmür; baş tutmayıbsa ``uncleared_cells``-də deyilir.
+
+Bir müəllimin bir xanaya yazdığı iki FƏRQLİ dəyərin heç biri silinmir: sonra YAZILAN açıq qalır, əvvəlki «replaced»
+kimi bağlanır. Sıra çatma vaxtı ilə yox, yazılma vaxtı ilə müəyyən olunur (``age__`` — brauzer seyfindən gec gələn
+qeydin yaşı, saniyə): dünən auditoriya kompüterində qalmış dəyər bu gün yazılanı əvəz etmir.
 """
 
 from __future__ import annotations
@@ -58,8 +64,8 @@ def _mark_cells(post) -> dict:
             status = "present"  # bal yazılıb — iştirak bəllidir (handle_save_marks ilə eyni)
         value = f"{status}|{'' if status == 'absent' else score}"
         seen = post.get(f"orig__{key}")
-        if seen is not None and _same_mark(value, seen):
-            continue
+        if seen is not None and _same_mark(value, seen) and not post.get(f"origsent__{key}"):
+            continue  # toxunulmayıb; cavabı itmiş öz göndərişi varsa «geri qaytarma»dır — yoxlanılır
         cells[ids] = (key, value[:40], (seen or "")[:40])
     return cells
 
@@ -74,10 +80,24 @@ def _midterm_cells(post) -> dict:
     cells = {}
     for key, ids, raw in _posted(post, "kscore__"):
         seen = post.get(f"korig__{key}")
-        if not raw or (seen is not None and kollokvium_version._same_text(raw, seen)):
+        if not raw:
+            continue
+        if seen is not None and kollokvium_version._same_text(raw, seen) and not post.get(f"korigsent__{key}"):
             continue
         cells[ids] = (key, raw[:40], (seen or "")[:40])
     return cells
+
+
+def _cleared_cells(post, kind) -> dict:
+    """``{(hədəf, qeydiyyat): açar}`` — vərəqdə DOLU görünən (və ya cavabsız göndərilmiş) xana boşaldılıb."""
+    prefix, seen, sent = ("att__", "orig__", "origsent__") if kind == "mark" else ("kscore__", "korig__", "korigsent__")
+    return {
+        ids: key
+        for key, ids, raw in _posted(post, prefix)
+        if raw in ("", "clear")
+        and not (kind == "mark" and (post.get(f"score__{key}") or "").strip())
+        and (post.get(seen + key) or post.get(sent + key))
+    }
 
 
 def watch(request, offering, kind) -> None:
@@ -86,16 +106,20 @@ def watch(request, offering, kind) -> None:
 
     if request.method != "POST":
         return
+    autosave = request.POST.get("autosave") == "1"
     cells = _mark_cells(request.POST) if kind == "mark" else _midterm_cells(request.POST)
-    if not cells:
+    cleared = _cleared_cells(request.POST, kind)
+    if not cells and not autosave:
         return
     if len(cells) > MAX_CELLS:
         logger.error("journal unwritten: too many cells offering=%s n=%s", offering.pk, len(cells))
         return
     # View-as rejimində yazan ƏSL şəxsdir (audit damğası ilə eyni qayda) — sətir təqlid edilən müəllimin adına düşmür.
     author = getattr(request, "real_user", None) if getattr(request, "is_view_as", False) else None
-    autosave = request.POST.get("autosave") == "1"
-    run_after_view(lambda response: _settle(author or request.user, offering, kind, cells, response, autosave))
+    now = timezone.now()
+    typed = {ids: mark_version.typed_at(request.POST, cell[0]) or now for ids, cell in cells.items()}
+    user = author or request.user
+    run_after_view(lambda response: _settle(user, offering, kind, cells, cleared, typed, response, autosave))
 
 
 def midterm_gate(request, offering):
@@ -170,23 +194,79 @@ def _labels(offering, kind, targets) -> dict:
     }
 
 
+def _uncleared(offering, kind, cleared) -> list:
+    """Müəllim boşaldıb, amma bazada hələ qeyd qalan xanaların açarları."""
+    from .models import ComponentScore, LessonMark
+
+    targets, enrollments = {ids[0] for ids in cleared}, {ids[1] for ids in cleared}
+    if kind == "mark":
+        rows = LessonMark.objects.filter(
+            lesson__offering=offering, lesson_id__in=targets, enrollment_id__in=enrollments
+        ).values_list("lesson_id", "enrollment_id")
+    else:
+        rows = ComponentScore.objects.filter(
+            component__offering=offering, component_id__in=targets, enrollment_id__in=enrollments, score__isnull=False
+        ).values_list("component_id", "enrollment_id")
+    return [cleared[ids] for ids in rows if ids in cleared]
+
+
 def _dedupe(kind, ids, user_id) -> str:
     return hashlib.md5(f"{kind}:{ids[0]}:{ids[1]}:{user_id}".encode(), usedforsecurity=False).hexdigest()
 
 
-def _settle(user, offering, kind, cells, response, autosave=False) -> None:
+def _store(rows, kind) -> None:
+    """Açıq sətirləri yazır; eyni müəllimin həmin xanadakı FƏRQLİ dəyəri silinmir (yazılma vaxtına görə bağlanır)."""
+    from .models import JournalUnwrittenCell, UnwrittenResolution
+
+    same = _same_mark if kind == "mark" else kollokvium_version._same_text
+    older = {
+        row.dedupe: row
+        for row in JournalUnwrittenCell.objects.filter(dedupe__in=[row.dedupe for row in rows]).only(
+            "dedupe", "value", "last_at"
+        )
+    }
+    now = timezone.now()
+    replaced, late = [], []
+    for row in rows:
+        old = older.get(row.dedupe)
+        if old is None:
+            continue
+        if same(old.value, row.value):
+            row.last_at = max(row.last_at, old.last_at)
+        elif old.last_at <= row.last_at:
+            replaced.append(old.pk)
+        else:
+            row.dedupe, row.resolved_at, row.resolution = None, now, UnwrittenResolution.REPLACED
+            late.append(row)
+    if replaced:
+        close_rows(replaced, by_user=None, resolution=UnwrittenResolution.REPLACED)
+    JournalUnwrittenCell.objects.bulk_create(late, batch_size=500)
+    JournalUnwrittenCell.objects.bulk_create(
+        [row for row in rows if row.dedupe],
+        update_conflicts=True,
+        unique_fields=["dedupe"],
+        update_fields=["value", "seen_value", "target_label", "reason", "reason_text", "last_at"],
+        batch_size=500,
+    )
+
+
+def _settle(user, offering, kind, cells, cleared, typed, response, autosave=False) -> None:
     from core.rls import bypass_rls
 
-    from .models import Enrollment, JournalUnwrittenCell
+    from .models import CourseOffering, Enrollment, JournalUnwrittenCell
 
+    gone = []
     body, each, code, text = _reasons(response)
     # Tranzaksiya rejimli RLS-də (pgbouncer) view-dan sonra kontekst yoxdur — sorğular bu açılışla məhdudlaşır.
     with transaction.atomic(), bypass_rls():
-        done = _in_db(offering, kind, cells)
+        uncleared = _uncleared(offering, kind, cleared) if cleared else []
+        done = _in_db(offering, kind, cells) if cells else set()
         if done:
-            resolve_written(offering, kind, {ids: cells[ids][1] for ids in done}, author=user)
+            resolve_written(offering, kind, {ids: cells[ids][1] for ids in done}, author=user, typed=typed)
         lost = [ids for ids in cells if ids not in done]
         if lost:
+            # Eyni jurnala paralel iki göndəriş bir-birinin sətrini səssiz əvəz etməsin.
+            list(CourseOffering.objects.select_for_update(no_key=True).filter(pk=offering.pk).values_list("pk"))
             # Tələbə arada başqa qrupa / alt qrupa keçirilə bilər (qeydiyyatı başqa jurnaldadır) — qeyd yenə saxlanır.
             known = set(
                 Enrollment.objects.filter(
@@ -202,11 +282,10 @@ def _settle(user, offering, kind, cells, response, autosave=False) -> None:
                     {cells[ids][0]: cells[ids][1] for ids in gone[:50]},
                 )
             labels = _labels(offering, kind, {ids[0] for ids in lost})
-            now = timezone.now()
             rows = []
             for ids in lost:
                 if ids[1] not in known:
-                    continue  # qeydiyyat silinib / uydurma id — yalnız log-da
+                    continue  # qeydiyyat silinib / uydurma id — log-da və brauzerdə qalır (``unkept_cells``)
                 key, value, seen = cells[ids]
                 reason, detail = each.get(key, (code, text))
                 rows.append(
@@ -222,21 +301,15 @@ def _settle(user, offering, kind, cells, response, autosave=False) -> None:
                         seen_value=seen,
                         reason=str(reason)[:32],
                         reason_text=str(detail)[:300],
-                        first_at=now,
-                        last_at=now,
+                        first_at=typed[ids],
+                        last_at=typed[ids],
                         dedupe=_dedupe(kind, ids, user.pk),
                     )
                 )
-            JournalUnwrittenCell.objects.bulk_create(
-                rows,
-                update_conflicts=True,
-                unique_fields=["dedupe"],
-                update_fields=["value", "seen_value", "target_label", "reason", "reason_text", "last_at"],
-                batch_size=500,
-            )
+            _store(rows, kind)
     if body is None and autosave and response is not None:
         # HTML cavab (404 / 403 / 500 səhifəsi, yönləndirmə): brauzer də bilsin ki, qeyd serverdə saxlanıb.
-        body = {"ok": not lost, "code": code, "message": ""}
+        body = {"ok": not lost and response.status_code < 400, "code": code, "message": ""}
         response["Content-Type"] = "application/json"
         if 300 <= response.status_code < 400:
             del response["Location"]
@@ -244,14 +317,16 @@ def _settle(user, offering, kind, cells, response, autosave=False) -> None:
     if body is not None:
         body["safe"] = True
         body["unwritten_cells"] = [cells[ids][0] for ids in lost]
+        body["unkept_cells"] = [cells[ids][0] for ids in gone]
+        body["uncleared_cells"] = uncleared
         response.content = json.dumps(body)
 
 
-def resolve_written(offering, kind, written, *, author=None, by_user=None, resolution="written") -> int:
+def resolve_written(offering, kind, written, *, author=None, typed=None, by_user=None, resolution="written") -> int:
     """``written`` = ``{(hədəf, qeydiyyat): bazadakı dəyər}`` — bu xanaların açıq sətirlərini bağlayır.
 
-    Bağlanır: eyni dəyər (kim yazıbsa) və ya müəllifin ÖZ köhnə sətri (fikrini dəyişib başqa dəyər yazıb). Başqa
-    müəllimin fərqli dəyəri açıq qalır — onu RİM görməlidir."""
+    Bağlanır: eyni dəyər (kim yazıbsa) və ya müəllifin ÖZ köhnə sətri (fikrini dəyişib başqa dəyər yazıb — «replaced»).
+    Başqa müəllimin fərqli dəyəri və müəllifin DAHA SONRA yazdığı dəyər açıq qalır — onu RİM görməlidir."""
     from .models import JournalUnwrittenCell
 
     rows = JournalUnwrittenCell.objects.filter(
@@ -260,14 +335,41 @@ def resolve_written(offering, kind, written, *, author=None, by_user=None, resol
         resolved_at__isnull=True,
         target_id__in={ids[0] for ids in written},
         enrollment_id__in={ids[1] for ids in written},
-    ).values_list("pk", "target_id", "enrollment_id", "value", "author_id")
+    ).values_list("pk", "target_id", "enrollment_id", "value", "author_id", "last_at")
     same = _same_mark if kind == "mark" else kollokvium_version._same_text
-    pks = []
-    for pk, target, enrollment, value, author_id in rows:
+    equal, older = [], []
+    for pk, target, enrollment, value, author_id, last_at in rows:
         now = written.get((target, enrollment))
-        if now is not None and (same(value, now) or (author is not None and author_id == author.pk)):
-            pks.append(pk)
-    return close_rows(pks, by_user=by_user, resolution=resolution) if pks else 0
+        if now is None:
+            continue
+        if same(value, now):
+            equal.append(pk)
+        elif author is not None and author_id == author.pk and last_at <= typed[(target, enrollment)]:
+            older.append(pk)
+    count = close_rows(equal, by_user=by_user, resolution=resolution) if equal else 0
+    return count + (close_rows(older, by_user=by_user, resolution="replaced") if older else 0)
+
+
+def withdraw(user, organization, offering_id, kind, keys) -> int:
+    """Müəllim ləğv etdiyi qeydlərin ÖZ açıq sətirlərini bağlayır (``keys`` — ``"<hədəf>__<qeydiyyat>"``)."""
+    from .models import JournalUnwrittenCell, UnwrittenResolution
+
+    offering_id = _uuid(offering_id)
+    pairs = {tuple(_uuid(part) for part in key.split("__")) for key in keys if key.count("__") == 1}
+    pairs = {pair for pair in pairs if None not in pair}
+    if offering_id is None or not pairs:
+        return 0
+    rows = JournalUnwrittenCell.objects.filter(
+        organization=organization,
+        offering_id=offering_id,
+        kind=kind,
+        author=user,
+        resolved_at__isnull=True,
+        target_id__in={pair[0] for pair in pairs},
+        enrollment_id__in={pair[1] for pair in pairs},
+    ).values_list("pk", "target_id", "enrollment_id")
+    pks = [pk for pk, target, enrollment in rows if (target, enrollment) in pairs]
+    return close_rows(pks, by_user=user, resolution=UnwrittenResolution.WITHDRAWN) if pks else 0
 
 
 def close_rows(pks, *, by_user, resolution) -> int:
@@ -386,10 +488,10 @@ def restore(rows, *, by_user, request) -> dict:
             for row in sorted(group, key=lambda item: item.last_at):  # eyni xana: ən son yazılan qalib gəlir
                 ids = (row.target_id, row.enrollment_id)
                 mark = marks.get(ids)
-                if mark is not None and not mark_version.matches(mark, row.value):
-                    if not mark_version.matches(mark, row.seen_value):
-                        result["occupied"] += 1
-                        continue
+                if not mark_version.matches(mark, row.value) and not mark_version.matches(mark, row.seen_value):
+                    # Başqa qeyd yazılıb və ya müəllimin gördüyü qeyd sonradan təmizlənib.
+                    result["occupied"] += 1
+                    continue
                 status, _sep, score = row.value.partition("|")
                 sent[ids] = row.value
                 entries.append({"lesson_id": ids[0], "enrollment_id": ids[1], "status": status, "score": score})

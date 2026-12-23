@@ -10,16 +10,19 @@ Hüquq (birbaşa redaktor) və bölünmüş jurnalın əhatəsi ``journal_detail
 from __future__ import annotations
 
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db import InternalError, transaction
 from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
-from . import grade_audit, gradebook, lesson_hours_cap, schedule
+from . import grade_audit, gradebook
+from . import journal_mark_version as mark_version
+from . import lesson_hours_cap, schedule
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .journal_teaching_heading import self_teacher
-from .models import AttendanceStatus, LessonKind
+from .models import AttendanceStatus, LessonKind, LessonMark
 
 
 def handle_add_lesson(request, offering):
@@ -237,6 +240,21 @@ def _cleared_cell(lesson_id, enrollment_id, expected) -> dict:
     }
 
 
+def _own_lost_write(request, offering, lesson_id, enrollment_id) -> str:
+    """Cavabı itmiş ÖZ yazımız bazadadırsa onun dəyəri: vərəq xananı boş sanır, müəllim «—» seçib (2026-12-23)."""
+    from apps.registrar.journal_cell_locks import mark_value
+
+    if not request.POST.get(f"origsent__{lesson_id}__{enrollment_id}"):
+        return ""
+    try:
+        mark = LessonMark.objects.filter(
+            lesson_id=lesson_id, enrollment_id=enrollment_id, lesson__offering=offering
+        ).first()
+    except (ValueError, ValidationError):
+        return ""
+    return mark_value(mark) if mark is not None else ""
+
+
 def handle_save_marks(request, offering):
     """Parse editable grid cells → save_marks.
 
@@ -278,14 +296,18 @@ def handle_save_marks(request, offering):
                 if (score or "").strip():
                     raw = AttendanceStatus.PRESENT
                 else:
-                    if expected:  # dolu xananı «—» ilə silmək müəllim yolunda yoxdur — yadda saxlanmış sayılmasın
-                        cleared.append(_cleared_cell(lesson_id, enrollment_id, expected))
+                    # Dolu xananı «—» ilə silmək müəllim yolunda yoxdur — yadda saxlanmış sayılmasın.
+                    kept = expected or _own_lost_write(request, offering, lesson_id, enrollment_id)
+                    if kept:
+                        cleared.append(_cleared_cell(lesson_id, enrollment_id, kept))
                     continue  # boş xana — işarə yazılmır
             entry = {"lesson_id": lesson_id, "enrollment_id": enrollment_id, "status": raw, "expected": expected}
             # 2026-12-08: bu vərəqin cavabı itmiş göndərişi (internet kəsilməsi) — öz yazısı toqquşma sayılmasın.
             sent = request.POST.get(f"origsent__{lesson_id}__{enrollment_id}")
             if sent:
                 entry["expected_sent"] = sent
+            if typed := mark_version.typed_at(request.POST, f"{lesson_id}__{enrollment_id}"):
+                entry["typed_at"] = typed  # brauzer seyfindən gec gələn qeyd (sahib 2026-12-23)
             if score is not None:
                 # Bal sahəsi GÖNDƏRİLMƏYİBSƏ açar yoxdur — ``save_marks`` mövcud balı saxlayır (2026-12-02).
                 entry["score"] = score

@@ -31,6 +31,7 @@ function browser() {
     const locks = {
         request: (name, options, fn) => new Promise((resolve, reject) => {
             const item = { name, fn, resolve, reject };
+            if (options.ifAvailable && held.has(name)) { resolve(fn(null)); return; }
             if (options.steal && held.has(name)) {
                 const old = held.get(name);
                 held.delete(name);
@@ -129,4 +130,30 @@ test("read-only pages, other people and old browsers are not limited", async () 
     const old = b.tab({ locksApi: null });
     await settle();
     [readOnly, other, old].forEach((t) => { t.tick(5000); assert.equal(t.shown(), false); });
+});
+
+test("refreshing the working tab does not start a reload ping-pong with the waiting one", async () => {
+    const b = browser();
+    const one = b.tab();
+    await settle();
+    const two = b.tab();
+    await settle();
+    two.tick(1600);
+    b.held.get("jd-tab:u1:o1").free(); // birinci vərəq yenilənir
+    await settle();
+    assert.equal(two.reloads.n, 0);
+    assert.equal(b.held.size, 0, "the lock is given back at once");
+    const again = b.tab();
+    await settle();
+    again.tick(2000);
+    assert.equal(again.shown(), false);
+    two.tick(4100);
+    await settle();
+    assert.equal(two.reloads.n, 0);
+    b.held.get("jd-tab:u1:o1").free(); // indi həqiqətən bağlanıb
+    await settle();
+    two.tick(4100);
+    await settle();
+    assert.equal(two.reloads.n, 1, "a free journal opens by itself");
+    assert.equal(one.reloads.n, 0);
 });

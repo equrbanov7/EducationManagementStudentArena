@@ -13,6 +13,14 @@ BASE = Path(__file__).resolve().parents[1]
 LANGS = ("az", "en", "ru", "tr", "de")
 # msgid: (en, ru, tr, de)
 ENTRIES = {
+    "core.offline": {
+        "{n} xananın dəyəri bu müddətdə başqa yerdə dəyişdirilib — həmin xanalara yazdığınız bərpa olunmadı, yoxlayın": (
+            "{n} cells were changed elsewhere in the meantime — what you typed there was not restored, please check",
+            "Ячеек, изменённых за это время в другом месте: {n} — введённое вами в них не восстановлено, проверьте",
+            "{n} hücre bu sürede başka yerde değiştirildi — oraya yazdıklarınız geri yüklenmedi, kontrol edin",
+            "{n} Zellen wurden inzwischen anderswo geändert – Ihre Eingaben dort wurden nicht wiederhergestellt, bitte prüfen",
+        ),
+    },
     "registrar.journal_autosave": {
         "Diqqət: {n} qeyd hələ jurnala yazılmayıb. Səbəb «Yadda saxla» düyməsinin yanında göstərilib.": (
             "Attention: {n} entries are not in the journal yet. The reason is shown next to the “Save” button.",
@@ -96,6 +104,12 @@ ENTRIES = {
         ),
     },
     "registrar.journal_unwritten": {
+        "{n} xananı boşaltmaq alınmadı — qeyd jurnalda qalıb. Silmək üçün RİM-ə müraciət edin.": (
+            "{n} cells could not be cleared — the entry is still in the journal. To delete it, contact the RIM centre.",
+            "Не удалось очистить ячеек: {n} — запись осталась в журнале. Для удаления обратитесь в RİM.",
+            "{n} hücre boşaltılamadı — kayıt defterde kaldı. Silmek için RİM'e başvurun.",
+            "{n} Zellen konnten nicht geleert werden – der Eintrag steht weiter im Journal. Zum Löschen wenden Sie sich an das RİM.",
+        ),
         "%(n)s qeyd jurnal qaydası ilə yazılmadı.": (
             "%(n)s entries were not written because of a journal rule.",
             "%(n)s записей не внесено из-за правил журнала.",
@@ -285,8 +299,20 @@ ENTRIES = {
         ),
         "Lazım deyil": ("Not needed", "Не требуется", "Gerekli değil", "Nicht erforderlich"),
         "Midterm balı": ("Midterm score", "Балл за Midterm", "Midterm puanı", "Midterm-Punkte"),
+        "Müəllim sonra başqa qeyd yazıb": (
+            "The teacher later entered something else",
+            "Преподаватель позже записал другое",
+            "Öğretim elemanı sonradan başka kayıt yazdı",
+            "Die Lehrkraft hat später etwas anderes eingetragen",
+        ),
         "RİM bərpa edib": ("Restored by RİM", "Восстановлено RİM", "RİM geri yükledi", "Von RİM wiederhergestellt"),
         "Sonradan yazılıb": ("Written later", "Внесено позже", "Sonradan yazıldı", "Später übernommen"),
+        "Müəllim özü imtina edib": (
+            "Cancelled by the teacher",
+            "Преподаватель сам отказался",
+            "Öğretim elemanı kendisi vazgeçti",
+            "Von der Lehrkraft selbst verworfen",
+        ),
         "yazılmamış jurnal qeydi": (
             "unwritten journal entry",
             "незаписанная отметка журнала",

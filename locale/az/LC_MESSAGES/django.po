@@ -137210,3 +137210,19 @@ msgstr "yazılmamış jurnal qeydləri"
 msgctxt "registrar.model.journal_unwritten"
 msgid "Midterm balı"
 msgstr "Midterm balı"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Müəllim sonra başqa qeyd yazıb"
+msgstr "Müəllim sonra başqa qeyd yazıb"
+
+msgctxt "core.offline"
+msgid "{n} xananın dəyəri bu müddətdə başqa yerdə dəyişdirilib — həmin xanalara yazdığınız bərpa olunmadı, yoxlayın"
+msgstr "{n} xananın dəyəri bu müddətdə başqa yerdə dəyişdirilib — həmin xanalara yazdığınız bərpa olunmadı, yoxlayın"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Müəllim özü imtina edib"
+msgstr "Müəllim özü imtina edib"
+
+msgctxt "registrar.journal_unwritten"
+msgid "{n} xananı boşaltmaq alınmadı — qeyd jurnalda qalıb. Silmək üçün RİM-ə müraciət edin."
+msgstr "{n} xananı boşaltmaq alınmadı — qeyd jurnalda qalıb. Silmək üçün RİM-ə müraciət edin."

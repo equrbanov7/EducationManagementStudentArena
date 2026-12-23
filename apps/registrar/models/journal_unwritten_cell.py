@@ -5,7 +5,7 @@ davamiyyəti yalnız auditoriya kompüterinin brauzerində qalmışdı və RİM 
 
 Hər göndərişdən SONRA (``journal_unwritten.watch``) bazaya baxılır: göndərilən dəyər orada deyilsə (kilid, toqquşma,
 səbəb tələbi, bağlı jurnal, server xətası — səbəb fərq etmir) sətir burada qalır. Bir müəllimin bir xanası üçün yalnız
-SON dəyər saxlanır (``dedupe``) — təkrar cəhdlər siyahını doldurmur. Xana sonradan yazılanda sətir özü bağlanır.
+SON yazılan dəyər açıqdır (``dedupe``), əvvəlki fərqli dəyər «replaced» kimi bağlanır — təkrar cəhdlər siyahını doldurmur. Xana sonradan yazılanda sətir özü bağlanır.
 """
 
 from __future__ import annotations
@@ -25,6 +25,8 @@ class UnwrittenKind(models.TextChoices):
 class UnwrittenResolution(models.TextChoices):
     WRITTEN = "written", pgettext_lazy(_CTX, "Sonradan yazılıb")
     RESTORED = "restored", pgettext_lazy(_CTX, "RİM bərpa edib")
+    REPLACED = "replaced", pgettext_lazy(_CTX, "Müəllim sonra başqa qeyd yazıb")
+    WITHDRAWN = "withdrawn", pgettext_lazy(_CTX, "Müəllim özü imtina edib")
     DISMISSED = "dismissed", pgettext_lazy(_CTX, "Lazım deyil")
 
 

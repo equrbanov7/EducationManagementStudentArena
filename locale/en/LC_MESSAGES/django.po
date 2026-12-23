@@ -138097,3 +138097,19 @@ msgstr "unwritten journal entries"
 msgctxt "registrar.model.journal_unwritten"
 msgid "Midterm balı"
 msgstr "Midterm score"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Müəllim sonra başqa qeyd yazıb"
+msgstr "The teacher later entered something else"
+
+msgctxt "core.offline"
+msgid "{n} xananın dəyəri bu müddətdə başqa yerdə dəyişdirilib — həmin xanalara yazdığınız bərpa olunmadı, yoxlayın"
+msgstr "{n} cells were changed elsewhere in the meantime — what you typed there was not restored, please check"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Müəllim özü imtina edib"
+msgstr "Cancelled by the teacher"
+
+msgctxt "registrar.journal_unwritten"
+msgid "{n} xananı boşaltmaq alınmadı — qeyd jurnalda qalıb. Silmək üçün RİM-ə müraciət edin."
+msgstr "{n} cells could not be cleared — the entry is still in the journal. To delete it, contact the RIM centre."

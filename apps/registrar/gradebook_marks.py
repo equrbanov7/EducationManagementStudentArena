@@ -233,7 +233,7 @@ def save_marks(
         mark = existing.get((lesson.id, enrollment.id))
         clearing = entry.get("status") == CLEAR
         expected = entry.get("expected")
-        if expected is not None and not mark_version.matches_any(mark, expected, entry.get("expected_sent")):
+        if expected is not None and not mark_version.accepts(mark, entry):
             if mark is not None and not clearing and not _differs(mark, entry, lesson):
                 unchanged += 1  # göndərilən dəyər onsuz da bazadakıdır (cavabı itən sorğunun təkrarı) — problem deyil
                 continue

@@ -8,7 +8,7 @@
 `core.rls.bypass_rls()` / `set_rls_bypass()` PostgreSQL Row-Level Security
 siyasətlərini **müvəqqəti söndürür** — yəni sorğu bütün tenant-ların sətirlərini
 görür. Hər istifadə potensial cross-tenant sızıntı nöqtəsidir. Kod bazasında
-**303 çağırış / 181 fayl** var (test faylları xaric; 2026-10-23, skriptlə sayılıb; CI qapısı `core/tests/test_secaudit_2026_10_07_rls_bypass_inventory.py` — aşağıya bax). Bu sənəd onları kateqoriyalaşdırır
+**304 çağırış / 182 fayl** var (test faylları xaric; 2026-10-23, skriptlə sayılıb; CI qapısı `core/tests/test_secaudit_2026_10_07_rls_bypass_inventory.py` — aşağıya bax). Bu sənəd onları kateqoriyalaşdırır
 ki, gələcəkdə hər biri qəsdən və əsaslandırılmış qalsın.
 
 ## 2026-11-02: cavabsız müraciətlərin bağlanması
@@ -192,6 +192,7 @@ Yazı, hadisə və bildiriş eyni müraciətin tenantına bağlı qalır.
 | `apps/registrar/management/commands/seed_western_caspian.py` | 1 | C — idarə əmrləri |
 | `apps/registrar/management/commands/undo_subject_merge.py` | 1 | C — idarə əmrləri |
 | `apps/registrar/page_contexts.py` | 1 | D — tenant konteksti itmiş səhifə fallback-i (şərhli) |
+| `apps/registrar/journal_unwritten.py` | 1 | D — jurnal göndərişindən SONRA (view tranzaksiyası bağlanıb) yazılmamış xanaların saxlanması; jurnal/təşkilat süzgəcli |
 | `apps/registrar/final_results_store.py` | 1 | D — commit-dən sonra yalnız id → (təşkilat, dövr, açılış) keş açarı xəritəsi; data qaytarılmır |
 | `apps/subject_folder/management/commands/subject_folder_digest.py` | 1 | C — idarə əmrləri |
 | `apps/subject_folder/management/commands/subject_folder_similarity.py` | 1 | C — idarə əmrləri |
@@ -223,7 +224,7 @@ Yazı, hadisə və bildiriş eyni müraciətin tenantına bağlı qalır.
 | `core/moderation/enforcement.py` | 1 | D — infrastruktur |
 | `core/rls_pooling.py` | 1 | D — infrastruktur |
 
-**Cəmi:** 303 çağırış / 181 fayl · kateqoriya üzrə — A: 54, B: 47, C: 152, D: 50.
+**Cəmi:** 304 çağırış / 182 fayl · kateqoriya üzrə — A: 54, B: 47, C: 152, D: 51.
 
 Yeni böyük istifadəçilər (2026-05-dən sonra): `apps/exams/tasks.py` (Celery —
 sorğu konteksti yoxdur, job sətirləri `ExamExportJob`/`AIGenerationJob` org FK ilə

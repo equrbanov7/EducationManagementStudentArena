@@ -74,7 +74,7 @@
             if (att) att.value = "present";
             if (score) score.value = "";
         } else if (v === "") {
-            if (att) att.value = "";
+            if (att && att.value !== "clear") att.value = ""; // «Data bərpası»: təmizləmə qaralamadan qayıdanda itməsin
             if (score) score.value = "";
         } else {
             // rəqəmsal bal → iştirak avtomatik i/e (present)
@@ -334,9 +334,10 @@
 
     // I/B4: `__at` yalnız XANA dəyəri dəyişəndə yenilənir (orig/origsent yazıları və təkrar cəhdlər redaktə deyil) —
     // bərpada «ən yeni qaralama» həqiqətən son redaktədir.
-    var draftEdits = "", draftAt = 0;
+    var draftEdits = "", draftAt = 0, painting = false;
 
     function saveDraft() {
+        if (painting) return; // bərpada hər xananın «change»i bütün qaralamanı yenidən yazırdı (kvadratik)
         try {
             var data = {}, edits = [];
             draftForms().forEach(function (form) {
@@ -387,7 +388,9 @@
         });
         if (changed) {
             dirty = true;
+            painting = true;
             repaintFromState();
+            painting = false;
             saveDraft(); // alınan xanalar ƏVVƏLCƏ öz açarımıza yazılır…
         }
         // …yalnız sonra köhnə açarlar silinir. 2026-12-23: bu vərəqdə görünməyən (başqa bölmə / süzgəc, kilidlənmiş)

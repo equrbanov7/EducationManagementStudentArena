@@ -59,6 +59,7 @@ urlpatterns = [
     path("birge/<uuid:source_row_id>/<str:kind>/", joint_journal_views.detail, name="joint_journal"),
     # «Yazılmamış qeydlər» — jurnala düşməyən xanaların server nüsxəsi (sahib 2026-12-23): RİM hamısını, müəllim özününkünü.
     path("yazilmamis/", journal_unwritten_views.index, name="journal_unwritten"),
+    path("yazilmamis/imtina/", journal_unwritten_views.withdraw, name="journal_unwritten_withdraw"),
     path("yazilmamis/emel/", journal_unwritten_views.action, name="journal_unwritten_action"),
     # Siyahının «MÜƏLLİM» axtarışlı seçicisi — siyahı ilə EYNİ əhatə (journal_list_scope, 2026-10-29).
     path("axtaris/muellim/", journal_list_lookup.teacher_search, name="journal_list_teachers"),

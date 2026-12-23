@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import pgettext
@@ -101,6 +101,20 @@ def index(request):
         "registrar/journal_unwritten.html",
         {"page_obj": page, "state": state, "query": query, "manages": manages, "total": page.paginator.count},
     )
+
+
+@login_required
+@require_POST
+def withdraw(request):
+    """Müəllim səbəb pəncərəsində «İmtina et» seçib və ya xananı geri qaytarıb — öz açıq sətri bağlanır.
+
+    Əks halda ləğv etdiyi qeyd RİM-in bərpa siyahısında qalıb jurnala yazıla bilərdi. Başqasının sətrinə toxunmur."""
+    organization = _organization(request)
+    offering, kind = request.POST.get("offering") or "", request.POST.get("kind") or ""
+    count = service.withdraw(
+        request.user, organization, offering, kind, request.POST.getlist("cell")[: service.MAX_CELLS]
+    )
+    return JsonResponse({"ok": True, "closed": count})
 
 
 @login_required
