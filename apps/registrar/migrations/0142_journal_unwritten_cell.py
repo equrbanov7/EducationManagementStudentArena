@@ -20,7 +20,7 @@ class Migration(migrations.Migration):
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 (
                     "kind",
-                    models.CharField(choices=[("mark", "Davamiyyət / bal"), ("midterm", "Midterm")], max_length=8),
+                    models.CharField(choices=[("mark", "Davamiyyət / bal"), ("midterm", "Midterm balı")], max_length=8),
                 ),
                 ("target_id", models.UUIDField()),
                 ("target_label", models.CharField(blank=True, max_length=120)),

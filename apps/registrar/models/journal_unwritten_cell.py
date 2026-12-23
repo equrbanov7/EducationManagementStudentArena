@@ -19,7 +19,7 @@ _CTX = "registrar.model.journal_unwritten"
 
 class UnwrittenKind(models.TextChoices):
     MARK = "mark", pgettext_lazy(_CTX, "Davamiyyət / bal")
-    MIDTERM = "midterm", pgettext_lazy(_CTX, "Midterm")
+    MIDTERM = "midterm", pgettext_lazy(_CTX, "Midterm balı")
 
 
 class UnwrittenResolution(models.TextChoices):

@@ -137843,3 +137843,257 @@ msgstr "%(target)s is on the allowed IPs list (%(label)s). To block it, remove i
 msgctxt "registrar.lesson_hours_cap"
 msgid "Saatı dolmuş dərs tipi bağlıdır. Passiv dərs yazmaq üçün əvvəlcə «SAAT» xanasında «Passiv» seçin."
 msgstr "A lesson type whose hours are used up is closed. To record a passive lesson, first choose “Passive” in the “HOUR” field."
+
+msgctxt "registrar.journal_autosave"
+msgid "Diqqət: {n} qeyd hələ jurnala yazılmayıb. Səbəb «Yadda saxla» düyməsinin yanında göstərilib."
+msgstr "Attention: {n} entries are not in the journal yet. The reason is shown next to the “Save” button."
+
+msgctxt "registrar.journal_autosave"
+msgid "Hamısı jurnala yazılıb"
+msgstr "Everything is in the journal"
+
+msgctxt "registrar.journal_autosave"
+msgid "Jurnal yüklənir… Bu yazı qalırsa, səhifəni yeniləyin."
+msgstr "The journal is loading… If this message stays, refresh the page."
+
+msgctxt "registrar.journal_autosave"
+msgid "Yoxlanıldı: bütün qeydlər jurnala yazılıb."
+msgstr "Checked: all entries are in the journal."
+
+msgctxt "registrar.journal_autosave"
+msgid "{n} qeyd HƏLƏ YAZILMAYIB"
+msgstr "{n} entries NOT SAVED YET"
+
+msgctxt "registrar.journal_autosave"
+msgid "{n} qeyd yazılmadı — «Yazılmamış qeydlər» siyahısında saxlanılıb"
+msgstr "{n} entries were not written — they are kept in the “Unwritten entries” list"
+
+msgctxt "registrar.journal_autosave"
+msgid "{n} qeyd yazılır…"
+msgstr "Saving {n} entries…"
+
+msgctxt "registrar.journal_autosave"
+msgid "· Bu brauzer məlumatı cihazda saxlaya bilmir: «Hamısı jurnala yazılıb» görünənədək səhifədən çıxmayın."
+msgstr "· This browser cannot keep data on the device: do not leave the page until you see “Everything is in the journal”."
+
+msgctxt "registrar.journal_idle"
+msgid "Bəzi qeydlər jurnala yazılmadı — onlar «Yazılmamış qeydlər» siyahısında saxlanılıb."
+msgstr "Some entries were not written to the journal — they are kept in the “Unwritten entries” list."
+
+msgctxt "registrar.journal_tablock"
+msgid "Bu jurnal başqa vərəqdə açıqdır"
+msgstr "This journal is open in another tab"
+
+msgctxt "registrar.journal_tablock"
+msgid "Burada davam et"
+msgstr "Continue here"
+
+msgctxt "registrar.journal_tablock"
+msgid "Yazılanlar qarışmasın deyə jurnal eyni vaxtda yalnız bir vərəqdə doldurulur. «Burada davam et» basanda o biri vərəq yazdıqlarını yadda saxlayıb bağlanacaq."
+msgstr "To keep entries from getting mixed up, a journal is filled in only one tab at a time. When you press “Continue here”, the other tab saves its entries and closes the journal."
+
+#, python-format
+msgctxt "registrar.journal_unwritten"
+msgid "%(n)s qeyd jurnal qaydası ilə yazılmadı."
+msgstr "%(n)s entries were not written because of a journal rule."
+
+#, python-format
+msgctxt "registrar.journal_unwritten"
+msgid "%(n)s qeyd jurnala yazıldı."
+msgstr "%(n)s entries were written to the journal."
+
+#, python-format
+msgctxt "registrar.journal_unwritten"
+msgid "%(n)s sətir bağlandı."
+msgstr "%(n)s rows closed."
+
+#, python-format
+msgctxt "registrar.journal_unwritten"
+msgid "%(n)s xanada artıq başqa qeyd var — üzərinə yazılmadı."
+msgstr "%(n)s cells already hold a different entry — they were not overwritten."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Axtar"
+msgstr "Search"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Bağlanıb"
+msgstr "Closed"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Bu jurnala yazmaq icazəsi yoxdur"
+msgstr "No permission to write in this journal"
+
+#, python-format
+msgctxt "registrar.journal_unwritten"
+msgid "Bu jurnalda yazılmamış qeyd var: %(n)s. Qeydlər itməyib — siyahıda saxlanılıb, xanalar qırmızı çərçivə ilə göstərilib."
+msgstr "This journal has unwritten entries: %(n)s. They are not lost — they are kept in the list, and the cells have a red frame."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Dərs"
+msgstr "Lesson"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Göndərdiyiniz, amma jurnala düşməyən qeydlər. Onlar itməyib — RİM bu siyahıdan bərpa edə bilər."
+msgstr "Entries you sent that did not reach the journal. They are not lost — the digital office (RİM) can restore them from this list."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Göndərilən bütün qeydlər jurnaldadır."
+msgstr "All submitted entries are in the journal."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Hamısını seç"
+msgstr "Select all"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Jurnal"
+msgstr "Journal"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Jurnal bağlıdır"
+msgstr "The journal is closed"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Jurnala yaz"
+msgstr "Write to journal"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Jurnalda indi"
+msgstr "In the journal now"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Jurnallar siyahısı"
+msgstr "Journal list"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Köhnə dərs üçün səbəb yazılmayıb"
+msgstr "No reason given for a past lesson"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Lazım deyil"
+msgstr "Not needed"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Midterm balını İmtahan Mərkəzi yazır."
+msgstr "The Exam Center enters the Midterm score."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Müəllim"
+msgstr "Teacher"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Müəllim, qrup, fənn və ya tələbə"
+msgstr "Teacher, group, subject or student"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Müəllimin göndərdiyi, amma jurnala düşməyən davamiyyət və ballar. Qeyd sonradan yazılanda sətir özü bağlanır."
+msgstr "Attendance and marks a teacher sent that did not reach the journal. A row closes by itself once the entry is written."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Müəllimin yazdığı"
+msgstr "Entered by the teacher"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Qayda ilə yazılmayıb"
+msgstr "Not allowed by a journal rule"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Server xətası"
+msgstr "Server error"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Seçilib:"
+msgstr "Selected:"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Seçilən qeydlər müəllimin yazdığı kimi jurnala yazılacaq. Davam edilsin?"
+msgstr "The selected entries will be written to the journal exactly as the teacher entered them. Continue?"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Seçilən sətirlər jurnala yazılmadan bağlanacaq. Davam edilsin?"
+msgstr "The selected rows will be closed without writing to the journal. Continue?"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Siyahıya bax"
+msgstr "View list"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Səbəb"
+msgstr "Reason"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Sətir seçilməyib."
+msgstr "No row selected."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Tələbə"
+msgstr "Student"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Vaxt"
+msgstr "Time"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Vəziyyət"
+msgstr "Status"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Xana başqa vərəqdə və ya kompüterdə dəyişdirilib"
+msgstr "The cell was changed in another tab or computer"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Yazılmamış qeyd yoxdur"
+msgstr "No unwritten entries"
+
+#, python-format
+msgctxt "registrar.journal_unwritten"
+msgid "Yazılmamış qeydin bərpası — müəllim: %(names)s"
+msgstr "Restoring an unwritten entry — teacher: %(names)s"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Yazılmamış qeydlər"
+msgstr "Unwritten entries"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Yazılmayıb"
+msgstr "Not written"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Yazılmayıb: {value} — {author}, {at}. Səbəb: {reason}"
+msgstr "Not written: {value} — {author}, {at}. Reason: {reason}"
+
+msgctxt "registrar.journal_unwritten"
+msgid "{n} jurnal qeydi qayda ilə yazılmadı, amma itməyib — «Yazılmamış qeydlər» siyahısında saxlanılıb."
+msgstr "{n} journal entries could not be written because of a rule, but they are not lost — they are kept in the “Unwritten entries” list."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Əvvəl göndərilməmiş {n} jurnal qeydi indi jurnala yazıldı."
+msgstr "{n} journal entries that had not been sent earlier are now in the journal."
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Davamiyyət / bal"
+msgstr "Attendance / mark"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Lazım deyil"
+msgstr "Not needed"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "RİM bərpa edib"
+msgstr "Restored by RİM"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Sonradan yazılıb"
+msgstr "Written later"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "yazılmamış jurnal qeydi"
+msgstr "unwritten journal entry"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "yazılmamış jurnal qeydləri"
+msgstr "unwritten journal entries"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Midterm balı"
+msgstr "Midterm score"

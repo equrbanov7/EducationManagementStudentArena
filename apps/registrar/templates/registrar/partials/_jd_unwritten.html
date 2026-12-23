@@ -5,7 +5,7 @@ Bu jurnalda yazılmamış qeydlər (sahib 2026-12-23): xəbərdarlıq zolağı +
 <div class="jd-unwritten" data-jd-unwritten role="status"
      data-cell-tpl="{% trans 'Yazılmayıb: {value} — {author}, {at}. Səbəb: {reason}' context 'registrar.journal_unwritten' %}">
     <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
-    <span>{% blocktrans trimmed count n=unwritten|length context "registrar.journal_unwritten" %}Bu jurnalda {{ n }} qeyd yazılmayıb. Qeyd itməyib — siyahıda saxlanılıb, xana qırmızı çərçivə ilə göstərilib.{% plural %}Bu jurnalda {{ n }} qeyd yazılmayıb. Qeydlər itməyib — siyahıda saxlanılıb, xanalar qırmızı çərçivə ilə göstərilib.{% endblocktrans %}</span>
+    <span>{% blocktrans trimmed with n=unwritten|length context "registrar.journal_unwritten" %}Bu jurnalda yazılmamış qeyd var: {{ n }}. Qeydlər itməyib — siyahıda saxlanılıb, xanalar qırmızı çərçivə ilə göstərilib.{% endblocktrans %}</span>
     <a href="{% url 'registrar:journal_unwritten' %}?q={{ offering.group.name|urlencode }}">{% trans "Siyahıya bax" context "registrar.journal_unwritten" %}</a>
 </div>
 {{ unwritten|json_script:"jd-unwritten-cells" }}

@@ -136855,3 +136855,257 @@ msgstr "%(target)s izinli IP listesinde (%(label)s). Engellemek için önce list
 msgctxt "registrar.lesson_hours_cap"
 msgid "Saatı dolmuş dərs tipi bağlıdır. Passiv dərs yazmaq üçün əvvəlcə «SAAT» xanasında «Passiv» seçin."
 msgstr "Saati dolan ders türü kapalıdır. Pasif ders yazmak için önce «SAAT» alanında «Pasif» seçin."
+
+msgctxt "registrar.journal_autosave"
+msgid "Diqqət: {n} qeyd hələ jurnala yazılmayıb. Səbəb «Yadda saxla» düyməsinin yanında göstərilib."
+msgstr "Dikkat: {n} kayıt henüz deftere yazılmadı. Nedeni «Kaydet» düğmesinin yanında gösteriliyor."
+
+msgctxt "registrar.journal_autosave"
+msgid "Hamısı jurnala yazılıb"
+msgstr "Hepsi deftere yazıldı"
+
+msgctxt "registrar.journal_autosave"
+msgid "Jurnal yüklənir… Bu yazı qalırsa, səhifəni yeniləyin."
+msgstr "Defter yükleniyor… Bu yazı kaybolmazsa sayfayı yenileyin."
+
+msgctxt "registrar.journal_autosave"
+msgid "Yoxlanıldı: bütün qeydlər jurnala yazılıb."
+msgstr "Kontrol edildi: tüm kayıtlar deftere yazıldı."
+
+msgctxt "registrar.journal_autosave"
+msgid "{n} qeyd HƏLƏ YAZILMAYIB"
+msgstr "{n} kayıt HENÜZ YAZILMADI"
+
+msgctxt "registrar.journal_autosave"
+msgid "{n} qeyd yazılmadı — «Yazılmamış qeydlər» siyahısında saxlanılıb"
+msgstr "{n} kayıt yazılmadı — «Yazılmamış kayıtlar» listesinde saklanıyor"
+
+msgctxt "registrar.journal_autosave"
+msgid "{n} qeyd yazılır…"
+msgstr "{n} kayıt yazılıyor…"
+
+msgctxt "registrar.journal_autosave"
+msgid "· Bu brauzer məlumatı cihazda saxlaya bilmir: «Hamısı jurnala yazılıb» görünənədək səhifədən çıxmayın."
+msgstr "· Bu tarayıcı veriyi cihazda saklayamıyor: «Hepsi deftere yazıldı» görünene kadar sayfadan çıkmayın."
+
+msgctxt "registrar.journal_idle"
+msgid "Bəzi qeydlər jurnala yazılmadı — onlar «Yazılmamış qeydlər» siyahısında saxlanılıb."
+msgstr "Bazı kayıtlar deftere yazılmadı — «Yazılmamış kayıtlar» listesinde saklanıyor."
+
+msgctxt "registrar.journal_tablock"
+msgid "Bu jurnal başqa vərəqdə açıqdır"
+msgstr "Bu defter başka bir sekmede açık"
+
+msgctxt "registrar.journal_tablock"
+msgid "Burada davam et"
+msgstr "Burada devam et"
+
+msgctxt "registrar.journal_tablock"
+msgid "Yazılanlar qarışmasın deyə jurnal eyni vaxtda yalnız bir vərəqdə doldurulur. «Burada davam et» basanda o biri vərəq yazdıqlarını yadda saxlayıb bağlanacaq."
+msgstr "Kayıtlar karışmasın diye defter aynı anda yalnızca bir sekmede doldurulur. «Burada devam et»e bastığınızda diğer sekme yazdıklarını kaydedip defteri kapatır."
+
+#, python-format
+msgctxt "registrar.journal_unwritten"
+msgid "%(n)s qeyd jurnal qaydası ilə yazılmadı."
+msgstr "%(n)s kayıt defter kuralı nedeniyle yazılmadı."
+
+#, python-format
+msgctxt "registrar.journal_unwritten"
+msgid "%(n)s qeyd jurnala yazıldı."
+msgstr "%(n)s kayıt deftere yazıldı."
+
+#, python-format
+msgctxt "registrar.journal_unwritten"
+msgid "%(n)s sətir bağlandı."
+msgstr "%(n)s satır kapatıldı."
+
+#, python-format
+msgctxt "registrar.journal_unwritten"
+msgid "%(n)s xanada artıq başqa qeyd var — üzərinə yazılmadı."
+msgstr "%(n)s hücrede zaten başka bir kayıt var — üzerine yazılmadı."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Axtar"
+msgstr "Ara"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Bağlanıb"
+msgstr "Kapatıldı"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Bu jurnala yazmaq icazəsi yoxdur"
+msgstr "Bu deftere yazma izni yok"
+
+#, python-format
+msgctxt "registrar.journal_unwritten"
+msgid "Bu jurnalda yazılmamış qeyd var: %(n)s. Qeydlər itməyib — siyahıda saxlanılıb, xanalar qırmızı çərçivə ilə göstərilib."
+msgstr "Bu defterde yazılmamış kayıt var: %(n)s. Kayıtlar kaybolmadı — listede saklanıyor, hücreler kırmızı çerçeveyle gösteriliyor."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Dərs"
+msgstr "Ders"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Göndərdiyiniz, amma jurnala düşməyən qeydlər. Onlar itməyib — RİM bu siyahıdan bərpa edə bilər."
+msgstr "Gönderdiğiniz ama deftere düşmeyen kayıtlar. Kaybolmadılar — RİM bu listeden geri yükleyebilir."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Göndərilən bütün qeydlər jurnaldadır."
+msgstr "Gönderilen tüm kayıtlar defterde."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Hamısını seç"
+msgstr "Tümünü seç"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Jurnal"
+msgstr "Defter"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Jurnal bağlıdır"
+msgstr "Defter kapalı"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Jurnala yaz"
+msgstr "Deftere yaz"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Jurnalda indi"
+msgstr "Defterde şu an"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Jurnallar siyahısı"
+msgstr "Defter listesi"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Köhnə dərs üçün səbəb yazılmayıb"
+msgstr "Geçmiş ders için neden yazılmadı"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Lazım deyil"
+msgstr "Gerekli değil"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Midterm balını İmtahan Mərkəzi yazır."
+msgstr "Midterm puanını Sınav Merkezi yazar."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Müəllim"
+msgstr "Öğretim elemanı"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Müəllim, qrup, fənn və ya tələbə"
+msgstr "Öğretim elemanı, grup, ders veya öğrenci"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Müəllimin göndərdiyi, amma jurnala düşməyən davamiyyət və ballar. Qeyd sonradan yazılanda sətir özü bağlanır."
+msgstr "Öğretim elemanının gönderdiği ama deftere düşmeyen yoklama ve puanlar. Kayıt sonradan yazılınca satır kendiliğinden kapanır."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Müəllimin yazdığı"
+msgstr "Öğretim elemanının yazdığı"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Qayda ilə yazılmayıb"
+msgstr "Kural gereği yazılmadı"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Server xətası"
+msgstr "Sunucu hatası"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Seçilib:"
+msgstr "Seçildi:"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Seçilən qeydlər müəllimin yazdığı kimi jurnala yazılacaq. Davam edilsin?"
+msgstr "Seçilen kayıtlar öğretim elemanının yazdığı gibi deftere yazılacak. Devam edilsin mi?"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Seçilən sətirlər jurnala yazılmadan bağlanacaq. Davam edilsin?"
+msgstr "Seçilen satırlar deftere yazılmadan kapatılacak. Devam edilsin mi?"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Siyahıya bax"
+msgstr "Listeye bak"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Səbəb"
+msgstr "Neden"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Sətir seçilməyib."
+msgstr "Satır seçilmedi."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Tələbə"
+msgstr "Öğrenci"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Vaxt"
+msgstr "Zaman"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Vəziyyət"
+msgstr "Durum"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Xana başqa vərəqdə və ya kompüterdə dəyişdirilib"
+msgstr "Hücre başka bir sekmede veya bilgisayarda değiştirildi"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Yazılmamış qeyd yoxdur"
+msgstr "Yazılmamış kayıt yok"
+
+#, python-format
+msgctxt "registrar.journal_unwritten"
+msgid "Yazılmamış qeydin bərpası — müəllim: %(names)s"
+msgstr "Yazılmamış kaydın geri yüklenmesi — öğretim elemanı: %(names)s"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Yazılmamış qeydlər"
+msgstr "Yazılmamış kayıtlar"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Yazılmayıb"
+msgstr "Yazılmadı"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Yazılmayıb: {value} — {author}, {at}. Səbəb: {reason}"
+msgstr "Yazılmadı: {value} — {author}, {at}. Neden: {reason}"
+
+msgctxt "registrar.journal_unwritten"
+msgid "{n} jurnal qeydi qayda ilə yazılmadı, amma itməyib — «Yazılmamış qeydlər» siyahısında saxlanılıb."
+msgstr "{n} defter kaydı kural nedeniyle yazılmadı ama kaybolmadı — «Yazılmamış kayıtlar» listesinde saklanıyor."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Əvvəl göndərilməmiş {n} jurnal qeydi indi jurnala yazıldı."
+msgstr "Daha önce gönderilmemiş {n} defter kaydı şimdi deftere yazıldı."
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Davamiyyət / bal"
+msgstr "Yoklama / puan"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Lazım deyil"
+msgstr "Gerekli değil"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "RİM bərpa edib"
+msgstr "RİM geri yükledi"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Sonradan yazılıb"
+msgstr "Sonradan yazıldı"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "yazılmamış jurnal qeydi"
+msgstr "yazılmamış defter kaydı"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "yazılmamış jurnal qeydləri"
+msgstr "yazılmamış defter kayıtları"
+
+msgctxt "registrar.model.journal_unwritten"
+msgid "Midterm balı"
+msgstr "Midterm puanı"
