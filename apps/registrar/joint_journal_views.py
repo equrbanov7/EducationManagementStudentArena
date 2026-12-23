@@ -12,6 +12,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from core import form_drafts
+
 from . import gradebook, joint_journal, journal_mark_version, schedule
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .journal_shares import journal_scope
@@ -156,11 +158,14 @@ def detail(request, source_row_id, kind):
                     slot_signature=joint_journal._signature(slot),
                 )
                 messages.success(request, "Birgə dərs bütün qrupların jurnalına əlavə edildi.")
+                form_drafts.mark_saved(request)
             elif request.POST.get("action") == "save_marks":
                 report = joint_journal.save_marks(**args, entries=_entries(request.POST), request=request)
                 refused = report["locked_cells"]
+                if not (refused or report["conflict_cells"]):
+                    form_drafts.mark_saved(request)
                 # QA 2026-12-18: heç nə yazılmayıbsa yaşıl «yadda saxlanıldı» yox — xəbərdarlıq + ilk xananın səbəbi.
-                if report["written"] or not refused:
+                if report["written"] or not (refused or report["conflict_cells"]):
                     messages.success(request, f"Birgə jurnal yadda saxlanıldı ({report['written']} xana).")
                 elif refused:
                     messages.warning(

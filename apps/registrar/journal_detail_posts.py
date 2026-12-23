@@ -17,6 +17,8 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from core import form_drafts
+
 from . import grade_audit, gradebook
 from . import journal_mark_version as mark_version
 from . import lesson_hours_cap, schedule
@@ -191,6 +193,7 @@ def handle_add_lesson(request, offering):
                 passive=passive,
             )
         messages.success(request, _("Dərs əlavə edildi."))
+        form_drafts.mark_saved(request)
     except gradebook.SlotTakenError as exc:
         messages.error(request, str(exc))
         return redirect(journal_lesson_prefill.lesson_url(offering, exc.lesson))

@@ -66,13 +66,14 @@
         }
         fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
             .then(function (r) {
-                return r.ok ? r.json() : [];
+                if (!r.ok) throw new Error("rooms " + r.status);
+                return r.json();
             })
             .then(function (data) {
                 _cache = Array.isArray(data) ? data : [];
             })
             .catch(function () {
-                _cache = [];
+                // Siyahı gəlmədi: keş boş saxlanılmır — növbəti açılışda yenidən istənilir.
             })
             .finally(function () {
                 var queued = _pending || [];
@@ -122,6 +123,15 @@
             sel.appendChild(opt);
             if (room.id === keepId) found = true;
         });
+        // REDAKTƏ: dərsin otağı siyahıda yoxdursa (siyahı gəlmədi / otaq deaktiv edilib) seçim itmir — əvvəl sahə
+        // boş qalırdı və yalnız mövzunu düzəldən müəllim dərsin otağını silirdi (2026-12-23).
+        if (keepId && !found && modal.dataset.jdRoomMode === "edit") {
+            var kept = document.createElement("option");
+            kept.value = keepId;
+            kept.textContent = modal.dataset.currentRoomLabel || "…";
+            sel.appendChild(kept);
+            found = true;
+        }
         // ⚠️ Native <option>-lar dəyişdi — `data-bootstrap-select` vidceti menyunu
         // YALNIZ ilkin qurulanda oxuyur; `refresh` olmasa müəllim korpus seçəndə
         // otaq siyahısı boş qalırdı (sahib şikayəti 2026-09-20).

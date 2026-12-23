@@ -37,3 +37,13 @@
 .jd2-fe-field textarea:required {
     border-color: var(--jd-fe-icon, #2563eb);
 }
+
+/* «Səbəb yaz (N)» — vəziyyət zolağında; pəncərə bağlanıb, qeydlər səbəb gözləyir (sahib 2026-12-23) */
+.jd2-fe-reopen {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px;
+    border: 1px solid var(--ems-danger-600, #dc2626); border-radius: var(--ems-r-pill);
+    background: var(--ems-danger-600, #dc2626); color: #fff; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+}
+.jd2-fe-reopen[hidden] { display: none; }
+.jd2-fe-reopen:hover { background: var(--ems-danger-700, #b91c1c); }
+.jd2-fe-reopen:focus-visible { outline: 2px solid var(--ems-primary-300); outline-offset: 2px; }

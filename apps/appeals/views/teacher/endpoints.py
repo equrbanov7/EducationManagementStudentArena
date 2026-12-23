@@ -16,6 +16,7 @@ from django.utils.dateparse import parse_date
 from django.utils.translation import pgettext
 
 from apps.exams.public import is_exam_center_user
+from core import form_drafts
 from core.helpers import REVIEW_EDIT_LOCK_WINDOW
 from core.permissions import is_superadmin_user, request_has_permission
 from core.search_text import tolerant_q
@@ -459,6 +460,7 @@ def review_appeal(request, appeal_id):
                     }
                 )
             messages.success(request, success_text)
+            form_drafts.mark_saved(request)
             return redirect(dashboard_url)
 
         # Validasiya səhvi

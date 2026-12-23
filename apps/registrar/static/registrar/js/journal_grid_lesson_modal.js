@@ -148,6 +148,24 @@
                 })
             );
         }
+        // Pəncərənin gördüyü dəyərlər (server: lesson_edit_version.py) — toxunulmamış sahə başqa vərəqin yazısını
+        // əvəz etmir, eyni sahəni başqası dəyişibsə server deyir. Açarlar serverdəki sahə adlarıdır.
+        var seenField = form.querySelector("[data-jd-lesson-seen]");
+        if (seenField) {
+            seenField.value = editing
+                ? JSON.stringify({
+                      topic: editData.topic || "",
+                      date: editData.date || "",
+                      time: editData.start && editData.end ? editData.start + "|" + editData.end : "",
+                      kind: editData.kind || "",
+                      hours: editData.hours || "",
+                      instructor: editData.instructor || "",
+                      room: editData.room || "",
+                      lab_group: editData.labGroup || "",
+                      seminar_group: editData.seminarGroup || "",
+                  })
+                : "";
+        }
         // Korpus → otaq kaskadı ayrı modula (journal_lesson_room.js) buradan xəbər verilir.
         modal.dispatchEvent(new CustomEvent("jd:lesson-modal-open", { detail: editData || null, bubbles: true }));
         // Sənədli düzəliş sahələri (İKT): yalnız KİLİDLİ dərs redaktəsində — PDF

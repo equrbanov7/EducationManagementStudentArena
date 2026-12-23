@@ -56,7 +56,7 @@ server tərəfdə clamp olunur, qeyd pəncərədən sonra dondurulur.{% endcomme
                                 data-enrollment="{{ row.enrollment.id }}"
                                 data-student="{{ row.student|journal_name }}"
                                 data-topic="{{ row.work.topic }}"
-                                data-score="{% if row.work.score is not None %}{{ row.work.score|floatformat:'-2' }}{% endif %}"
+                                data-score="{% if row.work.score is not None %}{{ row.work.score|floatformat:'-2u' }}{% endif %}"
                                 data-date="{% if row.work.submitted_on %}{{ row.work.submitted_on|date:'Y-m-d' }}{% endif %}"
                                 title="{% blocktrans with w=mark_edit_window_label context 'registrar.journal' %}Redaktə (pəncərə: {{ w }}){% endblocktrans %}">✎</button>
                         {% else %}
@@ -77,6 +77,9 @@ server tərəfdə clamp olunur, qeyd pəncərədən sonra dondurulur.{% endcomme
         <div class="jd2-cw-formtitle" data-jd-cw-formtitle>{% trans "Yeni kurs işi" context "registrar.journal" %}</div>
         <form method="post" action="{% url 'registrar:journal_coursework_save' offering.id %}" data-jd-cw-form data-ems-draft="coursework" data-ems-draft-cells>
             {% csrf_token %}
+            {# Bu səhifənin gördüyü qeydlər — köhnə vərəq yeni qeydi əvəz etmir (coursework_save.py, sahib 2026-12-23). #}
+            <input type="hidden" name="cw_filled" value="" data-jd-cw-filled>
+            {% for row in coursework_rows %}<input type="hidden" name="cwseen__{{ row.enrollment.id }}" value="{{ row.seen }}">{% endfor %}
             <div class="jd2-field">
                 <span class="jd2-field-label">{% trans "TƏLƏBƏ" context "registrar.journal" %}</span>
                 <div class="bootstrap-single-select">
@@ -86,7 +89,7 @@ server tərəfdə clamp olunur, qeyd pəncərədən sonra dondurulur.{% endcomme
                             data-live-search-empty="{% trans 'Uyğun tələbə yoxdur' context 'registrar.journal' %}">
                         <option value="">{% trans "Seçin…" context "registrar.journal" %}</option>
                         {% for row in coursework_rows %}
-                        <option value="{{ row.enrollment.id }}" {% if row.locked and not can_override_lessons %}disabled{% endif %}>{{ row.student|journal_name }}{% if row.work %} ✓{% endif %}</option>
+                        <option value="{{ row.enrollment.id }}"{% if row.work %} data-cw-topic="{{ row.work.topic }}" data-cw-score="{% if row.work.score is not None %}{{ row.work.score|floatformat:'-2u' }}{% endif %}" data-cw-date="{% if row.work.submitted_on %}{{ row.work.submitted_on|date:'Y-m-d' }}{% endif %}"{% endif %} {% if row.locked and not can_override_lessons %}disabled{% endif %}>{{ row.student|journal_name }}{% if row.work %} ✓{% endif %}</option>
                         {% endfor %}
                     </select>
                 </div>

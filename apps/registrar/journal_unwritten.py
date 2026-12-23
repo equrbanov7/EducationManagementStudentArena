@@ -416,21 +416,41 @@ def visible_rows(user, organization):
 
 
 def open_cells(user, offering) -> list[dict]:
-    """Jurnalın içində işarələnən xanalar: müəllimə öz yazılmamış qeydləri, RİM-ə hamınınkı."""
-    rows = (
+    """Jurnalın içində işarələnən xanalar: müəllimə öz yazılmamış qeydləri, RİM-ə hamınınkı.
+
+    Açıq sətri olmayan jurnalda (adi hal) TƏK yüngül sorğu gedir. ``value`` / ``seen`` / ``age`` — müəllimin öz qeydini
+    başqa cihazdan səbəblə yenidən göndərməsi üçün (``journal_unwritten_banner.js``)."""
+    from .journal_names import journal_student_name
+    from .models import JournalUnwrittenCell
+
+    if not JournalUnwrittenCell.objects.filter(offering=offering, resolved_at__isnull=True).exists():
+        return []
+    rows = list(
         visible_rows(user, offering.organization)
         .filter(offering=offering, resolved_at__isnull=True)
-        .select_related("author")
+        .select_related("author", "enrollment__student__profile")
         .order_by("last_at")[:500]
     )
+    order: dict = {}
+    for row in rows:
+        order.setdefault((row.target_label, row.target_id), len(order))
+    rows.sort(key=lambda row: order[row.target_label, row.target_id])  # zolaqda dərs üzrə qruplaşır
+    now = timezone.now()
     return [
         {
+            "id": str(row.pk),
             "key": f"{row.target_id}__{row.enrollment_id}",
             "kind": row.kind,
             "text": value_text(row.kind, row.value),
             "author": (row.author.get_full_name() or row.author.username) if row.author else "",
             "reason": reason_label(row),
             "at": timezone.localtime(row.last_at).strftime("%d.%m.%Y %H:%M"),
+            "label": row.target_label,
+            "student": journal_student_name(row.enrollment.student),
+            "mine": row.author_id == user.pk,
+            "value": row.value,
+            "seen": row.seen_value,
+            "age": max(0, int((now - row.last_at).total_seconds())),
         }
         for row in rows
     ]

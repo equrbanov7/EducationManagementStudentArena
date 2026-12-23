@@ -24,6 +24,7 @@ from apps.exams.services.import_media import bind_import_manifest, clear_stash, 
 from apps.exams.services.question_bank_attach import _question_fingerprint, accessible_banks
 from apps.exams.services.visual_import_upload import prepare_question_upload
 from apps.exams.views.teacher.workbench_paste import paste_context, paste_image_response, requested_paste_action
+from core import form_drafts
 from core.tenancy import get_request_organization
 
 from ._shared import (
@@ -259,6 +260,7 @@ def bank_question_add(request, bank_id):
                     form.create_options(question)
             if is_modal:
                 return JsonResponse({"success": True, "question_id": question.id})
+            form_drafts.mark_saved(request)
             return redirect("exams:question_bank_detail", bank_id=bank.id)
         if is_modal:
             return JsonResponse(
@@ -303,6 +305,7 @@ def bank_question_edit(request, bank_id, question_id):
                     form.save_options(updated)
             if is_modal:
                 return JsonResponse({"success": True, "question_id": updated.id})
+            form_drafts.mark_saved(request)
             return redirect("exams:question_bank_detail", bank_id=bank.id)
         if is_modal:
             return JsonResponse(

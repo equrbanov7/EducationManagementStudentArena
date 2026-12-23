@@ -22,7 +22,7 @@ from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 
-from apps.registrar import final_results_store, grade_audit
+from apps.registrar import final_results_store, grade_audit, selfwork_version
 from apps.registrar import selfwork_points as rules
 from apps.registrar import selfwork_structure as structure
 from apps.registrar.gradebook import journal_is_locked, mark_edit_window
@@ -220,7 +220,7 @@ def set_selfwork_mark(
 
 
 @transaction.atomic
-def set_selfwork_marks(*, offering, cells, by_user=None, allow_locked=False) -> tuple[int, int]:
+def set_selfwork_marks(*, offering, cells, by_user=None, allow_locked=False, report=None) -> tuple[int, int]:
     """Lövhə POST-u: bütün xanalar BİR paketdə — ``(qəbul olunan, qəbul olunmayan)``.
 
     Hər xananın qaydası ``set_selfwork_mark`` ilə EYNİDİR (çeklist/bal, «ikinci bal
@@ -230,7 +230,10 @@ def set_selfwork_marks(*, offering, cells, by_user=None, allow_locked=False) -> 
     tələbə SELECT-i və ayrıca audit sətri gedirdi — dəyişməyən lövhə ~1200, ilk yazı
     ~1700 sorğu. İndi: açılış kilidi → qeydiyyatlar (tələbə ilə) → işarələr, hər biri
     TƏK sorğu, toplu INSERT/UPDATE və TƏK aqreqat audit sətri (jurnal yazısı kimi).
-    ``cells``: ``{"topic_id", "enrollment_id", "done", "points"?}`` (``points`` yoxdursa UNSET)."""
+    ``cells``: ``{"topic_id", "enrollment_id", "done", "points"?}`` (``points`` yoxdursa UNSET).
+
+    ``report`` (``cell_save_report.empty``) verilibsə «gördüyüm dəyər» yoxlanır (``selfwork_version``: köhnə vərəq yeni
+    balı əvəz etmir) və yazılmayan xanalar tələbə + səbəblə oraya düşür (sahib 2026-12-23)."""
     cells = list(cells)
     if not cells:
         return 0, 0
@@ -261,18 +264,38 @@ def set_selfwork_marks(*, offering, cells, by_user=None, allow_locked=False) -> 
     now = timezone.now()
     created, updated, changes = {}, {}, []
     accepted = rejected = 0
+
+    def refuse(cell, reason):
+        nonlocal rejected
+        rejected += 1
+        if report is not None:
+            report["skipped"].append({"enrollment_id": cell.get("enrollment_id"), "reason": reason})
+
     for topic_pk, enrollment_pk, cell in parsed:
         topic, enrollment = topics.get(topic_pk), enrollments.get(enrollment_pk)
         if topic is None or enrollment is None:
-            rejected += 1
+            if report is None or cell.get("done"):
+                refuse(cell, "gone")
             continue
         key = (topic.pk, enrollment.pk)
         mark = marks.get(key)
         target = _target(topic, mark, cell.get("done"), cell.get("points", UNSET))
         if target is None:
             rejected += 1
+            if report is not None:
+                report["rejected"] += 1  # bal etibarsızdır
             continue
         new_done, new_points = target
+        if report is not None:
+            decision = selfwork_version.verdict(cell, topic, mark, new_done, new_points)
+            if decision == selfwork_version.CONFLICT:
+                current = selfwork_version.current_text(mark, topic)
+                report["conflicts"].append({"enrollment_id": cell.get("enrollment_id"), "current": current})
+                rejected += 1
+                continue
+            if decision == selfwork_version.UNCHANGED:
+                accepted += 1
+                continue
         if mark is None:
             if not new_done:
                 accepted += 1  # onsuz da yoxdur
@@ -296,10 +319,10 @@ def set_selfwork_marks(*, offering, cells, by_user=None, allow_locked=False) -> 
                 continue
             if not allow_locked and rules.is_graded(mark):
                 if mark.source == rules.SOURCE_SUBJECT_FOLDER:
-                    rejected += 1  # fənn qovluğu balı — yalnız sənədli düzəliş
+                    refuse(cell, "exam")  # fənn qovluğu balı — yalnız sənədli düzəliş
                     continue
                 if (now - mark.updated_at) > mark_edit_window():
-                    rejected += 1  # verilmiş işi 2 saatdan sonra geri almaq/dəyişmək olmaz
+                    refuse(cell, "locked")  # verilmiş işi 2 saatdan sonra geri almaq/dəyişmək olmaz
                     continue
             old = audit_value(mark, topic)
             mark.done = new_done
@@ -326,6 +349,8 @@ def set_selfwork_marks(*, offering, cells, by_user=None, allow_locked=False) -> 
         )
     final_results_store.touch_enrollments({mark.enrollment_id for mark in [*created.values(), *updated.values()]})
     grade_audit.log_grade_changes(offering=offering, by_user=by_user, kind="component", changes=changes)
+    if report is not None:
+        report["changed"] = len(changes)
     return accepted, rejected
 
 

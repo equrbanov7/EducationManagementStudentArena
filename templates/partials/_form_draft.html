@@ -3,11 +3,13 @@
 `static/js/core/form_draft.js` `form[data-ems-draft]` / `[data-ems-draft]` konteynerlərini brauzerdə saxlayır və
 bərpa edir; `EMSCore.offlineMessage()` (core/http.js) AJAX göndərişi alınmayanda mətni buradan oxuyur.
 Yalnız daxil olmuş istifadəçiyə render olunur; `data-user` qaralama açarındadır (bir brauzerdə iki hesab qarışmasın).
+`data-saved` — serverin yazdığı göndərişlərin nömrələri (`core/form_drafts.py`): qaralama yalnız onda silinir.
 Mətnlər data-atributlardadır (xarici JS şablondan keçmir; CSP — inline yoxdur).
 {% endcomment %}<div hidden data-ems-draft-i18n
      data-user="{{ request.user.pk }}"
+     data-saved="{{ request.session.ems_drafts_saved|default:''|join:' ' }}"
      data-msg-restored="{% trans 'Saxlanılmamış qaralama bərpa olundu' context 'core.offline' %}"
      data-msg-skipped="{% trans '{n} xananın dəyəri bu müddətdə başqa yerdə dəyişdirilib — həmin xanalara yazdığınız bərpa olunmadı, yoxlayın' context 'core.offline' %}"
      data-msg-discard="{% trans 'Ləğv et' context 'core.offline' %}"
      data-msg-offline-request="{% trans 'İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin.' context 'core.offline' %}"></div>
-<script src="{% static 'js/core/form_draft.js' %}?v=20261223-1"></script>
+<script src="{% static 'js/core/form_draft.js' %}?v=20261223-3"></script>

@@ -15,7 +15,7 @@ from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 
-from apps.registrar import entry_standard, final_results_store, grade_audit, language_level_grading
+from apps.registrar import entry_standard, grade_audit, language_level_grading
 from apps.registrar import selfwork_points as selfwork_points_rules
 from apps.registrar.models import (
     AssessmentComponent,
@@ -25,6 +25,7 @@ from apps.registrar.models import (
     LessonMark,
 )
 
+from .component_score_rows import _component_change, _flush_component_scores, _parse_finite, skip
 from .gradebook import _to_decimal, journal_is_locked, mark_edit_window  # noqa: F401
 
 _INTEGER = Decimal("1")
@@ -303,6 +304,7 @@ def save_component_scores(
     require_all=False,
     fail_closed_audit=False,
     report=False,
+    skipped=None,
 ):
     """Persist per-(component, enrollment) scores. ``entries`` = list of
     ``{"component_id", "enrollment_id", "score"}``. Lock-aware + tenant-safe.
@@ -319,6 +321,9 @@ def save_component_scores(
     («abc», «NaN», «Infinity») əvvəl 0-a, 500-ə və ya maksimuma çevrilirdi. İndi
     həmin xana YAZILMIR (mövcud bal toxunulmaz qalır) və ``rejected`` sayına düşür;
     ``report=True`` → ``{"written", "rejected"}``.
+
+    ``skipped`` (siyahı, 2026-12-23) — qayda ilə YAZILMAYAN dəyişikliklər bura əlavə olunur
+    (``{"enrollment_id", "reason"}``, bax ``component_score_rows.skip``) ki, çağıran «uğurlu» deməsin.
     """
     from contextlib import nullcontext
 
@@ -393,6 +398,7 @@ def save_component_scores(
                         "Komponent balı sətrinin hədəfi bu jurnal üçün etibarlı deyil.",
                         code="component_score_batch_rejected",
                     )
+                skip(skipped, entry, "gone")
                 continue
             target = (component.id, enrollment.id)
             if require_all:
@@ -411,6 +417,7 @@ def save_component_scores(
                         "Midterm/kollokvium balı yalnız İmtahan Mərkəzinin açıq pəncərəsindən yazıla bilər.",
                         code="component_score_batch_rejected",
                     )
+                skip(skipped, entry, "locked", state.get(target))
                 continue
             existing = state.get(target)
             if existing is not None and existing.exam_source:
@@ -421,6 +428,7 @@ def save_component_scores(
                         "Midterm balı imtahandan avtomatik yazılıb — əl ilə dəyişmək olmaz.",
                         code="component_score_batch_rejected",
                     )
+                skip(skipped, entry, "exam", existing)
                 continue
             if (
                 not bypass_edit_window
@@ -433,6 +441,7 @@ def save_component_scores(
                         "Komponent balının redaktə müddəti bitib.",
                         code="component_score_batch_rejected",
                     )
+                skip(skipped, entry, "locked", existing)
                 continue  # komponent balı da 2 saatdan sonra toxunulmazdır (kollokvium istisna — pəncərə)
             old_score = existing.score if existing else None
             raw = entry.get("score")
@@ -524,41 +533,6 @@ def save_component_scores(
 
         _tx.on_commit(lambda: jn.send_journal_events(offering=offering, events=notify_events))
     return {"written": written, "rejected": rejected} if report else written
-
-
-def _flush_component_scores(*, to_delete, to_create, to_update, now):
-    """Toplu yazı: silinənlər → yeni sətirlər (bir INSERT) → mövcud sətirlər (bir UPDATE).
-
-    ``update_or_create`` mövcud sətri HƏR dəfə yenidən yazırdı (bal dəyişməsə də —
-    ``entered_by``/``updated_at``); bu davranış saxlanılır, sadəcə bir sorğu ilə.
-    ``bulk_update`` ``auto_now``-u özü qoymur — ``updated_at`` burada təyin olunur."""
-    if to_delete:
-        ComponentScore.objects.filter(pk__in=to_delete).delete()
-    if to_create:
-        ComponentScore.objects.bulk_create(to_create)
-    if to_update:
-        for score in to_update:
-            score.updated_at = now
-        ComponentScore.objects.bulk_update(to_update, ["score", "entered_by", "updated_at"])
-    final_results_store.touch_enrollments({score.enrollment_id for score in [*to_create, *to_update]})
-
-
-def _parse_finite(raw):
-    """J-03: bal mətni → sonlu ``Decimal``; rəqəm olmayan / NaN / Infinity → ``None``."""
-    try:
-        value = Decimal(str(raw).strip())
-    except (ArithmeticError, TypeError, ValueError):
-        return None
-    return value if value.is_finite() else None
-
-
-def _component_change(component, enrollment, old_score, new_score):
-    return {
-        "student": grade_audit.student_label(enrollment),
-        "item": component.name,
-        "old": grade_audit.score_repr(old_score),
-        "new": grade_audit.score_repr(new_score),
-    }
 
 
 def get_component_grid(offering):

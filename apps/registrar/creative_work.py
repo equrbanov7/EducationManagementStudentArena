@@ -27,6 +27,8 @@ KIND = "creative_work"
 COMPONENT_NAME = "Fərdi yaradıcılıq işi"
 #: Jurnal tabının açarı (``?jt=``).
 TAB = "yaradiciliq"
+#: Forma sahələri: yazılan bal və vərəqin gördüyü bal (``kollokvium_version`` qaydası).
+SCORE_PREFIX, SEEN_PREFIX = "crscore__", "crorig__"
 
 
 # ── Hesab köməkçiləri (``entry_standard`` və SQL güzgüləri) ──────────────────
@@ -160,28 +162,35 @@ def tab_context(offering) -> dict:
 
 
 def save(*, offering, post, by_user):
-    """POST ``crscore__<enrollment_id>`` → ``save_component_scores`` (redaktə müddəti + DB triggeri + audit).
+    """POST ``crscore__<enrollment_id>`` + ``crorig__`` («gördüyüm dəyər») → ``cell_save_report.save_scores``.
 
-    Qaytarır ``{"written", "rejected", "sent"}``. Boş xana müddət ərzində balı silir (digər jurnal balları kimi)."""
+    Qaytarır ``cell_save_report.empty`` açarları. Boş xana balı yalnız vərəq həmin xanada DOLU dəyər görübsə silir
+    (müddət ərzində); toxunulmamış xana heç nəyi dəyişmir (sahib 2026-12-23)."""
+    from . import cell_save_report
     from .gradebook import journal_is_locked
-    from .gradebook_components import save_component_scores
 
-    empty = {"written": 0, "rejected": 0, "sent": 0}
-    if not any(key.startswith("crscore__") for key in post) or journal_is_locked(offering):
-        return empty  # kilidli jurnalda komponent də yaradılmır
+    keys = [key for key in post if key.startswith(SCORE_PREFIX)]
+    if journal_is_locked(offering):
+        return cell_save_report.empty(sent=len(keys), closed=True)  # kilidli jurnalda komponent də yaradılmır
+    if not keys:
+        return cell_save_report.empty()
     component = ensure_component(offering)
     if component is None:
-        return empty
+        rows = [{"enrollment_id": key[len(SCORE_PREFIX) :], "reason": "gone"} for key in keys if post[key].strip()]
+        return cell_save_report.empty(sent=len(keys), skipped=rows)
     entries = []
-    for key, raw in post.items():
-        if not key.startswith("crscore__"):
-            continue
-        text = str(raw or "").strip().replace(",", ".")
-        entries.append({"component_id": str(component.id), "enrollment_id": key[len("crscore__") :], "score": text})
-    if not entries:
-        return empty
-    result = save_component_scores(offering=offering, entries=entries, by_user=by_user, report=True)
-    return {**result, "sent": len(entries)}
+    for key in keys:
+        enrollment_id = key[len(SCORE_PREFIX) :]
+        entry = {
+            "component_id": str(component.id),
+            "enrollment_id": enrollment_id,
+            "score": str(post[key] or "").strip().replace(",", "."),
+        }
+        seen = post.get(SEEN_PREFIX + enrollment_id)
+        if seen is not None:
+            entry["expected"] = seen
+        entries.append(entry)
+    return cell_save_report.save_scores(offering, entries, by_user=by_user)
 
 
 __all__ = [

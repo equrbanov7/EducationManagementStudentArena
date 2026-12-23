@@ -82,5 +82,18 @@ body:has(.ai-bot-btn) .jd2-savebar:has([data-jd-save-summary]) { padding-right: 
     border: 1px solid var(--ems-danger-600, #dc2626); border-radius: var(--ems-r-md, 10px);
     background: var(--ems-danger-bg, #fef2f2); color: var(--ems-danger-700, #b91c1c); font-size: 0.88rem; font-weight: 600;
 }
+.jd-unwritten[hidden], .jd-unwritten [hidden] { display: none; }
 .jd-unwritten a { color: inherit; text-decoration: underline; }
+.jd-unwritten__save {
+    min-height: 32px; padding: 0 14px; border: 0; border-radius: var(--ems-r-pill);
+    background: var(--ems-danger-600, #dc2626); color: #fff; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+}
+.jd-unwritten__save:hover { background: var(--ems-danger-700, #b91c1c); }
+.jd-unwritten__save:focus-visible { outline: 2px solid var(--ems-primary-300); outline-offset: 2px; }
+.jd-unwritten__details { flex: 1 1 100%; font-weight: 500; }
+.jd-unwritten__details summary { width: fit-content; cursor: pointer; font-weight: 600; }
+.jd-unwritten__details[open] { max-height: 220px; overflow: auto; }
+.jd-unwritten__lesson { margin-top: 6px; }
+.jd-unwritten__lesson ul { margin: 2px 0 0; padding-left: 18px; }
+.jd-unwritten__lesson small { opacity: 0.8; }
 html.jd-tab-locked body { overflow: hidden; }
