@@ -15,14 +15,21 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.dateparse import parse_date
 from django.utils.translation import gettext as _
 from django.utils.translation import pgettext
 from django.views.decorators.http import require_POST
 
+from core import form_drafts
 from core.http_ids import parse_uuid
 
-from . import gradebook, journal_extras, journal_full_edit, journal_share_guard
+from . import (
+    cell_save_report,
+    gradebook,
+    journal_extras,
+    journal_full_edit,
+    journal_share_guard,
+    lesson_edit_version,
+)
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .journal_access import offering_or_404 as scoped_offering_or_404
 from .journal_access import writable_offering_or_404
@@ -116,6 +123,8 @@ def lesson_action(request, offering_id, lesson_id):
     """Dərs sütunu: redaktə və ya silmə — yalnız yaranışdan 2 saat içində."""
     offering = _offering_or_404(request, offering_id)
     lesson = get_object_or_404(Lesson, pk=lesson_id, offering=offering)
+    # Sahib 2026-12-23: toxunulmamış sahələr POST-dan çıxır, başqa vərəqdə dəyişən sahə toqquşmadır.
+    request.POST, conflict = lesson_edit_version.merge(request.POST, lesson)
     # Bölünmüş jurnal (sahib 2026-10-26): pay sahibi yalnız öz növündəki / öz adına olan dərsə toxunur.
     denied = journal_share_guard.lesson_post_guard(request, offering, lesson)
     if denied is not None:
@@ -125,6 +134,9 @@ def lesson_action(request, offering_id, lesson_id):
     # do_delete=1 gələndə action-i silməyə çevir.
     if request.POST.get("do_delete") == "1":
         action = "delete_lesson"
+    if conflict and action == "update_lesson":
+        messages.error(request, conflict)
+        return _back(offering)
     # İKT Rəhbəri / superuser: 2 saatlıq pəncərə DAXİLİNDƏ keçmiş-tarix qadağasını
     # keçir (səhv açılmış dərsin tarixini/növünü düzəltmək üçün).
     override = bool(getattr(request.user, "is_superuser", False) or getattr(request.user, "is_ikt_rehber", False))
@@ -170,6 +182,7 @@ def lesson_action(request, offering_id, lesson_id):
             messages.error(request, audit_failure_message())
             return _back(offering)
         messages.success(request, pgettext(_FE_CTX, "Dərs %(n)s qeydi ilə birlikdə silindi.") % {"n": count})
+        form_drafts.mark_saved(request)
         return _back(offering)
 
     if action == "delete_lesson":
@@ -193,10 +206,12 @@ def lesson_action(request, offering_id, lesson_id):
                 messages.error(request, "; ".join(exc.messages))
                 return _back(offering)
             messages.success(request, _("Dərs sənədli əsasla silindi."))
+            form_drafts.mark_saved(request)
             return _back(offering)
         # Bura yalnız pəncərə AÇIQ olanda çatılır → `allow_locked` lazım deyil.
         if gradebook.delete_lesson(lesson=lesson, by_user=request.user, allow_locked=False):
             messages.success(request, _("Dərs silindi."))
+            form_drafts.mark_saved(request)
         else:
             messages.error(request, _("Dərs silinmədi — 2 saatlıq düzəliş pəncərəsi bitib."))
         return _back(offering)
@@ -241,25 +256,31 @@ def lesson_action(request, offering_id, lesson_id):
                 messages.error(request, locked_message())
                 return _back(offering)
             try:
-                corrections_service.apply_lesson_correction(
-                    lesson=lesson,
-                    new_date=request.POST.get("lesson_date") or None,
-                    new_kind=kind,
-                    new_hours=hours,
-                    new_start_time=start_time or "",
-                    new_end_time=end_time or "",
-                    new_topic=posted_topic(request.POST),
-                    new_instructor=instructor,
-                    reason=request.POST.get("correction_reason") or "",
-                    note=request.POST.get("correction_note") or "",
-                    document=request.FILES.get("correction_document"),
-                    by_user=request.user,
-                    request=request,
-                )
+                with transaction.atomic():
+                    lesson_edit_version.ensure_unchanged(lesson)
+                    corrections_service.apply_lesson_correction(
+                        lesson=lesson,
+                        new_date=request.POST.get("lesson_date") or None,
+                        new_kind=kind,
+                        new_hours=hours,
+                        new_start_time=start_time or "",
+                        new_end_time=end_time or "",
+                        new_topic=posted_topic(request.POST),
+                        new_instructor=instructor,
+                        reason=request.POST.get("correction_reason") or "",
+                        note=request.POST.get("correction_note") or "",
+                        document=request.FILES.get("correction_document"),
+                        by_user=request.user,
+                        request=request,
+                    )
             except ValidationError as exc:
                 messages.error(request, "; ".join(exc.messages))
                 return _back(offering)
+            except gradebook.LessonRuleError as exc:
+                messages.error(request, str(exc))
+                return _back(offering)
             messages.success(request, _("Dərs sənədli düzəlişlə yeniləndi."))
+            form_drafts.mark_saved(request)
             return _back(offering)
 
         # Otaq — yalnız sahə POST-da varsa toxunulur (boş dəyər = "otağı təmizlə").
@@ -296,6 +317,7 @@ def lesson_action(request, offering_id, lesson_id):
         before = journal_full_edit.lesson_snapshot(lesson) if full_bypass else None
         try:
             with transaction.atomic():  # data bərpasında dərs + səbəbli audit sətri birlikdə
+                lesson_edit_version.ensure_unchanged(lesson)
                 ok = gradebook.update_lesson(
                     lesson=lesson,
                     date=request.POST.get("lesson_date") or None,
@@ -335,6 +357,7 @@ def lesson_action(request, offering_id, lesson_id):
             return _back(offering)
         if ok:
             messages.success(request, _("Dərs yeniləndi."))
+            form_drafts.mark_saved(request)
         else:
             messages.error(request, _("Dərs yenilənmədi — 2 saatlıq düzəliş pəncərəsi bitib."))
         return _back(offering)
@@ -406,19 +429,25 @@ def kollokvium_save(request, offering_id):
         messages.error(request, closed)
         return _back(offering, "kollokvium")
 
-    result = kv.save(offering, entries, by_user=request.user)  # «gördüyüm dəyər» yoxlaması + yazı, bir kilid altında
-    written, rejected, conflicts = result["written"], result["rejected"], result["conflict_cells"]
+    if gradebook.journal_is_locked(offering):  # vərəq açıq ikən bağlanıb — «(0 xana)» uğur deyil (sahib 2026-12-23)
+        if autosave:
+            return journal_autosave.refused(_("Jurnal bağlıdır — dəyişikliklər yazılmadı."), code="locked")
+        cell_save_report.closed(request)
+        return _back(offering, "kollokvium")
+    skipped = []
+    # «gördüyüm dəyər» yoxlaması + yazı, bir kilid altında
+    result = kv.save(offering, entries, by_user=request.user, skipped=skipped)
     if autosave:
         extra = language_business_grading.autosave_extra(offering, components, teacher, entries)
         return journal_autosave.saved(blocked=blocked, **extra, **result)
-    if conflicts:
-        messages.warning(request, kv.conflict_message(len(conflicts)))
-    from .journal_finals import warn_rejected_scores
-
-    warn_rejected_scores(request, rejected)  # J-03: rəqəm olmayan xana 0-a çevrilmir
     if blocked:
         messages.warning(request, _("Pəncərəsi bağlı olan sütunların balı yazılmadı."))
-    messages.success(request, _("%(title)s balları yadda saxlanıldı (%(n)s xana).") % {"title": title, "n": written})
+    cell_save_report.notify(
+        request,
+        offering,
+        cell_save_report.from_versioned(result, skipped),
+        lambda n: _("%(title)s balları yadda saxlanıldı (%(n)s xana).") % {"title": title, "n": n},
+    )
     return _back(offering, "kollokvium")
 
 
@@ -430,7 +459,7 @@ def selfwork_action(request, offering_id):
     Xana sahələri: ``sw__<topic>__<enrollment>`` = 0|1 (çeklist mövzusu) və
     ``swp__<topic>__<enrollment>`` = «» | 1…max (bal strukturlu mövzu; lövhə TAM bal
     təklif edir — kəsr yalnız fənn qovluğundan / sənədli düzəlişdən gəlir)."""
-    from apps.registrar import selfwork_marks, selfwork_structure
+    from apps.registrar import selfwork_marks, selfwork_structure, selfwork_version
     from core.academic_rules import selfwork_active_for_offering
 
     offering = _offering_or_404(request, offering_id)
@@ -471,10 +500,13 @@ def selfwork_action(request, offering_id):
 
     if action == "add_topic":
         topic = journal_extras.add_selfwork_topic(offering=offering, title=request.POST.get("topic_title"))
-        if topic is None:
+        if topic is None and gradebook.journal_is_locked(offering):
+            cell_save_report.closed(request)
+        elif topic is None:
             messages.error(request, _("Mövzu əlavə olunmadı (boş ad və ya limit doldu)."))
         else:
             messages.success(request, _("Sərbəst iş mövzusu əlavə edildi."))
+            form_drafts.mark_saved(request)
         return _back(offering, "serbest")
 
     if action == "delete_topic":
@@ -494,106 +526,11 @@ def selfwork_action(request, offering_id):
             messages.error(request, _("Mövzu silinmədi — jurnal bağlıdır."))
         return _back(offering, "serbest")
 
-    # İşarə / bal dəyişiklikləri: sw__<topic_id>__<enrollment_id> = 0|1, swp__… = «»|1…max
-    # Lövhə bütün xanaları göndərir — TƏK paketdə yazılır (qayda xana-xana eynidir).
-    cells = []
-    for key, raw in request.POST.items():
-        parts = key.split("__", 2)
-        if len(parts) != 3 or parts[0] not in ("sw", "swp"):
-            continue
-        # Lövhə yalnız TAM bal təklif edir (+ cari kəsr bal dəyişməz qalsın deyə);
-        # dəyər servis qatında yoxlanır (0 < bal ≤ max, ən çoxu bir onluq).
-        cell = {
-            "topic_id": parts[1],
-            "enrollment_id": parts[2],
-            "done": raw == "1" if parts[0] == "sw" else bool((raw or "").strip()),
-        }
-        if parts[0] == "swp":
-            cell["points"] = (raw or "").strip()
-        cells.append(cell)
-    # allow_locked=False — pəncərə bitibsə → sənədli düzəliş rejimi
-    _changed, skipped = journal_extras.set_selfwork_marks(
-        offering=offering, cells=cells, by_user=request.user, allow_locked=False
+    # İşarə / bal dəyişiklikləri: sw__<topic_id>__<enrollment_id> = 0|1, swp__… = «»|1…max — TƏK paketdə.
+    cell_save_report.notify(
+        request,
+        offering,
+        selfwork_version.save(offering, request.POST, by_user=request.user),
+        lambda _n: _("Sərbəst iş işarələri yadda saxlanıldı."),
     )
-    if skipped:
-        messages.warning(
-            request,
-            pgettext(
-                "registrar.selfwork",
-                "Bəzi xanalar dəyişilmədi — geri alma pəncərəsi bitib, bal fənn qovluğundandır və ya bal etibarsızdır.",
-            ),
-        )
-    else:
-        messages.success(request, _("Sərbəst iş işarələri yadda saxlanıldı."))
     return _back(offering, "serbest")
-
-
-@login_required
-@require_POST
-def coursework_save(request, offering_id):
-    """Kurs işi tabı.
-
-    İki format dəstəklənir: mockup formu (``cw_enrollment``/``cw_topic``/
-    ``cw_score``/``cw_date`` — bir tələbə) və toplu ``cwtopic__<id>`` sahələri."""
-    from core.academic_rules import coursework_active_for_offering
-
-    offering = _offering_or_404(request, offering_id)
-    # Sahib 2026-10-11: kurs işi söndürülən dövrdə gizli UI-dan yan keçən yazı da yoxdur (data toxunulmur).
-    if not coursework_active_for_offering(offering):
-        raise Http404
-    blocked = _corrector_direct_write_blocked(request, offering, "kurs-isi")
-    if blocked:
-        return blocked
-    denied = journal_share_guard.rows_post_guard(request, offering)  # bölünmüş jurnal: yalnız öz sətirləri
-    if denied is not None:
-        return denied
-    enrollments = {str(e.id): e for e in offering.enrollments.all()}
-    saved = 0
-    frozen = 0
-    # 2026-08 auditi: İKT/superuser üçün sənədsiz `allow_locked` güzəşti ləğv edildi —
-    # 2 saatlıq pəncərə bitibsə kurs işi yalnız sənədli düzəlişlə dəyişir.
-
-    single = enrollments.get(request.POST.get("cw_enrollment") or "")
-    if single is not None:
-        ok = journal_extras.save_course_work(
-            enrollment=single,
-            topic=request.POST.get("cw_topic"),
-            score=request.POST.get("cw_score"),
-            submitted_on=parse_date(request.POST.get("cw_date") or ""),
-            by_user=request.user,
-            allow_locked=False,
-        )
-        if ok:
-            messages.success(request, _("Kurs işi yadda saxlanıldı."))
-        else:
-            messages.error(request, _("Kurs işi dəyişilmədi — 2 saatlıq pəncərə bitib."))
-        return _back(offering, "kurs-isi")
-
-    for key, raw in request.POST.items():
-        if not key.startswith("cwtopic__"):
-            continue
-        enrollment_id = key[len("cwtopic__") :]
-        enrollment = enrollments.get(enrollment_id)
-        if enrollment is None:
-            continue
-        topic = (raw or "").strip()
-        score = request.POST.get(f"cwscore__{enrollment_id}")
-        submitted = parse_date(request.POST.get(f"cwdate__{enrollment_id}") or "")
-        if not topic and not (score or "").strip():
-            continue  # boş sətir — toxunma
-        if journal_extras.save_course_work(
-            enrollment=enrollment,
-            topic=topic,
-            score=score,
-            submitted_on=submitted,
-            by_user=request.user,
-            allow_locked=False,
-        ):
-            saved += 1
-        else:
-            frozen += 1
-    if frozen:
-        messages.warning(request, _("Bəzi kurs işləri dəyişilmədi — 2 saatlıq pəncərə bitib."))
-    if saved:
-        messages.success(request, _("Kurs işi qeydləri yadda saxlanıldı (%(n)s sətir).") % {"n": saved})
-    return _back(offering, "kurs-isi")

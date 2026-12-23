@@ -10,6 +10,7 @@ from . import (
     absence_credit_views,
     catalog_actions,
     correction_views,
+    coursework_views,
     creative_work_views,
     credit_recognition_views,
     curriculum_actions,
@@ -219,7 +220,7 @@ urlpatterns = [
     path("<uuid:offering_id>/ders/<uuid:lesson_id>/", journal_actions.lesson_action, name="journal_lesson_action"),
     path("<uuid:offering_id>/kollokvium/", journal_actions.kollokvium_save, name="journal_kollokvium_save"),
     path("<uuid:offering_id>/serbest/", journal_actions.selfwork_action, name="journal_selfwork_action"),
-    path("<uuid:offering_id>/kurs-isi/", journal_actions.coursework_save, name="journal_coursework_save"),
+    path("<uuid:offering_id>/kurs-isi/", coursework_views.coursework_save_view, name="journal_coursework_save"),
     # Sahib 2026-12-04: «Fərdi yaradıcılıq işi» (0–10) — yalnız RİM siyahısındakı fənlərin jurnalında.
     path("<uuid:offering_id>/yaradiciliq/", creative_work_views.creative_work_save, name="journal_creative_work_save"),
     path("<uuid:offering_id>/evvelki-qeydler/", journal_reviewed_history.detail, name="reviewed_journal_history"),

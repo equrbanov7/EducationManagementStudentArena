@@ -111,10 +111,11 @@ def screen(offering, entries):
     return kept, conflicts, unchanged
 
 
-def save(offering, entries, *, by_user) -> dict:
+def save(offering, entries, *, by_user, skipped=None) -> dict:
     """``kollokvium_save``-in yazısı: :func:`screen` + ``save_component_scores`` BİR tranzaksiyada.
 
     Qaytarır ``journal_autosave.saved``-in açarları: ``sent``, ``written``, ``rejected``, ``conflict_cells``,
+    ``skipped`` (siyahı) — qayda ilə yazılmayan xanalar (``component_score_rows.skip``) ora əlavə olunur.
     ``unchanged`` (audit izi ``save_component_scores``-da qalır — yalnız həqiqətən dəyişən xanalar)."""
     from django.db import transaction
 
@@ -124,7 +125,7 @@ def save(offering, entries, *, by_user) -> dict:
         kept, conflicts, unchanged = screen(offering, entries)
         kept, conflicts = _drop_center_decided(offering, kept, conflicts)
         result = gradebook.save_component_scores(
-            offering=offering, entries=kept, by_user=by_user, bypass_edit_window=True, report=True
+            offering=offering, entries=kept, by_user=by_user, bypass_edit_window=True, report=True, skipped=skipped
         )
     return {
         "sent": len(entries),

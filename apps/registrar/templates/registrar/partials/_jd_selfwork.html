@@ -131,6 +131,8 @@ göstərilir (dəyişiklik yalnız sənədli düzəlişlə). Mövzu əlavə olun
                             <span class="jd-swp-badge jd-swp-badge--cell" title="{% trans 'Fənn qovluğu' context 'registrar.selfwork' %}"><i class="fas fa-folder-open" aria-hidden="true"></i><span class="sr-only">{% trans "Fənn qovluğu" context "registrar.selfwork" %}</span></span>
                             {% if cell.corrected %}<button type="button" class="corr-fixed-badge" data-corr-history="{{ cell.corr_key }}" data-corr-type="selfwork" title="{% trans 'Düzəliş olunub — tarixçəni gör' context 'registrar.correction' %}">✎</button>{% endif %}
                             {% elif can_edit and not cell.locked %}
+                            {# «Gördüyüm dəyər» — köhnə vərəq yeni balı əvəz etmir (selfwork_version, sahib 2026-12-23). #}
+                            <input type="hidden" name="sworig__{{ cell.topic.id }}__{{ row.enrollment.id }}" value="{% if cell.points_mode %}{{ cell.points_value }}{% elif cell.done %}1{% else %}0{% endif %}" data-jd-orig>
                             {% if cell.points_mode %}
                             <div class="bootstrap-single-select jd2-semselect jd-swp-select">
                                 <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select data-jd-swp

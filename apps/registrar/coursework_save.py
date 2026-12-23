@@ -1,0 +1,109 @@
+"""Kurs işi formasının yazısı — köhnə vərəq yeni qeydi əvəz etmir, boş sahə görünməyən dəyəri silmir (sahib 2026-12-23).
+
+Forma bir tələbənin mövzu + bal + tarixini birlikdə yazır. Səhifə hər tələbə üçün gördüyü qeydin nömrəsini gizli
+``cwseen__<qeydiyyat>`` sahəsində aparır (:func:`version`; qeyd yox idisə boş):
+
+* qeyd arada başqa vərəqdə dəyişibsə — yazılmır, cari dəyər göstərilir (göndərilən onsuz da bazadadırsa — uğur);
+* bal / tarix boşdursa mövcud dəyər yalnız forma həmin tələbənin qeydi ilə dolubsa silinir (``cw_filled``,
+  ``journal_coursework.js``); əks halda saxlanılır və istifadəçiyə deyilir.
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal, InvalidOperation
+
+from django.db import transaction
+from django.utils.dateparse import parse_date
+
+from . import grade_audit
+from .models import CourseWork
+
+SEEN_PREFIX = "cwseen__"
+SAVED, KEPT, LOCKED, CLOSED, GONE, INVALID, CONFLICT = (
+    "saved",
+    "kept",
+    "locked",
+    "closed",
+    "gone",
+    "invalid",
+    "conflict",
+)
+
+
+def version(work) -> str:
+    """Qeydin nömrəsi — hər yazıda dəyişir; qeyd yoxdursa boş."""
+    return f"{work.updated_at.timestamp():.6f}" if work is not None else ""
+
+
+def _number(raw):
+    text = str(raw or "").strip().replace(",", ".")
+    if not text:
+        return None
+    try:
+        value = Decimal(text)
+    except InvalidOperation as exc:
+        raise ValueError("score") from exc
+    if not value.is_finite():
+        raise ValueError("score")
+    return min(max(Decimal("0"), value), Decimal("100"))
+
+
+def _date(raw):
+    text = str(raw or "").strip()
+    value = parse_date(text) if text else None
+    if text and value is None:
+        raise ValueError("date")
+    return value
+
+
+def describe(work) -> str:
+    """Toqquşma mesajı üçün cari dəyər: «Mövzu, 80, 12.10.2026»."""
+    parts = [work.topic or "—", grade_audit.score_repr(work.score)]
+    if work.submitted_on:
+        parts.append(work.submitted_on.strftime("%d.%m.%Y"))
+    return ", ".join(parts)
+
+
+@transaction.atomic
+def save(*, enrollment, topic, score, date, by_user, seen=None, filled=False) -> tuple[str, str]:
+    """Bir tələbənin kurs işi → ``(nəticə, cari dəyərin mətni)``. ``seen=None`` — köhnə açıq qalmış vərəq."""
+    from . import journal_extras
+    from .gradebook import journal_is_locked
+
+    offering = enrollment.offering
+    if journal_is_locked(offering):
+        return CLOSED, ""
+    type(enrollment).objects.select_for_update().filter(pk=enrollment.pk).exists()  # iki vərəq növbə ilə yazır
+    if not type(enrollment).objects.filter(pk=enrollment.pk, status=type(enrollment).Status.ENROLLED).exists():
+        return GONE, ""
+    topic = (topic or "").strip()[:255]
+    try:
+        value, submitted = _number(score), _date(date)
+    except ValueError:
+        return INVALID, ""
+    work = CourseWork.objects.filter(enrollment=enrollment).first()
+    kept = False
+    if work is not None:
+        if (work.topic, work.score, work.submitted_on) == (topic, value, submitted):
+            return SAVED, ""  # cavabı itən göndərişin təkrarı — onsuz da bazadadır
+        if seen is not None and seen != version(work):
+            return CONFLICT, describe(work)
+        if not (filled and seen):
+            kept = (value is None and work.score is not None) or (submitted is None and work.submitted_on is not None)
+            value = work.score if value is None else value
+            submitted = submitted or work.submitted_on
+            topic = topic or work.topic
+    ok = journal_extras.save_course_work(
+        enrollment=enrollment,
+        topic=topic,
+        score=value,
+        submitted_on=submitted,
+        by_user=by_user,
+        allow_locked=False,  # pəncərə bitibsə — yalnız sənədli düzəliş (2026-08 auditi)
+    )
+    if not ok:
+        return LOCKED, ""
+    return (KEPT if kept else SAVED), ""
+
+
+__all__ = ["SEEN_PREFIX", "describe", "save", "version"]

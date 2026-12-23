@@ -24,7 +24,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.registrar import absence_limit, exam_eligibility, grade_audit, read_memo
+from apps.registrar import absence_limit, coursework_save, exam_eligibility, grade_audit, read_memo
 from apps.registrar.gradebook import journal_is_locked, mark_edit_window
 
 # Keçmiş dövrlərin kollokvium sabitləri (geriyə uyğunluq) — rejim qərarı ``interim_assessment``-dədir.
@@ -94,16 +94,22 @@ def save_course_work(*, enrollment, topic, score, submitted_on=None, by_user=Non
     if value is not None:
         value = min(max(Decimal("0"), value), COURSE_WORK_MAX)
     old = existing.score if existing else None
+    old_topic = existing.topic if existing else ""
+    new_topic = (topic or "").strip()[:255]
     CourseWork.objects.update_or_create(
         organization=offering.organization,
         enrollment=enrollment,
         defaults={
-            "topic": (topic or "").strip()[:255],
+            "topic": new_topic,
             "score": value,
             "submitted_on": submitted_on or None,
             "entered_by": by_user,
         },
     )
+    if old_topic and old_topic != new_topic:  # əvəz olunan mövzu tarixçədə qalır (sahib 2026-12-23)
+        change = {"item": "Kurs işi · mövzu", "old": old_topic, "new": new_topic or "—"}
+        change["student"] = grade_audit.student_label(enrollment)
+        grade_audit.log_grade_changes(offering=offering, by_user=by_user, kind="component", changes=[change])
     if old != value:
         grade_audit.log_grade_changes(
             offering=offering,
@@ -141,6 +147,7 @@ def get_course_work_rows(offering):
                 "enrollment": e,
                 "student": e.student,
                 "work": work,
+                "seen": coursework_save.version(work),
                 "locked": bool(work and (now - work.created_at) > mark_edit_window()),
             }
         )

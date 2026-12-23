@@ -522,11 +522,14 @@ def _handle_save_component_scores(request, offering):
             continue
         _prefix, component_id, enrollment_id = parts
         entries.append({"component_id": component_id, "enrollment_id": enrollment_id, "score": raw})
-    from .journal_finals import warn_rejected_scores
+    from . import cell_save_report
 
-    result = gradebook.save_component_scores(offering=offering, entries=entries, by_user=request.user, report=True)
-    warn_rejected_scores(request, result["rejected"])  # J-03: rəqəm olmayan xana 0-a çevrilmir
-    messages.success(request, _("Komponent balları yadda saxlanıldı (%(n)s xana).") % {"n": result["written"]})
+    cell_save_report.notify(
+        request,
+        offering,
+        cell_save_report.save_scores(offering, entries, by_user=request.user),
+        lambda n: _("Komponent balları yadda saxlanıldı (%(n)s xana).") % {"n": n},
+    )
     return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
 
 

@@ -43,6 +43,8 @@ Kontekst: `creative_work` = creative_work.tab_context (+ bölünmüş jurnalda `
                     düşürdü. `data-live-search="false"` — 12 rəqəmə axtarış lazım deyil (ox düymələri işləyir). `data-jd-*`
                     hook-u YOXDUR: bu forma adi POST-dur, jurnal şəbəkəsinin autosave / cəm JS-inə qoşulmur. Köhnə kəsr bal
                     (məs. 8.5) siyahıda yoxdursa ayrıca seçim kimi qalır — «Yadda saxla» onu boş göndərib silməsin.{% endcomment %}
+                    {# «Gördüyüm dəyər» — köhnə vərəq başqa yerdə yazılmış balı silmir (kollokvium_version, sahib 2026-12-23). #}
+                    <input type="hidden" name="crorig__{{ row.enrollment.id }}" value="{% if row.score is not None %}{{ row.score|floatformat:'-2u' }}{% endif %}">
                     {% with cur=row.score|floatformat:'-2' %}
                     <div class="bootstrap-single-select bootstrap-single-select--ems jd2-crw-select">
                         <select class="ems-select bootstrap-single-select__native" data-bootstrap-select data-live-search="false" name="crscore__{{ row.enrollment.id }}"
