@@ -73,7 +73,8 @@
             form.querySelectorAll("input[name], select[name]").forEach(function (field) {
                 if (!(field.name in data)) return;
                 if (field.type === "hidden" && field.name === "csrfmiddlewaretoken") return;
-                if (field.name === "action") return;
+                // «Data bərpası» səbəbi bərpa olunmur: sabah başqa dərslərin qeydləri dünənki səbəblə, soruşulmadan yazılardı.
+                if (field.name === "action" || field.hasAttribute("data-jd-autosave-extra")) return;
                 if (field.hasAttribute("data-jd-orig")) return; // «gördüyüm dəyər» həmişə təzə render olunandır
                 var cell = index + ":" + (cellOf(field.name) || field.name);
                 if (stale[index + ":" + cellOf(field.name)]) return;

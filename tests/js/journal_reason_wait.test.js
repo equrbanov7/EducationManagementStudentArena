@@ -283,3 +283,61 @@ test("a conflict or a colleague's row on the same cell never makes an open mark 
     p.w.EMSJournalUnsent.withdraw("o1", "mark", ["L1__E1"]);
     assert.equal(p.$("[data-jd-unwritten-text]").textContent, "left 1", "my withdrawal closes only my row");
 });
+
+test("a value typed on another device after this page was opened is not closed by writing or discarding the older one", () => {
+    const later = 600000; // vərəq 10 dəqiqə açıqdır — telefonda yazılanı bilmir
+    const p = withRows([row("L1__E1", "present|8"), row("L7__E1", "present|8")]);
+    p.tick(later);
+    p.$("[data-jd-unwritten-save]").click();
+    p.input().value = "səbəb";
+    p.$("[data-jd-fe-confirm]").click();
+    const on = p.marks().find((c) => c.f.att__L1__E1).f;
+    const off = p.marks().find((c) => c.f.att__L7__E1).f;
+    assert.ok(Number(on.age__L1__E1) >= 4200, "the cell on the sheet: " + on.age__L1__E1);
+    assert.ok(Number(off.age__L7__E1) >= 4200, "the cell sent directly: " + off.age__L7__E1);
+
+    const q = withRows([row("L7__E1", "present|8")]);
+    q.tick(later);
+    q.$("[data-jd-unwritten-save]").click();
+    q.$("[data-jd-fe-cancel]").click();
+    q.$(".jd-sw-del__ok").click();
+    assert.ok(Number(q.withdrawn()[0].f.age) >= 600);
+});
+
+test("discarding a mark that waits on the sheet closes only what this page has sent", async () => {
+    const p = withRows([row("L1__E1", "absent|")]);
+    await p.pick(0, "qb", refuse(["L1__E1"]));
+    p.$("[data-jd-fe-hide]").click();
+    p.tick(600000);
+    p.$("[data-jd-unwritten-save]").click();
+    p.$("[data-jd-fe-cancel]").click();
+    p.$(".jd-sw-del__ok").click();
+    p.tick(1);
+    assert.equal(p.selects[0].value, "");
+    assert.ok(p.withdrawn().length > 0);
+    p.withdrawn().forEach((c) => assert.ok(Number(c.f.age) >= 600, "age " + c.f.age));
+});
+
+test("the reason is not carried to the next day by the draft", () => {
+    const p = page();
+    p.$("[data-jd-fe-reason]").value = "dünənki səbəb";
+    p.choose(0, "qb");
+    const key = Object.keys(p.dump()).find((k) => k.startsWith("jdDraft:"));
+    const draft = JSON.parse(p.dump()[key]);
+    assert.equal("full_edit_reason" in draft, false, "not written");
+    const old = { "jdDraft:u1:o1:t:old": JSON.stringify({ ...draft, full_edit_reason: "dünənki səbəb" }) };
+    const q = page({ store: old });
+    assert.equal(q.selects[0].value, "qb", "the mark itself is restored");
+    assert.equal(q.$("[data-jd-fe-reason]").value, "", "a draft saved by the older version");
+});
+
+test("the dialog opened from the banner names the lessons waiting on the sheet too", async () => {
+    const heads = '<i id="jd-lesson-L1" data-jd-hint-col="08.12.2026 · Seminar"></i><i id="jd-lesson-L2" data-jd-hint-col="15.12.2026 · Mühazirə"></i>';
+    const p = page({ body: heads + banner([row("L1__E1", "absent|")]) + fgrid(cell("E1") + cell("E2") + cell("E1", "", { lesson: "L2" })) });
+    p.choose(0, "qb"); // zolaqdakı qeydin özü — iki dəfə sayılmır
+    p.choose(1, "qb");
+    await p.pick(2, "qb", refuse(["L1__E1", "L1__E2", "L2__E1"]));
+    p.$("[data-jd-fe-hide]").click();
+    p.$("[data-jd-unwritten-save]").click();
+    assert.equal(p.$("[data-jd-fe-dialog-lessons]").textContent, "L: 08.12.2026 · Seminar (2), 15.12.2026 · Mühazirə (1)");
+});

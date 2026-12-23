@@ -644,6 +644,22 @@ test("a full browser storage: the older tab's draft is not deleted, the bar does
     assert.equal(p.summary(), "clean");
 });
 
+test("a partly full storage: confirming the one stored mark does not delete the draft that holds the other two", async () => {
+    const three = { __at: Date.now() - 3600000 };
+    ["E1", "E2", "E3"].forEach((e) => Object.assign(three, { [`orig__L9__${e}`]: "", [`att__L9__${e}`]: "absent", [`score__L9__${e}`]: "" }));
+    const a = open({ body: grid(cell("E1")), store: { [OLD_DRAFT]: JSON.stringify(three) }, throwing: (k) => /:L9__E[23]$/.test(k) });
+    assert.equal(a.kept().length, 3);
+    const b = open({ journal: false, scripts: [VAULT], store: a.dump() }); // vərəq bağlanıb, başqa səhifə açılıb
+    b.tick(130000);
+    assert.deepEqual([b.calls.length, b.calls[0].f.att__L9__E1, b.calls[0].f.att__L9__E2], [1, "absent", undefined]);
+    b.calls[0].resolve(ok());
+    await b.settle();
+    assert.ok(b.dump()[OLD_DRAFT], "the draft is the only copy of the other two");
+    const c = open({ body: grid(cell("E1")), store: b.dump() }); // jurnal yenidən açılır, yer var
+    assert.ok(c.kept().includes("L9__E2=absent|") && c.kept().includes("L9__E3=absent|"));
+    assert.equal(c.dump()[OLD_DRAFT], undefined);
+});
+
 test("a draft with nothing unsent is still removed when the storage is full", () => {
     const same = { [OLD_DRAFT]: JSON.stringify({ orig__L9__E1: "present|", att__L9__E1: "present", score__L9__E1: "", __at: 1 }) };
     const p = open({ body: grid(cell("E1")), store: same, throwing: true });

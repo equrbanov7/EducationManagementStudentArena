@@ -35,6 +35,14 @@
         }
     }
 
+    // Sətirlərin yaşı səhifə AÇILANDA hesablanıb; ondan sonra başqa cihazda yazılanı bu vərəq bilmir.
+    function openedAt() {
+        var el = document.getElementById("jd-unwritten-cells");
+        if (!el) return Date.now();
+        if (!el.hasAttribute("data-opened-at")) el.setAttribute("data-opened-at", String(Date.now()));
+        return Number(el.getAttribute("data-opened-at"));
+    }
+
     function entryOf(row) {
         var bits = row.value.split("|");
         var fields = {};
@@ -42,7 +50,7 @@
         fields["score__" + row.key] = bits[1] || "";
         fields["orig__" + row.key] = row.seen;
         var link = window.EMSJournalVaultLink;
-        return { off: link.offering(), kind: row.kind, cell: row.key, v: row.value, f: fields, at: Date.now() - (row.age || 0) * 1000 };
+        return { off: link.offering(), kind: row.kind, cell: row.key, v: row.value, f: fields, at: openedAt() - (row.age || 0) * 1000 };
     }
 
     // Müəllim xananı bu vərəqdə yenidən yazıb və server qəbul edib (toqquşma / rədd deyil) — köhnə sətir bağlanıb.
@@ -104,10 +112,19 @@
         if (cells.length) document.dispatchEvent(new CustomEvent("jd:unwritten-closed", { detail: { kind: kind, cells: cells } }));
     }
 
+    // Xanaya qoyulan qeyd əvvəl öz yazılma vaxtı ilə seyfə düşür — server onu «indi yazılıb» sayıb başqa cihazdakı daha
+    // yeni qeydi əvəz etməsin.
+    function place(row) {
+        var link = window.EMSJournalVaultLink;
+        var entry = entryOf(row);
+        if (window.EMSJournalCell.stamp(link.selectOf(entry)) !== entry.v) vault().keep(entry.off, entry.kind, entry.cell, entry.v, entry.f, entry.at);
+        return link.place(entry);
+    }
+
     function save(reason) {
         var form = document.querySelector(MODE);
         var rest = writable().filter(function (row) {
-            return !(form && stateOf(row) === "grid" && window.EMSJournalVaultLink.place(entryOf(row)));
+            return !(form && stateOf(row) === "grid" && place(row));
         });
         if (rest.length) {
             vault().deliver(rest.map(entryOf), { full_edit_reason: reason }, function (written, silent) {
@@ -132,7 +149,7 @@
         if (form && cells.length) window.EMSJournalFullEdit.revert(form, cells);
         vault().withdraw(window.EMSJournalVaultLink.offering(), "mark", list.map(function (row) {
             return row.key;
-        }));
+        }), 0, openedAt());
     }
 
     function lessons(list) {
@@ -148,11 +165,28 @@
         return out;
     }
 
+    // Eyni səbəb vərəqdə gözləyən xanalara da gedir (`save` → retry) — pəncərə onların dərslərini də göstərir.
+    function onSheet(list) {
+        var form = document.querySelector(MODE);
+        var auto = window.EMSJournalAutosave;
+        return (form && auto ? auto.parkedCells(form) : [])
+            .filter(function (select) {
+                var key = window.EMSJournalCell.key(select);
+                return !list.some(function (row) {
+                    return row.key === key;
+                });
+            })
+            .map(function (select) {
+                var head = document.getElementById("jd-lesson-" + select.getAttribute("data-lesson"));
+                return { label: head ? head.getAttribute("data-jd-hint-col") : "" };
+            });
+    }
+
     window.EMSDelegate.on("click", "[data-jd-unwritten-save]", function () {
         var list = writable();
         if (!list.length) return;
         job = job || { form: null, items: writable, confirm: save, discard: discard };
-        window.EMSJournalFullEdit.ask(job, lessons(list));
+        window.EMSJournalFullEdit.ask(job, lessons(list.concat(onSheet(list))));
     });
 
     window.EMSReady(function () {

@@ -65,11 +65,16 @@
         return document.documentElement.classList.contains("jd-tab-locked");
     }
 
+    var listedAt = new WeakMap(); // xana → server onu siyahıya saldığını deyən an
+
     // Server yazmayıb, siyahıya salıb və xana bazadakı dəyərə qayıdıb — zolaq «hamısı yazılıb» deməsin.
     function refused(st, sentValues, data) {
         var kept = (data && data.unwritten_cells) || [];
         sentValues.forEach(function (pair) {
-            if (kept.indexOf(C.key(pair[0])) >= 0) st.refused.add(pair[0]);
+            if (kept.indexOf(C.key(pair[0])) >= 0) {
+                st.refused.add(pair[0]);
+                listedAt.set(pair[0], Date.now());
+            }
             else st.refused.delete(pair[0]);
         });
     }
@@ -128,6 +133,7 @@
     }
 
     // «İmtina et» / xananı əvvəlki dəyərinə qaytarmaq: RİM siyahıdan ləğv edilmiş qeydi jurnala yazmasın.
+    // Yalnız bu vərəqin bildiyi sətir bağlanır: sonradan başqa cihazda yazılan qeyd siyahıda qalır (`at`).
     var gone = {};
 
     function undone(form, select, st, confirmed) {
@@ -141,15 +147,17 @@
         st.held.delete(select);
         st.parked.delete(select);
         var kind = kindOf(form);
-        if (!gone[kind]) {
-            gone[kind] = [];
+        var at = listedAt.get(select);
+        var group = kind + ":" + (at || "");
+        if (!gone[group]) {
+            gone[group] = [];
             window.setTimeout(function () {
-                var cells = gone[kind];
-                delete gone[kind];
-                if (safe()) safe().withdraw(offering(), kind, cells);
+                var cells = gone[group];
+                delete gone[group];
+                if (safe()) safe().withdraw(offering(), kind, cells, 0, at);
             }, 0);
         }
-        gone[kind].push(C.key(select));
+        gone[group].push(C.key(select));
     }
 
     function age(form, select) {

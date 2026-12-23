@@ -343,7 +343,7 @@
             draftForms().forEach(function (form) {
                 form.querySelectorAll("input[name], select[name]").forEach(function (field) {
                     if (field.type === "hidden" && field.name === "csrfmiddlewaretoken") return;
-                    if (field.name === "action") return;
+                    if (field.name === "action" || field.hasAttribute("data-jd-autosave-extra")) return; // səbəb qeyd deyil
                     data[field.name] = field.value;
                     if (!field.hasAttribute("data-jd-orig") && field.name.indexOf("sent__") < 0) edits.push(field.name + "=" + field.value);
                 });

@@ -52,17 +52,26 @@
         }
     }
 
+    // `d` (silinməyən qaralamanın açarı) yalnız səhifə yaddaşında qalan qeyddə olur: seyfə düşən qeyd qaralamadan asılı
+    // deyil. Əvvəl seyfdəki tək qeyd təsdiqlənəndə qaralama silinirdi — sığmayan qeydlərin yeganə nüsxəsi o idi.
     function write(key, entry) {
         try {
-            window.localStorage.setItem(key, JSON.stringify(entry));
+            window.localStorage.setItem(key, JSON.stringify(Object.assign({}, entry, { d: undefined })));
+            var was = memory[key];
             state.failed = false;
             delete memory[key];
+            if (was) release(was.d);
             return true;
         } catch (err) {
             memory[key] = entry;
             state.failed = true; // yaddaş dolu / bağlı — vəziyyət zolağı xəbərdarlıq edir, çıxışda soruşulur
             return false;
         }
+    }
+
+    // Bu qaralamadan yaddaşda qalan qeyd yoxdur (hamısı seyfdədir / təsdiqlənib) — onu saxlamağa ehtiyac yoxdur.
+    function release(draft) {
+        if (draft && !list().some(function (item) { return item.d === draft; })) removeKey(draft);
     }
 
     function removeKey(key) {
@@ -108,8 +117,7 @@
         var entry = read(key);
         if (value !== undefined && entry && entry.v !== value) return;
         removeKey(key);
-        var draft = entry && entry.d;
-        if (draft && !list().some(function (item) { return item.d === draft; })) removeKey(draft);
+        release(entry && entry.d);
     }
 
     function list(offering) {

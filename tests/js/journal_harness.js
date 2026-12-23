@@ -48,7 +48,12 @@ function open({ body = "", store = {}, user = "u1", offering = "o1", scripts = A
     const dom = new JSDOM(`<!doctype html><html><body>${page}${extra}${vault}</body></html>`, { runScripts: "outside-only", url: "http://localhost/x/" });
     const w = dom.window;
     Object.entries(store).forEach(([k, v]) => w.localStorage.setItem(k, v));
-    if (throwing) w.Storage.prototype.setItem = () => { throw new Error("quota"); };
+    // `throwing` — true: yaddaş bağlıdır; funksiya: (açar) → bu yazı yer çatmadığı üçün alınmır.
+    const setItem = w.Storage.prototype.setItem;
+    if (throwing) w.Storage.prototype.setItem = function (k, v) {
+        if (throwing === true || throwing(k)) throw new Error("quota");
+        setItem.call(this, k, v);
+    };
     let now = w.Date.now();
     let seq = 0;
     const timers = new Map();
