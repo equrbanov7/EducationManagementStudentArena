@@ -13,6 +13,7 @@
     var FORM = "form[data-jd-autosave]";
     var MARKS = ["jd-cell--pending", "jd-cell--unwritten"];
     var asked = new WeakSet(); // «Yadda saxla» basılıb, nəticə gözlənilir
+    var listed = new Set(); // səhifə açılanda «Yazılmamış qeydlər»də olan xanalar (müəllim yenidən yazanadək sayılır)
     var before = new WeakMap(); // form → əvvəlki anda yazılmamış xanalar («indicə yazıldı» işarəsi üçün)
 
     function auto() {
@@ -45,6 +46,7 @@
             var field = document.querySelector('input[data-jd-orig][name="' + prefix + item.key + '"]');
             var cell = field ? field.closest("td") : document.querySelector('[data-jd-cell="' + item.key + '"]');
             if (!cell) return;
+            listed.add(cell);
             cell.classList.add("jd-cell--unwritten");
             cell.title = (root.getAttribute("data-cell-tpl") || "")
                 .replace("{value}", item.text)
@@ -87,14 +89,24 @@
         var st = api.state(form);
         var open = api.changed(form, st);
         var held = api.heldCells(form);
+        st.refused.forEach(function (select) {
+            if (open.indexOf(select) < 0 && held.indexOf(select) < 0) held.push(select);
+        });
+        open.concat(held).forEach(function (select) {
+            listed.delete(window.EMSJournalCell.cell(select));
+        });
+        var kept = held.length;
+        listed.forEach(function (cell) {
+            if (form.contains(cell)) kept += 1;
+        });
         var vault = window.EMSJournalUnsent;
         var link = window.EMSJournalVaultLink;
         var alone = link ? link.waiting(form).length : 0; // yalnız brauzer seyfində (kilidlənib / vərəqdə görünmür)
         var missing = open.length + alone;
         var trouble = alone > 0 || st.stopped || st.attempts > 0 || api.parkedCells(form).length > 0;
-        var kind = missing ? (trouble ? "unsaved" : "pending") : held.length ? "held" : "clean";
+        var kind = missing ? (trouble ? "unsaved" : "pending") : kept ? "held" : "clean";
         paint(form, open, held);
-        var label = text(bar, kind, missing || held.length);
+        var label = text(bar, kind, missing || kept);
         if (missing && vault && vault.enabled() && vault.failed()) label += " " + text(bar, "nostore", 0);
         if (bar.textContent !== label) bar.textContent = label;
         bar.setAttribute("data-state", kind);
@@ -102,7 +114,7 @@
             asked.delete(form);
             if (kind === "clean" && st.denied) toast(text(bar, "asked-bad", st.denied), "warning"); // server rədd edib
             else if (kind === "clean") toast(text(bar, "asked-ok", 0), "success");
-            else toast(text(bar, kind === "held" ? "held" : "asked-bad", missing || held.length), "warning");
+            else toast(text(bar, kind === "held" ? "held" : "asked-bad", missing || kept), "warning");
         }
     }
 

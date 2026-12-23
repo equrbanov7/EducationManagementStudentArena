@@ -60,7 +60,22 @@
         return found;
     }
 
+    // Jurnal başqa vərəqdə açılıb (journal_tab_lock.js): bu vərəqin köhnə dəyərləri nə göndərilir, nə seyfə yazılır.
+    function elsewhere() {
+        return document.documentElement.classList.contains("jd-tab-locked");
+    }
+
+    // Server yazmayıb, siyahıya salıb və xana bazadakı dəyərə qayıdıb — zolaq «hamısı yazılıb» deməsin.
+    function refused(st, sentValues, data) {
+        var kept = (data && data.unwritten_cells) || [];
+        sentValues.forEach(function (pair) {
+            if (kept.indexOf(C.key(pair[0])) >= 0) st.refused.add(pair[0]);
+            else st.refused.delete(pair[0]);
+        });
+    }
+
     function owns(entry) {
+        if (elsewhere()) return false;
         var select = selectOf(entry);
         var auto = window.EMSJournalAutosave;
         if (!select || !auto) return false;
@@ -113,6 +128,10 @@
 
     function undone(form, select, st, confirmed) {
         var locks = window.EMSJournalCellLock;
+        if (!locks || !locks.reverting || !locks.reverting()) {
+            st.refused.delete(select); // müəllim xananı yenidən yazır — köhnə işarə qalmasın
+            C.cell(select).classList.remove("jd-cell--conflict");
+        }
         if (select.value !== confirmed || (locks && locks.reverting && locks.reverting())) return;
         if (!st.held.has(select) && !st.parked.has(select)) return;
         st.held.delete(select);
@@ -134,5 +153,5 @@
         return store ? store.age(offering(), kindOf(form), C.key(select)) : 0;
     }
 
-    window.EMSJournalVaultLink = { age: age, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
+    window.EMSJournalVaultLink = { elsewhere: elsewhere, refused: refused, age: age, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
 })();

@@ -105,12 +105,11 @@
     function acquire(options) {
         state.queued = true;
         return window.navigator.locks.request(state.name, options || {}, acquired).catch(function () {
-            // `steal`: kilidi başqa vərəq götürüb — burada yazmaq dayanır, yazılmamış xanalar göndərilir.
+            // `steal`: kilidi başqa vərəq götürüb — burada yazmaq dayanır. Göndərilmir: xanalar seyfdədir, yeni vərəq onları
+            // özü aparır; buradakı köhnə dəyər orada sonra yazılanı əvəz edərdi (2026-12-23).
             if (!state.held) return;
             state.held = false;
             state.release = null;
-            var auto = window.EMSJournalAutosave;
-            if (auto) Array.prototype.forEach.call(document.querySelectorAll(FORM), auto.flush);
             show(true);
         });
     }

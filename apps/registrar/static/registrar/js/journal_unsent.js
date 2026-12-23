@@ -23,8 +23,7 @@
     var CHUNK = 60;
     var MAX_WAIT_MS = 6 * 3600 * 1000;
     var TIMEOUT_MS = 45000;
-    var KEEP_TRIES = 12;
-    var KEEP_MS = 120 * 86400 * 1000;
+    var STUCK_TRIES = 5; // bundan sonra müəllimə deyilir (gündə bir dəfə); qeyd heç vaxt özü silinmir
     var state = { failed: false, busy: false, paused: false };
 
     function root() {
@@ -66,12 +65,21 @@
         } catch (err) { /* ignore */ }
     }
 
+    function sameBase(was, now, cell) {
+        var name = "orig__" + cell in now ? "orig__" : "korig__";
+        var seen = String(now[name + cell] || "");
+        if (seen === String(was[name + cell] || "")) return true;
+        var sent = String(was[name.replace("orig__", "origsent__") + cell] || "").split(";");
+        return !!seen && sent.indexOf(seen) >= 0; // öz əvvəlki göndərişimiz çatıb
+    }
+
     function keep(off, kind, cell, value, fields, at) {
         if (!user() || !off || !cell) return false;
         var key = keyOf(off, kind, cell);
         var old = read(key);
-        // Eyni dəyər (səhifə açılanda ekrana qaytarılan) — YAZILDIĞI an dəyişmir.
-        if (old && old.v === value) return write(key, { v: value, f: fields, at: old.at, n: old.n, next: old.next });
+        // Eyni dəyər (səhifə açılanda ekrana qaytarılan) — YAZILDIĞI an dəyişmir. Jurnaldakı dəyər arada dəyişibsə
+        // müəllim onu görüb YENİDƏN yazıb — bu, yeni qeyddir (2026-12-23).
+        if (old && old.v === value && sameBase(old.f || {}, fields || {}, cell)) return write(key, { v: value, f: fields, at: old.at, n: old.n, next: old.next });
         return write(key, { v: value, f: fields, at: at || Date.now() });
     }
 
@@ -111,9 +119,8 @@
             var bits = key.split(":");
             if (bits.length !== 5) return;
             var entry = read(key);
-            // Köhnəlmə yalnız çoxlu uğursuz cəhddən sonra — kompüterin saatı səhvdirsə təzə qeyd silinməsin.
-            if (!entry || (Date.now() - (entry.at || 0) > KEEP_MS && entry.n >= KEEP_TRIES)) {
-                if (bits[1] === me || entry) removeKey(key);
+            if (!entry) {
+                if (bits[1] === me) removeKey(key); // oxunmayan qalıq
                 return;
             }
             if (bits[1] !== me || (offering && bits[2] !== offering)) return;
@@ -166,7 +173,9 @@
     function due(now) {
         return list().filter(function (entry) {
             if (state.force) return !live(entry);
-            return now - entry.at >= AGE_MS && now >= entry.next && !live(entry);
+            // Kompüterin saatı irəlidə olub, sonra düzəlibsə «gələcəkdəki» qeyd gözləmir.
+            var ripe = entry.at > now || now - entry.at >= AGE_MS;
+            return ripe && (now >= entry.next || entry.next > now + MAX_WAIT_MS) && !live(entry);
         });
     }
 
@@ -226,8 +235,26 @@
         if (stayed) window.EMSToast.show((el.getAttribute("data-msg-uncleared") || "").replace("{n}", String(stayed)), "warning", 12000);
     }
 
+    // Server dəfələrlə təsdiqləməyib (müəllim fənndən çıxarılıb, jurnal ləğv olunub) — səssiz qalmır, gündə bir dəfə deyilir.
+    function warnStuck() {
+        var el = root();
+        var count = list().filter(function (entry) {
+            return entry.n >= STUCK_TRIES;
+        }).length;
+        var text = (el && el.getAttribute("data-msg-stuck")) || "";
+        if (!count || !text || !window.EMSToast || typeof window.EMSToast.show !== "function") return;
+        var key = "jdVN:" + user();
+        var today = new Date(Date.now()).toDateString();
+        try {
+            if (window.localStorage.getItem(key) === today) return;
+            window.localStorage.setItem(key, today);
+        } catch (err) { /* yaddaş bağlıdır — yenə də deyilir */ }
+        window.EMSToast.show(text.replace("{n}", String(count)), "warning", 30000);
+    }
+
     // Müəllim yazılmayan qeydindən imtina edib — serverdəki öz sətri bağlanır (bağlantı yoxdursa bir neçə dəfə cəhd).
-    function withdraw(off, kind, cells, tries) {
+    // `age` — imtinanın yaşı: gec çatanda ondan SONRA yazılan qeydi bağlamır.
+    function withdraw(off, kind, cells, tries, at) {
         var el = root();
         var target = el && el.getAttribute("data-withdraw-url");
         if (!target || !cells.length) return;
@@ -235,11 +262,17 @@
         body.append("csrfmiddlewaretoken", (window.EMSCore.getCsrfToken && window.EMSCore.getCsrfToken()) || "");
         body.append("offering", off);
         body.append("kind", kind);
+        at = at || Date.now();
+        body.append("age", String(Math.max(0, Math.floor((Date.now() - at) / 1000))));
         cells.forEach(function (cell) {
             body.append("cell", cell);
         });
         window.EMSCore.fetchJSON(target, { method: "POST", body: body }).catch(function () {
-            if ((tries || 0) < 5) window.setTimeout(withdraw, 20000, off, kind, cells, (tries || 0) + 1);
+            if ((tries || 0) < 5) {
+                window.setTimeout(function () {
+                    withdraw(off, kind, cells, (tries || 0) + 1, at);
+                }, 20000);
+            }
         });
     }
 
@@ -280,6 +313,7 @@
         state.busy = true;
         var finish = function () {
             state.busy = false;
+            warnStuck();
             document.dispatchEvent(new CustomEvent("jd:vault-changed")); // journal_savebar.js sayları yeniləyir
         };
         var locks = window.navigator && window.navigator.locks;
@@ -296,7 +330,9 @@
 
     function resume() {
         state.paused = false;
-        window.setTimeout(flush, 1500);
+        window.setTimeout(function () {
+            flush(true);
+        }, 1500); // bağlantı / sessiya qayıdıb — uzun fasilə gözlənilmir
     }
 
     window.EMSJournalUnsent = {

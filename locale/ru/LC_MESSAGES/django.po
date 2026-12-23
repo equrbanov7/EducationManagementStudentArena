@@ -138335,3 +138335,7 @@ msgstr "Преподаватель сам отказался"
 msgctxt "registrar.journal_unwritten"
 msgid "{n} xananı boşaltmaq alınmadı — qeyd jurnalda qalıb. Silmək üçün RİM-ə müraciət edin."
 msgstr "Не удалось очистить ячеек: {n} — запись осталась в журнале. Для удаления обратитесь в RİM."
+
+msgctxt "registrar.journal_unwritten"
+msgid "{n} jurnal qeydi bir neçə cəhddən sonra da jurnala yazılmayıb. Qeyd bu brauzerdə saxlanılır — RİM-ə müraciət edin."
+msgstr "{n} записей журнала не внесены даже после нескольких попыток. Они хранятся в этом браузере — обратитесь в RİM."

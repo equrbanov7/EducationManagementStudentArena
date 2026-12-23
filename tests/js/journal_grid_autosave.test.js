@@ -317,7 +317,7 @@ test("a locked-cell refusal (mark_locked) does not stop autosave for the rest of
     p.choose(1, "ie");
     p.tick(900);
     p.calls[0].reject(
-        Object.assign(new Error("HTTP 409"), { status: 409, payload: { ok: false, code: "mark_locked", message: "kilid" } })
+        Object.assign(new Error("HTTP 409"), { status: 409, payload: { ok: false, safe: true, code: "mark_locked", message: "kilid" } })
     );
     await p.settle();
     assert.equal(p.statusText(), "kilid");

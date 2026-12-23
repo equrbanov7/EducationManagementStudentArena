@@ -49,7 +49,7 @@ function open({ body = "", store = {}, user = "u1", offering = "o1", scripts = A
     const page = journal ? `<div class="jd-page" data-offering-id="${offering}" data-user-id="${user}">${body}</div>` : body;
     const vault =
         `<div hidden data-jd-vault data-user-id="${user}" data-mark-url="/j/00000000-0000-0000-0000-000000000000/" ` +
-        'data-midterm-url="/k/00000000-0000-0000-0000-000000000000/" data-msg-written="written {n}" data-msg-kept="kept {n}"></div>';
+        'data-midterm-url="/k/00000000-0000-0000-0000-000000000000/" data-msg-stuck="stuck {n}" data-msg-written="written {n}" data-msg-kept="kept {n}"></div>';
     const dom = new JSDOM(`<!doctype html><html><body>${page}${extra}${vault}</body></html>`, { runScripts: "outside-only", url: "http://localhost/x/" });
     const w = dom.window;
     Object.entries(store).forEach(([k, v]) => w.localStorage.setItem(k, v));
@@ -388,13 +388,20 @@ test("periodic refresh: only after work, in a quiet moment and with nothing unse
     assert.ok(Number(p.w.sessionStorage.getItem("jdIdleLast:o1")) > 0, "the idle clock is carried over");
 });
 
-test("unwritten cells recorded earlier are marked when the page opens", () => {
+test("unwritten cells recorded earlier are marked when the page opens", async () => {
     const list = JSON.stringify([{ key: "L1__E2", kind: "mark", text: "q/b", author: "M", reason: "R", at: "23.12.2026 10:55" }]);
     const p = open({
         body: `<div data-jd-unwritten data-cell-tpl="{value} {author} {at} {reason}"></div><script id="jd-unwritten-cells" type="application/json">${list}</script>` + grid(cell("E1") + cell("E2")),
     });
     assert.ok(p.td(1).classList.contains("jd-cell--unwritten"));
     assert.equal(p.td(1).title, "q/b M 23.12.2026 10:55 R");
+    assert.equal(p.summary(), "held 1", "the bar does not say «all written» next to a red cell");
+    p.choose(1, "qb");
+    assert.equal(p.w.document.querySelectorAll(".jd-cell--unwritten").length, 1);
+    p.tick(900);
+    p.calls[0].resolve(ok());
+    await p.settle();
+    p.tick(1);
     assert.equal(p.summary(), "clean");
 });
 
@@ -519,6 +526,12 @@ test("cancelling the reason withdraws the value from the server list", async () 
     const sent = p.calls.filter((c) => c.url === "/w/");
     assert.equal(sent.length, 1);
     assert.deepEqual([sent[0].f.offering, sent[0].f.kind, sent[0].f.cell], ["o1", "mark", "L1__E1"]);
+    assert.equal(sent[0].f.age, "0");
+    sent[0].reject(new TypeError("net"));
+    await p.settle();
+    p.tick(20000);
+    const again = p.calls.filter((c) => c.url === "/w/");
+    assert.deepEqual([again.length, again[1].f.age], [2, "20"], "a late cancellation tells its age");
     assert.equal(p.summary(), "clean");
 });
 
@@ -554,7 +567,7 @@ test("«Yadda saxla» on a cell the server refuses does not say that everything 
     }));
     await p.settle();
     p.tick(1000);
-    assert.ok(p.toasts.includes("asked-bad 1"));
+    assert.ok(p.toasts.includes("held 1"));
     assert.ok(!p.toasts.includes("asked-ok"));
 });
 
@@ -601,4 +614,113 @@ test("a wrong computer clock does not delete fresh entries", () => {
     const key = Object.keys(a.dump()).find((k) => k.startsWith("jdV:"));
     const old = { ...a.dump(), [key]: JSON.stringify({ ...JSON.parse(a.dump()[key]), at: Date.now() - 400 * 86400000 }) };
     assert.deepEqual(open({ body: "<p>x</p>", store: old }).kept(), ["L1__E1=absent|"]);
+});
+
+// ── İkinci müstəqil yoxlama (2026-12-23, yayımdan sonra) ────────────────────
+test("a tab that gave the journal away neither sends nor rewrites its old value", async () => {
+    const p = open({ body: grid(cell("E1")) });
+    p.choose(0, "8");
+    p.tick(900);
+    p.calls[0].reject(fail(502, null));
+    await p.settle();
+    p.w.document.documentElement.classList.add("jd-tab-locked");
+    const key = Object.keys(p.dump()).find((k) => k.startsWith("jdV:"));
+    const newer = { ...JSON.parse(p.dump()[key]), v: "present|9" }; // başqa vərəqdə 9 yazılıb
+    p.w.localStorage.setItem(key, JSON.stringify(newer));
+    p.tick(50000);
+    p.fire("pagehide");
+    assert.equal(p.calls.length, 1);
+    assert.equal(p.beacons.length, 0);
+    assert.deepEqual(p.kept(), ["L1__E1=present|9"]);
+});
+
+test("a value refused as a conflict stays visible in the bar until the teacher retypes the cell", async () => {
+    const p = open({ body: grid(cell("E1") + cell("E2")) });
+    p.choose(0, "8");
+    p.tick(900);
+    p.calls[0].resolve(ok({ written: 0, conflict: 1, conflict_cells: ["L1__E1"], conflict_values: { L1__E1: "present|7" }, unwritten_cells: ["L1__E1"] }));
+    await p.settle();
+    p.tick(1);
+    assert.equal(p.selects[0].value, "7");
+    assert.equal(p.summary(), "held 1");
+    p.choose(1, "ie");
+    p.tick(900);
+    p.calls[1].resolve(ok());
+    await p.settle();
+    p.tick(1);
+    assert.equal(p.summary(), "held 1", "the next successful save does not hide it");
+    p.choose(0, "9");
+    p.tick(900);
+    p.calls[2].resolve(ok());
+    await p.settle();
+    p.tick(1);
+    assert.equal(p.summary(), "clean");
+    assert.ok(!p.td(0).classList.contains("jd-cell--conflict"));
+});
+
+test("an entry the server never confirms is reported once a day and never deleted", async () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "8");
+    const b = open({ journal: false, body: "", store: a.dump(), scripts: [VAULT] });
+    for (let i = 0; i < 200; i += 1) {
+        b.tick(86400000);
+        for (const call of b.calls.splice(0)) call.reject(fail(404, null));
+        await b.settle();
+    }
+    assert.deepEqual(b.kept(), ["L1__E1=present|8"]);
+    const said = b.toasts.filter((t) => t === "stuck 1").length;
+    assert.ok(said > 100 && said <= 201, String(said));
+});
+
+test("retyping a value the journal has moved past is a new entry, not an old one", () => {
+    const a = open({ body: grid(cell("E1", "present|7")) });
+    a.choose(0, "8");
+    const store = a.dump();
+    const key = Object.keys(store).find((k) => k.startsWith("jdV:"));
+    store[key] = JSON.stringify({ ...JSON.parse(store[key]), at: Date.now() - 172800000, next: Date.now() + 7200000 });
+    Object.keys(store).filter((k) => k.startsWith("jdDraft:")).forEach((k) => delete store[k]);
+    const b = open({ body: grid(cell("E1", "present|9")), store });
+    assert.equal(b.selects[0].value, "9");
+    b.choose(0, "8");
+    b.tick(900);
+    assert.equal(b.calls[0].f.att__L1__E1, "present");
+    assert.equal(b.calls[0].f.age__L1__E1, undefined);
+});
+
+test("an entry from a fast computer clock is still delivered from other pages", () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "8");
+    const store = a.dump();
+    const key = Object.keys(store).find((k) => k.startsWith("jdV:"));
+    store[key] = JSON.stringify({ ...JSON.parse(store[key]), at: Date.now() + 172800000, next: Date.now() + 172800000 });
+    const b = open({ journal: false, body: "", store, scripts: [VAULT] });
+    b.tick(5000);
+    assert.equal(b.calls.length, 1);
+    assert.equal(b.calls[0].f.age__L1__E1, "0");
+});
+
+test("«locked» without a cell name and without `safe` is retried, not called «kept on the list»", async () => {
+    const p = open({ body: grid(cell("E1")) });
+    p.choose(0, "8");
+    p.tick(900);
+    p.calls[0].reject(fail(409, { ok: false, code: "mark_locked", message: "x" }));
+    await p.settle();
+    p.tick(1);
+    assert.equal(p.summary(), "unsaved 1");
+    p.tick(5000);
+    assert.equal(p.calls.length, 2);
+});
+
+test("when the connection returns, waiting entries go at once", async () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "8");
+    const store = a.dump();
+    const key = Object.keys(store).find((k) => k.startsWith("jdV:"));
+    store[key] = JSON.stringify({ ...JSON.parse(store[key]), n: 9, next: Date.now() + 18000000 });
+    const b = open({ journal: false, body: "", store, scripts: [VAULT] });
+    b.tick(120000);
+    assert.equal(b.calls.length, 0);
+    b.fire("online");
+    b.tick(1600);
+    assert.equal(b.calls.length, 1);
 });

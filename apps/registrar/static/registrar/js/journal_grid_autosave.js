@@ -59,6 +59,7 @@
                 leaving: false,
                 parked: new WeakMap(), // səbəb gözləyən xana → rədd olunmuş dəyər (2026-12-23)
                 held: new WeakMap(), // server yazmadı, siyahıda saxladı → həmin dəyər
+                refused: new Set(), // siyahıya düşüb, xana bazadakı dəyərə qayıdıb
                 denied: 0, // «Yadda saxla»dan sonra serverin yazmadığı xanalar (journal_savebar.js)
                 single: false, // 409 hansı xananı demədi — xanalar bir-bir göndərilir
                 resumeTimer: 0,
@@ -228,6 +229,7 @@
                 st.held.set(pair[0], pair[1]);
             }
         });
+        V.refused(st, sentValues, data);
         C.applyLocks(form, sentValues, refused.keys, conflicts, data.cell_locks, data.server_now_ms);
         var lost = Math.max((data.skipped || 0) + (data.rejected || 0), heldNow);
         st.denied += Math.max(lost, Object.keys(refused.keys).length) + (data.conflict_cells || []).length;
@@ -248,7 +250,7 @@
         var st = state(form);
         window.clearTimeout(st.timer);
         st.timer = 0;
-        if (st.inflight || st.stopped || !document.contains(form)) return;
+        if (st.inflight || st.stopped || !document.contains(form) || V.elsewhere()) return;
         var controls = sendable(form, st);
         if (!controls.length) {
             st.single = false;
@@ -302,6 +304,9 @@
                 st.inflight = false;
                 var code = err && err.status ? err.status : 0;
                 V.settled(form, sentValues, err && err.payload);
+                // Kilidli deyilir, amma nə xana adlanır, nə də harada qaldığı təsdiqlənir — adi təkrar cəhd (2026-12-23).
+                var lone = err && err.payload && err.payload.code === "mark_locked" && err.payload.safe !== true && sentValues.length === 1;
+                if (lone && !(err.payload.locked_cells || []).length) code = 500;
                 if (code >= 400 && code < 500 && code !== 408 && code !== 429) {
                     var text = err.payload && typeof err.payload === "object" ? err.payload.message : "";
                     if (err.payload && err.payload.code === "mark_locked") {
@@ -319,6 +324,7 @@
                         } else if (unnamed.length) st.single = true;
                         // QA 2026-12-18: dəyişməz təkrar xananın yeni son anı 409-da da gəlir.
                         st.denied += Math.max(1, Object.keys(back.keys).length);
+                        V.refused(st, sentValues, err.payload);
                         C.applyLocks(form, sentValues, back.keys, {}, err.payload.cell_locks, err.payload.server_now_ms);
                         if (!back.message && window.EMSJournalCellLock) window.EMSJournalCellLock.toast(text);
                         status(form, "error", back.message || text || message(form, "failed"));
@@ -381,7 +387,7 @@
         var st = state(form);
         window.clearTimeout(st.timer);
         st.timer = 0;
-        if (st.leaving) return;
+        if (st.leaving || V.elsewhere()) return;
         var controls = sendable(form, st);
         if (!controls.length || offline()) return; // oflayn göndəriş heç yerə çatmır (2026-12-08)
         var url = form.getAttribute("data-jd-autosave-url") || form.action;

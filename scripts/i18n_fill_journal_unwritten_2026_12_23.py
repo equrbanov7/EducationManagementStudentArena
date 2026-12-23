@@ -104,6 +104,12 @@ ENTRIES = {
         ),
     },
     "registrar.journal_unwritten": {
+        "{n} jurnal qeydi bir neçə cəhddən sonra da jurnala yazılmayıb. Qeyd bu brauzerdə saxlanılır — RİM-ə müraciət edin.": (
+            "{n} journal entries are still not in the journal after several attempts. They are kept in this browser — contact the RIM centre.",
+            "{n} записей журнала не внесены даже после нескольких попыток. Они хранятся в этом браузере — обратитесь в RİM.",
+            "{n} defter kaydı birkaç denemeden sonra da yazılmadı. Kayıt bu tarayıcıda saklanıyor — RİM'e başvurun.",
+            "{n} Journaleinträge wurden auch nach mehreren Versuchen nicht übernommen. Sie bleiben in diesem Browser gespeichert — wenden Sie sich an das RİM.",
+        ),
         "{n} xananı boşaltmaq alınmadı — qeyd jurnalda qalıb. Silmək üçün RİM-ə müraciət edin.": (
             "{n} cells could not be cleared — the entry is still in the journal. To delete it, contact the RIM centre.",
             "Не удалось очистить ячеек: {n} — запись осталась в журнале. Для удаления обратитесь в RİM.",
