@@ -1,7 +1,6 @@
 /* Jurnalın AVTOMATİK yadda saxlanması (sahib 2026-10-14: «yadda saxla click etməyi unudulsa da
    avtomatik yadda saxlanılsın»). Davamiyyət/bal grid-i (`action=save_marks`) və Midterm/kollokvium
    formu — `form[data-jd-autosave]`.
-
    AXIN
    * `change` → ~800 ms gözləmə (toplu «Hamısına i/e» BİR sorğuya yığılır), sonra YALNIZ dəyişən xanalar gedir; fokus
      itəndə / vərəq gizlənəndə dərhal, səhifə bağlananda `sendBeacon` (yoxdursa `keepalive` fetch).
@@ -20,7 +19,6 @@
    ilişən sorğu 20 san.-də kəsilir; oflayn çıxışda brauzer soruşur; qaralama səhifə bağlananda silinmir.
    HEÇ NƏ İTMİR (sahib 2026-12-23): hər dəyişiklik dərhal seyfə düşür (journal_unsent.js) və yalnız serverin `safe: true`
    cavabı ilə silinir. 4xx-də yazı həmişəlik dayanmır: sessiya / bağlantı qayıdanda və 5 dəq.-dən bir cəhd edilir.
-
    SERVER həlledicidir: ünvan və qaydalar «Yadda saxla» ilə EYNİDİR (apps/registrar/journal_autosave.py); xana (dərs,
    qeydiyyat) üzrə unikaldır. Uğurdan sonra brauzer qaralaması silinir (`EMSJournalGrid.clearDraft`).
    CSP/AJAX-safe: mətnlər `[data-jd-autosave-status]`-dadır; hadisələr `EMSDelegate.on` / `EMSReady.once` ilə. */

@@ -55,7 +55,9 @@ class CodingLiveTimeTests(TestCase):
                 self.assertNotIn("remaining_seconds", self.client.get(url).json())
 
     def test_page_knows_where_to_ask(self):
-        html = self.client.get(reverse("exams:take_exam", args=[self.exam.slug, self.attempt.id]), follow=True).content.decode()
+        html = self.client.get(
+            reverse("exams:take_exam", args=[self.exam.slug, self.attempt.id]), follow=True
+        ).content.decode()
         config = json.loads(html.split('id="coding-exam-config" type="application/json">')[1].split("</script>")[0])
         self.assertEqual(config["timeUrl"], reverse("exams:supervision_status_api", args=[self.attempt.id]) + "?time=1")
         self.assertIn("%(minutes)s", config["i18n"]["timeExtended"])
