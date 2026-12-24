@@ -279,3 +279,59 @@ test("decomposed letters, invisible characters and Cyrillic schwa in labels stil
     assert.equal(h.visible().length, 1);
     window.close();
 });
+
+/* Jurnal itkisi 2026-12-24: Enter mövcud balı səssiz «q/b» edirdi. */
+const MARKS = '<div class="bootstrap-single-select"><select data-bootstrap-select data-live-search="true">' +
+    '<option value="absent">q/b</option><option value="present">i/e</option>' +
+    [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map((n) => '<option value="' + n + '"' + (n === 8 ? " selected" : "") + ">" + n + "</option>").join("") +
+    "</select></div>";
+const enter = (window, h) =>
+    h.input().dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+
+test("Enter with an empty query keeps the current value", () => {
+    const window = setup(MARKS);
+    const select = window.document.querySelector("select");
+    let changes = 0;
+    select.addEventListener("change", () => { changes += 1; });
+    const h = handle(window, select);
+    h.open();
+    enter(window, h);
+    assert.equal(select.value, "8");
+    assert.equal(changes, 0);
+    window.close();
+});
+
+test("Enter prefers the exact match over an earlier partial one", () => {
+    const window = setup(MARKS);
+    const select = window.document.querySelector("select");
+    const h = handle(window, select);
+    h.open();
+    h.type("1");
+    enter(window, h);
+    assert.equal(select.value, "1", "«1» yazıldı, siyahıda öndə duran «10» yox");
+    window.close();
+});
+
+test("a closed menu takes no keys and gives the focus back to the button", () => {
+    const window = setup(MARKS);
+    const select = window.document.querySelector("select");
+    const h = handle(window, select);
+    h.open();
+    assert.equal(window.document.activeElement, h.input());
+    h.close();
+    assert.equal(window.document.activeElement, h.toggle);
+    h.input().value = "q";
+    enter(window, h);
+    assert.equal(select.value, "8");
+    window.close();
+});
+
+test("an empty selection never shows the first option as the value", () => {
+    const window = setup(MARKS);
+    const select = window.document.querySelector("select");
+    const h = handle(window, select);
+    select.value = "yoxdur";
+    window.EMSBootstrapSelect.sync(select);
+    assert.notEqual(h.toggle.textContent.trim(), "q/b");
+    window.close();
+});

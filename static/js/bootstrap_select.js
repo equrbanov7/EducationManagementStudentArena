@@ -230,14 +230,23 @@
             return menu.querySelector(".bootstrap-single-select__option:not([hidden]):not(:disabled)");
         }
 
+        function enterOption() {
+            var typed = searchable(searchInput.value).trim().toLowerCase();
+            var shown = menu.querySelectorAll(".bootstrap-single-select__option:not([hidden]):not(:disabled)");
+            return Array.prototype.find.call(shown, function (button) {
+                return searchable(button.textContent).trim().toLowerCase() === typed;
+            }) || shown[0] || null;
+        }
+
         function onSearchKeydown(event) {
             if (event.key === "Enter") {
-                // Enter — ilk görünən variantı seç (klaviatura ilə sürətli seçim).
+                // Enter — yazılana uyğun variant (tam uyğunluq öndədir). Sorğu boşdursa və ya menyu bağlıdırsa heç nə
+                // seçilmir: əvvəl ilk variant (jurnalda «q/b») mövcud balın üstünə düşürdü (2026-12-24).
                 event.preventDefault();
-                var first = firstVisibleOption();
-                if (first) {
-                    first.click();
-                }
+                if (!isMenuOpen()) return;
+                var first = searchInput.value.trim() ? enterOption() : null;
+                if (first) first.click();
+                else if (!searchInput.value.trim()) closeDropdown();
             } else if (event.key === "ArrowDown") {
                 event.preventDefault();
                 var next = firstVisibleOption();
@@ -266,7 +275,9 @@
         });
 
         function syncToggleState() {
-            var selectedOption = select.options[select.selectedIndex] || select.options[0];
+            var selectedOption = select.options[select.selectedIndex];
+            // Siyahıda olmayan dəyər (seçim boşdur): ilk variant dəyər kimi göstərilmir (jurnalda yalançı «q/b»).
+            if (!selectedOption && select.options[0] && !select.options[0].value) selectedOption = select.options[0];
             var hasValue = Boolean(select.value);
 
             var remote = Boolean(select.getAttribute("data-live-search-url"));
@@ -275,7 +286,7 @@
             });
             var disabled = select.disabled || noOptions;
             label.textContent = noOptions ? gettext("Seçim üçün variant yoxdur") : selectedOption
-                ? selectedOption.getAttribute("data-toggle-label") || selectedOption.textContent : gettext("Axtar…");
+                ? selectedOption.getAttribute("data-toggle-label") || selectedOption.textContent : select.options.length && !remote ? "—" : gettext("Axtar…");
             label.title = selectedOption ? selectedOption.textContent : label.textContent;
             var labelledBy = select.getAttribute("aria-labelledby");
             var name = select.getAttribute("aria-label");
@@ -471,6 +482,7 @@
             window.removeEventListener("scroll", onScrollWhileOpen, true);
             window.removeEventListener("resize", onScrollWhileOpen);
             resetMenuPosition(menu);
+            if (menu.contains(document.activeElement)) toggle.focus({ preventScroll: true }); // gizli axtarışda fokus qalmasın
             if (searchActive() && searchInput.value) {
                 searchInput.value = "";
                 applyLiveSearch();
