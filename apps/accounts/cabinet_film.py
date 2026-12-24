@@ -189,7 +189,9 @@ def desk_role_first(names) -> list[str]:
 def film_for_roles(names) -> str:
     """Rollar (əsas birinci) → məcburi filmin açarı; azaddırsa ``""``."""
     names = list(names)
-    if any(name in config.ROLE_LABELS and name not in OWN_FILM_ONLY and not config.role_required(name) for name in names):
+    if any(
+        name in config.ROLE_LABELS and name not in OWN_FILM_ONLY and not config.role_required(name) for name in names
+    ):
         return ""
     for name in names:
         film = FILM_KEYS.get(name, name)
