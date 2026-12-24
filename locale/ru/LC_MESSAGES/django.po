@@ -138814,3 +138814,7 @@ msgstr "Указать причину обязательно. Без причи�
 msgctxt "registrar.journal_full_edit"
 msgid "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."
 msgstr "Причина не указана — записей не внесено в журнал: {n}."
+
+msgctxt "registrar.journal_history"
+msgid "gec çatıb, %(t)s seçilib"
+msgstr "пришло с опозданием, выбрано в %(t)s"

@@ -50,7 +50,7 @@ from django.utils import timezone
 
 from apps.registrar import final_results_store, grade_audit, journal_cell_locks, journal_edit_windows
 from apps.registrar import journal_mark_version as mark_version
-from apps.registrar import lab_groups, rim_cell_locks, semester_start
+from apps.registrar import journal_late_change, lab_groups, rim_cell_locks, semester_start
 from apps.registrar.models import AttendanceStatus, Enrollment, Lesson, LessonMark
 from core.rls import journal_unlock
 
@@ -214,8 +214,7 @@ def save_marks(
     lock_window = journal_edit_windows.mark_edit_window()
     presence_window = journal_edit_windows.presence_edit_window()  # i/e müddəti (sahib 2026-11-21); söndürülü — None
     backdated_window = journal_edit_windows.backdated_edit_window()  # keçmiş tarixli dərs (sahib 2026-12-08)
-    by_user_id = getattr(by_user, "pk", None)
-    # Sahib 2026-12-19 (QA I/B6): RİM-in yazdığı xana müəllim üçün son variantdır; RİM data bərpasında dəyişir.
+    by_user_id = getattr(by_user, "pk", None)  # aşağıda (QA I/B6): RİM-in yazdığını yalnız RİM dəyişir
     rim_ids = rim_cell_locks.admin_mark_ids(offering, existing.values(), actor_id=by_user_id)
     reason_cells = {}  # «Data bərpası»: qapını keçməli, amma səbəbsiz gələn xanalar (açar → dərs tarixi)
     # Vərəqin gördüyü dəyər bazadakından fərqlidir — yazılmır (journal_mark_version); klientə bazadakı dəyər (I/B3).
@@ -266,7 +265,7 @@ def save_marks(
                 lesson, enrollment, mark, entry
             )  # unsupported replacement ≠ erase the old number
             continue
-        lock, rim_lock = "", False
+        lock, rim_lock, moment = "", False, now  # moment — gec çatan qeydin seçilmə anı (journal_late_change)
         reopened = False  # pəncərədən kənar balsız i/e — dəyişikliyi YENİ qeyd kimi yazılır (sahib 2026-10-26)
         if mark is not None and (mark.pk in corrected_ids or (full_edit and mark.status == AttendanceStatus.EXCUSED)):
             lock = journal_edit_windows.LOCK_CORRECTED  # rəsmi düzəlişli / üzrlü xana — müəllim üçün kilidli
@@ -275,9 +274,11 @@ def save_marks(
         elif mark is not None:
             reopened = journal_edit_windows.reopens_presence(mark, now=now, window=lock_window)
             entry_open = entry_rule.allows(lesson) if (reopened and entry_rule is not None) else True
-            lock = journal_edit_windows.mark_lock_reason(
+            lock, moment = journal_late_change.check(
                 mark,
+                entry,
                 now=now,
+                actor_id=by_user_id,
                 lesson=lesson,
                 window=lock_window,
                 presence_window=presence_window,
@@ -378,14 +379,15 @@ def save_marks(
             if reopened:
                 # Dəyişən dəyər YENİ qeyddir — kilid saatı bu andan başlayır (yeni q/b yazılışından 15 dəqiqə
                 # sonra donur; sahib 2026-12-07). DB trigger-i köhnə dəyərin öz qaydası ilə buraxır (0133).
-                mark.created_at = now
+                mark.created_at = moment
                 to_reopen.append(mark)
             else:
                 to_update.append(mark)
-            unlock_db = unlock_db or bypass
+            unlock_db = unlock_db or bypass or moment != now
         if old != new:
             # Data bərpası ilə yazılan xana səbəbli ayrıca audit sətrinə düşür (adi yazı — əvvəlki sətrə).
-            (full_changes if bypass else audit_changes).append(_change(enrollment, lesson, old or "—", new))
+            change = _change(enrollment, lesson, old or "—", new) | journal_late_change.note(moment, now)
+            (full_changes if bypass else audit_changes).append(change)
             watch_changes.append((lesson, enrollment, old or "—", new))
             # Tələbə bildirişləri: q/b qeydi və yeni/dəyişmiş bal.
             if status == AttendanceStatus.ABSENT and old_status != AttendanceStatus.ABSENT:

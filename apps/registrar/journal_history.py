@@ -38,6 +38,7 @@ from django.views.decorators.http import require_GET
 from core.http_ids import parse_uuid
 
 from .journal_access import can_correct_offering, can_edit_journal, can_observe_journal, offering_or_404
+from .journal_late_change import label as late_label
 
 _CTX = "registrar.journal_history"
 
@@ -243,7 +244,7 @@ def _serialize_entry(row, names, impersonation_key) -> dict:
         rows.append(
             {
                 "student": names.get(student, student),
-                "item": item,
+                "item": item + late_label(change),
                 "old": display_mark(str(change.get("old") if change.get("old") is not None else "—")),
                 "new": display_mark(str(change.get("new") if change.get("new") is not None else "—")),
                 "date": row_date(item, student),

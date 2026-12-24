@@ -140485,3 +140485,7 @@ msgstr "Ein Grund ist erforderlich. Ohne Grund wird dieser Eintrag nicht ins Jou
 msgctxt "registrar.journal_full_edit"
 msgid "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."
 msgstr "Kein Grund angegeben — {n} Einträge wurden nicht ins Journal übernommen."
+
+msgctxt "registrar.journal_history"
+msgid "gec çatıb, %(t)s seçilib"
+msgstr "verspätet eingegangen, gewählt um %(t)s"

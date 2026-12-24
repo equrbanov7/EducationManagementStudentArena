@@ -137604,3 +137604,7 @@ msgstr "Neden yazmak zorunludur. Neden yazılmazsa bu kayıt deftere işlenmeyec
 msgctxt "registrar.journal_full_edit"
 msgid "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."
 msgstr "Neden yazılmadı — {n} kayıt deftere işlenmedi."
+
+msgctxt "registrar.journal_history"
+msgid "gec çatıb, %(t)s seçilib"
+msgstr "geç ulaştı, %(t)s seçildi"

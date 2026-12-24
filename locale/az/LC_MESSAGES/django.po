@@ -137705,3 +137705,7 @@ msgstr "Səbəb yazmaq məcburidir. Səbəb yazılmasa, bu qeyd jurnala yazılma
 msgctxt "registrar.journal_full_edit"
 msgid "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."
 msgstr "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."
+
+msgctxt "registrar.journal_history"
+msgid "gec çatıb, %(t)s seçilib"
+msgstr "gec çatıb, %(t)s seçilib"

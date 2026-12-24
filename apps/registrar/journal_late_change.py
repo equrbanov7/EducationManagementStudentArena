@@ -1,0 +1,50 @@
+"""Vaxtında seçilib serverə GEC çatan dəyişiklik (sahib 2026-12-24).
+
+Müəllim 12:30-da q/b yazdı, 12:34-də i/e-yə dəyişdi; internet kəsildiyi üçün dəyişiklik 12:47-də çatdı və «15 dəqiqə
+keçib» deyə yazılmadı. Kilid indi belə halda çatma anına yox, SEÇİLMƏ anına baxır (``mark_version.typed_at`` — vərəqin
+xananı gördüyü server anı ilə məhdudlanır). Seçilmə anını brauzer göndərir, ona görə hədlər var:
+
+* yalnız vaxt kilidi (15 dəq. / dərs sonu / i/e müddəti); RİM düzəlişi, köçürülmüş və bağlı jurnal — əvvəlki kimi;
+* yalnız müəllimin ÖZ yazdığı xana və xananın son yazılışından SONRA seçilən dəyər;
+* ən çox :data:`LATE_LIMIT` gecikmə; müəllimə yeni 15 dəqiqə açılmır (kilid saatı seçilmə anından sayılır);
+* jurnal tarixçəsində «gec çatıb, … seçilib» qeydi qalır.
+"""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+from django.utils import timezone
+from django.utils.translation import pgettext
+
+from apps.registrar import journal_edit_windows as windows
+
+LATE_LIMIT = timedelta(hours=2)
+AUDIT_KEY = "chosen_at"
+_TIMED = frozenset({"time", "presence", "score", "backdated"})
+
+
+def check(mark, entry, *, now, actor_id, **rule):
+    """``(kilid kodu, an)`` — vaxtında seçilib gec çatıbsa ``("", seçilmə anı)``, yoxsa adi kilid və ``now``."""
+    lock = windows.mark_lock_reason(mark, now=now, **rule)
+    typed = entry.get("typed_at")
+    if lock not in _TIMED or typed is None or actor_id is None or mark.entered_by_id != actor_id:
+        return lock, now
+    if not (now - LATE_LIMIT <= typed <= now) or typed < mark.updated_at:
+        return lock, now
+    if windows.mark_lock_reason(mark, now=typed, **rule):
+        return lock, now
+    return "", typed
+
+
+def note(moment, now) -> dict:
+    """Audit dəyişikliyinə əlavə: gec çatan xananın seçilmə anı."""
+    return {} if moment == now else {AUDIT_KEY: timezone.localtime(moment).strftime("%H:%M")}
+
+
+def label(change) -> str:
+    """Tarixçə sətri üçün « · gec çatıb, 12:34 seçilib», yoxsa «»."""
+    chosen = str(change.get(AUDIT_KEY) or "")
+    if not chosen:
+        return ""
+    return " · " + pgettext("registrar.journal_history", "gec çatıb, %(t)s seçilib") % {"t": chosen}

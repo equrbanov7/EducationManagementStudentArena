@@ -133,7 +133,7 @@
                 body.append(name, fields[name]);
             });
             var age = V.age(form, select); // seyfdən qayıdan köhnə qeyd — server yazılma vaxtını bilsin
-            if (age > 60) body.append("age__" + C.key(select), String(age));
+            if (age > 60 || (age > 0 && V.closing(select))) body.append("age__" + C.key(select), String(age));
         });
         return body;
     }

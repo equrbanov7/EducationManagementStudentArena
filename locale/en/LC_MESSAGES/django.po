@@ -138592,3 +138592,7 @@ msgstr "A reason is required. Without a reason this entry will not be saved to t
 msgctxt "registrar.journal_full_edit"
 msgid "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."
 msgstr "No reason was given — {n} entries were not saved to the journal."
+
+msgctxt "registrar.journal_history"
+msgid "gec çatıb, %(t)s seçilib"
+msgstr "arrived late, chosen at %(t)s"

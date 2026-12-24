@@ -197,10 +197,16 @@
         return store ? store.age(offering(), kindOf(form), C.key(select)) : 0;
     }
 
+    // Kilidə az qalıb (və ya vaxt çatıb): bir neçə saniyəlik gecikmə də deyilir — server seçilmə anına baxır (2026-12-24).
+    function closing(select) {
+        var lock = window.EMSJournalCellLock;
+        return !!lock && typeof lock.soon === "function" && lock.soon(select);
+    }
+
     function now() {
         var store = safe();
         return store ? store.now() : Date.now();
     }
 
-    window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, refused: refused, age: age, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
+    window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, refused: refused, age: age, closing: closing, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
 })();
