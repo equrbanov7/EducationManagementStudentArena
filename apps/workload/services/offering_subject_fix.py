@@ -15,6 +15,9 @@ köhnəsi tarixçəyə düşür; ``registrar.twin_merge`` isə köhnə (səhv f�
    artıq hədəf fənndədir, ona görə sinxron MÖVCUD jurnalı tapır — yeni jurnal yaranmır (yoxlanılır: qrup + dövr
    üzrə açılış sayı dəyişməməlidir).
 
+5. ``carry_own_syllabus`` (2026-12-24, MR-002376) — sillabusun MƏZMUNU düzgündür, yalnız fənn bağı səhvdir: jurnalın
+   ÖZ aktiv dosyesi hədəf fənnə keçir (sillabus sorğusu dosye fənni = jurnal fənni tələb edir; yoxsa itmiş görünür).
+
 Dayandırır (heç nə yazılmır): hədəf fənn + dövr + qrup üçün BAŞQA açılış (toqquşma), köhnə fənndə başqa yük sətri
 (sinxron köhnə fənnin jurnalını yenidən yaradardı), hədəf fənndə başqa yük sətri, çox qruplu sətir (axın), jurnala
 bağlı başqa fənnin imtahanı, qrupun köhnə fənn üçün seçmə qərarı. İdempotent: ikinci qaçış ``*_already`` sayır.
@@ -31,6 +34,7 @@ from django.apps import apps
 from django.db import connection, transaction
 from django.utils import timezone
 
+from apps.registrar import syllabus_subject_2026_12_01 as syllabus_subject
 from apps.registrar.public import subject_merge_apply
 from apps.syllabus.public import link_legacy_share
 from core.audit import log_action
@@ -212,6 +216,38 @@ class _Fix:
             self.counts["detach_already"] += 1
             return
         _fail("detach_syllabus_not_linked")
+
+    def check_carry(self, carry):
+        self.carry = None
+        if not carry:
+            return
+        if self.detach is not None:
+            _fail("carry_with_detach")
+        Syllabus = model("syllabus.Syllabus")
+        own = list(
+            Syllabus.objects.select_for_update(of=("self",)).filter(
+                organization=self.org, offering_id=self.offering.pk, is_active=True
+            )
+        )
+        if len(own) != 1:
+            _fail("carry_own_syllabus_ambiguous" if own else "carry_own_syllabus_missing")
+        dossier = own[0]
+        if dossier.subject_id == self.target.pk:
+            self.counts["carry_already"] += 1
+            return
+        if str(dossier.subject_id) != self.original:
+            _fail("carry_syllabus_other_subject")
+        if syllabus_subject.is_linked(self.org, dossier):
+            _fail("carry_syllabus_shared")  # başqa jurnal da istifadə edir — fənni tək dəyişmək onu pozardı
+        self.carry = dossier
+
+    def apply_carry(self):
+        if self.carry is None:
+            return
+        model("syllabus.Syllabus").objects.filter(pk=self.carry.pk).update(
+            subject=self.target, updated_at=timezone.now()
+        )
+        self.counts["own_syllabus_carried"] += 1
 
     def check_attach(self, syllabus_id):
         self.attach = None
@@ -450,6 +486,7 @@ def fix_offering_subject(
     attach_syllabus_id="",
     row_id="",
     replace_cancelled_id="",
+    carry_own_syllabus=False,
     apply=False,
 ) -> dict:
     """Bax modul şərhi. ``apply=False`` — eyni yazılar icra olunur və GERİ QAYTARILIR (dəqiq dry-run)."""
@@ -460,6 +497,7 @@ def fix_offering_subject(
     fix.check_rows(row_id)
     fix.check_detach(detach_syllabus_id)
     fix.check_attach(attach_syllabus_id)
+    fix.check_carry(carry_own_syllabus)
     offering = fix.offering
     fix.remove_phantoms()
     before_protected = protected_hash(offering.pk)
@@ -469,6 +507,7 @@ def fix_offering_subject(
     fix.change_offering_subject()
     fix.apply_detach()
     fix.apply_attach()
+    fix.apply_carry()
     old_row_subject = fix.apply_row()
 
     if protected_hash(offering.pk) != before_protected:
@@ -481,6 +520,7 @@ def fix_offering_subject(
             "offering_subject_changed",
             "share_detached",
             "own_syllabus_detached",
+            "own_syllabus_carried",
             "share_attached",
             "row_subject_changed",
             "empty_offering_removed",
@@ -510,6 +550,7 @@ def fix_offering_subject(
                 "row": str(fix.row.pk) if fix.row is not None else None,
                 "detached_syllabus": str(fix.detach[1].pk) if fix.detach is not None else None,
                 "attached_syllabus": str(fix.attach.pk) if fix.attach is not None else None,
+                "carried_syllabus": str(fix.carry.pk) if fix.carry is not None else None,
                 "removed_empty_offerings": fix.phantom_ids,
                 "protected_hash": before_protected,
                 "counts": dict(fix.counts),

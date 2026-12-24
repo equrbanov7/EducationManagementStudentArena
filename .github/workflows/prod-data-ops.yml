@@ -590,7 +590,8 @@
 #   fix_offering_subject — səhv fənnə bağlı jurnalın fənni YERİNDƏ (2026-11-03): `batch` = jurnalın UUID-i, `row_subject` =
 #       düzgün fənnin UUID-i, `row_group` = fənni dəyişəcək yük sətrinin UUID-i (boş = yük sətri yoxdur), `choices` =
 #       `detach=<sillabus UUID>,attach=<sillabus UUID>` (hər ikisi istəyə bağlı). Jurnalın dərsləri/xanaları/tələbələri
-#       toxunulmur; səhv sillabus bağı ayrılır, düzgün sillabus PAYLAŞMA ilə bağlanır, sətrin fənni düzəliş axını ilə
+#       toxunulmur; `carry=own` — jurnalın öz sillabusu da hədəf fənnə keçir (məzmun düzgün, bağ səhv olanda).
+#       Səhv sillabus bağı ayrılır, düzgün sillabus PAYLAŞMA ilə bağlanır, sətrin fənni düzəliş axını ilə
 #       dəyişir — sinxron YENİ jurnal yaratmır. Toqquşma (hədəf fənndə eyni qrup + dövr jurnalı, köhnə fənndə başqa
 #       sətir, axın sətri, bağlı imtahan) → heç nə yazılmır. Loga YALNIZ saylar. İdempotent.
 #   restore_archived_students — səhvən «məzun» (arxiv) sayılmış CARİ tələbənin girişi (sahib 2026-10-27, 131 T): `teacher`
@@ -3155,7 +3156,9 @@ jobs:
                 match "$ROW_GROUP" "^${uuid_re}$" || { echo "row_group = boş və ya yük sətrinin UUID-i" >&2; exit 2; }
                 args+=("--row=$ROW_GROUP")
               fi
-              if [ -n "$CHOICES" ]; then
+              if [ "$CHOICES" = "carry=own" ]; then
+                args+=(--carry-own-syllabus)
+              elif [ -n "$CHOICES" ]; then
                 match "$CHOICES" "^(detach|attach|replace)=${uuid_re}(,(detach|attach|replace)=${uuid_re}){0,2}$" \
                   || { echo "choices = detach=<UUID>,attach=<UUID>,replace=<UUID> (hər biri istəyə bağlı)" >&2; exit 2; }
                 IFS=',' read -r -a syllabus_parts <<< "$CHOICES"

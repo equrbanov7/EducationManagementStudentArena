@@ -203,6 +203,37 @@ class OfferingSubjectFixTests(TestCase):
         self.wrong_syllabus.refresh_from_db()
         self.assertEqual((self.wrong_syllabus.offering_id, self.wrong_syllabus.is_active), (x2_home.pk, True))
 
+    def test_own_syllabus_follows_the_journal_even_after_an_earlier_fix(self):
+        """MR-002376: sillabusun məzmunu düzgündür, yalnız fənn bağı səhvdir — dosye jurnalla birlikdə keçir."""
+        plain = {"detach_syllabus_id": "", "attach_syllabus_id": ""}
+        self.call(apply=True, **plain)  # birinci düzəliş sillabussuz: dosye köhnə fənndə qalır
+        self.offering.refresh_from_db()
+        self.assertIsNone(syllabus_for_offering_obj(self.offering))
+        dry = self.call(carry_own_syllabus=True, **plain)
+        self.assertEqual((dry["changes"], dry["own_syllabus_carried"]), (1, 1))
+        self.assertIsNone(syllabus_for_offering_obj(self.offering))  # sınaq heç nə yazmır
+        protected = service.protected_hash(self.offering.pk)
+        self.call(apply=True, carry_own_syllabus=True, **plain)
+        self.assertEqual(syllabus_for_offering_obj(self.offering).pk, self.wrong_syllabus.pk)
+        self.wrong_syllabus.refresh_from_db()
+        self.assertEqual((self.wrong_syllabus.subject_id, self.wrong_syllabus.is_active), (self.right.pk, True))
+        self.assertEqual(service.protected_hash(self.offering.pk), protected)
+        again = self.call(apply=True, carry_own_syllabus=True, **plain)
+        self.assertEqual((again["changes"], again["carry_already"]), (0, 1))
+
+    def test_shared_own_syllabus_is_not_carried(self):
+        other = OrgUnit.objects.create(
+            organization=self.org, name="OSFX-239", slug="osfix-g4", unit_type=OrgUnitType.GROUP
+        )
+        reader = CourseOffering.objects.create(
+            organization=self.org, subject=self.wrong, period=self.period, group=other, instructor=self.teacher
+        )
+        SyllabusShare.objects.create(organization=self.org, syllabus=self.wrong_syllabus, offering=reader)
+        with self.assertRaisesMessage(service.OfferingSubjectFixError, "carry_syllabus_shared"):
+            self.call(apply=True, detach_syllabus_id="", attach_syllabus_id="", carry_own_syllabus=True)
+        self.offering.refresh_from_db()
+        self.assertEqual(self.offering.subject_id, self.wrong.pk)
+
     def test_collision_with_existing_target_journal_stops_without_writes(self):
         CourseOffering.objects.create(organization=self.org, subject=self.right, period=self.period, group=self.group)
         with self.assertRaisesMessage(service.OfferingSubjectFixError, "target_offering_exists"):

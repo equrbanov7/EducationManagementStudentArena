@@ -47,6 +47,9 @@ class Command(BaseCommand):
             default="",
             help="Hədəf fənndə ləğv edilmiş jurnal-surətin UUID-i: hər xanası mənbədə eynidirsə silinir (istəyə bağlı)",
         )
+        parser.add_argument(
+            "--carry-own-syllabus", action="store_true", help="Jurnalın öz sillabusunun fənni də hədəf fənnə keçsin"
+        )
         parser.add_argument("--apply", action="store_true", help="Faktiki yaz (defolt: dry-run)")
 
     def handle(self, *args, **options):
@@ -68,7 +71,13 @@ class Command(BaseCommand):
                 raise CommandError("organization_unknown")
             apply_rls_request_context(user_id=actor.pk, org_id=organization.pk)
             try:
-                result = fix_offering_subject(organization=organization, user=actor, apply=options["apply"], **values)
+                result = fix_offering_subject(
+                    organization=organization,
+                    user=actor,
+                    carry_own_syllabus=options["carry_own_syllabus"],
+                    apply=options["apply"],
+                    **values,
+                )
             except OfferingSubjectFixError as exc:
                 if exc.details:
                     self.stdout.write(PREFIX + " " + " ".join(f"{k}={v}" for k, v in sorted(exc.details.items())))
