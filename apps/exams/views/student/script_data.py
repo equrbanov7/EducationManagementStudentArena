@@ -28,6 +28,12 @@ def take_exam_script_data(remaining_seconds, extra_time_seconds=0):
                 "İnternet bağlantısı yoxdur. Yazmağa davam edin — cavablarınız bu kompüterdə saxlanılır və "
                 "bağlantı bərpa olunan kimi avtomatik göndəriləcək. Səhifəni bağlamayın və yeniləməyin.",
             ),
+            # 2026-12-24: 403 (imtahan bağlanıb / tələbə çıxarılıb / sessiya bitib) — internet problemi deyil.
+            "accessDenied": pgettext(
+                "exams.template.take_exam",
+                "İmtahana giriş bağlanıb və ya sessiya bitib — cavablarınız serverə yazılmır. Yazdıqlarınız bu "
+                "səhifədə saxlanılır. Nəzarətçiyə müraciət edin, sonra səhifəni yeniləyin.",
+            ),
             "autosaveRecovered": pgettext(
                 "exams.template.take_exam", "Bağlantı bərpa olundu — cavablarınız serverə yazıldı."
             ),

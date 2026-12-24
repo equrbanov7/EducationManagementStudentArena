@@ -226,7 +226,7 @@
         },
 
         queueAutoSave: function (ctx, delayMs) {
-            if (ctx.autosaveConflict) {
+            if (ctx.autosaveConflict || ctx.accessDenied) {
                 return;
             }
 
@@ -255,7 +255,7 @@
         },
 
         flushAutoSave: function (ctx) {
-            if (ctx.autosaveConflict || !ctx.hasUnsavedChanges) {
+            if (ctx.autosaveConflict || ctx.accessDenied || !ctx.hasUnsavedChanges) {
                 return;
             }
 
@@ -387,7 +387,9 @@
                 }
             }, ctx.autoSaveDelayMs);
 
+            // Şəbəkə dəyişibsə 403-ün səbəbi (kənar şəbəkə) də aradan qalxa bilər — bir dəfə yenidən sına.
             window.addEventListener("online", function () {
+                ctx.accessDenied = false;
                 if (ctx.hasUnsavedChanges) {
                     ns.draft.flushAutoSave(ctx);
                 }
@@ -395,6 +397,7 @@
             // 2026-11-20: Wi-Fi qoşulu, amma internet yox idi (brauzer `online` göndərmir) — nəzarət
             // skripti bağlantının qayıtdığını serverin cavabından görür və xəbər verir (network.js).
             document.addEventListener("ems:network-restored", function () {
+                ctx.accessDenied = false;
                 if (ctx.hasUnsavedChanges) {
                     ns.draft.flushAutoSave(ctx);
                 }

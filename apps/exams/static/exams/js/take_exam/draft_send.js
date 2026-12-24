@@ -101,6 +101,36 @@
         return ns.offlineFinish ? ns.offlineFinish.timedFetch(url, init, action) : fetch(url, init);
     }
 
+    // 2026-12-24: 403 — əvvəl BİR dəfə CSRF tokenini yenilə (core/session_keepalive.js) və EYNİ sorğunu təkrar et
+    // (rədd edilən sorğu heç nə yazmayıb). Token alınmırsa və ya yenə 403-dürsə çağıran «giriş bağlanıb» göstərir.
+    function sendWithTokenRetry(url, init, action) {
+        return send(url, init, action).then(function (res) {
+            var session = window.EMSSession;
+            if (res.status !== 403 || !session || typeof session.refreshToken !== "function") {
+                return res;
+            }
+            return Promise.resolve(session.refreshToken()).then(null, noop).then(function (token) {
+                if (!token) return res;
+                init.body.set("csrfmiddlewaretoken", token);
+                init.headers["X-CSRFToken"] = token;
+                return send(url, init, action);
+            });
+        });
+    }
+
+    // Serverin 403 səbəbi yalnız JSON cavabda oxunur (PermissionDenied HTML səhifə də ola bilər).
+    function deniedError(res) {
+        var failure = new Error("access_denied");
+        failure.status = 403;
+        if ((res.headers.get("content-type") || "").indexOf("application/json") === -1) {
+            return Promise.reject(failure);
+        }
+        return res.json().then(null, noop).then(function (data) {
+            failure.reason = data && typeof data.error === "string" && /\s/.test(data.error) ? data.error : "";
+            throw failure;
+        });
+    }
+
     function track(ctx, request) {
         var tracked = request.then(noop, noop).then(function () {
             if (ctx.saveInFlight === tracked) ctx.saveInFlight = null;
@@ -133,7 +163,7 @@
             if (effectiveAction === "autosave" && (ctx.finishRequestInFlight || ctx.fullSaveQueued)) {
                 return Promise.resolve(null);
             }
-            if (effectiveAction === "autosave" && !ctx.hasUnsavedChanges) {
+            if (effectiveAction === "autosave" && (!ctx.hasUnsavedChanges || ctx.accessDenied)) {
                 return Promise.resolve(null);
             }
             if (effectiveAction === "autosave" && (ctx.autoSaveRequestInFlight || ctx.saveInFlight || ns.retry.remaining(ctx))) {
@@ -250,7 +280,7 @@
                 notification = ns.notifications.show(ctx.i18n.autosaveSaving, "info");
             }
 
-            return send(window.location.href, {
+            return sendWithTokenRetry(window.location.href, {
                 method: "POST",
                 headers: {
                     "X-Requested-With": "XMLHttpRequest",
@@ -284,8 +314,9 @@
                             });
                         });
                     }
+                    if (res.status === 403) return deniedError(res);
                     if (!res.ok) {
-                        var failure = new Error(res.status === 403 ? "csrf_or_session" : "Draft save failed");
+                        var failure = new Error("Draft save failed");
                         failure.status = res.status;
                         throw failure;
                     }
@@ -393,6 +424,9 @@
                     if (ns.resync) ns.resync.unconfirmed(ctx, sentValues);
                     ctx.hasUnsavedChanges = true;
                     ns.draft.persistLocalDraft(ctx);
+                    // 403 — giriş bağlanıb (imtahan deaktivdir, tələbə çıxarılıb, sessiya bitib): avtomatik təkrar yoxdur.
+                    var denied = Boolean(err && err.status === 403);
+                    if (denied) ctx.accessDenied = true;
                     if (ns.syncStatus) ns.syncStatus.failed(ctx, err);
 
                     if (effectiveAction === "autosave") {
@@ -403,7 +437,11 @@
                     }
 
                     if (!effectiveOptions.silent || effectiveAction === "save_draft") {
-                        ns.notifications.show(ctx.i18n.saveError, "error", 3000);
+                        if (denied && ctx.i18n.accessDenied) {
+                            ns.notifications.show(err.reason || ctx.i18n.accessDenied, "error", 10000);
+                        } else {
+                            ns.notifications.show(ctx.i18n.saveError, "error", 3000);
+                        }
                     }
 
                     if (effectiveAction === "save_draft") {

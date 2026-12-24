@@ -10,6 +10,8 @@
     //   conflict — başqa tab eyni sualı fərqli dəyişib, səhifə yenilənməlidir (daimi + düymə);
     //   shared   — 2026-10-21: başqa tab/kompüter də yazır, cavablar birləşdirilir (daimi xəbərdarlıq);
     //   secondTab — 2026-10-21: zal imtahanının İKİNCİ tabı — tam bloklanıb, heç nə yazmır (daimi + düymə);
+    //   denied   — 2026-12-24: server 403 verir (giriş bağlanıb / sessiya bitib) — bağlantı problemi deyil,
+    //              nəzarətçi lazımdır (daimi + «Səhifəni yenilə»; qaralama brauzerdə qalır);
     //   ok       — xətadan sonra bərpa («yenidən saxlanıldı», 3 s).
     var hideTimer = null;
     var KEYS = {
@@ -17,7 +19,8 @@
         offline: "autosaveOffline",
         conflict: "autosaveConflict",
         shared: "autosaveShared",
-        secondTab: "autosaveSecondTab"
+        secondTab: "autosaveSecondTab",
+        denied: "accessDenied"
     };
 
     function paint(ctx, kind, text) {
@@ -30,7 +33,7 @@
         el.className = "exam-sync-status" + (kind ? " exam-sync-status--" + kind : "");
         el.hidden = !text;
         var reload = document.getElementById("exam-sync-reload");
-        if (reload) reload.hidden = kind !== "conflict" && kind !== "secondTab";
+        if (reload) reload.hidden = kind !== "conflict" && kind !== "secondTab" && kind !== "denied";
     }
 
     // Keçici xəbərdarlıq bitəndə daimi «başqa tab» xəbərdarlığına qayıt.
@@ -49,6 +52,8 @@
     ns.syncStatus = {
         // kind: "busy" | "offline" | "conflict"
         show: function (ctx, kind) {
+            // «Giriş bağlanıb» uğurlu cavaba qədər qalır — «bağlantı yoxdur» onu əvəz etməsin.
+            if (ctx.accessDenied && (kind === "busy" || kind === "offline")) return;
             paint(ctx, kind, text(ctx, KEYS[kind]));
         },
 
@@ -57,6 +62,10 @@
             var message = err && err.message;
             if (message === "autosave_conflict" || message === "question_timer_sync_required") return;
             if (ctx.syncStatusKind === "conflict" || ctx.syncStatusKind === "secondTab") return;
+            if (err && err.status === 403) {
+                paint(ctx, "denied", err.reason || text(ctx, KEYS.denied));
+                return;
+            }
             if (ctx.syncStatusKind === "busy" && ns.retry && ns.retry.remaining(ctx) > 0) return;
             ns.syncStatus.show(ctx, "offline");
         },
@@ -64,7 +73,8 @@
         // Uğurlu cavab: yalnız əvvəl xəta göstərilibsə qısa təsdiq.
         recovered: function (ctx) {
             var kind = ctx.syncStatusKind;
-            if (kind !== "busy" && kind !== "offline") return;
+            ctx.accessDenied = false;
+            if (kind !== "busy" && kind !== "offline" && kind !== "denied") return;
             paint(ctx, "ok", text(ctx, "autosaveRecovered"));
             hideTimer = window.setTimeout(function () {
                 rest(ctx);

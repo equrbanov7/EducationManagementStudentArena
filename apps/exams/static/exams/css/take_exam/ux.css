@@ -67,6 +67,7 @@
 }
 
 .exam-sync-status--conflict,
+.exam-sync-status--denied,
 .exam-sync-status--secondTab {
     background: var(--exam-red-soft);
     border-color: var(--exam-red);

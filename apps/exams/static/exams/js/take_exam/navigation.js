@@ -127,6 +127,10 @@
                         finishConfirmBackdrop.style.display = "none";
                         return;
                     }
+                    if (err && err.status === 403) {
+                        // Daimi «giriş bağlanıb» sətri və «Səhifəni yenilə» düyməsi pəncərənin altında qalmasın.
+                        finishConfirmBackdrop.style.display = "none";
+                    }
                     ctx.finishRequestInFlight = false;
                     confirmFinishBtn.disabled = false;
                 });

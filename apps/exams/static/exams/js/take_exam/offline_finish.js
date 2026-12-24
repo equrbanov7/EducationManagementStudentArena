@@ -263,7 +263,9 @@
                     // 400/403/404 (giriş sessiyası ləğv / şəbəkə qapısı / cəhd tapılmadı) — təkrar mənasızdır:
                     // dayanılır, tələbəyə nəzarətçiyə müraciət mesajı, qaralama saxlanılır (rəy 2026-12-05).
                     if (err && [400, 403, 404].indexOf(Number(err.status)) !== -1) {
-                        ns.offlineFinish.refused(ctx, null);
+                        // 2026-12-24: 403-də «vaxt bitdikdən sonra» yox, girişin bağlandığı deyilir.
+                        var denied = Number(err.status) === 403 && (err.reason || text(ctx, "accessDenied"));
+                        ns.offlineFinish.refused(ctx, denied ? { message: denied } : null);
                         return;
                     }
                     st.failures += 1;
