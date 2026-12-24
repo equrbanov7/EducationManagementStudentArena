@@ -138822,3 +138822,35 @@ msgstr "пришло с опозданием, выбрано в %(t)s"
 msgctxt "registrar.journal_timing"
 msgid "Seçiminiz yadda saxlanılıb və internet qayıdanda göndəriləcək."
 msgstr "Ваш выбор сохранён и будет отправлен, когда появится интернет."
+
+msgctxt "registrar.journal_offline"
+msgid "Yazdıqlarınızın hamısı jurnaldadır."
+msgstr "Всё, что вы внесли, есть в журнале."
+
+msgctxt "registrar.journal_offline"
+msgid "Göndərilməyən qeyd: {n}. Bu kompüterdə saxlanılıb, internet qayıdanda jurnala yazılacaq."
+msgstr "Не отправлено записей: {n}. Они сохранены на этом компьютере и попадут в журнал, когда интернет вернётся."
+
+msgctxt "registrar.journal_offline"
+msgid "Qeydlər göndərilir və jurnalla tutuşdurulur…"
+msgstr "Записи отправляются и сверяются с журналом…"
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet qayıtdı. Jurnal yoxlanıldı, bütün qeydləriniz yazılıb."
+msgstr "Интернет вернулся. Журнал проверен, все ваши записи сохранены."
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet qayıtdı, amma bəzi qeydlər hələ yazılmayıb. Səhifəni bağlamayın, qırmızı işarəli xanalara baxın."
+msgstr "Интернет вернулся, но некоторые записи ещё не сохранены. Не закрывайте страницу и проверьте ячейки, отмеченные красным."
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet kəsilib"
+msgstr "Нет интернета"
+
+msgctxt "registrar.journal_offline"
+msgid "Jurnal müvəqqəti bağlandı. Səhifəni bağlamayın: internet qayıdan kimi jurnal özü açılacaq."
+msgstr "Журнал временно закрыт. Не закрывайте страницу: журнал откроется сам, как только вернётся интернет."
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet qayıtdı"
+msgstr "Интернет вернулся"

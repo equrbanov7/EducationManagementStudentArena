@@ -1,0 +1,24 @@
+{% load static i18n %}{% comment %}
+İnternet kəsiləndə jurnal bağlanır, qayıdanda qeydlər göndərilib yoxlanılır (sahib 2026-12-24) —
+`registrar/js/journal_offline_lock.js`. Görünüş `.jd-idle` ilə eynidir. Yoxlama sorğusu statik fayla gedir (bazaya düşmür).
+{% endcomment %}
+<div class="jd-idle jd-offline" data-jd-offline hidden
+     data-ping-url="{% static 'registrar/css/journal_idle_close.css' %}"
+     data-msg-nothing="{% trans 'Yazdıqlarınızın hamısı jurnaldadır.' context 'registrar.journal_offline' %}"
+     data-msg-kept="{% trans 'Göndərilməyən qeyd: {n}. Bu kompüterdə saxlanılıb, internet qayıdanda jurnala yazılacaq.' context 'registrar.journal_offline' %}"
+     data-msg-checking="{% trans 'Qeydlər göndərilir və jurnalla tutuşdurulur…' context 'registrar.journal_offline' %}"
+     data-msg-done="{% trans 'İnternet qayıtdı. Jurnal yoxlanıldı, bütün qeydləriniz yazılıb.' context 'registrar.journal_offline' %}"
+     data-msg-partial="{% trans 'İnternet qayıtdı, amma bəzi qeydlər hələ yazılmayıb. Səhifəni bağlamayın, qırmızı işarəli xanalara baxın.' context 'registrar.journal_offline' %}">
+    <div class="jd-idle__dialog" role="alertdialog" aria-modal="true" aria-labelledby="jd-offline-title" aria-describedby="jd-offline-status">
+        <span class="jd-idle__icon" aria-hidden="true"><i class="fas fa-wifi"></i></span>
+        <div data-jd-offline-down>
+            <h2 class="jd-idle__title" id="jd-offline-title">{% trans "İnternet kəsilib" context "registrar.journal_offline" %}</h2>
+            <p class="jd-idle__text">{% trans "Jurnal müvəqqəti bağlandı. Səhifəni bağlamayın: internet qayıdan kimi jurnal özü açılacaq." context "registrar.journal_offline" %}</p>
+        </div>
+        <div data-jd-offline-back hidden>
+            <h2 class="jd-idle__title">{% trans "İnternet qayıtdı" context "registrar.journal_offline" %}</h2>
+        </div>
+        <p class="jd-idle__status" id="jd-offline-status" data-jd-offline-status role="status" aria-live="assertive"></p>
+    </div>
+</div>
+<script src="{% static 'registrar/js/journal_offline_lock.js' %}?v=20261224-1"></script>

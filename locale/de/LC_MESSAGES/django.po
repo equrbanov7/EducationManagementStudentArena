@@ -140493,3 +140493,35 @@ msgstr "verspätet eingegangen, gewählt um %(t)s"
 msgctxt "registrar.journal_timing"
 msgid "Seçiminiz yadda saxlanılıb və internet qayıdanda göndəriləcək."
 msgstr "Ihre Auswahl ist gespeichert und wird gesendet, sobald das Internet wieder da ist."
+
+msgctxt "registrar.journal_offline"
+msgid "Yazdıqlarınızın hamısı jurnaldadır."
+msgstr "Alles, was Sie eingetragen haben, ist im Journal."
+
+msgctxt "registrar.journal_offline"
+msgid "Göndərilməyən qeyd: {n}. Bu kompüterdə saxlanılıb, internet qayıdanda jurnala yazılacaq."
+msgstr "Nicht gesendete Einträge: {n}. Sie sind auf diesem Computer gespeichert und werden ins Journal geschrieben, sobald das Internet wieder da ist."
+
+msgctxt "registrar.journal_offline"
+msgid "Qeydlər göndərilir və jurnalla tutuşdurulur…"
+msgstr "Einträge werden gesendet und mit dem Journal abgeglichen…"
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet qayıtdı. Jurnal yoxlanıldı, bütün qeydləriniz yazılıb."
+msgstr "Das Internet ist wieder da. Das Journal wurde geprüft, alle Ihre Einträge sind gespeichert."
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet qayıtdı, amma bəzi qeydlər hələ yazılmayıb. Səhifəni bağlamayın, qırmızı işarəli xanalara baxın."
+msgstr "Das Internet ist wieder da, aber einige Einträge sind noch nicht gespeichert. Schließen Sie die Seite nicht und prüfen Sie die rot markierten Zellen."
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet kəsilib"
+msgstr "Keine Internetverbindung"
+
+msgctxt "registrar.journal_offline"
+msgid "Jurnal müvəqqəti bağlandı. Səhifəni bağlamayın: internet qayıdan kimi jurnal özü açılacaq."
+msgstr "Das Journal ist vorübergehend geschlossen. Schließen Sie die Seite nicht: Das Journal öffnet sich von selbst, sobald das Internet wieder da ist."
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet qayıtdı"
+msgstr "Das Internet ist wieder da"

@@ -138600,3 +138600,35 @@ msgstr "arrived late, chosen at %(t)s"
 msgctxt "registrar.journal_timing"
 msgid "Seçiminiz yadda saxlanılıb və internet qayıdanda göndəriləcək."
 msgstr "Your choice is saved and will be sent when the internet is back."
+
+msgctxt "registrar.journal_offline"
+msgid "Yazdıqlarınızın hamısı jurnaldadır."
+msgstr "Everything you entered is in the journal."
+
+msgctxt "registrar.journal_offline"
+msgid "Göndərilməyən qeyd: {n}. Bu kompüterdə saxlanılıb, internet qayıdanda jurnala yazılacaq."
+msgstr "Entries not sent: {n}. They are kept on this computer and will be written to the journal when the internet is back."
+
+msgctxt "registrar.journal_offline"
+msgid "Qeydlər göndərilir və jurnalla tutuşdurulur…"
+msgstr "Sending entries and checking them against the journal…"
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet qayıtdı. Jurnal yoxlanıldı, bütün qeydləriniz yazılıb."
+msgstr "The internet is back. The journal was checked and all your entries are saved."
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet qayıtdı, amma bəzi qeydlər hələ yazılmayıb. Səhifəni bağlamayın, qırmızı işarəli xanalara baxın."
+msgstr "The internet is back, but some entries are not saved yet. Do not close the page; check the cells marked in red."
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet kəsilib"
+msgstr "No internet connection"
+
+msgctxt "registrar.journal_offline"
+msgid "Jurnal müvəqqəti bağlandı. Səhifəni bağlamayın: internet qayıdan kimi jurnal özü açılacaq."
+msgstr "The journal is temporarily closed. Do not close the page: the journal will open by itself as soon as the internet is back."
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet qayıtdı"
+msgstr "The internet is back"

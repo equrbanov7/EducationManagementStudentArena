@@ -83,3 +83,23 @@ html.jd-idle-locked .jd-idle {
 .jd-idle__actions .btn {
     min-width: 150px;
 }
+
+/* İnternet kəsilib (journal_offline_lock.js, sahib 2026-12-24). */
+html.jd-offline-locked body {
+    overflow: hidden;
+}
+
+.jd-offline .jd-idle__icon {
+    background: var(--ems-danger-bg, #fef2f2);
+    color: var(--ems-danger-600, #dc2626);
+}
+
+.jd-offline.is-checking .jd-idle__icon {
+    background: var(--ems-primary-50, #eff6ff);
+    color: var(--ems-primary-600, #2563eb);
+}
+
+.jd-offline .jd-idle__status {
+    margin-bottom: 0;
+    font-size: 0.92rem;
+}

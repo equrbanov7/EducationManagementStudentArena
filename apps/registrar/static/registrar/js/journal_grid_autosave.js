@@ -390,6 +390,7 @@
                 }, delay);
                 // Şəbəkə xətası / ilişən sorğu (kod 0) — «Xəta» yox, «bağlantı yoxdur, cihazda saxlanılır» (2026-12-08).
                 status(form, offline() || !code ? "offline" : "retrying");
+                if (!code) form.dispatchEvent(new CustomEvent("jd:autosave-network", { bubbles: true })); // journal_offline_lock.js
                 var retry = form.querySelector("[data-jd-autosave-retry]");
                 if (retry) retry.hidden = false;
             });

@@ -137713,3 +137713,35 @@ msgstr "gec çatıb, %(t)s seçilib"
 msgctxt "registrar.journal_timing"
 msgid "Seçiminiz yadda saxlanılıb və internet qayıdanda göndəriləcək."
 msgstr "Seçiminiz yadda saxlanılıb və internet qayıdanda göndəriləcək."
+
+msgctxt "registrar.journal_offline"
+msgid "Yazdıqlarınızın hamısı jurnaldadır."
+msgstr "Yazdıqlarınızın hamısı jurnaldadır."
+
+msgctxt "registrar.journal_offline"
+msgid "Göndərilməyən qeyd: {n}. Bu kompüterdə saxlanılıb, internet qayıdanda jurnala yazılacaq."
+msgstr "Göndərilməyən qeyd: {n}. Bu kompüterdə saxlanılıb, internet qayıdanda jurnala yazılacaq."
+
+msgctxt "registrar.journal_offline"
+msgid "Qeydlər göndərilir və jurnalla tutuşdurulur…"
+msgstr "Qeydlər göndərilir və jurnalla tutuşdurulur…"
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet qayıtdı. Jurnal yoxlanıldı, bütün qeydləriniz yazılıb."
+msgstr "İnternet qayıtdı. Jurnal yoxlanıldı, bütün qeydləriniz yazılıb."
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet qayıtdı, amma bəzi qeydlər hələ yazılmayıb. Səhifəni bağlamayın, qırmızı işarəli xanalara baxın."
+msgstr "İnternet qayıtdı, amma bəzi qeydlər hələ yazılmayıb. Səhifəni bağlamayın, qırmızı işarəli xanalara baxın."
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet kəsilib"
+msgstr "İnternet kəsilib"
+
+msgctxt "registrar.journal_offline"
+msgid "Jurnal müvəqqəti bağlandı. Səhifəni bağlamayın: internet qayıdan kimi jurnal özü açılacaq."
+msgstr "Jurnal müvəqqəti bağlandı. Səhifəni bağlamayın: internet qayıdan kimi jurnal özü açılacaq."
+
+msgctxt "registrar.journal_offline"
+msgid "İnternet qayıtdı"
+msgstr "İnternet qayıtdı"
