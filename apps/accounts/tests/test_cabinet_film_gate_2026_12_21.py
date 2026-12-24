@@ -342,6 +342,30 @@ class WhoTests(_GateBase):
         self._set(config.KEY_ENABLED, "0")
         self.assertFree(self.student)
 
+    def test_switched_off_office_role_frees_the_whole_account(self):
+        """Sahib 2026-12-25: «RİM rəhbəri azaddır» — həm də müəllim olsa, vaxtı bitsə belə."""
+        for role in ("ikt_rehber", "teaching_office_head"):
+            with self.subTest(role=role):
+                with bypass_rls():
+                    user = self._member(f"cf_two_{role}", role)
+                    self._join(user, "teacher")
+                self._row(user, days_ago=9)
+                self.assertGated(self._get(self._client(user), self.cabinet))
+                self._set(config.ROLE_PREFIX + role, "0")
+                client = self._client(user)
+                page = self._get(client, self.cabinet)
+                self.assertEqual(page.status_code, 200)
+                self.assertNotContains(page, "data-cabinet-film-notice")
+                with bypass_rls():
+                    self.assertNotIn(user.pk, {row["user_id"] for row in watch.dataset(self.org)})
+        # Əsas rol müəllimlik olsa da nəticə eynidir.
+        self.assertEqual(policy.film_for_roles(["teacher", "ikt_rehber"]), "")
+
+    def test_switched_off_teacher_role_does_not_free_other_duties(self):
+        self._set(config.ROLE_PREFIX + "teacher", "0")
+        self.assertEqual(policy.film_for_roles(["tutor", "teacher"]), "tutor")
+        self.assertEqual(policy.film_for_roles(["teacher"]), "")
+
     def test_role_without_a_film_is_never_held(self):
         with patch.object(policy, "film_duration", lambda film: 0.0):
             self.assertFree(self.student)

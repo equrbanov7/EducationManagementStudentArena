@@ -9,7 +9,8 @@ NÖQTƏLƏRİ var (çağıranlar açarları birbaşa oxumur):
 * ``cabinet_film.enabled`` — bütün axın (qəza açarı);
 * ``cabinet_film.days`` — kabinetin açıq qaldığı gün sayı (defolt 4: 5-ci gün bağlanır);
 * ``cabinet_film.grace_hours`` — bağlanandan sonra bir dəfəlik möhlət (0 — möhlət yoxdur);
-* ``cabinet_film.role.<rol>`` — bu rola məcburidirmi (rəhbərlik defolt olaraq azaddır).
+* ``cabinet_film.role.<rol>`` — bu rola məcburidirmi (rəhbərlik defolt olaraq azaddır). Söndürülmüş iş rolu hesabı
+  bütövlükdə azad edir, «Tələbə» / «Müəllim» yalnız öz filmini (qayda: ``apps.accounts.cabinet_film``).
 
 ``Spec`` sinfi IMPORT EDİLMİR (dövri import olmasın) — ``runtime_settings`` onu :func:`register`-ə ötürür.
 """
@@ -28,7 +29,7 @@ KEY_DAYS = "cabinet_film.days"
 KEY_GRACE_HOURS = "cabinet_film.grace_hours"
 ROLE_PREFIX = "cabinet_film.role."
 
-#: Rəhbərlik — açar yandırılmayınca bu rollardan BİRİ olan hesab bütövlükdə azaddır (dərs desə belə).
+#: Rəhbərlik — bu rolların açarı defolt olaraq söndürülüb.
 LEADERSHIP_ROLES = ("rector", "vice_rector", "board_chair", "trustee")
 
 #: Rol → ad. Sıra tənzimləmə səhifəsindəki sıradır.

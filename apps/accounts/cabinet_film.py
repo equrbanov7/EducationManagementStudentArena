@@ -12,7 +12,9 @@ QAYDALAR
 * Hər kəs yalnız ƏSAS rolunun filminə baxır (əsas üzvlük birinci; onun filmi yoxdursa növbəti rolu).
 * Tyutor / laborant həm də müəllimdirsə, əsas rolu tyutorluq / laborantlıqdır — hansı üzvlüyün «əsas» qeyd
   olunmasından asılı olmayaraq (sahib 2026-12-22). FAQ pleyeri də eyni sıra ilə qurulur (``desk_role_first``).
-* Rəhbərlik rolundan biri olan hesab bütövlükdə azaddır; superuser, QA / quiz test hesabları, ilk-giriş axınındakı
+* RİM rəhbərinin söndürdüyü iş rolundan BİRİ olan hesab bütövlükdə azaddır — dərs desə də, başqa vəzifəsi olsa da
+  (sahib 2026-12-25). Yalnız «Tələbə» və «Müəllim» açarı başqa rolu azad etmir: onlar öz filmini söndürür.
+* Rəhbərlik defolt olaraq söndürülüb, yəni eyni qayda ilə azaddır; superuser, QA / quiz test hesabları, ilk-giriş axınındakı
   və aktiv olmayan hesablar da (``profile_completion.is_exempt_user``).
 * Film yoxdursa (rolun yeni videosu çəkilməyib və ya fayl serverdə yoxdur) heç kim SAXLANMIR.
 * Müddət ilk kabinet açılışından başlayır və həmin gün də sayılır: ``days=4`` → 4 gün açıq, 5-ci gün bağlı.
@@ -77,6 +79,8 @@ FILM_KEYS = {"student": "telebe", "teacher": "muellim"}
 #: müəllimdirsə birinci laborantlığı göstər».
 DESK_ROLES = frozenset({"tutor", "lab_assistant", "assistant", "dean_office_assistant"})
 TEACHER_ROLES = frozenset({"teacher", "muellim"})
+#: Söndürüləndə yalnız öz filmini söndürən kütləvi rollar (tyutor-müəllim tyutor filminə yenə baxır).
+OWN_FILM_ONLY = frozenset({"student", "teacher"})
 
 SESSION_STATE = "cabinet_film_state"
 SESSION_LATER = "cabinet_film_later"
@@ -184,7 +188,8 @@ def desk_role_first(names) -> list[str]:
 
 def film_for_roles(names) -> str:
     """Rollar (əsas birinci) → məcburi filmin açarı; azaddırsa ``""``."""
-    if any(name in config.LEADERSHIP_ROLES and not config.role_required(name) for name in names):
+    names = list(names)
+    if any(name in config.ROLE_LABELS and name not in OWN_FILM_ONLY and not config.role_required(name) for name in names):
         return ""
     for name in names:
         film = FILM_KEYS.get(name, name)
