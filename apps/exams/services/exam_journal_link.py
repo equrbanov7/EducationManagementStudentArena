@@ -117,15 +117,21 @@ def after_exam_saved(exam, *, previous_subject_id=None, previous_link_ids=(), by
     if not changed or not _has_finished_attempts(exam):
         return False
 
-    schedule_resync(exam, by_user=by_user, change_log_id=change_log_id)
+    from apps.exams.services import final_journal_move
+
+    previous = None
+    if final_journal_move.applies_to(exam):  # finalda köhnə xananın mənbəyi saxlanmır — əvvəlki bağlantı ötürülür
+        previous = final_journal_move.previous_link(previous_subject_id, previous_link_ids)
+    schedule_resync(exam, by_user=by_user, change_log_id=change_log_id, previous=previous)
     return True
 
 
-def run_resync(exam_id, *, by_user_id=None, change_log_id=None, relink=True, scope=None) -> dict:
+def run_resync(exam_id, *, by_user_id=None, change_log_id=None, relink=True, previous=None, scope=None) -> dict:
     """Planlaşdırılmış yenidən sinxron (Celery task-ı və ya növbə əlçatmazdırsa request-in on_commit-i).
 
     ``relink`` — imtahanın saxlanması (fənn / jurnal bağlantısı dəyişib): yaz + köhnə xanaları sil + təsdiqli
-    dəyişikliyin faktiki saylarını audit et. ``relink=False`` — nəticə açılışı: yalnız yaz. Best-effort."""
+    dəyişikliyin faktiki saylarını audit et. ``relink=False`` — nəticə açılışı: yalnız yaz. Best-effort.
+    ``previous`` — finalın dəyişiklikdən əvvəlki fənni + jurnalları (``final_journal_move``)."""
     from django.contrib.auth import get_user_model
 
     from apps.exams.models import Exam
@@ -140,20 +146,31 @@ def run_resync(exam_id, *, by_user_id=None, change_log_id=None, relink=True, sco
             return {}
         if not relink:
             return dict(midterm_journal_sync.resync_exam(exam, scope=scope))
-        counts = resync_exam_journal(exam, by_user=by_user, scope=scope)
+        kept_students: list = []
+        if previous is not None:
+            from apps.exams.services import final_journal_move
+
+            moved = final_journal_move.move_results(
+                exam, previous=previous, confirmed=change_log_id is not None, scope=scope
+            )
+            counts, kept_students = moved.counts, moved.kept_students
+        else:
+            counts = resync_exam_journal(exam, by_user=by_user, scope=scope)
         logger.info("exam_journal_link: exam %s re-linked, resync %s", exam.pk, dict(counts))
         if change_log_id is not None:
             from apps.exams.services import exam_subject_change
 
             with scope():
-                exam_subject_change.record_resync(exam, counts, decision_log_id=change_log_id, user=by_user)
+                exam_subject_change.record_resync(
+                    exam, counts, decision_log_id=change_log_id, user=by_user, kept_students=kept_students
+                )
         return {str(key): int(value) for key, value in counts.items()}
     except Exception:  # noqa: BLE001 — imtahanın saxlanmasını / nəticə açılışını sındırmır
         logger.exception("exam_journal_link: resync failed for exam %s", exam_id)
         return {}
 
 
-def schedule_resync(exam, *, by_user=None, change_log_id=None, relink=True) -> None:
+def schedule_resync(exam, *, by_user=None, change_log_id=None, relink=True, previous=None) -> None:
     """Tranzaksiya təsdiqindən SONRA :func:`run_resync`-i Celery-yə ver (sahib 2026-10-27).
 
     Cəhd başına ~30 sorğu (bal, kilid, audit, bildiriş) — 10 qrupluq midtermdə «Saxlanılır…» saniyələrlə
@@ -164,6 +181,8 @@ def schedule_resync(exam, *, by_user=None, change_log_id=None, relink=True) -> N
     # Celery JSON: AuditLog pk UUID-dir — sətir kimi (``record_resync`` onsuz da ``str(...)`` yazır).
     log_id = None if change_log_id is None else str(change_log_id)
     options = {"by_user_id": by_user_id, "change_log_id": log_id, "relink": relink}
+    if previous is not None:  # yalnız finalda — köhnə worker naməlum arqument görməsin
+        options["previous"] = previous
 
     def _enqueue():
         from apps.exams.tasks import resync_exam_journal as resync_task

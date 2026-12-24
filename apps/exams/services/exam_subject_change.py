@@ -1,4 +1,4 @@
-"""Midtermin fənni / jurnal bağlantısı dəyişəndə təsdiq + səbəb qapısı (sahib 2026-10-25).
+"""Midtermin və (2026-12-24) finalın fənni / jurnal bağlantısı dəyişəndə təsdiq + səbəb qapısı (sahib 2026-10-25).
 
 Sahib: «İmtahan yaradılarkən səhvən fənn seçilə bilər, sonra fənn başqasına dəyişdirilə bilər — tələbə imtahanı
 verdikdən sonra hansı olsa, o nəticələr həmin fənnə doğru keçirilir. Bunu TƏSDİQLƏ etmək lazımdır, SƏBƏB yazmaq —
@@ -11,6 +11,8 @@ Qayda (server avtoritetdir — API birbaşa çağırılsa da):
 * imtahanda sınaq olmayan cəhd (yazmaqda / bitmiş) **varsa** — dəyişiklik yalnız açıq təsdiq
   (``subject_change_confirm``) + ən azı :data:`REASON_MIN_LENGTH` simvolluq səbəb (``subject_change_reason``)
   ilə qəbul olunur; yoxdursa — əvvəlki sadə forma (heç nə soruşulmur).
+
+Finalda (25% növü xaric) eyni qapı işləyir; «kimin balı köçür» sualı və köçürmə ``final_journal_move``-dadır.
 
 Qəbul olunan dəyişiklik ``AuditLog``-a yazılır (``resource_type =`` :data:`AUDIT_RESOURCE` — kim, nə vaxt,
 köhnə / yeni fənn və jurnallar, səbəb, nəticəsi olan tələbə sayı); nəticələrin köçürülməsi mövcud sinxron
@@ -38,7 +40,7 @@ REASON_FIELD = "subject_change_reason"
 AUDIT_RESOURCE = "exam_subject_change"
 AUDIT_RESOURCE_RESYNC = "exam_subject_change_resync"
 #: Nəticəsi «olan» cəhd statusları — yazmaqda olan cəhdin balı da bitəndə yeni fənnə düşəcək.
-_RESULT_STATUSES = ("in_progress", "submitted", "expired")
+_RESULT_STATUSES = ("draft", "in_progress", "submitted", "expired")
 
 _CTX = "exams.subject_change"
 
@@ -143,7 +145,12 @@ def decide(snapshot, exam, *, unit_ids):
     """``exam`` — forma təmizlədikdən sonrakı (saxlanmamış) instans; ``unit_ids`` — saxlanacaq qruplar.
 
     → :class:`Decision` (təsdiq + səbəb tələb olunur) və ya ``None`` (sadə forma)."""
-    if snapshot is None or not (_is_midterm(snapshot.category) or _is_midterm(exam.exam_type_extended)):
+    if snapshot is None:
+        return None
+    from apps.exams.services import final_journal_move
+
+    is_final = final_journal_move.applies_to(exam)
+    if not is_final and not (_is_midterm(snapshot.category) or _is_midterm(exam.exam_type_extended)):
         return None
     unit_ids = frozenset(unit_ids or ())
     subject_changed = snapshot.subject_id != exam.subject_id
@@ -151,12 +158,15 @@ def decide(snapshot, exam, *, unit_ids):
     if not subject_changed and not inputs_changed:
         return None
     new_link_ids = _prospective_link_ids(exam, unit_ids=unit_ids)
-    if not subject_changed and snapshot.link_ids <= new_link_ids:
+    if not subject_changed and not is_final and snapshot.link_ids <= new_link_ids:
         # Qrup / müəllim dəyişsə də köhnə jurnalların HEÇ BİRİ ayrılmır (eyni və ya yalnız əlavə — məs. sahib
         # 2026-10-26: qrupun yeni alt qrup jurnalları) — nəticə heç yerdən silinmir, təsdiq lazım deyil.
         return None
     if subject_changed:
         students = result_students(exam)
+    elif is_final:
+        # Finalda yalnız ƏLAVƏ olunan jurnal da balın yerini dəyişə bilər (tələbə iki jurnaldadır) — hədəf müqayisəsi.
+        students = final_journal_move.moved_students(exam, snapshot.link_ids, new_link_ids)
     else:
         # Sahib 2026-10-27: fənn eynidir, yalnız qrup çıxarılır — nəticə yalnız jurnalı DƏYİŞƏN xanalar üçün təsdiq
         # istəyir (çıxarılan qrupun jurnalındakı bal, tələbə qalan jurnallardan birində deyilsə, yerində qalır).
@@ -223,8 +233,10 @@ def record_decision(exam, decision, *, reason, user, request=None):
     )
 
 
-def record_resync(exam, counts, *, decision_log_id, user=None) -> None:
-    """Köçürmənin faktiki sayları (``on_commit`` — yenidən sinxrondan sonra). Best-effort."""
+def record_resync(exam, counts, *, decision_log_id, user=None, kept_students=()) -> None:
+    """Köçürmənin faktiki sayları (``on_commit`` — yenidən sinxrondan sonra). Best-effort.
+
+    ``kept_students`` — köhnə jurnaldakı balına toxunulmayan tələbələrin id-ləri (heyət özü yoxlayır)."""
     from apps.audit.public import log_action
     from core.constants import AuditAction
 
@@ -234,7 +246,11 @@ def record_resync(exam, counts, *, decision_log_id, user=None) -> None:
             user=user,
             organization=exam.organization,
             obj=exam,
-            changes={"decision": str(decision_log_id), "counts": {str(k): int(v) for k, v in dict(counts).items()}},
+            changes={
+                "decision": str(decision_log_id),
+                "counts": {str(k): int(v) for k, v in dict(counts).items()},
+                "kept_students": [str(pk) for pk in kept_students],
+            },
             reason="exam_subject_change_resync",
             resource_type=AUDIT_RESOURCE_RESYNC,
             resource_id=str(exam.pk),
@@ -258,6 +274,16 @@ def audit_rows(exam, resource_types) -> list:
     )
 
 
+def _student_names(student_ids) -> dict:
+    from django.contrib.auth import get_user_model
+
+    ids = {str(pk) for pk in student_ids}
+    if not ids:
+        return {}
+    users = get_user_model().objects.filter(pk__in=ids).only("pk", "first_name", "last_name", "username")
+    return {str(user.pk): user.get_full_name() or user.username for user in users}
+
+
 def history(exam, rows=None) -> list:
     """İmtahan səhifəsi üçün fənn dəyişikliyi tarixçəsi (yenidən köhnəyə) — siyahı dict-lər.
 
@@ -270,13 +296,16 @@ def history(exam, rows=None) -> list:
     resync = {}
     for row in rows:
         if row.resource_type == AUDIT_RESOURCE_RESYNC and isinstance(row.changes, dict):
-            resync.setdefault(str(row.changes.get("decision") or ""), row.changes.get("counts") or {})
+            resync.setdefault(str(row.changes.get("decision") or ""), row.changes)
+    names = _student_names(pk for changes in resync.values() for pk in changes.get("kept_students") or ())
     out = []
     for row in rows:
         if row.resource_type != AUDIT_RESOURCE:
             continue
         changes = row.changes if isinstance(row.changes, dict) else {}
-        counts = resync.get(str(row.pk))
+        resync_changes = resync.get(str(row.pk))
+        counts = None if resync_changes is None else resync_changes.get("counts") or {}
+        kept_ids = (resync_changes or {}).get("kept_students") or ()
         out.append(
             {
                 "at": row.created_at,
@@ -286,7 +315,10 @@ def history(exam, rows=None) -> list:
                 "reason": row.reason,
                 "students": changes.get("students_with_results") or 0,
                 "moved": None if counts is None else int(counts.get("written", 0)) + int(counts.get("unchanged", 0)),
-                "cleared": None if counts is None else int(counts.get("cleared", 0)),
+                # «restored» — köhnə xana boşaldılmayıb, əvvəlki rəsmi imtahanın balı qaytarılıb.
+                "cleared": None if counts is None else int(counts.get("cleared", 0)) + int(counts.get("restored", 0)),
+                "kept": len(kept_ids),
+                "kept_names": [names[str(pk)] for pk in kept_ids if str(pk) in names],
                 "not_enrolled": None if counts is None else int(counts.get("no_enrollment", 0)),
             }
         )

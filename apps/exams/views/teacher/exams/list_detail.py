@@ -315,6 +315,7 @@ def createAndEditExamView(request, slug=None):
             # Sahib 2026-10-26: nəticə jurnala düşməyəcəksə (jurnalsız / iki jurnallı tələbə) — bloklamayan xəbərdarlıq.
             for warning in _journal_coverage.exam_coverage_warnings(exam_instance):
                 messages.warning(request, warning)
+            _subject_guard.notify_move(request, exam_instance, subject_decision)
             return JsonResponse({"success": True, "slug": exam_instance.slug, "notice": publish_notice})
         selected_groups, selected_users, selected_excluded_users = _selected_access_entities(form)
         # R1: xətanın OLDUĞU addım/sahə — sehrbaz həmin addıma keçib sahəni fokuslayır.

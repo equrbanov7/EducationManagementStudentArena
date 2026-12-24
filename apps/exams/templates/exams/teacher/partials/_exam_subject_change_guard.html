@@ -1,6 +1,6 @@
 {% load i18n %}
 {% comment %}
-  Nəticəli midtermin fənn dəyişikliyi — TƏSDİQ + SƏBƏB bloku (sahib 2026-10-25).
+  Nəticəli midtermin / finalın fənn dəyişikliyi — TƏSDİQ + SƏBƏB bloku (sahib 2026-10-25).
 
   * Yalnız redaktədə və imtahanda tələbə nəticəsi/cəhdi olanda render olunur (`form.subject_change_info`).
   * Gizli gəlir; fənn orijinaldan fərqli seçiləndə subject_select.js (`bindSubjectChangeGuard`) göstərir və
@@ -23,6 +23,7 @@
             Bu imtahanda {{ students }} tələbənin nəticəsi var.
         {% endblocktrans %}
         {% trans "Saxladıqdan sonra nəticələr yeni fənnin jurnalına köçürüləcək, köhnə fənnin jurnalındakı bu imtahanın balları silinəcək." context "exams.subject_change" %}
+        {% trans "Əl ilə yazılmış, düzəldilmiş və ya apellyasiyalı ballara toxunulmur." context "exams.subject_change" %}
     </p>
     <p class="ew-subject-guard__move">
         <span class="ew-subject-guard__subject">{{ guard.old_subject }}</span>

@@ -474,6 +474,7 @@ class ExamForm(
                         "exams.form.exam.error", "Final və midterm imtahanlarını yalnız imtahan mərkəzi yarada bilər."
                     )
                 )
+        self._check_category_change(value)
         return value
 
     def clean_access_code(self):

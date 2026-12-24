@@ -7,7 +7,9 @@ yoxdursa formanı təsdiq bloku açıq halda 409 ilə qaytarmaq üçün ``form.s
 
 from __future__ import annotations
 
-from apps.exams.services import exam_subject_change
+from django.contrib import messages
+
+from apps.exams.services import exam_subject_change, final_journal_move
 
 from . import unit_assignment as _units
 
@@ -43,4 +45,11 @@ def check(request, organization, snapshot, form, units, *, permission):
     return decision, "", True
 
 
-__all__ = ["ERROR_FIELD", "ERROR_STEP", "check"]
+def notify_move(request, exam, decision) -> None:
+    """Final: nəticələrin köçürüldüyünü və əl ilə yoxlanmalı balların sayını heyətə bildir (növbəti səhifədə)."""
+    notice = final_journal_move.result_notice(exam, decision)
+    if notice:
+        messages.warning(request, notice)
+
+
+__all__ = ["ERROR_FIELD", "ERROR_STEP", "check", "notify_move"]

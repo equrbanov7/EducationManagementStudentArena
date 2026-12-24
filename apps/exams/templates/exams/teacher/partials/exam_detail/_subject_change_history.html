@@ -39,6 +39,14 @@
                     {% endif %}
                 {% endif %}
             </p>
+            {% if row.kept %}
+            <p class="ted-subject-history__counts">
+                {% blocktrans trimmed with n=row.kept context "exams.subject_change" %}
+                    Balına avtomatik toxunulmayan tələbə (əl ilə yazılmış, düzəldilmiş, apellyasiyalı və ya 25% nəticə): {{ n }}. Köhnə jurnalda yoxlayın:
+                {% endblocktrans %}
+                {{ row.kept_names|join:", " }}
+            </p>
+            {% endif %}
         </li>
         {% endfor %}
     </ol>

@@ -65,7 +65,9 @@ def _target(attempt_id, *, user=None, ticket_id=None, skip=""):
 def session_targets(session) -> list[dict]:
     """Oturumun DAVAM EDƏN cəhdləri olan biletləri (bilet ``removed`` → ötürülür). Sorğu 1."""
     tickets = (
-        FinalExamTicket.objects.filter(session=session, attempt__status__in=OPEN_ATTEMPT_STATUSES, attempt__is_trial=False)
+        FinalExamTicket.objects.filter(
+            session=session, attempt__status__in=OPEN_ATTEMPT_STATUSES, attempt__is_trial=False
+        )
         .select_related("student")
         .order_by("attempt_id")
     )
@@ -88,7 +90,9 @@ def room_targets(room, sessions, *, include_ticketless: bool) -> list[dict]:
     if include_ticketless:
         seen = {target["attempt_id"] for target in targets}
         ticketless = (
-            ExamAttempt.objects.filter(room=room, status__in=OPEN_ATTEMPT_STATUSES, is_trial=False, final_tickets__isnull=True)
+            ExamAttempt.objects.filter(
+                room=room, status__in=OPEN_ATTEMPT_STATUSES, is_trial=False, final_tickets__isnull=True
+            )
             .select_related("user")
             .order_by("pk")
         )

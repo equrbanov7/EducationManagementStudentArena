@@ -30,6 +30,7 @@ from django.views.decorators.http import require_POST
 from apps.exams.services import exam_journal_coverage as _journal_coverage
 from apps.exams.services import exam_journal_link as _journal_link
 from apps.exams.services import exam_subject_change as _exam_subject_change
+from apps.exams.services import final_journal_move as _final_journal_move
 from apps.exams.services.access_policy import _ensure_teacher
 
 from . import unit_assignment as _units
@@ -114,6 +115,7 @@ def _commit_units(request, organization, exam, units, new_units):
         by_user=request.user,
         change_log_id=getattr(change_log, "pk", None),
     )
+    exam.result_move_notice = _final_journal_move.result_notice(exam, decision)
 
 
 def _add_units(request, organization, exam) -> dict:
@@ -290,6 +292,8 @@ def exam_assignees_update(request, slug):
         return JsonResponse(reject.payload, status=reject.status)
 
     warnings = [str(warning) for warning in _journal_coverage.exam_coverage_warnings(exam)]
+    if getattr(exam, "result_move_notice", ""):
+        warnings.append(exam.result_move_notice)
     if wants_partial(request):
         # Klient səhifəni yenidən YÜKLƏMİR (yalnız dəyişən hissələri çəkir) — mesajlar cavabda gedir; flash
         # yazılsaydı növbəti tam səhifədə ikinci dəfə görünərdi.
