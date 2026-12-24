@@ -79,7 +79,8 @@
     var DIGIT_WINDOW_MS = 1500;
 
     function warnMax(host, max) {
-        var text = String((host && host.getAttribute("data-msg-over-max")) || "").replace("%(max)s", String(max));
+        var texts = document.getElementById("eseI18n"); // mətn ekranın i18n blokundadır (kökdə axtarılırdı — heç çıxmırdı)
+        var text = String((texts && texts.getAttribute("data-msg-over-max")) || "").replace("%(max)s", String(max));
         if (text && window.EMSToast && typeof window.EMSToast.show === "function") window.EMSToast.show(text, "warning");
     }
 

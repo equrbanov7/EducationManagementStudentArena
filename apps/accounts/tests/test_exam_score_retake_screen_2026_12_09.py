@@ -219,6 +219,35 @@ class RetakeScreenTests(MidtermPeriodFixture, TestCase):
         html = self.page(self.staff, "final")
         self.assertIn('data-initial="41"', html.split(f'name="retake__{self.enrollment.pk}"')[1][:600])
 
+    def test_finished_period_shows_the_written_retake_cells_closed(self):
+        """2026-12-24: bitmiş dövrdə yazılmış 25 % balı / apellyasiyası açıq görünüb yazanda rədd olunurdu."""
+        from apps.registrar import exam_score_retake
+
+        self.final_score(10)
+        self.admitted_application()
+        self.grant("final", "retake_25", document=pdf("emr.pdf"))
+        rows = [{"enrollment": self.enrollment, "has_score": True}]
+        with bypass_rls():
+            exam_score_retake.attach_rows(rows, user=self.center, can_appeal=True, locked=True)
+            self.assertEqual((rows[0]["rt"]["score_on"], rows[0]["rt"]["needs_mode"]), (True, ""))  # ilk yazı açıqdır
+        self.client_for(self.staff).post(
+            reverse("accounts:exam_score_entry"),
+            {
+                "action": "save_scores",
+                "offering_id": str(self.offering.pk),
+                "assessment": "final",
+                "question_maxes": "10,10,10,10,10",
+                "checked_on": timezone.localdate().isoformat(),
+                f"retake__{self.enrollment.pk}": "41",
+            },
+        )
+        with bypass_rls():
+            exam_score_retake.attach_rows(rows, user=self.center, can_appeal=True)
+            self.assertTrue(rows[0]["rt"]["appeal_on"])
+            exam_score_retake.attach_rows(rows, user=self.center, can_appeal=True, locked=True)
+        self.assertEqual((rows[0]["rt"]["appeal_on"], rows[0]["rt"]["needs_mode"]), (False, "correction"))
+        self.assertIn("Bitmiş dövrdə", rows[0]["rt"]["appeal_why"])
+
     def test_replayed_grant_post_creates_one_grant_and_one_attempt(self):
         """Pentest 2026-12-09: eyni POST üç dəfə (ikiqat klik / şəbəkə təkrarı / replay) → bir qeyd, +1 cəhd."""
         for _ in range(3):

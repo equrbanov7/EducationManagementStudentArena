@@ -31,7 +31,7 @@ from django.db import transaction
 from django.utils.translation import pgettext
 
 from . import exam_score_stale
-from .exam_score_ledger import split_history
+from .exam_score_ledger import reconcile, split_history
 from .models import CourseOffering, Enrollment, ExamAssessment, ExamScoreEntry, ExamScoreEntryKind
 
 _CTX = "registrar.exam_score_entry"
@@ -81,6 +81,8 @@ def attach_row(row) -> None:
     """
     entries = row.get("entries") or []
     split = split_history(entries)
+    if entries and row.get("has_score"):  # balı sonradan onlayn cəhd yazıbsa köhnə bölgü göstərilmir (2026-12-24)
+        split = reconcile(split, row.get("exam_score"))
     row["appeal_set"] = split.appeal is not None
     row["appeal_display"] = _display(_int_text(split.appeal)) if row["appeal_set"] else ""
     concession = int(split.concession)

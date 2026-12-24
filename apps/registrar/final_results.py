@@ -301,6 +301,8 @@ def _row(enrollment, result, maps, kinds, ledger, offering_kind) -> tuple:
         effective = finals.effective_exam_score(exam_value, resit_value, legacy=frozen) if graded else None
     resit = maps["resits"].get(enrollment.id)
     final_split, midterm_split = ledger[0].get((key, "final")), ledger[0].get((key, "midterm"))
+    if final_split is not None:
+        final_split = exam_score_ledger.reconcile(final_split, exam_value)
     # Əsas imtahan balı apellyasiya / güzəştdən ƏVVƏL: jurnal sətri varsa ondan, yoxdursa ``FinalGrade``-dən.
     main_exam = final_split.exam if final_split is not None and final_split.exam is not None else exam_value
     appeal = final_split.appeal if final_split is not None else None

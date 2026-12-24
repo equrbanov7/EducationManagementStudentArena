@@ -274,13 +274,21 @@ def initial_entries(enrollment_ids, assessment) -> dict:
     if not ids:
         return {}
     rows = (
-        ExamScoreEntry.objects.filter(enrollment_id__in=ids, assessment=assessment, kind=ExamScoreEntryKind.INITIAL)
+        ExamScoreEntry.objects.filter(
+            enrollment_id__in=ids,
+            assessment=assessment,
+            kind__in=(ExamScoreEntryKind.INITIAL, ExamScoreEntryKind.CORRECTION),
+        )
         .order_by("created_at")
-        .values_list("enrollment_id", "entered_by_id", "created_at")
+        .values_list("enrollment_id", "entered_by_id", "created_at", "kind")
     )
     result: dict = {}
-    for enrollment_id, entered_by_id, created_at in rows:
-        result.setdefault(enrollment_id, (entered_by_id, created_at))
+    for enrollment_id, entered_by_id, created_at, kind in rows:
+        if kind == ExamScoreEntryKind.INITIAL:
+            result.setdefault(enrollment_id, (entered_by_id, created_at))
+        elif enrollment_id in result and result[enrollment_id][0] != entered_by_id:
+            # 2026-12-24: RİM-in sənədli düzəlişi yekundur — ilk daxil edənin sənədsiz pəncərəsi bağlanır.
+            result[enrollment_id] = (None, result[enrollment_id][1])
     return result
 
 

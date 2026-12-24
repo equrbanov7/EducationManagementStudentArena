@@ -169,6 +169,19 @@ def _offering_or_error(request, organization, offering_id=None):
     return offering
 
 
+#: Tələbə sətrinin bal xanaları (``<prefiks><qeydiyyat>``) — yazıdan sonra qaralamanın hansı sətirləri silinsin.
+_CELL_PREFIXES = ("score__", "q__", "appeal__", "retake__", "retake_appeal__")
+
+
+def _posted_rows(post, *, filled) -> set:
+    """Formadakı qeydiyyatlar; ``filled`` — yalnız xanalarından biri dolu olanlar."""
+    return {
+        key.split("__")[1]
+        for key, value in post.items()
+        if key.startswith(_CELL_PREFIXES) and (not filled or str(value).strip())
+    }
+
+
 def _collect_rows(request):
     """POST açarlarından sətir siyahısı: ``score__<enr>`` + eyni sonluqlu köməkçilər.
 
@@ -276,6 +289,8 @@ def _handle_save(request, organization, next_url):
             user_id=request.user.pk,
             offering_id=offering.pk,
             assessment=metadata["assessment"],
+            posted=_posted_rows(request.POST, filled=False),
+            touched=_posted_rows(request.POST, filled=True),
         )
     if result["written"]:
         messages.success(request, _written_message(result["written"], result["skipped"]))

@@ -63,7 +63,7 @@ function makeWindow(t, { local, server, rows, serverNow } = {}) {
         '<button type="submit" data-ese-confirm>ok</button></div>' +
         "</form></div>" +
         '<div id="eseI18n" data-draft-restored="restored" data-draft-saved="saved" data-draft-local="local"' +
-        ' data-draft-discard="discard" data-save-offline="offline" data-save-session="session"' +
+        ' data-draft-discard="discard" data-draft-hidden="hidden %(n)s" data-save-offline="offline" data-save-session="session"' +
         ' data-window-closed="CLOSED:" data-window-closed-hint="HINT" data-window-left="left"></div>' +
         "</section></body></html>";
     const dom = new JSDOM(html, {
@@ -149,4 +149,66 @@ test("reopened later: the kept warning is shown again while the database still h
     const warning = $(window, "[data-ese-window-lost]");
     assert.ok(warning);
     assert.match(warning.textContent, /Tələbə e1: 10 → 25/);
+});
+
+/* ── Yoxlama 2026-12-24 ─────────────────────────────────────────────────────── */
+
+const type = (window, name, value) => {
+    const select = $(window, `[name="${name}"]`);
+    select.value = value;
+    select.dispatchEvent(new window.Event("change", { bubbles: true }));
+};
+
+test("a filtered list keeps the unsaved scores of the students that are not shown", async (t) => {
+    const payload = { values: { ...values("20"), e9: { q: ["25"], score: "25", appeal: "", init: init("", "") } } };
+    const window = makeWindow(t, { server: { payload, saved_at: "2026-12-24T01:00:00Z" } });
+    await settle();
+    assert.match($(window, "[data-ese-draft-status]").textContent, /hidden 1/);
+    type(window, "q__e1__1", "25");
+    window.EMSExamScoreEntryDraft.save();
+    const kept = () => JSON.parse(window.localStorage.getItem(KEY)).payload.values;
+    assert.deepEqual(Object.keys(kept()).sort(), ["e1", "e2", "e9"]);
+    assert.equal(kept().e9.score, "25");
+    type(window, "q__e1__1", "10");
+    type(window, "q__e2__1", "");
+    window.EMSExamScoreEntryDraft.save();
+    assert.deepEqual(Object.keys(kept()), ["e9"], "a clean page does not delete the hidden rows");
+});
+
+test("a local draft of hidden rows survives even when nothing on the page is restored", async (t) => {
+    const e9 = { q: ["25"], score: "25", appeal: "", init: init("", "") };
+    const window = makeWindow(t, { local: { payload: { values: { e9 } }, saved_at: "2026-12-24T01:00:00Z", synced: true } });
+    await settle();
+    assert.ok(window.localStorage.getItem(KEY));
+    type(window, "q__e2__1", "5");
+    window.EMSExamScoreEntryDraft.save();
+    assert.deepEqual(Object.keys(JSON.parse(window.localStorage.getItem(KEY)).payload.values).sort(), ["e2", "e9"]);
+});
+
+test("an untouched row whose visible parts do not add up keeps its total and does not send the parts", async (t) => {
+    const partial = row("e1", "10").replace(/(name="score__e1"[^>]*) value="10"/, '$1 value="45"').replace(/(data-ese-score data-initial=)"10"/, '$1"45"').replace('max="30"', 'max="50"');
+    const window = makeWindow(t, { rows: partial });
+    await settle();
+    const tr = $(window, "[data-ese-row]");
+    const total = $(window, '[name="score__e1"]');
+    const select = tr.querySelector("[data-ese-q]");
+    assert.equal(total.value, "45");
+    assert.equal(tr.classList.contains("is-dirty"), false);
+    assert.equal(select.hasAttribute("name"), false, "the server must not recompute the total from part of the cells");
+    select.value = "20";
+    select.dispatchEvent(new window.Event("change", { bubbles: true }));
+    assert.equal(select.name, "q__e1__1");
+    assert.equal(total.value, "20");
+});
+
+test("typing above the maximum says so", async (t) => {
+    const window = makeWindow(t);
+    $(window, "#eseI18n").setAttribute("data-msg-over-max", "at most %(max)s");
+    const shown = [];
+    window.EMSToast = { show: (text) => shown.push(text) };
+    window.eval(read("apps/accounts/static/accounts/js/exam_score_entry_keys.js"));
+    await settle();
+    const toggle = $(window, "[data-ese-qtoggle]");
+    ["3", "5"].forEach((key) => toggle.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })));
+    assert.deepEqual(shown, ["at most 30"]);
 });

@@ -40,11 +40,46 @@ def cache_key(*, organization_id, user_id, offering_id, assessment) -> str:
     return f"ese-draft:v1:{organization_id}:{user_id}:{offering_id}:{assessment}"
 
 
-def clear_draft(*, organization_id, user_id, offering_id, assessment) -> None:
-    """Uğurlu yazıdan sonra (``exam_score_entry._handle_save``) qaralamanı sil."""
-    cache.delete(
-        cache_key(organization_id=organization_id, user_id=user_id, offering_id=offering_id, assessment=assessment)
-    )
+def _blank(item) -> bool:
+    """Qaralama sətrində yazılmış dəyər yoxdur (yalnız silinmiş xanalar)."""
+    if not isinstance(item, dict):
+        return True
+    rt = item.get("rt")
+    cells = [item.get("score"), item.get("appeal"), *(item.get("q") or [])]
+    cells += list(rt.values()) if isinstance(rt, dict) else [rt]
+    return not any(str(cell or "").strip() for cell in cells if not isinstance(cell, dict))
+
+
+def clear_draft(*, organization_id, user_id, offering_id, assessment, posted=None, touched=()) -> None:
+    """Uğurlu yazıdan sonra (``exam_score_entry._handle_save``) qaralamanı sil.
+
+    2026-12-24: ``posted`` (formada olan qeydiyyatlar) verilibsə yalnız YAZILAN sətirlər (``touched``) silinir — axtarışla
+    süzülmüş vərəqdə görünməyən və ya başqa kompüterdə yazılmış, hələ saxlanmamış ballar qaralamada qalır."""
+    key = cache_key(organization_id=organization_id, user_id=user_id, offering_id=offering_id, assessment=assessment)
+    if posted is None:
+        cache.delete(key)
+        return
+    posted, touched = {str(pk) for pk in posted}, {str(pk) for pk in touched}
+    kept = {}
+    for device, slot in _slots(cache.get(key)).items():
+        payload = dict(slot["payload"])
+        values = payload.get("values") if isinstance(payload.get("values"), dict) else {}
+        payload["values"] = {
+            pk: item for pk, item in values.items() if pk not in touched and not (pk in posted and _blank(item))
+        }
+        lost = [
+            item
+            for item in payload.pop("lost", None) or []
+            if isinstance(item, dict) and str(item.get("row") or item.get("id")) not in posted
+        ]
+        if lost:
+            payload["lost"] = lost
+        if payload["values"] or lost:
+            kept[device] = {**slot, "payload": payload}
+    if kept:
+        cache.set(key, {"devices": kept}, TTL_SECONDS)
+    else:
+        cache.delete(key)
 
 
 MAX_DEVICES = 8

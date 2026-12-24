@@ -312,13 +312,15 @@ def _score_gate(state, *, has_final) -> str:
     return ""
 
 
-def attach_rows(rows, *, user, can_appeal, correction_mode=False, window=None, now=None) -> None:
+def attach_rows(rows, *, user, can_appeal, correction_mode=False, window=None, now=None, locked=False) -> None:
     """Hər FİNAL siyahı sətrinə ``row["rt"]`` lüğəti (şablon + JS-in oxuduğu hər şey) — ≤ 5 sorğu.
 
     ``score_on`` / ``appeal_on`` — xana açıqdır (deyilsə ``*_why`` izahı tooltip-dir); ``needs_mode`` — açıqdır,
     amma yalnız «RİM təqdimatı» rejimində (test balı və ya pəncərə bitib; JS rejimə görə açır).
+    ``locked`` — bitmiş dövr, düzəliş rejimi yoxdur: yazılmış bal dəyişmir, xana əvvəlcədən bağlıdır (2026-12-24).
     """
     from .exam_score_assessment import edit_window
+    from .exam_score_period_lock import change_blocked_error
 
     rows = list(rows or [])
     states = states_for([row["enrollment"].pk for row in rows])
@@ -332,7 +334,7 @@ def attach_rows(rows, *, user, can_appeal, correction_mode=False, window=None, n
         deadline = None
         if state.completed and state.initial and state.initial[0] == user_id and user_id is not None:
             deadline = state.initial[1] + window
-        open_window = deadline is not None and now <= deadline
+        open_window = deadline is not None and now <= deadline and not locked
         needs_mode = ""
         if not why and not correction_mode:
             if state.auto:
@@ -346,6 +348,8 @@ def attach_rows(rows, *, user, can_appeal, correction_mode=False, window=None, n
             appeal_why = no_result_message()
         elif not can_appeal:
             appeal_why = appeal_role_message()
+        elif locked:
+            appeal_why = " ".join(change_blocked_error().messages)
         row["rt"] = {
             "application_id": str(state.application.pk) if state.application is not None else "",
             "score": _int_text(state.score),

@@ -344,7 +344,21 @@
         }
         var state = questionState(row, host);
         // Sahib 2026-11-18: S-xanası silinəndə yekun da DƏRHAL sinxron dəyişir (əvvəl toxunulmamış kimi qalırdı).
-        total.value = state.filled === 0 ? total.getAttribute("data-initial") || "" : String(state.sum);
+        // 2026-12-24: toxunulmamış sətrin yekunu olduğu kimi qalır — vərəqin sütunları azalanda köhnə 45 bal 20 görünürdü;
+        // görünən S-ballar yekunu vermirsə onlar göndərilmir (server cəmi yenidən hesablamasın).
+        var initial = total.getAttribute("data-initial") || "";
+        var partial = !state.dirty && !!initial && state.filled > 0 && (state.invalid || String(state.sum) !== initial);
+        questionSelects(row).forEach(function (select) {
+            if (partial && select.name) {
+                select.setAttribute("data-ese-name", select.name);
+                select.removeAttribute("name");
+            } else if (!partial && select.getAttribute("data-ese-name")) {
+                select.name = select.getAttribute("data-ese-name");
+                select.removeAttribute("data-ese-name");
+            }
+        });
+        state.invalid = state.invalid && state.dirty;
+        total.value = state.filled === 0 || (!state.dirty && initial) ? initial : String(state.sum);
         return state;
     }
 
@@ -365,7 +379,7 @@
         if (q) {
             // Sual bölgüsü dəyişibsə cəm eyni qalsa da DƏYİŞİKLİKDİR (server eyni qaydanı tətbiq edir).
             dirty = dirty || (q.filled > 0 && q.dirty);
-            overCap = q.filled > 0 && q.sum > max;
+            overCap = q.dirty && q.filled > 0 && q.sum > max;
             invalid = invalid || q.invalid || overCap;
         }
         // Sonrakı dəyişiklik = təqdimatlı (sahibin qaydası E7).

@@ -181,7 +181,7 @@ def sheet_rows(*, breakdown: dict, finals: dict) -> list[dict]:
         result = results.get(key) or {}
         parts = row.get("parts")
         split_mid = ledger.get((key, "midterm"))
-        split_fin = ledger.get((key, "final"))
+        split_fin = exam_score_ledger.reconcile(ledger.get((key, "final")), result.get("exam_score"))
         con_mid = _concession(split_mid) if midterm else _ZERO
         con_fin = _concession(split_fin)
         retake = retakes.get(key)
@@ -193,8 +193,8 @@ def sheet_rows(*, breakdown: dict, finals: dict) -> list[dict]:
             "activity": _activity_value(row, breakdown),
             # Giriş balı güzəştdən ƏVVƏL — sütunlar toplansın; güzəşt «Güzəşt» sütunundadır.
             "entry": number(Decimal(row["entry"]) - con_mid if row.get("entry") is not None else None),
-            "exam": number(split_fin.exam if split_fin is not None else result.get("exam_score")),
-            "exam_appeal": number(split_fin.appeal if split_fin is not None else None),
+            "exam": number(split_fin.exam),
+            "exam_appeal": number(split_fin.appeal),
             "concession": f"{short(con_mid)} / {short(con_fin)}",
             "total": number(result.get("main_total")),
             "retake": number(retake.score if retake is not None and retake.taken else None),

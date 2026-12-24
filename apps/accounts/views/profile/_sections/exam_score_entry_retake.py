@@ -32,6 +32,7 @@ def fill_retake(request, section, *, service) -> None:
         can_appeal=bool(section.get("can_appeal")),
         correction_mode=bool(section.get("correction_mode")),
         window=service.exam_score_assessment.edit_window(),
+        locked=bool(section.get("period_locked")) and not section.get("correction_mode"),
     )
     # Apellyasiya modalı (sahib 2026-12-13): düzəlişi edən müəllim siyahısı — yalnız apellyasiya yaza bilənə lazımdır.
     # 2026-12-15: eyni modal əsas «Apellyasiya balı» xanasınadır; midtermdə modal yoxdur (sadə xana).

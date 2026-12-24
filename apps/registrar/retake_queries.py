@@ -160,12 +160,35 @@ def refund_info(application) -> dict:
 
 
 def student_applications(*, student, organization) -> list:
-    return list(
+    applications = list(
         RetakeApplication.objects.filter(organization=organization, student=student)
         .select_related("subject", "period", "current_receipt", "target_offering", "target_offering__group")
+        .select_related("enrollment__offering__period", "enrollment__organization")
         .prefetch_related(events_prefetch())
         .order_by("-created_at")
     )
+    _refresh_results(applications)
+    return applications
+
+
+def _refresh_results(applications) -> None:
+    """Hər fənnin SON 25 % nəticəsinin yekunu / hərfi / «keçdi»si canlı hesablanır (2026-12-24): yazılan anda dondurulmuş
+    dəyər sonrakı jurnal düzəlişindən (q/b, midterm) sonra köhnə qalırdı. Yalnız yaddaşda — bazaya yazılmır."""
+    from . import finals
+
+    seen = set()
+    for application in applications:  # ən yenidən köhnəyə
+        if application.kind != RetakeKind.RETAKE_25 or application.result_score is None:
+            continue
+        if application.enrollment_id is None or application.enrollment_id in seen:
+            continue
+        seen.add(application.enrollment_id)
+        result = finals.compute_final_result(enrollment=application.enrollment)
+        if not result.get("resit_done"):
+            continue
+        application.result_total = result["total"]
+        application.result_letter = result["letter"] or ""
+        application.result_passed = bool(result["passed"])
 
 
 def _grants_by_subject(grants) -> dict:

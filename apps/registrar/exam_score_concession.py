@@ -44,7 +44,7 @@ from . import finals, grade_audit, gradebook
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .corrections import correction_author_name
 from .exam_score_concession_input import DECIDER_ROLES, DOCUMENT_ACCEPT, candidates, document_max_mb
-from .exam_score_ledger import ledger_for, split_history
+from .exam_score_ledger import ledger_for, reconcile, split_history
 from .models import (
     ComponentScore,
     CourseOffering,
@@ -300,6 +300,14 @@ def _entry(enrollment, assessment, *, old, new, note, evidence, by_user, request
     return entry
 
 
+def _retake_in_force(result) -> bool:
+    """25 % balı əsas imtahanı əvəz edib (köhnə semestrdə əsas bal yaxşıdırsa — yox, ``effective_exam_score``)."""
+    if not result.get("resit_done"):
+        return False
+    legacy = bool((result.get("eligibility") or {}).get("frozen"))
+    return not (legacy and result["effective_exam"] == result["exam_score"])
+
+
 @transaction.atomic
 def record_concession(
     *,
@@ -323,12 +331,16 @@ def record_concession(
     decider = fields.clean_granter(granter_name, decided_by_id, options)
     note = fields.clean_reason(note)
     fields.clean_document(evidence)
-    if split_history(_history(enrollment, assessment)).concession:
-        raise ValidationError(pgettext(_CTX, "Bu tələbəyə artıq güzəşt verilib — dəyişmək üçün əvvəl onu ləğv edin."))
     target = _Target(enrollment, offering, assessment, component)
+    if reconcile(split_history(_history(enrollment, assessment)), target.current).concession:
+        raise ValidationError(pgettext(_CTX, "Bu tələbəyə artıq güzəşt verilib — dəyişmək üçün əvvəl onu ləğv edin."))
     if target.current is None:
         raise ValidationError(no_score_message())
     result = finals.compute_final_result(enrollment=enrollment)
+    if assessment == ExamAssessment.FINAL and _retake_in_force(result):
+        raise ValidationError(
+            pgettext(_CTX, "Tələbənin 25% təkrar imtahan balı qüvvədədir — əsas imtahana güzəşt yekunu dəyişmir.")
+        )
     limit = max_amount(current=target.current, cap=target.cap, raw_total=raw_total(result))
     if amount > limit:
         raise ValidationError(cap_message(limit))

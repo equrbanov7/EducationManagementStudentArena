@@ -71,5 +71,25 @@
         return removed;
     }
 
-    window.EMSExamScoreDraftStore = { storage: storage, device: device, purgeForeign: purgeForeign };
+    /* 2026-12-24: axtarış / status süzgəci sətirləri səhifədən çıxarır — onların yazılmamış balları qaralamada qalmalıdır
+       (əvvəl süzülmüş siyahıda bir bal yazmaq qalan bütün qaralamanı silirdi). Görünməyən sətirlərin `values`-u qaytarılır,
+       pəncərəsi bağlanmış dəyişiklikləri isə `lost`-a əlavə olunur. */
+    function hiddenRows(host, payload, lost) {
+        var hidden = {};
+        var values = (payload && payload.values) || {};
+        var absent = function (id) {
+            return !host.querySelector('[data-ese-row][data-enrollment="' + id + '"]');
+        };
+        Object.keys(values).filter(absent).forEach(function (id) {
+            hidden[id] = values[id];
+        });
+        ((payload && payload.lost) || []).forEach(function (item) {
+            if (absent(item.row || item.id)) {
+                lost[item.id] = item;
+            }
+        });
+        return hidden;
+    }
+
+    window.EMSExamScoreDraftStore = { storage: storage, device: device, purgeForeign: purgeForeign, hiddenRows: hiddenRows };
 })();

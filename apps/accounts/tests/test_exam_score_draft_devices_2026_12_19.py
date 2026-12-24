@@ -7,6 +7,7 @@ import json
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.registrar.tests.test_exam_score_assessment_2026_10_25 import _MEDIA, MidtermPeriodFixture
 from core.rls import bypass_rls
@@ -65,3 +66,26 @@ class ExamScoreDraftDevicesTest(MidtermPeriodFixture, TestCase):
         client = self._client(self.center)
         self.assertEqual(self._post(client, "<script>", {first: {"score": "5"}}).status_code, 200)
         self.assertEqual(self._get(client)["values"][first]["score"], "5")
+
+    def test_saving_part_of_the_sheet_keeps_the_other_drafts(self):
+        """2026-12-24: süzülmüş vərəq / başqa kompüter — yalnız yazılan sətirlərin qaralaması silinir."""
+        first, second = (str(e.pk) for e in self.enrollments[:2])
+        client = self._client(self.center)
+        self._post(client, "deva", {first: {"score": "10"}, second: {"score": "12"}})
+        self._post(client, "devb", {second: {"score": "14"}})
+        with bypass_rls():
+            response = client.post(
+                reverse("accounts:exam_score_entry"),
+                {
+                    "action": "save_scores",
+                    "offering_id": str(self.offering.pk),
+                    "assessment": "midterm",
+                    "question_maxes": "30",
+                    "checked_on": timezone.localdate().isoformat(),
+                    f"score__{first}": "10",
+                    f"q__{first}__1": "10",
+                    f"score__{second}": "",  # vərəqdədir, amma toxunulmayıb
+                },
+            )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self._get(client)["values"], {second: {"score": "14"}})

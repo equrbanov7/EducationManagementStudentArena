@@ -31,7 +31,7 @@
     var SAVE_DELAY = 1200;
     var FOREIGN_TTL_MS = 14 * 24 * 3600 * 1000; // server qaralamasının ömrü (`exam_score_draft.TTL_SECONDS`)
     var SLOW_MS = 10000; // L5: qaralama sorğusu bu müddətdə cavab almadısa — «server cavab vermir» (QA 2026-12-19)
-    var state = { timer: null, lastSent: "", bypass: false, lost: {}, seq: 0, pending: 0, localOk: true };
+    var state = { timer: null, lastSent: "", bypass: false, lost: {}, hidden: {}, seq: 0, pending: 0, localOk: true };
 
     function api() {
         return window.EMSExamScoreEntry || null;
@@ -155,6 +155,23 @@
         return !!host && !!api() && Object.keys(collect(host).values).length > 0;
     }
 
+    /* 2026-12-24: süzgəclə səhifədən çıxmış sətirlərin yazılmamış balları (`state.hidden`) qaralamada qalır. */
+    function keepHidden(host, payload) {
+        state.hidden = window.EMSExamScoreDraftStore.hiddenRows(host, payload, state.lost);
+        return Object.keys(state.hidden).length;
+    }
+
+    function fullPayload(host) {
+        var payload = collect(host);
+        payload.values = Object.assign({}, state.hidden, payload.values);
+        return payload;
+    }
+
+    function hiddenNote() {
+        var n = Object.keys(state.hidden).length;
+        return n ? t("draft-hidden").replace("%(n)s", String(n)) : "";
+    }
+
     function draftUrl(host, withQuery) {
         var url = host.getAttribute("data-draft-url") || "";
         if (!url || !withQuery) {
@@ -169,7 +186,7 @@
     function setStatus(host, text) {
         var bar = host.querySelector("[data-ese-draft-status]");
         if (bar) {
-            bar.textContent = text || "";
+            bar.textContent = [text, hiddenNote()].filter(Boolean).join(" · ");
         }
     }
 
@@ -182,7 +199,7 @@
         if (!host || !api()) {
             return;
         }
-        var payload = collect(host);
+        var payload = fullPayload(host);
         var empty = !Object.keys(payload.values).length && !payload.lost;
         var text = JSON.stringify(payload);
         if (text === state.lastSent) {
@@ -298,6 +315,7 @@
             return 0;
         }
         var applied = 0;
+        var hidden = keepHidden(host, payload);
         var lost = [];
         (payload.lost || []).forEach(function (item) {
             var row = host.querySelector('[data-ese-row][data-enrollment="' + (item.row || item.id) + '"]');
@@ -353,8 +371,11 @@
             showBanner(host, savedAt);
         }
         warnWindowClosed(host, lost);
-        state.lastSent = JSON.stringify(collect(host));
-        return applied + lost.length;
+        state.lastSent = JSON.stringify(fullPayload(host));
+        if (hidden) {
+            setStatus(host, "");
+        }
+        return applied + lost.length + hidden;
     }
 
     function showBanner(host, savedAt) {
@@ -393,6 +414,7 @@
             bar.remove();
         }
         state.lost = {};
+        state.hidden = {};
         var warning = host ? host.querySelector("[data-ese-window-lost]") : null;
         if (warning) {
             warning.remove();
@@ -422,6 +444,7 @@
             return;
         }
         var sent = Date.now();
+        var before = state.seq;
         core.fetchJSON(draftUrl(host, true)).then(function (data) {
             syncClock(host, data, sent);
             if (root() !== host) {
@@ -434,6 +457,10 @@
             var localNewer = !!(local && local.payload && stamp(local.saved_at) > stamp(data && data.saved_at));
             if (data && data.draft && !unsynced && !localNewer) {
                 restore(host, data.draft, data.saved_at);
+                if (state.seq !== before) { // cavab gələnə qədər yazılıb: serverə görünməyən sətirlərsiz getmişdi
+                    state.lastSent = "";
+                    persist(host);
+                }
             } else if (restoreLocal(host, local) && unsynced) {
                 // L1: serverə çatmamış brauzer qaralaması bərpa olundu və server cavab verir — dərhal göndərilir
                 // (başqa cihaz onu növbəti klaviş vuruşunu gözləmədən görür).
@@ -561,7 +588,9 @@
         window.EMSExamScoreDraftStore.purgeForeign(host.getAttribute("data-user"), FOREIGN_TTL_MS); // L6
         state.bypass = false;
         state.lost = {};
-        state.lastSent = JSON.stringify(collect(host));
+        var kept = storage("get", storageKey(host));
+        keepHidden(host, kept && kept.payload); // server cavabını gözləmədən — ilk klaviş artıq tam qaralamanı yazır
+        state.lastSent = JSON.stringify(fullPayload(host));
         load(host);
         window.clearInterval(window.__eseCountdown);
         window.__eseCountdown = window.setInterval(tick, 1000);

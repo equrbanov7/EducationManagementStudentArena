@@ -139,6 +139,32 @@ def _uuids(values) -> list:
 # ── imtahan / apellyasiya / güzəşt ──────────────────────────────────────────
 
 
+def _broken(row, below) -> bool:
+    """Sətirlə ondan əvvəlki arasında bal jurnaldan KƏNAR dəyişib (onlayn cəhd ``FinalGrade``-i yazıb, 2026-12-24)."""
+    old, new = _old(row), _new(below)
+    return old is not None and new is not None and old != new
+
+
+def _exam_before(rows) -> Decimal | None:
+    """Apellyasiya / güzəştdən ƏVVƏLKİ imtahan balı: zəncir qırılıbsa — qırılan sətrin ``old_score``-u."""
+    for index, row in enumerate(rows):
+        if _kind(row) not in (APPEAL, CONCESSION):
+            return _new(row)
+        if index + 1 < len(rows) and _broken(row, rows[index + 1]):
+            return _old(row)
+    return _old(rows[-1])
+
+
+def reconcile(split, effective) -> ScoreSplit:
+    """Bölgü qüvvədə olan bala (``FinalGrade``) uyğun gəlmirsə — balı sonradan onlayn cəhd yazıb: bütöv bal imtahandır."""
+    effective = _decimal(effective)
+    if split is None or effective is None:
+        return split or ScoreSplit(exam=effective, appeal=None)
+    if split.base is not None and split.base + split.concession == effective:
+        return split
+    return ScoreSplit(exam=effective, appeal=None)
+
+
 def split_history(entries) -> ScoreSplit:
     """Bir qeydiyyat × imtahanın sətirləri (ƏN YENİDƏN KÖHNƏYƏ) → :class:`ScoreSplit`.
 
@@ -151,19 +177,18 @@ def split_history(entries) -> ScoreSplit:
     concession, concession_id, index = _ZERO, "", 0
     while index < len(rows) and _kind(rows[index]) == CONCESSION:
         row = rows[index]
+        if index and _broken(rows[index - 1], row):
+            break
         concession += (_new(row) or _ZERO) - (_old(row) or _ZERO)
         if not concession_id:
             concession_id = str(_field(row, "id", "pk") or "")
         index += 1
     rest = rows[index:]
-    appeal = _new(rest[0]) if rest and _kind(rest[0]) == APPEAL else None
-    exam = None
-    for row in rows:
-        if _kind(row) not in (APPEAL, CONCESSION):
-            exam = _new(row)
-            break
+    if index and rest and _broken(rows[index - 1], rest[0]):
+        exam, appeal = _old(rows[index - 1]), None  # güzəşt onlayn cəhdin yazdığı bala verilib
     else:
-        exam = _old(rows[-1])
+        appeal = _new(rest[0]) if rest and _kind(rest[0]) == APPEAL else None
+        exam = _exam_before(rows)
     if concession == _ZERO:
         concession_id = ""
     return ScoreSplit(exam=exam, appeal=appeal, concession=concession, concession_entry_id=concession_id)
@@ -272,4 +297,4 @@ def retake_for(enrollment_ids) -> dict:
     return result
 
 
-__all__ = ["RetakeSplit", "ScoreSplit", "ledger_for", "retake_for", "split_history"]
+__all__ = ["RetakeSplit", "ScoreSplit", "ledger_for", "reconcile", "retake_for", "split_history"]
