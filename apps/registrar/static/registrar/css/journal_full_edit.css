@@ -52,3 +52,12 @@
 .jd2-fe-reopen[hidden] { display: none; }
 .jd2-fe-reopen:hover { background: var(--ems-danger-700, #b91c1c); }
 .jd2-fe-reopen:focus-visible { outline: 2px solid var(--ems-primary-300); outline-offset: 2px; }
+
+/* Səbəb qeyddən əvvəl (sahib 2026-12-24): vərəqin üstündəki bir sətirlik izah və pəncərədəki «məcburidir» cümləsi */
+.jd2-fe-notice {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 6px 12px;
+    border: 1px solid var(--jd-fe-border); border-radius: 8px;
+    background: var(--jd-fe-bg); color: var(--jd-fe-text); font-size: 0.82rem; line-height: 1.4;
+}
+.jd2-fe-notice i { color: var(--jd-fe-icon); }
+.jd2-fe-dialog__must { font-weight: 700; color: var(--ems-danger-600, #dc2626); }

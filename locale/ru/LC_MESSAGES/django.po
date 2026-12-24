@@ -138802,3 +138802,15 @@ msgstr "Льгота"
 msgctxt "registrar.retake"
 msgid "Güzəşt yalnız nəticəsi yazılmış 25% təkrar imtahanına verilir."
 msgstr "Льгота даётся только на пересдачу 25%, результат которой уже внесён."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Köhnə dərslərə qeyd yalnız səbəb yazıldıqdan sonra qəbul olunur. Səbəb yazılmasa, qeyd jurnala yazılmır."
+msgstr "Записи за прошедшие занятия принимаются только после указания причины. Без причины запись в журнал не вносится."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazmaq məcburidir. Səbəb yazılmasa, bu qeyd jurnala yazılmayacaq."
+msgstr "Указать причину обязательно. Без причины эта запись не попадёт в журнал."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."
+msgstr "Причина не указана — записей не внесено в журнал: {n}."

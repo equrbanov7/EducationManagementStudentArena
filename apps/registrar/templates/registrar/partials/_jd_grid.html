@@ -81,6 +81,10 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                 <a class="jd2-lwnav__all" href="?{{ journal_nav_query }}{% if journal_nav_query %}&amp;{% endif %}lw={{ journal.lesson_window.default_size }}">{% blocktrans context "registrar.journal" with n=journal.lesson_window.default_size %}Son {{ n }} dərs{% endblocktrans %}</a>
             </nav>
             {% endif %}
+            {% if full_edit_active and entry_reason_notice %}
+            {# Sahib 2026-12-24: «səbəb yazmaq məcburidirsə, müəllimin özündə qeyd et». #}
+            <p class="jd2-fe-notice"><i class="fas fa-circle-info" aria-hidden="true"></i> {% trans "Köhnə dərslərə qeyd yalnız səbəb yazıldıqdan sonra qəbul olunur. Səbəb yazılmasa, qeyd jurnala yazılmır." context "registrar.journal_full_edit" %}</p>
+            {% endif %}
             <div class="journal-grid-wrap jd-grid-wrap jd2-grid-wrap" data-journal-grid data-ems-hscroll=".jd2-savebar">
                 <table class="jd2-table" data-jd-hint>
                     <thead>
@@ -89,6 +93,7 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                             {% for lm in journal.lesson_meta %}
                             <th class="jd2-th-lesson {% if lm.is_today %}is-today{% endif %}{% if not lm.editable %} jd2-th-lesson--locked{% endif %}{% if academic_rules.off_schedule_flag and lm.lesson.off_schedule_reason %} is-offsched{% endif %}{% if lm.passive %} is-passive{% endif %}"
                                 id="jd-lesson-{{ lm.lesson.id }}"{% if can_edit and not correction_mode %} data-jd-end="{{ lm.lesson|jd_end_ts }}"{% with jd_open=lm.lesson|jd_open_ts %}{% if jd_open %} data-jd-open="{{ jd_open }}"{% endif %}{% endwith %}{% endif %}
+                                {% if lm.entry_reason %}data-jd-entry-reason{% endif %}
                                 data-jd-hint-col="{{ lm.lesson.date|date:'d.m.Y' }} · {{ lm.lesson.get_kind_display }}"
                                 title="{% if lm.passive %}{% trans 'Passiv dərs — müəllimin keçirilmiş saatına, həddə və dərs yükünə daxil deyil; xana yazılmır' context 'registrar.passive_lessons' %} · {% endif %}{{ lm.lesson.get_kind_display }}{% if lm.lesson.display_topic %} — {{ lm.lesson.display_topic }}{% endif %}{% if lm.lesson.start_time %} · {{ lm.lesson.start_time|time:'H:i' }}{% endif %}{% if academic_rules.off_schedule_flag and lm.lesson.off_schedule_reason %} · {% trans 'cədvəldən kənar' context 'registrar.journal_activation' %}: {{ lm.lesson.off_schedule_reason }}{% endif %}">
                                 {% if not lm.editable or show_lesson_timing %}
@@ -257,7 +262,7 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                                        value="{% if cell.mark %}{{ cell.mark.status }}{% endif %}" data-jd-att data-jd-sem-att>
                                 <input type="hidden" name="score__{{ cell.lesson.id }}__{{ row.enrollment.id }}"
                                        value="{% if cell.mark and cell.mark.score is not None %}{{ cell.mark.score|floatformat:'-2' }}{% endif %}" data-jd-sem-score>
-                                <div class="bootstrap-single-select jd2-semselect"{% if cell.lock_at %} data-jd-lock-at="{{ cell.lock_at }}" data-jd-lock-next="{{ cell.lock_next }}"{% endif %}{% if cell.written_ts %} data-jd-w="{{ cell.written_ts }}"{% endif %}>
+                                <div class="bootstrap-single-select jd2-semselect"{% if cell.lock_at %} data-jd-lock-at="{{ cell.lock_at }}" data-jd-lock-next="{{ cell.lock_next }}"{% endif %}{% if cell.written_ts %} data-jd-w="{{ cell.written_ts }}"{% endif %}{% if cell.needs_reason %} data-jd-reason{% endif %}>
                                     <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select data-jd-semselect
                                             data-lesson="{{ cell.lesson.id }}" data-hours="{{ cell.lesson.hours|unlocalize }}">
                                         {% if not cell.mark or full_edit_active %}<option value="" {% if not cell.mark %}selected{% endif %}>—</option>{% endif %}
@@ -276,7 +281,7 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                                        value="{% if cell.mark %}{{ cell.mark.status }}|{% if cell.mark.score is not None %}{{ cell.mark.score|floatformat:'-2' }}{% endif %}{% endif %}" data-jd-orig>
                                 <input type="hidden" name="att__{{ cell.lesson.id }}__{{ row.enrollment.id }}"
                                        value="{% if cell.mark %}{{ cell.mark.status }}{% endif %}" data-jd-att data-jd-sem-att>
-                                <div class="bootstrap-single-select jd2-semselect"{% if cell.lock_at %} data-jd-lock-at="{{ cell.lock_at }}" data-jd-lock-next="{{ cell.lock_next }}"{% endif %}{% if cell.written_ts %} data-jd-w="{{ cell.written_ts }}"{% endif %}>
+                                <div class="bootstrap-single-select jd2-semselect"{% if cell.lock_at %} data-jd-lock-at="{{ cell.lock_at }}" data-jd-lock-next="{{ cell.lock_next }}"{% endif %}{% if cell.written_ts %} data-jd-w="{{ cell.written_ts }}"{% endif %}{% if cell.needs_reason %} data-jd-reason{% endif %}>
                                     <select class="bootstrap-single-select__native jd2-semnative" data-bootstrap-select data-jd-semselect
                                             data-lesson="{{ cell.lesson.id }}" data-hours="{{ cell.lesson.hours|unlocalize }}">
                                         {% if not cell.mark or full_edit_active %}<option value="" {% if not cell.mark %}selected{% endif %}>—</option>{% endif %}

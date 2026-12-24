@@ -95,6 +95,8 @@
         return C.stamp(select) === entry.v && !auto.state(select.closest(FORM)).stopped;
     }
 
+    var placing = false;
+
     // Qeydi ekrandakı xanaya qoyur (`true` — xana artıq bu dəyərdədir). Bazada dəyər arada dəyişibsə toxunulmur.
     function place(entry) {
         var select = selectOf(entry);
@@ -113,7 +115,12 @@
         C.sawAs(select, entry.f);
         var att = entry.v.indexOf("clear") === 0 && C.cell(select).querySelector("[data-jd-sem-att]");
         if (att) att.value = "clear";
-        select.dispatchEvent(new Event("change", { bubbles: true }));
+        placing = true; // müəllimin yeni seçimi deyil (journal_reason_gate.js)
+        try {
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+        } finally {
+            placing = false;
+        }
         return true;
     }
 
@@ -195,5 +202,5 @@
         return store ? store.now() : Date.now();
     }
 
-    window.EMSJournalVaultLink = { now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, refused: refused, age: age, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
+    window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, refused: refused, age: age, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
 })();

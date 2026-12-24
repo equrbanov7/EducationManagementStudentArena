@@ -328,8 +328,10 @@ def _unlock_grid(journal, *, journal_locked, override=False) -> None:
     yalnız boş xana və pəncərəsi açıq xana yazılır."""
     from django.db.models import Count
 
+    from . import journal_edit_windows
     from .models import AttendanceStatus, LessonMark
 
+    entry_rule = journal_edit_windows.EntryRule.current()
     lesson_ids = [meta["lesson"].id for meta in journal.get("lesson_meta", [])]
     counts = dict(
         LessonMark.objects.filter(lesson_id__in=lesson_ids)
@@ -340,6 +342,11 @@ def _unlock_grid(journal, *, journal_locked, override=False) -> None:
     for meta in journal.get("lesson_meta", []):
         meta["full_edit_needed"] = journal_locked or not meta["editable"]
         meta["full_edit_marks"] = counts.get(meta["lesson"].id, 0)
+        # Sahib 2026-12-24: bu dərsin BOŞ xanası yalnız səbəblə yazılır — səbəb qeyddən ƏVVƏL soruşulur
+        # (journal_reason_gate.js). Hədd ``save_marks``-dakı ilə eyni qaydadır; server yenə özü yoxlayır.
+        meta["entry_reason"] = not meta.get("passive") and bool(
+            journal_locked or entry_rule.block_reason(meta["lesson"])
+        )
         meta["editable"] = True
         meta["markable"] = not meta.get("passive")  # «Passiv» dərsə xana yazılmır (sahib 2026-11-14)
     for row in journal.get("rows", []):
@@ -351,6 +358,7 @@ def _unlock_grid(journal, *, journal_locked, override=False) -> None:
                 continue
             if not override and mark is not None and cell.get("lock_reason"):
                 continue  # əvvəl yazılmış, donmuş xana — yalnız RİM dəyişir
+            cell["needs_reason"] = journal_locked or (mark is not None and bool(cell.get("lock_reason")))
             cell.update(locked=False, lock_reason="", writable=True)
             if (
                 override or mark is None
@@ -383,6 +391,7 @@ def page_context(request, offering, context) -> dict:
         result["can_edit"] = True  # bağlı jurnalın digər tabları (Midterm, yekun…) yalnız-oxu qalır
     if grid:
         _unlock_grid(context["journal"], journal_locked=journal_locked, override=override)
+        result["entry_reason_notice"] = any(m.get("entry_reason") for m in context["journal"].get("lesson_meta", []))
     start, _end = period_bounds(offering)
     result.update(lesson_date_min=start or today - _dt.timedelta(days=365), lesson_date_max=today)
     return result

@@ -355,6 +355,30 @@ class OnMarksTest(_Base):
         self.assertIn('data-lesson-fe="1"', html)
         self.assertNotIn('data-jd-lock="time"', html)
 
+    def test_page_marks_the_lessons_that_need_a_reason_first(self):
+        """Sahib 2026-12-24: köhnə dərsdə səbəb qeyddən ƏVVƏL soruşulur — bugünkü dərsdə yox."""
+        client = self._client()
+        with bypass_rls():
+            LessonMark.objects.filter(lesson=self.old).delete()
+            today = gradebook.create_lesson(
+                offering=self.offering,
+                date=TODAY(),
+                kind=LessonKind.LECTURE,
+                start_time="08:30",
+                end_time="10:00",
+                topic="Bugün",
+                created_by=self.teacher,
+            )
+        html = client.get(self._detail() + "?lw=0").content.decode()
+        head = {pk: html.split(f'id="jd-lesson-{pk}"', 1)[1].split(">", 1)[0] for pk in (self.old.id, today.id)}
+        self.assertIn("data-jd-entry-reason", head[self.old.id])
+        self.assertNotIn("data-jd-entry-reason", head[today.id])
+        self.assertIn("jd2-fe-notice", html)
+        self.assertIn("journal_reason_gate.js", html)
+        with bypass_rls():
+            gradebook.delete_lesson(lesson=self.old, by_user=self.teacher, full_edit=True)
+        self.assertNotIn("jd2-fe-notice", client.get(self._detail() + "?lw=0").content.decode())
+
 
 @ON
 class OnStillProtectedTest(_Base):

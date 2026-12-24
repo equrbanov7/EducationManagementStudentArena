@@ -69,6 +69,10 @@
     // Fon, ✕, Escape: pəncərə yalnız GİZLƏNİR — xanalar ekranda, brauzerdə və server siyahısında qalır, yazılan mətn də
     // (sahib 2026-12-23: əvvəl hər üçü bütün gözləyən qeydləri silirdi).
     function hideDialog(refocus) {
+        if (target && target.strict) {
+            askDiscard(); // heç nə yazılmayıb, saxlanan da yoxdur — bağlamaq «yazılmasın» deməkdir
+            return;
+        }
         var form = target && target.form;
         if (form) snoozed.add(form);
         closeDialog();
@@ -88,6 +92,14 @@
         line.textContent = (line.getAttribute("data-label") || "") + " " + list.join(", ");
     }
 
+    // Səbəb qeyddən ƏVVƏL soruşulur (`strict`, journal_reason_gate.js): «gözləyən qeydlər itmir» mətni burada düz deyil.
+    function showNote(strict) {
+        var box = dialog();
+        Array.prototype.forEach.call(box.querySelectorAll("[data-jd-fe-note]"), function (note) {
+            note.hidden = (note.getAttribute("data-jd-fe-note") === "strict") !== !!strict;
+        });
+    }
+
     function openDialog(next, lessons) {
         var box = dialog();
         if (!box) return;
@@ -102,6 +114,7 @@
         if (input && !input.value.trim()) input.value = storedReason(next.form);
         if (error) error.hidden = true;
         showLessons(lessons);
+        showNote(next.strict);
         quietUntil = Date.now() + BACKDROP_MS;
         box.hidden = false;
         if (input) input.focus();
@@ -134,6 +147,12 @@
         var items = job.items();
         if (!items.length) {
             closeDialog();
+            return;
+        }
+        if (job.strict) {
+            if (part("dialog-input")) part("dialog-input").value = "";
+            closeDialog();
+            job.discard(items);
             return;
         }
         var ask = window.EMSJournalGrid && window.EMSJournalGrid.showJdConfirm;
@@ -221,9 +240,13 @@
 
     // Gözləyən xanaların dərsləri vərəqin başlığından («08.12.2026 · Seminar»); başlıq yoxdursa serverin son cavabı.
     function lessonsOf(form) {
+        return datesOf(api("parkedCells", form)) || lastLessons.get(form) || [];
+    }
+
+    function datesOf(selects) {
         var counts = {};
         var order = [];
-        var whole = api("parkedCells", form).every(function (select) {
+        var whole = selects.every(function (select) {
             var head = document.getElementById("jd-lesson-" + select.getAttribute("data-lesson"));
             var date = head && head.getAttribute("data-jd-hint-col");
             if (!date) return false;
@@ -231,7 +254,7 @@
             counts[date] = (counts[date] || 0) + 1;
             return true;
         });
-        if (!whole || !order.length) return lastLessons.get(form) || [];
+        if (!whole || !order.length) return null;
         return order.map(function (date) {
             return { date: date, count: counts[date] };
         });
@@ -269,6 +292,10 @@
         var now = Date.now();
         var quiet = now >= quietUntil;
         quietUntil = now + BACKDROP_MS;
+        if (target && target.strict) {
+            if (part("dialog-input")) part("dialog-input").focus(); // yanlış klik seçimi ləğv etməsin
+            return;
+        }
         if (quiet) hideDialog(false);
     });
     window.EMSDelegate.on("click", "[data-jd-fe-reopen]", function (event, button) {
@@ -282,7 +309,21 @@
         snoozed.delete(button.closest(FORM));
     });
 
-    window.EMSJournalFullEdit = { ask: openDialog, revert: revertCells };
+    window.EMSJournalFullEdit = {
+        ask: openDialog,
+        revert: revertCells,
+        reason: storedReason,
+        saved: savedValue,
+        dates: datesOf,
+        busy: function (next) {
+            var box = dialog();
+            return !box || (!box.hidden && target !== next);
+        },
+        message: function (name) {
+            var box = dialog();
+            return (box && box.getAttribute("data-msg-" + name)) || "";
+        },
+    };
 
     // ── 3) Dərs modalı: səbəbin məcburiliyi + silmə təsdiqi ──────────────
     var editing = null; // açıq redaktənin düyməsi (yeni dərsdə null)

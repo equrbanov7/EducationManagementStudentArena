@@ -137592,3 +137592,15 @@ msgstr "Tolerans"
 msgctxt "registrar.retake"
 msgid "Güzəşt yalnız nəticəsi yazılmış 25% təkrar imtahanına verilir."
 msgstr "Ek puan yalnızca sonucu girilmiş %25 tekrar sınavına verilir."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Köhnə dərslərə qeyd yalnız səbəb yazıldıqdan sonra qəbul olunur. Səbəb yazılmasa, qeyd jurnala yazılmır."
+msgstr "Geçmiş derslere kayıt yalnızca neden yazıldıktan sonra kabul edilir. Neden yazılmazsa kayıt deftere işlenmez."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazmaq məcburidir. Səbəb yazılmasa, bu qeyd jurnala yazılmayacaq."
+msgstr "Neden yazmak zorunludur. Neden yazılmazsa bu kayıt deftere işlenmeyecek."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."
+msgstr "Neden yazılmadı — {n} kayıt deftere işlenmedi."

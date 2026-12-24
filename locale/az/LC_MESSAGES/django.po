@@ -137693,3 +137693,15 @@ msgstr "Güzəşt"
 msgctxt "registrar.retake"
 msgid "Güzəşt yalnız nəticəsi yazılmış 25% təkrar imtahanına verilir."
 msgstr "Güzəşt yalnız nəticəsi yazılmış 25% təkrar imtahanına verilir."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Köhnə dərslərə qeyd yalnız səbəb yazıldıqdan sonra qəbul olunur. Səbəb yazılmasa, qeyd jurnala yazılmır."
+msgstr "Köhnə dərslərə qeyd yalnız səbəb yazıldıqdan sonra qəbul olunur. Səbəb yazılmasa, qeyd jurnala yazılmır."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazmaq məcburidir. Səbəb yazılmasa, bu qeyd jurnala yazılmayacaq."
+msgstr "Səbəb yazmaq məcburidir. Səbəb yazılmasa, bu qeyd jurnala yazılmayacaq."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."
+msgstr "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."

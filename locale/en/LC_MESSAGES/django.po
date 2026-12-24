@@ -138580,3 +138580,15 @@ msgstr "Concession"
 msgctxt "registrar.retake"
 msgid "Güzəşt yalnız nəticəsi yazılmış 25% təkrar imtahanına verilir."
 msgstr "A concession can only be given on a 25% retake whose result has been entered."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Köhnə dərslərə qeyd yalnız səbəb yazıldıqdan sonra qəbul olunur. Səbəb yazılmasa, qeyd jurnala yazılmır."
+msgstr "Entries for past lessons are accepted only after a reason is written. Without a reason nothing is saved to the journal."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazmaq məcburidir. Səbəb yazılmasa, bu qeyd jurnala yazılmayacaq."
+msgstr "A reason is required. Without a reason this entry will not be saved to the journal."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."
+msgstr "No reason was given — {n} entries were not saved to the journal."

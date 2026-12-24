@@ -140473,3 +140473,15 @@ msgstr "Zuschlag"
 msgctxt "registrar.retake"
 msgid "Güzəşt yalnız nəticəsi yazılmış 25% təkrar imtahanına verilir."
 msgstr "Ein Zuschlag ist nur für eine 25%-Wiederholungsprüfung mit eingetragenem Ergebnis möglich."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Köhnə dərslərə qeyd yalnız səbəb yazıldıqdan sonra qəbul olunur. Səbəb yazılmasa, qeyd jurnala yazılmır."
+msgstr "Einträge für vergangene Stunden werden erst nach Angabe eines Grundes angenommen. Ohne Grund wird nichts ins Journal eingetragen."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazmaq məcburidir. Səbəb yazılmasa, bu qeyd jurnala yazılmayacaq."
+msgstr "Ein Grund ist erforderlich. Ohne Grund wird dieser Eintrag nicht ins Journal übernommen."
+
+msgctxt "registrar.journal_full_edit"
+msgid "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."
+msgstr "Kein Grund angegeben — {n} Einträge wurden nicht ins Journal übernommen."
