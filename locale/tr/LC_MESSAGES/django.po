@@ -137644,3 +137644,47 @@ msgstr "Günlük geçici olarak kapatıldı. Sayfayı kapatmayın: internet geli
 msgctxt "registrar.journal_offline"
 msgid "İnternet qayıtdı"
 msgstr "İnternet geri geldi"
+
+msgctxt "registrar.exam_score_offline"
+msgid "Yazılmamış bal yoxdur."
+msgstr "Kaydedilmemiş not yok."
+
+msgctxt "registrar.exam_score_offline"
+msgid "Yazdığınız ballar bu kompüterdə saxlanılıb, itməyəcək."
+msgstr "Girdiğiniz notlar bu bilgisayarda saklandı, kaybolmayacak."
+
+msgctxt "registrar.exam_score_offline"
+msgid "Yazdığınız ballar yalnız bu səhifədədir. Səhifəni bağlamayın və yeniləməyin."
+msgstr "Girdiğiniz notlar yalnızca bu sayfada. Sayfayı kapatmayın ve yenilemeyin."
+
+msgctxt "registrar.exam_score_offline"
+msgid "Siyahı yoxlanılır, yazdığınız ballar yerində qalır…"
+msgstr "Liste kontrol ediliyor, girdiğiniz notlar yerinde kalıyor…"
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı, səhifə yeniləndi. Davam edə bilərsiniz."
+msgstr "İnternet geri geldi, sayfa yenilendi. Devam edebilirsiniz."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı. Yazdığınız ballar yerindədir, amma hələ sistemə yazılmayıb: «Balları yadda saxla» düyməsini basın."
+msgstr "İnternet geri geldi. Notlarınız yerinde ama henüz sisteme kaydedilmedi: «Puanları kaydet» düğmesine basın."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı. Siyahı sistemdəki ballarla yeniləndi, balları bir də yoxlayın."
+msgstr "İnternet geri geldi. Liste sistemdeki notlarla yenilendi, notları tekrar kontrol edin."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı. Yazdıqlarınız yerindədir, qaldığınız yerdən davam edin."
+msgstr "İnternet geri geldi. Yazdıklarınız yerinde, kaldığınız yerden devam edin."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet kəsilib"
+msgstr "İnternet kesildi"
+
+msgctxt "registrar.exam_score_offline"
+msgid "Bal yazmaq müvəqqəti dayandırıldı. Səhifəni bağlamayın: internet qayıdan kimi özü açılacaq."
+msgstr "Not girişi geçici olarak durduruldu. Sayfayı kapatmayın: internet gelince kendiliğinden açılacak."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı"
+msgstr "İnternet geri geldi"

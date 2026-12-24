@@ -4,12 +4,16 @@ Baza yoxlaması: hər tələbəyə DƏQİQ bir yazı (`ExamScoreEntry`), bal = s
 
 from __future__ import annotations
 
+import os
 from decimal import Decimal
 
 import pytest
+from playwright.sync_api import Error as PlaywrightError
 
 from . import builders
 from .helpers import Hold, wait_until
+
+LOCK = "[data-ese-offline]"  # «İnternet kəsilib» pəncərəsi (sahib 2026-12-24)
 
 # Bal sual sütunlarına paylanır (Midterm 1 × 30, Final 5 × 10): 41 → 10+10+10+10+1. Qaytarır: cəm.
 SET_Q_JS = """([enrollment, value]) => {
@@ -94,10 +98,10 @@ def test_offline_type_reload_restore_confirm_blocked_then_saved(login_context, p
     _set(page, e1, a)
     _set(page, e2, b)
     _wait_draft_local(page)
-    # «Təsdiq et» oflayn: POST getmir, dialoqda aydın mətn, ballar ekranda qalır.
-    _open_dialog(page)
-    page.locator("[data-ese-confirm]").click()
-    wait_until(lambda: "İnternet" in _dialog_error(page), page=page)
+    # Oflayn səhifə bağlıdır: «Yadda saxla» basıla bilmir, ballar ekranda qalır.
+    page.wait_for_selector(LOCK, state="visible")
+    with pytest.raises(PlaywrightError):
+        page.locator("[data-ese-save]").first.click(timeout=800)
     assert page.url.endswith("ese_full=1")
     assert (_value(page, e1), _value(page, e2)) == (str(a), str(b))
     assert _entries(ns, e1) == []
@@ -117,6 +121,33 @@ def test_offline_type_reload_restore_confirm_blocked_then_saved(login_context, p
     _, page = _open(login_context, ns, assessment, context=context)
     page.wait_for_timeout(1500)
     assert page.locator("[data-ese-draftbar]").count() == 0
+
+
+@pytest.mark.parametrize("assessment,a", [("midterm", 21), ("final", 41)])
+def test_offline_locks_then_reloads_with_scores_in_place(login_context, prefix, assessment, a):
+    """İnternet kəsilir → səhifə bağlanır; qayıdır → təzə açılır, yazılan ballar xanalarda qalır, sonra yazılır."""
+    ns = builders.exam_scores(prefix)
+    e1, e2 = ns.enrollments
+    context, page = _open(login_context, ns, assessment)
+    _set(page, e1, a)
+    context.set_offline(True)
+    page.wait_for_selector(LOCK, state="visible")
+    if os.environ.get("E2E_SHOT"):
+        page.screenshot(path=os.environ["E2E_SHOT"].replace(".png", f"-bal-{assessment}.png"))
+    page.evaluate("() => { window.__old = true; }")
+    context.set_offline(False)
+    page.wait_for_function("() => !window.__old", timeout=20000)
+    page.wait_for_selector("[data-ese-root][data-ese-draft-ready='1']")
+    wait_until(lambda: _value(page, e1) == str(a), page=page, message="yenilənmədən sonra bal itdi")
+    page.wait_for_selector(LOCK, state="hidden")
+    wait_until(lambda: page.get_by_text("amma hələ sistemə yazılmayıb").count(), page=page, timeout=8)
+    if os.environ.get("E2E_SHOT"):
+        page.screenshot(path=os.environ["E2E_SHOT"].replace(".png", f"-bal-{assessment}-sonra.png"))
+    assert _entries(ns, e1) == []
+    _open_dialog(page)
+    page.locator("[data-ese-confirm]").click()
+    wait_until(lambda: _entries(ns, e1) == [Decimal(a)], page=page, timeout=20)
+    assert _entries(ns, e2) == []
 
 
 def test_lie_fi_confirm_post_fails_then_back_restores_and_saves_once(login_context, prefix):
@@ -344,15 +375,16 @@ def test_concession_submit_offline_keeps_input_and_tells_user(login_context, pre
     dialog.locator("[name=note]").last.fill("Rektorluğun qərarı")
     dialog.locator("[name=evidence]").set_input_files(str(pdf))
     context.set_offline(True)
-    dialog.locator("[type=submit]").click(no_wait_after=True)
-    page.wait_for_timeout(1200)
+    page.wait_for_selector(LOCK, state="visible")
+    with pytest.raises(PlaywrightError):
+        dialog.locator("[type=submit]").click(timeout=800)
     assert "ese_full=1" in page.url, "oflayn göndəriş xəta səhifəsinə getdi"
     assert dialog.is_visible(), "dialoq bağlandı"
     assert dialog.locator("[name=amount]").input_value() == "2"
     assert page.evaluate("() => document.querySelector('#eseConcessionDialog [name=evidence]').files.length") == 1
-    toast = page.locator(".app-toast, .ems-toast, [role=alert]").all_inner_texts()
-    assert any("İnternet" in text for text in toast), toast
     context.set_offline(False)
+    page.wait_for_selector(LOCK, state="hidden", timeout=15000)  # açıq dialoq var — səhifə yenilənmir
+    assert dialog.is_visible() and dialog.locator("[name=amount]").input_value() == "2"
     dialog.locator("[type=submit]").click()
     page.wait_for_load_state("load")
     with builders.bypass_rls():

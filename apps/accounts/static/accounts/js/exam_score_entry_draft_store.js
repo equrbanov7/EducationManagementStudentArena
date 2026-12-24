@@ -91,5 +91,22 @@
         return hidden;
     }
 
-    window.EMSExamScoreDraftStore = { storage: storage, device: device, purgeForeign: purgeForeign, hiddenRows: hiddenRows };
+    function timeLabel(date) {
+        var d = date instanceof Date ? date : new Date(date);
+        return isNaN(d.getTime()) ? "" : ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    }
+
+    function stamp(value) {
+        var at = Date.parse(value || "");
+        return isNaN(at) ? 0 : at;
+    }
+
+    window.EMSExamScoreDraftStore = {
+        timeLabel: timeLabel,
+        stamp: stamp,
+        storage: storage,
+        device: device,
+        purgeForeign: purgeForeign,
+        hiddenRows: hiddenRows,
+    };
 })();

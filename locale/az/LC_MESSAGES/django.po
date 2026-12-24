@@ -137745,3 +137745,47 @@ msgstr "Jurnal müvəqqəti bağlandı. Səhifəni bağlamayın: internet qayıd
 msgctxt "registrar.journal_offline"
 msgid "İnternet qayıtdı"
 msgstr "İnternet qayıtdı"
+
+msgctxt "registrar.exam_score_offline"
+msgid "Yazılmamış bal yoxdur."
+msgstr "Yazılmamış bal yoxdur."
+
+msgctxt "registrar.exam_score_offline"
+msgid "Yazdığınız ballar bu kompüterdə saxlanılıb, itməyəcək."
+msgstr "Yazdığınız ballar bu kompüterdə saxlanılıb, itməyəcək."
+
+msgctxt "registrar.exam_score_offline"
+msgid "Yazdığınız ballar yalnız bu səhifədədir. Səhifəni bağlamayın və yeniləməyin."
+msgstr "Yazdığınız ballar yalnız bu səhifədədir. Səhifəni bağlamayın və yeniləməyin."
+
+msgctxt "registrar.exam_score_offline"
+msgid "Siyahı yoxlanılır, yazdığınız ballar yerində qalır…"
+msgstr "Siyahı yoxlanılır, yazdığınız ballar yerində qalır…"
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı, səhifə yeniləndi. Davam edə bilərsiniz."
+msgstr "İnternet qayıtdı, səhifə yeniləndi. Davam edə bilərsiniz."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı. Yazdığınız ballar yerindədir, amma hələ sistemə yazılmayıb: «Balları yadda saxla» düyməsini basın."
+msgstr "İnternet qayıtdı. Yazdığınız ballar yerindədir, amma hələ sistemə yazılmayıb: «Balları yadda saxla» düyməsini basın."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı. Siyahı sistemdəki ballarla yeniləndi, balları bir də yoxlayın."
+msgstr "İnternet qayıtdı. Siyahı sistemdəki ballarla yeniləndi, balları bir də yoxlayın."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı. Yazdıqlarınız yerindədir, qaldığınız yerdən davam edin."
+msgstr "İnternet qayıtdı. Yazdıqlarınız yerindədir, qaldığınız yerdən davam edin."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet kəsilib"
+msgstr "İnternet kəsilib"
+
+msgctxt "registrar.exam_score_offline"
+msgid "Bal yazmaq müvəqqəti dayandırıldı. Səhifəni bağlamayın: internet qayıdan kimi özü açılacaq."
+msgstr "Bal yazmaq müvəqqəti dayandırıldı. Səhifəni bağlamayın: internet qayıdan kimi özü açılacaq."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı"
+msgstr "İnternet qayıtdı"

@@ -140525,3 +140525,47 @@ msgstr "Das Journal ist vorübergehend geschlossen. Schließen Sie die Seite nic
 msgctxt "registrar.journal_offline"
 msgid "İnternet qayıtdı"
 msgstr "Das Internet ist wieder da"
+
+msgctxt "registrar.exam_score_offline"
+msgid "Yazılmamış bal yoxdur."
+msgstr "Es gibt keine ungespeicherten Punkte."
+
+msgctxt "registrar.exam_score_offline"
+msgid "Yazdığınız ballar bu kompüterdə saxlanılıb, itməyəcək."
+msgstr "Die eingegebenen Punkte sind auf diesem Computer gespeichert und gehen nicht verloren."
+
+msgctxt "registrar.exam_score_offline"
+msgid "Yazdığınız ballar yalnız bu səhifədədir. Səhifəni bağlamayın və yeniləməyin."
+msgstr "Die eingegebenen Punkte sind nur auf dieser Seite. Schließen oder aktualisieren Sie sie nicht."
+
+msgctxt "registrar.exam_score_offline"
+msgid "Siyahı yoxlanılır, yazdığınız ballar yerində qalır…"
+msgstr "Die Liste wird geprüft, Ihre eingegebenen Punkte bleiben erhalten…"
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı, səhifə yeniləndi. Davam edə bilərsiniz."
+msgstr "Das Internet ist wieder da, die Seite wurde aktualisiert. Sie können fortfahren."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı. Yazdığınız ballar yerindədir, amma hələ sistemə yazılmayıb: «Balları yadda saxla» düyməsini basın."
+msgstr "Das Internet ist wieder da. Ihre Punkte sind noch da, aber nicht im System gespeichert: Klicken Sie auf „Punkte speichern“."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı. Siyahı sistemdəki ballarla yeniləndi, balları bir də yoxlayın."
+msgstr "Das Internet ist wieder da. Die Liste zeigt nun die Punkte aus dem System; bitte prüfen Sie sie noch einmal."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı. Yazdıqlarınız yerindədir, qaldığınız yerdən davam edin."
+msgstr "Das Internet ist wieder da. Ihre Eingaben sind erhalten; machen Sie dort weiter, wo Sie aufgehört haben."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet kəsilib"
+msgstr "Keine Internetverbindung"
+
+msgctxt "registrar.exam_score_offline"
+msgid "Bal yazmaq müvəqqəti dayandırıldı. Səhifəni bağlamayın: internet qayıdan kimi özü açılacaq."
+msgstr "Die Punkteeingabe ist pausiert. Schließen Sie die Seite nicht: Sie öffnet sich von selbst, sobald das Internet wieder da ist."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı"
+msgstr "Das Internet ist wieder da"

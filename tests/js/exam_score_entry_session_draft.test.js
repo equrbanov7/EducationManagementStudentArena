@@ -249,3 +249,16 @@ test("confirm: a «session» reach problem tells the global session layer (next 
     assert.deepEqual(sessionCalls, ["expired"]);
     assert.equal($(window, "[data-ese-dialog-error]").textContent, "save-session");
 });
+
+test("səhifə açılan kimi yazılan bal gec gələn qaralama cavabından sonra da qaralamadadır (2026-12-24)", async (t) => {
+    let fail;
+    const old = { payload: { values: { e2: { q: ["5"], score: "5", init: { q: ["20"], score: "20", appeal: "" } } } }, saved_at: "2026-01-01T00:00:00Z", synced: true };
+    const { window } = makeWindow(t, { local: old, getDraft: () => new Promise((_, reject) => { fail = reject; }) });
+    while (!fail) await settle(); // qaralama sorğusu gedib
+    type(window, "25");
+    fail(new Error("net"));
+    await settle();
+    await settle();
+    const kept = JSON.parse(window.localStorage.getItem(KEY));
+    assert.deepEqual(kept.payload.values.e2.q, ["25"]);
+});

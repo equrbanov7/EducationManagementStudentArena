@@ -138632,3 +138632,47 @@ msgstr "The journal is temporarily closed. Do not close the page: the journal wi
 msgctxt "registrar.journal_offline"
 msgid "İnternet qayıtdı"
 msgstr "The internet is back"
+
+msgctxt "registrar.exam_score_offline"
+msgid "Yazılmamış bal yoxdur."
+msgstr "There are no unsaved scores."
+
+msgctxt "registrar.exam_score_offline"
+msgid "Yazdığınız ballar bu kompüterdə saxlanılıb, itməyəcək."
+msgstr "The scores you entered are kept on this computer and will not be lost."
+
+msgctxt "registrar.exam_score_offline"
+msgid "Yazdığınız ballar yalnız bu səhifədədir. Səhifəni bağlamayın və yeniləməyin."
+msgstr "The scores you entered exist only on this page. Do not close or refresh it."
+
+msgctxt "registrar.exam_score_offline"
+msgid "Siyahı yoxlanılır, yazdığınız ballar yerində qalır…"
+msgstr "Checking the list; the scores you entered stay in place…"
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı, səhifə yeniləndi. Davam edə bilərsiniz."
+msgstr "The internet is back and the page was refreshed. You can continue."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı. Yazdığınız ballar yerindədir, amma hələ sistemə yazılmayıb: «Balları yadda saxla» düyməsini basın."
+msgstr "The internet is back. Your scores are in place but not saved to the system yet: press “Save scores”."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı. Siyahı sistemdəki ballarla yeniləndi, balları bir də yoxlayın."
+msgstr "The internet is back. The list now shows the scores in the system; please check them again."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı. Yazdıqlarınız yerindədir, qaldığınız yerdən davam edin."
+msgstr "The internet is back. Everything you entered is in place; continue where you left off."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet kəsilib"
+msgstr "No internet connection"
+
+msgctxt "registrar.exam_score_offline"
+msgid "Bal yazmaq müvəqqəti dayandırıldı. Səhifəni bağlamayın: internet qayıdan kimi özü açılacaq."
+msgstr "Score entry is paused. Do not close the page: it will open by itself as soon as the internet is back."
+
+msgctxt "registrar.exam_score_offline"
+msgid "İnternet qayıtdı"
+msgstr "The internet is back"

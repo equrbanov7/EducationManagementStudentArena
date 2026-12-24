@@ -1,0 +1,27 @@
+{% load static i18n %}{% comment %}
+İnternet kəsiləndə bal səhifəsi bağlanır, qayıdanda qaralama ilə təzə açılır (sahib 2026-12-24) —
+`accounts/js/exam_score_entry_offline_lock.js`. Görünüş jurnalın pəncərəsi ilə eynidir (`journal_idle_close.css`).
+{% endcomment %}
+<link rel="stylesheet" href="{% static 'registrar/css/journal_idle_close.css' %}?v=20261224-1">
+<div class="jd-idle jd-offline" data-ese-offline hidden
+     data-ping-url="{% static 'registrar/css/journal_idle_close.css' %}"
+     data-msg-nothing="{% trans 'Yazılmamış bal yoxdur.' context 'registrar.exam_score_offline' %}"
+     data-msg-kept="{% trans 'Yazdığınız ballar bu kompüterdə saxlanılıb, itməyəcək.' context 'registrar.exam_score_offline' %}"
+     data-msg-unsafe="{% trans 'Yazdığınız ballar yalnız bu səhifədədir. Səhifəni bağlamayın və yeniləməyin.' context 'registrar.exam_score_offline' %}"
+     data-msg-checking="{% trans 'Siyahı yoxlanılır, yazdığınız ballar yerində qalır…' context 'registrar.exam_score_offline' %}"
+     data-msg-done="{% trans 'İnternet qayıtdı, səhifə yeniləndi. Davam edə bilərsiniz.' context 'registrar.exam_score_offline' %}"
+     data-msg-draft="{% trans 'İnternet qayıtdı. Yazdığınız ballar yerindədir, amma hələ sistemə yazılmayıb: «Balları yadda saxla» düyməsini basın.' context 'registrar.exam_score_offline' %}"
+     data-msg-changed="{% trans 'İnternet qayıtdı. Siyahı sistemdəki ballarla yeniləndi, balları bir də yoxlayın.' context 'registrar.exam_score_offline' %}"
+     data-msg-stay="{% trans 'İnternet qayıtdı. Yazdıqlarınız yerindədir, qaldığınız yerdən davam edin.' context 'registrar.exam_score_offline' %}">
+  <div class="jd-idle__dialog" role="alertdialog" aria-modal="true" aria-labelledby="ese-offline-title" aria-describedby="ese-offline-status">
+    <span class="jd-idle__icon" aria-hidden="true"><i class="fas fa-wifi"></i></span>
+    <div data-ese-offline-down>
+      <h2 class="jd-idle__title" id="ese-offline-title">{% trans "İnternet kəsilib" context "registrar.exam_score_offline" %}</h2>
+      <p class="jd-idle__text">{% trans "Bal yazmaq müvəqqəti dayandırıldı. Səhifəni bağlamayın: internet qayıdan kimi özü açılacaq." context "registrar.exam_score_offline" %}</p>
+    </div>
+    <div data-ese-offline-back hidden>
+      <h2 class="jd-idle__title">{% trans "İnternet qayıtdı" context "registrar.exam_score_offline" %}</h2>
+    </div>
+    <p class="jd-idle__status" id="ese-offline-status" data-ese-offline-status role="status" aria-live="assertive"></p>
+  </div>
+</div>

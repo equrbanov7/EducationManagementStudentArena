@@ -190,11 +190,6 @@
         }
     }
 
-    function timeLabel(date) {
-        var d = date instanceof Date ? date : new Date(date);
-        return isNaN(d.getTime()) ? "" : ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
-    }
-
     function persist(host) {
         if (!host || !api()) {
             return;
@@ -223,7 +218,7 @@
             setStatus(host, t("draft-saving"));
             window.setTimeout(function () {
                 if (current() && state.pending === seq) {
-                    setStatus(host, (localOk ? t("draft-slow") : t("draft-none")) + " · " + timeLabel(new Date()));
+                    setStatus(host, (localOk ? t("draft-slow") : t("draft-none")) + " · " + window.EMSExamScoreDraftStore.timeLabel(new Date()));
                 }
             }, SLOW_MS);
         }
@@ -248,7 +243,7 @@
             }
             if (current()) {
                 state.pending = 0;
-                setStatus(host, empty ? "" : t("draft-saved") + " · " + timeLabel(new Date()));
+                setStatus(host, empty ? "" : t("draft-saved") + " · " + window.EMSExamScoreDraftStore.timeLabel(new Date()));
             }
         }).catch(function (err) {
             if (current()) {
@@ -256,7 +251,7 @@
                 state.lastSent = ""; // növbəti dəyişiklikdə yenidən cəhd
             }
             if (!empty && current()) { // J/B2: brauzerə də yazılmayıbsa «bu cihazda saxlanıldı» demirik
-                setStatus(host, failText(err, localOk) + " · " + timeLabel(new Date()));
+                setStatus(host, failText(err, localOk) + " · " + window.EMSExamScoreDraftStore.timeLabel(new Date()));
             }
         });
         return localOk;
@@ -388,7 +383,7 @@
         bar.setAttribute("data-ese-draftbar", "");
         bar.setAttribute("role", "status");
         var text = document.createElement("span");
-        text.textContent = t("draft-restored") + (savedAt ? " · " + timeLabel(savedAt) : "");
+        text.textContent = t("draft-restored") + (savedAt ? " · " + window.EMSExamScoreDraftStore.timeLabel(savedAt) : "");
         var discard = document.createElement("button");
         discard.type = "button";
         discard.className = "ems-btn ems-btn--sm ems-btn--ghost";
@@ -422,9 +417,12 @@
         persist(host);
     });
 
-    function stamp(value) {
-        var at = Date.parse(value || "");
-        return isNaN(at) ? 0 : at;
+    /* Cavab gələnə qədər yazılan bal: bərpa onu «göndərilib» sayır və ya köhnə nüsxə ilə silirdi (2026-12-24). */
+    function keepTyped(host) {
+        if (state.timer) {
+            state.lastSent = "";
+            persist(host);
+        }
     }
 
     /* Brauzer qaralaması heç nə bərpa etmədisə (köhnəlib / artıq yazılıb) — silinir. */
@@ -433,6 +431,7 @@
         if (local && !applied) {
             storage("remove", storageKey(host));
         }
+        keepTyped(host);
         return applied;
     }
 
@@ -444,7 +443,6 @@
             return;
         }
         var sent = Date.now();
-        var before = state.seq;
         core.fetchJSON(draftUrl(host, true)).then(function (data) {
             syncClock(host, data, sent);
             if (root() !== host) {
@@ -454,13 +452,10 @@
             // brauzer qaralaması həmişə qalib gəlir — kompüter saatı geri olanda vaxt müqayisəsi onu atırdı (QA 2026-12-09);
             // köhnə (bayraqsız) qaralamada əvvəlki kimi YENİSİ seçilir.
             var unsynced = !!(local && local.payload && local.synced === false);
-            var localNewer = !!(local && local.payload && stamp(local.saved_at) > stamp(data && data.saved_at));
+            var localNewer = !!(local && local.payload && window.EMSExamScoreDraftStore.stamp(local.saved_at) > window.EMSExamScoreDraftStore.stamp(data && data.saved_at));
             if (data && data.draft && !unsynced && !localNewer) {
                 restore(host, data.draft, data.saved_at);
-                if (state.seq !== before) { // cavab gələnə qədər yazılıb: serverə görünməyən sətirlərsiz getmişdi
-                    state.lastSent = "";
-                    persist(host);
-                }
+                keepTyped(host);
             } else if (restoreLocal(host, local) && unsynced) {
                 // L1: serverə çatmamış brauzer qaralaması bərpa olundu və server cavab verir — dərhal göndərilir
                 // (başqa cihaz onu növbəti klaviş vuruşunu gözləmədən görür).
@@ -563,6 +558,7 @@
         dirty: function () {
             return isDirty(root());
         },
+        pending: function () { return state.pending > 0; }, // server cavabı gözlənilir (`_offline_lock.js`)
         bypass: function (value) { // «çıxışı soruşma» bayrağı — `_draft_guard.js`
             if (value !== undefined) {
                 state.bypass = !!value;
@@ -586,6 +582,8 @@
         }
         host.setAttribute("data-ese-draft-ready", "1");
         window.EMSExamScoreDraftStore.purgeForeign(host.getAttribute("data-user"), FOREIGN_TTL_MS); // L6
+        window.clearTimeout(state.timer);
+        state.timer = null;
         state.bypass = false;
         state.lost = {};
         var kept = storage("get", storageKey(host));
