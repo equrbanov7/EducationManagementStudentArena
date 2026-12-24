@@ -33,6 +33,32 @@ function signature(lab, mode) {
     return out.join("|");
 }
 
+/** Rəf adlarını miqyasa görə aralayır: ekranda iki ad arasında ən azı 12 px qalır, sıra pozulmur. */
+export function spreadCallouts(root, k) {
+    const cols = new Map();
+    for (const n of root.querySelectorAll(".itl-rack-callout")) {
+        const key = n.getAttribute("x");
+        if (!cols.has(key)) cols.set(key, []);
+        cols.get(key).push({n, y: Number(n.dataset.y)});
+    }
+    const gap = 12 / k;
+    for (const list of cols.values()) {
+        list.sort((a, b) => a.y - b.y);
+        // bir-birinə toxunan adlar dəstə olur; dəstə öz cihazlarının ortasında qalır
+        const runs = [];
+        for (const it of list) {
+            runs.push({items: [it], mid: it.y});
+            while (runs.length > 1) {
+                const b = runs[runs.length - 1], a = runs[runs.length - 2];
+                if (b.mid - a.mid >= (a.items.length + b.items.length) / 2 * gap) break;
+                const items = a.items.concat(b.items);
+                runs.splice(-2, 2, {items, mid: items.reduce((sum, one) => sum + one.y, 0) / items.length});
+            }
+        }
+        for (const run of runs) run.items.forEach((it, i) => it.n.setAttribute("y", (run.mid + (i - (run.items.length - 1) / 2) * gap).toFixed(1)));
+    }
+}
+
 function renderRoom(ui, container) {
     const lab = ui.lab, d = disposer(), uid = `itlr${++uidSeq}`, ctx = {lab, uid, stubs: false};
     const saved = ui.state && (ui.state.room || (ui.state.room = {}));
@@ -52,7 +78,7 @@ function renderRoom(ui, container) {
     container.append(root);
     const pop = createPopover(root);
     const view = {ui, svg, overlay, scene: {anchors: new Map(), devNodes: new Map(), elevs: {}}, zoom: null, rebuildSoon, onPlace: () => { actions.refresh(); }};
-    const zoom = view.zoom = createZoom(svg, world, () => size);
+    const zoom = view.zoom = createZoom(svg, world, () => size, k => spreadCallouts(svg, k));
     const dnd = createDnd(view);
     const hud = createHud(ui, stage, {onToggle: () => { if (zoom.state.fitted) zoom.fit(); }, focus: w => { if (w.dev) { ui.select?.(w.dev); focus(w.dev); } }});
     const actions = actionBar(ui, stage, {placing: () => dnd.placing(), endPlace: () => dnd.endPlace(), beginPlace: src => dnd.beginPlace(src), toBench: id => dnd.toBench(id), focus});
@@ -130,13 +156,13 @@ function renderRoom(ui, container) {
         const office = drawOffice(ctx, officeDevs, x, floorY, scene);
         scene.elevs.office = office;
         x += office.w + 90;
-        const longest = Math.max(0, ...devs.filter(dv => dv.place?.rack).map(dv => (dv.name || "").length));
-        size = {x: 0, y: 0, w: x, h: floorY + 170, labelPx: mode === "rear" ? 0 : Math.min(110, longest * 7), right: () => (hud.isOpen() ? 274 : 0)};
+        const longest = Math.max(0, ...Object.values(w.devices).filter(dv => dv.place?.rack).map(dv => (dv.name || "").length));
+        size = {x: 0, y: 0, w: x, h: floorY + 170, labelPx: mode === "rear" ? 0 : Math.min(110, longest ? longest * 7 + 8 : 0), right: () => (hud.isOpen() ? 274 : 0)};
         for (const [key, it] of scene.devNodes) {                    // uzaqdan oxunan adlar (rəf yanında)
             const e = scene.elevs[it.elev];
             if (!e?.rack || !it.flush || !it.box) continue;
             const left = e.face === "front";
-            callouts.append(s("text", {class: "itl-rack-callout", "data-dev": it.dev.id, x: left ? e.x - 34 : e.x + e.w + 20, y: it.box.y + it.box.h / 2, "text-anchor": left ? "end" : "start", "dominant-baseline": "middle"}, it.dev.name));
+            callouts.append(s("text", {class: "itl-rack-callout", "data-dev": it.dev.id, "data-y": it.box.y + it.box.h / 2, x: left ? e.x - 34 : e.x + e.w + 20, y: it.box.y + it.box.h / 2, "text-anchor": left ? "end" : "start", "dominant-baseline": "middle"}, it.dev.name));
             void key;
         }
         const cables = drawCables(ui, scene, cableIds);

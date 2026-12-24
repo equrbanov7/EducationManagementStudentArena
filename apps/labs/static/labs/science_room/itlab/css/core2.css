@@ -23,8 +23,9 @@
 .itl-node-led.is-ok { fill: var(--itl-ok); filter: drop-shadow(0 0 4px rgba(61, 220, 132, .9)); }
 .itl-node-led.is-warn { fill: var(--itl-warn); filter: drop-shadow(0 0 4px rgba(255, 176, 32, .9)); }
 .itl-node-led.is-err { fill: var(--itl-err); filter: drop-shadow(0 0 4px rgba(255, 93, 93, .9)); }
-.itl-node-name { fill: var(--itl-text); font: 700 12.5px system-ui, sans-serif; paint-order: stroke; stroke: var(--itl-bg); stroke-width: 4px; stroke-linejoin: round; }
-.itl-node-ip { fill: #8fb4d8; font: 10.5px var(--itl-mono); paint-order: stroke; stroke: var(--itl-bg); stroke-width: 4px; stroke-linejoin: round; }
+.itl-node-name { fill: var(--itl-text); font: 700 calc(12.5px * var(--itl-lbl, 1)) system-ui, sans-serif; paint-order: stroke; stroke: var(--itl-bg); stroke-width: 4px; stroke-linejoin: round; }
+.itl-node-ip { fill: #8fb4d8; transform: translateY(calc(16px * (var(--itl-lbl, 1) - 1))); font: calc(10.5px * var(--itl-lbl, 1)) var(--itl-mono); paint-order: stroke; stroke: var(--itl-bg); stroke-width: 4px; stroke-linejoin: round; }
+.itl-topo-svg[data-tiny="1"] .itl-node:not(:hover, :focus, .is-sel) .itl-node-ip { display: none; }
 .itl-link { cursor: pointer; }
 .itl-link-hit { fill: none; stroke: transparent; stroke-width: 14; }
 .itl-link-line { fill: none; stroke-width: 2.4; stroke-linecap: round; transition: opacity .2s; }
@@ -41,6 +42,8 @@
 .itl-link-dot.is-err { fill: var(--itl-err); }
 .itl-link-port, .itl-link-label { fill: #9fb2c8; font: 9.5px var(--itl-mono); paint-order: stroke; stroke: var(--itl-bg); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
 .itl-link-label { fill: #ffd98c; font-size: 10px; }
+.itl-topo-svg[data-far="1"] .itl-link:not(:hover, .is-sel, .is-broken) :is(.itl-link-port, .itl-link-label) { display: none; }
+.itl-link:is(:hover, .is-sel) :is(.itl-link-port, .itl-link-label) { font-size: calc(10px * var(--itl-lbl, 1)); fill: #fff; }
 .itl-link-cut { stroke: var(--itl-err); stroke-width: 2.4; stroke-linecap: round; fill: none; }
 .itl-topo-tools { position: absolute; top: 10px; left: 10px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 20px); }
 .itl-toolgroup { display: flex; align-items: center; gap: 1px; padding: 3px; border-radius: 10px; border: 1px solid var(--itl-line); background: rgba(23, 33, 46, .92); box-shadow: 0 6px 18px -10px #000; }

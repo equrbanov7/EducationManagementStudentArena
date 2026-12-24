@@ -167,9 +167,9 @@ export function drawRoomShell(ctx, W, floorY, H) {
         s("rect", {x: -M, y: -M, width: W + 2 * M, height: floorY + M, fill: K.paint(uid, "wall")}),
         s("rect", {x: -M, y: floorY, width: W + 2 * M, height: H - floorY + M, fill: K.paint(uid, "floor")}),
         s("rect", {x: -M, y: floorY, width: W + 2 * M, height: H - floorY + M, fill: "#000", "fill-opacity": 0.25}),
-        s("rect", {x: -M, y: floorY - 5, width: W + 2 * M, height: 10, fill: "#0a0e13"}),
+        s("rect", {x: -M, y: floorY - 5, width: W + 2 * M, height: 10, fill: "#1b2530"}),
         // tavan nimçəsi (kabel kanalı)
-        s("rect", {x: -M, y: 52, width: W + 2 * M, height: 22, fill: "#1b232d", stroke: "#0a0e13", "stroke-width": 1.5}),
+        s("rect", {x: -M, y: 52, width: W + 2 * M, height: 22, fill: "#46566a", stroke: "#1b2530", "stroke-width": 1.5}),
         s("rect", {x: -M, y: 58, width: W + 2 * M, height: 10, fill: K.paint(uid, "vent"), "fill-opacity": 0.6}));
     return g;
 }

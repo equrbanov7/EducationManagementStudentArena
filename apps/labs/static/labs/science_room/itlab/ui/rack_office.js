@@ -154,7 +154,7 @@ export function drawOffice(ctx, devs, x, floorY, scene) {
     const cols = Math.max(3, ceil.length, wall.length, rows[0].length, rows[1].length);
     const W = cols * SLOT + 80;
     const g = s("g", {class: "itl-rack-office"});
-    g.append(s("rect", {x, y: 96, width: W, height: floorY - 101, rx: 6, fill: "#ffffff", "fill-opacity": 0.022, stroke: "#ffffff", "stroke-opacity": 0.06, "stroke-width": 2, "stroke-dasharray": "14 10"}),
+    g.append(s("rect", {x, y: 96, width: W, height: floorY - 101, rx: 6, fill: "#ffffff", "fill-opacity": 0.05, stroke: "#ffffff", "stroke-opacity": 0.16, "stroke-width": 2, "stroke-dasharray": "14 10"}),
         s("text", {class: "itl-rack-txt itl-rack-caption", x: x + 28, y: 140, "font-size": 30, "text-anchor": "start"}, "İş yerləri / ofis"));
     const deskY = [floorY - 560, floorY - 1210];
     rows.forEach((row, r) => {

@@ -1,9 +1,10 @@
 // İT laboratoriyası — aşağı panel: «Hadisələr» jurnalı (lab "log" hadisələri; səviyyə və cihaz süzgəci) və
-// «Paket izi» aləti (trace_tool.js). Panel yığıla bilir; yeni xəta gələndə tabda sayğac görünür.
+// «Paket izi» aləti (trace_tool.js), «IP kalkulyatoru» (ipcalc.js). Panel yığıla bilir; yeni xəta gələndə tabda sayğac görünür.
 import {h, clear, disposer} from "./dom.js";
 import {glyph} from "./icons.js";
 import {chips} from "./windows_dialogs.js";
 import {createTraceTool} from "./trace_tool.js";
+import {createIpCalc} from "./ipcalc.js";
 
 const LEVEL_AZ = {info: "Məlumat", warn: "Xəbərdarlıq", err: "Xəta"};
 
@@ -20,7 +21,8 @@ export function createDock(ui, container) {
     const toolsEl = h("div", {class: "itl-dock-tools"});
     const logEl = h("div", {class: "itl-log", role: "log", "aria-live": "off", tabindex: "0", "aria-label": "Hadisələr jurnalı"});
     const traceEl = h("div", {class: "itl-trace"});
-    const body = h("div", {class: "itl-dock-body"}, logEl, traceEl);
+    const calcEl = h("div", {class: "itl-calc"});
+    const body = h("div", {class: "itl-dock-body"}, logEl, traceEl, calcEl);
     const grip = h("div", {class: "itl-dock-resize", role: "separator", "aria-orientation": "horizontal", "aria-label": "Aşağı panelin hündürlüyü", tabindex: "0"});
     const setHeight = px => {
         const max = Math.max(180, (ui.root.clientHeight || 800) - 260);
@@ -47,6 +49,7 @@ export function createDock(ui, container) {
     container.append(grip, h("header", {class: "itl-dock-head"}, tabsEl, toolsEl,
         h("button", {type: "button", class: "itl-iconbtn", "aria-label": "Aşağı paneli yığ / aç", title: "Aşağı paneli yığ / aç", onClick: () => ui.togglePanel("dock")}, glyph("chevron"))), body);
     const tool = createTraceTool(ui, traceEl, {show: () => setTab("trace")});
+    const calc = createIpCalc(ui, calcEl);
     const levelChips = chips([{value: "all", label: "Hamısı"}, {value: "warn", label: "Xəbərdarlıq+"}, {value: "err", label: "Xəta"}], level, v => { level = v; renderLog(); }, {label: "Səviyyə"});
 
     function setTab(id, {open = true} = {}) {
@@ -54,26 +57,27 @@ export function createDock(ui, container) {
         if (open && !ui.panelOpen("dock")) ui.togglePanel("dock", true);
         if (id === "log") unseen = 0;
         // «Paket izi» cədvəli üçün panel bir az hündür olur (istifadəçi özü ölçü verməyibsə)
-        if (!ui.state.panels.dockH) { if (id === "trace") ui.root.style.setProperty("--itl-dock-h", "248px"); else ui.root.style.removeProperty("--itl-dock-h"); }
+        if (!ui.state.panels.dockH) { if (id !== "log") ui.root.style.setProperty("--itl-dock-h", "248px"); else ui.root.style.removeProperty("--itl-dock-h"); }
         ui.touch();
         paint();
     }
 
     function paint() {
-        const tab = ui.state.dockTab === "trace" ? "trace" : "log";
+        const tab = ["trace", "calc"].includes(ui.state.dockTab) ? ui.state.dockTab : "log";
         clear(tabsEl);
         const btn = (id, icon, label, badge) => h("button", {type: "button", role: "tab", class: ["itl-seg-btn", tab === id && "is-on"], "aria-selected": String(tab === id), onClick: () => setTab(id)},
             glyph(icon, {size: 14}), label, badge ? h("span", {class: "itl-badge is-err"}, String(badge)) : null);
-        tabsEl.append(btn("log", "list", "Hadisələr", tab === "log" ? 0 : unseen), btn("trace", "pulse", "Paket izi"));
+        tabsEl.append(btn("log", "list", "Hadisələr", tab === "log" ? 0 : unseen), btn("trace", "pulse", "Paket izi"), btn("calc", "grid", "IP kalkulyatoru"));
         logEl.hidden = tab !== "log";
         traceEl.hidden = tab !== "trace";
+        calcEl.hidden = tab !== "calc";
         clear(toolsEl);
         if (tab === "log") {
             toolsEl.append(levelChips.el,
                 h("button", {type: "button", class: ["itl-chip", onlySel && "is-on"], "aria-pressed": String(onlySel), title: "Yalnız seçilmiş cihazın hadisələri", onClick: () => { onlySel = !onlySel; paint(); }}, glyph("target", {size: 13}), "Seçilmiş cihaz"),
                 h("button", {type: "button", class: "itl-chip", title: "Jurnalı təmizlə", onClick: () => { lab.world.log.length = 0; ui.touch(); renderLog(); }}, glyph("trash", {size: 13}), "Təmizlə"));
             renderLog();
-        } else tool.refresh();
+        } else if (tab === "trace") tool.refresh();
     }
 
     function renderLog() {
@@ -105,6 +109,6 @@ export function createDock(ui, container) {
     return {
         setTab, tool,
         refresh() { if (ui.state.dockTab === "trace") tool.refresh(); },
-        dispose() { if (raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(raf); tool.dispose(); d.dispose(); clear(container); },
+        dispose() { if (raf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(raf); tool.dispose(); calc.dispose(); d.dispose(); clear(container); },
     };
 }

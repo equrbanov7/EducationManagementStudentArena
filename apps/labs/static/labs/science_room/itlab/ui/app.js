@@ -12,6 +12,7 @@ import {showSolution} from "./tasks_help.js";
 import {createDock} from "./trace.js";
 import {createActions} from "./topology_actions.js";
 import {buildBar, showBrief} from "./tasks_bar.js";
+import {createHistory} from "./history.js";
 import * as R from "./scenario_runner.js";
 import {createFullLab} from "../sim/index.js";
 import {installAllUi} from "./index.js";
@@ -112,6 +113,9 @@ function createApp(ctx, scenario, host, deps, saved, {skipBrief = false} = {}) {
             ui.flag("device-add");
             return dev;
         },
+        history: null,
+        undo() { ui.toast(ui.history?.undo() ? "Son əməliyyat geri alındı." : "Geri alınacaq əməliyyat yoxdur."); },
+        redo() { ui.toast(ui.history?.redo() ? "Əməliyyat təkrar edildi." : "Təkrar ediləcək əməliyyat yoxdur."); },
         showBrief: () => showBrief(ui),
     };
     ui.cable = createCabling(ui);                    // ortaq kabelləmə vəziyyəti (PHYS, CONTRACT §5)
@@ -234,6 +238,30 @@ function createApp(ctx, scenario, host, deps, saved, {skipBrief = false} = {}) {
         else if (ui.cable?.type || ui.cable?.from) { ui.cable.cancel(); ev.preventDefault(); }
         else if (ui.tool === "delete") { ui.setTool("select"); ev.preventDefault(); }
         else if (narrow && (drawers.shelf || drawers.side)) { ui.closeDrawers(); ev.preventDefault(); }
+    });
+
+    ui.history = createHistory(lab, {
+        onChange: () => bar.refresh(),
+        // dünya obyekti dəyişib: görünüş və açıq pəncərələr təzə obyektlə yenidən qurulur
+        onRestore() {
+            const opened = windows.serialize(), view = curView?.id;
+            ui.cable?.cancel?.();
+            if (state.sel && !lab.dev(state.sel)) ui.select(null);
+            windows.closeAll();
+            try { curView?.handle?.dispose?.(); } catch (err) { console.error(err); }
+            curView = null;
+            showView(view);
+            windows.restore(opened.filter(w => lab.dev(w.dev || w.id || w)));
+            evaluateNow();
+        },
+    });
+    d.add(() => ui.history.dispose());
+    d.on(document, "keydown", ev => {
+        if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.defaultPrevented || String(ev.key).toLowerCase() !== "z") return;
+        // yazı sahəsində və terminalda Ctrl+Z öz işini görür
+        if (!(ev.target === document.body || root.contains(ev.target)) || ev.target.closest?.("input, textarea, [contenteditable], .itl-term, .itl-overlay")) return;
+        ev.preventDefault();
+        if (ev.shiftKey) ui.redo(); else ui.undo();
     });
 
     evaluateNow();

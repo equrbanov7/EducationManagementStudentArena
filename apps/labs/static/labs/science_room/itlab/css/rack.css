@@ -28,7 +28,7 @@
 
 /* ── səhnə ── */
 .itl-rack-stage { position: relative; flex: 1 1 auto; min-height: 300px; overflow: hidden; }
-.itl-rack-svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; background: #0b1118; }
+.itl-rack-svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; background: #2b3b4e; }
 .itl-rack-svg:focus-visible { box-shadow: inset 0 0 0 2px var(--itl-accent, #3ea6ff); }
 .itl-rack-svg.is-panning { cursor: grabbing; }
 .itl-rack-svg.is-dnd, .itl-rack-svg.is-dnd * { cursor: grabbing; }

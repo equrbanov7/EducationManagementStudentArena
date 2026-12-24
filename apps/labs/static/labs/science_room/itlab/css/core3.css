@@ -53,3 +53,31 @@
     .itl-bar-actions .itl-btn { padding: 0 6px; }
     .itl-bar-text small > :not(.itl-tag, .itl-level) { display: none; }
 }
+
+/* ── geri al / təkrar et ── */
+.itl-iconbtn.is-flip svg { transform: scaleX(-1); }
+.itl-iconbtn:disabled { opacity: .35; cursor: default; }
+
+/* ── IP kalkulyatoru ── */
+.itl-calc { height: 100%; overflow: auto; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-content: flex-start; }
+.itl-calc[hidden] { display: none; }
+.itl-calc-form { flex: 0 1 260px; }
+.itl-calc-out { flex: 1 1 420px; min-width: 0; display: grid; gap: 9px; }
+.itl-calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.itl-calc-cell { display: grid; gap: 2px; padding: 6px 9px; border: 1px solid var(--itl-line); border-radius: 8px; background: #1b2838; font-size: 12px; }
+.itl-calc-cell > span { font-size: 11px; color: var(--itl-muted); }
+.itl-calc-cell > button { padding: 0; border: 0; background: none; color: #d9eeff; font-size: 13px; text-align: left; cursor: copy; }
+.itl-calc-cell > button:hover:not(:disabled) { color: var(--itl-accent); }
+.itl-calc-cell > button:focus-visible { outline: 2px solid var(--itl-accent); outline-offset: 2px; }
+.itl-calc-bits { display: flex; flex-wrap: wrap; font-size: 13px; }
+.itl-calc-bits i, .itl-calc-key i { font-style: normal; }
+.itl-calc-bits i { min-width: 9px; text-align: center; }
+.itl-calc .is-net { color: #7cc4ff; }
+.itl-calc .is-host { color: #ffcf70; }
+.itl-calc .is-dot { color: var(--itl-muted); }
+.itl-calc-key { margin: 0; font-size: 12px; color: var(--itl-muted); }
+.itl-calc-note { margin: 0; font-size: 12.5px; color: var(--itl-warn); }
+.itl-calc-split { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; }
+.itl-calc-table { width: 100%; border-collapse: collapse; font: 12.5px var(--itl-mono); }
+.itl-calc-table th { text-align: left; font: 600 11.5px system-ui, sans-serif; color: var(--itl-muted); }
+.itl-calc-table :is(th, td) { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--itl-line); }

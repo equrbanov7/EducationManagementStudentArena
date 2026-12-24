@@ -4,7 +4,7 @@
 
 const K_MIN = 0.08, K_MAX = 6;
 
-export function createZoom(svg, world, getSize) {
+export function createZoom(svg, world, getSize, onScale) {
     const st = {k: 1, tx: 0, ty: 0, fitted: true};
     let raf = 0;
     const rect = () => svg.getBoundingClientRect();
@@ -15,6 +15,7 @@ export function createZoom(svg, world, getSize) {
         svg.style.setProperty("--itl-rack-inv", (1 / st.k).toFixed(4));
         const lod = st.k < 0.42 ? "far" : st.k < 1.05 ? "mid" : "near";
         if (svg.dataset.lod !== lod) svg.dataset.lod = lod;
+        onScale?.(st.k);
     }
     const schedule = () => { if (!raf) raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(apply) : setTimeout(apply, 16); };
 
@@ -32,7 +33,7 @@ export function createZoom(svg, world, getSize) {
         const size = getSize();
         st.fitted = true;
         const small = rect().width < 760;
-        box(size.x || 0, size.y || 0, size.w, size.h, 0.04, small ? size.labelPx || 0 : 0, small ? 0 : size.right?.() || 0);
+        box(size.x || 0, size.y || 0, size.w, size.h, 0.04, size.labelPx || 0, small ? 0 : size.right?.() || 0);
     }
     function zoomAt(cx, cy, factor) {
         const k = Math.max(K_MIN, Math.min(K_MAX, st.k * factor));

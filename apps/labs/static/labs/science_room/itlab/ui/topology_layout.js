@@ -62,9 +62,9 @@ export function autoLayout(world, opts = {}) {
         if (row) y += GAP_Y + (wrap > 4 ? 50 : 0);
         list.forEach((dev, i) => {
             const col = i % wrap, sub = Math.floor(i / wrap);
-            out[dev.id] = {x: Math.round((col - (wrap - 1) / 2) * GAP_X + (sub ? GAP_X / 2 : 0)), y: Math.round(y + sub * 86)};
+            out[dev.id] = {x: Math.round((col - (wrap - 1) / 2) * GAP_X + (sub ? GAP_X / 2 : 0)), y: Math.round(y + sub * 116)};
         });
-        if (list.length > wrap) y += 86;
+        if (list.length > wrap) y += 116;
     });
     return out;
 }
@@ -105,11 +105,12 @@ export function ensurePositions(world) {
     return changed;
 }
 
-export function boundsOf(points, pad = 80) {
+/** `pad` — yanlardan; `up`/`down` — yuxarıdan və aşağıdan (ad və IP düyünün altında yazılır). */
+export function boundsOf(points, pad = 80, up = pad, down = pad) {
     if (!points.length) return {x: -400, y: -250, w: 800, h: 500};
     let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
     for (const p of points) { x1 = Math.min(x1, p.x); y1 = Math.min(y1, p.y); x2 = Math.max(x2, p.x); y2 = Math.max(y2, p.y); }
-    return {x: x1 - pad, y: y1 - pad, w: x2 - x1 + pad * 2, h: y2 - y1 + pad * 2};
+    return {x: x1 - pad, y: y1 - up, w: x2 - x1 + pad * 2, h: y2 - y1 + up + down};
 }
 
 /** İzin cihaz ardıcıllığı: Hop siyahısından təkrarsız ardıcıl cihaz id-ləri (animasiya yolu). */

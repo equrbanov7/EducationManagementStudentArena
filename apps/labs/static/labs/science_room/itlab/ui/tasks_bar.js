@@ -19,6 +19,8 @@ export function buildBar(ui, el, {onHint, onSolution, onTasks}) {
     const simBtn = h("button", {type: "button", class: "itl-btn is-ghost", "aria-pressed": "false", title: "Simulyasiya rejimi: paketləri addım-addım izləyin (aşağı panel → Paket izi)",
         onClick: () => ui.setSim(!ui.sim)}, glyph("pulse", {size: 15}), h("span", {class: "itl-bar-label"}, "Simulyasiya rejimi"));
     const solBtn = h("button", {type: "button", class: "itl-btn is-ghost", onClick: onSolution}, glyph("eye", {size: 15}), h("span", {class: "itl-bar-label"}, "Həllə bax"));
+    const undoBtn = h("button", {type: "button", class: "itl-iconbtn", title: "Geri al (Ctrl+Z)", "aria-label": "Son əməliyyatı geri al", onClick: () => ui.undo()}, glyph("undo"));
+    const redoBtn = h("button", {type: "button", class: "itl-iconbtn is-flip", title: "Təkrar et (Ctrl+Shift+Z)", "aria-label": "Geri alınanı təkrar et", onClick: () => ui.redo()}, glyph("undo"));
     const panelBtn = (name, ico, label) => h("button", {type: "button", class: "itl-iconbtn", dataset: {panel: name}, "aria-pressed": "true", title: label, "aria-label": label, onClick: () => ui.togglePanel(name)}, glyph(ico));
     const panels = [panelBtn("shelf", "panel", "Rəfi göstər / gizlət"), panelBtn("dock", "dock", "Aşağı paneli göstər / gizlət"), panelBtn("side", "list", "Tapşırıq panelini göstər / gizlət")];
     el.append(
@@ -32,6 +34,7 @@ export function buildBar(ui, el, {onHint, onSolution, onTasks}) {
             pill,
             h("button", {type: "button", class: "itl-btn is-ghost", onClick: onHint, title: "Növbəti ipucunu aç"}, glyph("hint", {size: 15}), h("span", {class: "itl-bar-label"}, "İpucu")),
             solBtn, simBtn,
+            h("span", {class: "itl-bar-sep", "aria-hidden": "true"}), undoBtn, redoBtn,
             h("span", {class: "itl-bar-sep", "aria-hidden": "true"}), panels));
 
     function refresh() {
@@ -42,6 +45,8 @@ export function buildBar(ui, el, {onHint, onSolution, onTasks}) {
         simBtn.setAttribute("aria-pressed", String(!!ui.sim));
         simBtn.classList.toggle("is-on", !!ui.sim);
         solBtn.classList.toggle("is-seen", !!ui.state.solutionSeen);
+        undoBtn.disabled = !ui.history?.canUndo();
+        redoBtn.disabled = !ui.history?.canRedo();
         for (const b of panels) b.setAttribute("aria-pressed", String(ui.panelOpen(b.dataset.panel)));
     }
     refresh();

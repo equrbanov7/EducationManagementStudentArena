@@ -70,6 +70,11 @@ function renderTopology(ui, container) {
     function applyT(save = true) {
         viewport.setAttribute("transform", `translate(${T.x.toFixed(1)} ${T.y.toFixed(1)}) scale(${T.k.toFixed(3)})`);
         zoomLabel.textContent = `${Math.round(T.k * 100)}%`;
+        // uzaqdan baxanda adlar böyüyür (ekranda oxunaqlı qalsın), port yazıları isə sıx sxemdə yalnız üstünə gələndə görünür
+        const zoom = Math.max(1, Math.min(1.75, 0.86 / T.k));
+        svg.style.setProperty("--itl-lbl", zoom.toFixed(2));
+        svg.dataset.far = T.k < 0.7 && Object.keys(lab.world.links).length > 9 ? "1" : "";
+        svg.dataset.tiny = T.k < 0.55 ? "1" : "";                    // IP yazıları bir-birinə dəyərdi: yalnız seçilən / üstünə gələn cihazda qalır
         if (save) { ui.state.positions.topo = {x: Math.round(T.x), y: Math.round(T.y), k: Number(T.k.toFixed(3))}; ui.touch(); }
     }
     function zoomBy(f, cx, cy) {
@@ -81,9 +86,10 @@ function renderTopology(ui, container) {
     function fit() {
         const r = size();
         const pts = visibleDevices(lab.world, opt).filter(dv => dv.pos).map(dv => dv.pos).concat(notes.points());
-        const b = boundsOf(pts, 80), top = 50;                 // yuxarıdakı alət zolağı üçün yer
-        T.k = Math.max(K_MIN, Math.min(1.15, Math.min(r.w / b.w, (r.h - top) / b.h)));
-        T.x = r.w / 2 - (b.x + b.w / 2) * T.k; T.y = top + (r.h - top) / 2 - (b.y + b.h / 2) * T.k;
+        const b = boundsOf(pts, 70, 44, 74);
+        const top = tools.offsetHeight + 14, foot = legend.offsetHeight + 12;     // alət zolağı və işarələr sxemi örtməsin
+        T.k = Math.max(K_MIN, Math.min(1.15, Math.min(r.w / b.w, (r.h - top - foot) / b.h)));
+        T.x = r.w / 2 - (b.x + b.w / 2) * T.k; T.y = top + (r.h - top - foot) / 2 - (b.y + b.h / 2) * T.k;
         applyT(false);
     }
     function doLayout() {
@@ -105,6 +111,7 @@ function renderTopology(ui, container) {
         const ids = new Set(devs.map(dv => dv.id));
         for (const id of [...sel]) if (!ids.has(id)) sel.delete(id);
         if (selLink && !lab.world.links[selLink]) selLink = null;
+        paintLegend();
         if (T.auto) fit();
         gGrid.style.display = opt.grid ? "" : "none";
         const focusDev = document.activeElement?.closest?.(".itl-node")?.dataset.dev;
@@ -125,7 +132,6 @@ function renderTopology(ui, container) {
         notes.render();
         empty.hidden = devs.length > 0;
         paintHint();
-        paintLegend();
     }
     function schedule() { if (!raf && !disposed) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
 
