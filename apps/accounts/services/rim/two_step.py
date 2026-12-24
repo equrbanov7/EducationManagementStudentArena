@@ -31,19 +31,26 @@ def _device(user):
 def card(actor, user, *, manageable: bool):
     """Kart məlumatı; hesab üçün iki addımlı giriş aktual deyilsə ``None``."""
     from apps.accounts.outside_totp import requirement_for
+    from apps.accounts.two_step import METHOD_EMAIL, METHOD_TOTP, methods_for
 
     try:
         required = requirement_for(user)[0]
         device = _device(user)
+        voluntary = [] if required else methods_for(user)
     except Exception:  # noqa: BLE001 — kart detal panelini sındırmasın
         return None
-    if not required and device is None:
+    if not required and device is None and not voluntary:
         return None
     enrolled = device is not None and device.is_confirmed
     if enrolled and required:
         status = pgettext(
             _CTX, "Qoşulub (%(date)s). Universitet şəbəkəsindən kənardan girişdə telefondakı tətbiqin kodu soruşulur."
         ) % {"date": timezone.localtime(device.confirmed_at).strftime("%d.%m.%Y")}
+    elif voluntary:
+        names = {METHOD_TOTP: pgettext(_CTX, "Authenticator"), METHOD_EMAIL: pgettext(_CTX, "e-poçt kodu")}
+        status = pgettext(
+            _CTX, "Könüllü qoşub: %(methods)s. Universitet şəbəkəsindən kənardan girişdə kod soruşulur."
+        ) % {"methods": ", ".join(names[item] for item in voluntary if item in names)}
     elif enrolled:
         status = pgettext(_CTX, "Qoşulub, amma bu hesabın hazırkı rolları üçün artıq tələb olunmur.")
     else:
@@ -52,14 +59,15 @@ def card(actor, user, *, manageable: bool):
         )
     return {
         "required": bool(required),
-        "enrolled": enrolled,
+        "enrolled": enrolled or bool(voluntary),
         "status_text": status,
-        "can_reset": bool(manageable and device is not None and actor.has(PERM_CREDENTIALS)),
+        "can_reset": bool(manageable and (device is not None or voluntary) and actor.has(PERM_CREDENTIALS)),
     }
 
 
 def reset(actor, target, *, reason="", request=None) -> dict:
     """Qoşulmanı sil + sessiyaları bitir. Qoşulma yoxdursa ``RimAccessError``."""
+    from apps.accounts import two_step
     from apps.accounts.totp_models import TOTPDevice
     from apps.audit.public import log_action
     from core.constants import AuditAction
@@ -74,14 +82,16 @@ def reset(actor, target, *, reason="", request=None) -> dict:
     text = normalize_reason(reason)
     with transaction.atomic():
         device = TOTPDevice.objects.select_for_update().filter(user_id=target.pk).first()
-        if device is None:
+        voluntary = two_step.clear(target)
+        if device is None and not voluntary:
             raise RimAccessError(
                 "two_step_not_enrolled",
                 pgettext(_CTX, "Bu hesabda iki addımlı giriş qoşulmayıb — sıfırlanacaq heç nə yoxdur."),
                 status=400,
             )
-        was_confirmed = device.is_confirmed
-        device.delete()
+        was_confirmed = device is not None and device.is_confirmed
+        if device is not None:
+            device.delete()
         log_action(
             AuditAction.DELETE,
             user=actor.user,

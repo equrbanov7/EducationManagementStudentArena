@@ -181,7 +181,7 @@ def _reasons(enrollment, assessment) -> list:
                 "needs_reference": needs_reference,
                 "needs_note": needs_note,
                 "is_retake": value == ExamChanceReason.RETAKE_25,
-                "free_text": value == ExamChanceReason.OTHER,
+                "free_text": value in (ExamChanceReason.OTHER, ExamChanceReason.RETAKE_25),
                 "disabled": bool(why),
                 "why": why,
                 "hint": hint,

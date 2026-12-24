@@ -448,6 +448,15 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .ew-unit-cov__name { color: var(--ems-text); font-weight: 800; }
 .ew-unit-cov__count, .ew-unit-cov__nojournal { color: var(--ems-warning-700); font-size: var(--ems-fs-sm); font-weight: 600; }
 .ew-unit-cov__names { color: var(--ems-text-muted); font-size: var(--ems-fs-sm); line-height: 1.45; overflow-wrap: anywhere; }
+.ew-rt-grant { flex: none; display: grid; gap: 10px; margin: 0 0 16px; padding: 14px; border: 1px solid var(--ems-border); border-radius: var(--ems-r-xl); text-align: left; }
+.ew-rt-grant__title { color: var(--ems-text); font-size: var(--ems-fs-base); }
+.ew-rt-grant__field { display: grid; gap: 5px; margin: 0; }
+.ew-rt-grant__label { color: var(--ems-text); font-size: var(--ems-fs-sm); font-weight: 600; }
+.ew-rt-grant__req { color: var(--ems-danger-600); }
+.ew-rt-grant__note { width: 100%; min-height: 76px; resize: vertical; }
+.ew-rt-grant__file { width: 100%; }
+.ew-confirm-box .ew-rt-grant__hint, .ew-confirm-box .ew-rt-grant__error { margin: 0; font-size: var(--ems-fs-sm); }
+.ew-confirm-box .ew-rt-grant__error { color: var(--ems-danger-600); font-weight: 600; }
 .ew-rt-permit-link { justify-self: start; margin-top: 4px; color: var(--ems-primary-600); font-size: var(--ems-fs-base); font-weight: 700; }
 .ew-unit-cov__reason { flex: none; display: grid; gap: 6px; margin: 0 0 16px; text-align: left; }
 .ew-unit-cov__textarea { resize: vertical; min-height: 72px; }

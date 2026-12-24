@@ -21,6 +21,7 @@ from django.urls import NoReverseMatch, reverse
 
 from . import outside_totp
 from . import privileged_login_otp as policy
+from . import two_step
 
 #: 2026-12-13: brauzerin özü çəkdiyi kök fayllar (``<link rel="manifest">`` və s.) da açıqdır — əks halda OTP səhifəsi
 #: açılanda manifest sorğusu ``?next=/site.webmanifest`` ilə yönləndirilir və təsdiqdən sonra istifadəçi JSON faylına
@@ -38,7 +39,13 @@ _STATIC_EXEMPT_PREFIXES = (
     "/og-image.jpg",
     "/sitemap.xml",
 )
-_EXEMPT_URL_NAMES = ("accounts:privileged_otp", "accounts:logout", "accounts:totp_verify", "accounts:totp_enroll")
+_EXEMPT_URL_NAMES = (
+    "accounts:privileged_otp",
+    "accounts:logout",
+    "accounts:totp_verify",
+    "accounts:totp_enroll",
+    "accounts:two_step_verify",
+)
 #: TOTP qapısı üçün əlavə açıq yollar — giriş səhifəsi (parol addımı) da açıqdır.
 _TOTP_EXTRA_EXEMPT_URL_NAMES = ("accounts:login", "accounts:staff_login", "accounts:student_login")
 
@@ -92,9 +99,12 @@ class PrivilegedOTPGateMiddleware:
             state = outside_totp.totp_gate_state(request)
             if state != outside_totp.STATE_NONE:
                 return self._totp_response(request, state)
-        if not policy.gate_enabled():
+        if exempt:
             return self.get_response(request)
-        if exempt or not policy.otp_required(request):
+        if not (policy.gate_enabled() and policy.otp_required(request)):
+            # Sahib 2026-12-24: könüllü ikinci addım — məcburi qapılardan SONRA (giriş səhifələri açıq qalır).
+            if path not in self._totp_exempt_paths() and two_step.required(request):
+                return self._gate_response(request, reverse("accounts:two_step_verify"), "two_step_required")
             return self.get_response(request)
         target = reverse("accounts:privileged_otp")
         if self._wants_json(request):
@@ -118,9 +128,11 @@ class PrivilegedOTPGateMiddleware:
                 from .views.auth.totp import block_unenrolled
 
                 block_unenrolled(request)
-            return JsonResponse(
-                {"ok": False, "detail": "totp_required", "totp_required": True, "redirect": target}, status=403
-            )
+        return self._gate_response(request, target, "totp_required")
+
+    def _gate_response(self, request, target, code):
+        if self._wants_json(request) or request.path.startswith("/api/"):
+            return JsonResponse({"ok": False, "detail": code, code: True, "redirect": target}, status=403)
         if request.method == "GET" and is_page_navigation(request):
             next_path = request.get_full_path()
             if next_path and next_path != "/":

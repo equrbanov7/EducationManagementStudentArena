@@ -7,6 +7,7 @@ sabitdir (``ExamChanceReason``):
   müraciət qeydə bağlanır və ``admitted`` → ``exam_granted`` olur. 2026-12-10 (sahib): bal ekranının dialoqu
   qeydiyyatı (``enrollments``) ötürəndə belə müraciət olmadan da verilir — ödənişsiz müraciət açılır
   (``retake_document_chance``);
+  2026-12-24 (sahib): səbəbin yazılması məcburidir — heyətin verdiyi hər 25% şansında;
 * **Universitet güzəşti** — əmr / sərəncam № + tarix + qeyd məcburidir;
 * **Texniki problem**, **Apellyasiya qərarı**, **Digər** — qeyd məcburidir.
 
@@ -28,6 +29,8 @@ from django.db import transaction
 from django.utils.translation import pgettext
 
 from core import superadmin_waiver
+from core.audit import log_action
+from core.constants import AuditAction
 from core.upload_security import validate_uploaded_file
 
 from . import retake_decisions, retake_document_chance, retake_files
@@ -41,7 +44,7 @@ NOTE_MIN = 10
 
 #: Səbəb → (əmr №/tarix məcburidir?, qeyd məcburidir?)
 REQUIREMENTS = {
-    ExamChanceReason.RETAKE_25: (False, False),
+    ExamChanceReason.RETAKE_25: (False, True),  # sahib 2026-12-24: «səbəb yazma məcburi, sənəd könüllü»
     ExamChanceReason.UNIVERSITY: (True, True),
     ExamChanceReason.TECHNICAL: (False, True),
     ExamChanceReason.APPEAL: (False, True),
@@ -310,6 +313,25 @@ def _record_one(
         retake_files.track(grant.document)
     if payment_receipt is not None and not isinstance(payment_receipt, str):
         retake_files.track(grant.payment_receipt)
+    # Yazılmış səbəb və sənədin adı audit jurnalında qalır (sahib 2026-12-24) — tələbəyə göstərilmir.
+    log_action(
+        AuditAction.CREATE,
+        user=actor,
+        organization=organization,
+        obj=grant,
+        reason="exam_chance_granted",
+        request=request,
+        resource_type="exam_chance_grant",
+        resource_id=str(grant.pk),
+        new_values={
+            "student_id": student.pk,
+            "chance_reason": grant.reason,
+            "note": grant.note,
+            "document": document_name,
+            "exam_id": grant.exam_id,
+            "exam_title": grant.exam_title,
+        },
+    )
     if application is not None and not exam.get("permission_only"):
         retake_decisions.mark_exam_granted(application=application, actor=actor, grant=grant, request=request)
     return grant

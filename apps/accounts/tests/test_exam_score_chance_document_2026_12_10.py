@@ -110,7 +110,9 @@ class DocumentRetakeChanceTests(MidtermPeriodFixture, TestCase):
         return response, json.loads(response.content or b"{}")
 
     def grant(self, **data):
-        return self.chance("post", exam_id=str(self.final_exam.pk), reason="retake_25", **data)
+        return self.chance(
+            "post", exam_id=str(self.final_exam.pk), **{"reason": "retake_25", "note": "Dekanlığın qərarı", **data}
+        )
 
     def retake_option(self, data):
         return next(r for r in data["reasons"] if r["value"] == "retake_25")
@@ -180,6 +182,7 @@ class DocumentRetakeChanceTests(MidtermPeriodFixture, TestCase):
                 exam=exam,
                 students=[self.student],
                 reason="retake_25",
+                note="Dekanlığın qərarı",
                 document=pdf("emr.pdf"),
                 actor=self.center,
             )

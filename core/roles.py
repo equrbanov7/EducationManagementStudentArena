@@ -69,7 +69,7 @@ class ProfileRole:
         ORG_ADMIN: 80,
         EXAM_CENTER_HEAD: 85,
         EXAM_CENTER: 85,
-        IKT_REHBER: 95,
+        IKT_REHBER: 99,
         RIM_STAFF: 60,
         MEMBER: 20,
         HR: 65,

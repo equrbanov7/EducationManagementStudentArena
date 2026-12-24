@@ -88,12 +88,13 @@ def _reasons(is_final) -> list:
             "needs_reference": retake_chance.REQUIREMENTS[value][0],
             "needs_note": retake_chance.REQUIREMENTS[value][1],
             "is_retake": value == reason.RETAKE_25,
-            "free_text": value == reason.OTHER,
+            "free_text": value in (reason.OTHER, reason.RETAKE_25),
+            "last": value == reason.OTHER,
         }
         for value, label in retake_chance.reason_choices()
         if is_final or value != reason.RETAKE_25
     ]
-    return sorted(items, key=lambda item: (item["free_text"], not item["is_retake"]))
+    return sorted(items, key=lambda item: (item["last"], not item["is_retake"]))
 
 
 def _config(section, offering, assessment) -> dict:

@@ -154,7 +154,9 @@ UNIVERSITY_ROLES = [
         # pillə aşağı, prorektordan (90) yuxarı. Praktik nəticə: `ORG_WIDE_MIN_LEVEL`
         # (90) keçildiyi üçün RİM ümumi scope resolverindən də ORG-WIDE əhatə alır
         # (əvvəl yalnız `unit.view` açarına görə həll olunurdu).
-        "level": 95,
+        # SAHİBİN QƏRARI (2026-12-24): 95 → 120 — rektordan (100) və QŞ sədrindən (110) də yuxarı: «hər şeyə baxa bilən
+        # ən üst rol»; onların hesabını da görür və düzəldir. Superadmin və təşkilat sahibi ayrıca qayda ilə qorunur.
+        "level": 120,
         "scope_type": RoleScopeType.ORGANIZATION,
         # SAHİBİN QƏRARI (2026-09-14, səhər): «RİM rəhbərinə hər şeyin icazəsini
         # ver» — başqa müəllimin jurnalına baxsın, dərs əlavə etsin, sillabusa

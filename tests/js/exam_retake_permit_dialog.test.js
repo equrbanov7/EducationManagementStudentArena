@@ -31,7 +31,7 @@ const JOURNALS = { j1: { label: "101 · Yaz", url: "/p/?g=1" }, j2: { label: "10
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-async function page(students) {
+async function page(students, options = {}) {
     const dom = new JSDOM(
         '<!doctype html><body><div class="modal-content"><form id="f"><section data-ew-panel="0"></section>' +
         '<section data-ew-panel="1"></section><section data-ew-panel="2">' + PARTIAL + "</section>" +
@@ -44,11 +44,22 @@ async function page(students) {
         { runScripts: "outside-only", url: "http://localhost/" }
     );
     const { window } = dom;
-    const server = { students, calls: 0 };
+    const server = { students, calls: 0, posts: [], canGrant: options.canGrant === true, refuse: "" };
+    window.EMSCore = {
+        fetchJSON: (url, { body }) => {
+            server.posts.push({ url, body });
+            if (server.refuse === body.get("offering")) {
+                return Promise.reject(Object.assign(new Error("400"), { payload: { error: "Limit dolub" } }));
+            }
+            const ids = body.getAll("student_ids").map(Number);
+            server.students = server.students.map((row) => ({ ...row, permitted: row.permitted || ids.includes(row.id) }));
+            return Promise.resolve({ ok: true });
+        },
+    };
     window.gettext = (s) => s;
     window.fetch = () => {
         server.calls += 1;
-        return Promise.resolve({ ok: true, json: () => Promise.resolve({ students: server.students, journals: JOURNALS }) });
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ students: server.students, journals: JOURNALS, can_grant: server.canGrant }) });
     };
     window.eval(RETAKE);
     window.eval(WIZARD);
@@ -119,6 +130,9 @@ test("returning to the tab refreshes permissions and keeps the selection", async
     const p = await page(LIST());
     p.pick(1, 2, 3);
     p.check();
+    p.window.dispatchEvent(new p.window.Event("focus"));
+    assert.equal(p.server.calls, 1, "keçid açılmayıbsa təzələnmir (fayl pəncərəsi də focus verir)");
+    p.$("[data-rt-permit-dialog] a").click();
     p.server.students = LIST().map((row) => ({ ...row, permitted: row.id !== 3 }));
     p.window.dispatchEvent(new p.window.Event("focus"));
     await tick();
@@ -153,4 +167,58 @@ test("other exam categories are not checked", async () => {
     p.form.querySelector('[name="exam_type_extended"]').value = "final";
     assert.equal(p.submit(), 1);
     assert.equal(p.dialog(), null);
+});
+
+/* ── Şansı elə pəncərədə vermək (sahib 2026-12-24) ── */
+
+const settle = async () => { for (let i = 0; i < 6; i += 1) await tick(); };
+
+test("without the decision right there is no grant form", async () => {
+    const p = await page(LIST());
+    p.pick(2);
+    p.check();
+    assert.equal(p.$("[data-rt-grant-note]"), null);
+    assert.equal(p.$("[data-rt-grant-title]"), null);
+});
+
+test("the chance is granted in the dialog: reason required, document optional, one request per journal", async () => {
+    const p = await page(LIST(), { canGrant: true });
+    p.pick(1, 2, 3);
+    p.check();
+    p.$("[data-rt-grant-note]").value = " qısa ";
+    p.$("[data-rt-grant-title]").click();
+    assert.equal(p.server.posts.length, 0);
+    assert.equal(p.$("[data-rt-grant-error]").hidden, false);
+    p.$("[data-rt-grant-note]").value = "Rektorluğun qərarı";
+    p.$("[data-rt-grant-title]").click();
+    p.$("[data-rt-grant-title]").click();
+    await settle();
+    assert.deepEqual(
+        p.server.posts.map(({ body }) => [body.get("offering"), body.get("exam_id"), body.get("reason"), body.get("note"), body.getAll("student_ids"), body.has("document")]),
+        [["j1", "later", "retake_25", "Rektorluğun qərarı", ["2"], false], ["j2", "later", "retake_25", "Rektorluğun qərarı", ["3"], false]]
+    );
+    assert.equal(p.dialog(), null);
+    assert.deepEqual(p.picked(), ["1", "2", "3"]);
+    assert.equal(p.submit(), 1);
+});
+
+test("a refused journal stays in the dialog with the server's reason and the typed text", async () => {
+    const p = await page(LIST(), { canGrant: true });
+    p.pick(2, 3);
+    p.check();
+    p.server.refuse = "j2";
+    p.$("[data-rt-grant-note]").value = "Rektorluğun qərarı";
+    p.$("[data-rt-grant-title]").click();
+    await settle();
+    assert.match(p.dialog().querySelector("h4").textContent, /^Bu tələbəyə/);
+    assert.equal(p.$("[data-rt-grant-error]").textContent, "Limit dolub");
+    assert.equal(p.$("[data-rt-grant-note]").value, "Rektorluğun qərarı");
+    assert.equal(p.$("[data-rt-grant-title]").disabled, false);
+});
+
+test("grant fields have no names: they never travel with the exam form", async () => {
+    const p = await page(LIST(), { canGrant: true });
+    p.pick(2);
+    p.check();
+    assert.deepEqual([...p.dialog().querySelectorAll("input, textarea")].map((el) => el.name), ["", ""]);
 });

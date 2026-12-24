@@ -20,13 +20,15 @@ class IktRehberAliasTests(SimpleTestCase):
         self.assertIn(ProfileRole.ORG_ADMIN, aliases)
 
     def test_ikt_rehber_level_is_one_step_below_superadmin(self):
-        """Sahib qərarı (2026-09-09): 88 → 95 — superadmindən (100) bir pillə aşağı,
-        prorektordan (90) yuxarı. 95 > `scoping.ORG_WIDE_MIN_LEVEL` (90) olduğu üçün
-        RİM ümumi resolverdən də org-wide əhatə alır."""
+        """Sahib qərarı (2026-12-24): təşkilatda ən üst rol — rektor və QŞ sədrindən yuxarı, superadmindən aşağı."""
+        from apps.organizations.default_roles_oversight import OVERSIGHT_ROLES
+        from apps.organizations.default_roles_university import UNIVERSITY_ROLES
         from apps.organizations.scoping import ORG_WIDE_MIN_LEVEL
 
         level = ProfileRole.LEVELS[ProfileRole.IKT_REHBER]
-        self.assertEqual(level, 95)
+        rows = {role["name"]: role["level"] for role in [*UNIVERSITY_ROLES, *OVERSIGHT_ROLES]}
+        self.assertEqual(max(rows, key=rows.get), "ikt_rehber")
+        self.assertGreater(rows["ikt_rehber"], rows["board_chair"])
         self.assertGreater(level, ProfileRole.LEVELS[ProfileRole.ORG_OWNER])
         self.assertLess(level, ProfileRole.LEVELS[ProfileRole.SUPERADMIN])
         self.assertGreaterEqual(level, ORG_WIDE_MIN_LEVEL)

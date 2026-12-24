@@ -75,6 +75,7 @@ class ParallelRetake25GrantTests(MidtermPeriodFixture, TransactionTestCase):
             exam=self.exam,
             students=[self.student],
             reason="retake_25",
+            note="Dekanlığın qərarı",
             document=pdf("emr.pdf"),
         )
 

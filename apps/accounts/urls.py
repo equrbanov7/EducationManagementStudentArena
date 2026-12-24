@@ -38,6 +38,7 @@ from .views import subgroup_students_export as subgroup_students_export_views
 from .views.auth import privileged_otp as privileged_otp_views
 from .views.auth import totp as totp_views
 from .views.auth import totp_enroll as totp_enroll_views
+from .views.auth import two_step as two_step_views
 from .views.profile import publish_notification_count as publish_notification_count_views
 from .views.profile import statistics_export_metrics as statistics_export_metrics_views
 from .views.profile.faq import login_help
@@ -74,6 +75,9 @@ urlpatterns = [
     # 2026-12-19 (sərtləşdirmə): kənardan superadmin / RİM rəhbəri — Authenticator kodu (TOTP) və qoşulma.
     path("giris-totp/", totp_views.totp_verify_view, name="totp_verify"),
     path("totp-qosul/", totp_enroll_views.totp_enroll_view, name="totp_enroll"),
+    # 2026-12-24 (sahib): könüllü iki addımlı giriş — istəyən hər hesab özü qoşur.
+    path("iki-addimli-giris/", two_step_views.two_step_settings_view, name="two_step"),
+    path("giris-kodu/", two_step_views.two_step_verify_view, name="two_step_verify"),
     # 2026-10-17: girişdən sonra boş FİN / telefon / e-poçtun məcburi tamamlanması (apps/accounts/profile_completion.py).
     path("complete-profile/", views.complete_profile_view, name="complete_profile"),
     # 2026-12-21 (sahib): məcburi kabinet videosu — səhifə, baxış siqnalı, «sonra» / möhlət, film faylı, RİM izləməsi.

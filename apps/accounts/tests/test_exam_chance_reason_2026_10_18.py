@@ -61,14 +61,14 @@ class ExamChanceRetakeReasonTest(RetakeBase):
             return retake_decisions.admit(actor=self.dean, organization=self.org, application_id=app.id)
 
     def test_retake_reason_requires_admitted_application(self):
-        response = self._post(student_ids=[str(self.other.pk)], reason="retake_25")
+        response = self._post(student_ids=[str(self.other.pk)], reason="retake_25", note="Dekanlığın qərarı")
         self.assertEqual(response.status_code, 302)
         self.assertFalse(StudentExamAttemptGrant.objects.filter(exam=self.exam).exists())
         self.assertFalse(ExamChanceGrant.objects.exists())
 
     def test_retake_reason_grants_and_moves_application(self):
         app = self._admit()
-        response = self._post(student_ids=[str(self.student.pk)], reason="retake_25")
+        response = self._post(student_ids=[str(self.student.pk)], reason="retake_25", note="Dekanlığın qərarı")
         self.assertEqual(response.status_code, 302)
         self.assertTrue(StudentExamAttemptGrant.objects.filter(exam=self.exam, student=self.student).exists())
         with bypass_rls():
@@ -108,7 +108,7 @@ class ExamChanceRetakeReasonTest(RetakeBase):
         from apps.exams.models import ExamAttempt
 
         self._admit()
-        self._post(student_ids=[str(self.student.pk)], reason="retake_25")
+        self._post(student_ids=[str(self.student.pk)], reason="retake_25", note="Dekanlığın qərarı")
         attempt = ExamAttempt.objects.create(
             user=self.student, exam=self.exam, status="submitted", started_at=timezone.now(), finished_at=timezone.now()
         )

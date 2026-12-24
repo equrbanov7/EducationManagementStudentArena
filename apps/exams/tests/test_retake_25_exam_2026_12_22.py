@@ -112,6 +112,7 @@ class RetakeExamTests(MidtermPeriodFixture, TestCase):
                     "offering": str(enrollment.offering_id),
                     "student_ids": [str(enrollment.student_id)],
                     "reason": "retake_25",
+                    "note": "Dekanlığın qərarı",
                     "exam_id": "later",
                 },
                 HTTP_X_REQUESTED_WITH="XMLHttpRequest",
@@ -214,6 +215,7 @@ class RetakeExamTests(MidtermPeriodFixture, TestCase):
         url = reverse("exams:retake_failed_students")
         data = self.client_for(self.center).get(url, {"subject": str(self.subject.pk)}).json()
         self.assertEqual(data["selectable"], 1)
+        self.assertIs(data["can_grant"], True)  # pəncərədə «25% şansı ver» forması
         row = next(r for r in data["students"] if r["id"] == self.first.student_id)
         self.assertEqual((row["main_score"], row["selected"], row["locked"]), ("10", False, False))
         self.assertEqual(self.client_for(self.teacher).get(url, {"subject": str(self.subject.pk)}).status_code, 403)
@@ -321,7 +323,9 @@ class RetakeExamTests(MidtermPeriodFixture, TestCase):
         url = reverse("accounts:exam_chance")
         refused = client.post(url, {**data, "reason": "technical"}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertEqual(refused.status_code, 400)
-        granted = client.post(url, {**data, "reason": "retake_25"}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        granted = client.post(
+            url, {**data, "reason": "retake_25", "note": "Dekanlığın qərarı"}, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+        )
         self.assertEqual(granted.status_code, 200, granted.content.decode()[:500])
         with bypass_rls():
             self.assertTrue(exam.allowed_users.filter(pk=self.second.student_id).exists())

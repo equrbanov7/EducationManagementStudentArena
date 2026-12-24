@@ -352,10 +352,21 @@ class FlowTest(_Helpers):
         }
         with bypass_rls():
             with self.assertRaises(ValidationError):  # müraciət yoxdur
-                retake_chance.validate(organization=self.org, exam=exam, students=[self.student], reason="retake_25")
+                retake_chance.validate(
+                    organization=self.org,
+                    exam=exam,
+                    students=[self.student],
+                    reason="retake_25",
+                    note="Dekanlığın qərarı",
+                )
             app = self._admitted()
             cleaned = retake_chance.validate(
-                organization=self.org, exam=exam, students=[self.student], reason="retake_25", document=pdf("emr.pdf")
+                organization=self.org,
+                exam=exam,
+                students=[self.student],
+                reason="retake_25",
+                note="Dekanlığın qərarı",
+                document=pdf("emr.pdf"),
             )
             grants = retake_chance.record(
                 organization=self.org, exam=exam, students=[self.student], cleaned=cleaned, extra=1, actor=self.dean

@@ -49,7 +49,7 @@ def _flag(request, key, user) -> bool:
     return str(request.session.get(key, "")) == str(user.pk)
 
 
-def _pending_secret(user) -> str:
+def pending_secret(user) -> str:
     """Göstəriləcək (hələ təsdiqlənməmiş) sirr — 15 dəqiqə eyni qalır (QR skan olunub səhifə yenilənsə də)."""
     device, _created = TOTPDevice.objects.get_or_create(user=user)
     fresh = device.pending_created_at and timezone.now() - device.pending_created_at < PENDING_TTL
@@ -62,9 +62,8 @@ def _pending_secret(user) -> str:
     return secret
 
 
-def _confirm(request, user, *, reenroll: bool):
-    if shared.rate_limited(request, user, SCOPE_ENROLL, SCOPE_ENROLL_USER):
-        return shared.locked_response(request, user)
+def confirm_pending(user, code) -> bool:
+    """Göstərilən (gözləyən) sirri düz kodla təsdiqləyir — cihaz yalnız bundan sonra aktiv olur."""
     with transaction.atomic():
         device = TOTPDevice.objects.select_for_update().filter(user_id=user.pk).first()
         pending = device.pending_secret() if device is not None else ""
@@ -73,7 +72,7 @@ def _confirm(request, user, *, reenroll: bool):
             or not device.pending_created_at
             or (timezone.now() - device.pending_created_at >= PENDING_TTL)
         )
-        step = None if expired else totp_math.verify(pending, request.POST.get("code"))
+        step = None if expired else totp_math.verify(pending, code)
         if step is not None:
             device.secret_encrypted = device.pending_secret_encrypted
             device.pending_secret_encrypted = ""
@@ -81,7 +80,13 @@ def _confirm(request, user, *, reenroll: bool):
             device.confirmed_at = timezone.now()
             device.last_used_step = step
             device.save()
-    if step is None:
+    return step is not None
+
+
+def _confirm(request, user, *, reenroll: bool):
+    if shared.rate_limited(request, user, SCOPE_ENROLL, SCOPE_ENROLL_USER):
+        return shared.locked_response(request, user)
+    if not confirm_pending(user, request.POST.get("code")):
         shared.record_failure(request, user, SCOPE_ENROLL, SCOPE_ENROLL_USER)
         shared.audit(request, user, action=AuditAction.DENY, reason="totp_enroll_failed")
         record_security_event("totp_failed")
@@ -205,13 +210,13 @@ def totp_enroll_view(request):
         context.update(masked_email=masked_email(user.email))
         context.update(get_otp_timer_context(user, email=user.email, purpose=EMAIL_PURPOSE))
     if step == "qr":
-        secret = _pending_secret(user)
+        secret = pending_secret(user)
         uri = totp_math.provisioning_uri(secret, user.get_username())
         context.update(qr_data_uri=totp_math.qr_svg_data_uri(uri), manual_key=totp_math.grouped(secret))
     return render(request, "accounts/totp_enroll.html", context)
 
 
-__all__ = ["totp_enroll_view"]
+__all__ = ["confirm_pending", "pending_secret", "totp_enroll_view"]
 
 
 def _view_as_outside_page(request):

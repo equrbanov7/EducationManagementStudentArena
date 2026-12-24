@@ -51,6 +51,7 @@ _EXEMPT_URL_NAMES = (
     "accounts:privileged_otp",
     "accounts:totp_verify",
     "accounts:totp_enroll",
+    "accounts:two_step_verify",
     "accounts:login",
     "accounts:staff_login",
     "accounts:student_login",

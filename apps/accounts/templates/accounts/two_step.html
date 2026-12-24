@@ -1,0 +1,177 @@
+{% extends "base_auth.html" %}
+{% load static i18n %}
+{% comment %}
+Könüllü iki addımlı giriş (sahib 2026-12-24). ``step``: ``password`` — hazırkı parol; ``manage`` — üsullar;
+``email`` / ``totp`` — üsulu kodla təsdiqləyib qoşmaq; ``codes`` — ehtiyat kodları (bir dəfə); ``required`` — hesab üçün
+Authenticator onsuz da məcburidir; ``no_password``; ``verify`` — kənardan girişdə kod.
+View: apps/accounts/views/auth/two_step.py.
+{% endcomment %}
+
+{% block title %}{% trans "İki addımlı giriş" context "accounts.two_step" %} | {{ site_brand_name }}{% endblock %}
+
+{% block extraCss %}
+    <link rel="stylesheet" href="{% static 'accounts/css/login.css' %}?v=20261019-mob">
+    <link rel="stylesheet" href="{% static 'accounts/css/login_first_login.css' %}?v=20261023-spam">
+    <link rel="stylesheet" href="{% static 'accounts/css/totp.css' %}?v=20261224-2step">
+{% endblock %}
+
+{% block content %}
+{% trans "Yoxlanılır…" context "accounts.two_step" as busy_check %}
+{% trans "Göndərilir…" context "accounts.two_step" as busy_send %}
+<div class="auth-page-wrapper">
+    <div class="auth-card">
+        <span class="auth-brand" aria-label="{{ site_brand_name }}">
+            <img src="{% static 'brand/wcu-official-lockup.svg' %}?v=20261001" alt="{{ site_brand_name }}"
+                 class="auth-brand-logo auth-brand-logo--official" width="303" height="66" loading="eager" decoding="async">
+        </span>
+        <h1 class="auth-heading">{% trans "İki addımlı giriş" context "accounts.two_step" %}</h1>
+
+        {% if messages %}
+        <div class="auth-messages">
+            {% for message in messages %}
+            <div class="auth-message auth-message--{{ message.tags }}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if step == "required" %}
+        <p class="auth-subheading">{% trans "Hesabınızın rolu üçün Authenticator onsuz da məcburidir: universitet şəbəkəsindən kənardan girişdə tətbiqin kodu soruşulur." context "accounts.two_step" %}</p>
+        <a class="auth-submit-btn two-step-link" href="{% url 'accounts:totp_enroll' %}">{% trans "Authenticator-u qoş və ya dəyiş" context "accounts.two_step" %}</a>
+
+        {% elif step == "no_password" %}
+        <p class="auth-subheading totp-notice" role="alert">{% trans "Əvvəlcə kabinetdə «Şifrəni dəyiş» bölməsindən parol təyin edin." context "accounts.two_step" %}</p>
+
+        {% elif step == "password" %}
+        <p class="auth-subheading">{% trans "Könüllüdür: istəsəniz, universitet şəbəkəsindən kənardan girişdə paroldan sonra əlavə kod da soruşulsun. Parolunuzu bilən kənar şəxs hesabınıza girə bilməyəcək." context "accounts.two_step" %}</p>
+        <form method="post" action="{% url 'accounts:two_step' %}" class="auth-form" data-clarity-mask="True" data-otp-submit-once data-busy-label="{{ busy_check }}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="password">
+            <div class="auth-form-field">
+                <label for="password">{% trans "Davam etmək üçün hazırkı parolunuzu yazın" context "accounts.two_step" %}</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+            </div>
+            <button type="submit" class="auth-submit-btn">{% trans "Davam et" context "accounts.two_step" %}</button>
+        </form>
+
+        {% elif step == "manage" %}
+        <p class="auth-subheading">{% trans "Birini və ya hər ikisini qoşa bilərsiniz. Kod yalnız universitet şəbəkəsindən kənardan girişdə soruşulur." context "accounts.two_step" %}</p>
+        <ul class="two-step-list">
+            <li class="two-step-item" data-two-step-method="totp">
+                <div class="two-step-item__text">
+                    <strong>{% trans "Authenticator tətbiqi" context "accounts.two_step" %}</strong>
+                    <span>{% if "totp" in methods %}{% trans "Qoşulub" context "accounts.two_step" %}{% else %}{% trans "Google və ya Microsoft Authenticator. Ən etibarlı üsuldur." context "accounts.two_step" %}{% endif %}</span>
+                </div>
+                {% if "totp" in methods %}
+                <form method="post" action="{% url 'accounts:two_step' %}" data-otp-submit-once>{% csrf_token %}<button type="submit" name="action" value="disable_totp" class="auth-link-btn">{% trans "Söndür" context "accounts.two_step" %}</button></form>
+                {% else %}
+                <a class="auth-link-btn" href="{% url 'accounts:two_step' %}?m=totp">{% trans "Qoş" context "accounts.two_step" %}</a>
+                {% endif %}
+            </li>
+            <li class="two-step-item" data-two-step-method="email">
+                <div class="two-step-item__text">
+                    <strong>{% trans "E-poçt kodu" context "accounts.two_step" %}</strong>
+                    <span>{% if "email" in methods %}{% trans "Qoşulub" context "accounts.two_step" %} — {{ masked_email }}{% elif has_email %}{% blocktrans trimmed with email=masked_email context "accounts.two_step" %}Kod {{ email }} ünvanına göndərilir.{% endblocktrans %}{% else %}{% trans "Hesabınızda e-poçt ünvanı yoxdur." context "accounts.two_step" %}{% endif %}</span>
+                </div>
+                {% if "email" in methods %}
+                <form method="post" action="{% url 'accounts:two_step' %}" data-otp-submit-once>{% csrf_token %}<button type="submit" name="action" value="disable_email" class="auth-link-btn">{% trans "Söndür" context "accounts.two_step" %}</button></form>
+                {% elif has_email %}
+                <a class="auth-link-btn" href="{% url 'accounts:two_step' %}?m=email">{% trans "Qoş" context "accounts.two_step" %}</a>
+                {% endif %}
+            </li>
+            {% if methods %}
+            <li class="two-step-item">
+                <div class="two-step-item__text">
+                    <strong>{% trans "Ehtiyat kodları" context "accounts.two_step" %}</strong>
+                    <span>{% blocktrans trimmed with n=codes_left context "accounts.two_step" %}Qalan kod: {{ n }}{% endblocktrans %}</span>
+                </div>
+                <form method="post" action="{% url 'accounts:two_step' %}" data-otp-submit-once>{% csrf_token %}<button type="submit" name="action" value="new_codes" class="auth-link-btn">{% trans "Yenilə" context "accounts.two_step" %}</button></form>
+            </li>
+            {% endif %}
+        </ul>
+
+        {% elif step == "codes" %}
+        <p class="auth-subheading totp-notice">{% trans "Bu ehtiyat kodlarını indi yazıb saxlayın — bir daha göstərilməyəcək. Telefonunuz yanınızda olmayanda hər kod bir dəfə işləyir." context "accounts.two_step" %}</p>
+        <ul class="two-step-codes" data-clarity-mask="True">
+            {% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}
+        </ul>
+        <a class="auth-submit-btn two-step-link" href="{% url 'accounts:two_step' %}">{% trans "Yazıb saxladım" context "accounts.two_step" %}</a>
+
+        {% elif step == "totp" %}
+        <ol class="totp-steps">
+            <li>{% trans "Telefonda Google Authenticator və ya Microsoft Authenticator tətbiqini açın." context "accounts.outside_totp" %}</li>
+            <li>{% trans "«Hesab əlavə et» seçib aşağıdakı QR kodu skan edin." context "accounts.outside_totp" %}</li>
+            <li>{% trans "Tətbiqdə görünən 6 rəqəmli kodu daxil edib təsdiqləyin." context "accounts.outside_totp" %}</li>
+        </ol>
+        <div class="totp-qr">
+            <img src="{{ qr_data_uri }}" alt="{% trans 'Authenticator üçün QR kod' context 'accounts.outside_totp' %}" width="220" height="220" class="totp-qr__img" data-clarity-mask="True">
+        </div>
+        <div class="totp-key" data-clarity-mask="True">
+            <span class="totp-key__label">{% trans "QR skan olunmursa, açarı əl ilə daxil edin:" context "accounts.outside_totp" %}</span>
+            <code class="totp-key__value" data-totp-key>{{ manual_key }}</code>
+            <button type="button" class="auth-link-btn totp-key__copy" data-totp-copy data-copied-label="{% trans 'Kopyalandı' context 'accounts.outside_totp' %}">{% trans "Kopyala" context "accounts.outside_totp" %}</button>
+        </div>
+        {% endif %}
+
+        {% if step == "verify" %}
+        <p class="auth-subheading">
+            {% if method == "totp" %}{% trans "Authenticator tətbiqindəki 6 rəqəmli kodu daxil edin." context "accounts.two_step" %}
+            {% elif method == "recovery" %}{% trans "Saxladığınız ehtiyat kodlarından birini daxil edin." context "accounts.two_step" %}{% endif %}
+        </p>
+        {% endif %}
+        {% if step == "email" or method == "email" %}
+        <p class="auth-subheading">{% blocktrans trimmed with email=masked_email context "accounts.two_step" %}{{ email }} ünvanına göndərilən 6 rəqəmli kodu daxil edin.{% endblocktrans %}</p>
+        {% endif %}
+
+        {% if step == "totp" or step == "email" or step == "verify" %}
+        {% if step == "verify" %}{% url 'accounts:two_step_verify' as form_url %}{% else %}{% url 'accounts:two_step' as form_url %}{% endif %}
+        <form method="post" action="{{ form_url }}" class="auth-form" novalidate data-clarity-mask="True" data-otp-submit-once data-busy-label="{{ busy_check }}">
+            {% csrf_token %}
+            {% if step == "verify" %}<input type="hidden" name="method" value="{{ method }}">{% else %}<input type="hidden" name="action" value="confirm_{{ step }}">{% endif %}
+            <div class="auth-form-field">
+                <label for="code">{% if method == "recovery" %}{% trans "Ehtiyat kodu" context "accounts.two_step" %}{% else %}{% trans "Kod (6 rəqəm)" context "accounts.two_step" %}{% endif %}</label>
+                {% if method == "recovery" %}
+                <input type="text" id="code" name="code" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="XXXXX-XXXXX" autofocus>
+                {% else %}
+                <input type="text" id="code" name="code" class="auth-otp-input" inputmode="numeric" data-totp-code pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required placeholder="••••••" autofocus>
+                {% endif %}
+            </div>
+            <button type="submit" class="auth-submit-btn">{% if step == "verify" %}{% trans "Təsdiqlə və davam et" context "accounts.two_step" %}{% else %}{% trans "Təsdiqlə və qoş" context "accounts.two_step" %}{% endif %}</button>
+        </form>
+        {% if step == "email" or method == "email" %}
+        <form method="post" action="{{ form_url }}" class="auth-form auth-form--secondary" data-otp-submit-once data-busy-label="{{ busy_send }}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="{% if step == 'verify' %}send{% else %}send_email{% endif %}">
+            <input type="hidden" name="method" value="email">
+            <button type="submit" class="auth-link-btn" data-otp-resend-wait="{{ otp_resend_available_in|default:0 }}" data-label-wait="{% trans 'Kodu yenidən göndər ({s} san.)' context 'accounts.two_step' %}">{% trans "Kodu yenidən göndər" context "accounts.two_step" %}</button>
+        </form>
+        {% endif %}
+        {% endif %}
+
+        {% if step == "verify" %}
+        <details class="auth-help">
+            <summary>{% trans "Kodu ala bilmirsiniz?" context "accounts.two_step" %}</summary>
+            <ul>
+                {% if "totp" in methods and method != "totp" %}<li><a href="{{ form_url }}?m=totp">{% trans "Authenticator kodu ilə təsdiqlə" context "accounts.two_step" %}</a></li>{% endif %}
+                {% if "email" in methods and method != "email" %}<li><a href="{{ form_url }}?m=email">{% trans "E-poçta kod göndər" context "accounts.two_step" %}</a></li>{% endif %}
+                {% if "recovery" in methods and method != "recovery" %}<li><a href="{{ form_url }}?m=recovery">{% trans "Ehtiyat kodu ilə daxil ol" context "accounts.two_step" %}</a></li>{% endif %}
+                <li>{% trans "Universitet daxilindən girişdə kod soruşulmur." context "accounts.two_step" %}</li>
+                <li>{% trans "Telefonu itirmisinizsə, RİM mərkəzinə müraciət edin." context "accounts.two_step" %}</li>
+            </ul>
+        </details>
+        <form method="post" action="{% url 'accounts:logout' %}" class="auth-footer-text auth-logout-form">
+            {% csrf_token %}
+            <button type="submit" class="auth-link-btn">{% trans "Çıxış" context "accounts.two_step" %}</button>
+        </form>
+        {% elif step == "email" or step == "totp" %}
+        <p class="auth-footer-text"><a class="auth-link-btn" href="{% url 'accounts:two_step' %}">{% trans "Geri" context "accounts.two_step" %}</a></p>
+        {% elif step != "codes" %}
+        <p class="auth-footer-text"><a class="auth-link-btn" href="{% url 'accounts:profile' %}">{% trans "Kabinetə qayıt" context "accounts.two_step" %}</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extraJs %}
+<script src="{% static 'accounts/js/otp_send_guard.js' %}?v=20261021-otp"></script>
+<script src="{% static 'accounts/js/totp.js' %}?v=20261219-totp"></script>
+{% endblock %}

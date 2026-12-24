@@ -1,0 +1,10 @@
+{% load i18n nav_icons %}
+{# «İki addımlı giriş» — könüllü (sahib 2026-12-24: menyunun ən altında, istəyən özü qoşsun). Ayrıca səhifədir. #}
+{% if not request.is_view_as %}
+<li class="sidebar-menu-item">
+    <a href="{% url 'accounts:two_step' %}" class="sidebar-menu-link" data-two-step-link>
+        {% nav_icon "shield-check" "sidebar-menu-icon" %}
+        <span class="sidebar-menu-text">{% trans "İki addımlı giriş" context "accounts.two_step" %}</span>
+    </a>
+</li>
+{% endif %}

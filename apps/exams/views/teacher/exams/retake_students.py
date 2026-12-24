@@ -14,6 +14,7 @@ from django.views.decorators.http import require_GET
 
 from apps.exams.services import retake_exam
 from apps.exams.services.access_policy import _ensure_teacher, can_manage_final_exam_content
+from core.permissions import is_superadmin_user, request_has_permission
 
 from ._shared import _ensure_exam_permission, _get_editable_exam_or_404, _resolve_required_organization
 from .lookups import _uuid_param
@@ -22,7 +23,10 @@ from .lookups import _uuid_param
 @login_required
 @require_GET
 def retake_failed_students(request):
-    """``?subject=<uuid>[&exam=<slug>]`` → ``{"students": […], "selectable": n, "journals": {id: {"label", "url"}}}``."""
+    """``?subject=<uuid>[&exam=<slug>]`` → ``{"students": […], "selectable": n, "journals": {id: {"label", "url"}}, "can_grant"}``.
+
+    ``can_grant`` — xəbərdarlıq pəncərəsində «25% şansı ver» forması göstərilsinmi (yazını ``accounts:exam_chance``
+    edir və açarı özü yoxlayır)."""
     _ensure_teacher(request.user)
     if not can_manage_final_exam_content(request.user):
         raise PermissionDenied(
@@ -44,6 +48,7 @@ def retake_failed_students(request):
             "students": rows,
             "selectable": sum(1 for row in rows if not row["block"]),
             "journals": retake_exam.permit_links(failed),
+            "can_grant": is_superadmin_user(request.user) or request_has_permission(request, "exam_center.decide"),
         }
     )
 

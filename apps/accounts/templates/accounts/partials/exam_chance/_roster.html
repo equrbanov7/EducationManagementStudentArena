@@ -70,9 +70,15 @@ Kontekst: `s` = exam_chance_section.{% endcomment %}
   {% endif %}
   {% if s.can_decide %}
   <div class="exch-bar" data-exch-bar>
+    {% if s.rows %}<label class="exch-bar__all"><input type="checkbox" class="exch-check" data-exch-all> {% trans "Bütün qrupu seç" context "accounts.exam_chance" %}</label>{% endif %}
     <span class="exch-bar__count" aria-live="polite">{% trans "Seçilib" context "accounts.exam_chance" %}: <strong data-exch-count>0</strong></span>
     <button type="button" class="ems-btn" data-exch-clear hidden>{% trans "Seçimi təmizlə" context "accounts.exam_chance" %}</button>
+    {% if s.is_final %}
+    <button type="button" class="ems-btn" data-exch-open disabled>{% trans "Başqa səbəblə şans ver" context "accounts.exam_chance" %}</button>
+    <button type="button" class="ems-btn ems-btn--primary" data-exch-open="retake_25" disabled><i class="fas fa-rotate-right" aria-hidden="true"></i> {% trans "Seçilənlərə 25% şansı ver" context "accounts.exam_chance" %}</button>
+    {% else %}
     <button type="button" class="ems-btn ems-btn--primary" data-exch-open disabled><i class="fas fa-rotate-right" aria-hidden="true"></i> {% trans "Şansı ver" context "registrar.exam_score_retake" %}</button>
+    {% endif %}
   </div>
   {% endif %}
 </section>

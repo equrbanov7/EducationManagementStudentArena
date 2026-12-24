@@ -12,6 +12,7 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from apps.accounts import two_step
 from apps.accounts.totp_models import TOTPDevice
 from apps.audit.public import log_action
 from core.constants import AuditAction
@@ -37,13 +38,16 @@ class Command(BaseCommand):
             if user is None:
                 raise CommandError("reset_totp_user_unknown")
             device = TOTPDevice.objects.select_for_update().filter(user_id=user.pk).first()
-            if device is None:
+            voluntary = two_step.preference(user) is not None
+            if device is None and not voluntary:
                 state = "no_device"
             else:
                 state = "reset" if options["apply"] else "would_reset"
                 if options["apply"]:
-                    was_confirmed = device.is_confirmed
-                    device.delete()
+                    was_confirmed = device is not None and device.is_confirmed
+                    two_step.clear(user)
+                    if device is not None:
+                        device.delete()
                     log_action(
                         action=AuditAction.DELETE,
                         user=None,

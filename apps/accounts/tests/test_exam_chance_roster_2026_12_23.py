@@ -150,11 +150,11 @@ class ExamChanceRosterTest(RetakeBase):
     def test_retake_for_two_students_without_application(self):
         self.fail_exam()
         self.fail_exam(self.other_enrollment)
-        response = self.grant(self.student, self.other, reason="retake_25")
+        response = self.grant(self.student, self.other, reason="retake_25", note="Dekanlığın qərarı")
         self.assertEqual(response.status_code, 200, response.content)
         self.assertTrue(response.json()["ok"])
         with bypass_rls():
-            self.assertEqual(ExamChanceGrant.objects.filter(reason="retake_25").count(), 2)
+            self.assertEqual(ExamChanceGrant.objects.filter(reason="retake_25", note="Dekanlığın qərarı").count(), 2)
             self.assertEqual(RetakeApplication.objects.count(), 2)
         self.assertEqual(StudentExamAttemptGrant.objects.filter(exam=self.final).count(), 2)
         rows = self.journal(chance_assessment="final", chance_status="granted")["rows"]
@@ -166,7 +166,7 @@ class ExamChanceRosterTest(RetakeBase):
         self.fail_exam(self.other_enrollment)
         config = self.journal(chance_assessment="final")["dialog_config"]
         self.assertEqual(config["later_exam"]["id"], "later")
-        response = self.grant(self.student, self.other, reason="retake_25", exam_id="later")
+        response = self.grant(self.student, self.other, reason="retake_25", note="Dekanlığın qərarı", exam_id="later")
         self.assertEqual(response.status_code, 200, response.content)
         self.assertIn("25%", response.json()["message"])
         with bypass_rls():
@@ -177,15 +177,31 @@ class ExamChanceRosterTest(RetakeBase):
         self.assertTrue(all(row["retake_permitted"] for row in rows if row["student"].pk != self.staff.pk))
         self.assertEqual({row["retake_exams"] for row in rows}, {""})
 
+    def test_retake_needs_a_written_reason_and_audit_keeps_it(self):
+        """Sahib 2026-12-24: səbəb məcburi, sənəd könüllü — ikisi də audit jurnalında."""
+        from apps.audit.models import AuditLog
+
+        self.fail_exam()
+        refused = self.grant(self.student, reason="retake_25", exam_id="later", note="qısa")
+        self.assertEqual(refused.status_code, 400)
+        with bypass_rls():
+            self.assertFalse(ExamChanceGrant.objects.exists() or RetakeApplication.objects.exists())
+        granted = self.grant(self.student, reason="retake_25", exam_id="later", note="Rektorluğun qərarı")
+        self.assertEqual(granted.status_code, 200, granted.content)
+        with bypass_rls():
+            entry = AuditLog.objects.get(resource_type="exam_chance_grant")
+            self.assertEqual((entry.user, entry.new_values["note"]), (self.center, "Rektorluğun qərarı"))
+            self.assertEqual((entry.new_values["student_id"], entry.new_values["document"]), (self.student.pk, ""))
+
     def test_second_permission_is_refused_but_exam_can_follow(self):
         self.fail_exam()
-        self.grant(self.student, reason="retake_25", exam_id="later")
+        self.grant(self.student, reason="retake_25", note="Dekanlığın qərarı", exam_id="later")
         # 60 saniyəlik təkrar pəncərəsindən kənar
         with mock.patch("apps.registrar.retake_chance.REPLAY_WINDOW_SECONDS", -5):
-            again = self.grant(self.student, reason="retake_25", exam_id="later")
+            again = self.grant(self.student, reason="retake_25", note="Dekanlığın qərarı", exam_id="later")
         self.assertEqual(again.status_code, 400)
         self.assertIn("artıq var", again.json()["error"])
-        self.assertEqual(self.grant(self.student, reason="retake_25").status_code, 200)
+        self.assertEqual(self.grant(self.student, reason="retake_25", note="Dekanlığın qərarı").status_code, 200)
         with bypass_rls():
             self.assertEqual(RetakeApplication.objects.get().status, "exam_granted")
 
@@ -206,7 +222,7 @@ class ExamChanceRosterTest(RetakeBase):
         from apps.registrar.public import retake_chance
 
         self.fail_exam()
-        self.grant(self.student, reason="retake_25", exam_id="later")
+        self.grant(self.student, reason="retake_25", note="Dekanlığın qərarı", exam_id="later")
         with bypass_rls():
             same = retake_chance.permission_exam(self.offering)
             args = {"organization": self.org, "students": [self.student], "reason": "retake_25"}
@@ -216,7 +232,7 @@ class ExamChanceRosterTest(RetakeBase):
 
     def test_recent_row_without_exam_opens_its_own_subject(self):
         self.fail_exam()
-        self.grant(self.student, reason="retake_25", exam_id="later")
+        self.grant(self.student, reason="retake_25", note="Dekanlığın qərarı", exam_id="later")
         url = self.section()["recent_grants"][0].prefill_url
         params = dict(parse_qsl(urlsplit(url).query))
         params.pop("section")
@@ -227,7 +243,7 @@ class ExamChanceRosterTest(RetakeBase):
 
     def test_closed_application_no_longer_blocks_the_exam(self):
         self.fail_exam()
-        self.grant(self.student, reason="retake_25")
+        self.grant(self.student, reason="retake_25", note="Dekanlığın qərarı")
         with bypass_rls():
             RetakeApplication.objects.update(status="rejected")
         row = next(r for r in self.journal(chance_assessment="final")["rows"] if r["student"].pk == self.student.pk)
@@ -246,7 +262,7 @@ class ExamChanceRosterTest(RetakeBase):
 
     def test_one_blocked_student_stops_the_whole_call(self):
         self.fail_exam()
-        response = self.grant(self.student, self.other, reason="retake_25")
+        response = self.grant(self.student, self.other, reason="retake_25", note="Dekanlığın qərarı")
         self.assertEqual(response.status_code, 400)
         self.assertTrue(response.json()["error"])
         self.assertFalse(StudentExamAttemptGrant.objects.exists())
@@ -267,7 +283,12 @@ class ExamChanceRosterTest(RetakeBase):
         wrong = self.grant(self.student, reason="technical", note=note, exam_id=str(self.foreign_exam.pk))
         self.assertEqual(wrong.status_code, 400)
         self.assertEqual(self.grant(self.far, reason="technical", note=note).status_code, 400)
-        self.assertEqual(self.grant(self.student, reason="retake_25", exam_id=str(self.midterm.pk)).status_code, 400)
+        self.assertEqual(
+            self.grant(
+                self.student, reason="retake_25", note="Dekanlığın qərarı", exam_id=str(self.midterm.pk)
+            ).status_code,
+            400,
+        )
         self.assertFalse(ExamChanceGrant.objects.exists())
 
     def test_staff_sees_list_without_checkboxes(self):

@@ -79,21 +79,19 @@
             checked += box.checked ? 1 : 0;
             box.closest("tr").classList.toggle("is-picked", box.checked);
         });
-        var head = one("[data-exch-all]");
-        if (head) {
+        all("[data-exch-all]").forEach(function (head) {
             head.checked = boxes.length > 0 && checked === boxes.length;
             head.indeterminate = checked > 0 && checked < boxes.length;
-        }
+        });
         var count = people().length;
         var label = one("[data-exch-count]");
         if (label) {
             label.textContent = String(count);
         }
         show(one("[data-exch-clear]"), count > 0);
-        var open = one("[data-exch-open]");
-        if (open) {
+        all("[data-exch-open]").forEach(function (open) {
             open.disabled = count === 0;
-        }
+        });
     }
 
     on("change", "[data-exch-student]", function (event, box) {
@@ -234,19 +232,21 @@
         error("");
     }
 
-    function openDialog() {
+    function openDialog(preset) {
         var target = form();
         if (!target || !people().length) {
             return;
         }
         var data = config();
         target.reset();
-        fill(one("[data-exch-reason]"), data.reasons || [], "—", data.reason || "");
+        fill(one("[data-exch-reason]"), data.reasons || [], "—", preset || data.reason || "");
         sync(data.exam_id || "");
         window.EMSOverlay.open(document.getElementById("exchDialog"));
     }
 
-    on("click", "[data-exch-open]", openDialog);
+    on("click", "[data-exch-open]", function (event, button) {
+        openDialog(button.getAttribute("data-exch-open"));
+    });
     on("change", "[data-exch-reason]", function () { sync(""); });
     on("change", "[data-exch-exam]", function () {
         syncNames(reason());

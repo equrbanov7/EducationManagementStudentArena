@@ -135,6 +135,16 @@ th .exch-who {
     background: var(--ems-bg);
 }
 
+.exch-bar__all {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ems-sp-2);
+    margin: 0;
+    color: var(--ems-text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
 .exch-bar__count {
     margin-right: auto;
     color: var(--ems-text);

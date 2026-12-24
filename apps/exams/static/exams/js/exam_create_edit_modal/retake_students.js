@@ -4,7 +4,8 @@
    tələbə bloku görünür. Seçim `retake_students` adlı sahələrlə göndərilir; başqa kateqoriyada sahələr söndürülür.
    Seçilə bilməyən tələbə də görünür (səbəbi ilə). 25% icazəsi olmayan tələbə işarələnibsə (sahib 2026-12-23)
    «Növbəti» / «Yadda saxla» əvəzinə xəbərdarlıq pəncərəsi açılır: adlar jurnal üzrə + «Yenidən imtahan cəhdi»nə
-   keçid (yeni vərəq — sehrbaz itmir); pəncərəyə qayıdanda siyahı özü yenilənir.
+   keçid (yeni vərəq — sehrbaz itmir); pəncərəyə qayıdanda siyahı özü yenilənir. 2026-12-24 (sahib): qərar səlahiyyəti
+   olan şansı elə pəncərədə verir (səbəb məcburi, sənəd könüllü) — yazan `accounts:exam_chance`-dır, jurnal başına bir sorğu.
    Server hər şeyi yenidən yoxlayır (services/retake_exam.py). */
 (function (ns, document) {
     "use strict";
@@ -13,6 +14,7 @@
     var FIELD = "retake_students";
     var guards = new WeakMap();
     var dialogSeq = 0;
+    var NOTE_MIN = 10; // registrar.retake_chance.NOTE_MIN
 
     function el(tag, className, text) {
         var node = document.createElement(tag);
@@ -73,6 +75,9 @@
         var token = 0;
         var journals = {};
         var overlay = null;
+        var canGrant = false;
+        var grantBox = null;
+        var granting = false;
 
         function text(name) {
             return block.getAttribute("data-text-" + name) || "";
@@ -204,6 +209,123 @@
             overlay = null;
         }
 
+        /* Pəncərə bitdi — yazılmış səbəb və seçilmiş fayl da silinir (təzələnəndə isə qalır). */
+        function dismissDialog() {
+            closeDialog();
+            grantBox = null;
+        }
+
+        /* ── Şansı elə burada vermək ── */
+
+        function grantField(label, input, required) {
+            var field = el("label", "ew-rt-grant__field");
+            var caption = el("span", "ew-rt-grant__label", label);
+            if (required) {
+                caption.appendChild(el("span", "ew-rt-grant__req", " *"));
+            }
+            field.appendChild(caption);
+            field.appendChild(input);
+            return field;
+        }
+
+        function grantForm() {
+            if (grantBox) {
+                return grantBox;
+            }
+            // Sahələrin adı yoxdur — imtahan forması ilə birlikdə göndərilməsin.
+            grantBox = el("div", "ew-rt-grant");
+            var note = el("textarea", "ew-input ew-rt-grant__note");
+            note.rows = 3;
+            note.maxLength = 2000;
+            note.placeholder = text("grant-placeholder");
+            note.setAttribute("data-rt-grant-note", "");
+            var file = el("input", "ew-input ew-rt-grant__file");
+            file.type = "file";
+            file.accept = ".pdf,.jpg,.jpeg,.png,.doc,.docx";
+            file.setAttribute("data-rt-grant-document", "");
+            var error = el("p", "ew-rt-grant__error");
+            error.setAttribute("role", "alert");
+            error.setAttribute("data-rt-grant-error", "");
+            error.hidden = true;
+            grantBox.appendChild(el("strong", "ew-rt-grant__title", text("grant-title")));
+            grantBox.appendChild(grantField(text("grant-note"), note, true));
+            grantBox.appendChild(grantField(text("grant-document"), file, false));
+            grantBox.appendChild(el("p", "ew-rt-grant__hint", text("grant-hint")));
+            grantBox.appendChild(error);
+            return grantBox;
+        }
+
+        function grantError(message) {
+            var error = grantBox && grantBox.querySelector("[data-rt-grant-error]");
+            if (error) {
+                error.textContent = message || "";
+                error.hidden = !message;
+            }
+        }
+
+        function grantJournal(id, chosen) {
+            var data = new window.FormData();
+            var file = grantBox.querySelector("[data-rt-grant-document]").files[0];
+            data.append("offering", id);
+            data.append("exam_id", "later");
+            data.append("reason", CATEGORY);
+            data.append("note", grantBox.querySelector("[data-rt-grant-note]").value.trim());
+            chosen.forEach(function (box) { data.append("student_ids", box.value); });
+            if (file) {
+                data.append("document", file);
+            }
+            return window.EMSCore.fetchJSON(block.getAttribute("data-grant-url"), { method: "POST", body: data });
+        }
+
+        function grantChances() {
+            var note = grantBox.querySelector("[data-rt-grant-note]");
+            if (granting) {
+                return;
+            }
+            if (note.value.trim().length < NOTE_MIN) {
+                grantError(text("grant-short"));
+                note.focus();
+                return;
+            }
+            granting = true;
+            grantError("");
+            overlay.querySelectorAll("button").forEach(function (button) { button.disabled = true; });
+            var groups = byJournal(unpermitted());
+            groups.reduce(function (chain, group) {
+                return chain.then(function () { return grantJournal(group.id, group.rows); });
+            }, Promise.resolve()).then(function () {
+                return "";
+            }, function (err) {
+                return (err && err.payload && err.payload.error) || text("grant-failed");
+            }).then(function (problem) {
+                granting = false;
+                // Bir hissəsi verilmiş ola bilər — siyahı serverdən təzələnir, qalanlar pəncərədə görünür.
+                recheck(function () {
+                    grantError(problem);
+                    if (!problem && !overlay && window.EMSToast) {
+                        window.EMSToast.show(text("grant-done"), "success");
+                    }
+                }, function () {
+                    overlay.querySelectorAll("button").forEach(function (button) { button.disabled = false; });
+                    grantError(problem || text("grant-failed"));
+                });
+            });
+        }
+
+        function byJournal(rows) {
+            var groups = [];
+            rows.forEach(function (row) {
+                var id = row.getAttribute("data-journal");
+                var group = groups.filter(function (item) { return item.id === id; })[0];
+                if (!group) {
+                    group = { id: id, rows: [] };
+                    groups.push(group);
+                }
+                group.rows.push(row);
+            });
+            return groups;
+        }
+
         function journalItem(id, chosen) {
             var journal = journals[id] || {};
             var item = el("li", "ew-unit-cov__group");
@@ -218,6 +340,10 @@
                 link.href = journal.url + "&chance_student=" + chosen.map(function (box) { return box.value; }).join(",");
                 link.target = "_blank";
                 link.rel = "noopener";
+                // Yalnız keçid açılandan sonra: fayl seçimi pəncərəsi də «focus» verir, yazılan səbəbi pozmasın.
+                ["click", "auxclick"].forEach(function (name) {
+                    link.addEventListener(name, function () { window.addEventListener("focus", recheck); });
+                });
                 item.appendChild(link);
             }
             return item;
@@ -248,44 +374,39 @@
             var title = el("h4", "", rows.length === 1 ? text("permit-one") : text("permit-many").replace("__N__", String(rows.length)));
             title.id = "ewRtPermitTitle" + dialogSeq;
             box.appendChild(title);
-            box.appendChild(el("p", "", text("permit-body")));
+            box.appendChild(el("p", "", text(canGrant ? "grant-body" : "permit-body")));
             var groups = el("ul", "ew-unit-cov__groups");
-            var order = [];
-            var byJournal = Object.create(null);
-            rows.forEach(function (row) {
-                var id = row.getAttribute("data-journal");
-                if (!byJournal[id]) {
-                    byJournal[id] = [];
-                    order.push(id);
-                }
-                byJournal[id].push(row);
-            });
-            order.forEach(function (id) { groups.appendChild(journalItem(id, byJournal[id])); });
+            byJournal(rows).forEach(function (group) { groups.appendChild(journalItem(group.id, group.rows)); });
             box.appendChild(groups);
+            if (canGrant) {
+                box.appendChild(grantForm());
+            }
             var actions = el("div", "ew-confirm-actions");
-            actions.appendChild(actionButton("permit-back", "ghost", closeDialog));
+            actions.appendChild(actionButton("permit-back", "ghost", dismissDialog));
             actions.appendChild(actionButton("permit-drop", "ghost", function () {
                 rows.forEach(function (row) { row.checked = false; });
-                closeDialog();
+                dismissDialog();
                 syncCount();
             }));
-            actions.appendChild(actionButton("permit-retry", "primary", recheck));
+            actions.appendChild(actionButton("permit-retry", canGrant ? "ghost" : "primary", recheck));
+            if (canGrant) {
+                actions.appendChild(actionButton("grant-title", "primary", grantChances));
+            }
             box.appendChild(actions);
             overlay.appendChild(box);
             overlay.addEventListener("keydown", function (event) {
                 if (event.key === "Escape") {
                     event.stopPropagation();
-                    closeDialog();
+                    dismissDialog();
                 }
             });
             host.appendChild(overlay);
-            (box.querySelector("a") || box.querySelector("button")).focus();
-            window.addEventListener("focus", recheck);
+            (box.querySelector("textarea") || box.querySelector("a") || box.querySelector("button")).focus();
         }
 
         /* Seçim saxlanır, icazələr serverdən təzə oxunur; hamısının icazəsi varsa pəncərə özü bağlanır. */
-        function recheck() {
-            if (!overlay) {
+        function recheck(done, failed) {
+            if (!overlay || granting) {
                 return;
             }
             window.removeEventListener("focus", recheck);
@@ -294,7 +415,10 @@
                 if (overlay) {
                     checkPermits();
                 }
-            });
+                if (typeof done === "function") {
+                    done();
+                }
+            }, typeof failed === "function" ? failed : null);
         }
 
         function checkPermits() {
@@ -302,12 +426,12 @@
             if (rows.length) {
                 renderDialog(rows);
             } else {
-                closeDialog();
+                dismissDialog();
             }
             return !rows.length;
         }
 
-        function load(done) {
+        function load(done, failed) {
             var subjectId = subject ? subject.value : "";
             token += 1;
             var current = token;
@@ -336,6 +460,7 @@
                 .then(function (data) {
                     if (current === token) {
                         journals = data.journals || {};
+                        canGrant = data.can_grant === true;
                         render(data.students || []);
                         if (typeof done === "function") {
                             done();
@@ -344,9 +469,13 @@
                 })
                 .catch(function () {
                     if (current === token) {
-                        closeDialog();
                         loadedSubject = null;
                         setState(text("error"), true);
+                        if (failed && overlay) {
+                            failed();
+                            return;
+                        }
+                        dismissDialog();
                     }
                 });
         }

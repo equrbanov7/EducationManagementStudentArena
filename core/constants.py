@@ -23,7 +23,7 @@ ORGANIZATION_ROLES = {
         "vice_rector": {"level": 95, "label": "Prorektor"},
         "dean": {"level": 90, "label": "Dekan"},
         "vice_dean": {"level": 85, "label": "Dekan müavini"},
-        "ikt_rehber": {"level": 88, "label": "Rəqəmsal İnkişaf Mərkəzi (RİM) rəhbəri"},
+        "ikt_rehber": {"level": 99, "label": "Rəqəmsal İnkişaf Mərkəzi (RİM) rəhbəri"},
         "department_head": {"level": 80, "label": "Kafedra müdiri"},
         "professor": {"level": 75, "label": "Professor"},
         "associate_professor": {"level": 70, "label": "Dosent"},
@@ -64,7 +64,7 @@ ROLE_LEVELS = {
     "dean": 90,
     "vice_dean": 85,
     "exam_center": 85,
-    "ikt_rehber": 88,
+    "ikt_rehber": 99,  # sahib 2026-12-24: ən üst rol — əsl dərəcə rol sətrindədir (120, ``organizations 0104``)
     "rim_staff": 60,
     "department_head": 80,
     "professor": 75,

@@ -165,6 +165,7 @@ class RetakeChanceReceiptTests(RetakeColumnBase):
                 exam=exam,
                 students=[self.student],
                 reason="retake_25",
+                note="Dekanlığın qərarı",
                 document=pdf("emr.pdf"),
                 payment_receipt=pdf("cek.pdf"),
                 actor=self.center,
@@ -204,6 +205,7 @@ class RetakeChanceReceiptTests(RetakeColumnBase):
                 exam=exam,
                 students=[self.student],
                 reason="retake_25",
+                note="Dekanlığın qərarı",
                 document=pdf("emr.pdf"),
                 actor=self.center,
             )
@@ -221,6 +223,7 @@ class RetakeChanceReceiptTests(RetakeColumnBase):
                 exam=exam,
                 students=[self.student],
                 reason="retake_25",
+                note="Dekanlığın qərarı",
                 document=pdf("emr.pdf"),
                 payment_receipt=pdf("cek.docx", content=b"PK\x03\x04 fake"),
                 actor=self.center,

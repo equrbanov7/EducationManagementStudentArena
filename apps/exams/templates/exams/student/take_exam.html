@@ -361,6 +361,7 @@
 <div class="confirm-modal-backdrop" id="finishConfirmBackdrop">
     <div class="confirm-modal-box" role="alertdialog" aria-modal="true" aria-labelledby="finishConfirmTitle" aria-describedby="finishConfirmSummary">
         <h3 id="finishConfirmTitle">{% trans "confirm_finish_title" context "exams.template.take_exam" %}</h3>
+        <p id="finishConfirmTimeUp" hidden>{% trans "Bu sualın vaxtı bitib, amma vaxtı qalan suallar var. «Xeyr» seçsəniz, həmin suallara qayıdacaqsınız." context "exams.template.take_exam" %}</p>
         <p>{% trans "confirm_finish_description" context "exams.template.take_exam" %}</p>
         <p class="confirm-modal-summary" id="finishConfirmSummary">
             {% trans "confirm_finish_all_answered" context "exams.template.take_exam" %}

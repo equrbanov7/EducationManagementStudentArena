@@ -15,6 +15,10 @@ və icazələri DƏYİŞMİR (səviyyə başqa qapılara da düşür); dəyişə
 
 from ..models import ProfileRole
 
+#: Rolun səviyyəsi 2026-12-24-də 120-yə qalxdı (rektor/Şura sədri hesablarını düzəltmək üçün), amma onların ADINDAN
+#: baxış yenə yalnız-oxudur — hədd əvvəlki kimi qalır.
+READONLY_FROM_LEVEL = 95
+
 
 def actor_sees_all_levels(user, memberships) -> bool:
     """Aktor aktiv ``ikt_rehber`` üzvlüyünə sahibdirmi (rol açarı normallaşdırılır).
@@ -39,7 +43,7 @@ def is_elevated_target(target, *, actor_level, organization) -> bool:
     fail-closed: hədəf yüksək sayılır (READONLY).
     """
     level = getattr(target, "_max_org_level", None)
-    if level is None or level >= actor_level:
+    if level is None or level >= min(actor_level, READONLY_FROM_LEVEL):
         return True
     owner_id = getattr(organization, "owner_id", None)
     return bool(owner_id) and str(owner_id) == str(getattr(target, "pk", None))

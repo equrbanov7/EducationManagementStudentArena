@@ -254,7 +254,9 @@ class OtherSemesterGroupTests(MidtermPeriodFixture, TestCase):
         self.assertEqual(data["exams"], [])
         self.assertEqual(data["paper_exam"]["id"], retake_chance.PAPER_EXAM_ID)
 
-        response, data = self.chance(self.center, "post", exam_id="0", reason="retake_25")  # sənədsiz
+        response, data = self.chance(
+            self.center, "post", exam_id="0", reason="retake_25", note="Dekanlığın qərarı"
+        )  # sənədsiz
         self.assertEqual(response.status_code, 200, data)
         self.assertTrue(data["row"]["score_on"], data["row"])
         self.assertFalse(StudentExamAttemptGrant.objects.filter(student=self.student).exists())
@@ -276,7 +278,9 @@ class OtherSemesterGroupTests(MidtermPeriodFixture, TestCase):
 
     def test_paper_chance_can_be_closed(self):
         self.fail_final()
-        self.chance(self.center, "post", exam_id="0", reason="retake_25", document=pdf("emr.pdf"))
+        self.chance(
+            self.center, "post", exam_id="0", reason="retake_25", note="Dekanlığın qərarı", document=pdf("emr.pdf")
+        )
         with bypass_rls():
             application = RetakeApplication.objects.get(student=self.student)
             retake_closure.close(

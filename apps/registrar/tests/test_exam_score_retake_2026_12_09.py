@@ -71,6 +71,7 @@ class RetakeColumnBase(RetakeBase):
                 exam=exam,
                 students=[self.student],
                 reason="retake_25",
+                note="Dekanlığın qərarı",
                 document=pdf("emr.pdf"),
                 actor=self.center,
             )

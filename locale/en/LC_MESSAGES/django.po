@@ -138312,3 +138312,259 @@ msgstr "Unsaved scores of %%(n)s students not shown in the list stay in the draf
 msgctxt "registrar.exam_score_entry"
 msgid "Tələbənin 25% təkrar imtahan balı qüvvədədir — əsas imtahana güzəşt yekunu dəyişmir."
 msgstr "The student's 25% retake score is the one that counts — a concession on the main exam does not change the total."
+
+msgctxt "exams.template.take_exam"
+msgid "Bu sualın vaxtı bitib, amma vaxtı qalan suallar var. «Xeyr» seçsəniz, həmin suallara qayıdacaqsınız."
+msgstr "Time for this question is up, but other questions still have time left. If you choose “No”, you will return to them."
+
+msgctxt "accounts.exam_chance"
+msgid "Başqa səbəblə şans ver"
+msgstr "Grant for another reason"
+
+msgctxt "accounts.exam_chance"
+msgid "Bütün qrupu seç"
+msgstr "Select the whole group"
+
+msgctxt "accounts.exam_chance"
+msgid "Seçilənlərə 25%% şansı ver"
+msgstr "Grant the 25%% chance to selected"
+
+msgctxt "accounts.exam_chance"
+msgid "Səbəbi yazmaq məcburidir (ən azı __N__ simvol)."
+msgstr "A written reason is required (at least __N__ characters)."
+
+msgctxt "exams.retake_exam"
+msgid "25%% şansı ver"
+msgstr "Grant the 25%% chance"
+
+msgctxt "exams.retake_exam"
+msgid "25%% şansı verildi."
+msgstr "The 25%% chance has been granted."
+
+msgctxt "exams.retake_exam"
+msgid "Səbəb"
+msgstr "Reason"
+
+msgctxt "exams.retake_exam"
+msgid "Səbəb və sənəd yalnız audit jurnalında saxlanılır."
+msgstr "The reason and the document are kept only in the audit log."
+
+msgctxt "exams.retake_exam"
+msgid "Səbəbi yazıb şansı elə burada verin və ya «İcazə ver» ilə «Yenidən imtahan cəhdi» bölməsinə keçin."
+msgstr "Write the reason and grant the chance right here, or use “Give permission” to open the “Retake attempt” section."
+
+msgctxt "exams.retake_exam"
+msgid "Səbəbi yazın — ən azı 10 simvol."
+msgstr "Write the reason — at least 10 characters."
+
+msgctxt "exams.retake_exam"
+msgid "Sənəd (istəyə bağlı)"
+msgstr "Document (optional)"
+
+msgctxt "exams.retake_exam"
+msgid "Şans verilmədi. İnterneti yoxlayıb yenidən cəhd edin."
+msgstr "The chance was not granted. Check your connection and try again."
+
+msgctxt "exams.retake_exam"
+msgid "Şansın niyə verildiyini yazın…"
+msgstr "Write why the chance is granted…"
+
+msgctxt "accounts.rim.modal"
+msgid "Authenticator"
+msgstr "Authenticator"
+
+msgctxt "accounts.rim.modal"
+msgid "e-poçt kodu"
+msgstr "e-mail code"
+
+msgctxt "accounts.rim.modal"
+msgid "Könüllü qoşub: %(methods)s. Universitet şəbəkəsindən kənardan girişdə kod soruşulur."
+msgstr "Enabled voluntarily: %(methods)s. A code is requested when signing in from outside the university network."
+
+msgctxt "accounts.two_step"
+msgid "%(email)s ünvanına göndərilən 6 rəqəmli kodu daxil edin."
+msgstr "Enter the 6-digit code sent to %(email)s."
+
+msgctxt "accounts.two_step"
+msgid "Authenticator kodu ilə təsdiqlə"
+msgstr "Confirm with an Authenticator code"
+
+msgctxt "accounts.two_step"
+msgid "Authenticator tətbiqi"
+msgstr "Authenticator app"
+
+msgctxt "accounts.two_step"
+msgid "Authenticator tətbiqindəki 6 rəqəmli kodu daxil edin."
+msgstr "Enter the 6-digit code from your Authenticator app."
+
+msgctxt "accounts.two_step"
+msgid "Authenticator-u qoş və ya dəyiş"
+msgstr "Set up or change Authenticator"
+
+msgctxt "accounts.two_step"
+msgid "Birini və ya hər ikisini qoşa bilərsiniz. Kod yalnız universitet şəbəkəsindən kənardan girişdə soruşulur."
+msgstr "You can enable one or both. A code is requested only when you sign in from outside the university network."
+
+msgctxt "accounts.two_step"
+msgid "Bu ehtiyat kodlarını indi yazıb saxlayın — bir daha göstərilməyəcək. Telefonunuz yanınızda olmayanda hər kod bir dəfə işləyir."
+msgstr "Save these backup codes now — they will not be shown again. Each code works once when you do not have your phone."
+
+msgctxt "accounts.two_step"
+msgid "Davam et"
+msgstr "Continue"
+
+msgctxt "accounts.two_step"
+msgid "Davam etmək üçün hazırkı parolunuzu yazın"
+msgstr "Enter your current password to continue"
+
+msgctxt "accounts.two_step"
+msgid "E-poçt kodu"
+msgstr "E-mail code"
+
+msgctxt "accounts.two_step"
+msgid "E-poçta kod göndər"
+msgstr "Send a code by e-mail"
+
+msgctxt "accounts.two_step"
+msgid "Ehtiyat kodları"
+msgstr "Backup codes"
+
+msgctxt "accounts.two_step"
+msgid "Ehtiyat kodu"
+msgstr "Backup code"
+
+msgctxt "accounts.two_step"
+msgid "Ehtiyat kodu ilə daxil ol"
+msgstr "Sign in with a backup code"
+
+msgctxt "accounts.two_step"
+msgid "Geri"
+msgstr "Back"
+
+msgctxt "accounts.two_step"
+msgid "Google və ya Microsoft Authenticator. Ən etibarlı üsuldur."
+msgstr "Google or Microsoft Authenticator. The most secure method."
+
+msgctxt "accounts.two_step"
+msgid "Göndərilir…"
+msgstr "Sending…"
+
+msgctxt "accounts.two_step"
+msgid "Hesabınızda e-poçt ünvanı yoxdur."
+msgstr "Your account has no e-mail address."
+
+msgctxt "accounts.two_step"
+msgid "Hesabınızın rolu üçün Authenticator onsuz da məcburidir: universitet şəbəkəsindən kənardan girişdə tətbiqin kodu soruşulur."
+msgstr "Authenticator is already mandatory for your role: the app code is requested when you sign in from outside the university network."
+
+msgctxt "accounts.two_step"
+msgid "Kabinetə qayıt"
+msgstr "Back to the cabinet"
+
+msgctxt "accounts.two_step"
+msgid "Kod %(email)s ünvanına göndərilir."
+msgstr "The code is sent to %(email)s."
+
+msgctxt "accounts.two_step"
+msgid "Kod (6 rəqəm)"
+msgstr "Code (6 digits)"
+
+msgctxt "accounts.two_step"
+msgid "Kod göndərilə bilmədi. Bir az sonra yenidən cəhd edin."
+msgstr "The code could not be sent. Try again a little later."
+
+msgctxt "accounts.two_step"
+msgid "Kod yanlışdır və ya vaxtı keçib."
+msgstr "The code is wrong or has expired."
+
+msgctxt "accounts.two_step"
+msgid "Kodu ala bilmirsiniz?"
+msgstr "Can't get the code?"
+
+msgctxt "accounts.two_step"
+msgid "Kodu yenidən göndər"
+msgstr "Resend the code"
+
+msgctxt "accounts.two_step"
+msgid "Kodu yenidən göndər ({s} san.)"
+msgstr "Resend the code ({s} s)"
+
+msgctxt "accounts.two_step"
+msgid "Könüllüdür: istəsəniz, universitet şəbəkəsindən kənardan girişdə paroldan sonra əlavə kod da soruşulsun. Parolunuzu bilən kənar şəxs hesabınıza girə bilməyəcək."
+msgstr "This is optional: if you wish, an extra code is requested after your password when you sign in from outside the university network. Someone who knows your password will not be able to get in."
+
+msgctxt "accounts.two_step"
+msgid "Parol yanlışdır."
+msgstr "The password is wrong."
+
+msgctxt "accounts.two_step"
+msgid "Qalan kod: %(n)s"
+msgstr "Codes left: %(n)s"
+
+msgctxt "accounts.two_step"
+msgid "Qoş"
+msgstr "Enable"
+
+msgctxt "accounts.two_step"
+msgid "Qoşulub"
+msgstr "Enabled"
+
+msgctxt "accounts.two_step"
+msgid "Saxladığınız ehtiyat kodlarından birini daxil edin."
+msgstr "Enter one of your saved backup codes."
+
+msgctxt "accounts.two_step"
+msgid "Söndür"
+msgstr "Turn off"
+
+msgctxt "accounts.two_step"
+msgid "Telefonu itirmisinizsə, RİM mərkəzinə müraciət edin."
+msgstr "If you have lost your phone, contact the RİM centre."
+
+msgctxt "accounts.two_step"
+msgid "Təsdiq kodu e-poçt ünvanınıza göndərildi."
+msgstr "A confirmation code was sent to your e-mail."
+
+msgctxt "accounts.two_step"
+msgid "Təsdiqlə və davam et"
+msgstr "Confirm and continue"
+
+msgctxt "accounts.two_step"
+msgid "Təsdiqlə və qoş"
+msgstr "Confirm and enable"
+
+msgctxt "accounts.two_step"
+msgid "Universitet daxilindən girişdə kod soruşulmur."
+msgstr "No code is requested when signing in inside the university."
+
+msgctxt "accounts.two_step"
+msgid "Yazıb saxladım"
+msgstr "I have saved them"
+
+msgctxt "accounts.two_step"
+msgid "Yenilə"
+msgstr "Renew"
+
+msgctxt "accounts.two_step"
+msgid "Yoxlanılır…"
+msgstr "Checking…"
+
+msgctxt "accounts.two_step"
+msgid "Çıxış"
+msgstr "Sign out"
+
+msgctxt "accounts.two_step"
+msgid "Üsul söndürüldü."
+msgstr "The method has been turned off."
+
+msgctxt "accounts.two_step"
+msgid "İki addımlı giriş"
+msgstr "Two-step sign-in"
+
+msgctxt "accounts.two_step"
+msgid "İki addımlı giriş aktivləşdi."
+msgstr "Two-step sign-in is on."
+
+msgctxt "accounts.two_step"
+msgid "Əvvəlcə kabinetdə «Şifrəni dəyiş» bölməsindən parol təyin edin."
+msgstr "First set a password in the “Change password” section of the cabinet."

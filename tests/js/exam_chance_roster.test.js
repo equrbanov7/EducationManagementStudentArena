@@ -183,7 +183,7 @@ const EXAM_2 = { id: 6, title: "CS201 ikinci", type: "test", date: "" };
 const PAPER = { id: 0, title: "Kağız üzərində təkrar imtahan", date: "" };
 const LATER = { id: "later", title: "İmtahan sonra yaradılacaq — indi yalnız icazə", date: "" };
 const REASONS = [
-    { value: "retake_25", label: "25% müraciəti", needs_reference: false, needs_note: false, is_retake: true, free_text: false },
+    { value: "retake_25", label: "25% müraciəti", needs_reference: false, needs_note: true, is_retake: true, free_text: true },
     { value: "university", label: "Universitet güzəşti", needs_reference: true, needs_note: true, is_retake: false, free_text: false },
     { value: "technical", label: "Texniki problem", needs_reference: false, needs_note: true, is_retake: false, free_text: false },
     { value: "appeal", label: "Apellyasiya qərarı", needs_reference: false, needs_note: true, is_retake: false, free_text: false },
@@ -325,7 +325,13 @@ async function open({ search = "", students = [ALI, VELI, NIGAR, SONA], exams = 
         },
         fields: () => $("form[data-exch-grant]").elements,
         submitButton: () => $("form[data-exch-grant] button[type=submit]"),
-        async submit() {
+        /* 25% üçün səbəb məcburidir (sahib 2026-12-24) — testin mövzusu səbəb deyilsə, boş qeyd doldurulur. */
+        fillNote() {
+            const note = page.fields().note;
+            if (page.$("[data-exch-reason]").value === "retake_25" && !note.value) note.value = "Dekanlığın qərarı";
+        },
+        async submit({ note = true } = {}) {
+            if (note) page.fillNote();
             page.submitButton().click();
             await settle();
         },
@@ -465,6 +471,7 @@ test("everyone blocked: submit is disabled and nothing is sent; another reason e
     page.retake("5");
     assert.equal(page.submitButton().disabled, true);
     assert.equal(page.$("[data-exch-some]").textContent, page.message("nobody"));
+    page.fillNote();
     page.fire(page.$("form[data-exch-grant]"), "submit"); // Enter
     await settle();
     assert.equal(page.server.posts.length, 0);
@@ -603,14 +610,15 @@ test("payload: offering, CSRF, receipt for one student only; stale hidden fields
     page.reason("retake_25");
     assert.deepEqual(
         ["ref", "note-wrap", "extra-wrap", "receipt-wrap"].map((name) => page.$(`[data-exch-${name}]`).hidden),
-        [true, true, true, false],
+        [true, false, true, false],
     );
     await page.submit();
     const [{ url, body, headers }] = page.server.posts;
     assert.equal(url, "/accounts/exam-chance/");
     assert.equal(headers["X-CSRFToken"], "tok");
     assert.equal(body.get("offering"), O1);
-    ["note", "reference_number", "reference_date", "extra_attempts"].forEach((name) => assert.equal(body.has(name), false, name));
+    assert.equal(body.get("note"), "Köhnə qeyd burada qalıb", "səbəb mətni səbəb dəyişəndə itmir");
+    ["reference_number", "reference_date", "extra_attempts"].forEach((name) => assert.equal(body.has(name), false, name));
     assert.deepEqual([body.has("payment_receipt"), body.has("document")], [true, true]);
 });
 
@@ -741,4 +749,24 @@ test("link from the exam wizard: 25% reason and «later» are preselected", asyn
     const page = await open({ search: "&chance_student=1&chance_focus=grant&chance_reason=retake_25" });
     assert.equal(page.dialogOpen(), true);
     assert.deepEqual([page.$("[data-exch-reason]").value, page.$("[data-exch-exam]").value], ["retake_25", "later"]);
+});
+
+/* ── Toplu 25% (sahib 2026-12-24) ── */
+
+test("«Bütün qrupu seç» + «Seçilənlərə 25% şansı ver»: reason preset, text required, document optional", async () => {
+    const page = await open();
+    const heads = page.$$("[data-exch-all]");
+    assert.equal(heads.length, 2);
+    heads[1].click();
+    assert.deepEqual([page.count(), heads[0].checked], ["4", true]);
+    page.$('[data-exch-open="retake_25"]').click();
+    assert.equal(page.$("[data-exch-reason]").value, "retake_25");
+    assert.equal(page.$("[data-exch-exam]").value, "later");
+    assert.equal(page.$("[data-exch-note-wrap]").hidden, false);
+    await page.submit({ note: false });
+    assert.equal(page.error(), page.message("free-text").replace("__N__", "10"));
+    assert.equal(page.server.posts.length, 0);
+    page.fields().note.value = "Rektorluğun qərarı";
+    await page.submit();
+    assert.equal(page.server.posts[0].body.get("note"), "Rektorluğun qərarı");
 });

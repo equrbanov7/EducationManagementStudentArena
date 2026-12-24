@@ -100,18 +100,45 @@
                 event.returnValue = "";
             });
 
-            ctx.finishBtn.addEventListener("click", function () {
+            var timeUpNote = document.getElementById("finishConfirmTimeUp");
+            var resumeIndex = -1;
+
+            function openFinishConfirm(index) {
+                resumeIndex = index;
+                if (timeUpNote) {
+                    timeUpNote.hidden = index < 0;
+                }
                 updateFinishConfirmSummary();
                 finishConfirmBackdrop.style.display = "flex";
+            }
+
+            function closeFinishConfirm() {
+                finishConfirmBackdrop.style.display = "none";
+                var index = resumeIndex;
+                resumeIndex = -1;
+                if (index >= 0) {
+                    ns.navigation.navigateToSlide(ctx, index);
+                }
+            }
+
+            // Sualın vaxtı bitib, amma vaxtı qalan sual var: «Xeyr» tələbəni həmin suala (`index`) qaytarır.
+            ns.navigation.askTimeUpFinish = function (_ctx, index) {
+                if (ctx.isFinishingExam || (ns.offlineFinish && ns.offlineFinish.isPending(ctx))) {
+                    return;
+                }
+                openFinishConfirm(index);
+                cancelFinishBtn.focus();
+            };
+
+            ctx.finishBtn.addEventListener("click", function () {
+                openFinishConfirm(-1);
             });
 
-            cancelFinishBtn.addEventListener("click", function () {
-                finishConfirmBackdrop.style.display = "none";
-            });
+            cancelFinishBtn.addEventListener("click", closeFinishConfirm);
 
             finishConfirmBackdrop.addEventListener("click", function (event) {
                 if (event.target === finishConfirmBackdrop) {
-                    finishConfirmBackdrop.style.display = "none";
+                    closeFinishConfirm();
                 }
             });
 

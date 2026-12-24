@@ -110,6 +110,11 @@ def _build_user_organization_access_rows(
         role_label = visible_role_label(membership.role.name, membership.role.display_name)
         if role_label and role_label not in row["role_labels"]:
             row["role_labels"].append(role_label)
+    for row in grouped_rows.values():
+        # Sahib 2026-12-24: RİM rəhbərinin kartında yalnız öz rolu yazılır (görünüş; üzvlüklər dəyişmir).
+        head = next((m.role for m in row["memberships"] if m.role.name == ProfileRole.IKT_REHBER), None)
+        if head is not None:
+            row["role_labels"] = [visible_role_label(head.name, head.display_name)]
 
     owned_organizations = (
         Organization.objects.filter(owner=user, is_active=True, status="active")

@@ -134,6 +134,8 @@ class RetakeScreenTests(MidtermPeriodFixture, TestCase):
     def grant(self, assessment, reason, **data):
         exam = self.final_exam if assessment == "final" else self.midterm_exam
         payload = {"exam_id": str(exam.pk), "reason": reason, **data}
+        if reason == "retake_25":
+            payload.setdefault("note", "Dekanlığın qərarı")
         return self.chance(self.center, assessment, method="post", **payload)
 
     # ── səhifə ──────────────────────────────────────────────────────────────
@@ -270,7 +272,13 @@ class RetakeScreenTests(MidtermPeriodFixture, TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("midterm", data["error"])
         response, _ = self.chance(
-            self.center, "midterm", method="post", exam_id=str(self.final_exam.pk), reason="retake_25", document=pdf()
+            self.center,
+            "midterm",
+            method="post",
+            exam_id=str(self.final_exam.pk),
+            reason="retake_25",
+            note="Dekanlığın qərarı",
+            document=pdf(),
         )
         self.assertEqual(response.status_code, 400)
         self.assertFalse(ExamChanceGrant.objects.exists())

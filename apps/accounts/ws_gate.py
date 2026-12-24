@@ -172,6 +172,11 @@ def evaluate_ws_access(request: ScopeRequest, *, allow_db: bool):
             return WS_CLOSE_NETWORK_ZONE, reason, kind
     if zone == network_zone.ZONE_EXTERNAL and _outside_totp_pending(request, facts):
         return WS_CLOSE_NETWORK_ZONE, REASON_TOTP, "staff"
+    if zone == network_zone.ZONE_EXTERNAL and facts._authenticated_user() is not None:
+        from . import two_step
+
+        if two_step.ws_pending(request.session, user):  # könüllü ikinci addım (sahib 2026-12-24)
+            return WS_CLOSE_NETWORK_ZONE, REASON_TOTP, "staff"
     return None
 
 

@@ -48,6 +48,12 @@ ENTRIES = {
         ),
     },
     "exams.template.take_exam": {
+        "Bu sualın vaxtı bitib, amma vaxtı qalan suallar var. «Xeyr» seçsəniz, həmin suallara qayıdacaqsınız.": (
+            "Time for this question is up, but other questions still have time left. If you choose “No”, you will return to them.",
+            "Время на этот вопрос истекло, но на другие вопросы время ещё есть. Если выбрать «Нет», вы вернётесь к ним.",
+            "Bu sorunun süresi doldu, ancak süresi kalan sorular var. «Hayır» seçerseniz o sorulara dönersiniz.",
+            "Die Zeit für diese Frage ist abgelaufen, für andere Fragen ist aber noch Zeit. Mit „Nein“ kehren Sie zu ihnen zurück.",
+        ),
         "İmtahana giriş bağlanıb və ya sessiya bitib — cavablarınız serverə yazılmır. Yazdıqlarınız bu səhifədə saxlanılır. Nəzarətçiyə müraciət edin, sonra səhifəni yeniləyin.": (
             "Access to the exam has been closed or your session has ended — your answers are not reaching the server. What you wrote is kept on this page. Contact the invigilator, then reload the page.",
             "Доступ к экзамену закрыт или сессия завершена — ответы не записываются на сервер. Написанное сохраняется на этой странице. Обратитесь к наблюдателю, затем обновите страницу.",

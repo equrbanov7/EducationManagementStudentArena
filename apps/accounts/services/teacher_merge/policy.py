@@ -239,6 +239,7 @@ _KEEP_PERSONAL = (
     "accounts.EmailOTP.user",
     # Authenticator (TOTP) cihazı hesaba bağlı ikinci faktordur — birləşdirmədə hədəfə KEÇMİR (2026-12-19).
     "accounts.TOTPDevice.user",
+    "accounts.TwoStepPreference.user",
     # Tanınan giriş cihazları (2026-12-22) — hesaba bağlı təhlükəsizlik izi; birləşdirmədə hədəfə KEÇMİR.
     "accounts.KnownLoginDevice.user",
     # Şəbəkə istisnası hesaba bağlı təhlükəsizlik icazəsidir — birləşdirmədə səssizcə hədəfə KEÇMİR (lazımsa RİM

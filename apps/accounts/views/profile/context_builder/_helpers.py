@@ -34,6 +34,11 @@ def _build_effective_user_roles(user, profile):
         role_names.append(fallback_role_name)
 
     role_names = [role_name for role_name in role_names if not is_placeholder_role_name(role_name)]
+    if ProfileRole.IKT_REHBER in role_names:
+        # Sahib 2026-12-24: RİM rəhbərinin yanında başqa rol adı yazılmır (alias və köməkçi rollar) — YALNIZ görünüş,
+        # üzvlüklər və səlahiyyətlər dəyişmir.
+        shown = [name for name in role_names if name in (ProfileRole.SUPERADMIN, ProfileRole.IKT_REHBER)]
+        return [{"name": name, "label": PROFILE_ROLE_LABELS.get(name, name)} for name in shown]
     rows = [
         (ProfileRole.LEVELS.get(role_name, 0), role_name, PROFILE_ROLE_LABELS.get(role_name, role_name))
         for role_name in role_names

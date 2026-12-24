@@ -59,7 +59,7 @@
     var EXAM_RESYNC_MIN_SECONDS = 5;
 
     // reason: "time_up" — imtahanın ÜMUMİ taymeri 00:00 (server deadline-ı hələ gəlməyibsə cəhdi bağlamır, əlavə vaxt
-    // bildirir); "question_time_up" — son sualın öz taymeri bitdi, imtahan adi qaydada bağlanır (rəy 2026-12-05).
+    // bildirir); "question_time_up" — bütün sualların vaxtı bitib, imtahan adi qaydada bağlanır (rəy 2026-12-05).
     function sendTimeUpFinish(ctx, delayMs, reason) {
         if (ns.offlineFinish) {
             ns.offlineFinish.start(ctx, reason || "time_up", { delayMs: delayMs });
@@ -74,6 +74,19 @@
         }, delayMs);
     }
 
+    function isOpenSlide(slide) {
+        return slide.getAttribute("data-time-expired") !== "true";
+    }
+
+    // Vaxtı bitməmiş ilk sual (əvvəlcə cavabsız olan); heç biri qalmayıbsa ``-1``.
+    function firstOpenSlide(ctx) {
+        var slides = Array.from(ctx.slides || []);
+        var unanswered = slides.findIndex(function (slide) {
+            return isOpenSlide(slide) && !ns.progress.isSlideAnswered(slide);
+        });
+        return unanswered >= 0 ? unanswered : slides.findIndex(isOpenSlide);
+    }
+
     function handleQuestionTimerExpiry(ctx, slideElement) {
         ns.timers.stopQuestionTimer(ctx);
         slideElement.setAttribute("data-time-limit", "0");
@@ -83,8 +96,16 @@
         ctx.qTimerContainer.classList.add("danger");
         disableSlideInputs(slideElement);
 
-        if (ctx.currentIndex < ctx.totalSlides - 1) {
-            ns.navigation.showSlide(ctx, ctx.currentIndex + 1);
+        // Sahib 2026-12-24: «əvvəl soruşsun, sonra bitsin» — vaxtı qalan sual varkən imtahan özü təhvil verilmir (əvvəl
+        // son suala baxıb geri qayıdan tələbə ora ikinci dəfə keçən kimi imtahan təsdiqsiz bağlanırdı).
+        var next = Array.from(ctx.slides || []).findIndex(function (slide, index) {
+            return index > ctx.currentIndex && isOpenSlide(slide);
+        });
+        var open = firstOpenSlide(ctx);
+        if (next >= 0) {
+            ns.navigation.showSlide(ctx, next);
+        } else if (open >= 0) {
+            ns.navigation.askTimeUpFinish(ctx, open);
         } else {
             ns.progress.syncMarkedQuestionInput(ctx);
             ns.config.refreshFormCsrfToken(ctx);
