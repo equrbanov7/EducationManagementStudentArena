@@ -261,3 +261,19 @@ class DocumentRetakeChanceTests(MidtermPeriodFixture, TestCase):
         response, data = self.grant(document=pdf("emr.pdf"))
         self.assertEqual(response.status_code, 400, data)
         self.assert_nothing_written()
+
+    def test_reason_and_document_stay_out_of_the_table_but_in_the_audit(self):
+        """Sahib 2026-12-24: yazılan səbəb və sənəd yalnız audit jurnalında qalır."""
+        from apps.audit.models import AuditLog
+
+        self.fail_final()
+        response, data = self.grant(document=pdf("emr-gizli.pdf"), note="Ailə vəziyyətinə görə qərar")
+        self.assertEqual(response.status_code, 200, data)
+        page = self.client_for(self.staff).get(reverse("accounts:profile"), {"section": "exam-chance"})
+        self.assertContains(page, "exch-table")
+        self.assertNotContains(page, "Ailə vəziyyətinə görə qərar")
+        self.assertNotContains(page, "emr-gizli")
+        with bypass_rls():
+            kept = AuditLog.objects.filter(resource_type="exam_chance_grant").latest("created_at").new_values
+        self.assertEqual((kept["note"], kept["document"]), ("Ailə vəziyyətinə görə qərar", "emr-gizli.pdf"))
+        self.assertIn("exam_chance_documents/", kept["document_url"])

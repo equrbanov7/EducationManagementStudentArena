@@ -328,6 +328,7 @@ def _record_one(
             "chance_reason": grant.reason,
             "note": grant.note,
             "document": document_name,
+            "document_url": grant.document.url if grant.document else "",  # cədvəldə yox, yalnız auditdə (2026-12-24)
             "exam_id": grant.exam_id,
             "exam_title": grant.exam_title,
         },

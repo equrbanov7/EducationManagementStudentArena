@@ -78,10 +78,6 @@ def _build_primary_position_label(profile, user_roles):
     «Üzv»/«İstifadəçi» kimi doldurucu YAZILMIR.
     """
 
-    # Sahib 2026-12-24: RİM rəhbərinin adının altında köhnə «Müəllim» yazısı yox, öz rolu durur.
-    head = next((row for row in user_roles or () if row["name"] == ProfileRole.IKT_REHBER), None)
-    if head is not None:
-        return str(head["label"])
     staff_position = (getattr(profile, "staff_position", "") or "").strip()
     if staff_position:
         return staff_position

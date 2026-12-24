@@ -80,7 +80,6 @@ nəticələri ilə (`exam_chance/_roster.html`), işarələnənlərə «Şansı 
           </tr>
         </thead>
         <tbody>
-          {% trans "Sənəd" context "accounts.exam_chance" as exch_doc_label %}
           {% for grant in s.recent_grants %}
           <tr{% if s.can_decide %} class="exch-row--prefill" data-exch-prefill="{{ grant.prefill_url }}"{% endif %}>
             <th scope="row">
@@ -97,8 +96,7 @@ nəticələri ilə (`exam_chance/_roster.html`), işarələnənlərə «Şansı 
             <td>
               <span class="ems-badge ems-badge--{% if grant.is_legacy %}muted{% else %}info{% endif %} ems-badge--wrap">{{ grant.get_reason_display }}</span>
               {% if grant.reference_number %}<span class="exch-ref">№ {{ grant.reference_number }}{% if grant.reference_date %} · {{ grant.reference_date|date:"d.m.Y" }}{% endif %}</span>{% endif %}
-              {% if grant.note %}<span class="exch-ref">{{ grant.note|truncatechars:80 }}</span>{% endif %}
-              {% if grant.document %}<a class="exch-doc" href="{{ grant.document.url }}" target="_blank" rel="noopener"><i class="fas fa-file-lines" aria-hidden="true"></i> {{ grant.document_name|default:exch_doc_label|truncatechars:40 }}</a>{% endif %}
+              {# Sahib 2026-12-24: yazılan səbəb və sənəd burada göstərilmir — yalnız audit jurnalında qalır. #}
             </td>
             <td class="ems-table__num"><span class="ems-badge ems-badge--success">+{{ grant.extra_attempts }}</span></td>
             <td>{{ grant.granted_by_name|default:"—" }}</td>

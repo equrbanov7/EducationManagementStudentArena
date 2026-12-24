@@ -61,7 +61,8 @@ forması serverdə qalır (geri uyğunluq), şablon artıq onu göndərmir.
     <div class="pfx-hero__id">
         {# Sahib 2026-10-26: rəsmi üçlük «Ad Soyad Ata adı» (ata adı yoxdursa «Ad Soyad»). #}
         <h2 class="pfx-hero__name">{{ profile.full_name_with_patronymic|default:user.get_full_name|default:user.username }}</h2>
-        {% if profile.academic_title_display %}
+        {# Sahib 2026-12-24: RİM rəhbərinin adının altında «Müəllim» (elmi ad) yazılmır — yalnız öz rolu. #}
+        {% if profile.academic_title_display and user_roles.0.name != "ikt_rehber" %}
         <p class="pfx-hero__role">{{ profile.academic_title_display }}</p>
         {% endif %}
         <div class="pfx-hero__meta">

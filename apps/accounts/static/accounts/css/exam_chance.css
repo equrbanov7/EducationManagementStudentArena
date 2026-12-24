@@ -56,15 +56,6 @@ th .exch-who {
     margin-top: 2px;
 }
 
-.exch-doc {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ems-sp-1);
-    margin-top: 2px;
-    font-size: var(--ems-fs-xs);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
 
 .exch-file {
     padding-block: 6px;

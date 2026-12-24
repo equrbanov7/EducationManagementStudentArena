@@ -100,8 +100,9 @@ class ExamChanceDocumentTest(RetakeBase):
         self.assertEqual(logs[0].document_name, "emr-45.pdf")
 
         page = self._section()
-        self.assertIn(logs[0].document.url, page)  # «Son verilən» cədvəlində sənəd linki
-        self.assertIn("emr-45.pdf", page)
+        # Sahib 2026-12-24: sənəd «Son verilən» cədvəlində deyil, yalnız audit jurnalındadır.
+        self.assertNotIn(logs[0].document.url, page)
+        self.assertNotIn("emr-45.pdf", page)
 
     def test_document_access_policy(self):
         self._post(student_ids=[str(self.student.pk)], document=pdf())
