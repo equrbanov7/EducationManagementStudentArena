@@ -482,6 +482,20 @@ class EntryRule:
             return LOCK_BACKDATED if self.now > cut else ""
         return LOCK_EMPTY if empty_expired(lesson, now=self.now, window=self.empty_window) else ""
 
+    def entry_until(self, lesson):
+        """Boş xananın sərbəst yazma müddətinin SON anı (hədd yoxdursa ``None``) — səhifə açıq qalıb müddət bitəndə
+        səbəb qeyddən əvvəl soruşulsun (sahib 2026-12-24, journal_reason_gate.js). :meth:`block_reason` ilə eyni hədlər.
+        """
+        cuts = []
+        if self.activation_window is not None:
+            cuts.append(activation_start(lesson) + self.activation_window)
+        backdated = backdated_deadline(lesson, window=self.backdated_window)
+        if backdated is not None:
+            cuts.append(backdated)
+        elif self.empty_window is not None:
+            cuts.append(empty_deadline(lesson, window=self.empty_window))
+        return min(cuts, default=None)
+
     def empty_locked(self, lesson) -> bool:
         return bool(self.empty_lock_code(lesson))
 

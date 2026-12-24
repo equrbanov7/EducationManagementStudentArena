@@ -347,6 +347,8 @@ def _unlock_grid(journal, *, journal_locked, override=False) -> None:
         meta["entry_reason"] = not meta.get("passive") and bool(
             journal_locked or entry_rule.block_reason(meta["lesson"])
         )
+        until = None if meta["entry_reason"] or meta.get("passive") else entry_rule.entry_until(meta["lesson"])
+        meta["entry_until"] = int(until.timestamp()) if until is not None else ""
         meta["editable"] = True
         meta["markable"] = not meta.get("passive")  # «Passiv» dərsə xana yazılmır (sahib 2026-11-14)
     for row in journal.get("rows", []):

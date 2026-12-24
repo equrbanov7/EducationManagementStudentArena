@@ -460,7 +460,7 @@
     }
 
     var api = { reverting: function () { return reverting; }, text: text, tick: tick, lock: lock, revert: revert, refuse: refuse, selectValue: selectValue,
-        toast: toast, notify: notify, remember: remember, replay: replay, suffix: suffix, elapsed: elapsed, stamp: stamp, update: update, arm: arm, guard: guard, soon: soon, syncClock: syncClock };
+        toast: toast, notify: notify, remember: remember, replay: replay, suffix: suffix, elapsed: elapsed, stamp: stamp, update: update, arm: arm, guard: guard, soon: soon, syncClock: syncClock, serverNow: serverNow };
     window.EMSJournalCellLock = api;
 
     if (window.EMSReady && window.EMSDelegate) {

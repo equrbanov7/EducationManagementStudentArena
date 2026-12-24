@@ -93,7 +93,7 @@ yol kimi qalır. Bax journal_grid_autosave.js + apps/registrar/journal_autosave.
                             {% for lm in journal.lesson_meta %}
                             <th class="jd2-th-lesson {% if lm.is_today %}is-today{% endif %}{% if not lm.editable %} jd2-th-lesson--locked{% endif %}{% if academic_rules.off_schedule_flag and lm.lesson.off_schedule_reason %} is-offsched{% endif %}{% if lm.passive %} is-passive{% endif %}"
                                 id="jd-lesson-{{ lm.lesson.id }}"{% if can_edit and not correction_mode %} data-jd-end="{{ lm.lesson|jd_end_ts }}"{% with jd_open=lm.lesson|jd_open_ts %}{% if jd_open %} data-jd-open="{{ jd_open }}"{% endif %}{% endwith %}{% endif %}
-                                {% if lm.entry_reason %}data-jd-entry-reason{% endif %}
+                                {% if lm.entry_reason %}data-jd-entry-reason{% elif lm.entry_until %}data-jd-entry-until="{{ lm.entry_until|stringformat:'d' }}"{% endif %}
                                 data-jd-hint-col="{{ lm.lesson.date|date:'d.m.Y' }} · {{ lm.lesson.get_kind_display }}"
                                 title="{% if lm.passive %}{% trans 'Passiv dərs — müəllimin keçirilmiş saatına, həddə və dərs yükünə daxil deyil; xana yazılmır' context 'registrar.passive_lessons' %} · {% endif %}{{ lm.lesson.get_kind_display }}{% if lm.lesson.display_topic %} — {{ lm.lesson.display_topic }}{% endif %}{% if lm.lesson.start_time %} · {{ lm.lesson.start_time|time:'H:i' }}{% endif %}{% if academic_rules.off_schedule_flag and lm.lesson.off_schedule_reason %} · {% trans 'cədvəldən kənar' context 'registrar.journal_activation' %}: {{ lm.lesson.off_schedule_reason }}{% endif %}">
                                 {% if not lm.editable or show_lesson_timing %}

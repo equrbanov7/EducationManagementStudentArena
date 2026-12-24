@@ -373,6 +373,8 @@ class OnMarksTest(_Base):
         head = {pk: html.split(f'id="jd-lesson-{pk}"', 1)[1].split(">", 1)[0] for pk in (self.old.id, today.id)}
         self.assertIn("data-jd-entry-reason", head[self.old.id])
         self.assertNotIn("data-jd-entry-reason", head[today.id])
+        self.assertIn("data-jd-entry-until", head[today.id])  # müddət səhifə açıq ikən bitəndə də səbəb soruşulur
+        self.assertNotIn("data-jd-entry-until", head[self.old.id])
         self.assertIn("jd2-fe-notice", html)
         self.assertIn("journal_reason_gate.js", html)
         with bypass_rls():

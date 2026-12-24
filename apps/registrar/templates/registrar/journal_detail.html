@@ -408,7 +408,7 @@
     {# Kilidli xana (15 dəq. / köçürülmüş) → «RİM-ə müraciət edib təqdimat yazın» dialoqu (sahib 2026-10-25). #}
     <script src="{% static 'registrar/js/journal_mark_lock.js' %}?v=20261218-reason"></script>
     {# Kilid anı canlı (sahib 2026-12-07): vaxtı keçən xana kilidlənir, mətn «… yazmısınız, N dəqiqə keçib». #}
-    <script src="{% static 'registrar/js/journal_cell_lock_timer.js' %}?v=20261223-2"></script>
+    <script src="{% static 'registrar/js/journal_cell_lock_timer.js' %}?v=20261224-1"></script>
     {# Bir neçə vərəqdə açıq jurnal: kilidə düşməzdən əvvəl təzə məlumat, digər vərəqlər yenilənir (sahib 2026-12-08). #}
     <script src="{% static 'registrar/js/journal_form_guard.js' %}?v=20261223-2"></script>{# avtomatik yazılmayan formalar (sahib 2026-12-23) #}
     <script src="{% static 'registrar/js/journal_tab_sync.js' %}?v=20261223-2"></script>
@@ -422,7 +422,7 @@
     <script src="{% static 'registrar/js/journal_grid_autosave.js' %}?v=20261224-3"></script>
     <script src="{% static 'registrar/js/journal_savebar.js' %}?v=20261223-7"></script>
     <script src="{% static 'registrar/js/journal_export_guard.js' %}?v=20261224-1"></script>
-    {% if full_edit_active %}<script src="{% static 'registrar/js/journal_full_edit.js' %}?v=20261224-1"></script><script src="{% static 'registrar/js/journal_reason_gate.js' %}?v=20261224-1"></script><script src="{% static 'registrar/js/journal_unwritten_banner.js' %}?v=20261224-1"></script>{% endif %}
+    {% if full_edit_active %}<script src="{% static 'registrar/js/journal_full_edit.js' %}?v=20261224-1"></script><script src="{% static 'registrar/js/journal_reason_gate.js' %}?v=20261224-2"></script><script src="{% static 'registrar/js/journal_unwritten_banner.js' %}?v=20261224-1"></script>{% endif %}
     {# İkiqat göndəriş qapısı — ayrı fayl (QA P3-11). #}
     <script src="{% static 'registrar/js/journal_submit_guard.js' %}?v=20261224-2"></script>
     <script src="{% static 'registrar/js/correction_history.js' %}?v=20260831-excuse" nonce="{{ request.csp_nonce }}"></script>

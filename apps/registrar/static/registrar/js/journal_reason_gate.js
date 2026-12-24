@@ -3,7 +3,9 @@
    Səbəb tələb edən xanada (`th[data-jd-entry-reason]` — köhnə dərsin boş xanası; `[data-jd-reason]` — bağlı jurnal /
    kilidli xana; dolu xananın «—» edilməsi) müəllim dəyər seçəndə xana DƏRHAL əvvəlki dəyərinə qayıdır və səbəb
    pəncərəsi açılır: seçim nə göndərilir, nə qaralamaya düşür. Səbəb yazılanda seçilənlər xanalara qoyulur və adi
-   avtomatik yazı ilə gedir; yazılmasa heç nə dəyişmir və bu açıq deyilir. Səbəb bu səhifədə bir dəfə yazılıbsa
+   avtomatik yazı ilə gedir; yazılmasa heç nə dəyişmir və bu açıq deyilir. Sərbəst müddət səhifə açıq ikən bitəndə də
+   (`th[data-jd-entry-until]` — son an, epoch saniyə; məs. keçmiş tarixə əlavə olunmuş dərsin 2 saatı) belədir: əvvəl
+   müəllim ard-arda yazır, qeydlər isə qəbul olunmurdu. Səbəb bu səhifədə bir dəfə yazılıbsa
    yenidən soruşulmur. Qapı yalnız UX-dir — server səbəbsiz yazını onsuz da qəbul etmir (journal_full_edit.js 409 yolu:
    səhifə açıq qalıb dərsin vaxtı keçəndə və bərpa olunan köhnə qaralamada işləyir). */
 (function () {
@@ -23,11 +25,20 @@
         return !!((lock && lock.reverting && lock.reverting()) || (vault && vault.placing && vault.placing()));
     }
 
+    var EARLY_MS = 3000; // göndəriş yolda ikən müddət bitməsin
+
+    function expired(form, head) {
+        var until = Number(head.getAttribute("data-jd-entry-until")) || 0;
+        var lock = window.EMSJournalCellLock;
+        var now = lock && lock.serverNow ? lock.serverNow(form) : Date.now();
+        return until > 0 && now + EARLY_MS > until * 1000;
+    }
+
     function needsReason(form, select, saved) {
         if (select.value === saved) return false;
         if (select.value === "" || select.closest("[data-jd-reason]")) return true;
         var head = document.getElementById("jd-lesson-" + select.getAttribute("data-lesson"));
-        return saved === "" && !!head && head.hasAttribute("data-jd-entry-reason");
+        return saved === "" && !!head && (head.hasAttribute("data-jd-entry-reason") || expired(form, head));
     }
 
     function put(select, value) {

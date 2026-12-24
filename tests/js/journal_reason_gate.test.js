@@ -165,6 +165,26 @@ test("a stray click on the backdrop keeps the question and the choice", () => {
     assert.equal(p.selects[1].value, "ie");
 });
 
+test("the free time runs out while the page is open: the reason is asked first from then on", () => {
+    const p = page({ orig: true });
+    let now = 1_000_000_000;
+    p.window.EMSJournalCellLock = { serverNow: () => now, toast: () => {} };
+    p.doc.getElementById("jd-lesson-L2").setAttribute("data-jd-entry-until", String((now + 60_000) / 1000));
+    p.choose(2, "ie");
+    assert.equal(open(p), false, "still free");
+    p.choose(2, "");
+    if (open(p)) click(p, "cancel");
+    const q = page({ orig: true });
+    q.window.EMSJournalCellLock = { serverNow: () => now, toast: () => {} };
+    q.doc.getElementById("jd-lesson-L2").setAttribute("data-jd-entry-until", String((now + 60_000) / 1000));
+    now += 61_000;
+    q.choose(2, "ie");
+    q.tick(5000);
+    assert.equal(open(q), true);
+    assert.equal(q.selects[2].value, "");
+    assert.equal(q.calls.length, 0);
+});
+
 test("several cells at once (bulk) are asked about once and written together", () => {
     const p = page({ orig: true });
     p.doc.querySelector('[id="jd-lesson-L2"]').setAttribute("data-jd-entry-reason", "");
