@@ -137789,3 +137789,35 @@ msgstr "Bal yazmaq müvəqqəti dayandırıldı. Səhifəni bağlamayın: intern
 msgctxt "registrar.exam_score_offline"
 msgid "İnternet qayıtdı"
 msgstr "İnternet qayıtdı"
+
+msgctxt "exams.zero_result"
+msgid "Səbəb: {reason}"
+msgstr "Səbəb: {reason}"
+
+msgctxt "exams.zero_result"
+msgid "Tələbə imtahandan çıxarılıb — rəsmi nəticəsi 0 bal qalır."
+msgstr "Tələbə imtahandan çıxarılıb — rəsmi nəticəsi 0 bal qalır."
+
+msgctxt "exams.zero_result"
+msgid "«{exam}» imtahanında nəzarətçi sizi imtahandan çıxardığı üçün balınız 0-dır."
+msgstr "«{exam}» imtahanında nəzarətçi sizi imtahandan çıxardığı üçün balınız 0-dır."
+
+msgctxt "exams.zero_result"
+msgid "«{exam}» imtahanının nəticəsi ləğv olunduğu üçün balınız 0-dır."
+msgstr "«{exam}» imtahanının nəticəsi ləğv olunduğu üçün balınız 0-dır."
+
+msgctxt "exams.zero_result"
+msgid "İmtahan nəticəniz ləğv edildi — 0 bal"
+msgstr "İmtahan nəticəniz ləğv edildi — 0 bal"
+
+msgctxt "exams.zero_result"
+msgid "İmtahandan çıxarıldınız — nəticəniz 0 bal"
+msgstr "İmtahandan çıxarıldınız — nəticəniz 0 bal"
+
+msgctxt "exams.zero_result"
+msgid "İmtahandan çıxarılıb — 0 bal"
+msgstr "İmtahandan çıxarılıb — 0 bal"
+
+msgctxt "registrar.journal"
+msgid "ad, istifadəçi adı və ya FİN…"
+msgstr "ad, istifadəçi adı və ya FİN…"

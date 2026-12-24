@@ -83,7 +83,7 @@ def journal_list_context(user, request=None) -> dict:
     Python-da süzülürdü (İKT rəhbəri görünüşündə 1.96 s / 32 sorğu)."""
     from apps.registrar import journal_list_query as jlq
     from apps.registrar import journal_list_schedule as jls
-    from apps.registrar import journal_shares, teacher_journal_list
+    from apps.registrar import journal_list_student, journal_shares, teacher_journal_list
     from apps.registrar.journal_list_scope import journal_list_base
     from apps.registrar.models import SlotKind
 
@@ -186,6 +186,7 @@ def journal_list_context(user, request=None) -> dict:
         qs, selected_group = filter_group(qs, group_pk, within=base_qs)
     # Fakültə = qrupun alt-ağacı; kafedra = müəllim/fənn/qrup (bax `jlq.apply_unit_filters`).
     qs, selected_faculty, selected_dept = jlq.apply_unit_filters(qs, organization, selected_faculty, selected_dept)
+    qs, student_context = journal_list_student.apply(qs, request, base_qs=base_qs, is_broad=is_broad)
     if query:
         qs = jlq.apply_text_query(qs, query)
 
@@ -212,12 +213,10 @@ def journal_list_context(user, request=None) -> dict:
     # "Sıfırla" yalnız istifadəçi filtri varsa (avto-seçilmiş cari semestr default-dur).
     has_filters = any(
         [
-            explicit_filter,
-            selected_kind,
-            selected_teacher,
-            selected_group,
-            selected_faculty,
-            selected_dept,
+            explicit_filter or selected_kind,
+            selected_teacher or selected_group,
+            selected_faculty or selected_dept,
+            student_context["journal_selected_student"],
             query,
         ]
     )
@@ -295,6 +294,7 @@ def journal_list_context(user, request=None) -> dict:
         "journal_departments": dept_choices,
         "journal_selected_department": selected_dept,
         "journal_query": query,
+        **student_context,
         # Searchable-picker preselection üçün cari seçimin adı (AJAX picker setValue).
         "journal_selected_teacher_label": _sel_label(teacher_choices, selected_teacher, kind="teacher"),
         "journal_selected_group_label": _sel_label(group_choices, selected_group, kind="unit"),

@@ -281,6 +281,7 @@ def _row(attempt):
     teacher = exam.author.get_full_name() or exam.author.username if exam.author_id else ""
     intervention = getattr(attempt, "exam_intervention", None)
     removed = bool(intervention and intervention.get("is_terminal"))
+    zeroed = bool(intervention and intervention.get("is_annulled"))  # rəsmi nəticə 0 (sahib 2026-12-24)
     return {
         "attempt_id": attempt.id,
         "exam_slug": exam.slug,
@@ -293,8 +294,8 @@ def _row(attempt):
         "exam": exam.title,
         "subject": (f"{subject.code} — {subject.name}" if subject else ""),
         "type": exam.get_exam_type_extended_display() if exam.exam_type_extended else "",
-        "percentage": (result.percentage_display if result else ""),
-        "score": (f"{result.score}/{result.max_score}" if result else ""),
+        "percentage": ("0" if zeroed else result.percentage_display) if result else "",
+        "score": (f"{0 if zeroed else result.score}/{result.max_score}" if result else ""),
         "status": attempt.get_status_display(),
         # İmtahandan uzaqlaşdırılmış tələbə cədvəldə qırmızı görünsün + səbəb.
         "removed": removed,

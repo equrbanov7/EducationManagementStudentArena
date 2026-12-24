@@ -319,6 +319,11 @@ def teacher_stop_attempt(attempt, teacher, reason="", action="removed"):
         },
     )
 
+    if action == "removed":  # texniki dayandırma cəza deyil
+        from .zero_result import notify_zero_result
+
+        notify_zero_result(attempt, display_reason)
+
     # Qovulan tələbə → elektron jurnalda avtomatik F (0 bal). Körpü yuxarıdakı
     # ``mark_finished`` çağırışında planlanır (supervision_status ondan ƏVVƏL
     # "removed" olduğu üçün 0 bal yazılır).

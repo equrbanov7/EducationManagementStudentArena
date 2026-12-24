@@ -138676,3 +138676,35 @@ msgstr "Score entry is paused. Do not close the page: it will open by itself as 
 msgctxt "registrar.exam_score_offline"
 msgid "İnternet qayıtdı"
 msgstr "The internet is back"
+
+msgctxt "exams.zero_result"
+msgid "Səbəb: {reason}"
+msgstr "Reason: {reason}"
+
+msgctxt "exams.zero_result"
+msgid "Tələbə imtahandan çıxarılıb — rəsmi nəticəsi 0 bal qalır."
+msgstr "The student was removed from the exam — the official result stays 0."
+
+msgctxt "exams.zero_result"
+msgid "«{exam}» imtahanında nəzarətçi sizi imtahandan çıxardığı üçün balınız 0-dır."
+msgstr "The invigilator removed you from the exam «{exam}», so your score is 0."
+
+msgctxt "exams.zero_result"
+msgid "«{exam}» imtahanının nəticəsi ləğv olunduğu üçün balınız 0-dır."
+msgstr "The result of the exam «{exam}» was annulled, so your score is 0."
+
+msgctxt "exams.zero_result"
+msgid "İmtahan nəticəniz ləğv edildi — 0 bal"
+msgstr "Your exam result was annulled — 0 points"
+
+msgctxt "exams.zero_result"
+msgid "İmtahandan çıxarıldınız — nəticəniz 0 bal"
+msgstr "You were removed from the exam — your result is 0"
+
+msgctxt "exams.zero_result"
+msgid "İmtahandan çıxarılıb — 0 bal"
+msgstr "Removed from the exam — 0 points"
+
+msgctxt "registrar.journal"
+msgid "ad, istifadəçi adı və ya FİN…"
+msgstr "name, username or FIN…"

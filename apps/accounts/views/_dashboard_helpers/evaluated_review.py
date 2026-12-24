@@ -99,7 +99,22 @@ def fill_evaluated_test_scores(items):
             item["score_display"] = f"{_format_score_display(attempt.teacher_score)} / {max_score}"
             item["score_percent_display"] = f"{_format_score_display(percent)}%"
             item["score_tone"] = _percent_tone(percent)
+    _zero_removed_scores(items)
     return items
+
+
+def _zero_removed_scores(items):
+    """İmtahandan çıxarılan / nəticəsi ləğv edilən cəhd siyahıda da 0-dır (sahib 2026-12-24)."""
+    from apps.exams.public import attach_attempt_interventions
+
+    rows = [item for item in items if getattr(item.get("attempt"), "supervision_status", "") == "removed"]
+    attach_attempt_interventions([item["attempt"] for item in rows])
+    for item in rows:
+        if item["attempt"].exam_intervention.get("is_annulled"):
+            _raw, slash, max_score = str(item["score_display"]).partition(" / ")
+            item["score_display"] = f"0{slash}{max_score}"
+            item["score_percent_display"] = "0%"
+            item["score_tone"] = _percent_tone(0)
 
 
 def fill_evaluated_checkers(items):

@@ -304,6 +304,8 @@ def teacher_check_attempt(request, slug, attempt_id):
             ManualGradingWindowClosed,
             apply_manual_grading,
         )
+        from apps.exams.services.supervision.interventions import get_attempt_intervention
+        from apps.exams.services.supervision.zero_result import is_zeroed, notify_zero_result
         from apps.notifications.public import notify_student_about_feedback
 
         if request.POST.get("finish_review") == "1":
@@ -337,7 +339,15 @@ def teacher_check_attempt(request, slug, attempt_id):
             )
             return redirect(request.get_full_path())
 
-        if grading_changed:
+        if is_zeroed(attempt):
+            # Çıxarılan tələbəyə «yoxlanıldı» yox, «0 bal + səbəb» gedir (sahib 2026-12-24).
+            intervention = get_attempt_intervention(attempt)
+            annulled = intervention["action"] == "annulled"
+            notify_zero_result(attempt, intervention["reason"], annulled=annulled, once=True)
+            messages.info(
+                request, pgettext("exams.zero_result", "Tələbə imtahandan çıxarılıb — rəsmi nəticəsi 0 bal qalır.")
+            )
+        elif grading_changed:
             notify_student_about_feedback(
                 task=exam,
                 student=attempt.user,

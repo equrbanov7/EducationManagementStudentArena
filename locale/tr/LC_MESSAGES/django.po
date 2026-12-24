@@ -137688,3 +137688,35 @@ msgstr "Not girişi geçici olarak durduruldu. Sayfayı kapatmayın: internet ge
 msgctxt "registrar.exam_score_offline"
 msgid "İnternet qayıtdı"
 msgstr "İnternet geri geldi"
+
+msgctxt "exams.zero_result"
+msgid "Səbəb: {reason}"
+msgstr "Sebep: {reason}"
+
+msgctxt "exams.zero_result"
+msgid "Tələbə imtahandan çıxarılıb — rəsmi nəticəsi 0 bal qalır."
+msgstr "Öğrenci sınavdan çıkarıldı — resmî sonucu 0 puan kalıyor."
+
+msgctxt "exams.zero_result"
+msgid "«{exam}» imtahanında nəzarətçi sizi imtahandan çıxardığı üçün balınız 0-dır."
+msgstr "Gözetmen sizi «{exam}» sınavından çıkardığı için puanınız 0."
+
+msgctxt "exams.zero_result"
+msgid "«{exam}» imtahanının nəticəsi ləğv olunduğu üçün balınız 0-dır."
+msgstr "«{exam}» sınavının sonucu iptal edildiği için puanınız 0."
+
+msgctxt "exams.zero_result"
+msgid "İmtahan nəticəniz ləğv edildi — 0 bal"
+msgstr "Sınav sonucunuz iptal edildi — 0 puan"
+
+msgctxt "exams.zero_result"
+msgid "İmtahandan çıxarıldınız — nəticəniz 0 bal"
+msgstr "Sınavdan çıkarıldınız — sonucunuz 0 puan"
+
+msgctxt "exams.zero_result"
+msgid "İmtahandan çıxarılıb — 0 bal"
+msgstr "Sınavdan çıkarıldı — 0 puan"
+
+msgctxt "registrar.journal"
+msgid "ad, istifadəçi adı və ya FİN…"
+msgstr "ad, kullanıcı adı veya FİN…"

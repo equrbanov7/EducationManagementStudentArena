@@ -23,6 +23,7 @@ window.EMSReady(function () {
     var U = {
         faculty: form.dataset.facultyUrl, department: form.dataset.departmentUrl,
         group: form.dataset.groupUrl, teacher: form.dataset.teacherUrl,
+        student: form.dataset.studentUrl,
     };
     var emptyText = form.dataset.emptyText || "";
     var PRE = {};
@@ -85,8 +86,13 @@ window.EMSReady(function () {
     var teacher = create("teacher", {
         url: U.teacher, onChange: function () { submitFor("teacher", teacher); },
     });
+    // Tələbə (sahib 2026-12-24): olduğu bütün jurnallar — öz qrupu, alt qrup, dil səviyyə qrupu.
+    var student = create("student", {
+        url: U.student, onChange: function () { submitFor("student", student); },
+    });
     // Cari seçimi göstər (setValue emit edir → initializing bayrağı submit-i saxlayır).
     function pre(pick, name) { var d = PRE[name]; if (pick && d && d.id) { pick.setValue(d.id, d.label || d.id); } }
     pre(faculty, "faculty"); pre(dept, "department"); pre(group, "group"); pre(teacher, "teacher");
+    pre(student, "student");
     initializing = false;
 });

@@ -24,6 +24,7 @@ from . import (
     journal_history,
     journal_lesson_lookup,
     journal_list_lookup,
+    journal_list_student,
     journal_list_unit_lookup,
     journal_master_history,
     journal_reviewed_history,
@@ -64,6 +65,7 @@ urlpatterns = [
     path("yazilmamis/emel/", journal_unwritten_views.action, name="journal_unwritten_action"),
     # Siyahının «MÜƏLLİM» axtarışlı seçicisi — siyahı ilə EYNİ əhatə (journal_list_scope, 2026-10-29).
     path("axtaris/muellim/", journal_list_lookup.teacher_search, name="journal_list_teachers"),
+    path("axtaris/telebe/", journal_list_student.student_search, name="journal_list_students"),
     path("axtaris/fakulte/", journal_list_unit_lookup.faculty_search, name="journal_list_faculties"),
     path("axtaris/kafedra/", journal_list_unit_lookup.department_search, name="journal_list_departments"),
     path("axtaris/qrup/", journal_list_unit_lookup.group_search, name="journal_list_groups"),

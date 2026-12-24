@@ -25,6 +25,8 @@ from django.utils import timezone
 from django.utils.translation import pgettext
 
 from apps.exams.models import ExamRoomComputer, SupervisionIncident
+from apps.exams.services.supervision.interventions import attach_attempt_interventions
+from apps.exams.services.supervision.zero_result import is_zeroed
 from apps.organizations.models import OrgUnit
 from apps.registrar.models import StudentAcademicRecord
 
@@ -113,6 +115,15 @@ def _person(user) -> str:
     if not user:
         return ""
     return (user.get_full_name() or "").strip() or user.username
+
+
+def _score_cell(attempt):
+    """Çıxarılan / nəticəsi ləğv edilən tələbənin balı hesabatda da 0-dır (sahib 2026-12-24)."""
+    if attempt is None:
+        return ""
+    if is_zeroed(attempt):
+        return 0
+    return "" if attempt.teacher_score is None else attempt.teacher_score
 
 
 def _duration_minutes(started, finished) -> str:
@@ -268,6 +279,7 @@ def _collect(organization, tickets):
     # Zal nəzarətçiləri (M2M) — zal başına bir dəfə.
     invigilators = {}
     rows = []
+    attach_attempt_interventions([ticket.attempt for ticket in tickets if ticket.attempt_id])
     for ticket in tickets:
         session = ticket.session
         room = session.room if session else None
@@ -327,7 +339,7 @@ def _collect(organization, tickets):
                     _fmt_dt(ticket.completed_at),
                     _duration_minutes(ticket.started_at, ticket.completed_at),
                     status_labels.get(ticket.status, ticket.get_status_display()),
-                    attempt.teacher_score if attempt is not None and attempt.teacher_score is not None else "",
+                    _score_cell(attempt),
                     attempt.correct_count if attempt is not None else "",
                     attempt.wrong_count if attempt is not None else "",
                     violation_count,

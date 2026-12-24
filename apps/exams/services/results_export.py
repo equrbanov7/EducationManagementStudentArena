@@ -185,6 +185,7 @@ def exam_attempt_rows(attempts, *, group_lookup=None, now=None) -> dict[int, dic
             "kind": exam.get_exam_type_display(),
             "category": exam.get_exam_type_extended_display() if exam.exam_type_extended else "",
             **numbers[attempt.id],
+            **({"score": 0, "percent": 0, "appeal_bonus": 0} if intervention.get("is_annulled") else {}),
             "checked_by": checkers.get(attempt.id, ""),
             "checked_at": attempt.teacher_checked_at,
             "started_at": attempt.started_at,

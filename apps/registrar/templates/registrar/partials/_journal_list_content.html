@@ -49,6 +49,7 @@ başlığı artıq <h1> verdiyi üçün embed-də <h2>-yə enilir.{% endcomment 
           data-department-url="{% url 'registrar:journal_list_departments' %}"
           data-group-url="{% url 'registrar:journal_list_groups' %}"
           data-teacher-url="{% url 'registrar:journal_list_teachers' %}"
+          data-student-url="{% url 'registrar:journal_list_students' %}"
           data-empty-text="{% trans 'Nəticə tapılmadı' %}">
         {% include "registrar/partials/_journal_teacher_view.html" %}
         <label class="jl-f jl-f--xs {% if journal_selected_year %}is-set{% endif %}">
@@ -101,11 +102,18 @@ başlığı artıq <h1> verdiyi üçün embed-də <h2>-yə enilir.{% endcomment 
             {% trans "müəllim axtar…" as jl_teacher_ph %}
             {% include "accounts/profile/sections/_searchable_picker.html" with prefix="jl" hook="jl-teacher" placeholder=jl_teacher_ph %}
         </div>
+        <div class="jl-f {% if journal_selected_student %}is-set{% endif %}">
+            <span class="jl-f__label">{% trans "TƏLƏBƏ" context "registrar.journal" %}</span>
+            <input type="hidden" name="student" value="{{ journal_selected_student }}" data-jl-hidden="student">
+            {% trans "ad, istifadəçi adı və ya FİN…" context "registrar.journal" as jl_student_ph %}
+            {% include "accounts/profile/sections/_searchable_picker.html" with prefix="jl" hook="jl-student" placeholder=jl_student_ph %}
+        </div>
         <script type="application/json" data-jl-preselect>{
             "faculty": {"id": "{{ journal_selected_faculty|escapejs }}", "label": "{{ journal_selected_faculty_label|escapejs }}"},
             "department": {"id": "{{ journal_selected_department|escapejs }}", "label": "{{ journal_selected_department_label|escapejs }}"},
             "group": {"id": "{{ journal_selected_group|escapejs }}", "label": "{{ journal_selected_group_label|escapejs }}"},
-            "teacher": {"id": "{{ journal_selected_teacher|escapejs }}", "label": "{{ journal_selected_teacher_label|escapejs }}"}
+            "teacher": {"id": "{{ journal_selected_teacher|escapejs }}", "label": "{{ journal_selected_teacher_label|escapejs }}"},
+            "student": {"id": "{{ journal_selected_student|escapejs }}", "label": "{{ journal_selected_student_label|escapejs }}"}
         }</script>
         <label class="jl-f jl-f--grow">
             <span class="jl-f__label">{% trans "AXTARIŞ" context "registrar.journal" %}</span>

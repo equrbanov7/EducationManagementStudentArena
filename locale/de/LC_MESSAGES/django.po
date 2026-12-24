@@ -140569,3 +140569,35 @@ msgstr "Die Punkteeingabe ist pausiert. Schließen Sie die Seite nicht: Sie öff
 msgctxt "registrar.exam_score_offline"
 msgid "İnternet qayıtdı"
 msgstr "Das Internet ist wieder da"
+
+msgctxt "exams.zero_result"
+msgid "Səbəb: {reason}"
+msgstr "Grund: {reason}"
+
+msgctxt "exams.zero_result"
+msgid "Tələbə imtahandan çıxarılıb — rəsmi nəticəsi 0 bal qalır."
+msgstr "Die Person wurde von der Prüfung ausgeschlossen — das offizielle Ergebnis bleibt 0 Punkte."
+
+msgctxt "exams.zero_result"
+msgid "«{exam}» imtahanında nəzarətçi sizi imtahandan çıxardığı üçün balınız 0-dır."
+msgstr "Die Aufsicht hat Sie von der Prüfung «{exam}» ausgeschlossen, daher haben Sie 0 Punkte."
+
+msgctxt "exams.zero_result"
+msgid "«{exam}» imtahanının nəticəsi ləğv olunduğu üçün balınız 0-dır."
+msgstr "Das Ergebnis der Prüfung «{exam}» wurde annulliert, daher haben Sie 0 Punkte."
+
+msgctxt "exams.zero_result"
+msgid "İmtahan nəticəniz ləğv edildi — 0 bal"
+msgstr "Ihr Prüfungsergebnis wurde annulliert — 0 Punkte"
+
+msgctxt "exams.zero_result"
+msgid "İmtahandan çıxarıldınız — nəticəniz 0 bal"
+msgstr "Sie wurden von der Prüfung ausgeschlossen — Ergebnis: 0 Punkte"
+
+msgctxt "exams.zero_result"
+msgid "İmtahandan çıxarılıb — 0 bal"
+msgstr "Von der Prüfung ausgeschlossen — 0 Punkte"
+
+msgctxt "registrar.journal"
+msgid "ad, istifadəçi adı və ya FİN…"
+msgstr "Name, Benutzername oder FIN…"

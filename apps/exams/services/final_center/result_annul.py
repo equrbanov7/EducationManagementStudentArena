@@ -289,6 +289,10 @@ def annul_attempt_result(
         )
     if sync_journal:
         _sync_journal(attempt, by)  # 0 bal (qovulma qaydası)
+    from apps.exams.services.supervision.zero_result import notify_zero_result
+
+    removed = reason_key == ANNUL_REMOVED
+    notify_zero_result(attempt, note if removed else display_reason(annulment), annulled=not removed)
     return True
 
 

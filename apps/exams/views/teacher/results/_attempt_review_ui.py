@@ -21,6 +21,7 @@ from django.utils.translation import pgettext
 
 from apps.exams.services.question_snapshot import exam_letter, exam_order_options
 from apps.exams.services.result_calculation import answer_scoring_keys
+from apps.exams.services.supervision.zero_result import is_zeroed
 
 CTX = "exams.attempt_review"
 
@@ -178,6 +179,10 @@ def build_summary(qa_list, *, exam, attempt, test_result, effective_score_info, 
             else ("warning", pgettext(CTX, "Yoxlanılmayıb"))
         )
         segments = ("correct", "partial", "wrong", "unanswered", "ungraded")
+    if is_zeroed(attempt):  # çıxarılıb / ləğv olunub — rəsmi nəticə 0 (xam bal sualların yanında qalır)
+        graded, percent, appeal_applied = True, 0.0, False
+        score_text = f"0 / {score_text.split(' / ')[-1]}" if " / " in score_text else "0"
+        status = ("danger", pgettext("exams.zero_result", "İmtahandan çıxarılıb — 0 bal"))
     total = len(qa_list) or 1
     return {
         "is_test": is_test,
