@@ -241,6 +241,9 @@ class RimHeadShowsOneRoleTest(TestCase):
         self.assertIn("teacher", user.get_all_roles())
         names = [row["name"] for row in _build_effective_user_roles(user, user.profile)]
         self.assertEqual(names, ["ikt_rehber"])
+        user.profile.staff_position = "Müəllim"
+        roles = _build_effective_user_roles(user, user.profile)
+        self.assertEqual(_build_primary_position_label(user.profile, roles), str(roles[0]["label"]))
         self.assertEqual(Membership.objects.filter(user=user, is_active=True).count(), 3)
 
     def test_the_role_is_never_given_automatically(self):
