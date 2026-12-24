@@ -137717,6 +137717,7 @@ msgctxt "exams.zero_result"
 msgid "İmtahandan çıxarılıb — 0 bal"
 msgstr "Sınavdan çıkarıldı — 0 puan"
 
+
 msgctxt "registrar.journal"
-msgid "ad, istifadəçi adı və ya FİN…"
-msgstr "ad, kullanıcı adı veya FİN…"
+msgid "tələbə axtar…"
+msgstr "öğrenci ara…"

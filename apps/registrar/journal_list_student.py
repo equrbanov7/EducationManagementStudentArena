@@ -20,12 +20,14 @@ from django.views.decorators.http import require_GET
 from core.person_names import person_label
 from core.search_text import tolerant_q
 
-from .journal_list_lookup import _NAME_FIELDS, _bounds
+from .journal_list_lookup import _bounds
 from .journal_list_query import int_or_none
 from .journal_list_scope import journal_list_base
 from .models import Enrollment
 
 _FIN_LENGTH = 7
+_FIN_USERNAME = "st.fin."
+_PERSON_FIELDS = ("first_name", "last_name", "profile__patronymic")
 
 
 def _enrollments():
@@ -33,12 +35,19 @@ def _enrollments():
 
 
 def _label(user) -> str:
-    return f"{person_label(user)} · {user.username}"
+    """«Soyad Ad Ata adı · istifadəçi adı»; istifadəçi adı FİN-dən qurulubsa göstərilmir."""
+    label = person_label(user)
+    return label if user.username.lower().startswith(_FIN_USERNAME) else f"{label} · {user.username}"
 
 
 def _search_q(query):
-    search = tolerant_q(query, _NAME_FIELDS)
-    if search is not None and len(query) == _FIN_LENGTH:
+    search = tolerant_q(query, _PERSON_FIELDS)
+    if search is None:
+        return None
+    # FİN-dən qurulan istifadəçi adı da FİN kimi yalnız TAM yazılanda tapır.
+    search |= tolerant_q(query, ("username",)) & ~Q(username__istartswith=_FIN_USERNAME)
+    search |= Q(username__iexact=query)
+    if len(query) == _FIN_LENGTH:
         search |= Q(profile__fin__iexact=query)
     return search
 

@@ -73,6 +73,14 @@ class JournalListStudentSearchTest(_Base):
     def test_partial_fin_never_matches(self):
         self.assertEqual(self._students(self.corrector, "7ABC1D"), [])
 
+    def test_fin_based_username_is_neither_shown_nor_found_by_part(self):
+        User.objects.filter(pk=self.student.pk).update(username="st.fin.7abc1d2")
+        self.assertEqual(self._students(self.corrector, "st.fin.7ab"), [])
+        for query in ("rustem", "st.fin.7abc1d2"):
+            with self.subTest(query=query):
+                rows = self._students(self.corrector, query)
+                self.assertEqual([row["text"] for row in rows], ["Rüstəmova Ramilə Elçin"])
+
     def test_every_active_journal_of_the_student_is_listed(self):
         response, listed = self._listed(self.corrector, self.student.pk)
         self.assertEqual(listed, {self.own.pk, self.guest.pk, self.foreign.pk})

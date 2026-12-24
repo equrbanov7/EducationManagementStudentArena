@@ -45,12 +45,7 @@ ENTRIES = {
     },
     "registrar.journal": {
         "TƏLƏBƏ": ("STUDENT", "СТУДЕНТ", "ÖĞRENCİ", "STUDENT/IN"),
-        "ad, istifadəçi adı və ya FİN…": (
-            "name, username or FIN…",
-            "имя, имя пользователя или ФИН…",
-            "ad, kullanıcı adı veya FİN…",
-            "Name, Benutzername oder FIN…",
-        ),
+        "tələbə axtar…": ("search student…", "найти студента…", "öğrenci ara…", "Studierende suchen…"),
     },
 }
 

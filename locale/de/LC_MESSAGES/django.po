@@ -140598,6 +140598,7 @@ msgctxt "exams.zero_result"
 msgid "İmtahandan çıxarılıb — 0 bal"
 msgstr "Von der Prüfung ausgeschlossen — 0 Punkte"
 
+
 msgctxt "registrar.journal"
-msgid "ad, istifadəçi adı və ya FİN…"
-msgstr "Name, Benutzername oder FIN…"
+msgid "tələbə axtar…"
+msgstr "Studierende suchen…"

@@ -105,7 +105,7 @@ başlığı artıq <h1> verdiyi üçün embed-də <h2>-yə enilir.{% endcomment 
         <div class="jl-f {% if journal_selected_student %}is-set{% endif %}">
             <span class="jl-f__label">{% trans "TƏLƏBƏ" context "registrar.journal" %}</span>
             <input type="hidden" name="student" value="{{ journal_selected_student }}" data-jl-hidden="student">
-            {% trans "ad, istifadəçi adı və ya FİN…" context "registrar.journal" as jl_student_ph %}
+            {% trans "tələbə axtar…" context "registrar.journal" as jl_student_ph %}
             {% include "accounts/profile/sections/_searchable_picker.html" with prefix="jl" hook="jl-student" placeholder=jl_student_ph %}
         </div>
         <script type="application/json" data-jl-preselect>{
