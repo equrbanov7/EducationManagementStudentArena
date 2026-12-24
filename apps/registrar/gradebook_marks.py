@@ -50,7 +50,9 @@ from django.utils import timezone
 
 from apps.registrar import final_results_store, grade_audit, journal_cell_locks, journal_edit_windows
 from apps.registrar import journal_mark_version as mark_version
-from apps.registrar import journal_late_change, lab_groups, rim_cell_locks, semester_start
+from apps.registrar import lab_groups, rim_cell_locks, semester_start
+from apps.registrar.journal_late_change import check as late_check
+from apps.registrar.journal_late_change import note as late_note
 from apps.registrar.models import AttendanceStatus, Enrollment, Lesson, LessonMark
 from core.rls import journal_unlock
 
@@ -274,7 +276,7 @@ def save_marks(
         elif mark is not None:
             reopened = journal_edit_windows.reopens_presence(mark, now=now, window=lock_window)
             entry_open = entry_rule.allows(lesson) if (reopened and entry_rule is not None) else True
-            lock, moment = journal_late_change.check(
+            lock, moment = late_check(
                 mark,
                 entry,
                 now=now,
@@ -361,8 +363,7 @@ def save_marks(
                 )
             )
         elif mark.status != status or mark.score != score or (mark.entered_by_id != by_user_id and not reopened):
-            # Dəyişməyən xana (grid hər yazıla bilən xananı geri göndərir) yenidən yazılmır. Açıq i/e xanasının
-            # eyni dəyəri «sahib» dəyişmək üçün də yazılmır (köçürülmüş i/e toxunulmadan köçürülmüş qalır).
+            # Dəyişməyən xana yenidən yazılmır; köçürülmüş açıq i/e də eyni dəyərlə «sahib» dəyişmir.
             # Sahib 2026-12-07: müəllimin YENİ dəyəri öz saatını alır (10:14-də yazılan q/b 10:29-dək) — RİM / data
             # bərpası yazısı saatı sıfırlamır (müəllimə pəncərə açılmasın).
             value_reopen = not reopened and not bypass and (mark.status != status or mark.score != score)
@@ -377,8 +378,7 @@ def save_marks(
             mark.entered_by = by_user
             mark.updated_at = now  # bulk_update `auto_now`-u özü yeniləmir
             if reopened:
-                # Dəyişən dəyər YENİ qeyddir — kilid saatı bu andan başlayır (yeni q/b yazılışından 15 dəqiqə
-                # sonra donur; sahib 2026-12-07). DB trigger-i köhnə dəyərin öz qaydası ilə buraxır (0133).
+                # Dəyişən dəyər YENİ qeyddir — kilid saatı bu andan başlayır (sahib 2026-12-07; DB trigger-i 0133).
                 mark.created_at = moment
                 to_reopen.append(mark)
             else:
@@ -386,7 +386,7 @@ def save_marks(
             unlock_db = unlock_db or bypass or moment != now
         if old != new:
             # Data bərpası ilə yazılan xana səbəbli ayrıca audit sətrinə düşür (adi yazı — əvvəlki sətrə).
-            change = _change(enrollment, lesson, old or "—", new) | journal_late_change.note(moment, now)
+            change = _change(enrollment, lesson, old or "—", new) | late_note(moment, now)
             (full_changes if bypass else audit_changes).append(change)
             watch_changes.append((lesson, enrollment, old or "—", new))
             # Tələbə bildirişləri: q/b qeydi və yeni/dəyişmiş bal.
