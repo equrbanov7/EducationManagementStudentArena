@@ -91,6 +91,8 @@ def is_owner_role(role) -> bool:
     if role is None:
         return False
     name = (getattr(role, "name", "") or "").strip().lower()
+    if name == "ikt_rehber":
+        return False  # səviyyəsi 120-dir (sahib 2026-12-24), amma təşkilat sahibi deyil
     return getattr(role, "level", 0) >= 100 or "owner" in name or name in {"rector", "director", "manager"}
 
 

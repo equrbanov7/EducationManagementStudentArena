@@ -2,6 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -40,6 +41,10 @@ class RegistryNameMigrationTests(TransactionTestCase):
             org_type=OrganizationType.UNIVERSITY,
             status="active",
         )
+        # Sxem geri qayıdanda yeni `accounts` cədvəlləri də gedə bilər — giriş qapısı onlara baxmasın.
+        remember = mock.patch("apps.accounts.two_step.preference", return_value=None)
+        remember.start()
+        self.addCleanup(remember.stop)
         executor.migrate([self.base])
         self.addCleanup(self.restore_schema, leaves)
         self.faculty = self.unit("Birinci fakültə", "faculty-one", OrgUnitType.FACULTY)

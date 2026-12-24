@@ -67,7 +67,7 @@ class UsersSeedMixin:
         return organization
 
     def _resolve_role(self, organization, profile_role, owner_role=None):
-        roles = Role.objects.filter(organization=organization, is_active=True)
+        roles = Role.objects.filter(organization=organization, is_active=True).exclude(name=ProfileRole.IKT_REHBER)
         if not roles.exists():
             return None
 

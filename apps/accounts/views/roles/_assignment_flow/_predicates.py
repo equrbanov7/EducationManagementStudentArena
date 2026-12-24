@@ -27,12 +27,16 @@ class _PredicatesMixin:
         return is_admin_role(role)
 
     def _owner_membership_queryset(self):
-        return self.Membership.objects.filter(organization=self.org, is_active=True, role__is_active=True).filter(
-            Q(role__level__gte=100)
-            | Q(role__name__icontains="owner")
-            | Q(role__name__iexact="rector")
-            | Q(role__name__iexact="director")
-            | Q(role__name__iexact="manager")
+        return (
+            self.Membership.objects.filter(organization=self.org, is_active=True, role__is_active=True)
+            .filter(
+                Q(role__level__gte=100)
+                | Q(role__name__icontains="owner")
+                | Q(role__name__iexact="rector")
+                | Q(role__name__iexact="director")
+                | Q(role__name__iexact="manager")
+            )
+            .exclude(role__name="ikt_rehber")
         )
 
     def _validate_operation_token(self, *, action_name, target_role, target_membership=None, target_user=None):

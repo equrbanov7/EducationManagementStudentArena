@@ -68,7 +68,7 @@ class RimDelegatesJournalCorrectTest(TestCase):
             self.staffer = User.objects.create_user("rd_staff", "rd_staff@qku.edu.az", "pw")
             self.rim_role = self.org.roles.get(name="ikt_rehber")
             # «RİM rəhbərinin təyin etdiyi işçi» — hələlik adi kafedra katibi rolu.
-            self.staff_role = self.org.roles.filter(is_active=True, level__lt=self.rim_role.level).order_by("-level")[0]
+            self.staff_role = self.org.roles.filter(is_active=True, level__lte=90).order_by("-level")[0]
             Membership.objects.create(
                 user=self.rim_head,
                 organization=self.org,

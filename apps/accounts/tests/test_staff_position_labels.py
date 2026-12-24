@@ -242,3 +242,22 @@ class RimHeadShowsOneRoleTest(TestCase):
         names = [row["name"] for row in _build_effective_user_roles(user, user.profile)]
         self.assertEqual(names, ["ikt_rehber"])
         self.assertEqual(Membership.objects.filter(user=user, is_active=True).count(), 3)
+
+    def test_the_role_is_never_given_automatically(self):
+        """Səviyyəsi 120 olsa da «ən yuxarı rol» axtaran yerlər onu vermir və sahib rolu saymır."""
+        from apps.accounts.policies.roles import resolve_membership_role
+        from apps.accounts.services.role_catalog import is_owner_role
+        from apps.organizations.models import Membership, Organization
+        from apps.organizations.services import ensure_owner_membership
+        from core.constants import OrganizationType
+
+        owner = User.objects.create_user("auto_owner", "auto_owner@example.com", "pw")
+        organization = Organization.objects.create(
+            name="Avto", status="active", org_type=OrganizationType.UNIVERSITY, owner=owner
+        )
+        head = organization.roles.get(name="ikt_rehber")
+        self.assertEqual(head.level, 120)
+        Membership.objects.filter(organization=organization, user=owner).delete()
+        self.assertNotEqual(ensure_owner_membership(owner, organization).role_id, head.pk)
+        self.assertNotEqual(resolve_membership_role(organization, ProfileRole.ORG_OWNER), head)
+        self.assertFalse(is_owner_role(head))

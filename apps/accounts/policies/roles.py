@@ -31,7 +31,8 @@ def resolve_membership_role(organization, initial_role):
         return exact
 
     if initial_role in {ProfileRole.ORG_OWNER, ProfileRole.ORG_ADMIN}:
-        return roles.order_by("-level").first()
+        # RİM rəhbəri səviyyəcə ən üstdür (sahib 2026-12-24), amma «sahib/admin» sorğusuna cavab olaraq VERİLMİR.
+        return roles.exclude(name=ProfileRole.IKT_REHBER).order_by("-level").first()
 
     if initial_role == ProfileRole.MEMBER:
         for role_name in ["member", "staff", "hr"]:

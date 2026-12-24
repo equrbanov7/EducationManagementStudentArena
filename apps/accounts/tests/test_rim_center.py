@@ -817,7 +817,7 @@ class RimPrivilegedGrantTests(TestCase):
         # FAQ editing additionally requires the explicit, template-only permission on a designated system role.
         # Sahib 2026-12-20: imtahan balı açarı `*`-a daxil deyil — RİM rəhbərinə açıq verilir.
         self.assertCountEqual(rim_role["permissions"], ["*", "faq.video.manage", "final_score.entry"])
-        self.assertEqual(rim_role["level"], 95)
+        self.assertEqual(rim_role["level"], 120)
 
     def test_rim_role_can_manage_roles_and_permissions(self):
         """Əsasnamə 4.2 — «rol və səlahiyyət idarəetməsi» RİM-dədir."""

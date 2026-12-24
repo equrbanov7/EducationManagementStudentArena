@@ -85,7 +85,7 @@ class Command(BaseCommand):
             return admin_role
 
         # Fall back to the highest-level role available.
-        return qs.order_by("-level").first()
+        return qs.exclude(name="ikt_rehber").order_by("-level").first()  # RİM rəhbəri avtomatik verilmir
 
     def _backfill_user(self, user, organization, profile_role_label, *, dry_run, verbosity):
         """

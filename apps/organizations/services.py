@@ -77,7 +77,13 @@ def ensure_owner_membership(user, organization):
         if active_membership is not None:
             return active_membership
 
-        fallback_role = Role.objects.filter(organization=organization, is_active=True).order_by("-level", "id").first()
+        # RİM rəhbəri (120, sahib 2026-12-24) səviyyəcə ən üstdür, amma AVTOMATİK heç kimə verilmir.
+        fallback_role = (
+            Role.objects.filter(organization=organization, is_active=True)
+            .exclude(name=ProfileRole.IKT_REHBER)
+            .order_by("-level", "id")
+            .first()
+        )
         if fallback_role is None:
             return None
 
