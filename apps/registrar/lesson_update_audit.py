@@ -23,6 +23,12 @@ _FIELDS = (
 )
 
 
+def slot_key(lesson) -> tuple:
+    """Dərsin cədvəl yerini müəyyən edən sahələr — dəyişməyibsə (yalnız mövzu düzəlişi) yer yoxlaması lazım deyil."""
+    names = ("date", "start_time", "instructor_id", "kind", "lab_group", "seminar_group", "hours")
+    return tuple(str(getattr(lesson, name, None)) for name in names)
+
+
 def snapshot(lesson) -> dict:
     """Dərsin istifadəçi tərəfindən redaktə olunan sahələri (otaq və müəllim — id ilə, əlavə sorğu yoxdur)."""
     times = "-".join(f"{value:%H:%M}" for value in (lesson.start_time, lesson.end_time) if value)

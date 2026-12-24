@@ -125,6 +125,30 @@ def watch(request, offering, kind) -> None:
     run_after_view(lambda response: _settle(user, offering, kind, cells, cleared, typed, response, autosave))
 
 
+def taught_here(user, offering) -> bool:
+    """Bu jurnalı aparmış müəllim: payı olub (indi bağlanıb), təhvil verib və ya öz dərsi / qeydi var.
+
+    Yük bölgüsü dəyişəndə açıq vərəqdəki müəllim jurnaldan səssiz çıxır — yazdıqları siyahıda qalsın (2026-12-24)."""
+    from . import journal_own_history as own
+    from .models import JournalShare, TeachingHandover
+
+    return own.eligible(user, offering.organization) and (
+        JournalShare.objects.filter(offering=offering, teacher=user).exists()
+        or TeachingHandover.objects.filter(offering=offering, from_instructor=user).exists()
+        or own.recorded_lessons(user).filter(offering=offering).exists()
+    )
+
+
+def removed_teacher_gate(request, offering):
+    """Jurnalı artıq aça bilməyən aktorun POST-u: başqa hesabın vərəqi → rədd; keçmiş müəllimin xanaları saxlanır."""
+    from . import journal_autosave
+
+    denied = journal_autosave.wrong_user(request)
+    if denied is None and request.POST.get("action") == "save_marks" and taught_here(request.user, offering):
+        watch(request, offering, "mark")
+    return denied
+
+
 def midterm_gate(request, offering):
     """``kollokvium_save``-in girişi: başqa hesabın vərəqi → rədd (``JsonResponse``); əks halda :func:`watch`.
 
@@ -133,7 +157,7 @@ def midterm_gate(request, offering):
     from .journal_access import can_open_journal
 
     denied = journal_autosave.wrong_user(request)
-    if denied is None and can_open_journal(request, offering):
+    if denied is None and (can_open_journal(request, offering) or taught_here(request.user, offering)):
         watch(request, offering, "midterm")
     return denied
 
@@ -318,7 +342,8 @@ def _settle(user, offering, kind, cells, cleared, typed, response, autosave=Fals
             del response["Location"]
             response.status_code = 409 if lost else 200
     if body is not None:
-        body["safe"] = True
+        # Server xətası (5xx) keçicidir: nüsxə siyahıdadır, amma brauzer də xananı saxlayıb təkrar göndərsin (2026-12-24).
+        body["safe"] = getattr(response, "status_code", 500) < 500
         body["unwritten_cells"] = [cells[ids][0] for ids in lost]
         body["unkept_cells"] = [cells[ids][0] for ids in gone]
         body["uncleared_cells"] = uncleared

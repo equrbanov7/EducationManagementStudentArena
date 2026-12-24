@@ -35,8 +35,8 @@
     var MAX_BACKOFF_MS = 30000;
     var REQUEST_TIMEOUT_MS = 20000; // ilişən sorğu (Wi-Fi var, internet yox) növbəni saxlamasın
     var RESUME_MS = 300000; // səbəbi bilinməyən 4xx-dən sonra yenidən cəhd
+    var BATCH_CELLS = 300;
     var LEAVE_MS = 5000; // beacon getdi, səhifə isə açıq qaldı (yükləmə linki) — adi yazı davam edir
-    var BEACON_CELLS = 50; // sendBeacon / keepalive həddi 64 KB
     var C = window.EMSJournalCell;
     var V = window.EMSJournalVaultLink;
     var states = new WeakMap();
@@ -57,6 +57,9 @@
                 stopped: false,
                 stopCode: "",
                 leaving: false,
+                leaveTimer: 0,
+                gone: new WeakMap(), // çıxışda göndərilən dəyər (cavabsız)
+                flying: new WeakMap(), // yolda olan sorğudakı dəyər
                 parked: new WeakMap(), // səbəb gözləyən xana → rədd olunmuş dəyər (2026-12-23)
                 held: new WeakMap(), // server yazmadı, siyahıda saxladı → həmin dəyər
                 refused: new Set(), // siyahıya düşüb, xana bazadakı dəyərə qayıdıb
@@ -163,7 +166,8 @@
     }
 
     // Server yazmadığı xanalar → bazadakı dəyər (sahib 2026-12-07). Qaytarır: {key: true} + ilk mətn.
-    function applyRefused(form, st, cells) {
+    // Sorğu yolda ikən yenidən dəyişən xana («—» rəddi) ekranda qalır və öz növbəsində göndərilir (2026-12-24).
+    function applyRefused(form, st, cells, sentValues) {
         var api = window.EMSJournalCellLock;
         var byKey = {};
         var first = "";
@@ -174,6 +178,13 @@
             var info = byKey[C.key(select)];
             if (!info) return;
             first = first || info.message || "";
+            var newer = info.code === "clear" && (sentValues || []).some(function (pair) {
+                return pair[0] === select && pair[1] !== select.value;
+            });
+            if (newer) {
+                C.forgetSent(select);
+                return;
+            }
             if (api) api.refuse(select, info);
             C.forgetSent(select);
             st.saved.set(select, select.value);
@@ -202,7 +213,7 @@
         (data.unwritten_cells || []).forEach(function (key) {
             unwritten[key] = true;
         });
-        var refused = applyRefused(form, st, data.locked_cells);
+        var refused = applyRefused(form, st, data.locked_cells, sentValues);
         var heldNow = 0;
         sentValues.forEach(function (pair) {
             var key = C.key(pair[0]);
@@ -223,11 +234,13 @@
             st.saved.set(pair[0], pair[1]);
             C.forgetSent(pair[0]); // server cavab verdi — cavabsız göndəriş yoxdur
             if (!conflicts[key]) C.refreshOrig(pair[0], pair[2]);
-            else if (C.markConflict(pair[0], data.conflict_values, pair[1])) st.saved.set(pair[0], pair[0].value);
+            if (!conflicts[key] && pair[0].value !== pair[1]) V.touch(form, pair[0]);
+            if (!conflicts[key]) return;
+            if (C.markConflict(pair[0], data.conflict_values, pair[1])) st.saved.set(pair[0], pair[0].value);
             else if (pair[0].value === pair[1]) {
                 st.saved.delete(pair[0]); // bazadakı dəyər deyilməyib — ekrandakı «yazılıb» sayılmır
                 st.held.set(pair[0], pair[1]);
-            }
+            } else st.saved.delete(pair[0]); // yolda ikən dəyişib: rədd olunan dəyər «yazılıb» sayılmır
         });
         V.refused(st, sentValues, data);
         C.applyLocks(form, sentValues, refused.keys, conflicts, data.cell_locks, data.server_now_ms);
@@ -242,8 +255,9 @@
         if (data.ok === true || data.written) {
             form.dispatchEvent(new CustomEvent("jd:autosave-saved", { bubbles: true, detail: { written: data.written || 0 } }));
         }
-        if (sendable(form, st).length) schedule(form);
-        else settleClean(form, st);
+        if (!sendable(form, st).length) settleClean(form, st);
+        else if (document.visibilityState === "hidden") flush(form); // telefon arxa fonda taymeri dondura bilər
+        else schedule(form);
     }
 
     function flush(form) {
@@ -258,13 +272,14 @@
             C.rest(form);
             return;
         }
-        if (st.single) controls = controls.slice(0, 1);
+        controls = controls.slice(0, st.single ? 1 : BATCH_CELLS); // qalanı növbəti göndərişdə
         controls.forEach(C.sync);
         var sentValues = controls.map(function (select) {
             return [select, select.value, C.value(select)];
         });
         var url = form.getAttribute("data-jd-autosave-url") || form.action;
         st.inflight = true;
+        st.flying = new WeakMap(sentValues);
         status(form, "saving");
         var options = { method: "POST", body: payload(form, controls) };
         // Cavab gəlməmiş xana yenidən dəyişib vərəq bağlansa, server birinci yazımızı «başqası yazıb» saymasın.
@@ -311,7 +326,7 @@
                     var text = err.payload && typeof err.payload === "object" ? err.payload.message : "";
                     if (err.payload && err.payload.code === "mark_locked") {
                         // Kilidli XANA vərəqi dayandırmır (2026-12-02); `locked_cells` bazadakı dəyərə qayıdır (2026-12-07).
-                        var back = applyRefused(form, st, err.payload.locked_cells);
+                        var back = applyRefused(form, st, err.payload.locked_cells, sentValues);
                         var unnamed = sentValues.filter(function (pair) {
                             return !back.keys[C.key(pair[0])];
                         });
@@ -380,40 +395,32 @@
             });
     }
 
-    // Səhifə bağlanır: cavab gözlənilmir — `sendBeacon` (yoxdursa `keepalive` fetch), 64 KB həddinə görə hissə-hissə.
-    // Göndərilən xana yazılmış SAYILMIR (çatdığı bilinmir); `leaving` ikinci hadisədə (beforeunload → pagehide) təkrarı
-    // kəsir, səhifə açıq qalıbsa bir neçə saniyədən sonra adi yazı davam edir.
-    function beacon(form) {
+    // Səhifə bağlanır / gizlənir: cavab gözlənilmir (journal_leave_beacon.js). Göndərilən xana yazılmış SAYILMIR (çatdığı
+    // bilinmir); eyni dəyər ikinci hadisədə (beforeunload → pagehide) təkrar getmir, sonra yazılan xana isə gedir.
+    // `aside` — vərəq gizlənib, sorğu yoldadır: yalnız həmin sorğuda olmayan xanalar.
+    function beacon(form, aside) {
         var st = state(form);
         window.clearTimeout(st.timer);
         st.timer = 0;
-        if (st.leaving || V.elsewhere()) return;
-        var controls = sendable(form, st);
-        if (!controls.length || offline()) return; // oflayn göndəriş heç yerə çatmır (2026-12-08)
-        var url = form.getAttribute("data-jd-autosave-url") || form.action;
+        if (V.elsewhere() || offline()) return; // oflayn göndəriş heç yerə çatmır (2026-12-08)
+        var controls = sendable(form, st).filter(function (select) {
+            return st.gone.get(select) !== select.value && !(aside && st.flying.get(select) === select.value);
+        });
+        if (!controls.length) return;
         st.leaving = true;
-        for (var i = 0; i < controls.length; i += BEACON_CELLS) {
-            var part = controls.slice(i, i + BEACON_CELLS);
-            var body = payload(form, part);
-            part.forEach(function (select) {
-                C.rememberSent(select, C.value(select));
-                vault(form, select);
-            });
-            var sent = false;
-            try {
-                sent = !!(navigator.sendBeacon && navigator.sendBeacon(url, body));
-            } catch (e) {
-                sent = false;
-            }
-            if (!sent && window.fetch) {
-                try {
-                    window.fetch(url, { method: "POST", body: body, credentials: "same-origin", keepalive: true }).catch(function () {});
-                } catch (e) { /* seyf və qaralama qalır */ }
-            }
-        }
+        window.EMSJournalBeacon.send(form.getAttribute("data-jd-autosave-url") || form.action, controls, function (part) {
+            return payload(form, part);
+        }, function (select) {
+            st.gone.set(select, select.value);
+            C.rememberSent(select, C.value(select));
+            vault(form, select);
+        });
         keepDraft();
-        window.setTimeout(function () {
+        window.clearTimeout(st.leaveTimer);
+        st.leaveTimer = window.setTimeout(function () {
             st.leaving = false;
+            st.gone = new WeakMap();
+            window.EMSJournalBeacon.reset();
             if (sendable(form, st).length) schedule(form);
         }, LEAVE_MS);
     }
@@ -431,6 +438,7 @@
             var st = state(form);
             if (parkedCells(form).length) risky = true;
             if (!changed(form, st).length) return;
+            if (!window.EMSJournalBeacon.fits(sendable(form, st).length)) risky = true; // hamısı çıxışda sığmır
             if (st.stopped && st.stopSafe && !offline()) return; // server qeydləri siyahıda saxlayıb, səbəb göstərilib
             if (offline() || st.attempts > 0 || st.stopped || (safe && safe.enabled() && safe.failed())) risky = true;
         });
@@ -525,14 +533,17 @@
         window.EMSReady(init);
         var wire = function () {
             document.addEventListener("visibilitychange", function () {
-                if (document.visibilityState === "hidden") eachForm(flush);
+                if (document.visibilityState === "hidden") eachForm(function (form) {
+                    if (state(form).inflight) beacon(form, true);
+                    else flush(form);
+                });
                 else eachForm(function (form) {
                     if (state(form).stopped && !state(form).stopCode) resume(form); // 401/403/404 — bəlkə keçib
                 });
             });
             document.addEventListener("ems:session-restored", reconnect);
             window.addEventListener("pagehide", function () {
-                eachForm(beacon);
+                eachForm(function (form) { beacon(form); });
             });
             // «Geri» ilə bfcache-dən qayıdanda köhnə grid göstərilməsin (sahib 2026-12-07) — təzə səhifə.
             window.addEventListener("pageshow", function (event) {
@@ -548,7 +559,7 @@
                     event.returnValue = "";
                     return;
                 }
-                eachForm(beacon);
+                eachForm(function (form) { beacon(form); });
             });
             window.addEventListener("online", reconnect);
             window.addEventListener("offline", function () {

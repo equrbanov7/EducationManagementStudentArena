@@ -199,6 +199,14 @@ class UnwrittenCellTests(TestCase):
         self.assertEqual([(c["key"], c["value"]) for c in body["locked_cells"]], [(key, "absent|")])
         self.assertEqual(self._rows(), [])
 
+    def test_cleared_cell_returns_the_value_that_really_is_in_the_journal(self):
+        """2026-12-24: cavabı itmiş göndəriş jurnaldadır, xana boşaldılıb — ekrana vərəqin köhnə gördüyü dəyər yox."""
+        key = f"{self.today.pk}__{self.enrollment.pk}"
+        self._post([(self.today, "present", "7", "")])
+        self._post([(self.today, "present", "8", "present|7")])
+        body = self._post([(self.today, "", "", "present|7")], **{f"origsent__{key}": "present|8"}).json()
+        self.assertEqual([(c["key"], c["value"]) for c in body["locked_cells"]], [(key, "present|8")])
+
     def test_teacher_withdraws_only_own_cancelled_value(self):
         self._post([(self.old, "absent", "", "")])
         key = f"{self.old.pk}__{self.enrollment.pk}"
@@ -320,7 +328,9 @@ class UnwrittenCellTests(TestCase):
         with mock.patch("apps.registrar.gradebook.save_marks", side_effect=RuntimeError("boom")):
             response = self._post([(self.today, "present", "8", "")])
         self.assertEqual(response.status_code, 500)
-        self.assertTrue(response.json()["safe"])
+        # 2026-12-24: server xətası keçicidir — qeyd siyahıdadır, amma brauzer də saxlayıb təkrar göndərir.
+        self.assertFalse(response.json()["safe"])
+        self.assertEqual(len(response.json()["unwritten_cells"]), 1)
 
     def test_cells_are_marked_inside_the_journal(self):
         self._post([(self.old, "absent", "", "")])

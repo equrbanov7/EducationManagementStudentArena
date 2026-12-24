@@ -85,6 +85,19 @@ test("bulk i/e keeps q/b and scores, fills only empty cells", () => {
     }
 });
 
+test("bulk leaves a cell the timer has already locked alone (2026-12-24)", () => {
+    const { window, selects } = page();
+    try {
+        selects[2].disabled = true;
+        window.document.querySelector('[data-jd-bulk="present"][data-lesson="L1"]').click();
+        window.document.querySelector('[data-jd-bulk="present"][data-lesson="L2"]').click();
+        assert.deepEqual(state(selects)[2].slice(0, 2), ["", ""]);
+        assert.equal(selects[3].value, "ie");
+    } finally {
+        window.close();
+    }
+});
+
 test("bulk q/b also fills only empty cells", () => {
     const { window, selects } = page();
     try {

@@ -532,7 +532,10 @@ def save_component_scores(
         from apps.registrar import journal_notifications as jn
 
         _tx.on_commit(lambda: jn.send_journal_events(offering=offering, events=notify_events))
-    return {"written": written, "rejected": rejected} if report else written
+    if not report:
+        return written
+    # ``settled`` — qayda ilə ötürülməyən, amma yeni bal da olmayan sətirlər (silinən bal, dəyişməyən dəyər).
+    return {"written": written, "rejected": rejected, "settled": processed - written}
 
 
 def get_component_grid(offering):

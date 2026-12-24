@@ -230,23 +230,16 @@
             return menu.querySelector(".bootstrap-single-select__option:not([hidden]):not(:disabled)");
         }
 
-        function enterOption() {
-            var typed = searchable(searchInput.value).trim().toLowerCase();
-            var shown = menu.querySelectorAll(".bootstrap-single-select__option:not([hidden]):not(:disabled)");
-            return Array.prototype.find.call(shown, function (button) {
-                return searchable(button.textContent).trim().toLowerCase() === typed;
-            }) || shown[0] || null;
-        }
-
         function onSearchKeydown(event) {
             if (event.key === "Enter") {
-                // Enter — yazılana uyğun variant (tam uyğunluq öndədir). Sorğu boşdursa və ya menyu bağlıdırsa heç nə
-                // seçilmir: əvvəl ilk variant (jurnalda «q/b») mövcud balın üstünə düşürdü (2026-12-24).
-                event.preventDefault();
-                if (!isMenuOpen()) return;
-                var first = searchInput.value.trim() ? enterOption() : null;
+                event.preventDefault(); // boş sorğuda heç nə seçilmir: jurnalda «q/b» balın üstünə düşürdü (2026-12-24)
+                var typed = isMenuOpen() && searchable(searchInput.value).trim().toLowerCase();
+                if (!typed) return closeDropdown();
+                var shown = menu.querySelectorAll(".bootstrap-single-select__option:not([hidden]):not(:disabled)");
+                var first = Array.prototype.find.call(shown, function (button) {
+                    return searchable(button.textContent).trim().toLowerCase() === typed;
+                }) || shown[0];
                 if (first) first.click();
-                else if (!searchInput.value.trim()) closeDropdown();
             } else if (event.key === "ArrowDown") {
                 event.preventDefault();
                 var next = firstVisibleOption();
@@ -276,7 +269,6 @@
 
         function syncToggleState() {
             var selectedOption = select.options[select.selectedIndex];
-            // Siyahıda olmayan dəyər (seçim boşdur): ilk variant dəyər kimi göstərilmir (jurnalda yalançı «q/b»).
             if (!selectedOption && select.options[0] && !select.options[0].value) selectedOption = select.options[0];
             var hasValue = Boolean(select.value);
 

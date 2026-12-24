@@ -381,6 +381,7 @@ def update_lesson(
     # «yoxla → yaz» yarışı: create_lesson ilə eyni kilid (açılış sətri) — dublikat yoxlaması seriyalaşır.
     CourseOffering.objects.select_for_update().filter(pk=offering.pk).values_list("pk", flat=True).first()
     before = lesson_update_audit.snapshot(lesson)
+    slot_before = lesson_update_audit.slot_key(lesson)
     fields = []
     if passive is not UNSET and bool(passive) != lesson.is_passive:
         from .passive_lessons import ensure_can_switch
@@ -456,9 +457,9 @@ def update_lesson(
     if lesson.seminar_group is not None and lesson.kind != LessonKind.SEMINAR and "kind" in fields:
         lesson.seminar_group = None  # növ seminardan dəyişibsə alt qrup bağı düşür
         fields.append("seminar_group")
-    if lesson.start_time and (
-        {"date", "start_time", "instructor", "kind", "lab_group", "seminar_group", "hours"} & set(fields)
-    ):
+    if (
+        lesson.start_time and lesson_update_audit.slot_key(lesson) != slot_before
+    ):  # yalnız mövzu düzəlişi yer yoxlamasına düşmür
         from .lesson_share_scope import has_slot_collision
 
         CourseOffering.objects.select_for_update().get(pk=offering.pk)

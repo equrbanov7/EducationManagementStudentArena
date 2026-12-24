@@ -160,10 +160,30 @@
         gone[group].push(C.key(select));
     }
 
+    // Göndərilən dəyər jurnaldadır, amma sorğu yolda ikən müəllim xananı yenidən dəyişib.
+    function touch(form, select) {
+        if (safe()) safe().touch(offering(), kindOf(form), C.key(select));
+    }
+
+    // Vərəqin öz yazısı dayanıb, qeydi seyf çatdırıb: vərəq «gördüyüm dəyər»i yeniləyir — sonrakı düzəliş müəllimin öz
+    // yazısı ilə toqquşma sayılmasın (2026-12-24).
+    document.addEventListener("jd:vault-changed", function (event) {
+        var auto = window.EMSJournalAutosave;
+        ((event.detail && event.detail.delivered) || []).forEach(function (entry) {
+            var select = entry.v === "-" ? null : selectOf(entry);
+            if (!select || !auto) return;
+            if (C.value(select) === entry.v) {
+                C.refreshOrig(select, entry.v);
+                C.forgetSent(select);
+                auto.state(select.closest(FORM)).saved.set(select, select.value);
+            } else C.rememberSent(select, entry.v);
+        });
+    });
+
     function age(form, select) {
         var store = safe();
         return store ? store.age(offering(), kindOf(form), C.key(select)) : 0;
     }
 
-    window.EMSJournalVaultLink = { offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, refused: refused, age: age, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
+    window.EMSJournalVaultLink = { offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, refused: refused, age: age, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
 })();

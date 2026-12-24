@@ -138490,3 +138490,15 @@ msgstr "лабораторная группа"
 msgctxt "registrar.lesson_edit"
 msgid "seminar alt qrupu"
 msgstr "семинарская подгруппа"
+
+msgctxt "registrar.journal_tablock"
+msgid "O biri vərəqdə yadda saxlanmamış forma var (məsələn, açıq dərs pəncərəsi). Əvvəl onu orada yadda saxlayın. Burada davam etmək üçün düyməni bir də basın — onda həmin forma itəcək."
+msgstr "На другой вкладке есть несохранённая форма (например, открытое окно занятия). Сначала сохраните её там. Чтобы продолжить здесь, нажмите кнопку ещё раз — тогда эта форма будет потеряна."
+
+msgctxt "registrar.journal_export"
+msgid "{n} qeyd hələ jurnala yazılmayıb — faylda olmayacaq. Yenə də yükləmək üçün düyməni bir də basın."
+msgstr "{n} записей ещё не внесены в журнал — в файле их не будет. Чтобы всё равно скачать, нажмите кнопку ещё раз."
+
+msgctxt "registrar.journal_save"
+msgid "%(n)s xana yazılmadı — dərs silinib / passivdir və ya tələbə siyahıdan çıxıb."
+msgstr "%(n)s ячеек не сохранено — занятие удалено / пассивно или студент исключён из списка."

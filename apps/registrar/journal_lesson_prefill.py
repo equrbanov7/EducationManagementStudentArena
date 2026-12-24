@@ -43,6 +43,7 @@ from core import academic_rules
 from . import dashboard_data, journal_activation, journal_topics, lesson_rooms, schedule
 from .journal_list_schedule import GRACE
 from .journal_slot_selection import matching_schedule_slots
+from .journal_transfer import skip_substitutes
 from .lesson_share_scope import scoped_lessons
 
 #: Jurnal dərs tipləri (``LessonKind``) — modalın tip seçimi ilə eyni sıra.
@@ -66,6 +67,7 @@ def build(offering, context, *, now=None, scope=None) -> dict:
     today = now.date()
     lessons = scoped_lessons(offering, journal_activation.lesson_rows(offering, memo=True), scope)
     covered, last_instructor, todays = journal_activation.lesson_facts(offering, today, memo=True, lessons=lessons)
+    last_instructor = skip_substitutes(offering, last_instructor, lessons)
     topic_rows = context.get("topic_choices_meta") or []
     memory = context.get("lesson_room_memory") or {}
     # «Son dərs» — bu günə qədər keçirilənlərdən (irəli tarixli planlanmış dərs defolt olmasın).
@@ -385,7 +387,7 @@ def hours_range_message() -> str:
     }
 
 
-def lesson_url(offering, lesson) -> str:
+def lesson_url(offering, lesson, scope=None) -> str:
     """Jurnalın ``lesson`` sütununu GÖSTƏRƏN ünvanı (pəncərə + lövbər); dərs yoxdursa adi jurnal ünvanı.
 
     Böyük jurnalda grid default olaraq yalnız ən yeni ``journal_window.DEFAULT_LESSON_WINDOW`` dərsi göstərir (sıra: tarix, sonra
@@ -399,12 +401,19 @@ def lesson_url(offering, lesson) -> str:
     url = reverse("registrar:journal_detail", args=[offering.pk])
     if lesson is None:
         return url
-    newer = offering.lessons.filter(
-        Q(date__gt=lesson.date) | Q(date=lesson.date, created_at__gt=lesson.created_at)
-    ).count()
     window = default_size(offering)  # 0 → bütün dərslər görünür (sahib 2026-12-07), ``?lo=`` lazım deyil
-    if window and newer >= window:
-        url = f"{url}?lo={newer}"
+    if window:
+        rows = offering.lessons.filter(Q(date__gt=lesson.date) | Q(date=lesson.date, created_at__gt=lesson.created_at))
+        newer = rows.count()
+        if newer >= window and scope is not None and not scope.full:
+            # Paylı müəllim yalnız öz dərslərini görür — pəncərə də onların sayına görə sürüşür (2026-12-24).
+            from .journal_shares import visible_lessons
+            from .models import LessonMark
+
+            marks = LessonMark.objects.filter(lesson__in=rows)
+            newer = len(visible_lessons(scope, list(rows), {(m.enrollment_id, m.lesson_id): m for m in marks}))
+        if newer >= window:
+            url = f"{url}?lo={newer}"
     return f"{url}#jd-lesson-{lesson.pk}"
 
 

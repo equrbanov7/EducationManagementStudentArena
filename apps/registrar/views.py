@@ -134,7 +134,10 @@ def journal_detail(request, offering_id):
     observer = _can_observe_journal(request.user, offering)
     if not can_edit_perm and not can_correct and not roster_scope and not observer:
         from .journal_own_history import detail
+        from .journal_unwritten import removed_teacher_gate
 
+        if request.method == "POST" and (denied := removed_teacher_gate(request, offering)) is not None:
+            return denied
         return detail(request, offering)
     if request.method == "GET":
         from .journal_read_memo import preload

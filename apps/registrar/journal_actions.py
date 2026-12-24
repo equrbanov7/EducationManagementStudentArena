@@ -35,6 +35,7 @@ from . import (
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .journal_access import offering_or_404 as scoped_offering_or_404
 from .journal_access import writable_offering_or_404
+from .journal_lesson_prefill import lesson_url
 from .journal_topics import posted_topic, posted_topic_week
 from .models import Lesson, LessonKind, SelfWorkTopic
 from .views import _can_edit_journal, _is_direct_editor
@@ -373,6 +374,7 @@ def lesson_action(request, offering_id, lesson_id):
         if ok:
             messages.success(request, _("Dərs yeniləndi."))
             form_drafts.mark_saved(request)
+            return redirect(lesson_url(offering, lesson, journal_share_guard.scope(request.user, offering)))
         else:
             messages.error(request, _("Dərs yenilənmədi — 2 saatlıq düzəliş pəncərəsi bitib."))
         return _back(offering)

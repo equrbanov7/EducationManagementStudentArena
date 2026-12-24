@@ -182,6 +182,24 @@ def kind_holders(offering, shares=None) -> dict:
     return holders
 
 
+def skip_substitutes(offering, last_instructor, lessons):
+    """Bir dərsi əvəz edən həmkar növün «son müəllimi» sayılmır (2026-12-24): sonrakı dərslər onun adına düşürdü.
+
+    Əvəzedici — növün son dərsini aparıb, ondan əvvəlkini başqası, özünün həmin növdə tək dərsidir və növ ona
+    (pay / jurnal sahibi kimi) aid deyil. İkinci dərsini yazan assistent əvvəlki kimi «son müəllim»dir."""
+    by_kind: dict = {}
+    for lesson in lessons:
+        if lesson.instructor_id:
+            by_kind.setdefault(lesson.kind, []).append(lesson)
+    for kind, rows in by_kind.items():
+        last = rows[0].instructor_id
+        if len(rows) < 2 or any(row.instructor_id == last for row in rows[1:]):
+            continue
+        if last not in kind_holders(offering).get(kind, ()):
+            last_instructor[kind] = rows[1].instructor
+    return last_instructor
+
+
 def current_holders(offering) -> dict:
     """:func:`kind_holders` təzə oxu ilə (offering-dəki pay memo-su atılır)."""
     forget(offering)

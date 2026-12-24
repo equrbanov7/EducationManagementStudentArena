@@ -133,7 +133,8 @@ def save(offering, entries, *, by_user, skipped=None) -> dict:
         "rejected": result["rejected"],
         "conflict_cells": list(conflicts),
         "conflict_values": conflicts,
-        "unchanged": unchanged,
+        # Silinən bal da yerinə yetirilib — «yazılmadı» sayılmasın (2026-12-24).
+        "unchanged": unchanged + result.get("settled", 0),
     }
 
 

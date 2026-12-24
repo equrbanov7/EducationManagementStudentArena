@@ -44,14 +44,16 @@ function browser() {
     function tab({ editable = true, user = "u1", clean = () => true, locksApi = locks } = {}) {
         const dom = new JSDOM(
             `<body><div class="jd-page" data-offering-id="o1" data-user-id="${user}"><form ${editable ? "data-jd-autosave" : ""}></form></div>` +
-            '<div data-jd-tablock hidden><button type="button" data-jd-tablock-take>x</button></div></body>',
+            '<div data-jd-tablock hidden><p data-jd-tablock-busy hidden>busy</p><button type="button" data-jd-tablock-take>x</button></div></body>',
             { runScripts: "outside-only", url: "http://localhost/" }
         );
         const w = dom.window;
         const timers = [];
         let now = 0;
         w.Date.now = () => now;
-        w.setTimeout = (fn, ms) => { timers.push({ fn, at: now + ms }); };
+        let seq = 0;
+        w.setTimeout = (fn, ms) => { seq += 1; timers.push({ fn, at: now + ms, id: seq }); return seq; };
+        w.clearTimeout = (id) => { const i = timers.findIndex((t) => t.id === id); if (i >= 0) timers.splice(i, 1); };
         Object.defineProperty(w.navigator, "locks", { value: locksApi });
         w.BroadcastChannel = class {
             constructor() { channels.push(this); }
@@ -156,4 +158,28 @@ test("refreshing the working tab does not start a reload ping-pong with the wait
     await settle();
     assert.equal(two.reloads.n, 1, "a free journal opens by itself");
     assert.equal(one.reloads.n, 0);
+});
+
+test("an unsent lesson form in the working tab is not covered silently: warned first, taken on the second press", async () => {
+    const b = browser();
+    const one = b.tab();
+    await settle();
+    one.w.EMSJournalFormGuard = { dirty: () => true };
+    const two = b.tab();
+    await settle();
+    two.tick(1600);
+    const text = two.w.document.querySelector("[data-jd-tablock-busy]");
+    two.take();
+    await settle();
+    two.tick(7000);
+    await settle();
+    assert.equal(one.shown(), false, "the form stays usable");
+    assert.equal(two.reloads.n, 0);
+    assert.equal(text.hidden, false);
+    two.take();
+    await settle();
+    two.tick(7000);
+    await settle();
+    assert.equal(one.shown(), true);
+    assert.equal(two.reloads.n, 1);
 });

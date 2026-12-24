@@ -192,7 +192,7 @@ test("9. a newer draft that never touched the cell does not hide the older draft
 });
 
 test("10. the grid script did not load: the cell still goes with its value", () => {
-    const p = open({ body: grid(cell("E1")), scripts: [VAULT, "journal_cell_state.js", "journal_vault_link.js", "journal_grid_autosave.js"] });
+    const p = open({ body: grid(cell("E1")), scripts: [VAULT, "journal_cell_state.js", "journal_vault_link.js", "journal_leave_beacon.js", "journal_grid_autosave.js"] });
     p.choose(0, "8");
     p.tick(900);
     assert.equal(p.calls[0].f.att__L1__E1, "present");
@@ -209,7 +209,9 @@ test("11. leaving with 120 cells: beacons under the 64 KB limit; staying on the 
     p.selects.forEach((_, i) => p.choose(i, "ie"));
     p.fire("beforeunload");
     p.fire("pagehide");
-    assert.equal(p.beacons.length, 3, "chunks, and the second event does not repeat them");
+    const sent = p.beacons.flatMap((b) => Object.keys(b).filter((k) => k.startsWith("att__")));
+    assert.equal(sent.length, 120);
+    assert.equal(new Set(sent).size, 120, "chunks, and the second event does not repeat them");
     assert.equal(p.kept().length, 120, "a beacon is not a confirmation");
     p.tick(7000);
     assert.equal(p.calls.length, 1, "the page is still open (a download link) — the normal save goes on");
@@ -675,4 +677,161 @@ test("a newer value typed while the storage is full wins over the older stored o
     assert.deepEqual(b.kept(), ["L1__E1=present|9"]);
     b.choose(0, "");
     assert.deepEqual(b.kept(), []);
+});
+
+/* ── 2026-12-24: tapıntıların ikinci dəstəsi ─────────────────────────────── */
+
+test("a mark taken back in the owning tab does not return from another tab's copy", async () => {
+    const a = open({ body: grid(cell("E1")) });
+    a.choose(0, "qb");
+    a.tick(900);
+    a.calls[0].reject(new TypeError("net"));
+    await a.settle();
+    assert.deepEqual(Object.keys(a.dump()).filter((k) => k.startsWith("jdDraft:")), [], "one copy only — the vault");
+    const b = open({ body: grid(cell("E1")), store: a.dump() });
+    assert.equal(b.selects[0].value, "qb");
+    assert.deepEqual(Object.keys(b.dump()).filter((k) => k.startsWith("jdDraft:")), []);
+});
+
+test("more cells than one leave can carry: the browser asks and the bytes stay under the limit", () => {
+    const uuid = (i) => "00000000-0000-4000-8000-" + String(i).padStart(12, "0");
+    const p = open({ body: grid([...Array(260)].map((_, i) => cell(uuid(i), "", { lesson: uuid(9) })).join("")) });
+    p.selects.forEach((_, i) => p.choose(i, "ie"));
+    assert.equal(p.fire("beforeunload").defaultPrevented, true);
+    p.fire("pagehide");
+    const bytes = p.beacons.reduce((n, b) => n + new URLSearchParams(b).toString().length, 0);
+    assert.ok(bytes > 30000 && bytes <= 60000, String(bytes));
+    assert.equal(p.kept().length, 260);
+});
+
+test("a pick made after a cancelled leave goes out with the next one", () => {
+    const p = open({ body: grid(cell("E1") + cell("E2")) });
+    p.choose(0, "ie");
+    p.fire("beforeunload");
+    p.tick(2000);
+    p.choose(1, "qb");
+    p.tick(300);
+    p.fire("pagehide");
+    assert.equal(p.beacons.length, 2);
+    assert.equal(p.beacons[1].att__L1__E2, "absent");
+    assert.equal("att__L1__E1" in p.beacons[1], false);
+});
+
+test("the phone goes to the background while a save is in flight: the next pick is sent at once", () => {
+    const p = open({ body: grid(cell("E1") + cell("E2")) });
+    p.choose(0, "ie");
+    p.tick(900);
+    p.choose(1, "qb");
+    Object.defineProperty(p.w.document, "visibilityState", { value: "hidden", configurable: true });
+    p.fire("visibilitychange", p.w.document);
+    assert.equal(p.beacons.length, 1);
+    assert.deepEqual(Object.keys(p.beacons[0]).filter((k) => k.startsWith("att__")), ["att__L1__E2"]);
+});
+
+test("a new pick made while a refused «—» is in flight stays and is sent", async () => {
+    const p = open({ body: grid(cell("E1", "present|")) });
+    p.choose(0, "");
+    p.tick(900);
+    p.choose(0, "qb");
+    p.calls[0].reject(fail(409, { code: "mark_locked", safe: true, uncleared_cells: ["L1__E1"], locked_cells: [{ key: "L1__E1", code: "clear", value: "present|", message: "x" }] }));
+    await p.settle();
+    assert.equal(p.selects[0].value, "qb");
+    p.tick(1000);
+    assert.equal(p.calls[1].f.att__L1__E1, "absent");
+});
+
+test("a withdrawal that did not arrive is repeated from the next page", async () => {
+    const p = open({ body: "" });
+    const root = p.w.document.querySelector("[data-jd-vault]");
+    root.setAttribute("data-withdraw-url", "/w/");
+    p.w.EMSJournalUnsent.withdraw("o1", "mark", ["L1__E1"]);
+    p.calls[0].reject(fail(401, {}));
+    await p.settle();
+    const store = p.dump();
+    const key = Object.keys(store).find((k) => k.startsWith("jdW:"));
+    const [a, b, c, d, at] = key.split(":");
+    const q = open({ body: "", store: { [[a, b, c, d, Number(at) - 200000].join(":")]: store[key] } });
+    q.w.document.querySelector("[data-jd-vault]").setAttribute("data-withdraw-url", "/w/");
+    q.tick(5000);
+    assert.equal(q.calls.length, 1);
+    assert.equal(q.calls[0].f.cell, "L1__E1");
+    q.calls[0].resolve({ ok: true, closed: 1 });
+    await q.settle();
+    assert.deepEqual(Object.keys(q.dump()).filter((k) => k.startsWith("jdW:")), []);
+});
+
+test("a value typed while the previous one was in flight is not «older» than the page's own write", async () => {
+    const p = open({ body: grid(cell("E1", "present|")) });
+    p.choose(0, "7");
+    p.tick(900);
+    p.choose(0, "8");
+    p.tick(30000);
+    p.calls[0].resolve(ok());
+    await p.settle();
+    p.tick(900);
+    p.calls[1].reject(new TypeError("net"));
+    await p.settle();
+    p.tick(45000);
+    const last = p.calls.at(-1);
+    assert.equal(last.f.score__L1__E1, "8");
+    assert.ok(!last.f.age__L1__E1 || Number(last.f.age__L1__E1) <= 46, String(last.f.age__L1__E1));
+});
+
+test("the vault delivered a mark while the sheet was stopped: the next edit is not a conflict with it", async () => {
+    const p = open({ body: grid(cell("E1") + cell("E2")) });
+    p.choose(1, "qb");
+    p.tick(900);
+    p.calls[0].reject(fail(403, { code: "share_scope", safe: true, unwritten_cells: ["L1__E2"] }));
+    await p.settle();
+    p.choose(0, "7");
+    for (let i = 0; i < 4 && !p.calls.some((c, n) => n && c.f.att__L1__E1); i += 1) p.tick(60000);
+    const sent = p.calls.find((c, n) => n && c.f.att__L1__E1);
+    sent.resolve(ok());
+    await p.settle();
+    p.choose(0, "8");
+    const known = p.td(0).querySelector("input[name^=orig__]").value + ";" + ((p.td(0).querySelector("input[name^=origsent__]") || {}).value || "");
+    assert.match(known, /present\|7/);
+});
+
+test("a very large sheet goes out in parts", async () => {
+    const p = open({ body: grid([...Array(320)].map((_, i) => cell("E" + i)).join("")) });
+    p.selects.forEach((_, i) => p.choose(i, "ie"));
+    p.tick(900);
+    const count = (c) => Object.keys(c.f).filter((k) => k.startsWith("att__")).length;
+    assert.equal(count(p.calls[0]), 300);
+    p.calls[0].resolve(ok({ written: 300 }));
+    await p.settle();
+    p.tick(900);
+    assert.equal(count(p.calls[1]), 20);
+});
+
+test("a self-work draft waits for its own section; a view-as page touches no draft", () => {
+    const key = "jdDraft:u1:o1:t:old";
+    const store = { [key]: JSON.stringify({ sw__T1__E1: "1", __at: Date.now() }) };
+    const p = open({ body: grid(cell("E1")), store });
+    assert.ok(key in p.dump());
+    const old = open({ body: grid(cell("E1")), store: { [key]: JSON.stringify({ sw__T1__E1: "1", __at: Date.now() - 8 * 86400000 }) } });
+    assert.ok(!(key in old.dump()));
+});
+
+test("«Export» waits for the unsent marks and says how many are missing", async () => {
+    const link = '<a data-jd-export-guard data-msg-unsaved="missing {n}" href="http://localhost/file.xlsx">x</a>';
+    const p = open({ body: grid(cell("E1")), extra: link, scripts: [...ALL, "journal_export_guard.js"] });
+    const opened = [];
+    p.w.EMSJournalExportGuard.open = (href) => opened.push(href);
+    const anchor = p.w.document.querySelector("a");
+    const press = () => { const e = new p.w.MouseEvent("click", { bubbles: true, cancelable: true }); anchor.dispatchEvent(e); return e.defaultPrevented; };
+    p.choose(0, "qb");
+    assert.equal(press(), true);
+    p.calls[0].resolve(ok());
+    await p.settle();
+    p.tick(400);
+    assert.deepEqual(opened, ["http://localhost/file.xlsx"]);
+    p.choose(0, "ie");
+    assert.equal(press(), true);
+    p.calls.at(-1).reject(new TypeError("net"));
+    await p.settle();
+    p.tick(9000);
+    assert.equal(opened.length, 1);
+    assert.ok(p.toasts.includes("missing 1"), JSON.stringify(p.toasts));
 });

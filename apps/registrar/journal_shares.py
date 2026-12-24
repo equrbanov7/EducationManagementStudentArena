@@ -57,6 +57,19 @@ class Scope:
     def allows_lesson(self, lesson) -> bool:
         return self.allows_kind(getattr(lesson, "kind", None)) or self.owns_lesson(lesson)
 
+    def edits_lesson(self, lesson, marked_rows, *, deleting=False) -> bool:
+        """Dərs sütununu dəyişmək / silmək (2026-12-24). Tələbələri bölünmüş jurnalda pay sahibi həmkarının eyni
+        saatdakı dərsini silə bilirdi — onun qeydləri də gedirdi. ``marked_rows`` — dərsdə qeydi olan tələbələr."""
+        if self.enrollment_ids is None or self.owns_lesson(lesson):
+            return True
+        teacher_id = getattr(lesson, "instructor_id", None)
+        if self.is_owner and teacher_id is None:
+            return True
+        if set(marked_rows) - self.enrollment_ids:
+            return False
+        # Qeydsiz dərs: növü daşıyan pay sahibi (MR-000459) mövzunu düzəldir, amma həmkarın adına olan dərsi silmir.
+        return teacher_id is None or bool(marked_rows) or (self.kinds is not None and not deleting)
+
     def allows_enrollment(self, enrollment_id) -> bool:
         return self.enrollment_ids is None or str(enrollment_id) in self.enrollment_ids
 

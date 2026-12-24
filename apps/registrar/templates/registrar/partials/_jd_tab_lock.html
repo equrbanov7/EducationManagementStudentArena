@@ -6,6 +6,7 @@
         <span class="jd-idle__icon" aria-hidden="true"><i class="fas fa-clone"></i></span>
         <h2 class="jd-idle__title" id="jd-tablock-title">{% trans "Bu jurnal başqa vərəqdə açıqdır" context "registrar.journal_tablock" %}</h2>
         <p class="jd-idle__text" id="jd-tablock-text">{% trans "Yazılanlar qarışmasın deyə jurnal eyni vaxtda yalnız bir vərəqdə doldurulur. «Burada davam et» basanda o biri vərəq yazdıqlarını yadda saxlayıb bağlanacaq." context "registrar.journal_tablock" %}</p>
+        <p class="jd-idle__text" role="alert" data-jd-tablock-busy hidden>{% trans "O biri vərəqdə yadda saxlanmamış forma var (məsələn, açıq dərs pəncərəsi). Əvvəl onu orada yadda saxlayın. Burada davam etmək üçün düyməni bir də basın — onda həmin forma itəcək." context "registrar.journal_tablock" %}</p>
         <div class="jd-idle__actions">
             <button type="button" class="btn btn-primary" data-jd-tablock-take>
                 <i class="fas fa-arrow-right-to-bracket" aria-hidden="true"></i> {% trans "Burada davam et" context "registrar.journal_tablock" %}
@@ -14,4 +15,4 @@
         </div>
     </div>
 </div>
-<script src="{% static 'registrar/js/journal_tab_lock.js' %}?v=20261223-5"></script>
+<script src="{% static 'registrar/js/journal_tab_lock.js' %}?v=20261224-2"></script>

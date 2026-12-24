@@ -121,8 +121,34 @@ def detail_post_guard(request, offering):
             _assign_self(request)
         return None
     if not _rows_ok(scope_, request.POST) or not _lessons_ok(scope_, offering, posted_lesson_ids(request.POST)):
-        return deny(request)
+        return None if _drop_foreign_cells(request, scope_, offering) else deny(request)
     return None
+
+
+def _drop_foreign_cells(request, scope_, offering) -> bool:
+    """Köhnəlmiş vərəqdə (pay arada dəyişib) yalnız əhatədən kənar xanalar atılır, qalanı yazılır (2026-12-24).
+
+    Əvvəl bir yad xana bütün göndərişi 403 edirdi. Atılan xanaları ``journal_unwritten.watch`` artıq götürüb —
+    «Yazılmamış qeydlər» siyahısına düşür. ``False`` — yazıla bilən heç nə qalmayıb."""
+    from .models import Lesson
+
+    lessons = Lesson.objects.filter(offering_id=offering.pk, pk__in=posted_lesson_ids(request.POST)).only(
+        "id", "kind", "instructor_id"
+    )
+    foreign = {str(lesson.pk) for lesson in lessons if not scope_.allows_lesson(lesson)}
+    post = request.POST.copy()
+    kept = False
+    for key in request.POST:
+        if "__" not in key:
+            continue
+        parts = key.split("__", 2)
+        enrollment = _uuid_text(key.rsplit("__", 1)[1])
+        if (enrollment and not scope_.allows_enrollment(enrollment)) or _uuid_text(parts[1]) in foreign:
+            del post[key]
+        elif parts[0] in MARK_PREFIXES:
+            kept = True
+    request.POST = post
+    return kept
 
 
 def rows_post_guard(request, offering, *, structural=False):
@@ -142,7 +168,10 @@ def lesson_post_guard(request, offering, lesson):
     scope_ = journal_scope(request.user, offering)
     if scope_.full:
         return None
-    if not scope_.allows_lesson(lesson):
+    deleting = request.POST.get("action") == "delete_lesson" or request.POST.get("do_delete") == "1"
+    if not scope_.allows_lesson(lesson) or not scope_.edits_lesson(
+        lesson, _marked_rows(scope_, lesson), deleting=deleting
+    ):
         return deny(request)
     posted_kind = request.POST.get("lesson_kind")
     if posted_kind and posted_kind != lesson.kind and not scope_.allows_kind(posted_kind):
@@ -153,6 +182,15 @@ def lesson_post_guard(request, offering, lesson):
             return deny(request)
         _keep_teacher(request)
     return None
+
+
+def _marked_rows(scope_, lesson) -> set:
+    """Dərsdə qeydi olan tələbələr — yalnız sətir-məhdud payda lazımdır."""
+    if scope_.enrollment_ids is None or scope_.owns_lesson(lesson):
+        return set()
+    from .models import LessonMark
+
+    return {str(pk) for pk in LessonMark.objects.filter(lesson_id=lesson.pk).values_list("enrollment_id", flat=True)}
 
 
 def _unchanged_teacher_ids(offering, lesson) -> set:

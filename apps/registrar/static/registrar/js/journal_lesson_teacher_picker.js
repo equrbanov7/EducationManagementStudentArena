@@ -33,13 +33,14 @@
 
     var url = hidden.dataset.searchUrl;
     var SS = window.EMSSearchableSelect;
-    var initializing = true;
+    var initializing = true; // yalnız proqramın öz yazısı ərzində (ad sorğusu gedəndə yox — 2026-12-24)
     var pick = SS.create(root, {
         url: url,
         onChange: function () {
             if (initializing) {
                 return;
             }
+            requestSeq++; // müəllim seçib — gecikən ad cavabı seçimi əvəz etmir
             hidden.value = pick.value() || "";
         },
     });
@@ -52,10 +53,8 @@
     /** Redaktədə/defaultda ARTIQ bilinən id-nin insan-oxunaqlı adını tapıb çipi doldurur. */
     function resolveLabel(id) {
         var mine = ++requestSeq;
-        if (!id || !url) {
-            initializing = false;
-            return;
-        }
+        initializing = false;
+        if (!id || !url) return;
         fetch(url + "?resolve=" + encodeURIComponent(id), { headers: { "X-Requested-With": "XMLHttpRequest" } })
             .then(function (r) {
                 return r.ok ? r.json() : null;
@@ -65,15 +64,14 @@
                 if (row && mine === requestSeq) {
                     initializing = true;
                     pick.setValue(row.id, row.text);
+                    initializing = false;
                 }
             })
             .catch(function () {
                 /* Sükutla keç — hidden dəyər onsuz da doğrudur, yalnız çip adsız qalır. */
             })
             .finally(function () {
-                if (mine === requestSeq) {
-                    initializing = false; // uğursuz sorğuda da müəllimin sonrakı seçimi yazılsın
-                }
+                initializing = false;
             });
     }
 

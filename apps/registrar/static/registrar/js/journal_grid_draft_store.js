@@ -92,5 +92,21 @@
         return changed;
     }
 
-    window.EMSJournalDraftStore = { otherKeys: otherKeys, read: read, apply: apply };
+    // Qaralamada bu səhifədə olmayan bölmənin (sərbəst iş) sahələri var — açar həmin bölmə açılanadək qalır (≤ 7 gün).
+    function foreign(forms, data) {
+        if (Date.now() - (data.__at || 0) > 7 * 86400000) return false;
+        return Object.keys(data).some(function (name) {
+            return /^swp?__/.test(name) && !forms.some(function (form) {
+                return form.elements.namedItem(name);
+            });
+        });
+    }
+
+    // Seyf (journal_unsent.js) işləyir — avtomatik yazılan xanaların nüsxəsi oradadır.
+    function vaultWorks() {
+        var vault = window.EMSJournalUnsent;
+        return !!vault && vault.enabled() && !vault.failed();
+    }
+
+    window.EMSJournalDraftStore = { otherKeys: otherKeys, read: read, apply: apply, foreign: foreign, vaultWorks: vaultWorks };
 })();

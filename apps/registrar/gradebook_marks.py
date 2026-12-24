@@ -195,8 +195,7 @@ def save_marks(
     lessons, enrollments, existing = _load_targets(offering, cells) if cells else ({}, {}, {})
     corrected_ids = _corrected_mark_ids(existing)
 
-    written = 0
-    rejected = 0
+    written = rejected = missing = 0
     touched: dict = {}
     prior_hours: dict = {}  # bildiriş keçidləri üçün yazıdan ƏVVƏLKİ qayıb saatları
     audit_changes = []
@@ -229,6 +228,7 @@ def save_marks(
         lesson = lessons.get(lesson_id)
         enrollment = enrollments.get(enrollment_id)
         if lesson is None or enrollment is None:
+            missing += 1  # dərs silinib / passivdir və ya tələbə siyahıdan çıxıb
             continue
         mark = existing.get((lesson.id, enrollment.id))
         clearing = entry.get("status") == CLEAR
@@ -462,6 +462,8 @@ def save_marks(
     if blocked:
         # Açar yalnız qayda xananı saxlayanda var (çağıranlar köhnə ``{"written", "rejected"}`` formasını gözləyir).
         result.update(blocked=blocked, blocked_reason=blocked_reason)
+    if missing:
+        result["missing"] = missing
     if locked:
         result.update(locked=locked, locked_reason=locked_reason)
     if refused.cells:

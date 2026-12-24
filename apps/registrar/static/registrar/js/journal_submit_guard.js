@@ -13,7 +13,7 @@
     // düymələri həmişəlik bloklanardı.
     document.addEventListener("submit", function (event) {
         var form = event.target;
-        if (!form || !form.matches || !form.matches("form[data-jd-draft]")) {
+        if (!form || !form.matches || !form.matches("form[data-jd-draft], form[data-jd-lesson-form]")) {
             return;
         }
         if (event.defaultPrevented) {
@@ -31,5 +31,17 @@
                 buttons[i].setAttribute("aria-busy", "true");
             }
         }, 0);
+    });
+
+    // «Geri» ilə keşdən qayıdan səhifədə forma göndərilmiş kimi donub qalmasın.
+    window.addEventListener("pageshow", function (event) {
+        if (!event.persisted) return;
+        document.querySelectorAll('form[data-jd-submitting="1"]').forEach(function (form) {
+            delete form.dataset.jdSubmitting;
+            form.querySelectorAll('[aria-busy="true"]').forEach(function (button) {
+                button.disabled = false;
+                button.removeAttribute("aria-busy");
+            });
+        });
     });
 })();

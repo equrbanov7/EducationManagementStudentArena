@@ -87,7 +87,7 @@
     // yazdığı q/b, i/e və bal TOXUNULMAZ qalır: «bir neçəsinə q/b yazıb toplu i/e vuranda q/b-lar qalsın,
     // qalanlarına i/e getsin».
     function bulkSemSelect(select, mode) {
-        if (select.value !== "") return;
+        if (select.disabled || select.value !== "") return; // yerində kilidlənmiş xana yazılmır (2026-12-24)
         setSelectValue(select, mode === "absent" ? "qb" : "ie");
     }
 
@@ -318,6 +318,7 @@
     var tabId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     var draftKey = draftBase + ":t:" + tabId;
     var dirty = false;
+    var viewAs = !!page && page.hasAttribute("data-view-as");
 
     function markDirty() {
         dirty = true;
@@ -337,10 +338,13 @@
     var draftEdits = "", draftAt = 0, painting = false;
 
     function saveDraft() {
-        if (painting) return; // bərpada hər xananın «change»i bütün qaralamanı yenidən yazırdı (kvadratik)
+        if (painting || viewAs) return; // bərpada hər xananın «change»i bütün qaralamanı yenidən yazırdı (kvadratik)
         try {
             var data = {}, edits = [];
             draftForms().forEach(function (form) {
+                // Avtomatik yazılan xanaların nüsxəsi seyfdədir (journal_unsent.js): burada ikinci nüsxə geri götürülmüş
+                // qeydi başqa vərəqdən qaytarırdı (2026-12-24). Seyf işləmirsə qaralama əvvəlki kimi yazılır.
+                if (form.hasAttribute("data-jd-autosave") && store.vaultWorks()) return;
                 form.querySelectorAll("input[name], select[name]").forEach(function (field) {
                     if (field.type === "hidden" && field.name === "csrfmiddlewaretoken") return;
                     if (field.name === "action" || field.hasAttribute("data-jd-autosave-extra")) return; // səbəb qeyd deyil
@@ -352,6 +356,7 @@
                 draftEdits = edits.join("&");
                 draftAt = Date.now();
             }
+            if (!Object.keys(data).length) return window.localStorage.removeItem(draftKey);
             data.__at = draftAt;
             window.localStorage.setItem(draftKey, JSON.stringify(data));
         } catch (err) { /* localStorage bağlı ola bilər */ }
@@ -364,18 +369,15 @@
         return store.otherKeys({ own: draftKey, base: draftBase, legacy: legacyDraftKey, user: userKey });
     }
 
-    function readDraft(key) {
-        return store.read(key);
-    }
-
     function applyDraft(data, taken) {
         return store.apply(draftForms(), data, taken);
     }
 
     function restoreDraft() {
+        if (viewAs) return; // baxış rejimi müəllimin qaralamasına toxunmur
         var drafts = otherDraftKeys()
             .map(function (key) {
-                return { key: key, data: readDraft(key) };
+                return { key: key, data: store.read(key) };
             })
             .sort(function (a, b) {
                 return ((b.data && b.data.__at) || 0) - ((a.data && a.data.__at) || 0); // ən yenisi qalib gəlir
@@ -400,6 +402,7 @@
             drafts.forEach(function (item) {
                 var vault = window.EMSJournalUnsent;
                 if (item.data && vault && !vault.adoptDraft(offeringKey, item.data, item.key)) return;
+                if (item.data && store.foreign(draftForms(), item.data)) return; // başqa bölmənin qaralaması
                 window.localStorage.removeItem(item.key);
             });
         } catch (err) { /* ignore */ }

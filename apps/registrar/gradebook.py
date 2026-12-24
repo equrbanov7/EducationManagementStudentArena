@@ -281,11 +281,18 @@ def get_offering_journal(
     entry_rule = EntryRule.current(now=now)  # yeni işarə: dərs günü/gecikmə/aktivləşdirmə/«—» 24 saat — servislə EYNİ
     markable = {lesson.id: entry_rule.allows(lesson) and not lesson.is_passive for lesson in lessons}  # passiv: yox
     lock_window, presence_window = mark_edit_window(), journal_edit_windows.presence_edit_window()  # bir dəfə oxunur
+    marked_rows = None
+    if scope is not None and scope.enrollment_ids is not None:
+        marked_rows = {}
+        for enrollment_id, lesson_id in mark_map:
+            marked_rows.setdefault(lesson_id, set()).add(str(enrollment_id))
     lesson_meta = [
         {
             "lesson": lesson,
             "is_today": lesson.date == today,
-            "editable": can_edit_lesson(lesson, now=now),  # sütun redaktə/silmə (lesson_edit_window)
+            # sütun redaktə/silmə (lesson_edit_window); sətirləri bölünmüş jurnalda həmkarın dərsi — yox (2026-12-24)
+            "editable": can_edit_lesson(lesson, now=now)
+            and (marked_rows is None or scope.edits_lesson(lesson, marked_rows.get(lesson.id, ()))),
             "markable": markable[lesson.id],
             "passive": lesson.is_passive,  # «Passiv» dərs (sahib 2026-11-14) — rəngli sütun, xana yoxdur
             # xronoloji nömrə (köhnədən yeniyə) — sıra tərs olsa da nömrə sabitdir

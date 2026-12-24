@@ -65,6 +65,18 @@ class TwoOneHourLessonsTest(_Base):
         with bypass_rls():
             self.assertEqual(Lesson.objects.get(pk=lab.pk).hours, 1)
 
+    def test_topic_edit_is_allowed_when_the_slot_was_already_overfull(self):
+        """2026-12-24: köhnə (köçürülmüş) cüt dərsdə yalnız mövzunu düzəltmək «o saatda dərs var» ilə rədd olunurdu."""
+        self.lesson(day=self.day(), kind="seminar", hours=1)
+        lab = self.lesson(day=self.day(), kind="lab", hours=1)
+        with bypass_rls():
+            Lesson.objects.filter(pk=lab.pk).update(hours=2)
+            lab.refresh_from_db()
+            gradebook.update_lesson(lesson=lab, topic="Yeni mövzu", allow_locked=True)
+            self.assertEqual(Lesson.objects.get(pk=lab.pk).topic, "Yeni mövzu")
+            with self.assertRaises(SlotTakenError):
+                gradebook.update_lesson(lesson=lab, kind="lecture", allow_locked=True)
+
     def test_prefill_taken_carries_slot_hours(self):
         self.lesson(day=self.day(), kind="seminar", hours=1)
         taken = self.prefill(dt.time(9, 0))["taken"]

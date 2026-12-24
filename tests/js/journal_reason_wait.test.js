@@ -61,7 +61,6 @@ test("the backdrop, ✕ and Escape only hide the dialog: the marks stay and noth
         assert.equal(p.box().hidden, true, way);
         assert.equal(p.selects[0].value, "qb", way);
         assert.equal(p.withdrawn().length, 0, way);
-        assert.ok(Object.keys(p.dump()).some((k) => k.startsWith("jdDraft:")), "the browser copy stays");
         assert.equal(p.summary(), "reason 1");
         assert.equal(p.reopen().hidden, false);
         assert.equal(p.reopen().textContent.trim(), "write (1)");
@@ -322,9 +321,8 @@ test("the reason is not carried to the next day by the draft", () => {
     const p = page();
     p.$("[data-jd-fe-reason]").value = "dünənki səbəb";
     p.choose(0, "qb");
-    const key = Object.keys(p.dump()).find((k) => k.startsWith("jdDraft:"));
-    const draft = JSON.parse(p.dump()[key]);
-    assert.equal("full_edit_reason" in draft, false, "not written");
+    assert.ok(!JSON.stringify(p.dump()).includes("dünənki"), "not written");
+    const draft = { orig__L1__E1: "", att__L1__E1: "absent", score__L1__E1: "", __at: Date.now() };
     const old = { "jdDraft:u1:o1:t:old": JSON.stringify({ ...draft, full_edit_reason: "dünənki səbəb" }) };
     const q = page({ store: old });
     assert.equal(q.selects[0].value, "qb", "the mark itself is restored");

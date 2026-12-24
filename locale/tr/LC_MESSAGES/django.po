@@ -137280,3 +137280,15 @@ msgstr "laboratuvar grubu"
 msgctxt "registrar.lesson_edit"
 msgid "seminar alt qrupu"
 msgstr "seminer alt grubu"
+
+msgctxt "registrar.journal_tablock"
+msgid "O biri vərəqdə yadda saxlanmamış forma var (məsələn, açıq dərs pəncərəsi). Əvvəl onu orada yadda saxlayın. Burada davam etmək üçün düyməni bir də basın — onda həmin forma itəcək."
+msgstr "Diğer sekmede kaydedilmemiş bir form var (örneğin açık ders penceresi). Önce onu orada kaydedin. Burada devam etmek için düğmeye bir kez daha basın — o zaman bu form kaybolur."
+
+msgctxt "registrar.journal_export"
+msgid "{n} qeyd hələ jurnala yazılmayıb — faylda olmayacaq. Yenə də yükləmək üçün düyməni bir də basın."
+msgstr "{n} kayıt henüz deftere yazılmadı — dosyada olmayacak. Yine de indirmek için düğmeye bir kez daha basın."
+
+msgctxt "registrar.journal_save"
+msgid "%(n)s xana yazılmadı — dərs silinib / passivdir və ya tələbə siyahıdan çıxıb."
+msgstr "%(n)s hücre kaydedilmedi — ders silinmiş / pasif ya da öğrenci listeden çıkmış."

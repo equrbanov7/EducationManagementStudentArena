@@ -140161,3 +140161,15 @@ msgstr "Laborgruppe"
 msgctxt "registrar.lesson_edit"
 msgid "seminar alt qrupu"
 msgstr "Seminaruntergruppe"
+
+msgctxt "registrar.journal_tablock"
+msgid "O biri vərəqdə yadda saxlanmamış forma var (məsələn, açıq dərs pəncərəsi). Əvvəl onu orada yadda saxlayın. Burada davam etmək üçün düyməni bir də basın — onda həmin forma itəcək."
+msgstr "Im anderen Tab gibt es ein nicht gespeichertes Formular (z. B. ein geöffnetes Unterrichtsfenster). Speichern Sie es zuerst dort. Um hier fortzufahren, drücken Sie die Schaltfläche noch einmal — dann geht dieses Formular verloren."
+
+msgctxt "registrar.journal_export"
+msgid "{n} qeyd hələ jurnala yazılmayıb — faylda olmayacaq. Yenə də yükləmək üçün düyməni bir də basın."
+msgstr "{n} Einträge sind noch nicht im Journal gespeichert — sie fehlen in der Datei. Drücken Sie die Schaltfläche noch einmal, um trotzdem herunterzuladen."
+
+msgctxt "registrar.journal_save"
+msgid "%(n)s xana yazılmadı — dərs silinib / passivdir və ya tələbə siyahıdan çıxıb."
+msgstr "%(n)s Zellen wurden nicht gespeichert — die Unterrichtsstunde wurde gelöscht / ist passiv oder die Person ist nicht mehr auf der Liste."

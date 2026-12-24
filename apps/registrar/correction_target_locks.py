@@ -19,8 +19,18 @@ def _changed():
     return ValidationError("The correction target changed concurrently; reload and try again.")
 
 
+def _lock_offering_of(lesson_id):
+    """Jurnal yazısı (``save_marks``) açılış sətrini kilidləyir: düzəliş eyni anda getsə biri digərini gözləsin.
+
+    Əvvəl yalnız dərs / qeydiyyat / xana kilidlənirdi — paralel avtomatik yazı köhnə oxuduğu dəyərlə rəsmi düzəlişin
+    üstündən yaza bilərdi (2026-12-24)."""
+    offering = Lesson.objects.filter(pk=lesson_id).values("offering_id")
+    CourseOffering.objects.select_for_update().filter(pk__in=offering).values_list("pk", flat=True).first()
+
+
 def lock_grade_for_apply(mark, *, expected_empty):
     """Lock stable parents first, then resolve the authoritative mark row."""
+    _lock_offering_of(mark.lesson_id)
     lesson = Lesson.objects.select_for_update().get(pk=mark.lesson_id)
     enrollment = Enrollment.objects.select_for_update().get(pk=mark.enrollment_id)
     persisted = LessonMark.objects.select_for_update().filter(lesson=lesson, enrollment=enrollment).first()
@@ -36,6 +46,7 @@ def lock_grade_for_apply(mark, *, expected_empty):
 
 
 def lock_grade_for_reversal(correction):
+    _lock_offering_of(correction.lesson_ref)
     lesson = Lesson.objects.select_for_update().get(pk=correction.lesson_ref)
     enrollment = Enrollment.objects.select_for_update().get(pk=correction.enrollment_ref)
     mark = (

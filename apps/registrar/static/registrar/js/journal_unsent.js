@@ -27,6 +27,7 @@
     var TIMEOUT_MS = 45000;
     var STUCK_TRIES = 5; // bundan sonra müəllimə deyilir (gündə bir dəfə); qeyd heç vaxt özü silinmir
     var state = { failed: false, busy: false, paused: false };
+    var delivered = []; // seyfin jurnala çatdırdığı xanalar (növbəti `jd:vault-changed`ə qədər)
     var memory = {}; // yaddaşa yazılmayan xanalar (açar → qeyd); yazılan kimi silinir
 
     function root() {
@@ -102,12 +103,19 @@
 
     // Qeydin yaşı (saniyə): gec çatan köhnə qeyd müəllimin başqa kompüterdə SONRA yazdığını siyahıda əvəz etməsin.
     function ageOf(entry) {
-        return Math.max(0, Math.round((Date.now() - (entry.at || Date.now())) / 1000));
+        return Math.max(0, Math.floor((Date.now() - (entry.at || Date.now())) / 1000));
     }
 
     function age(off, kind, cell) {
         var entry = user() ? read(keyOf(off, kind, cell)) : null;
         return entry ? ageOf(entry) : 0;
+    }
+
+    // Əvvəlki dəyər indicə jurnala düşüb, xana isə sorğu yolda ikən yenidən dəyişib: öz yazımızdan «köhnə» sayılmasın.
+    function touch(off, kind, cell) {
+        var key = keyOf(off, kind, cell);
+        var entry = user() ? read(key) : null;
+        if (entry) write(key, Object.assign(entry, { at: Date.now() }));
     }
 
     // `value` verilibsə yalnız eyni dəyər silinir — arada yazılmış yeni qeydə toxunulmur.
@@ -226,7 +234,9 @@
                 return done(0, 0, 0, null);
             }
             var unkept = data.unkept_cells || []; // heç yerdə saxlanmayıb — brauzerdə qalır
+            var open = (data.unwritten_cells || []).concat(unkept, data.uncleared_cells || []);
             entries.forEach(function (entry) {
+                if (open.indexOf(entry.cell) < 0) delivered.push(entry);
                 if (unkept.indexOf(entry.cell) < 0) drop(entry.off, entry.kind, entry.cell, entry.v);
                 else later(entry);
             });
@@ -311,22 +321,49 @@
         var el = root();
         var target = el && el.getAttribute("data-withdraw-url");
         if (!target || !cells.length) return;
+        at = at || Date.now();
+        var pending = "jdW:" + user() + ":" + off + ":" + kind + ":" + at;
+        if (!tries) try {
+            window.localStorage.setItem(pending, JSON.stringify(cells)); // səhifə bağlansa da imtina çatsın
+        } catch (err) { /* yaddaş bağlıdır */ }
         if (!tries) document.dispatchEvent(new CustomEvent("jd:unwritten-closed", { detail: { kind: kind, cells: cells } }));
         var body = new FormData();
         body.append("csrfmiddlewaretoken", (window.EMSCore.getCsrfToken && window.EMSCore.getCsrfToken()) || "");
         body.append("offering", off);
         body.append("kind", kind);
-        at = at || Date.now();
         body.append("age", String(Math.max(0, Math.floor((Date.now() - at) / 1000))));
         cells.forEach(function (cell) {
             body.append("cell", cell);
         });
-        window.EMSCore.fetchJSON(target, { method: "POST", body: body }).catch(function () {
+        window.EMSCore.fetchJSON(target, { method: "POST", body: body }).then(function (data) {
+            if (!data || data.ok !== true) throw new Error("withdraw");
+            removeKey(pending);
+        }).catch(function () {
             if ((tries || 0) < 5) {
                 window.setTimeout(function () {
                     withdraw(off, kind, cells, (tries || 0) + 1, at);
                 }, 20000);
             }
+        });
+    }
+
+    // Əvvəlki səhifədə çatmayan imtinalar (öz təkrar cəhdləri bitəndən sonra); 7 gündən köhnəsi atılır.
+    function withdrawPending() {
+        var keys = [];
+        try {
+            for (var i = 0; i < window.localStorage.length; i += 1) keys.push(window.localStorage.key(i));
+        } catch (err) { /* yaddaş bağlıdır */ }
+        keys.forEach(function (key) {
+            var bits = String(key).split(":");
+            if (bits[0] !== "jdW" || bits[1] !== user() || bits.length !== 5) return;
+            var age = Date.now() - Number(bits[4]);
+            if (age < 130000) return;
+            var cells = null;
+            try {
+                cells = JSON.parse(window.localStorage.getItem(key));
+            } catch (err) { /* pozuq qeyd */ }
+            if (!Array.isArray(cells) || age > 7 * 86400000) removeKey(key);
+            else withdraw(bits[2], bits[3], cells, 5, Number(bits[4]));
         });
     }
 
@@ -363,12 +400,14 @@
         state.force = force === true;
         if (state.busy || state.paused || !user() || !window.EMSCore || !window.EMSCore.fetchJSON) return;
         if (window.navigator && window.navigator.onLine === false) return;
+        withdrawPending();
         if (!due(Date.now()).length) return;
         state.busy = true;
         var finish = function () {
             state.busy = false;
             warnStuck();
-            document.dispatchEvent(new CustomEvent("jd:vault-changed")); // journal_savebar.js sayları yeniləyir
+            // journal_vault_link.js çatan dəyərləri xanaya deyir, journal_savebar.js sayları yeniləyir
+            document.dispatchEvent(new CustomEvent("jd:vault-changed", { detail: { delivered: delivered.splice(0) } }));
         };
         var locks = window.navigator && window.navigator.locks;
         if (!locks || typeof locks.request !== "function") {
@@ -392,6 +431,7 @@
     window.EMSJournalUnsent = {
         keep: keep,
         age: age,
+        touch: touch,
         drop: drop,
         list: list,
         adoptDraft: adoptDraft,

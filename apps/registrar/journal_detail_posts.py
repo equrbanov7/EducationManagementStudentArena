@@ -16,6 +16,7 @@ from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.utils.translation import pgettext
 
 from core import form_drafts
 
@@ -23,6 +24,7 @@ from . import grade_audit, gradebook
 from . import journal_mark_version as mark_version
 from . import lesson_hours_cap, schedule
 from .audit_write import AuditWriteFailed, audit_failure_message
+from .journal_shares import journal_scope
 from .journal_teaching_heading import self_teacher
 from .models import AttendanceStatus, LessonKind, LessonMark
 
@@ -204,7 +206,7 @@ def handle_add_lesson(request, offering):
         form_drafts.mark_saved(request)
     except gradebook.SlotTakenError as exc:
         messages.error(request, str(exc))
-        return redirect(journal_lesson_prefill.lesson_url(offering, exc.lesson))
+        return redirect(journal_lesson_prefill.lesson_url(offering, exc.lesson, journal_scope(request.user, offering)))
     except gradebook.LessonRuleError as exc:
         messages.error(request, str(exc))
         return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
@@ -213,7 +215,7 @@ def handle_add_lesson(request, offering):
         return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
     # Keçmiş tarixli sütun jurnalın görünən «son 20 dərs» pəncərəsindən kənarda qala bilər (sahib 2026-11-15:
     # «əlavə etdim, görünmür») — jurnal yeni dərsin pəncərəsində və sütununda açılır.
-    return redirect(journal_lesson_prefill.lesson_url(offering, lesson))
+    return redirect(journal_lesson_prefill.lesson_url(offering, lesson, journal_scope(request.user, offering)))
 
 
 def _create(request, offering, bypass, full_reason, *, allow_past, **fields):
@@ -308,7 +310,7 @@ def handle_save_marks(request, offering):
                     raw = AttendanceStatus.PRESENT
                 else:
                     # Dolu xananı «—» ilə silmək müəllim yolunda yoxdur — yadda saxlanmış sayılmasın.
-                    kept = expected or _own_lost_write(request, offering, lesson_id, enrollment_id)
+                    kept = _own_lost_write(request, offering, lesson_id, enrollment_id) or expected
                     if kept:
                         cleared.append(_cleared_cell(lesson_id, enrollment_id, kept))
                     continue  # boş xana — işarə yazılmır
@@ -406,6 +408,15 @@ def handle_save_marks(request, offering):
                 "Jurnal yenidən açıldı, xanaları yoxlayın."
             )
             % {"n": result["conflict"]},
+        )
+    if result.get("missing"):
+        messages.warning(
+            request,
+            pgettext(
+                "registrar.journal_save",
+                "%(n)s xana yazılmadı — dərs silinib / passivdir və ya tələbə siyahıdan çıxıb.",
+            )
+            % {"n": result["missing"]},
         )
     if rejected:
         # QA 2026-09-05 (P3-10): səhv bal SƏSSİZ 0-a çevrilmirdi; xana yazılmır və

@@ -15,7 +15,7 @@
     var GIVE_MS = 6000; // o biri vərəq cavab vermir (donub) → kilid zorla götürülür
     var FLUSH_MS = 5000;
     var RECHECK_MS = 4000; // boşalan jurnal: o biri vərəq yalnız YENİLƏNİR, yoxsa bağlanıb
-    var state = { name: "", held: false, release: null, channel: null, waiting: false, taken: false, queued: false };
+    var state = { name: "", held: false, release: null, channel: null, waiting: false, taken: false, queued: false, warned: false, steal: 0 };
 
     function box() {
         return document.querySelector("[data-jd-tablock]");
@@ -49,8 +49,15 @@
     }
 
     // Kilidi verməzdən əvvəl bu vərəqin yazılmamış xanaları gedir (alınmasa seyfdə qalır — journal_unsent.js).
-    function give() {
+    // `force` — müəllim xəbərdarlığı görüb yenə də davam edib. Göndərilməmiş forma (dərs pəncərəsi, kurs işi) varsa kilid
+    // əvvəl verilmir: örtülən pəncərədə yazılan mövzu itirdi (2026-12-24).
+    function give(force) {
         if (!state.held) return;
+        var guard = window.EMSJournalFormGuard;
+        if (!force && guard && guard.dirty()) {
+            state.channel.postMessage({ type: "busy", name: state.name });
+            return;
+        }
         var api = window.EMSJournalAutosave;
         var until = Date.now() + FLUSH_MS;
         if (api) Array.prototype.forEach.call(document.querySelectorAll(FORM), api.flush);
@@ -114,6 +121,18 @@
         });
     }
 
+    // O biri vərəqdə göndərilməmiş forma var — kilid zorla alınmır; düymə ikinci dəfə basılanda alınır.
+    function warned() {
+        if (!state.taken || state.held) return;
+        window.clearTimeout(state.steal);
+        state.taken = false;
+        state.warned = true;
+        var el = box();
+        var text = el.querySelector("[data-jd-tablock-busy]");
+        if (text) text.hidden = false;
+        el.querySelector("[data-jd-tablock-take]").disabled = false;
+    }
+
     function take() {
         var el = box();
         var button = el && el.querySelector("[data-jd-tablock-take]");
@@ -121,10 +140,10 @@
         state.taken = true;
         state.waiting = true;
         if (!state.queued) acquire(); // kilidi özü vermişdi və ya boşalmanı gözləyirdi — yenidən növbəyə dur
-        if (state.channel) state.channel.postMessage({ type: "give", name: state.name });
-        window.setTimeout(function () {
+        state.steal = window.setTimeout(function () {
             if (!state.held) acquire({ steal: true });
         }, GIVE_MS);
+        if (state.channel) state.channel.postMessage({ type: "give", name: state.name, force: state.warned });
     }
 
     function start() {
@@ -133,7 +152,9 @@
         if (typeof window.BroadcastChannel === "function") {
             state.channel = new window.BroadcastChannel(CHANNEL);
             state.channel.onmessage = function (event) {
-                if (event.data && event.data.type === "give" && event.data.name === state.name) give();
+                if (!event.data || event.data.name !== state.name) return;
+                if (event.data.type === "give") give(event.data.force === true);
+                if (event.data.type === "busy") warned();
             };
         }
         window.setTimeout(function () {
