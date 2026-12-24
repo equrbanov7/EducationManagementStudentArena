@@ -1,0 +1,18 @@
+{% load static i18n %}
+{# «Dilçilik» otağının təcrübə kartları (2026-12-25). Yeni kart: <article> blokunu köçürün, data-experiment / data-src dəyişin. #}
+<article class="sr-card" data-subject="linguistics" data-experiment="phonetics" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/phonetics.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M66 86V72H52c-8 0-8-8-6-12l-8-4 8-14c0-20 14-32 34-32 22 0 32 14 32 32 0 14-8 20-8 28v16" fill="#fff"/><path d="M50 52c8 0 10-6 18-6s14 6 14 16" stroke="#d4573e" stroke-width="5"/><path d="M50 58h10"/><path d="M122 38q8 10 0 20m10-28q14 18 0 36m10-44q22 26 0 52" stroke="#cf954f"/><path d="M160 30v36m8-26v16m8-22v28" stroke="#5aa9e6"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Dilçilik" context "labs.science_room" %}</span><strong>{% translate "Saitlərin səsi" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Dilin və dodağın yerini dəyişib danışan ağız modelində saitləri səsləndirin, formantları xəritədə tapın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="linguistics" data-experiment="corpus" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/corpus.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h52l12 12v62H22z" fill="#fff"/><path d="M74 12v12h12"/><path d="M32 34h44M32 44h34M32 54h42M32 64h26M32 74h38"/><path d="M32 44h16m0 10h12M44 74h14" stroke="#cf954f" stroke-width="4"/><path d="M108 14v68h70" opacity=".56"/><path d="M118 76V20m12 56V44m12 32V56m12 20V63m12 13v-9" stroke="#5aa9e6" stroke-width="7" stroke-linecap="butt"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Dilçilik" context "labs.science_room" %}</span><strong>{% translate "Korpus və Zipf qanunu" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "İstənilən mətni analiz edin: söz tezliyi, Zipf əyrisi, leksik zənginlik və müəllifin üslub izi." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

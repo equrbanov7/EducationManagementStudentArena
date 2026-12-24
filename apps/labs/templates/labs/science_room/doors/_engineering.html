@@ -1,0 +1,30 @@
+{% load i18n %}
+<li class="sr-door" data-subject="engineering" data-door-number="109"
+    data-door-title="{% translate 'Mühəndislik otağı' context 'labs.science_room' %}"
+    data-door-tagline="{% translate 'Körpülər, rəqəmsal sxemlər, avtomatik idarəetmə və aerodinamika' context 'labs.science_room' %}"
+    data-door-announce="{% translate 'Mühəndislik otağına daxil oldunuz' context 'labs.science_room' %}">
+  <button type="button" class="sr-door-btn" data-door="engineering" title="{% translate 'Körpülər, rəqəmsal sxemlər, avtomatik idarəetmə və aerodinamika' context 'labs.science_room' %}">
+    <span class="sr-door-scene" aria-hidden="true">
+      <span class="sr-door-way">
+        <span class="sr-door-sign"><b>109</b>{% translate "Mühəndislik" context "labs.science_room" %}</span>
+        <span class="sr-door-frame">
+          <span class="sr-door-inside"></span>
+          <span class="sr-door-leaf"><svg class="sr-door-art" viewBox="0 0 120 252" preserveAspectRatio="none" focusable="false">
+            <rect class="sr-d-slab" width="120" height="252"/><rect class="sr-d-bevel" x="3" y="3" width="114" height="246" rx="1"/>
+            <rect class="sr-d-trim" x="16" y="20" width="88" height="82" rx="4"/><rect x="20" y="24" width="80" height="74" rx="2" fill="#dfeef6"/><path d="M20 84q10-5 20 0t20 0 20 0 20 0v14H20z" fill="#8cc4de"/><g fill="none" stroke="#3f4d5b" stroke-width="3" stroke-linejoin="round"><path d="M20 72h80"/><path d="m24 72 12-24 12 24 12-24 12 24 12-24 12 24M36 48h48"/></g><rect class="sr-anim-blink" x="52" y="62" width="16" height="8" rx="2" fill="#d9822b"/>
+            <g class="sr-d-inlay"><circle cx="60" cy="176" r="19"/><circle cx="60" cy="176" r="7"/><path d="M60 150v7m0 38v7m-26-26h7m38 0h7m-44-18 5 5m27 27 5 5m0-37-5 5m-27 27-5 5"/></g><rect class="sr-d-panel" x="16" y="214" width="88" height="22" rx="2"/>
+            <g class="sr-d-handle"><rect x="100" y="118" width="7" height="34" rx="3.5"/></g><rect class="sr-d-hinge" x="0" y="30" width="3.5" height="12" rx="1"/><rect class="sr-d-hinge" x="0" y="120" width="3.5" height="12" rx="1"/><rect class="sr-d-hinge" x="0" y="210" width="3.5" height="12" rx="1"/>
+          </svg></span>
+        </span>
+        <span class="sr-door-spill"></span>
+        <span class="sr-door-reader"><i class="sr-door-led"></i><i class="sr-door-keys"></i></span>
+        <span class="sr-door-access">{% translate "Giriş icazəsi verildi" context "labs.science_room" %}</span>
+      </span>
+    </span>
+    <span class="sr-door-cap">
+      <strong>{% translate "Mühəndislik" context "labs.science_room" %}</strong>
+      <span class="sr-door-count" data-door-count></span>
+      <span class="sr-door-progress" data-door-progress hidden><span><i></i></span><b></b></span>
+    </span>
+  </button>
+</li>

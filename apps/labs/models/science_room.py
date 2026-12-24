@@ -74,10 +74,45 @@ SCIENCE_EXPERIMENTS = (
     "ctf_network",
     "ctf_reverse",
     "ctf_logic",
+    # v5, 2026-12-25: universitet səviyyəsi — bütün fənlər üzrə 21 təcrübə
+    "waves",
+    "cyclotron",
+    "engine",
+    "transit",
+    "spectro",
+    "distill",
+    "fourier",
+    "descent",
+    "gel",
+    "neuron",
+    "truss",
+    "logicgates",
+    "pid",
+    "airfoil",
+    "market",
+    "macro",
+    "portfolio",
+    "stroop",
+    "memspan",
+    "phonetics",
+    "corpus",
 )
 
 #: Dəhlizdəki qapılar — kartların ``data-subject`` dəyərləri ilə eynidir (dərin keçid: ``?room=<fənn>``).
-SCIENCE_ROOMS = ("physics", "chemistry", "mathematics", "biology", "astronomy", "it", "code", "ctf")
+SCIENCE_ROOMS = (
+    "physics",
+    "chemistry",
+    "mathematics",
+    "biology",
+    "astronomy",
+    "it",
+    "code",
+    "ctf",
+    "engineering",
+    "economics",
+    "psychology",
+    "linguistics",
+)
 
 
 def science_deep_link(params) -> dict[str, str]:

@@ -15,6 +15,10 @@
 .sr-room [data-subject="it"] { --subject: #3d5a73; --tint: #edf2f6; }
 .sr-room [data-subject="code"] { --subject: #1d6f5c; --tint: #ebf5f2; }
 .sr-room [data-subject="ctf"] { --subject: #8a3b12; --tint: #fbf1ea; }
+.sr-room [data-subject="engineering"] { --subject: #8a5a00; --tint: #fcf5e3; }
+.sr-room [data-subject="economics"] { --subject: #0f6b4a; --tint: #e8f6ef; }
+.sr-room [data-subject="psychology"] { --subject: #a02c5e; --tint: #fceef4; }
+.sr-room [data-subject="linguistics"] { --subject: #6b5e10; --tint: #f8f5e4; }
 .sr-door { --door: #2f8fa8; --door-deep: #0f6278; --door-lite: #8fd0e0; --glow: #ffe9a8; --glow-deep: #f2c25f; --spill: 255, 222, 140; }
 .sr-door[data-subject="chemistry"] { --door: #c9772a; --door-deep: #9a5512; --door-lite: #f3c48f; }
 .sr-door[data-subject="mathematics"] { --door: #7d4fd6; --door-deep: #5a2fb0; --door-lite: #c9b3f5; }
@@ -23,6 +27,10 @@
 .sr-door[data-subject="it"] { --door: #8494a6; --door-deep: #556577; --door-lite: #dbe3ec; --glow: #d9f1ff; --glow-deep: #8cc9f2; --spill: 170, 222, 255; }
 .sr-door[data-subject="code"] { --door: #2f7f6b; --door-deep: #15483b; --door-lite: #a6dccd; }
 .sr-door[data-subject="ctf"] { --door: #a34a1c; --door-deep: #6b2a0b; --door-lite: #f2bd97; }
+.sr-door[data-subject="engineering"] { --door: #d99a1e; --door-deep: #a16c05; --door-lite: #f8dc9a; }
+.sr-door[data-subject="economics"] { --door: #1f8a61; --door-deep: #0d5a3d; --door-lite: #a5e0c6; }
+.sr-door[data-subject="psychology"] { --door: #c2507f; --door-deep: #8b2a54; --door-lite: #f3bcd2; }
+.sr-door[data-subject="linguistics"] { --door: #9a8a2c; --door-deep: #6a5e14; --door-lite: #e4dba0; }
 
 /* ── dəhliz ── */
 .sr-lobby-stage {

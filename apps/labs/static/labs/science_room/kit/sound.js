@@ -168,6 +168,30 @@ export function createSound() {
         return handle;
     }
 
+    /** Öz sintezin (saitlər, harmoniklər): build(audioContext, çıxış) → {nodes: [mənbələr], …}. Qaytarır {ctx, parts, stop, active}. */
+    function custom(build, {volume = 0.5} = {}) {
+        const dead = {ctx: null, parts: null, active: false, volume() {}, stop() {}};
+        const ctx = ready();
+        if (!ctx) return dead;
+        const g = ctx.createGain();
+        g.gain.value = 0.0001; g.connect(master);
+        const parts = build(ctx, g) || {};
+        const handle = {
+            ctx, parts, active: true,
+            volume(v) { if (handle.active) g.gain.setTargetAtTime(Math.max(0.0001, Math.min(1, v)), ctx.currentTime, 0.03); },
+            stop() {
+                if (!handle.active) return;
+                handle.active = false;
+                loops.delete(handle);
+                g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04);
+                for (const n of parts.nodes || []) { try { n.stop(ctx.currentTime + 0.3); } catch { /* artıq dayanıb */ } }
+            },
+        };
+        loops.add(handle);
+        handle.volume(volume);
+        return handle;
+    }
+
     function setEnabled(value) {
         enabled = !!value;
         try { localStorage.setItem(KEY, enabled ? "1" : "0"); } catch { /* gizli rejim */ }
@@ -179,7 +203,7 @@ export function createSound() {
     document.addEventListener("visibilitychange", onVisibility);
 
     return {
-        play, loop, setEnabled,
+        play, loop, custom, setEnabled,
         get enabled() { return enabled; },
         onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
         stopAll() { [...loops].forEach(h => h.stop()); },
