@@ -102,12 +102,12 @@ async function mount({reduced = true, attrs = {}, autosaves = []} = {}) {
     return {dom, root, $, visibleCards, links, key, openCard};
 }
 
-test("corridor: six doors with experiment counts and summed task progress; cards stay hidden", async () => {
+test("corridor: eight doors with experiment counts and summed task progress; cards stay hidden", async () => {
     const {root, $} = await mount({autosaves: [
         {experiment: "pendulum", tasks_done: 3}, {experiment: "circuit", tasks_done: 2}, {experiment: "it_lan", tasks_done: 99},
     ]});
     const doors = [...root.querySelectorAll("[data-door]")];
-    assert.deepEqual(doors.map(d => d.dataset.door), ["physics", "chemistry", "mathematics", "biology", "astronomy", "it"]);
+    assert.deepEqual(doors.map(d => d.dataset.door), ["physics", "chemistry", "mathematics", "biology", "astronomy", "it", "code", "ctf"]);
     assert.ok(doors.every(d => d.tagName === "BUTTON" && d.type === "button"), "qapılar düymədir");
     const physics = $('[data-door="physics"]');
     assert.equal(physics.querySelector("[data-door-count]").textContent, "8 təcrübə");
@@ -142,7 +142,7 @@ test("door → room: only that subject's cards, room header, announcement, links
     await sleep(60);
     assert.equal($("[data-lobby-announce]").textContent, "Kimya laboratoriyasına daxil oldunuz");
     // Qapıların hamısı yerindədir (otaq başlığının doldurulması dəhlizin DOM-una toxunmur).
-    assert.equal(root.querySelectorAll(".sr-door [data-door]").length, 6);
+    assert.equal(root.querySelectorAll(".sr-door [data-door]").length, 8);
 
     $("[data-room-search]").value = "titr";
     $("[data-room-search]").dispatchEvent(new window.Event("input"));
@@ -201,7 +201,7 @@ test("corridor search: a flat result list from all rooms replaces the doors; arr
     assert.equal(document.activeElement, $('[data-door="chemistry"]'));
     key($('[data-door="chemistry"]'), "ArrowLeft");
     key($('[data-door="physics"]'), "ArrowLeft");
-    assert.equal(document.activeElement, $('[data-door="it"]'));
+    assert.equal(document.activeElement, $('[data-door="ctf"]'));
 });
 
 test("deep link: room only → that room; unknown values → corridor", async () => {

@@ -13,24 +13,30 @@
 
 /* fənn rəngləri: qapı (--door*), otağın işığı (--glow*) */
 .sr-room [data-subject="it"] { --subject: #3d5a73; --tint: #edf2f6; }
+.sr-room [data-subject="code"] { --subject: #1d6f5c; --tint: #ebf5f2; }
+.sr-room [data-subject="ctf"] { --subject: #8a3b12; --tint: #fbf1ea; }
 .sr-door { --door: #2f8fa8; --door-deep: #0f6278; --door-lite: #8fd0e0; --glow: #ffe9a8; --glow-deep: #f2c25f; --spill: 255, 222, 140; }
 .sr-door[data-subject="chemistry"] { --door: #c9772a; --door-deep: #9a5512; --door-lite: #f3c48f; }
 .sr-door[data-subject="mathematics"] { --door: #7d4fd6; --door-deep: #5a2fb0; --door-lite: #c9b3f5; }
 .sr-door[data-subject="biology"] { --door: #5c9a3a; --door-deep: #3d7421; --door-lite: #bfe0a6; }
 .sr-door[data-subject="astronomy"] { --door: #46599c; --door-deep: #2b3a75; --door-lite: #aab8ea; }
 .sr-door[data-subject="it"] { --door: #8494a6; --door-deep: #556577; --door-lite: #dbe3ec; --glow: #d9f1ff; --glow-deep: #8cc9f2; --spill: 170, 222, 255; }
+.sr-door[data-subject="code"] { --door: #2f7f6b; --door-deep: #15483b; --door-lite: #a6dccd; }
+.sr-door[data-subject="ctf"] { --door: #a34a1c; --door-deep: #6b2a0b; --door-lite: #f2bd97; }
 
 /* ── dəhliz ── */
 .sr-lobby-stage {
     position: relative; overflow: hidden; isolation: isolate; border-radius: 1.25rem;
     border: 1px solid #d3deeb; background: #e6edf5; box-shadow: 0 18px 40px -30px rgba(15,23,42,.55);
 }
+/* səkkiz qapı: geniş ekranda iki sıra × 4, dar ekranda 2 sütun — heç vaxt yarımçıq sıra qalmır */
 .sr-corridor {
-    list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     transform-origin: var(--ox, 50%) var(--oy, 50%);
     transition: transform .72s cubic-bezier(.6, 0, .25, 1), filter .72s ease;
 }
 .sr-door { display: grid; min-width: 0; }
+.sr-door:nth-child(n + 5) .sr-door-scene { border-top: 1px solid #d3deeb; }
 .sr-room .sr-door-btn {
     display: grid; grid-template-rows: auto 1fr; width: 100%; padding: 0; border: 0; background: var(--sr-paper);
     text-align: center; color: var(--sr-ink); -webkit-tap-highlight-color: transparent;
@@ -43,7 +49,7 @@
     border: 3px solid var(--sr-accent); box-shadow: 0 0 0 2px rgba(255,255,255,.85) inset;
 }
 .sr-door-scene {
-    position: relative; display: block; width: 100%; aspect-ratio: 4 / 6.4; min-height: 14rem; max-height: 27rem; overflow: hidden;
+    position: relative; display: block; width: 100%; aspect-ratio: 4 / 4.8; min-height: 14rem; max-height: 21rem; overflow: hidden;
     background:
         radial-gradient(ellipse 58% 30% at 50% 0, rgba(255,246,222,.95), rgba(255,246,222,0) 72%),
         linear-gradient(180deg, transparent 84%, #aebccc 84%, #c2cedb 85.4%, #d3dce6 85.4%, #e7ecf2 100%),
@@ -206,8 +212,6 @@
 .sr-roomhead .sr-find { grid-column: auto; }
 
 @container science-room (max-width: 62rem) {
-    .sr-corridor { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .sr-door:nth-child(n + 4) .sr-door-scene { border-top: 1px solid #d3deeb; }
     .sr-door-scene { aspect-ratio: 4 / 5.2; }
 }
 @container science-room (max-width: 36rem) {

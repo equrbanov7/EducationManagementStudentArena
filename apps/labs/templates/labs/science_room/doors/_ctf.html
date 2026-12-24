@@ -1,0 +1,31 @@
+{% load i18n %}
+<li class="sr-door" data-subject="ctf" data-door-number="108"
+    data-door-title="{% translate 'CTF otağı' context 'labs.science_room' %}"
+    data-door-tagline="{% translate 'Kriptoqrafiya, steqanoqrafiya, veb, paketlər və məntiq tapmacaları' context 'labs.science_room' %}"
+    data-door-announce="{% translate 'CTF otağına daxil oldunuz' context 'labs.science_room' %}">
+  <button type="button" class="sr-door-btn" data-door="ctf" title="{% translate 'Kriptoqrafiya, steqanoqrafiya, veb, paketlər və məntiq tapmacaları' context 'labs.science_room' %}">
+    <span class="sr-door-scene" aria-hidden="true">
+      <span class="sr-door-way">
+        <span class="sr-door-sign"><b>108</b>{% translate "CTF" context "labs.science_room" %}</span>
+        <span class="sr-door-frame">
+          <span class="sr-door-inside"></span>
+          <span class="sr-door-leaf"><svg class="sr-door-art" viewBox="0 0 120 252" preserveAspectRatio="none" focusable="false">
+            <rect class="sr-d-slab" width="120" height="252"/><rect class="sr-d-bevel" x="3" y="3" width="114" height="246" rx="1"/>
+            <circle class="sr-d-trim" cx="60" cy="74" r="42"/><circle cx="60" cy="74" r="36" fill="#1b1f24"/><g fill="none" stroke="#ffb454" stroke-width="2"><circle cx="60" cy="74" r="30" stroke-dasharray="2 5.85"/><circle cx="60" cy="74" r="21"/></g>
+            <g fill="#ffb454"><circle cx="60" cy="68" r="6"/><path d="M57 70h6l3 16H54z"/></g>
+            <path class="sr-d-inlay" d="M44 206v-60M44 148h34l-8 11 8 11H44"/><rect class="sr-d-panel" x="16" y="214" width="88" height="22" rx="2"/>
+            <g class="sr-d-handle"><rect x="100" y="118" width="7" height="34" rx="3.5"/></g><rect class="sr-d-hinge" x="0" y="30" width="3.5" height="12" rx="1"/><rect class="sr-d-hinge" x="0" y="120" width="3.5" height="12" rx="1"/><rect class="sr-d-hinge" x="0" y="210" width="3.5" height="12" rx="1"/>
+          </svg></span>
+        </span>
+        <span class="sr-door-spill"></span>
+        <span class="sr-door-reader"><i class="sr-door-led"></i><i class="sr-door-keys"></i></span>
+        <span class="sr-door-access">{% translate "Giriş icazəsi verildi" context "labs.science_room" %}</span>
+      </span>
+    </span>
+    <span class="sr-door-cap">
+      <strong>{% translate "CTF" context "labs.science_room" %}</strong>
+      <span class="sr-door-count" data-door-count></span>
+      <span class="sr-door-progress" data-door-progress hidden><span><i></i></span><b></b></span>
+    </span>
+  </button>
+</li>

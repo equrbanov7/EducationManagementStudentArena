@@ -38,3 +38,18 @@ class ScienceRoomTemplatesTests(SimpleTestCase):
                 tasks = scenario.split("tasks:", 1)[1] if "tasks:" in scenario else ""
                 self.assertTrue(tasks, "ssenaridə tasks yoxdur")
                 self.assertTrue(4 <= int(total) <= 6, f"data-task-total={total}")
+
+    def test_code_and_ctf_wrappers_repeat_the_server_task_lists(self):
+        """Lobbi irəliləyişi sarğıdakı siyahıdan, yoxlama serverdən gəlir — ikisi ayrılsa tapşırıq bağlanmır."""
+        from apps.labs.science import code_tasks, ctf
+
+        expected = {f"code_{key}": [(t.id, t.title) for t in code_tasks.TASKS if t.set == key] for key in code_tasks.SETS}
+        expected |= {f"ctf_{key}": [(c.id, c.title) for c in ctf.CHALLENGES if c.category == key] for key in ctf.CATEGORIES}
+        expected["code_free"] = []
+        for card_id, tasks in expected.items():
+            with self.subTest(card=card_id):
+                self.assertIn(card_id, SCIENCE_EXPERIMENTS)
+                source = (STATIC / "experiments" / f"{card_id}.js").read_text(encoding="utf-8")
+                self.assertEqual(re.findall(r'\{id: "(\w+)", text: "([^"]+)"\}', source), tasks)
+                html = (TEMPLATES / f"_cards_{card_id.split('_')[0]}.html").read_text(encoding="utf-8")
+                self.assertIn(f'data-experiment="{card_id}" data-task-total="{len(tasks)}"', html)

@@ -257,6 +257,8 @@ _KEEP_PERSONAL = (
     # Laboratoriya otağının saxlamaları şəxsi qaralamadır; hər təcrübə üçün tək avtomatik saxlama
     # (unikal məhdudiyyət) hədəfdə toqquşardı — mənbə hesabda qalır.
     "labs.ScienceRoomSave.user",
+    # Kod / CTF otağının irəliləyişi (2026-12-25) — şəxsi oyun nəticəsi; (istifadəçi, tapşırıq) unikaldır.
+    "labs.ScienceChallengeProgress.user",
     "monitoring.SecurityEvent.user",
     "notifications.PushDevice.user",
     # «Risk altında» bildiriş jurnalı (2026-12-08) — təkrar göndərməni bloklayan şəxsi iz; (təşkilat, alıcı, açar)

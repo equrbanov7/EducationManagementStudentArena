@@ -62,10 +62,22 @@ SCIENCE_EXPERIMENTS = (
     "it_tshoot_server",
     "it_campus",
     "it_sandbox",
+    # Kod otağı və CTF otağı, 2026-12-25
+    "code_free",
+    "code_start",
+    "code_middle",
+    "code_advanced",
+    "ctf_crypto",
+    "ctf_stego",
+    "ctf_web",
+    "ctf_forensics",
+    "ctf_network",
+    "ctf_reverse",
+    "ctf_logic",
 )
 
 #: Dəhlizdəki qapılar — kartların ``data-subject`` dəyərləri ilə eynidir (dərin keçid: ``?room=<fənn>``).
-SCIENCE_ROOMS = ("physics", "chemistry", "mathematics", "biology", "astronomy", "it")
+SCIENCE_ROOMS = ("physics", "chemistry", "mathematics", "biology", "astronomy", "it", "code", "ctf")
 
 
 def science_deep_link(params) -> dict[str, str]:

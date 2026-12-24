@@ -1,0 +1,35 @@
+"""Laboratoriya otağının marşrutları — ``apps/accounts/urls.py``-ə daxil edilir (ad məkanı: ``accounts``)."""
+
+from django.urls import path
+
+from .views import science_room_code as science_code_views
+from .views import science_room_ctf as science_ctf_views
+from .views import science_room_page as science_room_page_views
+from .views import science_room_saves as science_room_views
+
+science_room_urlpatterns = [
+    # Laboratoriya otağı — tam pəncərəli səhifə (2026-12-04; dərin keçid: ?room=<fənn>&open=<təcrübə>).
+    path("profile/lab/", science_room_page_views.science_room_page, name="science_room_page"),
+    # Laboratoriya otağı (2026-11-29) — istifadəçinin saxladığı təcrübələr (model: apps.labs).
+    path("profile/api/science-room/saves/", science_room_views.science_saves, name="science_saves"),
+    path(
+        "profile/api/science-room/saves/<int:pk>/",
+        science_room_views.science_save_detail,
+        name="science_save_detail",
+    ),
+    path(
+        "profile/api/science-room/saves/<int:pk>/delete/",
+        science_room_views.science_save_delete,
+        name="science_save_delete",
+    ),
+    # Kod otağı və CTF otağı (2026-12-25) — icra / cavab yoxlaması yalnız serverdə.
+    path("profile/api/science-room/code/", science_code_views.code_state, name="science_code"),
+    path("profile/api/science-room/code/run/", science_code_views.code_run, name="science_code_run"),
+    path("profile/api/science-room/code/check/", science_code_views.code_check, name="science_code_check"),
+    path("profile/api/science-room/ctf/", science_ctf_views.ctf_list, name="science_ctf"),
+    path("profile/api/science-room/ctf/<slug:pk>/", science_ctf_views.ctf_detail, name="science_ctf_detail"),
+    path("profile/api/science-room/ctf/<slug:pk>/answer/", science_ctf_views.ctf_answer, name="science_ctf_answer"),
+    path("profile/api/science-room/ctf/<slug:pk>/hint/", science_ctf_views.ctf_hint, name="science_ctf_hint"),
+    path("profile/api/science-room/ctf/<slug:pk>/file/", science_ctf_views.ctf_file, name="science_ctf_file"),
+    path("profile/api/science-room/ctf/<slug:pk>/sim/", science_ctf_views.ctf_sim, name="science_ctf_sim"),
+]

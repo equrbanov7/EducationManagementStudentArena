@@ -37,6 +37,9 @@ export function setupRoom(root) {
     const hintEl = $("[data-hint]"), toastsEl = $("[data-toasts]"), autosaveEl = $("[data-autosave]");
     const playBtn = $("[data-play]"), saveDialog = $("[data-save-dialog]"), savesDialog = $("[data-saves-dialog]");
     const savesUrl = root.dataset.savesUrl;
+    // Kod və CTF otaqları (2026-12-25): server API-si və redaktorun faylları.
+    const urls = {code: root.dataset.codeUrl, ctf: root.dataset.ctfUrl};
+    const assets = JSON.parse($("[data-assets]")?.textContent || "{}");
     const cards = Array.from(root.querySelectorAll(".sr-card"));
     const time = {paused: false, scale: 1};
     let kit = null, three = null, sound = null;
@@ -150,6 +153,7 @@ export function setupRoom(root) {
             if (meta.layout === "wide") work.dataset.layout = "wide";
             $("[data-speed]").hidden = dom;
             $("[data-export]").hidden = meta.exports === false;
+            playBtn.hidden = meta.pausable === false;
             work.hidden = false; catalog.hidden = true;
             lobby.attach(card.dataset.subject, id);
             setPaused(false);
@@ -174,19 +178,20 @@ export function setupRoom(root) {
                 side: k.createPanel(sideEl), bottom: k.createPanel(bottomEl),
                 saved: state?.data ?? null,
                 changed: markDirty, toast, hint, announce,
+                api, urls, assets, readOnly: root.dataset.viewAs === "1",
                 sound: (sound ??= k.createSound()),
             };
             const tasks = Array.isArray(meta.tasks) ? meta.tasks.filter(x => x && x.id && x.text) : [];
             const known = new Set(tasks.map(x => x.id));
             cur = {id, meta, card, stage, ctx, inst: null, tasks, done: new Set((state?.tasks || []).filter(x => known.has(x)))};
-            ctx.complete = taskId => complete(taskId);
+            ctx.complete = (taskId, options) => complete(taskId, options);
             renderTasks();
             cur.inst = meta.mount(ctx) || {};
             dirty = false;
             feedback.textContent = "";
             $("[data-title]").focus({preventScroll: true});
             root.scrollIntoView?.({block: "start", behavior: "smooth"});
-            if (fromAuto) toast(t.restored, {action: {label: t.fresh, onClick: () => { cur.inst.reset?.(); notes.value = ""; cur.done.clear(); renderTasks(); markDirty(); }}, duration: 7000});
+            if (fromAuto && meta.restoreToast !== false) toast(t.restored, {action: {label: t.fresh, onClick: () => { cur.inst.reset?.(); notes.value = ""; cur.done.clear(); renderTasks(); markDirty(); }}, duration: 7000});
             else if (restoredFrom) toast(`${t.saved}: ${restoredFrom}`);
         } catch (err) {
             console.error(err);
@@ -246,12 +251,14 @@ export function setupRoom(root) {
             return li;
         }));
     }
-    function complete(taskId) {
+    /** `quiet` — serverdə əvvəl həll olunmuş tapşırıq: işarələnir, bildiriş göstərilmir. */
+    function complete(taskId, {quiet = false} = {}) {
         if (!cur || cur.done.has(taskId)) return;
         const task = cur.tasks.find(x => x.id === taskId);
         if (!task) return;
         cur.done.add(taskId);
         renderTasks();
+        if (quiet) { markDirty(); return; }
         const row = $(`[data-tasks-list] [data-task="${CSS.escape(taskId)}"]`);
         row?.classList.add("is-new");
         const all = cur.done.size === cur.tasks.length;
@@ -403,7 +410,7 @@ export function setupRoom(root) {
         // səhnədə «s» və ya boşluq yazmaq heç vaxt saxlama / fasilə açmamalıdır.
         if (cur.meta.renderer === "dom" && e.target !== document.body && e.target !== document.documentElement && !e.target.closest?.(".sr-topbar")) return;
         const key = e.key.length === 1 ? e.key.toLocaleLowerCase("az") : e.key;
-        const action = {" ": () => setPaused(!time.paused), r: () => $("[data-reset]").click(), f: () => $("[data-fullscreen]").click(), s: openSaveDialog, m: () => soundBtn?.click()}[key];
+        const action = {" ": () => { if (!playBtn.hidden) setPaused(!time.paused); }, r: () => $("[data-reset]").click(), f: () => $("[data-fullscreen]").click(), s: openSaveDialog, m: () => soundBtn?.click()}[key];
         if (!action || (key === " " && e.target.closest?.("button, a, [role='radio'], [role='button']"))) return;
         e.preventDefault();
         action();

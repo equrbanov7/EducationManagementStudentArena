@@ -29,6 +29,7 @@ from apps.exams.services.coding_runtime import (
 )
 from apps.exams.services.coding_runtime.finalize import finalize_submissions
 from apps.exams.services.coding_throttle import acquire_run_slot, release_run_slot, throttle_message
+from apps.exams.services.lab_runner import mark_exam_activity
 from apps.exams.views.shared.tenant import get_result_viewable_exam_or_404, tenant_scoped_exams
 
 from ._coding_payload import _submission_payload
@@ -87,6 +88,8 @@ def _get_coding_attempt(request, slug, attempt_id):
         user=request.user,
     )
     ensure_active_attempt_access(attempt, request.user, request=request)
+    if not attempt.is_trial and not attempt.is_finished:
+        mark_exam_activity()  # laboratoriya kod icraları imtahan boyu fasilədədir (lab_runner)
     return attempt
 
 
@@ -234,6 +237,8 @@ def take_coding_exam(request, *, exam, attempt, remaining_seconds, history_url, 
     if not practical_exams_enabled():
         raise Http404(practical_exam_disabled_message())
 
+    if not attempt.is_trial:
+        mark_exam_activity()
     coding_questions = _get_attempt_coding_questions(attempt)
     if not coding_questions:
         return _json_error(pgettext("exams.view.coding.error", "coding_question_not_found"), status=404)

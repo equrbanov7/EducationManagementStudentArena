@@ -7,6 +7,7 @@ from django.urls import include, path
 
 from . import views
 from .journal_remote_access import journal_remote_auth
+from .urls_science_room import science_room_urlpatterns
 from .views import academic_records as academic_records_views
 from .views import account_password_reset as password_reset_views
 from .views import account_username_change as username_change_views
@@ -30,8 +31,6 @@ from .views import login_stats as login_stats_views
 from .views import network_zone_page
 from .views import remote_journal_access as remote_journal_access_views
 from .views import schedule_download
-from .views import science_room_page as science_room_page_views
-from .views import science_room_saves as science_room_views
 from .views import session_ping as session_ping_views
 from .views import subgroup_students as subgroup_students_views
 from .views import subgroup_students_export as subgroup_students_export_views
@@ -224,20 +223,8 @@ urlpatterns = [
     path("profile-avatar/<int:user_id>/", views.profile_avatar, name="profile_avatar"),
     # 2026-10-01: profil şəklini yerində yüklə / dəyiş / sil (JSON).
     path("profile/api/avatar/", views.profile_avatar_api, name="profile_avatar_api"),
-    # Laboratoriya otağı — tam pəncərəli səhifə (2026-12-04; dərin keçid: ?room=<fənn>&open=<təcrübə>).
-    path("profile/lab/", science_room_page_views.science_room_page, name="science_room_page"),
-    # Laboratoriya otağı (2026-11-29) — istifadəçinin saxladığı təcrübələr (model: apps.labs).
-    path("profile/api/science-room/saves/", science_room_views.science_saves, name="science_saves"),
-    path(
-        "profile/api/science-room/saves/<int:pk>/",
-        science_room_views.science_save_detail,
-        name="science_save_detail",
-    ),
-    path(
-        "profile/api/science-room/saves/<int:pk>/delete/",
-        science_room_views.science_save_delete,
-        name="science_save_delete",
-    ),
+    # Laboratoriya otağı: səhifə, saxlamalar, kod və CTF otağı (urls_science_room.py).
+    *science_room_urlpatterns,
     path("profile/api/grades-notice/ack/", views.grades_notice_ack, name="grades_notice_ack"),
     # "View as" — səlahiyyətli rolların başqa istifadəçinin profilinə baxışı
     path("view-as/search/", views.view_as_search, name="view_as_search"),

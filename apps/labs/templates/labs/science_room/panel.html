@@ -6,6 +6,7 @@
    `science_standalone`). Dərin keçid: ?room=<fənn>&open=<təcrübə> → data-initial-* (yalnız tanınan dəyərlər).{% endcomment %}
 <section class="profile-section-panel {% if active_section == 'science-room' %}is-active{% endif %}" data-profile-section-panel="science-room" data-science-room lang="{{ science_language }}"
          data-saves-url="{% url 'accounts:science_saves' %}" data-view-as="{% if request.is_view_as %}1{% endif %}"
+         data-code-url="{% url 'accounts:science_code' %}" data-ctf-url="{% url 'accounts:science_ctf' %}"
          data-three-url="{% static 'labs/vendor/three/three.module.min.js' %}"
          data-kit-url="{% static 'labs/science_room/kit/index.js' %}"
          data-page-url="{% url 'accounts:science_room_page' %}" data-standalone="{% if science_standalone %}1{% endif %}"
@@ -21,6 +22,18 @@
   <link rel="stylesheet" href="{% static 'labs/science_room/itlab/css/terminal.css' %}">
   <link rel="stylesheet" href="{% static 'labs/science_room/itlab/css/server.css' %}">
   <link rel="stylesheet" href="{% static 'labs/science_room/itlab/css/endpoints.css' %}">
+  <link rel="stylesheet" href="{% static 'labs/science_room/codelab/code.css' %}">
+  <link rel="stylesheet" href="{% static 'labs/science_room/ctf/ctf.css' %}">
+  {# Kod otağının redaktoru (imtahandakı CodeMirror) — yalnız kod otağı açılanda yüklənir. #}
+  <script type="application/json" data-assets>{"codemirror": {"css": ["{% static 'vendor/codemirror/lib/codemirror.css' %}", "{% static 'vendor/codemirror/theme/monokai.css' %}"],
+    "js": ["{% static 'vendor/codemirror/lib/codemirror.js' %}",
+      "{% static 'vendor/codemirror/mode/python/python.js' %}",
+      "{% static 'vendor/codemirror/mode/javascript/javascript.js' %}",
+      "{% static 'vendor/codemirror/mode/clike/clike.js' %}",
+      "{% static 'vendor/codemirror/addon/edit/matchbrackets.js' %}",
+      "{% static 'vendor/codemirror/addon/edit/closebrackets.js' %}",
+      "{% static 'vendor/codemirror/addon/comment/comment.js' %}",
+      "{% static 'vendor/codemirror/addon/selection/active-line.js' %}"]}}</script>
   <script type="application/json" data-i18n>{
     "error": "{% filter escapejs %}{% translate 'Təcrübəni açmaq alınmadı. Yenidən seçin.' %}{% endfilter %}",
     "loading": "{% filter escapejs %}{% translate 'Təcrübə açılır…' %}{% endfilter %}",
@@ -61,6 +74,8 @@
         {% include "labs/science_room/_cards_biology.html" %}
         {% include "labs/science_room/_cards_astronomy.html" %}
         {% include "labs/science_room/_cards_it.html" %}
+        {% include "labs/science_room/_cards_code.html" %}
+        {% include "labs/science_room/_cards_ctf.html" %}
       </div>
       <div class="sr-empty" data-empty hidden>
         <strong>{% translate "Uyğun təcrübə tapılmadı" context "labs.science_room" %}</strong>

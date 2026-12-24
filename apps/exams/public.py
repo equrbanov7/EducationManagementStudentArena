@@ -64,6 +64,11 @@ from apps.exams.services.journal_sync import (  # noqa: F401
     schedule_journal_sync,
     sync_attempt_to_journal,
 )
+from apps.exams.services.lab_runner import LANGUAGES as LAB_CODE_LANGUAGES  # noqa: F401
+from apps.exams.services.lab_runner import MAX_CODE_BYTES as LAB_CODE_MAX_BYTES  # noqa: F401
+from apps.exams.services.lab_runner import LabRunRefused  # noqa: F401
+from apps.exams.services.lab_runner import pause_reason as lab_code_pause_reason  # noqa: F401
+from apps.exams.services.lab_runner import run_lab_code
 from apps.exams.services.language_step import language_step_options  # noqa: F401
 from apps.exams.services.language_variants import (  # noqa: F401
     available_language_options,
@@ -144,6 +149,11 @@ __all__ = [
     "exam_answers_release_locked",
     "secure_answer_key_hidden",
     "user_has_open_exam_attempt",
+    "LAB_CODE_LANGUAGES",
+    "LAB_CODE_MAX_BYTES",
+    "LabRunRefused",
+    "lab_code_pause_reason",
+    "run_lab_code",
     "is_exam_center_user",
     "is_exam_center_member",
     "center_overseen_exams_q",

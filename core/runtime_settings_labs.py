@@ -1,0 +1,48 @@
+"""«Laboratoriya otağı» — «Sistem tənzimləmələri» qrupu: kod redaktorunun söndürmə açarı (sahib 2026-12-25).
+
+Laboratoriyanın kod redaktoru imtahanın icra serverindən istifadə edir (ayrıca aşağı limitlə). Açar söndürüləndə
+«İşlət» / «Yoxla» dayanır, yazılmış kod və irəliləyiş SİLİNMİR. Oxu nöqtəsi YALNIZ
+``apps.exams.services.lab_runner.lab_code_enabled``. Defolt ``settings.LAB_CODE_RUNNER_ENABLED`` (yoxdursa yanılı).
+``Spec`` sinfi IMPORT EDİLMİR (dövri import olmasın) — ``runtime_settings`` onu :func:`register`-ə ötürür.
+"""
+
+from __future__ import annotations
+
+from django.conf import settings
+from django.utils.translation import pgettext_lazy
+
+_CTX = "core.runtime_settings"
+
+GROUP = ("labs", pgettext_lazy(_CTX, "Laboratoriya otağı"))
+
+KEY_CODE_RUNNER_ENABLED = "labs.code_runner_enabled"
+
+
+def default_code_runner_enabled() -> bool:
+    return bool(getattr(settings, "LAB_CODE_RUNNER_ENABLED", True))
+
+
+def build_specs(spec_cls) -> tuple:
+    return (
+        spec_cls(
+            KEY_CODE_RUNNER_ENABLED, GROUP[0], "bool", default_code_runner_enabled,
+            pgettext_lazy(_CTX, "Laboratoriyada kod işlətmək"),
+            pgettext_lazy(
+                _CTX,
+                "Kod otağında yazılan proqramlar imtahanın icra serverində, ayrıca aşağı limitlə işləyir və kod "
+                "imtahanı gedəndə özü dayanır. Söndürüləndə «İşlət» və «Yoxla» heç kimdə işləmir; yazılmış kodlar və "
+                "irəliləyiş qalır.",
+            ),
+        ),
+    )  # fmt: skip
+
+
+def register(groups: tuple, specs: dict, spec_cls) -> tuple:
+    """``runtime_settings``-ə qrup və açarı əlavə edir; yeni ``GROUPS``-u qaytarır (idempotent)."""
+    specs.update({spec.key: spec for spec in build_specs(spec_cls)})
+    if any(code == GROUP[0] for code, _label in groups):
+        return groups
+    return groups + (GROUP,)
+
+
+__all__ = ["GROUP", "KEY_CODE_RUNNER_ENABLED", "build_specs", "default_code_runner_enabled", "register"]
