@@ -162,6 +162,7 @@ class JournalYekunMemoTest(TestCase):
         self.assertLess(len(ctx.captured_queries), len(plain_ctx.captured_queries))
         strip = lambda html: "\n".join(  # noqa: E731
             re.sub(r"\b1\d{9}(?:\d{3})?\b", "<an>", line)  # serverin indiki anı (saniyə / ms) iki sorğuda fərqlidir
-            for line in html.decode().splitlines() if "csrf" not in line.lower() and "nonce" not in line
+            for line in html.decode().splitlines()
+            if "csrf" not in line.lower() and "nonce" not in line
         )
         self.assertEqual(strip(resp.content), strip(plain.content))
