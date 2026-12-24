@@ -87,7 +87,7 @@ def proctor_attempts(request, room):
     if can_manage_final_center(request.user):
         return attempts
     since = timezone.now() - timedelta(hours=PROCTOR_ATTEMPT_LOOKBACK_HOURS)
-    return attempts.filter(Q(status="in_progress") | Q(finished_at__gte=since))
+    return attempts.filter(Q(status__in=("draft", "in_progress")) | Q(finished_at__gte=since))
 
 
 def _monitor_labels():

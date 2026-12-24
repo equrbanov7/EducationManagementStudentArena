@@ -290,6 +290,7 @@ def _release_old_cell(attempt, previous, target) -> str | None:
         expected_score=trace["expected"],
         offering_ids=previous["offering_ids"],
         expected_enrollment_id=enrollment.pk,
+        source_note=exam_result_trace.MOVED_SOURCE_NOTE,
     )
     if not cleared:
         logger.warning("final_journal_move: exam %s old cell of attempt %s not cleared", exam.pk, attempt.pk)

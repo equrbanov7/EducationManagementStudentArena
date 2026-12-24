@@ -5,6 +5,7 @@ olsun ki İM nəzarətçisi baxa bilsin». Təhlükəsizlik tələbi: şəkil ya
 marşrutdan və yalnız nəzarətçiyə / tələbənin özünə; başqa tələbə görməməlidir.
 """
 
+import json
 import shutil
 import tempfile
 
@@ -21,6 +22,7 @@ from apps.exams.models import (
     SupervisionIncident,
 )
 from apps.exams.services.final_center import begin_attempt_for_ticket, enter_waiting, start_room
+from apps.exams.services.final_center.violation_feed import room_feed_attempts
 from apps.exams.services.supervision.heartbeat import _cache as heartbeat_cache
 from apps.exams.services.supervision.signals import log_proctoring_signal
 from apps.exams.tests.test_final_center_flow import _FlowBase
@@ -146,6 +148,16 @@ class MonitorIdentityTests(_MonitorBase):
         payload = response.json()
         self.assertEqual(payload["proctor"]["timeline"][0]["code"], "multi_monitor")
         self.assertEqual(payload["proctor"]["identity"]["username"], self.student2.username)
+
+    def test_student_who_saved_a_draft_stays_on_the_live_screen(self):
+        """2026-12-24: qaralama saxlayan cəhd «draft» olur — nəzarətçinin ekranından və lentindən itirdi."""
+        attempt = ExamAttempt.objects.create(
+            user=self.student2, exam=self.exam, status="draft", room=self.room, room_computer=self.computer
+        )
+        response = self._client_for(self.center).get(reverse("exams:exam_center_room_snapshot", args=[self.room.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(f'"attempt_id": {attempt.pk}', json.dumps(response.json()))
+        self.assertIn(attempt.pk, room_feed_attempts(self.room).values_list("id", flat=True))
 
     def test_students_cannot_read_monitor_data(self):
         self._start_attempt()

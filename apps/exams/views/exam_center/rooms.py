@@ -62,7 +62,7 @@ def _live_exam_rows(room_scope):
 
     attempt_rows = (
         ExamAttempt.objects.filter(
-            room__in=room_scope, status="in_progress", is_trial=False, final_tickets__isnull=True
+            room__in=room_scope, status__in=("draft", "in_progress"), is_trial=False, final_tickets__isnull=True
         )
         .values("exam_id", "exam__title", "room_id", "room__name", "room__code")
         .annotate(students=Count("id"))

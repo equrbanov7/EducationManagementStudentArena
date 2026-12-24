@@ -188,7 +188,7 @@ def teacher_exam_results(request, slug):
     attempt_stats = attempts.aggregate(
         total=Count("id"),
         graded=Count("id", filter=Q(checked_by_teacher=True)),
-        running=Count("id", filter=Q(status="in_progress")),
+        running=Count("id", filter=Q(status__in=("draft", "in_progress"))),
     )
     total_count = attempt_stats["total"] or 0
     # QA 2026-12-19 (G/B3): testdə davam edən cəhd «yoxlanılıb» sayılmır.

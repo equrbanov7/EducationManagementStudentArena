@@ -223,7 +223,7 @@ def _room_attempt_rows(room):
     since = timezone.now() - timedelta(seconds=FINAL_RESULT_VISIBLE_SECONDS)
     attempts = (
         ExamAttempt.objects.filter(room=room, is_trial=False)
-        .filter(Q(status="in_progress") | Q(finished_at__gte=since))
+        .filter(Q(status__in=("draft", "in_progress")) | Q(finished_at__gte=since))
         # Biletli cəhdlər bilet sətri kimi göstərilir — dublikat olmasın.
         .filter(final_tickets__isnull=True)
         .select_related("user", "exam", "room_computer")
@@ -233,12 +233,12 @@ def _room_attempt_rows(room):
     for attempt in attempts:
         # Lazy auto-finish: deadline-ı keçmiş cəhd monitor oxunanda dərhal
         # bitmiş görünsün (periodik sweep-i gözləmədən). Cavablar qorunur.
-        if attempt.status == "in_progress":
+        if attempt.status in ("draft", "in_progress"):
             attempt.expire_if_time_limit_reached()
         remaining_seconds = None
         if not attempt.is_finished and attempt.deadline_at:
             remaining_seconds = max(0, int((attempt.deadline_at - timezone.now()).total_seconds()))
-        live = attempt.status == "in_progress"
+        live = attempt.status in ("draft", "in_progress")
         rows.append(
             {
                 # Bilet yoxdur — JS bilet əməliyyatlarını (data-ticket) bu

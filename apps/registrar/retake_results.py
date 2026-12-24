@@ -261,9 +261,8 @@ def application_for_attempt(*, student, subject_id, organization, attempt):
         application__kind=RetakeKind.RETAKE_25,
         created_at__lte=started,
     )
-    if not getattr(getattr(attempt, "exam", None), "is_retake", False):
-        # «Təkrar imtahan (25%)» növündə qeyd imtahanın özünə bağlıdır: kəsr eyni adlı dublikat kartda ola bilər.
-        grants = grants.filter(application__subject_id=subject_id)
+    # Fənnə görə süzülmür: şans qeydi imtahanın ÖZÜNƏ bağlıdır. Kəsr eyni adlı dublikat kartda ola bilər, imtahanın
+    # fənni isə sonradan dəyişə bilər (2026-12-24) — 25% cəhdi yenə 25% cəhdidir və əsas imtahan balına düşmür.
     grant = grants.select_related("application").order_by("-created_at").first()
     return grant.application if grant is not None else None
 

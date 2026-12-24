@@ -54,7 +54,7 @@ def room_feed_attempts(room):
     return (
         ExamAttempt.objects.filter(is_trial=False)
         .filter(
-            Q(room_id=room.pk, status="in_progress")
+            Q(room_id=room.pk, status__in=("draft", "in_progress"))
             | Q(room_id=room.pk, finished_at__gte=since)
             | Q(final_tickets__session__room_id=room.pk, final_tickets__session__state__in=live_states)
         )

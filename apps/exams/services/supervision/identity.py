@@ -139,7 +139,7 @@ def can_view_student_photo(user, organization, student_id: int) -> bool:
 
     attempt_model = django_apps.get_model("exams", "ExamAttempt")
     since = timezone.now() - _FINISHED_PHOTO_WINDOW
-    live_or_recent = Q(status="in_progress") | Q(finished_at__gte=since)
+    live_or_recent = Q(status__in=("draft", "in_progress")) | Q(finished_at__gte=since)
     # Sahib 2026-11-06 («Nəzarət otağı» bütün növlər üçün): imtahanın MÜƏLLİFİ öz imtahanında
     # CANLI (və ya son 12 saatda bitmiş) cəhdi olan tələbənin şəklini görür — quiz/yazılı imtahanı
     # zal nəzarətçisi olmadan özü izləyir. Başqa imtahanın tələbəsi bununla açılmır.

@@ -35,6 +35,7 @@ from apps.registrar.models import (
 
 #: Silinmədən sonra jurnal audit izinə yazılan mənbə qeydi.
 CLEAR_SOURCE_NOTE = "imtahan mərkəzi · səhv cəhd silindi"
+MOVED_SOURCE_NOTE = "imtahan mərkəzi · imtahanın fənni / jurnalı dəyişdi"
 
 
 def final_exam_trace(
@@ -82,7 +83,14 @@ def final_exam_trace(
 
 
 def clear_exam_result(
-    *, student, subject_id, organization, expected_score, offering_ids=(), expected_enrollment_id=None
+    *,
+    student,
+    subject_id,
+    organization,
+    expected_score,
+    offering_ids=(),
+    expected_enrollment_id=None,
+    source_note=CLEAR_SOURCE_NOTE,
 ) -> bool:
     """Jurnaldakı yekun imtahan balı hələ ``expected_score``-dursa boşalt (sistem aktoru). → boşaldıldımı."""
     enrollment = resolve_enrollment(
@@ -95,7 +103,7 @@ def clear_exam_result(
     current = FinalGrade.objects.filter(enrollment=enrollment).values_list("exam_score", flat=True).first()
     if current is None or Decimal(current) != Decimal(expected_score):
         return False
-    grade = finals.set_exam_score(enrollment=enrollment, score=None, by_user=None, source_note=CLEAR_SOURCE_NOTE)
+    grade = finals.set_exam_score(enrollment=enrollment, score=None, by_user=None, source_note=source_note)
     return grade is not None and grade.exam_score is None
 
 
@@ -143,6 +151,7 @@ def midterm_restore_required(*, rows, source_finished_at_by_enrollment, organiza
 
 __all__ = [
     "CLEAR_SOURCE_NOTE",
+    "MOVED_SOURCE_NOTE",
     "capture_purge_provenance",
     "clear_exam_result",
     "final_exam_trace",
