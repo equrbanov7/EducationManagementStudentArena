@@ -138573,7 +138573,7 @@ msgstr "Причина и документ хранятся только в жу
 
 msgctxt "exams.retake_exam"
 msgid "Səbəbi yazıb şansı elə burada verin və ya «İcazə ver» ilə «Yenidən imtahan cəhdi» bölməsinə keçin."
-msgstr "Укажите причину и дайте шанс прямо здесь или перейдите в раздел «Повторная попытка» кнопкой «Дать разрешение»."
+msgstr "Укажите причину и дайте шанс прямо здесь или перейдите в раздел «Повторная попытка экзамена» кнопкой «Дать разрешение»."
 
 msgctxt "exams.retake_exam"
 msgid "Səbəbi yazın — ən azı 10 simvol."

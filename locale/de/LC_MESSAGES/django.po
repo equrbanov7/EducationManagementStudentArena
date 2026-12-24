@@ -140244,7 +140244,7 @@ msgstr "Grund und Dokument werden nur im Prüfprotokoll gespeichert."
 
 msgctxt "exams.retake_exam"
 msgid "Səbəbi yazıb şansı elə burada verin və ya «İcazə ver» ilə «Yenidən imtahan cəhdi» bölməsinə keçin."
-msgstr "Geben Sie den Grund an und gewähren Sie die Chance gleich hier, oder öffnen Sie mit „Erlauben“ den Bereich „Wiederholungsversuch“."
+msgstr "Geben Sie den Grund an und gewähren Sie die Chance gleich hier, oder öffnen Sie mit „Erlauben“ den Bereich „Erneuter Prüfungsversuch“."
 
 msgctxt "exams.retake_exam"
 msgid "Səbəbi yazın — ən azı 10 simvol."

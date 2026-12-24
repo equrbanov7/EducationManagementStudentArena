@@ -138351,7 +138351,7 @@ msgstr "The reason and the document are kept only in the audit log."
 
 msgctxt "exams.retake_exam"
 msgid "Səbəbi yazıb şansı elə burada verin və ya «İcazə ver» ilə «Yenidən imtahan cəhdi» bölməsinə keçin."
-msgstr "Write the reason and grant the chance right here, or use “Give permission” to open the “Retake attempt” section."
+msgstr "Write the reason and grant the chance right here, or use “Give permission” to open the “Re-examination attempt” section."
 
 msgctxt "exams.retake_exam"
 msgid "Səbəbi yazın — ən azı 10 simvol."

@@ -215,3 +215,30 @@ class LegacyStaffPositionImportTest(TestCase):
             call_command("import_legacy_staff_positions", "--source", self._source({"not": "a list"}))
         with self.assertRaises(CommandError):
             call_command("import_legacy_staff_positions", "--source", self._source([{"inzibati": 1}]))
+
+
+class RimHeadShowsOneRoleTest(TestCase):
+    """Sahib 2026-12-24: RİM rəhbərinin yanında yalnız öz rolu yazılır; üzvlükləri və səlahiyyətləri dəyişmir."""
+
+    def test_only_the_head_role_is_shown(self):
+        from apps.organizations.models import Membership, Organization
+        from core.constants import OrganizationType
+
+        from .test_view_as import _make_role
+
+        user = User.objects.create_user("one_role_head", "one_role_head@example.com", "pw")
+        organization = Organization.objects.create(
+            name="Bir rol",
+            status="active",
+            org_type=OrganizationType.UNIVERSITY,
+            owner=User.objects.create_user("one_role_owner"),
+        )
+        for name in ("ikt_rehber", "teacher", "rim_staff"):
+            role = _make_role(organization, name, 10, permissions=[])
+            Membership.objects.create(user=user, organization=organization, role=role, is_active=True)
+        user = User.objects.get(pk=user.pk)
+        user.set_active_organization_context(organization)
+        self.assertIn("teacher", user.get_all_roles())
+        names = [row["name"] for row in _build_effective_user_roles(user, user.profile)]
+        self.assertEqual(names, ["ikt_rehber"])
+        self.assertEqual(Membership.objects.filter(user=user, is_active=True).count(), 3)

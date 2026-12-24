@@ -418,9 +418,9 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .exam-wizard-modal .ew-confirm .ew-confirm-discardbtn { border-color: var(--ems-danger-bd); color: var(--ems-danger-strong); }
 .exam-wizard-modal .ew-confirm .ew-confirm-discardbtn:hover:not(:disabled) { background: var(--ems-danger-bg); }
 /* İcmal qutusu: düymələr HƏMİŞƏ görünür — yalnız cədvəl (dl) daxildə sürüşür. */
-.ew-confirm-box--review { display: flex; flex-direction: column; max-width: 520px; max-height: 92%; }
-.ew-confirm-box--review .ew-confirm-actions,
+.ew-confirm-box--review { display: flex; flex-direction: column; max-width: 520px; max-height: 92%; overflow-y: auto; }
 .ew-confirm-box--review .ew-confirm-ic { flex: none; }
+.ew-confirm-box--review .ew-confirm-actions { position: sticky; bottom: -20px; flex: none; margin: 0 -24px -20px; padding: 12px 24px 20px; background: var(--ems-bg); }
 .ew-confirm-summary { display: grid; grid-template-columns: minmax(110px, auto) 1fr; gap: 7px 14px; flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 2px 0 16px; padding: 12px 14px; border: 1px solid var(--ems-border); border-radius: var(--ems-r-xl); background: var(--ems-bg-subtle); text-align: left; font-size: var(--ems-fs-base); }
 .ew-confirm-summary dt { color: var(--ems-text-muted); font-weight: 600; }
 .ew-confirm-summary dd { margin: 0; color: var(--ems-text); font-weight: 700; word-break: break-word; }
@@ -431,7 +431,7 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .ew-confirm-box .ew-confirm-warn__item + .ew-confirm-warn__item { margin-top: 6px; }
 
 /* Sahib 2026-10-27: qrup imtahanın fənnini keçmir — modal (unit_coverage.js) + seçicinin altındakı məcburi əlavələr. */
-.ew-unit-cov__groups { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 0 14px; padding: 0; list-style: none; text-align: left; }
+.ew-unit-cov__groups { flex: 1 0 auto; max-height: 220px; overflow-y: auto; margin: 0 0 14px; padding: 0; list-style: none; text-align: left; }
 .ew-unit-cov__group { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid var(--ems-warning-bd); border-radius: var(--ems-r-xl); background: var(--ems-warning-bg); }
 .ew-unit-cov__group + .ew-unit-cov__group { margin-top: 8px; }
 .ew-unit-cov__name { color: var(--ems-text); font-weight: 800; }
@@ -442,7 +442,7 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .ew-rt-grant__field { display: grid; gap: 5px; margin: 0; }
 .ew-rt-grant__label { color: var(--ems-text); font-size: var(--ems-fs-sm); font-weight: 600; }
 .ew-rt-grant__req { color: var(--ems-danger-600); }
-.ew-rt-grant__note, .ew-rt-grant__file { width: 100%; }
+.ew-rt-grant__note, .ew-rt-grant__file { width: 100%; padding: 9px 12px; border: 1px solid var(--ems-border); border-radius: var(--ems-r-lg); background: var(--ems-bg); color: var(--ems-text); font: inherit; font-size: var(--ems-fs-base); }
 .ew-rt-grant__note { min-height: 76px; resize: vertical; }
 .ew-confirm-box .ew-rt-grant__hint, .ew-confirm-box .ew-rt-grant__error { margin: 0; font-size: var(--ems-fs-sm); }
 .ew-confirm-box .ew-rt-grant__error { color: var(--ems-danger-600); font-weight: 600; }
@@ -559,7 +559,7 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
   .exam-wizard .ew-pane-foot .ew-foot-right { flex: 0 0 auto; margin-left: 0; }
   .exam-wizard .ew-pane-foot .ew-foot-right .ew-btn { flex: none; min-width: 140px; }
   .exam-wizard-modal .ems-dt__day { height: 38px; }
-  .ew-confirm-box--review { max-height: 100%; padding: 16px 20px; }
+  .ew-confirm-box--review { max-height: 100%; }
 }
 @media (max-width: 575.98px) {
   .exam-wizard-modal.is-kbd .ew-mstep,

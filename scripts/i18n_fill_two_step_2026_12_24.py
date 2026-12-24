@@ -44,10 +44,10 @@ ENTRIES = {
             "Grund und Dokument werden nur im Prüfprotokoll gespeichert.",
         ),
         "Səbəbi yazıb şansı elə burada verin və ya «İcazə ver» ilə «Yenidən imtahan cəhdi» bölməsinə keçin.": (
-            "Write the reason and grant the chance right here, or use “Give permission” to open the “Retake attempt” section.",
-            "Укажите причину и дайте шанс прямо здесь или перейдите в раздел «Повторная попытка» кнопкой «Дать разрешение».",
+            "Write the reason and grant the chance right here, or use “Give permission” to open the “Re-examination attempt” section.",
+            "Укажите причину и дайте шанс прямо здесь или перейдите в раздел «Повторная попытка экзамена» кнопкой «Дать разрешение».",
             "Nedeni yazıp hakkı burada verin veya «İzin ver» ile «Yeniden sınav hakkı» bölümüne geçin.",
-            "Geben Sie den Grund an und gewähren Sie die Chance gleich hier, oder öffnen Sie mit „Erlauben“ den Bereich „Wiederholungsversuch“.",
+            "Geben Sie den Grund an und gewähren Sie die Chance gleich hier, oder öffnen Sie mit „Erlauben“ den Bereich „Erneuter Prüfungsversuch“.",
         ),
         "Səbəbi yazın — ən azı 10 simvol.": (
             "Write the reason — at least 10 characters.",
