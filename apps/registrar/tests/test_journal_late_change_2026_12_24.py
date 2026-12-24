@@ -84,6 +84,48 @@ class LateChangeTests(_Base):
         self._change(late=0, seen="present|", status="absent")  # i/e → q/b (i/e hələ açıqdır)
         self.assertEqual(self._mark().status, "absent")
 
+    # ── 15 dəqiqə seçilmə anından (ekranda bağlanan xana internet qayıdanda yenidən açılmır) ──
+    def test_new_absence_delivered_late_counts_from_the_choice(self):
+        before = timezone.now()
+        body = self._post([(self.today, "absent", "", "")], **self._age(self.today, 17 * 60)).json()
+        self.assertEqual(body["written"], 1)
+        mark = self._mark()
+        self.assertAlmostEqual((before - mark.created_at).total_seconds(), 17 * 60, delta=5)
+        self.assertEqual(self._change(late=0).status_code, 409)
+
+    def test_changed_value_delivered_late_counts_from_the_choice(self):
+        self._written("present", minutes=60)
+        body = self._change(late=20, status="absent", seen="present|").json()
+        self.assertEqual(body["written"], 1)
+        age = (timezone.now() - self._mark().created_at).total_seconds()
+        self.assertAlmostEqual(age, 20 * 60, delta=5)
+
+    def test_exact_moment_wins_over_the_age(self):
+        """Sorğu yolda 40 saniyə ilişib: yaş 0-dır, seçilmə anı isə kilidin öz vaxtındadır."""
+        self._written(minutes=15)
+        with bypass_rls(), journal_unlock():
+            LessonMark.objects.filter(lesson=self.today).update(
+                created_at=timezone.now() - timedelta(minutes=15, seconds=20),
+                updated_at=timezone.now() - timedelta(minutes=15, seconds=20),
+            )
+        key = f"{self.today.pk}__{self.enrollment.pk}"
+        chosen = str(int((time.time() - 40) * 1000))
+        body = self._change(late=0, **{f"age__{key}": "0", f"chosen__{key}": chosen}).json()
+        self.assertEqual(body.get("written"), 1)
+
+    def test_a_moment_in_the_future_is_not_believed(self):
+        key = f"{self.today.pk}__{self.enrollment.pk}"
+        future = str(int((time.time() + 3600) * 1000))
+        self._post([(self.today, "absent", "", "")], **{f"age__{key}": "0", f"chosen__{key}": future})
+        self.assertLessEqual(self._mark().created_at, timezone.now())
+
+    def test_page_carries_the_window_for_offline_locking(self):
+        from django.urls import reverse
+
+        page = self._client(self.teacher).get(reverse("registrar:journal_detail", args=[self.offering.pk]))
+        self.assertContains(page, 'data-jd-win="15"')
+        self.assertContains(page, "journal_cell_freeze.js")
+
 
 # Baza sinfinin öz testləri öz faylında işləyir.
 for _name in [name for name in dir(_Base) if name.startswith("test_") and name not in vars(LateChangeTests)]:

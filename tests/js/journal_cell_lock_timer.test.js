@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, "..", "..");
 const JS = (name) => fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js", name), "utf8");
 const GRID = JS("journal_grid_draft_store.js") + "\n" + JS("journal_grid.js");
 const AUTOSAVE = ["journal_cell_state.js", "journal_vault_link.js", "journal_leave_beacon.js", "journal_grid_autosave.js"].map(JS).join("\n");
-const TIMER = JS("journal_cell_lock_timer.js");
+const TIMER = JS("journal_cell_lock_timer.js") + "\n" + JS("journal_cell_freeze.js");
 
 // 07.12.2026 10:14 Bakı (UTC+4) = 06:14 UTC.
 const WRITTEN = Date.UTC(2026, 11, 7, 6, 14) / 1000;
@@ -177,7 +177,8 @@ test("«—» refusal (code clear) only reverts the value", async () => {
 
 test("timer locks an expired writable cell and drops an unsaved value", () => {
     const p = page({ cells: [cell("E1", "absent", { written: WRITTEN })], now: WRITTEN + 20 * 60 });
-    p.selects[0].value = "ie"; // saxlanmamış (avtomatik yazı dayanıb)
+    p.selects[0].value = "ie"; // saxlanmamış, avtomatik yazı dayanıb, brauzer nüsxəsi də yoxdur
+    p.window.EMSJournalAutosave.state(p.window.document.querySelector("form")).stopped = true;
     const wrapper = p.window.document.querySelector(".jd2-semselect");
     wrapper.setAttribute("data-jd-lock-at", "2026-12-07T10:29:00+04:00"); // son an indicə keçib
     wrapper.setAttribute("data-jd-lock-next", "time");
@@ -428,13 +429,14 @@ test("RİM lock-override data recovery: due cells are never locked by the timer 
     assert.equal(wrapper.hidden, false);
 });
 
-test("a due cell whose save is in flight is not force-locked to the old value — the reply decides", async () => {
+test("a due cell whose save is in flight closes with the CHOSEN value — the reply decides (sahib 2026-12-24)", async () => {
     const p = page({ cells: [cell("E1", "absent", { lockAt: ISO(WRITTEN + 3600), written: WRITTEN })], now: WRITTEN + 3600 - 30 });
     p.choose(0, "ie"); // < 60 s left → sent at once
     assert.equal(p.calls.length, 1);
     p.window.document.querySelector(".jd2-semselect").setAttribute("data-jd-lock-at", ISO(WRITTEN));
     p.window.EMSJournalCellLock.tick();
-    assert.equal(p.window.document.querySelector(".jd2-semselect").hidden, false, "waits for the reply");
+    assert.equal(p.window.document.querySelector(".jd2-semselect").hidden, true, "closed at once");
+    assert.equal(p.window.document.querySelector("[data-jd-lock]").textContent, "i/e");
     assert.equal(p.selects[0].value, "ie");
     p.calls[0].resolve({ ok: true, sent: 1, written: 1, rejected: 0, skipped: 0, conflict: 0, locked_cells: [],
         cell_locks: { L1__E1: { lock_at: ISO(WRITTEN + 3600 + 86400), lock_next: "presence", written_ts: WRITTEN + 3600 } } });

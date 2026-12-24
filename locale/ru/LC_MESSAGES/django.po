@@ -138818,3 +138818,7 @@ msgstr "Причина не указана — записей не внесен�
 msgctxt "registrar.journal_history"
 msgid "gec çatıb, %(t)s seçilib"
 msgstr "пришло с опозданием, выбрано в %(t)s"
+
+msgctxt "registrar.journal_timing"
+msgid "Seçiminiz yadda saxlanılıb və internet qayıdanda göndəriləcək."
+msgstr "Ваш выбор сохранён и будет отправлен, когда появится интернет."

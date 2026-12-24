@@ -29,3 +29,14 @@
 .jd2-semselect[hidden] {
     display: none !important;
 }
+
+/* Sahib 2026-12-24: vaxtı bitib, seçim hələ göndərilməyib (journal_cell_freeze.js) — dəyər qalır, saat işarəsi. */
+.jd2-ro--pending {
+    outline: 1px dashed var(--jd-lock-color-strong, #475569);
+    outline-offset: 1px;
+}
+
+.jd2-ro--pending::after {
+    content: "\f017"; /* fa-clock */
+    opacity: 1;
+}

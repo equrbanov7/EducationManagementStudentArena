@@ -258,6 +258,7 @@
                 body.append(name, entry.f[name]);
             });
             body.append("age__" + entry.cell, String(ageOf(entry)));
+            if (entry.s) body.append("chosen__" + entry.cell, String(Math.round(entry.s)));
         });
         var settle = function (data) {
             if (data) syncClock(data.server_now_ms);

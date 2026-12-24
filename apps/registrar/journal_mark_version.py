@@ -21,6 +21,7 @@ from django.utils.translation import gettext as _
 FIELD_PREFIX = "orig__"
 SENT_PREFIX = "origsent__"  # bu vərəqin cavabı gəlməmiş göndərişi (matches_any)
 SENT_LIMIT = 5
+CHOSEN_PREFIX = "chosen__"  # seçilmə anı, server saatı ilə (ms) — yolda keçən vaxt yaşa düşmür (sahib 2026-12-24)
 AGE_PREFIX = "age__"  # brauzer seyfindən gec gələn qeydin yaşı (typed_at)
 SEEN_PREFIX = "seen__"  # vərəqin xananın dəyərini serverdən aldığı an (seen_at)
 MAX_AGE_SECONDS = 180 * 86400
@@ -80,6 +81,9 @@ def typed_at(post, key):
     if not (raw.isascii() and raw.isdigit() and len(raw) < 12):
         return None
     typed = timezone.now() - timedelta(seconds=min(int(raw), MAX_AGE_SECONDS))
+    chosen = seen_at(post, key, prefix=CHOSEN_PREFIX)
+    if chosen is not None:
+        typed = max(min(chosen, timezone.now()), timezone.now() - timedelta(seconds=MAX_AGE_SECONDS))
     seen = seen_at(post, key)  # qeyd vərəq xananı görəndən ƏVVƏL yazıla bilməz (kompüterin saatı səhv olsa da)
     return max(typed, min(seen, timezone.now())) if seen else typed
 

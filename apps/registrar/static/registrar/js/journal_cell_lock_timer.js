@@ -64,14 +64,23 @@
                 }
             } catch (err) { /* köhnə brauzer — ilk çağırış anı */ }
             f._jdClockOffset = base * 1000 + 999 - anchor;
+            steady(f, Date.now() + f._jdClockOffset);
         }
-        return Date.now() + f._jdClockOffset;
+        // Kompüterin saatı geri çəkilsə də vaxt geri getmir: brauzerin öz sayğacı ilə müqayisə (sahib 2026-12-24).
+        return Math.max(Date.now() + f._jdClockOffset, f._jdSteady ? f._jdSteady + window.performance.now() : 0);
+    }
+
+    function steady(f, serverMs) {
+        if (window.performance && typeof window.performance.now === "function") f._jdSteady = serverMs - window.performance.now();
     }
 
     function syncClock(f, serverMs) {
         if (!f || !serverMs) return;
         var offset = Number(serverMs) - Date.now();
-        if (f._jdClockOffset === undefined || offset > f._jdClockOffset) f._jdClockOffset = offset;
+        if (f._jdClockOffset === undefined || offset > f._jdClockOffset) {
+            f._jdClockOffset = offset;
+            steady(f, Number(serverMs));
+        }
         arm();
     }
 
@@ -190,20 +199,33 @@
 
     // Xananı bazadakı dəyərə qaytarır; «gördüyüm dəyər» (orig) da bazadakıdır.
     function revert(select, value) {
+        thaw(select.closest(".jd2-semselect"));
         var td = select.closest("td");
         var orig = td && td.querySelector("input[data-jd-orig]");
         if (orig && value !== undefined) orig.value = value;
         var raw = value === undefined ? (orig ? orig.value : "") : value;
         var target = select.matches("[data-jd-kscore]") ? String(raw || "") : selectValue(raw); // Midterm: sadəcə bal
-        if (select.value !== target) {
-            reverting = true; // seyf (journal_unsent.js) bunu müəllimin qərarı saymasın
-            try {
-                setSelect(select, target);
-            } finally {
-                reverting = false;
-            }
-        }
+        putBack(select, target);
         return target;
+    }
+
+    function putBack(select, target) {
+        if (select.value === target) return;
+        reverting = true; // seyf (journal_unsent.js) bunu müəllimin qərarı saymasın
+        try {
+            setSelect(select, target);
+        } finally {
+            reverting = false;
+        }
+    }
+
+    // journal_cell_freeze.js: göndərilməmiş dəyəri olan xana seçilmiş dəyərlə bağlı saxlanır.
+    function freeze() {
+        return window.EMSJournalCellFreeze || null;
+    }
+
+    function thaw(wrapper) {
+        if (wrapper && freeze()) freeze().thaw(wrapper);
     }
 
     // Yazıla bilən xananı kilidli görünüşə keçirir (select gizlənir, yerində kilid nişanı).
@@ -220,12 +242,9 @@
         });
     }
 
-    function lock(wrapper, code, writtenTs) {
-        if (!wrapper || wrapper.hidden) return;
-        var select = wrapper.querySelector("select");
-        if (!select) return;
+    // Kilid nişanı: vidcetin yerində görünən dəyər.
+    function badge(wrapper, value, code, writtenTs) {
         closeMenu(wrapper);
-        var value = revert(select);
         var label = value === "" ? "—" : value === "qb" ? "q/b" : value === "ie" ? "i/e" : value;
         var span = document.createElement("span");
         span.className = "jd2-ro jd2-ro--locked " + (value === "" ? "jd2-ro--empty" : value === "qb" ? "jd2-ro--qb" : "jd2-ro--ie");
@@ -233,11 +252,27 @@
         var written = writtenTs || wrapper.getAttribute("data-jd-w");
         if (written) span.setAttribute("data-jd-w", String(written));
         span.textContent = label;
+        wrapper.parentNode.insertBefore(span, wrapper.nextSibling);
+        return span;
+    }
+
+    function lock(wrapper, code, writtenTs) {
+        thaw(wrapper);
+        if (!wrapper || wrapper.hidden) return;
+        var select = wrapper.querySelector("select");
+        if (!select) return;
+        var span = badge(wrapper, revert(select), code, writtenTs);
         select.disabled = true;
         wrapper.hidden = true;
         wrapper.removeAttribute("data-jd-lock-at");
-        wrapper.parentNode.insertBefore(span, wrapper.nextSibling);
         return span;
+    }
+
+    // Vaxtı bitmiş xananı bağlayır: göndərilməmiş dəyər varsa o ekranda qalır, yoxdursa bazadakı dəyər görünür.
+    function shut(wrapper) {
+        var hold = freeze();
+        if (hold && hold.pending(wrapper)) return hold.hold(wrapper);
+        return lock(wrapper);
     }
 
     // Kilidlənən xananın SƏBƏBİ müəllimə (sahib 2026-12-18): `modal` — izah dialoqu (RİM-ə müraciət düyməsi ilə),
@@ -303,7 +338,9 @@
     function message(span) {
         var f = form(span);
         var code = span.getAttribute("data-jd-lock") || "time";
-        return text(span) || (f && (f.getAttribute("data-jd-lock-msg-" + code) || f.getAttribute("data-jd-lock-msg-time"))) || "";
+        var why = text(span) || (f && (f.getAttribute("data-jd-lock-msg-" + code) || f.getAttribute("data-jd-lock-msg-time"))) || "";
+        var note = span.getAttribute("data-jd-pending");
+        return note ? why + " " + note : why;
     }
 
     function touched(wrapper) {
@@ -378,22 +415,23 @@
         var sync = window.EMSJournalTabSync;
         var canSync = !!(sync && typeof sync.beforeLock === "function");
         if (pending.length) {
-            var waiting = pending.filter(dirty);
+            // Bağlı saxlanan xananın taleyi bilinib (yazılıb / siyahıya düşüb) — adi kilid; hələ gözləyirsə toxunulmur.
+            var waiting = freeze() ? pending.filter(freeze().pending) : pending.filter(dirty);
             var told = null;
             var close = function (wrapper) {
                 var recent = touched(wrapper);
-                var span = lock(wrapper);
+                var span = shut(wrapper);
                 if (recent && !told && span) {
                     told = span;
                     notify(span, false);
                 }
             };
             pending.forEach(function (wrapper) {
-                if (waiting.indexOf(wrapper) < 0) close(wrapper);
+                if (freeze() || waiting.indexOf(wrapper) < 0) close(wrapper);
             });
             var deferred = canSync && sync.beforeLock();
             if (deferred && told) keep(told, message(told)); // reload gəlir — izah yeni səhifədə
-            if (!deferred) waiting.forEach(function (wrapper) {
+            if (!deferred && !freeze()) waiting.forEach(function (wrapper) {
                 if (!inflight(wrapper)) close(wrapper);
             });
             refreshWanted = deferred; // reload gözləyir (pəncərə açıq, yazı gedir) — növbəti tiklərdə yenə cəhd
@@ -406,7 +444,9 @@
     // Avtomatik yadda saxlamanın cavabı (`cell_locks`): yazılmış xananın serverdəki YENİ son anı.
     function update(select, info) {
         var wrapper = select && (select.closest(".jd2-semselect") || select.parentElement);
+        thaw(wrapper);
         if (!wrapper || wrapper.hidden || !info) return;
+        if (freeze()) freeze().settled(wrapper);
         if (info.lock_at) {
             wrapper.setAttribute("data-jd-lock-at", info.lock_at);
             wrapper.setAttribute("data-jd-lock-next", info.lock_next || "time");
@@ -432,8 +472,8 @@
         // EMSDelegate eyni hadisə+seçici üçün yalnız BİR işləyici saxlayır — toxunuş burada yadda saxlanır.
         if (wrapper) remember(event, wrapper);
         if (!wrapper || wrapper.hidden || override(form(wrapper)) || !isDue(wrapper, serverNow(form(wrapper)))) return;
-        if (dirty(wrapper)) return;
-        var span = lock(wrapper);
+        if (!freeze() && dirty(wrapper)) return;
+        var span = shut(wrapper);
         if (event && typeof event.preventDefault === "function" && event.type !== "focusin") event.preventDefault();
         if (event && typeof event.stopPropagation === "function") event.stopPropagation();
         notify(span, event && event.type !== "focusin");
@@ -447,6 +487,7 @@
     // Server yazmadığı xana (`locked_cells`): bazadakı dəyərə qayıdır; kilid kodudursa kilidli görünüş.
     function refuse(select, info) {
         var wrapper = select.closest(".jd2-semselect") || select.parentElement;
+        thaw(wrapper);
         var timed = ["time", "presence", "score", "empty", "backdated", "legacy", "corrected", "entry", "unsupported_score"];
         if (timed.indexOf(info.code) >= 0) {
             var td = select.closest("td");
@@ -460,7 +501,10 @@
     }
 
     var api = { reverting: function () { return reverting; }, text: text, tick: tick, lock: lock, revert: revert, refuse: refuse, selectValue: selectValue,
-        toast: toast, notify: notify, remember: remember, replay: replay, suffix: suffix, elapsed: elapsed, stamp: stamp, update: update, arm: arm, guard: guard, soon: soon, syncClock: syncClock, serverNow: serverNow };
+        toast: toast, notify: notify, remember: remember, replay: replay, suffix: suffix, elapsed: elapsed, stamp: stamp, update: update, arm: arm, guard: guard, soon: soon, syncClock: syncClock, serverNow: serverNow,
+        badge: badge, header: header, override: override, putBack: putBack,
+        due: function (wrapper) { return isDue(wrapper, serverNow(form(wrapper))); },
+        close: function (wrapper, modal) { notify(shut(wrapper), modal); } };
     window.EMSJournalCellLock = api;
 
     if (window.EMSReady && window.EMSDelegate) {

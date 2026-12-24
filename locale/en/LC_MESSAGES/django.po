@@ -138596,3 +138596,7 @@ msgstr "No reason was given — {n} entries were not saved to the journal."
 msgctxt "registrar.journal_history"
 msgid "gec çatıb, %(t)s seçilib"
 msgstr "arrived late, chosen at %(t)s"
+
+msgctxt "registrar.journal_timing"
+msgid "Seçiminiz yadda saxlanılıb və internet qayıdanda göndəriləcək."
+msgstr "Your choice is saved and will be sent when the internet is back."

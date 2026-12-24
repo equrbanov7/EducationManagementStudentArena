@@ -51,6 +51,7 @@ from django.utils import timezone
 from apps.registrar import final_results_store, grade_audit, journal_cell_locks, journal_edit_windows
 from apps.registrar import journal_mark_version as mark_version
 from apps.registrar import lab_groups, rim_cell_locks, semester_start
+from apps.registrar.journal_late_change import backdate as late_backdate
 from apps.registrar.journal_late_change import check as late_check
 from apps.registrar.journal_late_change import note as late_note
 from apps.registrar.models import AttendanceStatus, Enrollment, Lesson, LessonMark
@@ -247,8 +248,7 @@ def save_marks(
             and semester_start.before_start(offering, lesson.date)
             and (mark is None or _differs(mark, entry, lesson))
         ):
-            # Sahib 2026-11-14: semestrin başlanğıcından əvvəlki dərsə xana yazılmır (data bərpası da keçmir).
-            blocked += 1
+            blocked += 1  # sahib 2026-11-14: semestrdən əvvəlki dərsə xana yazılmır (data bərpası da keçmir)
             blocked_reason = blocked_reason or semester_start.mark_message(semester_start.period_start(offering))
             refused.add(lesson, enrollment, mark, entry, "semester", message=blocked_reason)
             continue
@@ -343,8 +343,7 @@ def save_marks(
                 continue
         elif status != AttendanceStatus.ABSENT and "score" not in entry and mark is not None:
             # Bal sahəsi ümumiyyətlə GÖNDƏRİLMƏYİB (``score`` açarı yoxdur — məs. mühazirə kimi açılmış köhnə
-            # vərəq) — mövcud bal saxlanır, silinmir (sahib 2026-12-02). Boş sahə ("") və ya servis çağırışında
-            # açıq ``score=None`` əvvəlki kimi «bal yoxdur» deməkdir.
+            # vərəq) — mövcud bal saxlanır (sahib 2026-12-02). Boş sahə ("") / ``score=None`` — «bal yoxdur».
             score = mark.score
 
         old_status = mark.status if mark is not None else None
@@ -401,6 +400,7 @@ def save_marks(
 
     if to_create:
         LessonMark.objects.bulk_create(to_create, batch_size=_BULK_BATCH)
+        late_backdate(to_create, cells, now=now)
     # Data bərpası köhnə xananı dəyişirsə DB trigger-i (15 dəq.) rəsmi yolla keçilir — sənədli düzəliş kimi.
     with journal_unlock() if unlock_db else nullcontext():
         if to_update:

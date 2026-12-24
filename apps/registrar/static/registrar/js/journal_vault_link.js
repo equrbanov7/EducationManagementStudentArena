@@ -38,8 +38,15 @@
         if (was && was.v === C.stamp(select) && was.f && was.f[orig.name] === orig.value) C.sawAs(select, was.f);
         var same = select.value === confirmed || (orig && orig.value === value);
         // Cavabı itmiş göndəriş varsa «geri qaytarma» da, boşaldılmış xana da (`-`) saxlanır (2026-12-23).
-        if (same && !C.unanswered(select)) store.drop(offering(), kindOf(form), C.key(select));
-        else store.keep(offering(), kindOf(form), C.key(select), C.stamp(select), C.fields(select));
+        var freeze = window.EMSJournalCellFreeze; // 15 dəqiqə internetsiz də seçilən andan sayılır (2026-12-24)
+        if (same && !C.unanswered(select)) {
+            store.drop(offering(), kindOf(form), C.key(select));
+            if (freeze) freeze.dropped(select);
+            return;
+        }
+        store.keep(offering(), kindOf(form), C.key(select), C.stamp(select), C.fields(select));
+        var entry = freeze && store.peek(offering(), kindOf(form), C.key(select));
+        if (entry) freeze.chosen(select, entry.s || entry.at);
     }
 
     function settled(form, sentValues, data) {
@@ -197,10 +204,21 @@
         return store ? store.age(offering(), kindOf(form), C.key(select)) : 0;
     }
 
-    // Kilidə az qalıb (və ya vaxt çatıb): bir neçə saniyəlik gecikmə də deyilir — server seçilmə anına baxır (2026-12-24).
-    function closing(select) {
+    function kept(form, select) {
+        var store = safe();
+        return !!(store && store.peek(offering(), kindOf(form), C.key(select)));
+    }
+
+    // Gec gedən və ya kilidinə az qalan qeyd: yaşı və SEÇİLMƏ anı (server saatı) — server yolda keçən vaxtı müəllimin
+    // gecikməsi saymır (2026-12-24).
+    function stampAge(body, form, select) {
+        var store = safe();
         var lock = window.EMSJournalCellLock;
-        return !!lock && typeof lock.soon === "function" && lock.soon(select);
+        var entry = store && store.peek(offering(), kindOf(form), C.key(select));
+        var late = age(form, select);
+        if (!entry || !(late > 60 || (lock && typeof lock.soon === "function" && lock.soon(select)))) return;
+        body.append("age__" + C.key(select), String(late));
+        if (entry.s) body.append("chosen__" + C.key(select), String(Math.round(entry.s)));
     }
 
     function now() {
@@ -208,5 +226,5 @@
         return store ? store.now() : Date.now();
     }
 
-    window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, refused: refused, age: age, closing: closing, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
+    window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, refused: refused, age: age, kept: kept, stampAge: stampAge, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
 })();

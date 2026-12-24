@@ -8,6 +8,9 @@ xananı gördüyü server anı ilə məhdudlanır). Seçilmə anını brauzer g�
 * yalnız müəllimin ÖZ yazdığı xana və xananın son yazılışından SONRA seçilən dəyər;
 * ən çox :data:`LATE_LIMIT` gecikmə; müəllimə yeni 15 dəqiqə açılmır (kilid saatı seçilmə anından sayılır);
 * jurnal tarixçəsində «gec çatıb, … seçilib» qeydi qalır.
+
+Kilidi hələ çatmamış gec qeydin də (yeni q/b, dəyişən dəyər) 15 dəqiqəsi SEÇİLMƏ anından sayılır (:func:`backdate`):
+ekranda vaxtı bitib bağlanan xana internet qayıdanda yenidən 15 dəqiqəlik açılmasın.
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ from django.utils import timezone
 from django.utils.translation import pgettext
 
 from apps.registrar import journal_edit_windows as windows
+from core.rls import journal_unlock
 
 LATE_LIMIT = timedelta(hours=2)
 AUDIT_KEY = "chosen_at"
@@ -28,6 +32,8 @@ def check(mark, entry, *, now, actor_id, **rule):
     """``(kilid kodu, an)`` — vaxtında seçilib gec çatıbsa ``("", seçilmə anı)``, yoxsa adi kilid və ``now``."""
     lock = windows.mark_lock_reason(mark, now=now, **rule)
     typed = entry.get("typed_at")
+    if typed is not None and not lock and mark.updated_at <= typed <= now:
+        return "", typed
     if lock not in _TIMED or typed is None or actor_id is None or mark.entered_by_id != actor_id:
         return lock, now
     if not (now - LATE_LIMIT <= typed <= now) or typed < mark.updated_at:
@@ -37,9 +43,22 @@ def check(mark, entry, *, now, actor_id, **rule):
     return "", typed
 
 
+def backdate(marks, cells, *, now) -> None:
+    """Yeni yazılan xanalar: gec çatıbsa ``created_at`` seçilmə anıdır (``auto_now_add`` çatma anını yazır)."""
+    late = []
+    for mark in marks:
+        typed = cells[(mark.lesson_id, mark.enrollment_id)].get("typed_at")
+        if typed is not None and typed < now:
+            mark.created_at = typed
+            late.append(mark)
+    if late:
+        with journal_unlock():
+            type(late[0]).objects.bulk_update(late, ["created_at"], batch_size=500)
+
+
 def note(moment, now) -> dict:
-    """Audit dəyişikliyinə əlavə: gec çatan xananın seçilmə anı."""
-    return {} if moment == now else {AUDIT_KEY: timezone.localtime(moment).strftime("%H:%M")}
+    """Audit dəyişikliyinə əlavə: ən azı 1 dəqiqə gec çatan xananın seçilmə anı."""
+    return {} if now - moment < timedelta(minutes=1) else {AUDIT_KEY: timezone.localtime(moment).strftime("%H:%M")}
 
 
 def label(change) -> str:

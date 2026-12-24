@@ -9,6 +9,7 @@ from django import template
 from django.utils import timezone
 
 from apps.registrar.journal_cell_locks import empty_anchor, lesson_end, message_templates
+from apps.registrar.journal_edit_windows import mark_edit_window
 
 register = template.Library()
 
@@ -32,6 +33,12 @@ def jd_lock_templates() -> dict:
 @register.simple_tag
 def jd_now_ts() -> int:
     return int(timezone.now().timestamp())
+
+
+@register.simple_tag
+def jd_mark_minutes() -> int:
+    """q/b və balın pəncərəsi (dəqiqə): internetsiz yazılan xananın son anını səhifə özü hesablayır (2026-12-24)."""
+    return int(mark_edit_window().total_seconds() // 60)
 
 
 @register.simple_tag

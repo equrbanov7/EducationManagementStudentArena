@@ -142,7 +142,7 @@ test("6. a cell the server skipped is shown as NOT written", async () => {
     assert.deepEqual(p.kept(), [], "kept on the server's list");
 });
 
-test("7. the lock timer reverts the cell on screen, but the typed value stays in the vault and is delivered", async () => {
+test("7. the lock timer closes the cell with the typed value on it; the value stays in the vault and is delivered", async () => {
     const now = Date.now();
     const at = new Date(now + 20000).toISOString();
     const q = open({ body: grid(cell("E1", "absent|", { lockAt: at }), `data-jd-lock-timer data-jd-now="${Math.floor(now / 1000)}"`) });
@@ -156,12 +156,13 @@ test("7. the lock timer reverts the cell on screen, but the typed value stays in
         q.calls.forEach((c) => c.reject(new TypeError("net"))); // hər cəhd cavabsız qalır
         await q.settle();
     }
-    assert.equal(q.selects[0].disabled, true, "locked in place");
+    assert.equal(q.selects[0].closest(".jd2-semselect").hidden, true, "locked in place");
+    assert.equal(q.td(0).querySelector("[data-jd-lock]").textContent, "i/e", "the typed value is what the teacher sees");
     assert.deepEqual(q.kept(), ["L1__E1=present|"]);
     Object.defineProperty(q.w.navigator, "onLine", { value: true, configurable: true });
     const before = q.calls.length;
     q.tick(130000);
-    assert.equal(q.calls.length, before + 1, "the vault sends the locked cell itself");
+    assert.equal(q.calls.length, before + 1, "the locked cell is sent");
 });
 
 test("8. «Yadda saxla» stays on the page, sends everything and reports the server's answer", async () => {

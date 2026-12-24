@@ -140489,3 +140489,7 @@ msgstr "Kein Grund angegeben — {n} Einträge wurden nicht ins Journal übernom
 msgctxt "registrar.journal_history"
 msgid "gec çatıb, %(t)s seçilib"
 msgstr "verspätet eingegangen, gewählt um %(t)s"
+
+msgctxt "registrar.journal_timing"
+msgid "Seçiminiz yadda saxlanılıb və internet qayıdanda göndəriləcək."
+msgstr "Ihre Auswahl ist gespeichert und wird gesendet, sobald das Internet wieder da ist."

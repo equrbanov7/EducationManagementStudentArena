@@ -137608,3 +137608,7 @@ msgstr "Neden yazılmadı — {n} kayıt deftere işlenmedi."
 msgctxt "registrar.journal_history"
 msgid "gec çatıb, %(t)s seçilib"
 msgstr "geç ulaştı, %(t)s seçildi"
+
+msgctxt "registrar.journal_timing"
+msgid "Seçiminiz yadda saxlanılıb və internet qayıdanda göndəriləcək."
+msgstr "Seçiminiz kaydedildi ve internet geldiğinde gönderilecek."

@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, "..", "..");
 const JS = (name) => fs.readFileSync(path.join(ROOT, "apps/registrar/static/registrar/js", name), "utf8");
 const VAULT = "journal_unsent.js";
 const ALL = [
-    VAULT, "journal_grid_draft_store.js", "journal_grid.js", "journal_cell_lock_timer.js", "journal_form_guard.js", "journal_tab_sync.js",
+    VAULT, "journal_grid_draft_store.js", "journal_grid.js", "journal_cell_lock_timer.js", "journal_cell_freeze.js", "journal_form_guard.js", "journal_tab_sync.js",
     "journal_cell_state.js", "journal_vault_link.js", "journal_leave_beacon.js", "journal_grid_autosave.js", "journal_savebar.js", "journal_idle_close.js",
 ];
 

@@ -137709,3 +137709,7 @@ msgstr "Səbəb yazılmadı — {n} qeyd jurnala yazılmadı."
 msgctxt "registrar.journal_history"
 msgid "gec çatıb, %(t)s seçilib"
 msgstr "gec çatıb, %(t)s seçilib"
+
+msgctxt "registrar.journal_timing"
+msgid "Seçiminiz yadda saxlanılıb və internet qayıdanda göndəriləcək."
+msgstr "Seçiminiz yadda saxlanılıb və internet qayıdanda göndəriləcək."
