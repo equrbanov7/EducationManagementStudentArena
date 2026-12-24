@@ -102,16 +102,16 @@ async function mount({reduced = true, attrs = {}, autosaves = []} = {}) {
     return {dom, root, $, visibleCards, links, key, openCard};
 }
 
-test("corridor: eight doors with experiment counts and summed task progress; cards stay hidden", async () => {
+test("corridor: twelve doors with experiment counts and summed task progress; cards stay hidden", async () => {
     const {root, $} = await mount({autosaves: [
         {experiment: "pendulum", tasks_done: 3}, {experiment: "circuit", tasks_done: 2}, {experiment: "it_lan", tasks_done: 99},
     ]});
     const doors = [...root.querySelectorAll("[data-door]")];
-    assert.deepEqual(doors.map(d => d.dataset.door), ["physics", "chemistry", "mathematics", "biology", "astronomy", "it", "code", "ctf"]);
+    assert.deepEqual(doors.map(d => d.dataset.door), ["physics", "chemistry", "mathematics", "biology", "astronomy", "it", "code", "ctf", "engineering", "economics", "psychology", "linguistics"]);
     assert.ok(doors.every(d => d.tagName === "BUTTON" && d.type === "button"), "qapılar düymədir");
     const physics = $('[data-door="physics"]');
-    assert.equal(physics.querySelector("[data-door-count]").textContent, "8 təcrübə");
-    assert.equal(physics.querySelector("[data-door-progress] b").textContent, "5/47 tapşırıq");
+    assert.equal(physics.querySelector("[data-door-count]").textContent, "11 təcrübə");
+    assert.equal(physics.querySelector("[data-door-progress] b").textContent, "5/65 tapşırıq");
     // tasks_done kartın öz cəmini aşa bilməz (köhnə saxlamalar): it_lan üçün 99 yox, kartdakı data-task-total sayılır.
     const it = $('[data-door="it"]'), itCards = [...root.querySelectorAll('.sr-card[data-subject="it"]')];
     const itTotal = itCards.reduce((sum, card) => sum + Number(card.dataset.taskTotal), 0);
@@ -133,16 +133,16 @@ test("door → room: only that subject's cards, room header, announcement, links
     assert.equal($("[data-room-title]").textContent, "Kimya laboratoriyası");
     assert.equal($("[data-room-number]").textContent, "Otaq 102");
     assert.equal(document.activeElement, $("[data-room-title]"));
-    assert.equal(visibleCards().length, 5);
+    assert.equal(visibleCards().length, 7);
     assert.ok(visibleCards().every(card => card.dataset.subject === "chemistry"));
-    assert.equal($("[data-room-count]").textContent, "5 təcrübə");
+    assert.equal($("[data-room-count]").textContent, "7 təcrübə");
     assert.deepEqual([...new Set(links())], ["/accounts/profile/lab/?room=chemistry"]);
     assert.equal(links().length, 3, "dəhliz, otaq və təcrübə başlığında «Yeni tabda aç»");
     for (const a of root.querySelectorAll("[data-newtab]")) assert.deepEqual([a.tagName, a.target, a.rel, a.hidden], ["A", "_blank", "noopener", false]);
     await sleep(60);
     assert.equal($("[data-lobby-announce]").textContent, "Kimya laboratoriyasına daxil oldunuz");
     // Qapıların hamısı yerindədir (otaq başlığının doldurulması dəhlizin DOM-una toxunmur).
-    assert.equal(root.querySelectorAll(".sr-door [data-door]").length, 8);
+    assert.equal(root.querySelectorAll(".sr-door [data-door]").length, 12);
 
     $("[data-room-search]").value = "titr";
     $("[data-room-search]").dispatchEvent(new window.Event("input"));
@@ -186,8 +186,8 @@ test("corridor search: a flat result list from all rooms replaces the doors; arr
     search.dispatchEvent(new window.Event("input"));
     assert.equal($("[data-lobby-stage]").hidden, true);
     assert.equal($("[data-cards]").hidden, false);
-    assert.deepEqual(visibleCards().map(card => card.dataset.experiment).sort(), ["kepler", "moonphase", "seasons"]);
-    assert.equal($("[data-count]").textContent, "3 təcrübə");
+    assert.deepEqual(visibleCards().map(card => card.dataset.experiment).sort(), ["kepler", "moonphase", "seasons", "transit"]);
+    assert.equal($("[data-count]").textContent, "4 təcrübə");
     search.value = "qqqqzzz";
     search.dispatchEvent(new window.Event("input"));
     assert.equal($("[data-empty]").hidden, false);
@@ -201,13 +201,13 @@ test("corridor search: a flat result list from all rooms replaces the doors; arr
     assert.equal(document.activeElement, $('[data-door="chemistry"]'));
     key($('[data-door="chemistry"]'), "ArrowLeft");
     key($('[data-door="physics"]'), "ArrowLeft");
-    assert.equal(document.activeElement, $('[data-door="ctf"]'));
+    assert.equal(document.activeElement, $('[data-door="linguistics"]'));
 });
 
 test("deep link: room only → that room; unknown values → corridor", async () => {
     const room = await mount({attrs: {initialRoom: "astronomy"}});
     assert.equal(room.$("[data-room-title]").textContent, "Yer və kosmos laboratoriyası");
-    assert.equal(room.visibleCards().length, 3);
+    assert.equal(room.visibleCards().length, 4);
     assert.equal(room.$("[data-work]").hidden, true);
     const unknown = await mount({attrs: {initialRoom: "alchemy", initialOpen: "nope"}});
     assert.equal(unknown.$("[data-lobby]").hidden, false);

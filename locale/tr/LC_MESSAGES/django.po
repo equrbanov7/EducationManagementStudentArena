@@ -137917,3 +137917,235 @@ msgstr "Bugünkü kod çalıştırma limiti doldu. Yarın devam edin."
 msgctxt "labs.science_room"
 msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
 msgstr "Çok sık istek gönderiyorsunuz. Bir dakika bekleyin."
+
+msgctxt "labs.science_room"
+msgid "Mühəndislik"
+msgstr "Mühendislik"
+
+msgctxt "labs.science_room"
+msgid "İqtisadiyyat"
+msgstr "İktisat"
+
+msgctxt "labs.science_room"
+msgid "Psixologiya"
+msgstr "Psikoloji"
+
+msgctxt "labs.science_room"
+msgid "Dilçilik"
+msgstr "Dilbilim"
+
+msgctxt "labs.science_room"
+msgid "Mühəndislik otağı"
+msgstr "Mühendislik odası"
+
+msgctxt "labs.science_room"
+msgid "İqtisadiyyat otağı"
+msgstr "İktisat odası"
+
+msgctxt "labs.science_room"
+msgid "Psixologiya otağı"
+msgstr "Psikoloji odası"
+
+msgctxt "labs.science_room"
+msgid "Dilçilik otağı"
+msgstr "Dilbilim odası"
+
+msgctxt "labs.science_room"
+msgid "Mühəndislik otağına daxil oldunuz"
+msgstr "Mühendislik odasına girdiniz"
+
+msgctxt "labs.science_room"
+msgid "İqtisadiyyat otağına daxil oldunuz"
+msgstr "İktisat odasına girdiniz"
+
+msgctxt "labs.science_room"
+msgid "Psixologiya otağına daxil oldunuz"
+msgstr "Psikoloji odasına girdiniz"
+
+msgctxt "labs.science_room"
+msgid "Dilçilik otağına daxil oldunuz"
+msgstr "Dilbilim odasına girdiniz"
+
+msgctxt "labs.science_room"
+msgid "Körpülər, rəqəmsal sxemlər, avtomatik idarəetmə və aerodinamika"
+msgstr "Köprüler, dijital devreler, otomatik kontrol ve aerodinamik"
+
+msgctxt "labs.science_room"
+msgid "Bazar, Mərkəzi Bank siyasəti və investisiya portfeli"
+msgstr "Piyasa, merkez bankası politikası ve yatırım portföyü"
+
+msgctxt "labs.science_room"
+msgid "Özünüz üzərində təcrübə: diqqət, reaksiya vaxtı və yaddaş"
+msgstr "Kendiniz üzerinde deney: dikkat, tepki süresi ve bellek"
+
+msgctxt "labs.science_room"
+msgid "Danışıq səsləri, formantlar və mətnlərin statistikası"
+msgstr "Konuşma sesleri, formantlar ve metin istatistiği"
+
+msgctxt "labs.science_room"
+msgid "Dalğa optikası"
+msgstr "Dalga optiği"
+
+msgctxt "labs.science_room"
+msgid "İşığı iki yarıqdan keçirin, interferensiya zolaqlarını ölçün və fotonları tək-tək sayın."
+msgstr "Işığı iki yarıktan geçirin, girişim saçaklarını ölçün ve fotonları tek tek sayın."
+
+msgctxt "labs.science_room"
+msgid "Yüklü zərrəcik maqnit sahəsində"
+msgstr "Manyetik alanda yüklü parçacık"
+
+msgctxt "labs.science_room"
+msgid "Zərrəciyi maqnit sahəsinə atın, kütlə spektrometrində izotopları ayırın, siklotronda sürətləndirin."
+msgstr "Parçacığı manyetik alana gönderin, kütle spektrometresinde izotopları ayırın, siklotronda hızlandırın."
+
+msgctxt "labs.science_room"
+msgid "İstilik mühərriki və PV diaqramı"
+msgstr "Isı makinesi ve PV diyagramı"
+
+msgctxt "labs.science_room"
+msgid "Porşeni isidin və sıxın, dövrü PV diaqramında qapayın, faydalı iş əmsalını Karno ilə müqayisə edin."
+msgstr "Pistonu ısıtıp sıkıştırın, çevrimi PV diyagramında kapatın, verimi Carnot ile karşılaştırın."
+
+msgctxt "labs.science_room"
+msgid "Ekzoplanet ovu"
+msgstr "Ötegezegen avı"
+
+msgctxt "labs.science_room"
+msgid "Teleskopla ulduzun parlaqlığını izləyin, tranziti tutun, planetin ölçüsünü və orbitini tapın."
+msgstr "Teleskopla yıldızın parlaklığını izleyin, geçişi yakalayın, gezegenin boyutunu ve yörüngesini bulun."
+
+msgctxt "labs.science_room"
+msgid "Spektrofotometr"
+msgstr "Spektrofotometre"
+
+msgctxt "labs.science_room"
+msgid "Məhlulları küvetə töküb işığın udulmasını ölçün, kalibrləmə qrafiki ilə naməlum qatılığı tapın."
+msgstr "Çözeltileri küvete doldurup ışık soğurmasını ölçün, kalibrasyon grafiğiyle bilinmeyen derişimi bulun."
+
+msgctxt "labs.science_room"
+msgid "Neftin distilləsi"
+msgstr "Petrolün damıtılması"
+
+msgctxt "labs.science_room"
+msgid "Xam nefti sobada qızdırın, kolonda benzin, kerosin və dizeli ayırın, məhsulun keyfiyyətini tənzimləyin."
+msgstr "Ham petrolü fırında ısıtın, kolonda benzin, gazyağı ve dizeli ayırın, ürün kalitesini ayarlayın."
+
+msgctxt "labs.science_room"
+msgid "Furye sirləri"
+msgstr "Fourier'nin sırları"
+
+msgctxt "labs.science_room"
+msgid "Öz şəklinizi çəkin, fırlanan çevrələr onu təkrar çəksin; siqnalı harmoniklərə ayırıb eşidin."
+msgstr "Kendi şeklinizi çizin, dönen çemberler onu yeniden çizsin; sinyali harmoniklerine ayırıp dinleyin."
+
+msgctxt "labs.science_room"
+msgid "Qradiyent enişi"
+msgstr "Gradyan inişi"
+
+msgctxt "labs.science_room"
+msgid "Topu itki səthindən aşağı buraxın, addımı və momentumu seçin, reqressiyanı özünüz öyrədin."
+msgstr "Topu kayıp yüzeyinden aşağı bırakın, adımı ve momentumu seçin, regresyonu kendiniz eğitin."
+
+msgctxt "labs.science_room"
+msgid "DNT ekspertizası: PZR və gel"
+msgstr "DNA incelemesi: PZR ve jel"
+
+msgctxt "labs.science_room"
+msgid "DNT-ni PZR ilə çoxaldın, gel elektroforezində fraqmentləri ayırın və cinayətin izini tapın."
+msgstr "DNA'yı PZR ile çoğaltın, jel elektroforezinde parçaları ayırın ve olayı çözün."
+
+msgctxt "labs.science_room"
+msgid "Neyronun impulsu"
+msgstr "Nöronun uyarısı"
+
+msgctxt "labs.science_room"
+msgid "Aksona cərəyan verin, hədd potensialını tapın, natrium və kalium kanallarının işini izləyin."
+msgstr "Aksona akım verin, eşik potansiyelini bulun, sodyum ve potasyum kanallarının çalışmasını izleyin."
+
+msgctxt "labs.science_room"
+msgid "Körpü qur və sına"
+msgstr "Köprü kur ve sına"
+
+msgctxt "labs.science_room"
+msgid "Dirəklərdən körpü yığın, üstündən yük maşını keçirin, hansı elementin qırılacağını görün."
+msgstr "Çubuklardan köprü kurun, üzerinden kamyon geçirin, hangi elemanın kırılacağını görün."
+
+msgctxt "labs.science_room"
+msgid "Rəqəmsal sxemlər"
+msgstr "Dijital devreler"
+
+msgctxt "labs.science_room"
+msgid "Məntiq elementlərini naqillə birləşdirin, cəmləyici və yaddaş yığın, doğruluq cədvəlini qurun."
+msgstr "Mantık kapılarını kabloyla bağlayın, toplayıcı ve bellek kurun, doğruluk tablosunu oluşturun."
+
+msgctxt "labs.science_room"
+msgid "PID tənzimləyici: dron"
+msgstr "PID denetleyici: dron"
+
+msgctxt "labs.science_room"
+msgid "Dronu küləkdə hündürlükdə saxlayın, P, I və D əmsallarını tənzimləyib titrəməni söndürün."
+msgstr "Dronu rüzgârda yükseklikte tutun, P, I ve D katsayılarını ayarlayıp salınımı söndürün."
+
+msgctxt "labs.science_room"
+msgid "Aerodinamik boru"
+msgstr "Rüzgâr tüneli"
+
+msgctxt "labs.science_room"
+msgid "Qanadın hücum bucağını dəyişin, axını tüstü ilə görün, qaldırıcı qüvvəni və axın qopmasını ölçün."
+msgstr "Kanadın hücum açısını değiştirin, akışı dumanla görün, kaldırma kuvvetini ve akış ayrılmasını ölçün."
+
+msgctxt "labs.science_room"
+msgid "Canlı bazar"
+msgstr "Canlı pazar"
+
+msgctxt "labs.science_room"
+msgid "Alıcı və satıcıların sövdələşdiyi bazarda tarazlığı tapın, vergi və qiymət tavanı qoyun, itkini ölçün."
+msgstr "Alıcı ve satıcıların pazarlık ettiği pazarda dengeyi bulun, vergi ve tavan fiyat koyun, kaybı ölçün."
+
+msgctxt "labs.science_room"
+msgid "Mərkəzi Bank kreslosu"
+msgstr "Merkez Bankası koltuğu"
+
+msgctxt "labs.science_room"
+msgid "Uçot dərəcəsini rüb-rüb təyin edin, neft şokunda inflyasiyanı və işsizliyi sabit saxlayın."
+msgstr "Politika faizini çeyrek çeyrek belirleyin, petrol şokunda enflasyonu ve işsizliği sabit tutun."
+
+msgctxt "labs.science_room"
+msgid "İnvestisiya portfeli"
+msgstr "Yatırım portföyü"
+
+msgctxt "labs.science_room"
+msgid "Səhm, istiqraz və qızılı qarışdırın, riski diversifikasiya ilə azaldın, səmərəli sərhədi tapın."
+msgstr "Hisse, tahvil ve altını karıştırın, riski çeşitlendirmeyle azaltın, etkin sınırı bulun."
+
+msgctxt "labs.science_room"
+msgid "Stroop effekti"
+msgstr "Stroop etkisi"
+
+msgctxt "labs.science_room"
+msgid "Sözün mənası ilə rəngi toqquşanda beyniniz nə qədər yavaşlayır? Özünüzü sınayın, nəticəni statistika ilə yoxlayın."
+msgstr "Sözcüğün anlamı ile rengi çakıştığında beyniniz ne kadar yavaşlar? Kendinizi sınayın, sonucu istatistikle denetleyin."
+
+msgctxt "labs.science_room"
+msgid "Yaddaş laboratoriyası"
+msgstr "Bellek laboratuvarı"
+
+msgctxt "labs.science_room"
+msgid "Söz siyahısını yadda saxlayın, unutma əyrisini və birinci–sonuncu effektini öz nəticənizdə görün."
+msgstr "Sözcük listesini ezberleyin, unutma eğrisini ve ilk–son etkisini kendi sonucunuzda görün."
+
+msgctxt "labs.science_room"
+msgid "Saitlərin səsi"
+msgstr "Ünlülerin sesi"
+
+msgctxt "labs.science_room"
+msgid "Dilin və dodağın yerini dəyişib danışan ağız modelində saitləri səsləndirin, formantları xəritədə tapın."
+msgstr "Dilin ve dudağın yerini değiştirip konuşan ağız modelinde ünlüleri seslendirin, formantları haritada bulun."
+
+msgctxt "labs.science_room"
+msgid "Korpus və Zipf qanunu"
+msgstr "Derlem ve Zipf yasası"
+
+msgctxt "labs.science_room"
+msgid "İstənilən mətni analiz edin: söz tezliyi, Zipf əyrisi, leksik zənginlik və müəllifin üslub izi."
+msgstr "İstediğiniz metni çözümleyin: sözcük sıklığı, Zipf eğrisi, sözcük zenginliği ve yazarın üslup izi."
