@@ -17,7 +17,8 @@ hadisələri: «Təkrar imtahan (25%)» / «Təkrar imtahan apellyasiyası», ki
   <li class="ese-history__item{% if event.appeal %} is-correction{% endif %}">
     <span class="ese-history__date">{{ event.date }}</span>
     <span class="ese-history__delta">{{ event.old }} → <b>{{ event.new }}</b></span>
-    <span class="ems-badge {% if event.appeal %}ems-badge--info{% else %}ems-badge--warning{% endif %}">{{ event.label }}</span>
+    <span class="ems-badge {% if event.concession %}ems-badge--success{% elif event.appeal %}ems-badge--info{% else %}ems-badge--warning{% endif %}">{{ event.label }}{% if event.concession %} {{ event.concession }}{% endif %}</span>
+    {% if event.decided_by %}<span class="ese-concession-decider">· {% trans "qərar" context "registrar.exam_score_entry" %}: {{ event.decided_by }}</span>{% endif %}
     {% if event.online %}<span class="ems-badge ems-badge--muted">{% trans "onlayn" context "registrar.exam_score_retake" %}</span>{% endif %}
     {% if event.note %}<span class="ese-history__note">{{ event.note }}</span>{% endif %}
     {% if event.appeal_teacher %}<span class="ese-history__reason">{% trans "düzəliş:" context "registrar.exam_score_retake" %} {{ event.appeal_teacher }}</span>{% endif %}

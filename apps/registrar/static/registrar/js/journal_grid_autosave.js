@@ -18,14 +18,12 @@
 
    İNTERNET KƏSİLƏNDƏ (sahib 2026-12-08): xana ekranda qalır, ≤ 30 san.-dən bir və `online` olanda təkrar göndərilir;
    ilişən sorğu 20 san.-də kəsilir; oflayn çıxışda brauzer soruşur; qaralama səhifə bağlananda silinmir.
-
    HEÇ NƏ İTMİR (sahib 2026-12-23): hər dəyişiklik dərhal seyfə düşür (journal_unsent.js) və yalnız serverin `safe: true`
    cavabı ilə silinir. 4xx-də yazı həmişəlik dayanmır: sessiya / bağlantı qayıdanda və 5 dəq.-dən bir cəhd edilir.
 
    SERVER həlledicidir: ünvan və qaydalar «Yadda saxla» ilə EYNİDİR (apps/registrar/journal_autosave.py); xana (dərs,
    qeydiyyat) üzrə unikaldır. Uğurdan sonra brauzer qaralaması silinir (`EMSJournalGrid.clearDraft`).
-   CSP/AJAX-safe: inline yoxdur; mətnlər `[data-jd-autosave-status]` data-atributlarındadır;
-   hadisələr `EMSDelegate.on` / `EMSReady.once` ilə BİR dəfə qoşulur. */
+   CSP/AJAX-safe: mətnlər `[data-jd-autosave-status]`-dadır; hadisələr `EMSDelegate.on` / `EMSReady.once` ilə. */
 (function () {
     "use strict";
 
@@ -129,8 +127,7 @@
         form.querySelectorAll("input[data-jd-autosave-extra]").forEach(function (field) {
             if (field.name && field.value) body.append(field.name, field.value);
         });
-        // Bu andan sonra cavab gözlənilmir: ilişib gec çatan göndəriş yeni dəyişikliyin üstünə yazılmasın (2026-12-24).
-        body.append("until_ms", String(V.now() + REQUEST_TIMEOUT_MS));
+        body.append("until_ms", String(V.now() + REQUEST_TIMEOUT_MS)); // gec çatan göndəriş yenisinin üstünə yazılmasın
         controls.forEach(function (select) {
             C.sync(select);
             var fields = C.fields(select);
@@ -236,10 +233,12 @@
             // Toqquşan xana da «göndərilmiş» sayılır (təkrar göndəriş eyni rəddi alar) — amma işarələnir.
             st.saved.set(pair[0], pair[1]);
             C.forgetSent(pair[0]); // server cavab verdi — cavabsız göndəriş yoxdur
-            if (!conflicts[key]) C.refreshOrig(pair[0], pair[2], data.server_now_ms);
-            else C.sawAt(pair[0], data.server_now_ms);
-            if (!conflicts[key] && pair[0].value !== pair[1]) V.touch(form, pair[0]);
-            if (!conflicts[key]) return;
+            if (!conflicts[key]) {
+                C.refreshOrig(pair[0], pair[2], data.server_now_ms);
+                if (pair[0].value !== pair[1]) V.touch(form, pair[0]);
+                return;
+            }
+            C.sawAt(pair[0], data.server_now_ms);
             if (C.markConflict(pair[0], data.conflict_values, pair[1])) st.saved.set(pair[0], pair[0].value);
             else if (pair[0].value === pair[1]) {
                 st.saved.delete(pair[0]); // bazadakı dəyər deyilməyib — ekrandakı «yazılıb» sayılmır

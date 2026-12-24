@@ -138786,3 +138786,19 @@ msgstr "Двухэтапный вход включён."
 msgctxt "accounts.two_step"
 msgid "Əvvəlcə kabinetdə «Şifrəni dəyiş» bölməsindən parol təyin edin."
 msgstr "Сначала задайте пароль в разделе «Сменить пароль» в кабинете."
+
+msgctxt "exams.time_extension"
+msgid "Sizə %%(minutes)s dəqiqə əlavə vaxt verildi."
+msgstr "Вам добавили %%(minutes)s мин. дополнительного времени."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Tələbənin 25% təkrar imtahan balı qüvvədədir — güzəşti 25% balının yanındakı düymə ilə verin."
+msgstr "Действует балл пересдачи 25% — дайте льготу кнопкой рядом с баллом 25%."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Güzəşt"
+msgstr "Льгота"
+
+msgctxt "registrar.retake"
+msgid "Güzəşt yalnız nəticəsi yazılmış 25% təkrar imtahanına verilir."
+msgstr "Льгота даётся только на пересдачу 25%, результат которой уже внесён."

@@ -140457,3 +140457,19 @@ msgstr "Die Anmeldung in zwei Schritten ist aktiv."
 msgctxt "accounts.two_step"
 msgid "Əvvəlcə kabinetdə «Şifrəni dəyiş» bölməsindən parol təyin edin."
 msgstr "Legen Sie zuerst im Bereich „Passwort ändern“ ein Passwort fest."
+
+msgctxt "exams.time_extension"
+msgid "Sizə %%(minutes)s dəqiqə əlavə vaxt verildi."
+msgstr "Sie haben %%(minutes)s Minuten Zusatzzeit erhalten."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Tələbənin 25% təkrar imtahan balı qüvvədədir — güzəşti 25% balının yanındakı düymə ilə verin."
+msgstr "Es gilt das Ergebnis der 25%-Wiederholungsprüfung — vergeben Sie den Zuschlag über die Schaltfläche neben dem 25%-Ergebnis."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Güzəşt"
+msgstr "Zuschlag"
+
+msgctxt "registrar.retake"
+msgid "Güzəşt yalnız nəticəsi yazılmış 25% təkrar imtahanına verilir."
+msgstr "Ein Zuschlag ist nur für eine 25%-Wiederholungsprüfung mit eingetragenem Ergebnis möglich."

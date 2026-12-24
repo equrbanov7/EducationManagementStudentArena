@@ -35,5 +35,19 @@ Normalda BAĞLIDIR (tooltip səbəbi deyir); açılır: əsas final balı yazıl
             {% if not rt.appeal_on %}disabled{% endif %}{% if rt.appeal_why %} title="{{ rt.appeal_why }}"{% endif %}
             aria-label="{% trans 'Təkrar imtahan apellyasiyası' context 'registrar.exam_score_retake' %} — {{ row.name }}" aria-haspopup="listbox"><span class="bootstrap-single-select__label-text">{{ rt.appeal|default:"—" }}</span><span class="bootstrap-single-select__caret"><i class="fas fa-chevron-down" aria-hidden="true"></i></span></button>
   </div>
+  {% comment %}2026-12-24 (sahib): 25% balına güzəşt — dialoq əsas güzəştlə ortaqdır (`data-target-score="retake"`), bitmiş dövrdə də açıqdır.{% endcomment %}
+  {% trans "Təkrar imtahan (25%)" context "registrar.exam_score_retake" as rt_label %}
+  {% if rt.concession and s.can_grant_concession %}
+  <button type="button" class="ems-badge ems-badge--success ese-concession-chip ese-rt-concession" tabindex="-1" data-ese-concession-open="revoke" data-target-score="retake"
+          data-blocked="" data-enrollment="{{ row.enrollment.id }}" data-student="{{ row.name }}" data-concession="{{ rt.concession }}" data-decider="{{ rt.concession_entry.decided_by|default:'' }}"
+          title="{{ rt.concession_tooltip }}" aria-label="{{ rt_label }}: {% trans 'Güzəşti ləğv et' context 'registrar.exam_score_entry' %} — {{ row.name }}">{{ rt.concession }}</button>
+  {% elif rt.concession %}
+  <span class="ems-badge ems-badge--success ese-concession-chip ese-rt-concession">{{ rt.concession }}</span>
+  {% elif rt.con %}
+  <button type="button" class="ems-btn ems-btn--sm ems-btn--ghost ese-concession-add ese-rt-concession" tabindex="-1" data-ese-concession-open="grant" data-target-score="retake" data-label="{{ rt_label }}"
+          data-blocked="" data-enrollment="{{ row.enrollment.id }}" data-student="{{ row.name }}" data-current="{{ rt.con.current }}" data-cap="{{ rt.con.cap }}" data-raw-total="{{ rt.con.raw_total }}" data-max="{{ rt.con.max }}"
+          title="{% trans 'Güzəşt ver' context 'registrar.exam_score_entry' %}" aria-label="{{ rt_label }}: {% trans 'Güzəşt ver' context 'registrar.exam_score_entry' %} — {{ row.name }}"><i class="fas fa-plus" aria-hidden="true"></i></button>
+  {% endif %}
+  {% if rt.concession %}<span class="ese-concession-eff">= {{ rt.effective }}</span>{% endif %}
 </td>
 {% endwith %}

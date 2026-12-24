@@ -22,6 +22,11 @@ button.ese-concession-chip:focus-visible {
     border-color: var(--ems-success-bd, var(--ems-border));
 }
 
+/* 25% xanasının öz güzəşti (2026-12-24) — seçimin altında. */
+.ese-rt-concession {
+    margin-top: 0.25rem;
+}
+
 .ese-concession-eff {
     margin-left: 0.3rem;
     color: var(--ems-text-muted, inherit);

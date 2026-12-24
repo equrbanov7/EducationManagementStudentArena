@@ -29,6 +29,8 @@ daşıyırsa — təkrar imtahanın APELLYASİYASIDIR. Ən son nəticə hadisəs
 bal, ``score`` = ondan əvvəlki ən son QEYRİ-apellyasiya hadisəsinin ``metadata.score``-u (yoxdursa ilk
 apellyasiya hadisəsinin ``previous_score``-u). Müraciətsiz köhnə ``ResitRecord`` (``finals.set_resit_score``)
 və müraciətin balı ``ResitRecord``-dan sonra başqa yolla dəyişibsə → ``score`` = ``resit_score``, apellyasiya yox.
+2026-12-24 (sahib): 25 % balına da güzəşt verilir — ``metadata.concession`` daşıyan hadisə; ``score`` / ``appeal``
+güzəştdən əvvəlki dəyərlərdir, ``(appeal və ya score) + concession`` = qüvvədə olan bal.
 """
 
 from __future__ import annotations
@@ -52,6 +54,8 @@ from .models import (
 
 APPEAL = ExamScoreEntryKind.APPEAL.value
 CONCESSION = ExamScoreEntryKind.CONCESSION.value
+#: 25 % nəticə hadisəsinin ``metadata`` açarı: güzəştin deltası (mətn, «2» / «-2»).
+RETAKE_CONCESSION_KEY = "concession"
 _ZERO = Decimal(0)
 
 
@@ -85,6 +89,7 @@ class RetakeSplit:
     score: Decimal | None
     appeal: Decimal | None
     application_id: str = ""
+    concession: Decimal = _ZERO  # 25 % balına güzəşt (2026-12-24); ``score`` / ``appeal`` güzəştdən ƏVVƏLKİdir
 
 
 # ── köməkçilər ──────────────────────────────────────────────────────────────
@@ -250,6 +255,17 @@ def _retake_split(score, events) -> tuple:
     return _decimal(first.get("previous_score")), score
 
 
+def retake_concession(score, events) -> tuple:
+    """``(güzəştin cəmi, güzəştdən əvvəlki bal, qalan hadisələr)`` — sondakı güzəşt hadisələri (ləğv = mənfi delta).
+
+    Güzəştdən SONRA başqa nəticə yazılıbsa (onlayn yoxlama) həmin yazı balı yenidən təyin edib — güzəşt qüvvədə deyil.
+    """
+    rest, total = list(events), _ZERO
+    while rest and rest[-1].get(RETAKE_CONCESSION_KEY) is not None:
+        total += _decimal(rest.pop().get(RETAKE_CONCESSION_KEY)) or _ZERO
+    return total, score - total, rest
+
+
 def retake_for(enrollment_ids) -> dict:
     """``{str(enrollment_id): RetakeSplit}`` — ən çoxu İKİ sorğu (``ResitRecord`` + nəticə hadisələri).
 
@@ -289,11 +305,13 @@ def retake_for(enrollment_ids) -> dict:
         if not taken:
             result[str(row["enrollment_id"])] = RetakeSplit(False, None, None, str(application_id or ""))
             continue
+        concession = _ZERO
         if application_id and row["application_score"] == score:
-            base, appeal = _retake_split(score, events.get(application_id, []))
+            concession, before, rest = retake_concession(score, events.get(application_id, []))
+            base, appeal = _retake_split(before, rest)
         else:
             base, appeal = score, None  # köhnə ResitRecord və ya bal müraciətdən kənar dəyişib
-        result[str(row["enrollment_id"])] = RetakeSplit(True, base, appeal, str(application_id or ""))
+        result[str(row["enrollment_id"])] = RetakeSplit(True, base, appeal, str(application_id or ""), concession)
     return result
 
 

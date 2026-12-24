@@ -16,6 +16,7 @@ from django.db import DatabaseError
 from django.utils.translation import pgettext
 
 from apps.registrar.public import exam_score_concession as concession
+from apps.registrar.public import exam_score_concession_retake as retake_concession
 from apps.registrar.public import exam_score_entry as service
 
 from ._helpers import _append_query_params
@@ -53,13 +54,18 @@ def handle_concession(request, offering, next_url, *, action) -> str:
             "correction_mode": correction_mode,
             "note": (request.POST.get("note") or "").strip(),
         }
+        # 2026-12-24 (sahib): 25 % balının öz güzəşti — bitmiş dövrdə də açıqdır, əsas imtahan balına toxunmur.
+        retake = (request.POST.get("con_target") or "") == retake_concession.TARGET
+        if retake:
+            for key in ("assessment", "correction_mode"):
+                common.pop(key)
         if action == concession.REVOKE_ACTION:
-            entry = concession.revoke_concession(**common)
+            entry = (retake_concession.revoke if retake else concession.revoke_concession)(**common)
             messages.success(
                 request, f"{pgettext(_CTX, 'Güzəşt ləğv edildi')} ({_amount_text(entry)}) — {_student(enrollment)}."
             )
         else:
-            entry = concession.record_concession(
+            entry = (retake_concession.record if retake else concession.record_concession)(
                 amount=request.POST.get("amount"),
                 decided_by_id=request.POST.get("decided_by"),
                 granter_name=request.POST.get("granter_name") or "",

@@ -166,6 +166,7 @@ class RetakeState:
     exam_type: str = ""
     score: object = None  # qüvvədə olan bal apellyasiyadan ƏVVƏL (Decimal | None)
     appeal: object = None  # təkrar imtahanın apellyasiya balı (Decimal | None)
+    concession: int = 0  # 25 % balına qüvvədə olan güzəşt (2026-12-24)
     initial: tuple | None = None  # (actor_id, created_at) — ilk ƏL yazısı (pəncərə üçün)
     events: list = field(default_factory=list)
     grant_document_url: str = ""  # verilmiş şansın icazə sənədi (bal ekranında açılır — sahib 2026-12-13)
@@ -241,7 +242,7 @@ def states_for(enrollment_ids) -> dict:
         state.receipt_url = docs.get("receipt_url", "")
         split = splits.get(key)
         if split is not None and split.taken and split.application_id in ("", str(current.pk)):
-            state.score, state.appeal = split.score, split.appeal
+            state.score, state.appeal, state.concession = split.score, split.appeal, int(split.concession)
         state.initial = next(
             (
                 (row["actor_id"], row["created_at"])
@@ -271,9 +272,11 @@ def _events(app_ids) -> dict:
                 "old": _int_text(metadata.get("previous_score")) or "—",
                 "new": _int_text(metadata.get("score")) or "—",
                 "appeal": appeal,
+                "concession": f"{int(metadata['concession']):+d}" if metadata.get("concession") else "",
+                "decided_by": str(metadata.get("decided_by_name") or ""),
                 "manual": bool(metadata.get(ENTRY_KEY)) or metadata.get("appeal") is True,
                 "online": bool(metadata.get("attempt_id")),
-                "label": history_label(appeal),
+                "label": pgettext(_CTX, "Güzəşt") if metadata.get("concession") else history_label(appeal),
                 "by": event.actor_name or "—",
                 "appeal_teacher": str(metadata.get("appeal_teacher_name") or ""),
                 "note": event.note,
@@ -294,6 +297,11 @@ def _int_text(value) -> str:
         return str(int(float(str(value))))
     except (TypeError, ValueError):
         return ""
+
+
+def _effective(state):
+    base = state.appeal if state.appeal is not None else state.score
+    return None if base is None else base + state.concession
 
 
 # ── Siyahı sətri ─────────────────────────────────────────────────────────────
@@ -317,10 +325,11 @@ def attach_rows(rows, *, user, can_appeal, correction_mode=False, window=None, n
 
     ``score_on`` / ``appeal_on`` — xana açıqdır (deyilsə ``*_why`` izahı tooltip-dir); ``needs_mode`` — açıqdır,
     amma yalnız «RİM təqdimatı» rejimində (test balı və ya pəncərə bitib; JS rejimə görə açır).
-    ``locked`` — bitmiş dövr, düzəliş rejimi yoxdur: yazılmış bal dəyişmir, xana əvvəlcədən bağlıdır (2026-12-24).
+    ``locked`` — bitmiş dövr, düzəliş rejimi yoxdur: yazılmış bal dəyişmir, xana əvvəlcədən bağlıdır. Apellyasiya isə
+    bitmiş dövrdə də açıqdır — təkrar imtahan semestrdən sonra keçirilir (sahib 2026-12-24).
     """
     from .exam_score_assessment import edit_window
-    from .exam_score_period_lock import change_blocked_error
+    from .exam_score_concession import locked_message
 
     rows = list(rows or [])
     states = states_for([row["enrollment"].pk for row in rows])
@@ -348,8 +357,9 @@ def attach_rows(rows, *, user, can_appeal, correction_mode=False, window=None, n
             appeal_why = no_result_message()
         elif not can_appeal:
             appeal_why = appeal_role_message()
-        elif locked:
-            appeal_why = " ".join(change_blocked_error().messages)
+        if state.concession:
+            why = appeal_why = locked_message()
+            needs_mode = ""
         row["rt"] = {
             "application_id": str(state.application.pk) if state.application is not None else "",
             "score": _int_text(state.score),
@@ -361,6 +371,12 @@ def attach_rows(rows, *, user, can_appeal, correction_mode=False, window=None, n
             "edit_until": deadline.isoformat() if open_window else "",
             "appeal_on": not appeal_why,
             "appeal_why": appeal_why,
+            "completed": state.completed,
+            "effective": _int_text(_effective(state)),
+            "concession": f"{state.concession:+d}" if state.concession else "",
+            "concession_entry": (
+                next((e for e in reversed(state.events) if e["concession"]), None) if state.concession else None
+            ),
             "granted": state.granted,
             "status": state.application.status if state.application is not None else "",
             "grant_document_url": state.grant_document_url,

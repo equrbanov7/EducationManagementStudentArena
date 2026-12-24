@@ -65,7 +65,8 @@ BUILD_LOCK_TTL = 180
 BUILD_WAIT_SECONDS = 90
 #: 5 (2026-12-09): kəsilmiş nəticənin hərfi F (imtahan < minimum) — köhnə dəstlər işlənmir.
 #: 6 (2026-12-09): + off_sheet, hədəfli yeniləmə (final_results_store).
-CACHE_VERSION = 6
+#: 7 (2026-12-24): + con_resit (25 % balına güzəşt).
+CACHE_VERSION = 7
 
 #: Kompakt sətir: yazılış üzrə bir tuple.
 ROW_FIELDS = (
@@ -91,6 +92,7 @@ ROW_FIELDS = (
     "resit_score",  # 25 % təkrar imtahan balı — apellyasiyadan ƏVVƏL (float | None)
     "resit_appeal",  # təkrar imtahanın apellyasiya balı (float | None)
     "total_before",  # təkrar imtahandan ƏVVƏLKİ yekun (int | None — təkrar imtahan yoxdur)
+    "con_resit",  # 25 % balına güzəşt — ``resit_score`` / ``resit_appeal`` ondan ƏVVƏLKİdir (float | None)
 )
 IDX = {name: index for index, name in enumerate(ROW_FIELDS)}
 
@@ -351,6 +353,7 @@ def _row(enrollment, result, maps, kinds, ledger, offering_kind) -> tuple:
         _num(resit_score),
         _num(retake.appeal) if taken else None,
         _total_before(result, result.get("entry_score") or 0, exam_value, bonus) if resit is not None else None,
+        _nonzero(retake.concession) if taken else None,
     )
 
 
@@ -385,11 +388,7 @@ def _exempt_row(enrollment, score, evaluated, maps, pass_threshold) -> tuple:
         False,
         EXEMPT_KIND,
         total,
-        None,
-        None,
-        None,
-        None,
-        None,
+        *(None,) * 6,
     )
 
 

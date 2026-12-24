@@ -81,7 +81,8 @@ class FinalResultsConcessionRetakeTests(_AnalyticsBase):
     def test_row_fields_appended_and_cache_version_bumped(self):
         self.assertGreaterEqual(final_results.CACHE_VERSION, 4)
         self.assertEqual(
-            final_results.ROW_FIELDS[-5:], ("con_entry", "con_exam", "resit_score", "resit_appeal", "total_before")
+            final_results.ROW_FIELDS[-6:],
+            ("con_entry", "con_exam", "resit_score", "resit_appeal", "total_before", "con_resit"),
         )
         self.assertTrue(final_results.cache_key(1, 2).startswith(f"finres:v{final_results.CACHE_VERSION}:"))
 

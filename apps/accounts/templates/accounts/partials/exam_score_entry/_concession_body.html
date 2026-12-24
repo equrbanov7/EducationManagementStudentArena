@@ -9,6 +9,7 @@ sənəd könüllü (2026-12-15, `s.change_document_required`) — PDF, Word və 
 söndürülür. Yükləyən və vaxt avtomatik yazılır (tarixçədə «yükləyən»).{% endcomment %}
 <input type="hidden" name="next" value="{{ s.post_next_url }}">
 <input type="hidden" name="enrollment_id" value="" data-ese-con-enrollment>
+<input type="hidden" name="con_target" value="" data-ese-con-target>
 <div class="ese-concession" data-ese-concession-body="{{ concession_mode }}"
      data-label-component="{% if s.is_midterm %}{% trans 'Midterm' context 'registrar.exam_score_entry' %}{% else %}{% trans 'İmtahan' context 'registrar.exam_score_entry' %}{% endif %}"
      data-label-total="{% trans 'Yekun' context 'registrar.exam_score_entry' %}"

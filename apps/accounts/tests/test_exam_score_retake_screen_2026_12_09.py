@@ -247,8 +247,52 @@ class RetakeScreenTests(MidtermPeriodFixture, TestCase):
             exam_score_retake.attach_rows(rows, user=self.center, can_appeal=True)
             self.assertTrue(rows[0]["rt"]["appeal_on"])
             exam_score_retake.attach_rows(rows, user=self.center, can_appeal=True, locked=True)
-        self.assertEqual((rows[0]["rt"]["appeal_on"], rows[0]["rt"]["needs_mode"]), (False, "correction"))
-        self.assertIn("Bitmiş dövrdə", rows[0]["rt"]["appeal_why"])
+        # 2026-12-24 (sahib: «açıq olsun»): balın özü bağlıdır, apellyasiya isə bitmiş dövrdə də açıqdır.
+        self.assertEqual((rows[0]["rt"]["appeal_on"], rows[0]["rt"]["needs_mode"]), (True, "correction"))
+
+    def test_concession_button_of_the_retake_score_end_to_end(self):
+        """Sahib 2026-12-24: 25 % balının yanındakı düymə → dialoq → güzəşt → ləğv; əsas imtahan dəyişmir."""
+        self.final_score(10)
+        self.admitted_application()
+        self.grant("final", "retake_25", document=pdf("emr.pdf"))
+        url, key = reverse("accounts:exam_score_entry"), self.enrollment.pk
+        self.client_for(self.staff).post(
+            url,
+            {
+                "action": "save_scores",
+                "offering_id": str(self.offering.pk),
+                "assessment": "final",
+                "question_maxes": "10,10,10,10,10",
+                "checked_on": timezone.localdate().isoformat(),
+                f"retake__{key}": "20",
+            },
+        )
+        html = self.page(self.center, "final")
+        self.assertIn("data-ese-con-target", html)
+        button = html.split('data-target-score="retake"')[1][:700]
+        self.assertIn('data-current="20"', button)
+        base = {"offering_id": str(self.offering.pk), "assessment": "final", "enrollment_id": str(key)}
+        client = self.client_for(self.center)
+        client.post(
+            url,
+            base
+            | {
+                "action": "grant_concession",
+                "con_target": "retake",
+                "amount": "2",
+                "granter_name": "Aysu Məmmədova",
+                "note": "Rektorun qərarı",
+            },
+        )
+        with bypass_rls():
+            self.assertEqual(ResitRecord.objects.get(enrollment=key).resit_score, Decimal("22"))
+        html = self.page(self.center, "final")
+        self.assertIn('data-concession="+2" data-decider="Aysu Məmmədova"', html)
+        self.assertIn("= 22", html)
+        client.post(url, base | {"action": "revoke_concession", "con_target": "retake", "note": "Səhv yazılıb"})
+        with bypass_rls():
+            self.assertEqual(ResitRecord.objects.get(enrollment=key).resit_score, Decimal("20"))
+            self.assertEqual(finals.compute_final_result(enrollment=self.enrollment)["exam_score"], Decimal("10"))
 
     def test_replayed_grant_post_creates_one_grant_and_one_attempt(self):
         """Pentest 2026-12-09: eyni POST üç dəfə (ikiqat klik / şəbəkə təkrarı / replay) → bir qeyd, +1 cəhd."""

@@ -138564,3 +138564,19 @@ msgstr "Two-step sign-in is on."
 msgctxt "accounts.two_step"
 msgid "Əvvəlcə kabinetdə «Şifrəni dəyiş» bölməsindən parol təyin edin."
 msgstr "First set a password in the “Change password” section of the cabinet."
+
+msgctxt "exams.time_extension"
+msgid "Sizə %%(minutes)s dəqiqə əlavə vaxt verildi."
+msgstr "You have been given %%(minutes)s extra minutes."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Tələbənin 25% təkrar imtahan balı qüvvədədir — güzəşti 25% balının yanındakı düymə ilə verin."
+msgstr "The student's 25% retake score is the one that counts — give the concession with the button next to the 25% score."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Güzəşt"
+msgstr "Concession"
+
+msgctxt "registrar.retake"
+msgid "Güzəşt yalnız nəticəsi yazılmış 25% təkrar imtahanına verilir."
+msgstr "A concession can only be given on a 25% retake whose result has been entered."

@@ -185,6 +185,7 @@ def sheet_rows(*, breakdown: dict, finals: dict) -> list[dict]:
         con_mid = _concession(split_mid) if midterm else _ZERO
         con_fin = _concession(split_fin)
         retake = retakes.get(key)
+        con_25 = _concession(retake)
         barred = bool(row.get("barred") or result.get("barred"))
         values = {
             "no": index,
@@ -195,7 +196,8 @@ def sheet_rows(*, breakdown: dict, finals: dict) -> list[dict]:
             "entry": number(Decimal(row["entry"]) - con_mid if row.get("entry") is not None else None),
             "exam": number(split_fin.exam),
             "exam_appeal": number(split_fin.appeal),
-            "concession": f"{short(con_mid)} / {short(con_fin)}",
+            # 2026-12-24: 25 % balına güzəşt ayrıca — «0 / 0 / 25%: 2» (25 % sütunları güzəştdən əvvəlkidir).
+            "concession": f"{short(con_mid)} / {short(con_fin)}" + (f" / 25%: {short(con_25)}" if con_25 else ""),
             "total": number(result.get("main_total")),
             "retake": number(retake.score if retake is not None and retake.taken else None),
             "retake_appeal": number(retake.appeal if retake is not None and retake.taken else None),

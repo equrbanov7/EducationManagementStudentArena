@@ -34,6 +34,17 @@ def fill_retake(request, section, *, service) -> None:
         window=service.exam_score_assessment.edit_window(),
         locked=bool(section.get("period_locked")) and not section.get("correction_mode"),
     )
+    if section.get("can_grant_concession"):  # 25 % balına güzəşt (sahib 2026-12-24) — dialoq əsas güzəştlə ortaqdır
+        from apps.registrar.public import exam_score_concession_retake
+
+        from .exam_score_entry_concession import concession_tooltip
+
+        for row in section.get("rows", []):
+            rt = row["rt"]
+            if rt["concession"]:
+                rt["concession_tooltip"] = concession_tooltip(rt["concession_entry"])
+            elif rt["completed"]:
+                rt["con"] = exam_score_concession_retake.preview(row)
     # Apellyasiya modalı (sahib 2026-12-13): düzəlişi edən müəllim siyahısı — yalnız apellyasiya yaza bilənə lazımdır.
     # 2026-12-15: eyni modal əsas «Apellyasiya balı» xanasınadır; midtermdə modal yoxdur (sadə xana).
     section["appeal_modal"] = bool(section.get("can_appeal"))

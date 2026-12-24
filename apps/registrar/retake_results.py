@@ -305,6 +305,10 @@ def record_attempt_result(*, application, score, attempt, by_user=None, appeal_i
         )
         return application  # «overridden»: əl apellyasiyası qüvvədə qalır, heç nə dəyişmir
     value = clean_score(score, cap=score_cap(application))
+    if application.status == RetakeStatus.COMPLETED:
+        concession, before = _concession_state(application)
+        if concession and value == before:
+            return application  # eyni bal təkrar gəlir — üstünə verilmiş güzəşt itməsin (2026-12-24)
     metadata = {"attempt_id": getattr(attempt, "pk", None), "exam_id": getattr(attempt, "exam_id", None)}
     if appeal_id:
         metadata["appeal_id"] = appeal_id
@@ -332,6 +336,7 @@ def record_entry_result(*, actor, application, score, entry, note="", metadata=N
     application = lock(application.pk, application.organization)
     if application.kind != RetakeKind.RETAKE_25 or application.status not in RESULT_ACCEPTING:
         raise ValidationError(pgettext(_CTX, "Nəticə yalnız imtahan şansı verilmiş 25% müraciətinə yazılır."))
+    assert_no_concession(application)
     value = clean_score(score, cap=score_cap(application))
     previous = application.result_score
     was_completed = application.status == RetakeStatus.COMPLETED
@@ -379,6 +384,94 @@ def appeal_recordable(application) -> bool:
     )
 
 
+def _concession_state(application) -> tuple:
+    """``(qüvvədə olan güzəşt, güzəştdən əvvəlki bal)`` — kilidli müraciət üçün."""
+    from .exam_score_ledger import retake_concession
+
+    rows = application.events.filter(action=RetakeEventAction.RESULT_RECORDED).order_by("created_at")
+    events = [data if isinstance(data, dict) else {} for data in rows.values_list("metadata", flat=True)]
+    total, before, _rest = retake_concession(Decimal(application.result_score or 0), events)
+    return total, before
+
+
+def assert_no_concession(application) -> None:
+    """25 % balında güzəşt qüvvədədirsə bal / apellyasiya dəyişmir (əsas imtahanla eyni qayda)."""
+    if application.status == RetakeStatus.COMPLETED and _concession_state(application)[0]:
+        from .exam_score_concession import locked_message
+
+        raise ValidationError(locked_message())
+
+
+@transaction.atomic
+def record_concession(
+    *, actor, organization, application_id, amount, decider, note, document=None, request=None, limit=None
+):  # fmt: skip
+    """25 % balına güzəşt (2026-12-24, sahib): ``amount`` bal əlavə olunur; ``None`` — qüvvədə olan güzəşt ləğv edilir.
+
+    İcazə, qərar verən, səbəb və sənəd çağıranda (``exam_score_concession_retake``) yoxlanıb; ``limit(application)`` —
+    kilid altında verilə biləcək ən böyük güzəşt. Nəticə: ``(köhnə bal, yeni bal)``."""
+    with retake_files.discard_on_error():
+        application = lock(application_id, organization)
+        if not appeal_recordable(application):
+            raise ValidationError(pgettext(_CTX, "Güzəşt yalnız nəticəsi yazılmış 25% təkrar imtahanına verilir."))
+        active = _concession_state(application)[0]
+        old = Decimal(application.result_score)
+        if amount is None:
+            if not active:
+                raise ValidationError(
+                    pgettext("registrar.exam_score_entry", "Bu tələbənin qüvvədə olan güzəşti yoxdur.")
+                )
+            delta = -active
+        else:
+            if active:
+                raise ValidationError(
+                    pgettext(
+                        "registrar.exam_score_entry",
+                        "Bu tələbəyə artıq güzəşt verilib — dəyişmək üçün əvvəl onu ləğv edin.",
+                    )
+                )
+            if amount > (most := limit(application)):
+                from .exam_score_concession import cap_message
+
+                raise ValidationError(cap_message(most))
+            delta = Decimal(amount)
+        new = old + delta
+        _apply(
+            application,
+            new,
+            actor=actor,
+            role=RetakeActorRole.EXAM_CENTER,
+            source=application.result_source or RetakeResultSource.MANUAL,
+            note=note,
+            metadata={
+                "concession": str(int(delta)),
+                "decided_by_id": str(decider["pk"] or ""),
+                "decided_by_name": decider["name"],
+            },
+            request=request,
+            document=document,
+        )
+        log_action(
+            AuditAction.UPDATE,
+            user=actor,
+            organization=application.organization,
+            obj=application,
+            reason=f"retake_result_concession {int(delta):+d} · decided by {decider['name']}",
+            request=request,
+            resource_type="retake_application",
+            resource_id=str(application.pk),
+            old_values={"result_score": str(old)},
+            new_values={
+                "result_score": str(new),
+                "concession": f"{int(delta):+d}",
+                "decided_by": decider["name"],
+                "note": note[:500],
+                "has_document": document is not None,
+            },
+        )
+    return old, new
+
+
 @transaction.atomic
 def record_appeal(
     *, actor, organization, application_id, score, note="", document=None, request=None,
@@ -407,6 +500,7 @@ def record_appeal(
             raise ValidationError(
                 pgettext(_CTX, "Apellyasiya balı yalnız nəticəsi yazılmış (tamamlanmış) 25% müraciətinə yazılır.")
             )
+        assert_no_concession(application)
         value = clean_score(score, cap=score_cap(application))
         if document is not None:
             clean_upload(document)
@@ -458,12 +552,14 @@ __all__ = [
     "MANUAL_ENTRY_KEY",
     "RESULT_ACCEPTING",
     "appeal_recordable",
+    "assert_no_concession",
     "application_for_attempt",
     "can_appeal",
     "clean_score",
     "has_later_manual_appeal",
     "record_appeal",
     "record_attempt_result",
+    "record_concession",
     "record_entry_result",
     "record_result",
     "score_cap",

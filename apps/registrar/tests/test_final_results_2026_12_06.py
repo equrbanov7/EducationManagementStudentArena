@@ -180,7 +180,7 @@ def _synthetic(rows):
     }
     for index, partial in enumerate(rows):
         values = {**defaults, "id": f"e{index}", "student": partial.get("student", f"u{index}"), **partial}
-        data["rows"].append(tuple(values[name] for name in final_results.ROW_FIELDS))
+        data["rows"].append(tuple(values.get(name) for name in final_results.ROW_FIELDS))
         data["students"].setdefault(values["student"], (values["student"], values["student"], "", "full_time"))
     return data
 

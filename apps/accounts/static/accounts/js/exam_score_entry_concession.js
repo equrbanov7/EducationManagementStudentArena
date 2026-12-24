@@ -183,6 +183,15 @@
         if (enrollment) {
             enrollment.value = button.getAttribute("data-enrollment") || "";
         }
+        /* 2026-12-24: 25% balının güzəşti eyni dialoqdadır — düymə hədəfi və önbaxışın adını verir. */
+        var target = form.querySelector("[data-ese-con-target]");
+        if (target) {
+            target.value = button.getAttribute("data-target-score") || "";
+        }
+        if (!body.hasAttribute("data-label-default")) {
+            body.setAttribute("data-label-default", body.getAttribute("data-label-component") || "");
+        }
+        body.setAttribute("data-label-component", button.getAttribute("data-label") || body.getAttribute("data-label-default"));
         setText(body, "[data-ese-con-student]", button.getAttribute("data-student") || "—");
         applyBlock(form, body, button.getAttribute("data-blocked") || "");
         if (mode === "revoke") {

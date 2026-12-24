@@ -113,7 +113,7 @@ def _status_ok(row, status) -> bool:
 
 
 def _has_concession(row) -> bool:
-    return bool(row[IDX["con_entry"]] or row[IDX["con_exam"]])
+    return bool(row[IDX["con_entry"]] or row[IDX["con_exam"]] or row[IDX["con_resit"]])
 
 
 def _matcher(query):
@@ -273,6 +273,7 @@ def _score_parts(row) -> dict:
         "main_exam": row[IDX["exam_before"]],
         "con_entry": row[IDX["con_entry"]],
         "con_exam": row[IDX["con_exam"]],
+        "con_resit": row[IDX["con_resit"]],
         "concession": _has_concession(row),
         "resit_score": resit_score,
         "resit_appeal": resit_appeal,

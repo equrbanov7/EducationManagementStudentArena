@@ -344,9 +344,7 @@ def _write_appeal(
         raise ValidationError(reads.no_result_message())
     if _same(value, state.appeal):
         return 0
-    if policy.changes_blocked:
-        raise change_blocked_error()
-    if not rules.can_appeal:
+    if not rules.can_appeal:  # bitmiş dövrdə də açıqdır (sahib 2026-12-24)
         raise PermissionDenied(reads.appeal_role_message())
     # 2026-12-13: apellyasiya modalı sətir-sətir səbəb (yazılı) + düzəlişi edən müəllim verir; yoxdursa ortaq
     # dialoq qeydindən istifadə olunur. Müəllim icazəli çoxluğa (açılış müəllimi + paylaşımlar) görə yoxlanılır.

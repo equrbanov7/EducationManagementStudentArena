@@ -137576,3 +137576,19 @@ msgstr "İki adımlı giriş etkinleşti."
 msgctxt "accounts.two_step"
 msgid "Əvvəlcə kabinetdə «Şifrəni dəyiş» bölməsindən parol təyin edin."
 msgstr "Önce panelde «Şifre değiştir» bölümünden şifre belirleyin."
+
+msgctxt "exams.time_extension"
+msgid "Sizə %%(minutes)s dəqiqə əlavə vaxt verildi."
+msgstr "Size %%(minutes)s dakika ek süre verildi."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Tələbənin 25% təkrar imtahan balı qüvvədədir — güzəşti 25% balının yanındakı düymə ilə verin."
+msgstr "Öğrencinin %25 tekrar sınavı puanı geçerlidir — ek puanı %25 puanının yanındaki düğmeyle verin."
+
+msgctxt "registrar.exam_score_retake"
+msgid "Güzəşt"
+msgstr "Tolerans"
+
+msgctxt "registrar.retake"
+msgid "Güzəşt yalnız nəticəsi yazılmış 25% təkrar imtahanına verilir."
+msgstr "Ek puan yalnızca sonucu girilmiş %25 tekrar sınavına verilir."

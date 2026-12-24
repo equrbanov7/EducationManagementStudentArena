@@ -300,7 +300,7 @@ def _entry(enrollment, assessment, *, old, new, note, evidence, by_user, request
     return entry
 
 
-def _retake_in_force(result) -> bool:
+def retake_in_force(result) -> bool:
     """25 % balı əsas imtahanı əvəz edib (köhnə semestrdə əsas bal yaxşıdırsa — yox, ``effective_exam_score``)."""
     if not result.get("resit_done"):
         return False
@@ -337,9 +337,11 @@ def record_concession(
     if target.current is None:
         raise ValidationError(no_score_message())
     result = finals.compute_final_result(enrollment=enrollment)
-    if assessment == ExamAssessment.FINAL and _retake_in_force(result):
+    if assessment == ExamAssessment.FINAL and retake_in_force(result):
         raise ValidationError(
-            pgettext(_CTX, "Tələbənin 25% təkrar imtahan balı qüvvədədir — əsas imtahana güzəşt yekunu dəyişmir.")
+            pgettext(
+                _CTX, "Tələbənin 25% təkrar imtahan balı qüvvədədir — güzəşti 25% balının yanındakı düymə ilə verin."
+            )
         )
     limit = max_amount(current=target.current, cap=target.cap, raw_total=raw_total(result))
     if amount > limit:
@@ -563,5 +565,6 @@ __all__ = [
     "preview_rows",
     "raw_total",
     "record_concession",
+    "retake_in_force",
     "revoke_concession",
 ]

@@ -41,7 +41,7 @@ def fill_concession(request, section, *, offering, organization, assessment) -> 
     section["can_grant_concession"] = can_grant
     section["concession_post_url"] = reverse("accounts:exam_score_entry")
     for row in section.get("rows", []):
-        row["concession_tooltip"] = _tooltip(row.get("concession_entry")) if row.get("concession_set") else ""
+        row["concession_tooltip"] = concession_tooltip(row.get("concession_entry")) if row.get("concession_set") else ""
     if not can_grant:
         return
     concession.preview_rows(offering, section.get("rows", []), assessment)
@@ -58,7 +58,7 @@ def fill_concession(request, section, *, offering, organization, assessment) -> 
     section["concession_no_score_message"] = concession.no_score_message()
 
 
-def _tooltip(entry) -> str:
+def concession_tooltip(entry) -> str:
     """Çipin «title»-ı: qərar verən · səbəb · kim yükləyib (vaxt) — tarixçə çekmecəsi ilə eyni məlumat."""
     if not entry:
         return ""
@@ -77,4 +77,4 @@ def _block(row) -> str:
     return ""
 
 
-__all__ = ["fill_concession"]
+__all__ = ["concession_tooltip", "fill_concession"]

@@ -155,6 +155,10 @@
                 td.appendChild(deltaChip(delta));
             }
         }
+        if (!empty(row.con_resit)) { // 25% balına güzəşt (2026-12-24)
+            td.title += " · " + (T.concession_title || "") + ": " + signed(row.con_resit);
+            td.appendChild(deltaChip(row.con_resit));
+        }
         return td;
     }
 
