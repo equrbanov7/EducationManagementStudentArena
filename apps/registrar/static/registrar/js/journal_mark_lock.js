@@ -30,6 +30,8 @@
         // 2026-12-07: canlı mətn — «… yazmısınız, N dəqiqə keçib» (journal_cell_lock_timer.js); yoxsa sabit mətn.
         var live = window.EMSJournalCellLock && window.EMSJournalCellLock.text(cell);
         var body = live || form.getAttribute("data-jd-lock-msg-" + reason) || form.getAttribute("data-jd-lock-msg-time") || "";
+        var pending = cell.getAttribute("data-jd-pending"); // vaxtında seçilib, hələ göndərilməyib (journal_cell_freeze.js)
+        if (pending) body += " " + pending;
         var url = form.hasAttribute("data-jd-lock-url") ? cellUrl(form, cell) : "";
         if (!url || !window.EMSConfirm || typeof window.EMSConfirm.open !== "function") {
             if (window.EMSToast && typeof window.EMSToast.show === "function") window.EMSToast.show(body, "warning", 8000);
