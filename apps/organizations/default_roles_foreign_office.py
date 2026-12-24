@@ -53,8 +53,15 @@ from core.constants import RoleScopeType
 FOREIGN_STUDENTS_HEAD_ROLE = "foreign_students_head"
 FOREIGN_STUDENTS_STAFF_ROLE = "foreign_students_staff"
 
+#: Sahib 2026-12-24 (MR-002344): əcnəbi tələbələr dil kafedrasının level qruplarında da oxuyur. Rol şöbə əməkdaşına
+#: ƏLAVƏ olaraq dil KAFEDRASINA bağlanır və yalnız iki şey verir: jurnala baxış + tələbə əlavə et / çıxar. Bal, müəllim
+#: təhvili, cədvəl, tələbə hərəkəti YOXDUR — ona görə şöbənin geniş dəsti kafedraya verilmir. Daşıyıcı əcnəbi
+#: tələbələrin cari jurnallarını başqa kafedralarda da OXUYUR (``registrar.journal_group_reach``).
+FOREIGN_LEVEL_STAFF_ROLE = "foreign_level_staff"
+FOREIGN_LEVEL_PERMISSIONS = ("journal.view", "journal.roster")
+
 #: Əhatəsi fakültəyə GENİŞLƏNMƏYƏN rollar (``scoping.faculty_read_scope``).
-EXACT_SCOPE_ROLE_NAMES = frozenset({FOREIGN_STUDENTS_HEAD_ROLE, FOREIGN_STUDENTS_STAFF_ROLE})
+EXACT_SCOPE_ROLE_NAMES = frozenset({FOREIGN_STUDENTS_HEAD_ROLE, FOREIGN_STUDENTS_STAFF_ROLE, FOREIGN_LEVEL_STAFF_ROLE})
 
 #: Şöbənin dəsti — iki rol üçün EYNİ (miqrasiya 0087 eyni dəsti sətir-sətir dondurur; test kilidləyir).
 FOREIGN_STUDENTS_PERMISSIONS = (
@@ -110,6 +117,18 @@ FOREIGN_STUDENTS_ROLES = [
     },
 ]
 
+#: ``foreign_office_sync`` bu siyahıya baxmır — təyinat yalnız əl ilədir («Rol təyin et»).
+FOREIGN_LEVEL_ROLES = [
+    {
+        "name": FOREIGN_LEVEL_STAFF_ROLE,
+        "display_name": "Əcnəbi tələbələr üzrə level qrupları əməkdaşı",
+        "level": 45,
+        "scope_type": RoleScopeType.UNIT,
+        "permissions": list(FOREIGN_LEVEL_PERMISSIONS),
+        "description": "Views journals and manages student rosters of the language chair's level groups",
+    },
+]
+
 #: Şöbə bölməsindəki köhnə rol → yeni rol (miqrasiya 0087 / ``sync_foreign_students_office``).
 DEPARTMENT_ROLE_MAP = {"admin_unit_head": FOREIGN_STUDENTS_HEAD_ROLE, "member": FOREIGN_STUDENTS_STAFF_ROLE}
 #: Bölmə / qrup adındakı açar söz (İ/I/ı və böyük/kiçik hərf fərqsiz).
@@ -138,6 +157,9 @@ def is_foreign_group(name, unit_type="group") -> bool:
 __all__ = [
     "DEPARTMENT_ROLE_MAP",
     "EXACT_SCOPE_ROLE_NAMES",
+    "FOREIGN_LEVEL_PERMISSIONS",
+    "FOREIGN_LEVEL_ROLES",
+    "FOREIGN_LEVEL_STAFF_ROLE",
     "FOREIGN_STUDENTS_HEAD_ROLE",
     "FOREIGN_STUDENTS_PERMISSIONS",
     "FOREIGN_STUDENTS_ROLES",

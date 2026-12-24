@@ -144,3 +144,54 @@ test("RİM's own restore mode (no time limit) is never closed", () => {
     assert.equal(wrap(p).hidden, false);
     assert.equal(p.selects[0].value, "ie");
 });
+
+test("a choice made AFTER the PC clock moved back still gets its full 15 minutes, by the server's time", () => {
+    const p = page(cell("E1", "", { lockAt: iso(NOW + 24 * 60 * MIN) }));
+    offline(p);
+    let mono = 0;
+    p.w.performance.now = () => mono;
+    p.w.EMSJournalUnsent.sync(NOW);
+    p.w.document.querySelector("form").setAttribute("data-jd-now", String(NOW / 1000));
+    p.w.EMSJournalCellLock.serverNow(p.w.document.querySelector("form"));
+    p.jump(-60 * MIN);
+    mono = 30 * MIN;
+    p.choose(0, "qb");
+    const at = Date.parse(wrap(p).getAttribute("data-jd-lock-at"));
+    assert.ok(Math.abs(at - (NOW + 45 * MIN)) < 5000, "12:30 + 15, not 11:30 + 15");
+    p.w.EMSJournalCellLock.tick();
+    assert.equal(wrap(p).hidden, false);
+});
+
+test("a wrong q/b corrected offline to i/e or a score does not keep the q/b deadline", () => {
+    const p = page(cell("E1", "", { lockAt: iso(NOW + 24 * 60 * MIN) }));
+    offline(p);
+    p.choose(0, "qb");
+    p.tick(MIN);
+    p.choose(0, "ie");
+    p.tick(20 * MIN);
+    assert.equal(wrap(p).hidden, false);
+});
+
+test("giving the held value up removes the «will be sent» mark", () => {
+    const p = page(cell("E1", "", {}));
+    offline(p);
+    p.choose(0, "qb");
+    p.tick(16 * MIN);
+    assert.equal(badge(p).textContent, "q/b");
+    p.choose(0, "");
+    assert.equal(wrap(p).hidden, false);
+    assert.equal(badge(p), null);
+    assert.equal(p.selects[0].value, "");
+});
+
+test("held cells do not make the page work every 250 ms", () => {
+    const p = page(Array.from({ length: 6 }, (_, i) => cell("E" + i, "absent|", { lockAt: iso(NOW + MIN) })).join(""));
+    offline(p);
+    p.selects.forEach((s, i) => p.choose(i, "ie"));
+    p.tick(2 * MIN);
+    let scans = 0;
+    const real = p.w.EMSJournalAutosave.changed;
+    p.w.EMSJournalAutosave.changed = (...a) => { scans += 1; return real(...a); };
+    p.tick(MIN);
+    assert.ok(scans <= 12 * 10, `${scans} scans in a minute`);
+});

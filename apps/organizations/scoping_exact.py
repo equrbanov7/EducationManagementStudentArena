@@ -15,7 +15,7 @@ from __future__ import annotations
 from core.constants import RoleScopeType
 from core.permissions import has_permission
 
-from .default_roles_foreign_office import EXACT_SCOPE_ROLE_NAMES
+from .default_roles_foreign_office import EXACT_SCOPE_ROLE_NAMES, FOREIGN_LEVEL_STAFF_ROLE
 
 
 def exact_scope_unit_ids(user, organization, permission: str) -> frozenset:
@@ -31,6 +31,13 @@ def exact_scope_unit_ids(user, organization, permission: str) -> frozenset:
             continue
         (exact if role.name in EXACT_SCOPE_ROLE_NAMES else other).add(membership.scope_unit_id)
     return frozenset(exact - other)
+
+
+def reads_foreign_students(user, organization) -> bool:
+    """Əcnəbi tələbələrin başqa bölmələrdəki jurnallarını oxuyan rol (``foreign_level_staff``, sahib 2026-12-24)."""
+    from .scoping import _permission_scope_memberships
+
+    return any(row.role.name == FOREIGN_LEVEL_STAFF_ROLE for row in _permission_scope_memberships(user, organization))
 
 
 def widen_except_exact(user, organization, permission: str, scope, request=None):
@@ -67,4 +74,4 @@ def widen_except_exact(user, organization, permission: str, scope, request=None)
     )
 
 
-__all__ = ["exact_scope_unit_ids", "widen_except_exact"]
+__all__ = ["exact_scope_unit_ids", "reads_foreign_students", "widen_except_exact"]

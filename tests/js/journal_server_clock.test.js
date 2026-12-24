@@ -73,7 +73,7 @@ test("sends carry the last moment the browser waits for — page and vault", () 
     a.choose(0, "qb");
     const off = Number(a.w.EMSJournalUnsent.now());
     a.tick(900);
-    assert.equal(Number(a.calls[0].f.until_ms), off + 800 + 20000);
+    assert.ok(Math.abs(Number(a.calls[0].f.until_ms) - (off + 800 + 20000)) < 1500); // performance.now() həqiqi saatdır
     const b = open({ journal: false, body: "<p>x</p>", store: a.dump(), scripts: [VAULT], now: T0 / 1000 });
     b.tick(130000);
     assert.ok(Number(b.calls[0].f.until_ms) > T0);

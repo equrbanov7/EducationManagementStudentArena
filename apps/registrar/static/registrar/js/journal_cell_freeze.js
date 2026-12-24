@@ -38,7 +38,8 @@
         return !!wrapper && spans.has(wrapper);
     }
 
-    function pending(wrapper) {
+    // `known` — formanın dəyişən xanaları artıq hesablanıb (`sift`): böyük cədvəldə hər xana üçün yenidən sayılmasın.
+    function pending(wrapper, known) {
         var auto = window.EMSJournalAutosave;
         var link = window.EMSJournalVaultLink;
         var form = wrapper.closest("form[data-jd-autosave]");
@@ -46,9 +47,20 @@
         if (!auto || !form || !select || typeof auto.changed !== "function" || typeof auto.state !== "function") return false;
         var st = auto.state(form);
         if (st.inflight && st.flying && st.flying.has(select)) return true;
-        if (auto.changed(form, st).indexOf(select) < 0) return false;
+        if ((known || auto.changed(form, st)).indexOf(select) < 0) return false;
         // Vərəqin yazısı dayanıb — qeydi brauzer seyfi çatdırır; seyfdə də yoxdursa gözləniləsi heç nə yoxdur.
         return !st.stopped || !!(link && typeof link.kept === "function" && link.kept(form, select));
+    }
+
+    function sift(wrappers) {
+        var auto = window.EMSJournalAutosave;
+        var lists = new Map();
+        return wrappers.filter(function (wrapper) {
+            var form = wrapper.closest("form[data-jd-autosave]");
+            if (!auto || !form || typeof auto.changed !== "function") return false;
+            if (!lists.has(form)) lists.set(form, auto.changed(form, auto.state(form)));
+            return pending(wrapper, lists.get(form));
+        });
     }
 
     function hold(wrapper) {
@@ -84,8 +96,10 @@
         var form = select.closest("form");
         var win = form ? Number(form.getAttribute("data-jd-win")) * 60000 : 0;
         if (!wrapper || !ms || !win || timer().override(form)) return;
+        thaw(wrapper); // bağlı xanada dəyər geri götürülüb / yenidən yerləşib — vaxtı bitibsə növbəti tik yenə bağlayır
+        restoreBase(wrapper); // əvvəlki yerli seçim (səhvən q/b) serverdə yoxdur — son an yalnız indiki dəyərə görədir
         var plain = select.value === "" || select.value === "ie";
-        if (plain) return; // i/e-nin öz 24 saatı serverin cavabı ilə gəlir; əvvəlki son an yerində qalır
+        if (plain) return; // i/e-nin öz 24 saatı serverin cavabı ilə gəlir; serverin son anı yerində qalır
         var until = ms + win;
         var code = "time";
         if (select.value !== "qb" && !select.matches("[data-jd-kscore]")) {
@@ -106,13 +120,19 @@
         timer().arm();
     }
 
-    function dropped(select) {
-        var wrapper = wrapperOf(select);
-        if (!wrapper || !bases.has(wrapper)) return;
+    function restoreBase(wrapper) {
+        if (!bases.has(wrapper)) return;
         bases.get(wrapper).forEach(function (value, i) {
             put(wrapper, KEPT[i], value);
         });
         bases.delete(wrapper);
+    }
+
+    function dropped(select) {
+        var wrapper = wrapperOf(select);
+        if (!wrapper) return;
+        restoreBase(wrapper);
+        thaw(wrapper); // «göndəriləcək» nişanı qalmasın; vaxt həqiqətən bitibsə növbəti tik adi kilid qoyur
         timer().arm();
     }
 
@@ -141,7 +161,7 @@
     }
 
     window.EMSJournalCellFreeze = {
-        held: held, pending: pending, hold: hold, thaw: thaw, chosen: chosen, dropped: dropped,
+        held: held, pending: pending, sift: sift, hold: hold, thaw: thaw, chosen: chosen, dropped: dropped,
         settled: function (wrapper) { bases.delete(wrapper); }, // serverin yeni son anı gəldi
     };
     if (!timer()) return;

@@ -328,6 +328,9 @@ Rollar `foreign_students_head` (55) / `foreign_students_staff` (50), UNIT; şabl
 - **Açarlar:** proqram koordinatorunun yekun dəsti − `workload.*`, `application.handle`; ＋ `student.movement`
   (dondur / uzaqlaşdır / bərpa / məzun et), `user.import` (tələbə yaratma — yalnız öz qruplarına, `intake/scope.py`),
   `journal.view`, `grade.view`.
+- **Level qrupları (2026-12-24):** `foreign_level_staff` (45, UNIT, `organizations/0105`) — əl ilə dil KAFEDRASINA
+  bağlanır; yalnız `journal.view` + `journal.roster` (level qruplarına baxış, tələbə əlavə et / çıxar). Daşıyıcı əcnəbi
+  tələbələrin cari jurnallarını hər yerdə OXUYUR (`registrar/journal_group_reach.py`). Bal yazmır.
 - **Qrup növü** (`settings.group_kind`, `group_kind.py`): «Əcnəbi tələbələr qrupu» seçiləndə şöbəyə əhatə
   avtomatik verilir; köhnə qruplarda adında «əcnəbi» olan qrup əcnəbi sayılır. Əl ilə sinxron:
   `manage.py sync_foreign_students_office --org qku [--apply]`.

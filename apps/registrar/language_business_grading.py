@@ -77,6 +77,40 @@ def teacher_cell_open(score_row, now=None) -> bool:
     return created is None or ((now or timezone.now()) - created) <= mark_edit_window()
 
 
+def _chosen_in_time(row, entry, now) -> bool:
+    """Bal vaxtında seçilib, serverə gec çatıb (sahib 2026-12-24; hədlər — :mod:`.journal_late_change`)."""
+    from .journal_late_change import LATE_LIMIT
+
+    typed = entry.get("typed_at")
+    if typed is None or row is None or getattr(row, "exam_source", None):
+        return False
+    return now - LATE_LIMIT <= typed <= now and typed >= row.updated_at and teacher_cell_open(row, typed)
+
+
+def backdate(offering, component, entries, *, since) -> None:
+    """İndicə yaranan bal: 15 dəqiqə serverə çatdığı yox, SEÇİLDİYİ andan sayılır (ekrandakı kilidlə eyni)."""
+    from core.rls import journal_unlock
+
+    from .journal_late_change import LATE_LIMIT
+    from .models import ComponentScore
+
+    typed = {str(e["enrollment_id"]): e["typed_at"] for e in entries if e.get("typed_at")}
+    if not typed:
+        return
+    rows = ComponentScore.objects.filter(
+        component=component, enrollment__offering=offering, enrollment_id__in=typed, created_at__gte=since
+    )
+    late = []
+    for row in rows.only("id", "enrollment_id", "created_at"):
+        moment = max(typed[str(row.enrollment_id)], since - LATE_LIMIT)
+        if moment < row.created_at:
+            row.created_at = moment
+            late.append(row)
+    if late:
+        with journal_unlock():
+            ComponentScore.objects.bulk_update(late, ["created_at"])
+
+
 def teacher_entries(offering, component, entries):
     """``kollokvium_save``-in pəncərəsiz yolu: redaktə müddəti bitmiş / avtomatik xanalar atılır.
 
@@ -87,11 +121,15 @@ def teacher_entries(offering, component, entries):
     rows = {
         str(cs.enrollment_id): cs
         for cs in ComponentScore.objects.filter(component=component, enrollment__offering=offering).only(
-            "enrollment_id", "created_at", "exam_source", "score"
+            "enrollment_id", "created_at", "updated_at", "exam_source", "score"
         )
     }
     now = timezone.now()
-    kept = [entry for entry in entries if teacher_cell_open(rows.get(str(entry["enrollment_id"])), now)]
+    kept = [
+        entry
+        for entry in entries
+        if teacher_cell_open(row := rows.get(str(entry["enrollment_id"])), now) or _chosen_in_time(row, entry, now)
+    ]
     return kept, len(kept) != len(entries)
 
 
@@ -196,6 +234,7 @@ def teacher_lock_at(score_row):
 
 __all__ = [
     "entry_parts",
+    "backdate",
     "merge_midterm_entries",
     "is_business",
     "selfwork_points_for",

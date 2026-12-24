@@ -53,6 +53,7 @@ from apps.registrar import journal_mark_version as mark_version
 from apps.registrar import lab_groups, rim_cell_locks, semester_start
 from apps.registrar.journal_late_change import backdate as late_backdate
 from apps.registrar.journal_late_change import check as late_check
+from apps.registrar.journal_late_change import fresh as late_fresh
 from apps.registrar.journal_late_change import note as late_note
 from apps.registrar.models import AttendanceStatus, Enrollment, Lesson, LessonMark
 from core.rls import journal_unlock
@@ -224,8 +225,7 @@ def save_marks(
     conflict_cells = {}
     unchanged = 0  # bazadakı ilə EYNİ dəyər (təkrar göndəriş) — yazılmır, «yazılmadı» da sayılmır (sahib 2026-12-08)
     full_changes, to_clear, unlock_db = [], [], False
-    # Sahib 2026-12-07: yazılmayan xana səssiz itmir — klientə ``locked_cells`` (səbəb + bazadakı dəyər), RİM-ə audit.
-    refused = journal_cell_locks.Refusals(now=now)
+    refused = journal_cell_locks.Refusals(now=now)  # yazılmayan xana səssiz itmir: klientə səbəb, RİM-ə audit
     for (lesson_id, enrollment_id), entry in cells.items():
         lesson = lessons.get(lesson_id)
         enrollment = enrollments.get(enrollment_id)
@@ -267,7 +267,7 @@ def save_marks(
                 lesson, enrollment, mark, entry
             )  # unsupported replacement ≠ erase the old number
             continue
-        lock, rim_lock, moment = "", False, now  # moment — gec çatan qeydin seçilmə anı (journal_late_change)
+        lock, rim_lock, moment = "", False, late_fresh(mark, entry, lesson, now=now)  # gec çatanın seçilmə anı
         reopened = False  # pəncərədən kənar balsız i/e — dəyişikliyi YENİ qeyd kimi yazılır (sahib 2026-10-26)
         if mark is not None and (mark.pk in corrected_ids or (full_edit and mark.status == AttendanceStatus.EXCUSED)):
             lock = journal_edit_windows.LOCK_CORRECTED  # rəsmi düzəlişli / üzrlü xana — müəllim üçün kilidli

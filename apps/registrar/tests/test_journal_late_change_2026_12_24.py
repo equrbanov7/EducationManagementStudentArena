@@ -87,6 +87,7 @@ class LateChangeTests(_Base):
     # ── 15 dəqiqə seçilmə anından (ekranda bağlanan xana internet qayıdanda yenidən açılmır) ──
     def test_new_absence_delivered_late_counts_from_the_choice(self):
         before = timezone.now()
+        type(self.today).objects.filter(pk=self.today.pk).update(created_at=before - timedelta(hours=1))
         body = self._post([(self.today, "absent", "", "")], **self._age(self.today, 17 * 60)).json()
         self.assertEqual(body["written"], 1)
         mark = self._mark()
@@ -99,6 +100,11 @@ class LateChangeTests(_Base):
         self.assertEqual(body["written"], 1)
         age = (timezone.now() - self._mark().created_at).total_seconds()
         self.assertAlmostEqual(age, 20 * 60, delta=5)
+
+    def test_a_forged_age_without_the_seen_moment_is_not_believed(self):
+        key = f"{self.today.pk}__{self.enrollment.pk}"
+        self._post([(self.today, "absent", "", "")], **{f"age__{key}": str(6 * 86400)})
+        self.assertLess((timezone.now() - self._mark().created_at).total_seconds(), 60)
 
     def test_exact_moment_wins_over_the_age(self):
         """Sorğu yolda 40 saniyə ilişib: yaş 0-dır, seçilmə anı isə kilidin öz vaxtındadır."""

@@ -54,6 +54,7 @@ from .scoping import unit_in_scope  # noqa: F401
 from .scoping import user_scope_covers_unit  # noqa: F401
 from .scoping import widen_chair_scope_to_faculty  # noqa: F401
 from .scoping import faculty_watcher_paths, permission_scope_units  # noqa: F401
+from .scoping_exact import reads_foreign_students  # noqa: F401
 from .self_conflict import EMPTY_OWN_SCOPE  # noqa: F401
 from .self_conflict import REASON_CODE  # noqa: F401
 from .self_conflict import OwnScope  # noqa: F401
@@ -161,6 +162,7 @@ __all__ = [
     "drop_request_memberships",
     "faculty_read_scope",
     "foreign_group_ids",
+    "reads_foreign_students",
     "get_active_memberships",
     "get_default_roles_for_org_type",
     "get_permission_label",

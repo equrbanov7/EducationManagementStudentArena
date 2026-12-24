@@ -453,7 +453,11 @@ def kollokvium_save(request, offering_id):
         return _back(offering, "kollokvium")
     skipped = []
     # «gördüyüm dəyər» yoxlaması + yazı, bir kilid altında
+    since = timezone.now()
     result = kv.save(offering, entries, by_user=request.user, skipped=skipped)
+    own = [entry for entry in entries if entry in teacher]
+    if own:
+        language_business_grading.backdate(offering, components[0], own, since=since)
     if autosave:
         extra = language_business_grading.autosave_extra(offering, components, teacher, entries)
         return journal_autosave.saved(blocked=blocked, **extra, **result)

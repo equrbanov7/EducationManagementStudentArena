@@ -43,13 +43,25 @@ def check(mark, entry, *, now, actor_id, **rule):
     return "", typed
 
 
+def fresh(mark, entry, lesson, *, now):
+    """Boş xananın seçilmə anı (``mark`` varsa — ``now``): dərs yaranandan əvvəl ola bilməz; vərəqin xananı nə vaxt
+    gördüyü deyilməyibsə ən çox :data:`LATE_LIMIT` geri gedir (əl ilə düzəldilmiş sorğu dərsi «vaxtında» göstərməsin).
+    """
+    typed = entry.get("typed_at")
+    if mark is not None or typed is None or typed >= now:
+        return now
+    if entry.get("seen_at") is None and typed < now - LATE_LIMIT:
+        return now
+    return min(now, max(typed, lesson.created_at)) if lesson.created_at else typed
+
+
 def backdate(marks, cells, *, now) -> None:
     """Yeni yazılan xanalar: gec çatıbsa ``created_at`` seçilmə anıdır (``auto_now_add`` çatma anını yazır)."""
     late = []
     for mark in marks:
-        typed = cells[(mark.lesson_id, mark.enrollment_id)].get("typed_at")
-        if typed is not None and typed < now:
-            mark.created_at = typed
+        moment = fresh(None, cells[(mark.lesson_id, mark.enrollment_id)], mark.lesson, now=now)
+        if moment < now:
+            mark.created_at = moment
             late.append(mark)
     if late:
         with journal_unlock():

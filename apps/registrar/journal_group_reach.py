@@ -43,6 +43,8 @@ from core.constants import OrgUnitType
 REACH_PERMISSIONS = ("journal.view", "journal.roster")
 #: Kollec əlaməti (``college_journals_hide_2026_11_10`` və ``group_education_form`` ilə eyni markerlər).
 _COLLEGE_RE = r"(kollec|kolec|college)"
+#: «Azərbaycan», «Azərbaycan Respublikası», «Azerbaijan», «AZE», «AZ».
+_LOCAL_CITIZEN_RE = r"^\s*(az[əe]rba|aze?\s*$)"
 _CACHE_ATTR = "_ems_group_reach_ids"
 #: Kafedraya bağlı olub məktəbinin qruplarını OXU üçün görən rollar (sahib 2026-11-22).
 CHAIR_SCHOOL_ROLE_NAMES = frozenset({"chair_head", "lab_assistant"})
@@ -142,7 +144,8 @@ def _compute_own_group_ids(user, organization) -> frozenset:
 def reach_q(user, organization):
     """Öz qrupların CARİ jurnallarının :class:`CourseOffering` ``Q``-su; öz qrup yoxdursa ``None``."""
     group_ids = sorted(own_group_ids(user, organization))
-    if not group_ids:
+    foreign = _foreign_students(user, organization)
+    if not group_ids and foreign is None:
         return None
     enrollment = _model("registrar", "Enrollment")
     students = (
@@ -152,7 +155,11 @@ def reach_q(user, organization):
     )
     enrolled = (
         enrollment.objects.filter(organization=organization, status=enrollment.Status.ENROLLED)
-        .filter(Q(student_id__in=students) | Q(source_group_id__in=group_ids))
+        .filter(
+            Q(student_id__in=students)
+            | Q(source_group_id__in=group_ids)
+            | (Q(pk__in=[]) if foreign is None else Q(student_id__in=foreign))
+        )
         .values("offering_id")
     )
     query = Q(organization=organization, is_active=True, period__is_current=True, period__is_active=True)
@@ -164,6 +171,25 @@ def reach_q(user, organization):
     if own.offering_ids:
         query &= ~Q(pk__in=sorted(own.offering_ids))
     return query
+
+
+def _foreign_students(user, organization):
+    """Əcnəbi tələbələrin id-ləri (alt-sorğu) — yalnız ``foreign_level_staff`` daşıyana; başqasına ``None``.
+
+    Əlamət: əcnəbi qrupunun üzvü və ya onun cari jurnalına yazılan tələbə (ev qrupu adi qrup olsa da); əlavə olaraq
+    qeyddə açıq xarici vətəndaşlıq (sahə çox tələbədə boşdur — boş dəyər əcnəbi sayılmır)."""
+    from apps.organizations.public import foreign_group_ids, reads_foreign_students
+
+    if not reads_foreign_students(user, organization):
+        return None
+    groups = sorted(foreign_group_ids(organization))
+    enrollment = _model("registrar", "Enrollment")
+    guests = enrollment.objects.filter(
+        organization=organization, status=enrollment.Status.ENROLLED, offering__group_id__in=groups
+    ).values("student_id")
+    citizens = Q(student__profile__citizenship__gt="") & ~Q(student__profile__citizenship__iregex=_LOCAL_CITIZEN_RE)
+    records = _model("registrar", "StudentAcademicRecord").objects.filter(organization=organization, is_active=True)
+    return records.filter(Q(group_id__in=groups) | Q(student_id__in=guests) | citizens).values("student_id")
 
 
 def offering_in_reach(user, offering) -> bool:

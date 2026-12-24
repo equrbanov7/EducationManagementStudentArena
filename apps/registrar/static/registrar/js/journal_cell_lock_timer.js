@@ -395,6 +395,7 @@
             if (override(f)) return;
             var now = serverNow(f);
             Array.prototype.forEach.call(f.querySelectorAll("[data-jd-lock-at]"), function (wrapper) {
+                if (freeze() && freeze().held(wrapper)) return; // artıq bağlıdır — 5 san.-lik tik bəsdir
                 var at = Date.parse(wrapper.getAttribute("data-jd-lock-at") || "");
                 if (at) next = Math.min(next, at - EARLY_MS - now);
             });
@@ -416,11 +417,11 @@
         var canSync = !!(sync && typeof sync.beforeLock === "function");
         if (pending.length) {
             // Bağlı saxlanan xananın taleyi bilinib (yazılıb / siyahıya düşüb) — adi kilid; hələ gözləyirsə toxunulmur.
-            var waiting = freeze() ? pending.filter(freeze().pending) : pending.filter(dirty);
+            var waiting = freeze() ? freeze().sift(pending) : pending.filter(dirty);
             var told = null;
             var close = function (wrapper) {
                 var recent = touched(wrapper);
-                var span = shut(wrapper);
+                var span = freeze() && waiting.indexOf(wrapper) >= 0 ? freeze().hold(wrapper) : lock(wrapper);
                 if (recent && !told && span) {
                     told = span;
                     notify(span, false);

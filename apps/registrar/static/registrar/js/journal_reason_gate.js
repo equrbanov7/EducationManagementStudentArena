@@ -67,9 +67,12 @@
                     return picked;
                 },
                 confirm: function () {
-                    picked.splice(0).forEach(function (item) {
-                        if (form.contains(item.select) && !item.select.disabled) put(item.select, item.value);
+                    var missed = picked.splice(0).filter(function (item) {
+                        if (!form.contains(item.select) || item.select.disabled) return true;
+                        put(item.select, item.value);
+                        return false;
                     });
+                    if (missed.length) toast(missed.length); // pəncərə açıq ikən xananın vaxtı bitib — səssiz itmir
                 },
                 discard: function (items) {
                     picked = [];

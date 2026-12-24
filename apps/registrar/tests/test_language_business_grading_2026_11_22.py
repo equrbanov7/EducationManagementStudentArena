@@ -399,6 +399,38 @@ class BusinessProfileTests(TestCase):
             grid = interim_components.get_kollokvium_grid(self.offering_fresh())
         self.assertEqual(grid["rows"][0]["cells"][0]["lock_at"], info["lock_at"])
 
+    def _post_late(self, value, *, seen, seconds):
+        """Bal ``seconds`` əvvəl seçilib, indi çatır (sahib 2026-12-24)."""
+        key = f"{self.midterm.pk}__{self.enrollment.pk}"
+        data = {f"kscore__{key}": value, f"korig__{key}": seen, f"age__{key}": str(seconds), "autosave": "1"}
+        return self._client(self.teacher).post(self.save_url(), data)
+
+    def _written_ago(self, minutes):
+        at = timezone.now() - datetime.timedelta(minutes=minutes)
+        with bypass_rls(), journal_unlock():
+            ComponentScore.objects.filter(component=self.midterm).update(created_at=at, updated_at=at)
+
+    def test_late_new_score_counts_from_the_choice(self):
+        self.prepare(midterm=None)
+        self.assertEqual(self._post_late("6", seen="", seconds=40 * 60).status_code, 200)
+        self.assertEqual(self.cell(), Decimal(6))
+        self.assertEqual(self._post_late("9", seen="6", seconds=0).status_code, 409)  # yeni 15 dəqiqə açılmır
+        self.assertEqual(self.cell(), Decimal(6))
+
+    def test_score_changed_in_time_but_delivered_late_is_written(self):
+        self.prepare(midterm=None)
+        self.post_midterm(6)
+        self._written_ago(20)
+        self.assertEqual(self._post_late("9", seen="6", seconds=10 * 60).status_code, 200)
+        self.assertEqual(self.cell(), Decimal(9))
+
+    def test_score_changed_after_the_window_is_refused(self):
+        self.prepare(midterm=None)
+        self.post_midterm(6)
+        self._written_ago(40)
+        self.assertEqual(self._post_late("9", seen="6", seconds=10 * 60).status_code, 409)
+        self.assertEqual(self.cell(), Decimal(6))
+
     def test_open_window_rows_get_no_teacher_deadline(self):
         """QA 2026-12-18: İmtahan Mərkəzi pəncərəsi açıq sütunun sətri 15 dəq. son anı almır (server orada qəbul edir)."""
         from apps.registrar import language_business_grading as business

@@ -32,14 +32,25 @@
 
     // SERVER SAATI (2026-12-24): kompüterin saatı səhv ola və iş vaxtı düzələ bilər. Fərq səhifə açılanda ölçülür, serverin
     // hər cavabı ilə dəqiqləşir; qeydin yazıldığı an (`s`) və yaşı bu saatla hesablanır.
+    // Kompüterin saatı geri çəkilsə də vaxt geri getmir (brauzerin öz sayğacı, sahib 2026-12-24).
     var clock = 0;
+    var steady = null; // server anı − performance.now()
+
+    function ticks() {
+        return window.performance && typeof window.performance.now === "function" ? window.performance.now() : null;
+    }
+
+    function setClock(offset) {
+        clock = offset;
+        steady = ticks() === null ? null : Date.now() + clock - ticks();
+    }
 
     function serverNow() {
-        return Math.round(Date.now() + clock);
+        return Math.round(Math.max(Date.now() + clock, steady === null ? 0 : steady + ticks()));
     }
 
     function syncClock(ms) {
-        if (Number(ms) > 0) clock = Number(ms) - Date.now();
+        if (Number(ms) > 0) setClock(Number(ms) - Date.now());
     }
 
     function startClock() {
@@ -52,7 +63,7 @@
             if (nav && nav.type === "back_forward") return; // köhnə nüsxə ola bilər — ilk cavab dəqiqləşdirər
             if (nav && nav.responseStart > 0) anchor = Math.min(anchor, window.performance.timeOrigin + nav.responseStart);
         } catch (err) { /* köhnə brauzer */ }
-        clock = base * 1000 + 500 - anchor;
+        setClock(base * 1000 + 500 - anchor);
     }
 
     function root() {
@@ -123,8 +134,8 @@
         // müəllim onu görüb YENİDƏN yazıb — bu, yeni qeyddir (2026-12-23).
         var from = draft || (old && old.d); // silinməyən qaralamanın açarı
         if (old && old.v === value && sameBase(old.f || {}, fields || {}, cell)) return write(key, { v: value, f: fields, at: old.at, s: old.s, n: old.n, next: old.next, d: from });
-        at = at || Date.now();
-        return write(key, { v: value, f: fields, at: at, s: Math.round(at + clock), d: from });
+        var picked = at ? Math.round(at + clock) : serverNow();
+        return write(key, { v: value, f: fields, at: at || Date.now(), s: picked, d: from });
     }
 
     // Qeydin yaşı (saniyə): gec çatan köhnə qeyd müəllimin başqa kompüterdə SONRA yazdığını siyahıda əvəz etməsin.
