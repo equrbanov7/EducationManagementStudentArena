@@ -149,9 +149,11 @@ class RuntimeSettingsTest(TestCase):
         self.assertEqual(
             {group["key"] for group in groups},
             # «credits» — kredit yükü və alt qrup, «retake» — 25% təkrar imtahan (2026-10-18),
-            # «accounting» — Mühasibatlığın plan ↔ fakt bandı (2026-10-19).
+            # «accounting» — Mühasibatlığın plan ↔ fakt bandı (2026-10-19),
+            # «labs» — laboratoriyada kod işlətmənin söndürmə açarı (2026-12-25).
             {
                 "academic",
+                "labs",
                 "credits",
                 "workload",
                 "login",
