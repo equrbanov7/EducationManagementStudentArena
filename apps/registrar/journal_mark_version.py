@@ -11,7 +11,8 @@ klient, API, seed) davranış dəyişmir.
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
+from datetime import timezone as dt_timezone
 from decimal import Decimal, InvalidOperation
 
 from django.utils import timezone
@@ -21,6 +22,7 @@ FIELD_PREFIX = "orig__"
 SENT_PREFIX = "origsent__"  # bu vərəqin cavabı gəlməmiş göndərişi (matches_any)
 SENT_LIMIT = 5
 AGE_PREFIX = "age__"  # brauzer seyfindən gec gələn qeydin yaşı (typed_at)
+SEEN_PREFIX = "seen__"  # vərəqin xananın dəyərini serverdən aldığı an (seen_at)
 MAX_AGE_SECONDS = 180 * 86400
 
 
@@ -77,7 +79,26 @@ def typed_at(post, key):
     raw = (post.get(f"{AGE_PREFIX}{key}") or "").strip()
     if not (raw.isascii() and raw.isdigit() and len(raw) < 12):
         return None
-    return timezone.now() - timedelta(seconds=min(int(raw), MAX_AGE_SECONDS))
+    typed = timezone.now() - timedelta(seconds=min(int(raw), MAX_AGE_SECONDS))
+    seen = seen_at(post, key)  # qeyd vərəq xananı görəndən ƏVVƏL yazıla bilməz (kompüterin saatı səhv olsa da)
+    return max(typed, min(seen, timezone.now())) if seen else typed
+
+
+def seen_at(post, key, prefix=SEEN_PREFIX):
+    """Vərəqin xanadakı dəyəri serverdən aldığı an — SERVERİN öz saatı ilə (``seen__<xana>``, ms); yoxdursa ``None``.
+
+    2026-12-24: kompüterin saatından asılı deyil — «kim sonra yazıb» sualı ``updated_at`` ilə birbaşa müqayisə olunur.
+    """
+    raw = (post.get(f"{prefix}{key}") or post.get(f"k{prefix}{key}") or "").strip()
+    if not (raw.isascii() and raw.isdigit() and 10 < len(raw) < 15):
+        return None
+    return datetime.fromtimestamp(int(raw) / 1000, tz=dt_timezone.utc)
+
+
+def timing(post, key) -> dict:
+    """Göndərişin zaman sahələri (``typed_at``, ``seen_at``) — yalnız gələnlər."""
+    found = {"typed_at": typed_at(post, key), "seen_at": seen_at(post, key)}
+    return {name: value for name, value in found.items() if value}
 
 
 def accepts(mark, entry) -> bool:
@@ -87,7 +108,23 @@ def accepts(mark, entry) -> bool:
     gəlirdi — «gördüyüm dəyər» yenə üst-üstə düşür. Yazılma vaxtı köhnədirsə toqquşmadır (siyahıda qalır)."""
     if not matches_any(mark, entry.get("expected"), entry.get("expected_sent")):
         return False
-    return not _older(entry, mark) or not matches(mark, entry.get("expected"))
+    if not matches(mark, entry.get("expected")):
+        return True  # öz cavabı itmiş yazımız bazadadır
+    return not stale(
+        entry, mark, own=bool(entry.get("expected_sent")) and matches_any(mark, None, entry["expected_sent"])
+    )
+
+
+def stale(entry, row, *, own=False) -> bool:
+    """Dəyər vərəqin gördüyü ilə eynidir, amma xana ondan SONRA yenidən yazılıb (başqa cihazda dəyişib və qayıdıb).
+
+    ``own`` — bazadakı dəyər vərəqin öz cavabsız göndərişlərindəndir: yazan o özü ola bilər, yaş qaydası həll edir."""
+    seen = entry.get("seen_at")
+    if row is None:
+        return False
+    if seen is None or own:
+        return _older(entry, row)
+    return row.updated_at > seen + timedelta(milliseconds=1)  # brauzerə ms gedir — kəsilən hissə
 
 
 def _older(entry, row) -> bool:

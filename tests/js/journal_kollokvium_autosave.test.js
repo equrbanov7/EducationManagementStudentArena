@@ -120,7 +120,9 @@ test("only the changed Midterm cell is sent, with its korig; korig advances to t
     p.choose("kscore__5__10", "12");
     p.tick(900);
     assert.equal(p.calls.length, 1);
-    assert.deepEqual(p.fields(p.calls[0]), {
+    const { until_ms: until, ...sent } = p.fields(p.calls[0]);
+    assert.match(until, /^\d{13}$/, "how long the page waits for the answer");
+    assert.deepEqual(sent, {
         csrfmiddlewaretoken: "tok",
         autosave: "1",
         korig__5__10: "",

@@ -129,6 +129,8 @@
         form.querySelectorAll("input[data-jd-autosave-extra]").forEach(function (field) {
             if (field.name && field.value) body.append(field.name, field.value);
         });
+        // Bu andan sonra cavab gözlənilmir: ilişib gec çatan göndəriş yeni dəyişikliyin üstünə yazılmasın (2026-12-24).
+        body.append("until_ms", String(V.now() + REQUEST_TIMEOUT_MS));
         controls.forEach(function (select) {
             C.sync(select);
             var fields = C.fields(select);
@@ -167,7 +169,7 @@
 
     // Server yazmadığı xanalar → bazadakı dəyər (sahib 2026-12-07). Qaytarır: {key: true} + ilk mətn.
     // Sorğu yolda ikən yenidən dəyişən xana («—» rəddi) ekranda qalır və öz növbəsində göndərilir (2026-12-24).
-    function applyRefused(form, st, cells, sentValues) {
+    function applyRefused(form, st, cells, sentValues, at) {
         var api = window.EMSJournalCellLock;
         var byKey = {};
         var first = "";
@@ -186,6 +188,7 @@
                 return;
             }
             if (api) api.refuse(select, info);
+            C.sawAt(select, at);
             C.forgetSent(select);
             st.saved.set(select, select.value);
         });
@@ -213,7 +216,7 @@
         (data.unwritten_cells || []).forEach(function (key) {
             unwritten[key] = true;
         });
-        var refused = applyRefused(form, st, data.locked_cells, sentValues);
+        var refused = applyRefused(form, st, data.locked_cells, sentValues, data.server_now_ms);
         var heldNow = 0;
         sentValues.forEach(function (pair) {
             var key = C.key(pair[0]);
@@ -233,7 +236,8 @@
             // Toqquşan xana da «göndərilmiş» sayılır (təkrar göndəriş eyni rəddi alar) — amma işarələnir.
             st.saved.set(pair[0], pair[1]);
             C.forgetSent(pair[0]); // server cavab verdi — cavabsız göndəriş yoxdur
-            if (!conflicts[key]) C.refreshOrig(pair[0], pair[2]);
+            if (!conflicts[key]) C.refreshOrig(pair[0], pair[2], data.server_now_ms);
+            else C.sawAt(pair[0], data.server_now_ms);
             if (!conflicts[key] && pair[0].value !== pair[1]) V.touch(form, pair[0]);
             if (!conflicts[key]) return;
             if (C.markConflict(pair[0], data.conflict_values, pair[1])) st.saved.set(pair[0], pair[0].value);
@@ -326,7 +330,7 @@
                     var text = err.payload && typeof err.payload === "object" ? err.payload.message : "";
                     if (err.payload && err.payload.code === "mark_locked") {
                         // Kilidli XANA vərəqi dayandırmır (2026-12-02); `locked_cells` bazadakı dəyərə qayıdır (2026-12-07).
-                        var back = applyRefused(form, st, err.payload.locked_cells, sentValues);
+                        var back = applyRefused(form, st, err.payload.locked_cells, sentValues, err.payload.server_now_ms);
                         var unnamed = sentValues.filter(function (pair) {
                             return !back.keys[C.key(pair[0])];
                         });

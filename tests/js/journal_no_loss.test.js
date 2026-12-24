@@ -307,7 +307,7 @@ test("an old entry returned from the vault carries its real age; a fresh one doe
     a.choose(0, "qb");
     const store = a.dump();
     const key = Object.keys(store).find((k) => k.startsWith("jdV:"));
-    store[key] = JSON.stringify({ ...JSON.parse(store[key]), at: Date.now() - 7200000 });
+    store[key] = JSON.stringify({ ...JSON.parse(store[key]), at: Date.now() - 7200000, s: undefined });
     const b = open({ body: grid(cell("E1") + cell("E2")), store });
     assert.equal(b.selects[0].value, "qb");
     b.choose(1, "ie");
@@ -590,7 +590,7 @@ test("an entry from a fast computer clock is still delivered from other pages", 
     a.choose(0, "8");
     const store = a.dump();
     const key = Object.keys(store).find((k) => k.startsWith("jdV:"));
-    store[key] = JSON.stringify({ ...JSON.parse(store[key]), at: Date.now() + 172800000, next: Date.now() + 172800000 });
+    store[key] = JSON.stringify({ ...JSON.parse(store[key]), at: Date.now() + 172800000, s: undefined, next: Date.now() + 172800000 });
     const b = open({ journal: false, body: "", store, scripts: [VAULT] });
     b.tick(5000);
     assert.equal(b.calls.length, 1);

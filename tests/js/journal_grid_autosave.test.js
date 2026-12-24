@@ -140,7 +140,9 @@ test("changes are debounced into ONE request carrying only the changed cells + c
     p.tick(400);
     assert.equal(p.calls.length, 1);
     assert.equal(p.calls[0].url, "/jurnal/o1/");
-    assert.deepEqual(p.fields(p.calls[0]), {
+    const { until_ms: until, ...sent } = p.fields(p.calls[0]);
+    assert.match(until, /^\d{13}$/, "how long the page waits for the answer");
+    assert.deepEqual(sent, {
         csrfmiddlewaretoken: "tok",
         action: "save_marks",
         autosave: "1",

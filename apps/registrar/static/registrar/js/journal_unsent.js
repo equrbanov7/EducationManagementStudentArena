@@ -30,6 +30,31 @@
     var delivered = []; // seyfin jurnala çatdırdığı xanalar (növbəti `jd:vault-changed`ə qədər)
     var memory = {}; // yaddaşa yazılmayan xanalar (açar → qeyd); yazılan kimi silinir
 
+    // SERVER SAATI (2026-12-24): kompüterin saatı səhv ola və iş vaxtı düzələ bilər. Fərq səhifə açılanda ölçülür, serverin
+    // hər cavabı ilə dəqiqləşir; qeydin yazıldığı an (`s`) və yaşı bu saatla hesablanır.
+    var clock = 0;
+
+    function serverNow() {
+        return Math.round(Date.now() + clock);
+    }
+
+    function syncClock(ms) {
+        if (Number(ms) > 0) clock = Number(ms) - Date.now();
+    }
+
+    function startClock() {
+        var el = root();
+        var base = el ? Number(el.getAttribute("data-now")) : 0;
+        if (!base) return;
+        var anchor = Date.now();
+        try {
+            var nav = window.performance.getEntriesByType("navigation")[0];
+            if (nav && nav.type === "back_forward") return; // köhnə nüsxə ola bilər — ilk cavab dəqiqləşdirər
+            if (nav && nav.responseStart > 0) anchor = Math.min(anchor, window.performance.timeOrigin + nav.responseStart);
+        } catch (err) { /* köhnə brauzer */ }
+        clock = base * 1000 + 500 - anchor;
+    }
+
     function root() {
         return document.querySelector("[data-jd-vault]");
     }
@@ -97,13 +122,14 @@
         // Eyni dəyər (səhifə açılanda ekrana qaytarılan) — YAZILDIĞI an dəyişmir. Jurnaldakı dəyər arada dəyişibsə
         // müəllim onu görüb YENİDƏN yazıb — bu, yeni qeyddir (2026-12-23).
         var from = draft || (old && old.d); // silinməyən qaralamanın açarı
-        if (old && old.v === value && sameBase(old.f || {}, fields || {}, cell)) return write(key, { v: value, f: fields, at: old.at, n: old.n, next: old.next, d: from });
-        return write(key, { v: value, f: fields, at: at || Date.now(), d: from });
+        if (old && old.v === value && sameBase(old.f || {}, fields || {}, cell)) return write(key, { v: value, f: fields, at: old.at, s: old.s, n: old.n, next: old.next, d: from });
+        at = at || Date.now();
+        return write(key, { v: value, f: fields, at: at, s: Math.round(at + clock), d: from });
     }
 
     // Qeydin yaşı (saniyə): gec çatan köhnə qeyd müəllimin başqa kompüterdə SONRA yazdığını siyahıda əvəz etməsin.
     function ageOf(entry) {
-        return Math.max(0, Math.floor((Date.now() - (entry.at || Date.now())) / 1000));
+        return Math.max(0, Math.floor((serverNow() - (entry.s || (entry.at || Date.now()) + clock)) / 1000));
     }
 
     function age(off, kind, cell) {
@@ -111,11 +137,15 @@
         return entry ? ageOf(entry) : 0;
     }
 
+    function peek(off, kind, cell) {
+        return user() ? read(keyOf(off, kind, cell)) : null;
+    }
+
     // Əvvəlki dəyər indicə jurnala düşüb, xana isə sorğu yolda ikən yenidən dəyişib: öz yazımızdan «köhnə» sayılmasın.
     function touch(off, kind, cell) {
         var key = keyOf(off, kind, cell);
         var entry = user() ? read(key) : null;
-        if (entry) write(key, Object.assign(entry, { at: Date.now() }));
+        if (entry) write(key, Object.assign(entry, { at: Date.now(), s: serverNow() }));
     }
 
     // `value` verilibsə yalnız eyni dəyər silinir — arada yazılmış yeni qeydə toxunulmur.
@@ -149,7 +179,7 @@
                 return;
             }
             if (bits[1] !== me || (offering && bits[2] !== offering)) return;
-            out.push({ key: key, off: bits[2], kind: bits[3], cell: bits[4], v: entry.v, f: entry.f || {}, at: entry.at || 0, n: entry.n || 0, next: entry.next || 0, d: entry.d });
+            out.push({ key: key, off: bits[2], kind: bits[3], cell: bits[4], v: entry.v, f: entry.f || {}, at: entry.at || 0, s: entry.s, n: entry.n || 0, next: entry.next || 0, d: entry.d });
         });
         return out;
     }
@@ -219,6 +249,7 @@
         if (entries[0].kind === "mark") body.append("action", "save_marks");
         body.append("autosave", "1");
         body.append("page_user", user());
+        body.append("until_ms", String(serverNow() + TIMEOUT_MS)); // gec çatan göndəriş yazılmasın (journal_autosave.py)
         Object.keys(extra || {}).forEach(function (name) {
             body.append(name, extra[name]);
         });
@@ -229,6 +260,7 @@
             body.append("age__" + entry.cell, String(ageOf(entry)));
         });
         var settle = function (data) {
+            if (data) syncClock(data.server_now_ms);
             if (!data || typeof data !== "object" || data.safe !== true) {
                 entries.forEach(later);
                 return done(0, 0, 0, null);
@@ -236,6 +268,7 @@
             var unkept = data.unkept_cells || []; // heç yerdə saxlanmayıb — brauzerdə qalır
             var open = (data.unwritten_cells || []).concat(unkept, data.uncleared_cells || []);
             entries.forEach(function (entry) {
+                entry.seen = data.server_now_ms; // xananın dəyəri bu anda serverdədir
                 if (open.indexOf(entry.cell) < 0) delivered.push(entry);
                 if (unkept.indexOf(entry.cell) < 0) drop(entry.off, entry.kind, entry.cell, entry.v);
                 else later(entry);
@@ -428,7 +461,12 @@
         }, 1500); // bağlantı / sessiya qayıdıb — uzun fasilə gözlənilmir
     }
 
+    startClock();
+
     window.EMSJournalUnsent = {
+        now: serverNow,
+        sync: syncClock,
+        peek: peek,
         keep: keep,
         age: age,
         touch: touch,

@@ -33,6 +33,9 @@
         if (!store || select.disabled || (locks && locks.reverting && locks.reverting())) return;
         var value = C.value(select);
         var orig = C.orig(select);
+        var was = orig && store.peek(offering(), kindOf(form), C.key(select));
+        // Eyni qeyd ekrana qaytarılıb — xananı nə vaxt gördüyü də onunla qayıdır (2026-12-24).
+        if (was && was.v === C.stamp(select) && was.f && was.f[orig.name] === orig.value) C.sawAs(select, was.f);
         var same = select.value === confirmed || (orig && orig.value === value);
         // Cavabı itmiş göndəriş varsa «geri qaytarma» da, boşaldılmış xana da (`-`) saxlanır (2026-12-23).
         if (same && !C.unanswered(select)) store.drop(offering(), kindOf(form), C.key(select));
@@ -41,6 +44,7 @@
 
     function settled(form, sentValues, data) {
         var store = safe();
+        if (store && data) store.sync(data.server_now_ms);
         if (!store || !data || data.safe !== true) return;
         var unkept = data.unkept_cells || [];
         sentValues.forEach(function (pair) {
@@ -106,6 +110,7 @@
         });
         if (!known) return false;
         select.value = target;
+        C.sawAs(select, entry.f);
         var att = entry.v.indexOf("clear") === 0 && C.cell(select).querySelector("[data-jd-sem-att]");
         if (att) att.value = "clear";
         select.dispatchEvent(new Event("change", { bubbles: true }));
@@ -173,7 +178,7 @@
             var select = entry.v === "-" ? null : selectOf(entry);
             if (!select || !auto) return;
             if (C.value(select) === entry.v) {
-                C.refreshOrig(select, entry.v);
+                C.refreshOrig(select, entry.v, entry.seen);
                 C.forgetSent(select);
                 auto.state(select.closest(FORM)).saved.set(select, select.value);
             } else C.rememberSent(select, entry.v);
@@ -185,5 +190,10 @@
         return store ? store.age(offering(), kindOf(form), C.key(select)) : 0;
     }
 
-    window.EMSJournalVaultLink = { offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, refused: refused, age: age, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
+    function now() {
+        var store = safe();
+        return store ? store.now() : Date.now();
+    }
+
+    window.EMSJournalVaultLink = { now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, refused: refused, age: age, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
 })();

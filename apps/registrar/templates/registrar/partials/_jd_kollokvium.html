@@ -9,7 +9,7 @@ qalığı (nəzəri hal) oxu-rejimli əlavə sütun kimi görünür.
 «Xarici dildə işgüzar kommunikasiya» (sahib 2026-11-22, teacher_write): pəncərə açıq olmasa da əsas Midterm xanası
 müəllimə açıqdır (0–10; yazılmış bal jurnal balının redaktə müddəti ərzində) — any_writable saxlama panelini açır.
 {% endcomment %}
-<form method="post" action="{% url 'registrar:journal_kollokvium_save' offering.id %}" class="jd-kollokvium-form" data-jd-draft="kollokvium"{% if can_edit and kollokvium_grid.any_writable and not correction_mode %} data-jd-autosave data-jd-autosave-url="{% url 'registrar:journal_kollokvium_save' offering.id %}"{% if kollokvium_grid.teacher_write %} data-jd-lock-timer data-jd-now="{% jd_now_ts %}" data-jd-lock-msg-time="{{ mark_lock_messages.time }}"{% endif %}{% endif %}>
+<form method="post" action="{% url 'registrar:journal_kollokvium_save' offering.id %}" class="jd-kollokvium-form" data-jd-seen="{{ request.jd_seen_ms }}" data-jd-draft="kollokvium"{% if can_edit and kollokvium_grid.any_writable and not correction_mode %} data-jd-autosave data-jd-autosave-url="{% url 'registrar:journal_kollokvium_save' offering.id %}"{% if kollokvium_grid.teacher_write %} data-jd-lock-timer data-jd-now="{% jd_now_ts %}" data-jd-lock-msg-time="{{ mark_lock_messages.time }}"{% endif %}{% endif %}>
     {% csrf_token %}
     <p class="jd2-panel-hint">
         {% if kollokvium_grid.spec.is_midterm %}

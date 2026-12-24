@@ -2,6 +2,8 @@
 
    «GÖRDÜYÜM DƏYƏR» (2026-12-02, apps/registrar/journal_mark_version.py): xananın gizli `orig__` sahəsi serverin son
    bildiyi dəyəri (`status|bal`) saxlayır; Midterm (2026-12-09) — `korig__<komponent>__<qeydiyyat>` = bal.
+   GÖRDÜYÜM AN (2026-12-24): `seen__` — bu dəyərin serverdən alındığı an, SERVER saatı ilə (səhifədə `data-jd-seen`, yazıdan
+   sonra cavabın `server_now_ms`-i). Xana ondan sonra başqa cihazda yazılıbsa server toqquşma sayır; kompüterin saatı rol oynamır.
    CAVABI GƏLMƏYƏN GÖNDƏRİŞ (2026-12-08): `origsent__` / `korigsent__` — öz yazımız toqquşma sayılmasın. */
 (function () {
     "use strict";
@@ -74,15 +76,41 @@
                 out[field.name] = field.value;
             });
         }
+        var orig = origOf(select);
+        var at = orig && seen(orig);
+        if (at) out[seenName(orig)] = at;
         return out;
     }
 
+    function seenName(orig) {
+        return orig.name.replace("orig__", "seen__"); // orig__ → seen__, korig__ → kseen__
+    }
+
+    function seen(orig) {
+        if (orig.hasAttribute("data-seen")) return orig.getAttribute("data-seen"); // boş — an məlum deyil (köhnə qeyd)
+        var form = orig.closest("form");
+        return (form && form.getAttribute("data-jd-seen")) || "";
+    }
+
+    // Xananın dəyəri serverdən bu anda alınıb; `at` boşdursa an məlum deyil (server yaş qaydasını işlədir).
+    function sawAt(select, at) {
+        var orig = origOf(select);
+        if (orig) orig.setAttribute("data-seen", at ? String(at) : "");
+    }
+
+    // Seyfdəki qeyd xananı NƏ VAXT görüb: ekrana qaytarılanda yeni səhifənin anı ilə əvəz olunmasın.
+    function sawAs(select, saved) {
+        var orig = origOf(select);
+        if (orig) sawAt(select, (saved || {})[seenName(orig)]);
+    }
+
     // MR-1169: `orig` serverə GÖNDƏRİLƏN dəyərə çəkilir, ekrandakına yox. «clear|» → bazada BOŞDUR (QA I/B2).
-    function refreshOrig(select, sentValue) {
+    function refreshOrig(select, sentValue, at) {
         var orig = origOf(select);
         if (!orig) return;
         var now = sentValue === undefined ? value(select) : sentValue;
         orig.value = String(now).indexOf("clear") === 0 ? "" : now;
+        sawAt(select, at);
     }
 
     function sentField(select, create) {
@@ -205,6 +233,8 @@
         selectValue: selectValue,
         fields: fields,
         refreshOrig: refreshOrig,
+        sawAt: sawAt,
+        sawAs: sawAs,
         rememberSent: rememberSent,
         forgetSent: forgetSent,
     };

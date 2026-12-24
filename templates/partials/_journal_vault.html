@@ -6,6 +6,7 @@ View-as rejimində render olunmur (başqasının adına heç nə göndərilmir).
 {% endcomment %}{% if request.user.is_authenticated and not request.is_view_as %}
 <div hidden data-jd-vault
      data-user-id="{{ request.user.pk|stringformat:'s' }}"
+     data-now="{% now 'U' %}"
      data-mark-url="{% url 'registrar:journal_detail' '00000000-0000-0000-0000-000000000000' %}"
      data-midterm-url="{% url 'registrar:journal_kollokvium_save' '00000000-0000-0000-0000-000000000000' %}"
      data-withdraw-url="{% url 'registrar:journal_unwritten_withdraw' %}"
@@ -13,5 +14,5 @@ View-as rejimində render olunmur (başqasının adına heç nə göndərilmir).
      data-msg-written="{% trans 'Əvvəl göndərilməmiş {n} jurnal qeydi indi jurnala yazıldı.' context 'registrar.journal_unwritten' %}"
      data-msg-stuck="{% trans '{n} jurnal qeydi bir neçə cəhddən sonra da jurnala yazılmayıb. Qeyd bu brauzerdə saxlanılır — RİM-ə müraciət edin.' context 'registrar.journal_unwritten' %}"
      data-msg-kept="{% trans '{n} jurnal qeydi qayda ilə yazılmadı, amma itməyib — «Yazılmamış qeydlər» siyahısında saxlanılıb.' context 'registrar.journal_unwritten' %}"></div>
-<script src="{% static 'registrar/js/journal_unsent.js' %}?v=20261224-2"></script>
+<script src="{% static 'registrar/js/journal_unsent.js' %}?v=20261224-3"></script>
 {% endif %}

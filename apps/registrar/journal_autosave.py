@@ -138,6 +138,25 @@ def reason_response(result: dict, message, *, sent: int) -> JsonResponse:
     return JsonResponse(body, status=409)
 
 
+def expired(request):
+    """Brauzer bu göndərişdən artıq imtina edib (``until_ms`` — gözlədiyi son an, server saatı ilə): yazılmır.
+
+    2026-12-24: şəbəkədə ilişib gec çatan köhnə göndəriş müəllimin ondan SONRA etdiyi dəyişikliyin (məs. boşaltdığı
+    xananın) üstünə yazılırdı. Qeyd brauzer seyfindədir və yenidən göndərilir; cavabdakı ``server_now_ms`` saatı düzəldir.
+    """
+    raw = str(request.POST.get("until_ms") or "")
+    if not requested(request) or not (raw.isascii() and raw.isdigit() and len(raw) < 15):
+        return None
+    if time.time() * 1000 <= int(raw):
+        return None
+    return refused("", code="expired", status=503)
+
+
+def denial(request):
+    """Autosave-in girişi: başqa hesabın vərəqi və ya vaxtı keçmiş göndəriş → cavab; əks halda ``None``."""
+    return wrong_user(request) or expired(request)
+
+
 def wrong_user(request):
     """QA 2026-12-19 (I/B5): açıq qalmış tab başqa istifadəçi daxil olandan sonra XANALARI ONUN ADI ilə yazırdı.
     Autosave səhifəni açan istifadəçini (``page_user``) göndərir; sessiyadakı istifadəçi fərqlidirsə heç nə yazılmır —

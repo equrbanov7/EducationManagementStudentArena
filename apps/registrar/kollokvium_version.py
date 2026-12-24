@@ -21,9 +21,9 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from .journal_mark_version import SENT_LIMIT, _older
+from .journal_mark_version import SENT_LIMIT
 from .journal_mark_version import _score as _parse
-from .journal_mark_version import conflict_message, typed_at
+from .journal_mark_version import conflict_message, stale, timing
 
 FIELD_PREFIX = "korig__"
 SENT_PREFIX = "korigsent__"
@@ -36,7 +36,7 @@ def seen(post, component_id, enrollment_id) -> dict:
     expected = post.get(FIELD_PREFIX + key)
     if expected is None:
         return {}
-    return {"expected": expected, "expected_sent": post.get(SENT_PREFIX + key) or "", "typed_at": typed_at(post, key)}
+    return {"expected": expected, "expected_sent": post.get(SENT_PREFIX + key) or "", **timing(post, key)}
 
 
 def _same(raw, score) -> bool:
@@ -100,8 +100,11 @@ def screen(offering, entries):
     for entry in entries:
         target = (str(entry["component_id"]), str(entry["enrollment_id"]))
         decision = verdict(entry, scores.get(target))
-        if decision == OK and _older(entry, rows.get(target)) and _same(entry.get("expected"), scores.get(target)):
-            decision = CONFLICT  # seyfdən gec gələn köhnə qeyd — bazadakı bal ondan SONRA yazılıb (2026-12-23)
+        if decision == OK and _same(entry.get("expected"), scores.get(target)):
+            sent = str(entry.get("expected_sent") or "")
+            own = bool(sent) and matches_any(scores.get(target), "invalid", sent)
+            if stale(entry, rows.get(target), own=own):
+                decision = CONFLICT  # vərəq görəndən SONRA başqa cihazda yazılıb (2026-12-23/24)
         if decision == OK:
             kept.append(entry)
         elif decision == CONFLICT:

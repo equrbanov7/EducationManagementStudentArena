@@ -169,6 +169,19 @@ class KollokviumStaleGuardTest(TestCase):
         self.assertContains(page, f'name="korig__{self._x()}"')
         self.assertContains(page, 'value="15" data-jd-orig')
 
+    def test_score_changed_and_returned_elsewhere_after_the_page_saw_it(self):
+        """2026-12-24: başqa cihaz balı dəyişib geri qaytarıb — dəyər eynidir, amma vərəq köhnədir (server saatı)."""
+        import time
+
+        self._set(self.enrollment, "12")
+        key = self._x()
+        fresh = str(int(time.time() * 1000) + 5)
+        stale = str(int(time.time() * 1000) - 60000)
+        body = self._post({f"kscore__{key}": "15", f"korig__{key}": "12", f"kseen__{key}": stale}).json()
+        self.assertEqual((body["conflict"], self._score(self.enrollment)), (1, 12))
+        body = self._post({f"kscore__{key}": "15", f"korig__{key}": "12", f"kseen__{key}": fresh}).json()
+        self.assertEqual((body["conflict"], self._score(self.enrollment)), (0, 15))
+
 
 class KollokviumVerdictTest(TestCase):
     def test_verdicts(self):

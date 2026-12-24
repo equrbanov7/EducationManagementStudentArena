@@ -40,10 +40,10 @@ const grid = (cells, attrs = "") =>
     '<input type="hidden" name="csrfmiddlewaretoken" value="tok"><input type="hidden" name="action" value="save_marks">' +
     `<table><tbody><tr>${cells}</tr></tbody></table>${BAR}</form>`;
 
-function open({ body = "", store = {}, user = "u1", offering = "o1", scripts = ALL, extra = "", journal = true, throwing = false } = {}) {
+function open({ body = "", store = {}, user = "u1", offering = "o1", scripts = ALL, extra = "", journal = true, throwing = false, now: serverNow = 0 } = {}) {
     const page = journal ? `<div class="jd-page" data-offering-id="${offering}" data-user-id="${user}">${body}</div>` : body;
     const vault =
-        `<div hidden data-jd-vault data-user-id="${user}" data-mark-url="/j/00000000-0000-0000-0000-000000000000/" ` +
+        `<div hidden data-jd-vault data-user-id="${user}" ${serverNow ? `data-now="${serverNow}" ` : ""}data-mark-url="/j/00000000-0000-0000-0000-000000000000/" ` +
         'data-midterm-url="/k/00000000-0000-0000-0000-000000000000/" data-msg-stuck="stuck {n}" data-msg-written="written {n}" data-msg-kept="kept {n}"></div>';
     const dom = new JSDOM(`<!doctype html><html><body>${page}${extra}${vault}</body></html>`, { runScripts: "outside-only", url: "http://localhost/x/" });
     const w = dom.window;
@@ -110,7 +110,7 @@ function open({ body = "", store = {}, user = "u1", offering = "o1", scripts = A
         return e;
     };
     return {
-        w, tick, calls, beacons, toasts, selects, reloads, fire,
+        w, tick, calls, jump: (ms) => { now += ms; }, beacons, toasts, selects, reloads, fire,
         choose: (i, v) => { selects[i].value = v; selects[i].dispatchEvent(new w.Event("change", { bubbles: true })); },
         settle: () => new Promise((r) => setImmediate(r)),
         dump: () => Object.fromEntries([...Array(w.localStorage.length)].map((_, i) => [w.localStorage.key(i), w.localStorage.getItem(w.localStorage.key(i))])),

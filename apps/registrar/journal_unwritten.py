@@ -143,7 +143,7 @@ def removed_teacher_gate(request, offering):
     """Jurnalı artıq aça bilməyən aktorun POST-u: başqa hesabın vərəqi → rədd; keçmiş müəllimin xanaları saxlanır."""
     from . import journal_autosave
 
-    denied = journal_autosave.wrong_user(request)
+    denied = journal_autosave.denial(request)
     if denied is None and request.POST.get("action") == "save_marks" and taught_here(request.user, offering):
         watch(request, offering, "mark")
     return denied
@@ -156,7 +156,7 @@ def midterm_gate(request, offering):
     from . import journal_autosave
     from .journal_access import can_open_journal
 
-    denied = journal_autosave.wrong_user(request)
+    denied = journal_autosave.denial(request)
     if denied is None and (can_open_journal(request, offering) or taught_here(request.user, offering)):
         watch(request, offering, "midterm")
     return denied

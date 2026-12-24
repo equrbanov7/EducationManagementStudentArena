@@ -301,6 +301,7 @@ def handle_save_marks(request, offering):
                         "status": raw,
                         "score": "",
                         "expected": expected,
+                        **mark_version.timing(request.POST, f"{lesson_id}__{enrollment_id}"),
                     }
                 )
                 continue
@@ -319,8 +320,8 @@ def handle_save_marks(request, offering):
             sent = request.POST.get(f"origsent__{lesson_id}__{enrollment_id}")
             if sent:
                 entry["expected_sent"] = sent
-            if typed := mark_version.typed_at(request.POST, f"{lesson_id}__{enrollment_id}"):
-                entry["typed_at"] = typed  # brauzer seyfindən gec gələn qeyd (sahib 2026-12-23)
+            # Nə vaxt yazılıb (seyfdən gec gələn qeyd, 2026-12-23) və vərəq xananı nə vaxt görüb (2026-12-24).
+            entry.update(mark_version.timing(request.POST, f"{lesson_id}__{enrollment_id}"))
             if score is not None:
                 # Bal sahəsi GÖNDƏRİLMƏYİBSƏ açar yoxdur — ``save_marks`` mövcud balı saxlayır (2026-12-02).
                 entry["score"] = score

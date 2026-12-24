@@ -142,6 +142,10 @@ def journal_detail(request, offering_id):
     if request.method == "GET":
         from .journal_read_memo import preload
 
+        request.jd_seen_ms = str(
+            int(timezone.now().timestamp() * 1000)
+        )  # xanalar bundan SONRA oxunur (journal_mark_version)
+
         preload(offering)
     journal_locked = gradebook.journal_is_locked(offering)
     # «Təhvil verilib» bannerı YALNIZ köhnə müəllimə (2026-09-14: `journal.view`
@@ -157,7 +161,7 @@ def journal_detail(request, offering_id):
         # sənədli) ilə edir. Beləcə düzəliş rejimi aktiv olmadan heç nə dəyişmir.
         from . import journal_autosave, journal_unwritten
 
-        if (denied := journal_autosave.wrong_user(request)) is not None:
+        if (denied := journal_autosave.denial(request)) is not None:
             return denied
         if action == "save_marks":  # yazılmayan hər xana serverdə də qalsın (sahib 2026-12-23)
             journal_unwritten.watch(request, offering, "mark")
