@@ -150,10 +150,8 @@ UNIVERSITY_ROLES = [
         # Slug QƏSDƏN `ikt_rehber` qalır (kodda 20+ hardcoded istinad var);
         # yalnız görünən ad RİM-ə dəyişib.
         "display_name": "Rəqəmsal İnkişaf Mərkəzi (RİM) rəhbəri",
-        # SAHİBİN QƏRARI (2026-09-09): səviyyə 88 → 95 — superadmindən (100) bir
-        # pillə aşağı, prorektordan (90) yuxarı. Praktik nəticə: `ORG_WIDE_MIN_LEVEL`
-        # (90) keçildiyi üçün RİM ümumi scope resolverindən də ORG-WIDE əhatə alır
-        # (əvvəl yalnız `unit.view` açarına görə həll olunurdu).
+        # SAHİBİN QƏRARI (2026-09-09): `ORG_WIDE_MIN_LEVEL` (90) keçildiyi üçün RİM ümumi scope resolverindən də
+        # ORG-WIDE əhatə alır (əvvəl yalnız `unit.view` açarına görə həll olunurdu).
         # SAHİBİN QƏRARI (2026-12-24): 95 → 120 — rektordan (100) və QŞ sədrindən (110) də yuxarı: «hər şeyə baxa bilən
         # ən üst rol»; onların hesabını da görür və düzəldir. Superadmin və təşkilat sahibi ayrıca qayda ilə qorunur.
         "level": 120,

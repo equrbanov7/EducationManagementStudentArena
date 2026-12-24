@@ -215,7 +215,6 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .exam-wizard .ew-btn:disabled,
 .exam-wizard-modal .ew-confirm .ew-btn:disabled { background: var(--ems-neutral-100); border-color: var(--ems-border); color: var(--ems-neutral-500); cursor: not-allowed; }
 .exam-wizard .ew-arrow-flip { transform: rotate(180deg); }
-
 /* ════════════════════════════════════════════════════════════════════════
    DAXİLİ FORMA — sahə ritmi (sahə adları/ID-ləri dəyişmir, yalnız görünüş).
    ════════════════════════════════════════════════════════════════════════ */
@@ -225,7 +224,6 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .exam-wizard .ew-panel .create-exam-form-grid > .form-group { margin-bottom: 0; }
 .exam-wizard .ew-panel .form-group-full { grid-column: 1 / -1; }
 .exam-wizard .ew-panel .form-group[hidden] { display: none; }
-
 /* Etiket = ems-field__label (11px CAPS, 800, neutral-500 — AA). */
 .exam-wizard .ew-label {
   display: block; margin: 0 0 5px; font-size: var(--ems-fs-xs); font-weight: 800; letter-spacing: 0.05em;
@@ -233,7 +231,6 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 }
 .exam-wizard .ew-req { color: var(--ems-danger); font-weight: 800; }
 .exam-wizard .ew-panel .form-text { display: block; margin-top: 5px; font-size: var(--ems-fs-sm); line-height: 1.5; color: var(--ems-text-muted); text-wrap: pretty; }
-
 /* Mətn / rəqəm / tarix / textarea = ems-input */
 .exam-wizard .ew-panel .form-control,
 .exam-wizard .ew-panel .create-exam-search-input {
@@ -250,7 +247,6 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .exam-wizard .ew-panel .form-control::placeholder,
 .exam-wizard .ew-panel .create-exam-search-input::placeholder { color: var(--ems-neutral-400); }
 .exam-wizard .ew-panel .form-control:disabled { background: var(--ems-neutral-100); color: var(--ems-neutral-500); cursor: not-allowed; }
-
 /* Layihə select komponenti (bootstrap-single-select) — eyni 40px r9 ritmi. */
 .exam-wizard .ew-panel .bootstrap-single-select { width: 100%; }
 .exam-wizard .ew-panel .bootstrap-single-select__toggle {
@@ -264,7 +260,6 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .exam-wizard .ew-panel .bootstrap-single-select__caret { color: var(--ems-neutral-500); font-size: var(--ems-fs-xs); }
 .exam-wizard .ew-panel .bootstrap-single-select__menu { padding: 6px; border: 1px solid var(--ems-border); border-radius: var(--ems-r-xl); box-shadow: var(--ems-sh-raised); }
 .exam-wizard .ew-panel .bootstrap-single-select__option { padding: 8px 10px; border-radius: var(--ems-r-md); font-size: var(--ems-fs-base); }
-
 /* Kilidli kateqoriya (yalnız «Sınaq», 2026-10-14): select yerinə oxunan həb —
    sahə hündürlüyü ritmində, interaktiv görünmür (kursor/hover/caret yoxdur). */
 .exam-wizard .ew-panel .ew-category-locked { display: flex; align-items: center; min-height: var(--ems-h-field); }
@@ -274,7 +269,6 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
   font-size: var(--ems-fs-base); font-weight: 700; line-height: 1.3;
 }
 .exam-wizard .ew-panel .ew-category-pill i { color: var(--ems-primary-600); font-size: var(--ems-fs-sm); }
-
 /* İmtahan tipi → seçilə bilən kartlar (bərabər hündürlük: grid stretch +
    ikon və ad bir sətirdə, izah altda — «Praktiki imtahan» iki sətrə düşmür). */
 .exam-wizard .ew-panel .ew-typesel { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
@@ -302,7 +296,6 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
   opacity: 0; transform: scale(0.6); transition: opacity 0.12s ease, transform 0.12s ease;
 }
 .exam-wizard .ew-typesel .btn-check:checked + .ew-typecard .ew-tc-check { opacity: 1; transform: none; }
-
 /* Bölmə ayırıcıları */
 .exam-wizard .ew-fsec { display: flex; align-items: center; gap: 9px; margin: 2px 0 0; }
 .exam-wizard .ew-fsec--stack { flex-wrap: wrap; }
@@ -313,7 +306,6 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .exam-wizard .ew-fsec h4 { margin: 0; font-size: var(--ems-fs-md); font-weight: 800; color: var(--ems-text); }
 .exam-wizard .ew-fsec .ew-fs-rule { flex: 1; height: 1px; background: var(--ems-border); }
 .exam-wizard .ew-fsec .ew-fs-desc { flex-basis: 100%; margin: 2px 0 0; font-size: var(--ems-fs-sm); line-height: 1.5; color: var(--ems-text-muted); text-wrap: pretty; }
-
 /* Dərc statusu (oxunan, toggle deyil) */
 .exam-wizard .ew-status { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border: 1px solid var(--ems-border); border-radius: var(--ems-r-xl); background: var(--ems-bg-subtle); }
 .exam-wizard .ew-status-dot { width: 9px; height: 9px; flex: none; margin-top: 5px; border-radius: 50%; background: var(--ems-neutral-400); }
@@ -324,7 +316,6 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .exam-wizard .ew-status-title b { font-weight: 800; color: var(--ems-text); }
 .exam-wizard .ew-status--on .ew-status-title b { color: var(--ems-success-700); }
 .exam-wizard .ew-status-desc { font-size: var(--ems-fs-sm); line-height: 1.5; color: var(--ems-text-muted); text-wrap: pretty; }
-
 /* Boolean → toggle switch sətri (switch SAĞDA; `display:flex` etiket qaydasından
    ayrı yazılır — əvvəl `.ew-panel label {display:block}` bunu sındırırdı). */
 .exam-wizard .ew-panel .modal-check-label {
@@ -356,7 +347,6 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .exam-wizard .ew-panel .modal-check-label--public:has(input:checked),
 .exam-wizard .ew-panel .modal-check-label--paint:has(input:checked),
 .exam-wizard .ew-panel .modal-check-label--supervision:has(input:checked) { border-color: var(--ems-primary-200); background: var(--ems-primary-50); }
-
 /* Nəzarət tədbirləri → checkbox kartları */
 .exam-wizard .ew-checks-label { margin-bottom: 8px; }
 .exam-wizard .ew-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
@@ -372,7 +362,6 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 }
 .exam-wizard .ew-panel .ew-checks .modal-check-label input[type="checkbox"]:checked { border-color: var(--ems-primary-600); background: var(--ems-primary-600); }
 .exam-wizard .ew-panel .ew-checks .modal-check-label input[type="checkbox"]:checked::after { opacity: 1; transform: rotate(45deg); }
-
 /* Möhlət/limit + hərəkət/siyasət 2 sütun */
 .exam-wizard .ew-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
 .exam-wizard .ew-grid2 .form-group { margin: 0; }
@@ -453,8 +442,8 @@ html.exam-modal-open, html.exam-modal-open body { overflow: hidden !important; }
 .ew-rt-grant__field { display: grid; gap: 5px; margin: 0; }
 .ew-rt-grant__label { color: var(--ems-text); font-size: var(--ems-fs-sm); font-weight: 600; }
 .ew-rt-grant__req { color: var(--ems-danger-600); }
-.ew-rt-grant__note { width: 100%; min-height: 76px; resize: vertical; }
-.ew-rt-grant__file { width: 100%; }
+.ew-rt-grant__note, .ew-rt-grant__file { width: 100%; }
+.ew-rt-grant__note { min-height: 76px; resize: vertical; }
 .ew-confirm-box .ew-rt-grant__hint, .ew-confirm-box .ew-rt-grant__error { margin: 0; font-size: var(--ems-fs-sm); }
 .ew-confirm-box .ew-rt-grant__error { color: var(--ems-danger-600); font-weight: 600; }
 .ew-rt-permit-link { justify-self: start; margin-top: 4px; color: var(--ems-primary-600); font-size: var(--ems-fs-base); font-weight: 700; }

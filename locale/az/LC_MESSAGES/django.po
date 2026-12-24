@@ -137483,10 +137483,6 @@ msgid "Şansın niyə verildiyini yazın…"
 msgstr "Şansın niyə verildiyini yazın…"
 
 msgctxt "accounts.rim.modal"
-msgid "Authenticator"
-msgstr "Authenticator"
-
-msgctxt "accounts.rim.modal"
 msgid "e-poçt kodu"
 msgstr "e-poçt kodu"
 

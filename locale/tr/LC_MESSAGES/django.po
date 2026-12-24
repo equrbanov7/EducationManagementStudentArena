@@ -137382,10 +137382,6 @@ msgid "Şansın niyə verildiyini yazın…"
 msgstr "Hakkın neden verildiğini yazın…"
 
 msgctxt "accounts.rim.modal"
-msgid "Authenticator"
-msgstr "Authenticator"
-
-msgctxt "accounts.rim.modal"
 msgid "e-poçt kodu"
 msgstr "e-posta kodu"
 
@@ -137451,7 +137447,7 @@ msgstr "Yedek kodla giriş yap"
 
 msgctxt "accounts.two_step"
 msgid "Geri"
-msgstr "Geri"
+msgstr "Geri dön"
 
 msgctxt "accounts.two_step"
 msgid "Google və ya Microsoft Authenticator. Ən etibarlı üsuldur."

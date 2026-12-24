@@ -75,7 +75,6 @@ ENTRIES = {
         ),
     },
     "accounts.rim.modal": {
-        "Authenticator": ("Authenticator", "Authenticator", "Authenticator", "Authenticator"),
         "e-poçt kodu": ("e-mail code", "код по эл. почте", "e-posta kodu", "E-Mail-Code"),
         "Könüllü qoşub: %(methods)s. Universitet şəbəkəsindən kənardan girişdə kod soruşulur.": (
             "Enabled voluntarily: %(methods)s. A code is requested when signing in from outside the university network.",
@@ -149,7 +148,7 @@ ENTRIES = {
             "Yedek kodla giriş yap",
             "Mit Ersatzcode anmelden",
         ),
-        "Geri": ("Back", "Назад", "Geri", "Zurück"),
+        "Geri": ("Back", "Назад", "Geri dön", "Zurück"),
         "Google və ya Microsoft Authenticator. Ən etibarlı üsuldur.": (
             "Google or Microsoft Authenticator. The most secure method.",
             "Google или Microsoft Authenticator. Самый надёжный способ.",

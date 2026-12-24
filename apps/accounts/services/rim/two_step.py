@@ -47,7 +47,7 @@ def card(actor, user, *, manageable: bool):
             _CTX, "Qoşulub (%(date)s). Universitet şəbəkəsindən kənardan girişdə telefondakı tətbiqin kodu soruşulur."
         ) % {"date": timezone.localtime(device.confirmed_at).strftime("%d.%m.%Y")}
     elif voluntary:
-        names = {METHOD_TOTP: pgettext(_CTX, "Authenticator"), METHOD_EMAIL: pgettext(_CTX, "e-poçt kodu")}
+        names = {METHOD_TOTP: "Authenticator", METHOD_EMAIL: pgettext(_CTX, "e-poçt kodu")}
         status = pgettext(
             _CTX, "Könüllü qoşub: %(methods)s. Universitet şəbəkəsindən kənardan girişdə kod soruşulur."
         ) % {"methods": ", ".join(names[item] for item in voluntary if item in names)}
