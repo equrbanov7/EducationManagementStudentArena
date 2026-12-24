@@ -176,7 +176,39 @@ def actor_role_labels(organization_id, values) -> dict:
     return {key: actor_role_label(key, displays.get(key, "")) for key in keys}
 
 
-def event_payload(event, *, sender_id=None, viewer=None, moderatable_ids=None, role_labels=None) -> dict:
+#: RİM rəhbərinin köhnə cavablarında yazılmış aşağı rollar (2026-12-25-dək ən aşağı rol saxlanırdı).
+_RIM_HEAD_ROLE = "ikt_rehber"
+_BELOW_RIM_HEAD = frozenset({"rim_staff", "teacher"})
+
+
+def shown_actor_roles(organization_id, events, sender_id=None) -> dict:
+    """``{hadisə id: rol açarı}`` — cavab yazılanda RİM rəhbəri olan şəxs rəhbər kimi göstərilir.
+
+    Saxlanan snapshot DƏYİŞMİR. Üzvlük hadisədən sonra başlayıbsa (sonradan rəhbər olub) köhnə rol qalır; müraciət
+    sahibinin öz sözünə toxunulmur.
+    """
+    from apps.organizations.models import Membership
+
+    roles = {event.pk: str(event.actor_role_name or "").strip() for event in events}
+    low = [e for e in events if roles[e.pk] in _BELOW_RIM_HEAD and e.actor_id and e.actor_id != sender_id]
+    if not low or not organization_id:
+        return roles
+    since: dict = {}
+    for user_id, joined in Membership.objects.filter(
+        organization_id=organization_id,
+        user_id__in={event.actor_id for event in low},
+        is_active=True,
+        role__name=_RIM_HEAD_ROLE,
+        role__is_active=True,
+    ).values_list("user_id", "created_at"):
+        since[user_id] = min(joined, since.get(user_id, joined))
+    for event in low:
+        if event.actor_id in since and since[event.actor_id] <= event.created_at:
+            roles[event.pk] = _RIM_HEAD_ROLE
+    return roles
+
+
+def event_payload(event, *, sender_id=None, viewer=None, moderatable_ids=None, role_labels=None, role=None) -> dict:
     """Zaman xəttinin bir sətri.
 
     ``sender_id`` verilirsə hadisə YAZIŞMA tərəfi ilə işarələnir
@@ -185,7 +217,7 @@ def event_payload(event, *, sender_id=None, viewer=None, moderatable_ids=None, r
     """
     text, revision = current_reply(event)
     deleted = event.application.deleted_at is not None
-    stored_role = str(event.actor_role_name or "").strip()
+    stored_role = role if role is not None else shown_actor_roles(event.organization_id, [event], sender_id)[event.pk]
     if role_labels is None or stored_role not in role_labels:
         role_labels = actor_role_labels(event.organization_id, [stored_role])
     return {
@@ -284,7 +316,8 @@ def detail_payload(application, *, user) -> dict:
     moderatable = set() if application.deleted_at else moderatable_event_ids(user, application, event_list)
     for event in event_list:
         event.application = application
-    role_labels = actor_role_labels(application.organization_id, [event.actor_role_name for event in event_list])
+    roles = shown_actor_roles(application.organization_id, event_list, application.created_by_id)
+    role_labels = actor_role_labels(application.organization_id, roles.values())
     timeline = [
         event_payload(
             event,
@@ -292,6 +325,7 @@ def detail_payload(application, *, user) -> dict:
             viewer=user,
             moderatable_ids=moderatable,
             role_labels=role_labels,
+            role=roles[event.pk],
         )
         for event in event_list
     ]

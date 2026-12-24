@@ -166,12 +166,21 @@ def handler_role_for(user, organization, unit: ApplicationUnit) -> str:
     """Aktorun bu şöbədəki rol adı (audit/hadisə snapshot-u üçün)."""
     if unit is None:
         return ""
-    role_names = set(unit.role_names)
-    for membership in active_memberships(user, organization):
-        if membership.role.name in role_names or is_bound_member(unit, membership):
-            return membership.role.name
     memberships = active_memberships(user, organization)
+    own = _top_unit_role(memberships, unit)
+    if own:
+        return own
+    # RİM başqa şöbənin müraciətinə cavab verəndə müəllimlik yox, RİM vəzifəsi görünür (sahib 2026-12-25).
+    if is_universal_responder(user, organization):
+        return _top_unit_role(memberships, responder_unit(organization))
     return memberships[0].role.name if memberships else ""
+
+
+def _top_unit_role(memberships, unit) -> str:
+    """Şöbəni emal edən rollardan ƏN YÜKSƏYİ: həm rəhbər, həm əməkdaş rolu olan şəxs rəhbər kimi yazılır."""
+    role_names = set(unit.role_names)
+    roles = [item.role for item in memberships if item.role.name in role_names or is_bound_member(unit, item)]
+    return max(roles, key=lambda role: role.level or 0).name if roles else ""
 
 
 def handled_unit_ids(user, organization) -> set:
