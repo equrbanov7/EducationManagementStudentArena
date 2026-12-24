@@ -366,6 +366,8 @@
     .sr-intro { grid-template-columns: 1fr; }
     .sr-tool-group-end { margin-left: 0; }
     .sr-autosave { width: 100%; margin: 0; }
+    /* Telefonda ipucu səhnəni örtmür: dar, tam enli zolaq. */
+    .sr-stage-hint { width: calc(100% - 1rem); max-width: none; top: .4rem; padding: .3rem .7rem; border-radius: .6rem; font-size: .72rem; line-height: 1.3; }
 }
 @media (prefers-reduced-motion: reduce) {
     .sr-card-open, .sr-toast, .sr-back, .sr-back .sr-svg, .sr-tool, .sr-tasks, .sr-tasks-bar span, .sr-task-mark { transition: none; animation: none; }
@@ -395,7 +397,7 @@
    meta.layout === "wide": [data-work][data-layout="wide"] — səhnə tam en, inspektor + jurnal gizli. */
 .sr-dom { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: 100%; height: 100%; min-width: 0; min-height: inherit; }
 .sr-work[data-layout="wide"] .sr-lab { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage"; }
-.sr-work[data-layout="wide"] .sr-stage { aspect-ratio: auto; min-height: calc(100vh - 150px); background: #0f1720; border-color: #1e2b3b; }
+.sr-work[data-layout="wide"] .sr-stage { aspect-ratio: auto; min-height: max(calc(100vh - 150px), 36rem); background: #0f1720; border-color: #1e2b3b; }
 .sr-work[data-layout="wide"] :is(.sr-inspector, .sr-journal) { display: none; }
 .sr-work[data-layout="wide"] .sr-lab:fullscreen { padding: 0; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
 .sr-work[data-layout="wide"] .sr-lab:fullscreen .sr-stage { height: 100%; min-height: 0; border: 0; border-radius: 0; }

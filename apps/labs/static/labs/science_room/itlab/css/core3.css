@@ -1,0 +1,55 @@
+/* İT laboratoriyası — çərçivənin ölçüyə uyğunlaşması. Hesab brauzer pəncərəsinə yox, laboratoriyanın ÖZ qutusuna (@container itl)
+   görə aparılır: kabinet bölməsi, tam pəncərə və tam ekran eyni qayda ilə işləyir. app.js eyni həddi (NARROW_PX) işlədir. */
+
+/* Aşağı panel heç vaxt mərkəzi sıxışdırmır (saxlanmış hündürlük kiçik pəncərədə açılanda da). */
+.itl-dock { max-height: 45cqh; }
+
+@container itl (max-width: 1320px) {
+    .itl-main { --itl-shelf-w: 222px; --itl-side-w: 292px; }
+    .itl-bar-label { display: none; }
+}
+
+/* ── dar pəncərə (planşet, telefon): panellər mərkəzin ÜSTÜNDƏN açılan çekməcədir, eyni anda biri açıq olur ── */
+@container itl (max-width: 1000px) {
+    .itl-main, .itl-app[data-shelf] .itl-main, .itl-app[data-side] .itl-main { --itl-l: var(--itl-rail-w); --itl-r: var(--itl-rail-w); }
+    .itl-edge.is-shelf, .itl-edge.is-side { display: flex !important; }
+    .itl-shelf, .itl-side { position: absolute; top: 0; bottom: 0; z-index: 14; width: min(340px, 88cqw); box-shadow: 0 0 44px rgba(0, 0, 0, .7); }
+    .itl-shelf { left: 0; }
+    .itl-side { right: 0; }
+    .itl-app[data-dragging="1"] .itl-shelf { opacity: .12; pointer-events: none; }
+    .itl-trace { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; overflow-y: auto; }
+    .itl-trace-form, .itl-trace-bar, .itl-trace-out { grid-column: 1; grid-row: auto; overflow: visible; }
+    .itl-rack-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .itl-rack-bar > * { flex: none; }
+}
+
+@container itl (max-width: 760px) {
+    .itl-bar { flex-wrap: wrap; gap: 6px 10px; }
+    .itl-bar-id { flex: 1 1 100%; }
+    .itl-bar-actions { flex: 1 1 100%; justify-content: space-between; gap: 2px; }
+    .itl-bar-actions .itl-btn { padding: 0 8px; }
+    .itl-bar-sep { margin: 0; }
+    .itl-dock-head { flex-wrap: wrap; gap: 5px 8px; }
+    .itl-dock-head > .itl-seg { order: 1; }
+    .itl-dock-head > .itl-iconbtn { order: 2; margin-left: auto; }
+    .itl-dock-tools { order: 3; flex: 1 1 100%; margin: 0; overflow-x: auto; scrollbar-width: none; }
+    .itl-dock-tools > * { flex: none; }
+    .itl-log-row { grid-template-columns: 44px auto minmax(0, 1fr); }
+    .itl-log-row .itl-log-level { display: none; }
+    .itl-overlay { padding: 10px; }
+    .itl-modal-body { padding: 14px; }
+    .itl-tab { padding: 0 11px; }
+    .itl-center-head { flex-wrap: wrap; }
+    .itl-cfg { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .itl-cfg-nav { display: flex; overflow-x: auto; padding: 6px; border-right: 0; border-bottom: 1px solid var(--itl-line); }
+    .itl-cfg-navbtn { white-space: nowrap; }
+}
+
+/* Telefonda kənar zolaqlar da yer tutmur — panellər üst zolaqdakı düymələrlə açılır. */
+@container itl (max-width: 520px) {
+    .itl-main, .itl-app[data-shelf] .itl-main, .itl-app[data-side] .itl-main { --itl-l: 0px; --itl-r: 0px; }
+    .itl-edge.is-shelf, .itl-edge.is-side { display: none !important; }
+    .itl-pill-word { display: none; }
+    .itl-bar-actions .itl-btn { padding: 0 6px; }
+    .itl-bar-text small > :not(.itl-tag, .itl-level) { display: none; }
+}

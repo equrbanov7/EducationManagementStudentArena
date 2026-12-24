@@ -21,7 +21,7 @@ body:has(.srp-main) #main-content { padding-bottom: 0; }
 /* Panel kabinetdə .profile-section-panel kimi gizli başlayır (layout.css) — burada həmişə görünür və eni məhdud deyil. */
 .srp-main > [data-science-room] { display: block; max-width: none; margin: 0 auto; scroll-margin-top: 3.5rem; }
 .srp-main > [data-science-room] :is(.sr-catalog) { max-width: 104rem; margin-inline: auto; }
-.srp-main .sr-work[data-layout="wide"] .sr-stage { min-height: calc(100vh - 13.5rem); }
+.srp-main .sr-work[data-layout="wide"] .sr-stage { min-height: max(calc(100vh - 13.5rem), 36rem); }
 @media (max-width: 36rem) {
     .srp-user { display: none; }
     .srp-back { margin-left: auto; }

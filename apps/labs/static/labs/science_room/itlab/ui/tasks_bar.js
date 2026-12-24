@@ -37,12 +37,12 @@ export function buildBar(ui, el, {onHint, onSolution, onTasks}) {
     function refresh() {
         const done = ui.runner.doneNow(), total = ui.runner.tasks.length, all = ui.runner.allNow();
         clear(pill);
-        pill.append(glyph(all ? "check" : "list", {size: 14}), `Tapşırıqlar ${done}/${total}`);
+        pill.append(glyph(all ? "check" : "list", {size: 14}), h("span", {class: "itl-pill-word"}, "Tapşırıqlar"), `${done}/${total}`);
         pill.classList.toggle("is-ok", all);
         simBtn.setAttribute("aria-pressed", String(!!ui.sim));
         simBtn.classList.toggle("is-on", !!ui.sim);
         solBtn.classList.toggle("is-seen", !!ui.state.solutionSeen);
-        for (const b of panels) b.setAttribute("aria-pressed", String(!!ui.state.panels[b.dataset.panel]));
+        for (const b of panels) b.setAttribute("aria-pressed", String(ui.panelOpen(b.dataset.panel)));
     }
     refresh();
     return {refresh, dispose() { clear(el); }};

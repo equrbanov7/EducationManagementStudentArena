@@ -18,18 +18,21 @@ export function createZoom(svg, world, getSize) {
     }
     const schedule = () => { if (!raf) raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame(apply) : setTimeout(apply, 16); };
 
-    function box(x, y, w, h, pad = 0.04) {
+    /** left / right — kənarlarda boş saxlanan piksel: solda rəf adları (ölçüsü miqyasdan asılı deyil), sağda açıq HUD paneli. */
+    function box(x, y, w, h, pad = 0.04, left = 0, right = 0) {
         const r = rect();
         if (!r.width || !r.height || !w || !h) return;
-        st.k = Math.max(K_MIN, Math.min(K_MAX, Math.min(r.width / w, r.height / h) * (1 - pad)));
-        st.tx = (r.width - w * st.k) / 2 - x * st.k;
+        const width = Math.max(120, r.width - left - right);
+        st.k = Math.max(K_MIN, Math.min(K_MAX, Math.min(width / w, r.height / h) * (1 - pad)));
+        st.tx = left + (width - w * st.k) / 2 - x * st.k;
         st.ty = (r.height - h * st.k) / 2 - y * st.k;
         schedule();
     }
     function fit() {
         const size = getSize();
         st.fitted = true;
-        box(size.x || 0, size.y || 0, size.w, size.h);
+        const small = rect().width < 760;
+        box(size.x || 0, size.y || 0, size.w, size.h, 0.04, small ? size.labelPx || 0 : 0, small ? 0 : size.right?.() || 0);
     }
     function zoomAt(cx, cy, factor) {
         const k = Math.max(K_MIN, Math.min(K_MAX, st.k * factor));

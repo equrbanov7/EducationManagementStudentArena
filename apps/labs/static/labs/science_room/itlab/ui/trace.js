@@ -51,7 +51,7 @@ export function createDock(ui, container) {
 
     function setTab(id, {open = true} = {}) {
         ui.state.dockTab = id;
-        if (open && !ui.state.panels.dock) ui.togglePanel("dock", true);
+        if (open && !ui.panelOpen("dock")) ui.togglePanel("dock", true);
         if (id === "log") unseen = 0;
         // «Paket izi» cədvəli üçün panel bir az hündür olur (istifadəçi özü ölçü verməyibsə)
         if (!ui.state.panels.dockH) { if (id === "trace") ui.root.style.setProperty("--itl-dock-h", "248px"); else ui.root.style.removeProperty("--itl-dock-h"); }
@@ -94,7 +94,7 @@ export function createDock(ui, container) {
     }
 
     d.add(lab.on("log", row => {
-        if (row.level === "err" && (ui.state.dockTab !== "log" || !ui.state.panels.dock)) unseen++;
+        if (row.level === "err" && (ui.state.dockTab !== "log" || !ui.panelOpen("dock"))) unseen++;
         if (raf || typeof requestAnimationFrame !== "function") return;
         raf = requestAnimationFrame(() => { raf = 0; paint(); });
     }));

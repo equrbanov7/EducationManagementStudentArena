@@ -46,7 +46,7 @@
 .itl-toolgroup { display: flex; align-items: center; gap: 1px; padding: 3px; border-radius: 10px; border: 1px solid var(--itl-line); background: rgba(23, 33, 46, .92); box-shadow: 0 6px 18px -10px #000; }
 .itl-topo-zoom { min-width: 42px; text-align: center; font: 700 11px var(--itl-mono); color: var(--itl-muted); }
 .itl-topo-hint { position: absolute; left: 50%; top: 54px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 28px); padding: 5px 6px 5px 14px; font-size: 12.5px; border-radius: 999px; border: 1px solid rgba(62, 166, 255, .55); background: rgba(16, 32, 50, .96); color: #d9eeff; font-weight: 600; box-shadow: var(--itl-shadow); }
-.itl-topo-legend { position: absolute; right: 10px; top: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; max-width: 46%; padding: 5px 10px; border-radius: 9px; background: rgba(15, 23, 32, .78); color: var(--itl-muted); font-size: 11px; pointer-events: none; }
+.itl-topo-legend { position: absolute; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; max-width: calc(100% - 20px); padding: 5px 10px; border-radius: 9px; background: rgba(15, 23, 32, .78); color: var(--itl-muted); font-size: 11px; pointer-events: none; }
 .itl-legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .itl-legend-line { width: 16px; height: 3px; border-radius: 2px; background: var(--dot, #888); }
 .itl-topo-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; color: var(--itl-muted); text-align: center; pointer-events: none; }

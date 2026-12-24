@@ -54,7 +54,7 @@ function renderRoom(ui, container) {
     const view = {ui, svg, overlay, scene: {anchors: new Map(), devNodes: new Map(), elevs: {}}, zoom: null, rebuildSoon, onPlace: () => { actions.refresh(); }};
     const zoom = view.zoom = createZoom(svg, world, () => size);
     const dnd = createDnd(view);
-    const hud = createHud(ui, stage, {focus: w => { if (w.dev) { ui.select?.(w.dev); focus(w.dev); } }});
+    const hud = createHud(ui, stage, {onToggle: () => { if (zoom.state.fitted) zoom.fit(); }, focus: w => { if (w.dev) { ui.select?.(w.dev); focus(w.dev); } }});
     const actions = actionBar(ui, stage, {placing: () => dnd.placing(), endPlace: () => dnd.endPlace(), beginPlace: src => dnd.beginPlace(src), toBench: id => dnd.toBench(id), focus});
 
     // ── alətlər zolağı ──
@@ -130,7 +130,8 @@ function renderRoom(ui, container) {
         const office = drawOffice(ctx, officeDevs, x, floorY, scene);
         scene.elevs.office = office;
         x += office.w + 90;
-        size = {x: 0, y: 0, w: x, h: floorY + 170};
+        const longest = Math.max(0, ...devs.filter(dv => dv.place?.rack).map(dv => (dv.name || "").length));
+        size = {x: 0, y: 0, w: x, h: floorY + 170, labelPx: mode === "rear" ? 0 : Math.min(110, longest * 7), right: () => (hud.isOpen() ? 274 : 0)};
         for (const [key, it] of scene.devNodes) {                    // uzaqdan oxunan adlar (rəf yanında)
             const e = scene.elevs[it.elev];
             if (!e?.rack || !it.flush || !it.box) continue;

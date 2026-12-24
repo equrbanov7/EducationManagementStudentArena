@@ -63,6 +63,7 @@ export function createShelf(ui, container) {
     }
 
     function add(model) {
+        ui.closeDrawers?.();
         // «Server otağı» açıqdırsa yerləşdirməni fiziki görünüş aparır (rəfdə vahid / stend / iş yeri seçilir)
         if (ui.currentView() === "room" && ui.room?.beginPlace) { ui.room.beginPlace({model}); return; }
         const dev = ui.addDevice(model);
@@ -104,7 +105,7 @@ export function createShelf(ui, container) {
         if (fiber) sfpOpen = true;
         const showSfp = sfpOpen || !!c.sfp;
         const chip = (key, cable) => h("button", {type: "button", class: ["itl-chip", c.type === key && "is-on"], "aria-pressed": String(c.type === key), title: `${cable.title}${cable.note ? "\n" + cable.note : ""}\nMaks. uzunluq: ${cable.maxLen} m`,
-            onClick: () => { ui.setTool("select"); c.pick(c.type === key ? null : key); }},
+            onClick: () => { ui.setTool("select"); c.pick(c.type === key ? null : key); if (c.type) ui.closeDrawers?.(); }},
         h("span", {class: "itl-chip-dot", vars: {"--dot": cable.color === "#111827" ? "#6b7280" : cable.color}}), CABLE_SHORT[key] || cable.title);
         const sfp = (key, m) => h("button", {type: "button", class: ["itl-chip", c.sfp === key && "is-on"], "aria-pressed": String(c.sfp === key), title: `${m.title}\nOptik kabel taxanda boş SFP yuvasına bu modul qoyulacaq.`,
             onClick: () => { const next = c.sfp === key ? null : key; if (c.pickSfp) c.pickSfp(next); else { c.sfp = next; ui.emit("cable", c); } }}, key.toUpperCase().replace("SFPP", "SFP+"));

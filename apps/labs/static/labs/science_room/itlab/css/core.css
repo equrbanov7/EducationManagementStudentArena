@@ -6,9 +6,9 @@
     --itl-bg: #0f1720; --itl-panel: #17212e; --itl-panel-2: #1e2b3b; --itl-line: #2c3b4f; --itl-text: #e6edf5;
     --itl-muted: #93a4b8; --itl-accent: #3ea6ff; --itl-ok: #3ddc84; --itl-warn: #ffb020; --itl-err: #ff5d5d;
     --itl-metal: #8b97a6; --itl-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; --itl-radius: 10px;
-    --itl-shelf-w: 252px; --itl-side-w: 332px; --itl-dock-h: 172px; --itl-shadow: 0 18px 44px -18px rgba(0, 0, 0, .75);
+    --itl-shelf-w: 252px; --itl-side-w: 332px; --itl-rail-w: 34px; --itl-dock-h: 172px; --itl-shadow: 0 18px 44px -18px rgba(0, 0, 0, .75);
     --itl-accent-soft: rgba(62, 166, 255, .14); --itl-line-soft: rgba(147, 164, 184, .16);
-    position: absolute; inset: 0; isolation: isolate; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+    position: absolute; inset: 0; isolation: isolate; container: itl / size; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
     background: radial-gradient(1200px 600px at 50% -10%, #16283b 0%, var(--itl-bg) 60%); color: var(--itl-text);
     font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; text-align: left;
     overflow: hidden; user-select: none; -webkit-user-select: none;
@@ -127,11 +127,17 @@ textarea.itl-input { height: auto; padding: 8px 9px; resize: vertical; line-heig
 .itl-led.is-warn { background: var(--itl-warn); box-shadow: 0 0 7px rgba(255, 176, 32, .7); }
 .itl-led.is-err { background: var(--itl-err); box-shadow: 0 0 7px rgba(255, 93, 93, .75); }
 
-/* ── əsas tor: rəf | mərkəz | tapşırıqlar ── */
-.itl-main { display: grid; grid-template-columns: var(--itl-shelf-w) minmax(0, 1fr) var(--itl-side-w); min-height: 0; }
-.itl-app[data-shelf="0"] .itl-main { grid-template-columns: 0 minmax(0, 1fr) var(--itl-side-w); }
-.itl-app[data-side="0"] .itl-main { grid-template-columns: var(--itl-shelf-w) minmax(0, 1fr) 0; }
-.itl-app[data-shelf="0"][data-side="0"] .itl-main { grid-template-columns: 0 minmax(0, 1fr) 0; }
+/* ── əsas tor: rəf | mərkəz | tapşırıqlar ──
+   2026-12-25 (sahib: «bağlayanda soldakı silinir»): hər hissənin sütunu AÇIQ yazılır. Əvvəl bağlı panel display:none olanda
+   qalanlar bir sütun sola sürüşürdü — mərkəz 0 px-lik sütuna düşür, tapşırıqlar ortanı tuturdu. Bağlı panelin yerində
+   nazik zolaq (.itl-edge) qalır: heç nəyi örtmür və paneli geri açır. Dar pəncərə qaydaları core3.css-dədir. */
+.itl-main { --itl-l: var(--itl-shelf-w); --itl-r: var(--itl-side-w); position: relative; display: grid; grid-template: minmax(0, 1fr) / var(--itl-l) minmax(0, 1fr) var(--itl-r); min-height: 0; }
+.itl-app[data-shelf="0"] .itl-main { --itl-l: var(--itl-rail-w); }
+.itl-app[data-side="0"] .itl-main { --itl-r: var(--itl-rail-w); }
+.itl-main > * { grid-row: 1; }
+.itl-main > .is-shelf, .itl-shelf { grid-column: 1; }
+.itl-center { grid-column: 2; }
+.itl-main > .is-side, .itl-side { grid-column: 3; }
 .itl-app[data-shelf="0"] .itl-shelf, .itl-app[data-side="0"] .itl-side { display: none; }
 .itl-shelf, .itl-side { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--itl-panel); }
 .itl-shelf { border-right: 1px solid var(--itl-line); }
@@ -143,11 +149,12 @@ textarea.itl-input { height: auto; padding: 8px 9px; resize: vertical; line-heig
 .itl-tab:hover { color: var(--itl-text); background: rgba(147, 164, 184, .08); }
 .itl-tab.is-active { background: var(--itl-bg); border-color: var(--itl-line); color: var(--itl-text); box-shadow: 0 -2px 0 var(--itl-accent) inset; }
 .itl-view { position: relative; min-height: 0; min-width: 0; overflow: hidden; background: var(--itl-bg); }
-.itl-edge { position: absolute; top: 50%; z-index: 6; display: none; align-items: center; gap: 6px; padding: 10px 6px; border: 1px solid var(--itl-line); background: var(--itl-panel-2); color: #c9d5e3; font-size: 11.5px; font-weight: 700; writing-mode: vertical-rl; }
+.itl-edge { display: none; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-width: 0; padding: 12px 0; border: 0; border-radius: 0; background: var(--itl-panel); color: #c9d5e3; font-size: 11.5px; font-weight: 700; }
+.itl-edge span { writing-mode: vertical-rl; letter-spacing: .03em; }
 .itl-edge:hover { background: #26374b; color: var(--itl-text); }
-.itl-edge.is-shelf { left: 0; border-left: 0; border-radius: 0 9px 9px 0; transform: translateY(-50%); }
-.itl-edge.is-side { right: 0; border-right: 0; border-radius: 9px 0 0 9px; transform: translateY(-50%); }
-.itl-app[data-shelf="0"] .itl-edge.is-shelf, .itl-app[data-side="0"] .itl-edge.is-side { display: inline-flex; }
+.itl-edge.is-shelf { border-right: 1px solid var(--itl-line); }
+.itl-edge.is-side { border-left: 1px solid var(--itl-line); }
+.itl-app[data-shelf="0"] .itl-edge.is-shelf, .itl-app[data-side="0"] .itl-edge.is-side { display: flex; }
 .itl-pane-head { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 6px 4px 12px; border-bottom: 1px solid var(--itl-line-soft); color: #c9d5e3; flex: none; }
 .itl-pane-head h4 { flex: 1; font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 .itl-pane-head.is-sub { border-top: 1px solid var(--itl-line); border-bottom: 0; min-height: 34px; padding-right: 10px; }
@@ -258,7 +265,6 @@ textarea.itl-input { height: auto; padding: 8px 9px; resize: vertical; line-heig
 .itl-code-head { display: flex; align-items: center; justify-content: space-between; padding: 3px 4px 3px 10px; background: #152030; color: var(--itl-muted); font-size: 11px; font-weight: 700; }
 .itl-code pre, .itl-cfg-cli pre { margin: 0; padding: 9px 12px; font: 12px/1.55 var(--itl-mono); color: #b8f3c9; white-space: pre-wrap; overflow-x: auto; }
 
-@media (max-width: 1360px) { .itl-app { --itl-shelf-w: 222px; --itl-side-w: 292px; } .itl-bar-label { display: none; } }
 @media (max-height: 760px) { .itl-app { --itl-dock-h: 140px; } }
 @media (min-width: 2000px) { .itl-app { --itl-shelf-w: 290px; --itl-side-w: 400px; --itl-dock-h: 220px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .itl-app *, .itl-app *::before, .itl-app *::after { transition: none !important; animation: none !important; } }

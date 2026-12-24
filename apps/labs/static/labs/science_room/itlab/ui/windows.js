@@ -30,8 +30,9 @@ export function createWindows(ui, layer, strip) {
 
     function place(win) {
         const b = bounds();
-        win.w = clamp(win.w, MIN_W, Math.max(MIN_W, b.w - 16));
-        win.h = clamp(win.h, MIN_H, Math.max(MIN_H, b.h - 16));
+        const minW = Math.min(MIN_W, b.w - 16), minH = Math.min(MIN_H, b.h - 16);          // telefonda pəncərə ekrandan enli olmasın
+        win.w = clamp(win.w, minW, Math.max(minW, b.w - 16));
+        win.h = clamp(win.h, minH, Math.max(minH, b.h - 16));
         win.x = clamp(win.x, 8 - win.w + 120, Math.max(8, b.w - 120));
         win.y = clamp(win.y, 4, Math.max(4, b.h - 44));
         Object.assign(win.el.style, {left: `${win.x}px`, top: `${win.y}px`, width: `${win.w}px`, height: `${win.h}px`});

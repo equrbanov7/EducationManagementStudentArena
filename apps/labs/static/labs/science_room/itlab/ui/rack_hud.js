@@ -10,11 +10,11 @@ const deg = c => `${String(Math.round(c * 10) / 10).replace(".", ",")} °C`;
 
 export function createHud(ui, container, opts = {}) {
     const lab = ui.lab;
-    let open = true, sig = "";
+    let open = !ui.isNarrow?.(), sig = "";
     const body = h("div", {class: "itl-rack-hud__body"});
-    const toggle = h("button", {type: "button", class: "itl-rack-hud__toggle", "aria-expanded": "true", "aria-label": "Otaq panelini yığ / aç",
-        onClick: () => { open = !open; root.classList.toggle("is-closed", !open); toggle.setAttribute("aria-expanded", String(open)); }}, "Otağın vəziyyəti");
-    const root = h("aside", {class: "itl-rack-hud", "aria-label": "Otağın vəziyyəti: qida, temperatur, xəbərdarlıqlar"}, toggle, body);
+    const toggle = h("button", {type: "button", class: "itl-rack-hud__toggle", "aria-expanded": String(open), "aria-label": "Otaq panelini yığ / aç",
+        onClick: () => { open = !open; root.classList.toggle("is-closed", !open); toggle.setAttribute("aria-expanded", String(open)); opts.onToggle?.(); }}, "Otağın vəziyyəti");
+    const root = h("aside", {class: ["itl-rack-hud", !open && "is-closed"], "aria-label": "Otağın vəziyyəti: qida, temperatur, xəbərdarlıqlar"}, toggle, body);
     container.append(root);
 
     function bar(pct, level) {
@@ -105,5 +105,5 @@ export function createHud(ui, container, opts = {}) {
         if (held) body.querySelector(`[data-feed="${held}"]`)?.focus?.();
     }
     refresh();
-    return {refresh, dispose() { root.remove(); }};
+    return {refresh, isOpen: () => open, dispose() { root.remove(); }};
 }

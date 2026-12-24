@@ -146,6 +146,15 @@
       ],
       "port": 8023,
       "url": "http://qa.localhost:8023"
+    },
+    {
+      "name": "emsarena-itlab",
+      "runtimeExecutable": "/bin/bash",
+      "runtimeArgs": [
+        "-c",
+        "exec /Users/elvin/Developer/EMSArena/venv/bin/python manage.py runserver 127.0.0.1:8032"
+      ],
+      "port": 8032
     }
   ]
 }

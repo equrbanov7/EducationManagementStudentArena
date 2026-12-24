@@ -16,6 +16,8 @@ import * as R from "./scenario_runner.js";
 import {createFullLab} from "../sim/index.js";
 import {installAllUi} from "./index.js";
 
+/** Laboratoriya qutusu bundan dardırsa panellər çekməcə olur (core3.css-dəki @container həddi ilə eyni). */
+const NARROW_PX = 1000;
 const now = () => (typeof performance !== "undefined" ? performance.now() : 0);
 
 function createApp(ctx, scenario, host, deps, saved, {skipBrief = false} = {}) {
@@ -45,11 +47,15 @@ function createApp(ctx, scenario, host, deps, saved, {skipBrief = false} = {}) {
     const root = h("div", {class: "itl-app", lang: "az", dataset: {mode: scenario.mode || "build"}},
         barEl,
         h("div", {class: "itl-main"}, shelfEl,
-            h("section", {class: "itl-center"}, h("div", {class: "itl-center-head"}, tabsEl, stripEl), viewEl, edge("shelf", "Rəf", "grid"), edge("side", "Tapşırıqlar", "list")),
-            sideEl),
+            h("section", {class: "itl-center"}, h("div", {class: "itl-center-head"}, tabsEl, stripEl), viewEl),
+            sideEl, edge("shelf", "Rəf", "grid"), edge("side", "Tapşırıqlar", "list")),
         dockEl, layerEl);
     host.append(root);
     const dialogs = createDialogs(root);
+    // Dar pəncərədə panellərin öz vəziyyəti var (başlanğıcda bağlı, saxlanmır) — telefonda baxmaq kompüterdəki düzümü pozmur.
+    const drawers = {shelf: false, side: false, dock: false};
+    let narrow = root.clientWidth > 0 && root.clientWidth <= NARROW_PX;
+    const panelStore = () => (narrow ? drawers : state.panels);
 
     // ── ui obyekti (CONTRACT §5) ──
     const ui = {
@@ -81,7 +87,16 @@ function createApp(ctx, scenario, host, deps, saved, {skipBrief = false} = {}) {
         showView: id => showView(id),
         setTool(tool) { if (ui.tool === tool) return; ui.tool = tool; if (tool === "delete" && ui.cable?.type) ui.cable.cancel(); root.dataset.tool = tool; ui.emit("mode", {tool: ui.tool, sim: ui.sim}); },
         setSim(on) { if (ui.sim === !!on) return; ui.sim = !!on; root.dataset.sim = on ? "1" : "0"; ui.flag("sim"); ui.emit("mode", {tool: ui.tool, sim: ui.sim}); bar.refresh(); },
-        togglePanel(name, on) { state.panels[name] = on === undefined ? !state.panels[name] : !!on; applyPanels(); markDirty(); curView?.handle?.refresh?.(); },
+        isNarrow: () => narrow,
+        panelOpen: name => !!panelStore()[name],
+        togglePanel(name, on) {
+            const store = panelStore();
+            store[name] = on === undefined ? !store[name] : !!on;
+            if (narrow && store[name] && name !== "dock") drawers[name === "shelf" ? "side" : "shelf"] = false;
+            applyPanels(); bar?.refresh(); markDirty(); curView?.handle?.refresh?.();
+        },
+        /** Dar pəncərədə açıq çekməcələri yığır (rəfdən cihaz / kabel seçiləndə iş sahəsi görünsün). */
+        closeDrawers() { if (narrow && (drawers.shelf || drawers.side)) { drawers.shelf = drawers.side = false; applyPanels(); bar?.refresh(); } },
         pickDevice(label) {
             if (ui.picking) ui.endPick(null);
             if (curView?.id !== "topology" && ui.views.some(v => v.id === "topology")) showView("topology");
@@ -167,7 +182,19 @@ function createApp(ctx, scenario, host, deps, saved, {skipBrief = false} = {}) {
     });
 
     function applyPanels() {
-        for (const name of ["shelf", "side", "dock"]) root.dataset[name] = state.panels[name] ? "1" : "0";
+        for (const name of ["shelf", "side", "dock"]) root.dataset[name] = panelStore()[name] ? "1" : "0";
+        root.dataset.narrow = narrow ? "1" : "0";
+    }
+    if (typeof ResizeObserver === "function") {
+        const ro = new ResizeObserver(() => {
+            const next = root.clientWidth > 0 && root.clientWidth <= NARROW_PX;
+            if (!alive || next === narrow) return;
+            narrow = next;
+            applyPanels();
+            bar?.refresh();
+        });
+        ro.observe(root);
+        d.add(() => ro.disconnect());
     }
 
     // ── yenilənmə (rAF ilə seyrəldilir) ──
@@ -198,12 +225,15 @@ function createApp(ctx, scenario, host, deps, saved, {skipBrief = false} = {}) {
 
     d.add(lab.on("change", () => { scheduleRefresh(); if (!runner.busy) scheduleEval(); markDirty(); }));
     d.add(lab.on("flag", () => { scheduleEval(); markDirty(); }));
+    d.add(ui.on("drag", drag => { root.dataset.dragging = drag ? "1" : "0"; }));
+    d.on(root, "pointerdown", ev => { if (narrow && ev.target.closest?.(".itl-center")) ui.closeDrawers(); });
     d.on(document, "keydown", ev => {
         if (ev.key !== "Escape" || ev.defaultPrevented || !(ev.target === document.body || root.contains(ev.target))) return;
         if (ev.target.closest?.(".itl-overlay, .itl-menu, .itl-popover")) return;
         if (ui.picking) { ui.endPick(null); ev.preventDefault(); }
         else if (ui.cable?.type || ui.cable?.from) { ui.cable.cancel(); ev.preventDefault(); }
         else if (ui.tool === "delete") { ui.setTool("select"); ev.preventDefault(); }
+        else if (narrow && (drawers.shelf || drawers.side)) { ui.closeDrawers(); ev.preventDefault(); }
     });
 
     evaluateNow();
