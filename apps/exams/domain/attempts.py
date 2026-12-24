@@ -331,12 +331,11 @@ class ExamAttempt(AttemptGradingMixin, models.Model):
             return False
 
         self.supervision_status = "removed"
-        # Submit (not "expired") so the student's current answers are kept and
-        # graded — the attempt finishes with what they had at lock time.
+        # Submit (not "expired"): the answers the student had at lock time are kept and graded.
         self.mark_finished(status="submitted", extra_update_fields=["supervision_status"])
-
         # Audit trail.  Imported lazily to avoid a circular import at module load.
         from apps.exams.models import SupervisionIncident
+        from apps.exams.services.supervision.zero_result import notify_zero_result
 
         SupervisionIncident.objects.create(
             organization=self.exam.organization,
@@ -353,6 +352,7 @@ class ExamAttempt(AttemptGradingMixin, models.Model):
             violation_count_at_time=self.supervision_violation_count,
             teacher_action="auto_locked_window_expired",
         )
+        notify_zero_result(self, once=True)
         return True
 
     @transaction.atomic

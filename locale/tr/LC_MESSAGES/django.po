@@ -137721,3 +137721,11 @@ msgstr "Sınavdan çıkarıldı — 0 puan"
 msgctxt "registrar.journal"
 msgid "tələbə axtar…"
 msgstr "öğrenci ara…"
+
+msgctxt "exams.zero_result"
+msgid "İmtahanınız dayandırıldı — nəticəniz 0 bal"
+msgstr "Sınavınız durduruldu — sonucunuz 0 puan"
+
+msgctxt "exams.zero_result"
+msgid "«{exam}» imtahanı qayda pozuntularına görə kilidləndi və davam icazəsi verilmədən bağlandı, ona görə balınız 0-dır."
+msgstr "«{exam}» sınavı kural ihlalleri nedeniyle kilitlendi ve devam izni verilmeden kapatıldı, bu yüzden puanınız 0."

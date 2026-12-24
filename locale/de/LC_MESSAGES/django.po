@@ -140602,3 +140602,11 @@ msgstr "Von der Prüfung ausgeschlossen — 0 Punkte"
 msgctxt "registrar.journal"
 msgid "tələbə axtar…"
 msgstr "Studierende suchen…"
+
+msgctxt "exams.zero_result"
+msgid "İmtahanınız dayandırıldı — nəticəniz 0 bal"
+msgstr "Ihre Prüfung wurde beendet — Ergebnis: 0 Punkte"
+
+msgctxt "exams.zero_result"
+msgid "«{exam}» imtahanı qayda pozuntularına görə kilidləndi və davam icazəsi verilmədən bağlandı, ona görə balınız 0-dır."
+msgstr "Die Prüfung «{exam}» wurde wegen Regelverstößen gesperrt und ohne Erlaubnis zur Fortsetzung beendet, daher haben Sie 0 Punkte."

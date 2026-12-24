@@ -36,6 +36,22 @@ ENTRIES = {
             "Sınavdan çıkarıldınız — sonucunuz 0 puan",
             "Sie wurden von der Prüfung ausgeschlossen — Ergebnis: 0 Punkte",
         ),
+        "İmtahanınız dayandırıldı — nəticəniz 0 bal": (
+            "Your exam was stopped — your result is 0",
+            "Ваш экзамен остановлен — результат 0 баллов",
+            "Sınavınız durduruldu — sonucunuz 0 puan",
+            "Ihre Prüfung wurde beendet — Ergebnis: 0 Punkte",
+        ),
+        "«{exam}» imtahanı qayda pozuntularına görə kilidləndi və davam icazəsi verilmədən bağlandı, "
+        "ona görə balınız 0-dır.": (
+            "The exam «{exam}» was locked for rule violations and closed without permission to continue, "
+            "so your score is 0.",
+            "Экзамен «{exam}» был заблокирован из-за нарушений и закрыт без разрешения продолжить, поэтому ваш балл — 0.",
+            "«{exam}» sınavı kural ihlalleri nedeniyle kilitlendi ve devam izni verilmeden kapatıldı, "
+            "bu yüzden puanınız 0.",
+            "Die Prüfung «{exam}» wurde wegen Regelverstößen gesperrt und ohne Erlaubnis zur Fortsetzung beendet, "
+            "daher haben Sie 0 Punkte.",
+        ),
         "İmtahandan çıxarılıb — 0 bal": (
             "Removed from the exam — 0 points",
             "Удалён с экзамена — 0 баллов",

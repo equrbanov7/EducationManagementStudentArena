@@ -83,6 +83,27 @@ class ZeroResultTests(TestCase):
         self.assertIn("ləğv", notice.title)
         self.assertIn("Köçürüb", notice.message)
 
+    def test_automatic_closing_after_lock_tells_the_real_reason(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from apps.exams.models import ExamSupervisionConfig
+
+        ExamSupervisionConfig.objects.update_or_create(
+            exam=self.exam, defaults={"enabled": True, "resume_window_seconds": 60}
+        )
+        ExamAttempt.objects.filter(pk=self.attempt.pk).update(
+            supervision_status="locked", supervision_locked_at=timezone.now() - timedelta(minutes=5)
+        )
+        attempt = ExamAttempt.objects.get(pk=self.attempt.pk)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertTrue(attempt.expire_if_resume_window_expired())
+        self.assertTrue(is_zeroed(attempt))
+        (notice,) = self._notices()
+        self.assertIn("davam icazəsi", notice.message)
+        self.assertNotIn("nəzarətçi", notice.message)
+
     def test_normal_attempt_is_untouched(self):
         attach_attempt_interventions([self.attempt])
         self.assertFalse(is_zeroed(self.attempt))

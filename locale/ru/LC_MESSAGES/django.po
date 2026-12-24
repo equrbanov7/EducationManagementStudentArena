@@ -138931,3 +138931,11 @@ msgstr "Удалён с экзамена — 0 баллов"
 msgctxt "registrar.journal"
 msgid "tələbə axtar…"
 msgstr "найти студента…"
+
+msgctxt "exams.zero_result"
+msgid "İmtahanınız dayandırıldı — nəticəniz 0 bal"
+msgstr "Ваш экзамен остановлен — результат 0 баллов"
+
+msgctxt "exams.zero_result"
+msgid "«{exam}» imtahanı qayda pozuntularına görə kilidləndi və davam icazəsi verilmədən bağlandı, ona görə balınız 0-dır."
+msgstr "Экзамен «{exam}» был заблокирован из-за нарушений и закрыт без разрешения продолжить, поэтому ваш балл — 0."

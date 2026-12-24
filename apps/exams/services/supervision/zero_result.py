@@ -40,6 +40,13 @@ def _texts(attempt, reason, *, annulled):
     if annulled:
         title = pgettext(_CTX, "İmtahan nəticəniz ləğv edildi — 0 bal")
         message = pgettext(_CTX, "«{exam}» imtahanının nəticəsi ləğv olunduğu üçün balınız 0-dır.")
+    elif not reason and _closed_by_system(attempt):
+        title = pgettext(_CTX, "İmtahanınız dayandırıldı — nəticəniz 0 bal")
+        message = pgettext(
+            _CTX,
+            "«{exam}» imtahanı qayda pozuntularına görə kilidləndi və davam icazəsi verilmədən bağlandı, "
+            "ona görə balınız 0-dır.",
+        )
     else:
         title = pgettext(_CTX, "İmtahandan çıxarıldınız — nəticəniz 0 bal")
         message = pgettext(_CTX, "«{exam}» imtahanında nəzarətçi sizi imtahandan çıxardığı üçün balınız 0-dır.")
@@ -47,6 +54,15 @@ def _texts(attempt, reason, *, annulled):
     if reason:
         message = f"{message} " + pgettext(_CTX, "Səbəb: {reason}").format(reason=reason)
     return title[:255], message[:2000]
+
+
+def _closed_by_system(attempt) -> bool:
+    """Nəzarətçi çıxarmayıb: pozuntu limiti kilidi + davam pəncərəsinin bitməsi (``expire_if_resume_window_expired``)."""
+    from apps.exams.models import SupervisionIncident
+
+    return SupervisionIncident.objects.filter(
+        attempt_id=attempt.pk, teacher_action="auto_locked_window_expired"
+    ).exists()
 
 
 def _already_notified(attempt) -> bool:
@@ -65,21 +81,25 @@ def notify_zero_result(attempt, reason="", *, annulled=False, once=False) -> Non
     reason = (reason or "").strip()
 
     def _send():
-        try:
-            if once and _already_notified(attempt):
-                return
-            from apps.notifications.public import create_notification
+        from apps.notifications.public import create_notification
+        from core.rls import bypass_rls
+        from core.rls_pooling import rls_worker_atomic
 
-            title, message = _texts(attempt, reason, annulled=annulled)
-            create_notification(
-                recipient=attempt.user,
-                title=title,
-                message=message,
-                link=reverse("exams:exam_result", kwargs={"slug": attempt.exam.slug, "attempt_id": attempt.pk}),
-                notification_type="grade",
-                metadata={"kind": NOTICE_KIND, "task_kind": "exam", "zero_attempt_ids": [attempt.pk]},
-                organization=attempt.exam.organization_id,
-            )
+        try:
+            # Commit-dən sonra (sorğuda və Celery sweep-ində) açıq tranzaksiya yoxdur — RLS konteksti öz blokunda qurulur.
+            with rls_worker_atomic(), bypass_rls():
+                if once and _already_notified(attempt):
+                    return
+                title, message = _texts(attempt, reason, annulled=annulled)
+                create_notification(
+                    recipient=attempt.user,
+                    title=title,
+                    message=message,
+                    link=reverse("exams:exam_result", kwargs={"slug": attempt.exam.slug, "attempt_id": attempt.pk}),
+                    notification_type="grade",
+                    metadata={"kind": NOTICE_KIND, "task_kind": "exam", "zero_attempt_ids": [attempt.pk]},
+                    organization=attempt.exam.organization_id,
+                )
         except Exception:  # noqa: BLE001 — bildiriş imtahan əməlini sındırmamalıdır
             logger.warning("zero_result: notification failed for attempt %s", attempt.pk, exc_info=True)
 
