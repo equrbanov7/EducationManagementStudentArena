@@ -46,6 +46,7 @@ from ._helpers import (
     resolve_author_failure_redirect,
     resolve_exam_failure_redirect,
 )
+from ._offline_late_flush import remember_finish_replay
 from ._take_post_lock import finished_attempt_response, run_locked_take_exam_post
 from ._timer_write_guard import exam_remaining_payload, timer_skipped_payload
 from .access_guard import USER_EXCLUDED_ANNOTATION, ensure_active_attempt_access, user_exclusion_annotation
@@ -311,6 +312,8 @@ def _handle_take_exam_post(request, *, attempt, action, is_ajax, return_to):
     if finishing:
         status = "expired" if is_time_up else "submitted"
         attempt.mark_finished(status=status, extra_update_fields=finish_extra_fields)
+        if action == "finish":  # cavabı itən təhvilin təkrarı «rədd edildi» görməsin (autosave tam forma deyil)
+            remember_finish_replay(request, attempt)
         if is_ajax:
             payload = {"success": True, "finished": True}
             if offline_flush:

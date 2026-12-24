@@ -29,6 +29,7 @@ from apps.exams.services.attempt_time_extension import (
     extend_attempt_time,
 )
 from apps.exams.services.session_time_extension import (
+    OPEN_ATTEMPT_STATUSES,
     bulk_summary_message,
     exam_targets,
     extend_exam_attempts_time,
@@ -123,7 +124,8 @@ def exam_supervision_attempt_extra_time(request, slug, attempt_id):
 
 
 def _open_hall_ids(exam) -> set:
-    attempts = list(ExamAttempt.objects.filter(exam=exam, status="in_progress", is_trial=False).only("pk", "room_id"))
+    open_attempts = ExamAttempt.objects.filter(exam=exam, status__in=OPEN_ATTEMPT_STATUSES, is_trial=False)
+    attempts = list(open_attempts.only("pk", "room_id"))
     return hall_attempt_ids(exam, attempts)
 
 

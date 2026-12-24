@@ -45,6 +45,9 @@ SKIP_HALL = "hall"
 
 _CTX = "exams.time_extension"
 
+#: Açıq cəhd: kodlaşdırma imtahanının ilk avtosaxlaması cəhdi ``draft`` edir — tələbə hələ yazır.
+OPEN_ATTEMPT_STATUSES = ("draft", "in_progress")
+
 #: Toplu əlavənin bir əmrdə toxunduğu cəhd tavanı (bir zal/imtahan üçün real hədd onlarla, ən çox yüzlərlə).
 BULK_ATTEMPT_LIMIT = 1000
 
@@ -62,7 +65,7 @@ def _target(attempt_id, *, user=None, ticket_id=None, skip=""):
 def session_targets(session) -> list[dict]:
     """Oturumun DAVAM EDƏN cəhdləri olan biletləri (bilet ``removed`` → ötürülür). Sorğu 1."""
     tickets = (
-        FinalExamTicket.objects.filter(session=session, attempt__status="in_progress", attempt__is_trial=False)
+        FinalExamTicket.objects.filter(session=session, attempt__status__in=OPEN_ATTEMPT_STATUSES, attempt__is_trial=False)
         .select_related("student")
         .order_by("attempt_id")
     )
@@ -85,7 +88,7 @@ def room_targets(room, sessions, *, include_ticketless: bool) -> list[dict]:
     if include_ticketless:
         seen = {target["attempt_id"] for target in targets}
         ticketless = (
-            ExamAttempt.objects.filter(room=room, status="in_progress", is_trial=False, final_tickets__isnull=True)
+            ExamAttempt.objects.filter(room=room, status__in=OPEN_ATTEMPT_STATUSES, is_trial=False, final_tickets__isnull=True)
             .select_related("user")
             .order_by("pk")
         )
@@ -100,7 +103,7 @@ def room_targets(room, sessions, *, include_ticketless: bool) -> list[dict]:
 def exam_targets(exam, *, hall_attempt_ids=frozenset()) -> list[dict]:
     """İmtahanın davam edən (sınaq-keç olmayan) cəhdləri; zaldakılar ``hall`` kimi ötürülür."""
     attempts = (
-        ExamAttempt.objects.filter(exam=exam, status="in_progress", is_trial=False)
+        ExamAttempt.objects.filter(exam=exam, status__in=OPEN_ATTEMPT_STATUSES, is_trial=False)
         .select_related("user")
         .order_by("pk")
     )
@@ -273,6 +276,7 @@ def bulk_summary_message(result: dict) -> str:
 
 
 __all__ = [
+    "OPEN_ATTEMPT_STATUSES",
     "SKIP_CAP",
     "SKIP_EXPIRED",
     "SKIP_FINISHED",

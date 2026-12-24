@@ -15,6 +15,7 @@ Cavab JSON-u (brauzer müqaviləsi):
 """
 
 from django.contrib import messages
+from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.utils import timezone
@@ -35,7 +36,7 @@ from ._autosave_writer import current_writer_state, own_stale_write_allowed, req
 from ._helpers import build_exam_result_url, bump_autosave_revision, remember_autosave_write
 from .access_guard import USER_EXCLUDED_ANNOTATION
 
-#: Uğurlu oflayn tətbiqin izi — cavabı itən eyni sorğunun təkrarı yenidən yazılmır (idempotent uğur).
+#: Cəhdi bağlayan təhvilin (adi «Bitir» və ya oflayn tətbiq) izi — cavabı itən təhvilin təkrarı rədd sayılmır.
 _REPLAY_TTL = 2 * 60 * 60
 
 
@@ -48,8 +49,10 @@ def _replay_key(attempt):
 
 
 def _request_fingerprint(request):
-    writer, seq = request_writer(request)
-    return {"writer": writer, "seq": seq, "base": (request.POST.get("autosave_revision") or "").strip()}
+    """Yazan tab + base revision. ``autosave_seq`` daxil DEYİL: brauzer onu hər göndərişdə (təkrarda da) artırır;
+    təkrar zamanı sahələr kilidlidir, yəni eyni tab + eyni base = eyni məzmun."""
+    writer, _seq = request_writer(request)
+    return {"writer": writer, "base": (request.POST.get("autosave_revision") or "").strip()}
 
 
 def _is_replay(request, attempt):
@@ -63,13 +66,23 @@ def _is_replay(request, attempt):
     return bool(isinstance(done, dict) and fingerprint["writer"] and done == fingerprint)
 
 
-def _remember_replay(request, attempt, fingerprint):
-    from django.core.cache import cache
+def remember_finish_replay(request, attempt):
+    """Cəhdi BAĞLAYAN «finish» sorğusunun izini saxla (writer-siz köhnə formada iz yoxdur).
 
-    try:
-        cache.set(_replay_key(attempt), fingerprint, _REPLAY_TTL)
-    except Exception:  # noqa: BLE001
-        pass
+    Commit-dən SONRA yazılır: tranzaksiya geri qayıdıbsa cavablar yazılmayıb və təkrar uğur sayılmamalıdır."""
+    fingerprint = _request_fingerprint(request)
+    if not fingerprint["writer"]:
+        return
+
+    def _store():
+        from django.core.cache import cache
+
+        try:
+            cache.set(_replay_key(attempt), fingerprint, _REPLAY_TTL)
+        except Exception:  # noqa: BLE001 — keş yoxdursa təkrar adi qaydalarla yoxlanılır
+            pass
+
+    transaction.on_commit(_store)
 
 
 def same_writer_allowed(request, attempt) -> bool:
@@ -129,7 +142,6 @@ def _apply_to_finished_attempt(request, attempt, *, return_to):
         "wrong_count": attempt.wrong_count,
         "autosave_revision": attempt.autosave_revision,
     }
-    fingerprint = _request_fingerprint(request)
     # Deadline yoxlanmır (cəhd artıq vaxta görə bağlıdır); sual taymeri (``question_timer_expired``) qüvvədədir.
     early_response, created_missing = write_posted_answers(
         request,
@@ -148,7 +160,7 @@ def _apply_to_finished_attempt(request, attempt, *, return_to):
     bump_autosave_revision(attempt)
     remember_autosave_write(request, attempt, "finish")
     refinalize_after_late_sync(request, attempt, before=before)
-    _remember_replay(request, attempt, fingerprint)
+    remember_finish_replay(request, attempt)
     return _response(request, attempt, return_to=return_to)
 
 
@@ -177,5 +189,6 @@ __all__ = [
     "finished_attempt_offline_flush",
     "open_attempt_conflict_after_deadline",
     "refuse",
+    "remember_finish_replay",
     "same_writer_allowed",
 ]

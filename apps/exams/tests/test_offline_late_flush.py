@@ -233,8 +233,10 @@ class ExpiredWrittenAttemptTests(_Base):
 
     def test_retry_of_the_same_request_is_an_idempotent_success(self):
         self.expire_by_sweep()
-        first = self.post(base=0, seq=4, **{str(self.q1.id): "bir"})
-        second = self.post(base=0, seq=4, **{str(self.q1.id): "bir"})
+        # Brauzer ``autosave_seq``-i hər göndərişdə artırır (take_exam/writer.js) — təkrar da yeni seq daşıyır.
+        with self.captureOnCommitCallbacks(execute=True):
+            first = self.post(base=0, seq=4, **{str(self.q1.id): "bir"})
+        second = self.post(base=0, seq=5, **{str(self.q1.id): "bir"})
         self.assertTrue(first.json()["offline_synced"])
         self.assertTrue(second.json()["offline_synced"])
         self.attempt.refresh_from_db()
