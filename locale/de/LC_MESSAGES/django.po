@@ -140173,3 +140173,35 @@ msgstr "{n} Einträge sind noch nicht im Journal gespeichert — sie fehlen in d
 msgctxt "registrar.journal_save"
 msgid "%(n)s xana yazılmadı — dərs silinib / passivdir və ya tələbə siyahıdan çıxıb."
 msgstr "%(n)s Zellen wurden nicht gespeichert — die Unterrichtsstunde wurde gelöscht / ist passiv oder die Person ist nicht mehr auf der Liste."
+
+msgctxt "exams.form.exam.error"
+msgid "Bu imtahanı artıq tələbələr yazıb — kateqoriyanı final, midterm və digər növlər arasında dəyişmək olmaz. Lazımdırsa, düzgün kateqoriya ilə yeni imtahan yaradın."
+msgstr "Studierende haben diese Prüfung bereits abgelegt — die Kategorie kann nicht mehr zwischen Final, Midterm und anderen Arten geändert werden. Erstellen Sie bei Bedarf eine neue Prüfung mit der richtigen Kategorie."
+
+msgctxt "exams.subject_change"
+msgid "%(count)d tələbənin balı əl ilə yazılıb, düzəldilib, apellyasiya ilə dəyişib və ya 25%% imtahanına aiddir — ona avtomatik toxunulmaya bilər, köhnə jurnalda özünüz yoxlayın."
+msgstr "Die Punkte von %(count)d Studierenden wurden von Hand eingetragen, korrigiert, durch Einspruch geändert oder gehören zur 25%%-Prüfung — sie werden eventuell nicht automatisch angepasst, prüfen Sie sie selbst im alten Journal."
+
+msgctxt "exams.subject_change"
+msgid "Balına avtomatik toxunulmayan tələbə (əl ilə yazılmış, düzəldilmiş, apellyasiyalı və ya 25%% nəticə): %(n)s. Köhnə jurnalda yoxlayın:"
+msgstr "Studierende, deren Punkte nicht automatisch geändert wurden (von Hand eingetragen, korrigiert, mit Einspruch oder 25%%-Ergebnis): %(n)s. Prüfen Sie im alten Journal:"
+
+msgctxt "exams.subject_change"
+msgid "Nəticələr yeni jurnala köçürülür — yekun saylar imtahan səhifəsindəki tarixçədə görünəcək."
+msgstr "Die Ergebnisse werden in das neue Journal übertragen — die endgültigen Zahlen erscheinen im Verlauf auf der Prüfungsseite."
+
+msgctxt "exams.subject_change"
+msgid "Əl ilə yazılmış, düzəldilmiş və ya apellyasiyalı ballara toxunulmur."
+msgstr "Von Hand eingetragene, korrigierte oder durch Einspruch geänderte Punkte bleiben unverändert."
+
+msgctxt "exams.template.take_exam"
+msgid "İmtahana giriş bağlanıb və ya sessiya bitib — cavablarınız serverə yazılmır. Yazdıqlarınız bu səhifədə saxlanılır. Nəzarətçiyə müraciət edin, sonra səhifəni yeniləyin."
+msgstr "Der Zugang zur Prüfung wurde geschlossen oder die Sitzung ist beendet — Ihre Antworten werden nicht auf dem Server gespeichert. Ihre Eingaben bleiben auf dieser Seite erhalten. Wenden Sie sich an die Aufsicht und laden Sie danach die Seite neu."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda görünməyən %%(n)s tələbənin yazılmamış balı qaralamada qalır"
+msgstr "Nicht gespeicherte Punkte von %%(n)s nicht angezeigten Studierenden bleiben im Entwurf"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Tələbənin 25% təkrar imtahan balı qüvvədədir — əsas imtahana güzəşt yekunu dəyişmir."
+msgstr "Es gilt das Ergebnis der 25%-Wiederholungsprüfung — ein Zuschlag auf die Hauptprüfung ändert das Gesamtergebnis nicht."

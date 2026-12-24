@@ -138280,3 +138280,35 @@ msgstr "{n} entries have not been written to the journal yet — they will not b
 msgctxt "registrar.journal_save"
 msgid "%(n)s xana yazılmadı — dərs silinib / passivdir və ya tələbə siyahıdan çıxıb."
 msgstr "%(n)s cells were not saved — the lesson was deleted / is passive or the student has left the list."
+
+msgctxt "exams.form.exam.error"
+msgid "Bu imtahanı artıq tələbələr yazıb — kateqoriyanı final, midterm və digər növlər arasında dəyişmək olmaz. Lazımdırsa, düzgün kateqoriya ilə yeni imtahan yaradın."
+msgstr "Students have already taken this exam — its category cannot be changed between final, midterm and other types. If needed, create a new exam with the correct category."
+
+msgctxt "exams.subject_change"
+msgid "%(count)d tələbənin balı əl ilə yazılıb, düzəldilib, apellyasiya ilə dəyişib və ya 25%% imtahanına aiddir — ona avtomatik toxunulmaya bilər, köhnə jurnalda özünüz yoxlayın."
+msgstr "The scores of %(count)d students were entered by hand, corrected, changed by appeal or belong to the 25%% exam — they may not be moved automatically, so check them in the old journal yourself."
+
+msgctxt "exams.subject_change"
+msgid "Balına avtomatik toxunulmayan tələbə (əl ilə yazılmış, düzəldilmiş, apellyasiyalı və ya 25%% nəticə): %(n)s. Köhnə jurnalda yoxlayın:"
+msgstr "Students whose score was not changed automatically (entered by hand, corrected, appealed or a 25%% result): %(n)s. Check them in the old journal:"
+
+msgctxt "exams.subject_change"
+msgid "Nəticələr yeni jurnala köçürülür — yekun saylar imtahan səhifəsindəki tarixçədə görünəcək."
+msgstr "Results are being moved to the new journal — the final counts will appear in the history on the exam page."
+
+msgctxt "exams.subject_change"
+msgid "Əl ilə yazılmış, düzəldilmiş və ya apellyasiyalı ballara toxunulmur."
+msgstr "Scores entered by hand, corrected or changed by appeal are not touched."
+
+msgctxt "exams.template.take_exam"
+msgid "İmtahana giriş bağlanıb və ya sessiya bitib — cavablarınız serverə yazılmır. Yazdıqlarınız bu səhifədə saxlanılır. Nəzarətçiyə müraciət edin, sonra səhifəni yeniləyin."
+msgstr "Access to the exam has been closed or your session has ended — your answers are not reaching the server. What you wrote is kept on this page. Contact the invigilator, then reload the page."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda görünməyən %%(n)s tələbənin yazılmamış balı qaralamada qalır"
+msgstr "Unsaved scores of %%(n)s students not shown in the list stay in the draft"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Tələbənin 25% təkrar imtahan balı qüvvədədir — əsas imtahana güzəşt yekunu dəyişmir."
+msgstr "The student's 25% retake score is the one that counts — a concession on the main exam does not change the total."

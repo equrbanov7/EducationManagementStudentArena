@@ -13,7 +13,7 @@ from apps.registrar import exam_score_entry as service
 from apps.registrar import finals
 from apps.registrar.exam_score_appeal import attach_row
 from apps.registrar.exam_score_ledger import ScoreSplit, reconcile, split_history
-from apps.registrar.models import CorrectionReason, FinalGrade, ResitRecord, ResitStatus
+from apps.registrar.models import CorrectionReason, ResitRecord, ResitStatus
 from apps.registrar.tests.test_exam_score_assessment_2026_10_25 import _MEDIA, MidtermPeriodFixture, _pdf
 from apps.registrar.tests.test_exam_score_concession_2026_12_08 import FINAL, _Helpers
 from core.rls import bypass_rls
@@ -42,7 +42,12 @@ class BrokenChainTest(SimpleTestCase):
         self._check([_row("appeal", 35, 40), _row("initial", None, 10)], 35, 40, 0)
 
     def test_unbroken_history_is_unchanged(self):
-        rows = [_row("concession", 40, 42), _row("appeal", 35, 40), _row("correction", 10, 35), _row("initial", None, 10)]
+        rows = [
+            _row("concession", 40, 42),
+            _row("appeal", 35, 40),
+            _row("correction", 10, 35),
+            _row("initial", None, 10),
+        ]
         self._check(rows, 35, 40, 2)
         self._check([_row("appeal", 40, 44), _row("appeal", 35, 40), _row("initial", None, 35)], 35, 44, 0)
 

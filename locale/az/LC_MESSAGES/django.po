@@ -137393,3 +137393,35 @@ msgstr "{n} qeyd hələ jurnala yazılmayıb — faylda olmayacaq. Yenə də yü
 msgctxt "registrar.journal_save"
 msgid "%(n)s xana yazılmadı — dərs silinib / passivdir və ya tələbə siyahıdan çıxıb."
 msgstr "%(n)s xana yazılmadı — dərs silinib / passivdir və ya tələbə siyahıdan çıxıb."
+
+msgctxt "exams.form.exam.error"
+msgid "Bu imtahanı artıq tələbələr yazıb — kateqoriyanı final, midterm və digər növlər arasında dəyişmək olmaz. Lazımdırsa, düzgün kateqoriya ilə yeni imtahan yaradın."
+msgstr "Bu imtahanı artıq tələbələr yazıb — kateqoriyanı final, midterm və digər növlər arasında dəyişmək olmaz. Lazımdırsa, düzgün kateqoriya ilə yeni imtahan yaradın."
+
+msgctxt "exams.subject_change"
+msgid "%(count)d tələbənin balı əl ilə yazılıb, düzəldilib, apellyasiya ilə dəyişib və ya 25%% imtahanına aiddir — ona avtomatik toxunulmaya bilər, köhnə jurnalda özünüz yoxlayın."
+msgstr "%(count)d tələbənin balı əl ilə yazılıb, düzəldilib, apellyasiya ilə dəyişib və ya 25%% imtahanına aiddir — ona avtomatik toxunulmaya bilər, köhnə jurnalda özünüz yoxlayın."
+
+msgctxt "exams.subject_change"
+msgid "Balına avtomatik toxunulmayan tələbə (əl ilə yazılmış, düzəldilmiş, apellyasiyalı və ya 25%% nəticə): %(n)s. Köhnə jurnalda yoxlayın:"
+msgstr "Balına avtomatik toxunulmayan tələbə (əl ilə yazılmış, düzəldilmiş, apellyasiyalı və ya 25%% nəticə): %(n)s. Köhnə jurnalda yoxlayın:"
+
+msgctxt "exams.subject_change"
+msgid "Nəticələr yeni jurnala köçürülür — yekun saylar imtahan səhifəsindəki tarixçədə görünəcək."
+msgstr "Nəticələr yeni jurnala köçürülür — yekun saylar imtahan səhifəsindəki tarixçədə görünəcək."
+
+msgctxt "exams.subject_change"
+msgid "Əl ilə yazılmış, düzəldilmiş və ya apellyasiyalı ballara toxunulmur."
+msgstr "Əl ilə yazılmış, düzəldilmiş və ya apellyasiyalı ballara toxunulmur."
+
+msgctxt "exams.template.take_exam"
+msgid "İmtahana giriş bağlanıb və ya sessiya bitib — cavablarınız serverə yazılmır. Yazdıqlarınız bu səhifədə saxlanılır. Nəzarətçiyə müraciət edin, sonra səhifəni yeniləyin."
+msgstr "İmtahana giriş bağlanıb və ya sessiya bitib — cavablarınız serverə yazılmır. Yazdıqlarınız bu səhifədə saxlanılır. Nəzarətçiyə müraciət edin, sonra səhifəni yeniləyin."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda görünməyən %%(n)s tələbənin yazılmamış balı qaralamada qalır"
+msgstr "Siyahıda görünməyən %%(n)s tələbənin yazılmamış balı qaralamada qalır"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Tələbənin 25% təkrar imtahan balı qüvvədədir — əsas imtahana güzəşt yekunu dəyişmir."
+msgstr "Tələbənin 25% təkrar imtahan balı qüvvədədir — əsas imtahana güzəşt yekunu dəyişmir."

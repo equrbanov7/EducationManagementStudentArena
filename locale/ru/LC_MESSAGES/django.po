@@ -138502,3 +138502,35 @@ msgstr "{n} записей ещё не внесены в журнал — в ф�
 msgctxt "registrar.journal_save"
 msgid "%(n)s xana yazılmadı — dərs silinib / passivdir və ya tələbə siyahıdan çıxıb."
 msgstr "%(n)s ячеек не сохранено — занятие удалено / пассивно или студент исключён из списка."
+
+msgctxt "exams.form.exam.error"
+msgid "Bu imtahanı artıq tələbələr yazıb — kateqoriyanı final, midterm və digər növlər arasında dəyişmək olmaz. Lazımdırsa, düzgün kateqoriya ilə yeni imtahan yaradın."
+msgstr "Студенты уже сдавали этот экзамен — менять категорию между финалом, мидтермом и другими видами нельзя. При необходимости создайте новый экзамен с правильной категорией."
+
+msgctxt "exams.subject_change"
+msgid "%(count)d tələbənin balı əl ilə yazılıb, düzəldilib, apellyasiya ilə dəyişib və ya 25%% imtahanına aiddir — ona avtomatik toxunulmaya bilər, köhnə jurnalda özünüz yoxlayın."
+msgstr "Баллы %(count)d студентов введены вручную, исправлены, изменены апелляцией или относятся к экзамену 25%% — автоматически они могут не измениться, проверьте их в старом журнале сами."
+
+msgctxt "exams.subject_change"
+msgid "Balına avtomatik toxunulmayan tələbə (əl ilə yazılmış, düzəldilmiş, apellyasiyalı və ya 25%% nəticə): %(n)s. Köhnə jurnalda yoxlayın:"
+msgstr "Студенты, чей балл не изменён автоматически (введён вручную, исправлен, после апелляции или результат 25%%): %(n)s. Проверьте в старом журнале:"
+
+msgctxt "exams.subject_change"
+msgid "Nəticələr yeni jurnala köçürülür — yekun saylar imtahan səhifəsindəki tarixçədə görünəcək."
+msgstr "Результаты переносятся в новый журнал — итоговые числа появятся в истории на странице экзамена."
+
+msgctxt "exams.subject_change"
+msgid "Əl ilə yazılmış, düzəldilmiş və ya apellyasiyalı ballara toxunulmur."
+msgstr "Баллы, введённые вручную, исправленные или изменённые апелляцией, не затрагиваются."
+
+msgctxt "exams.template.take_exam"
+msgid "İmtahana giriş bağlanıb və ya sessiya bitib — cavablarınız serverə yazılmır. Yazdıqlarınız bu səhifədə saxlanılır. Nəzarətçiyə müraciət edin, sonra səhifəni yeniləyin."
+msgstr "Доступ к экзамену закрыт или сессия завершена — ответы не записываются на сервер. Написанное сохраняется на этой странице. Обратитесь к наблюдателю, затем обновите страницу."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Siyahıda görünməyən %%(n)s tələbənin yazılmamış balı qaralamada qalır"
+msgstr "Несохранённые баллы %%(n)s студентов, не показанных в списке, остаются в черновике"
+
+msgctxt "registrar.exam_score_entry"
+msgid "Tələbənin 25% təkrar imtahan balı qüvvədədir — əsas imtahana güzəşt yekunu dəyişmir."
+msgstr "Действует балл пересдачи 25% — уступка по основному экзамену не меняет итог."
