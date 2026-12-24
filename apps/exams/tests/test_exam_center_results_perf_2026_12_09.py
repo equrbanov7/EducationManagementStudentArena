@@ -160,6 +160,7 @@ _PREVIOUS_ROW_KEYS = {
     "exam", "appeal", "appeal_delta", "total", "letter", "status", "reason", "status_label", "resit",
     "entry_base", "main_exam", "con_entry", "con_exam", "concession", "resit_score", "resit_appeal",
     "resit_appeal_delta", "total_before",
+    "con_resit",  # 25 % balına güzəşt (2026-12-24)
 }  # fmt: skip
 
 

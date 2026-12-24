@@ -12,6 +12,7 @@ Nəyi qoruyur
 
 from __future__ import annotations
 
+import re
 from unittest import mock
 
 from django.db import connection
@@ -160,6 +161,7 @@ class JournalYekunMemoTest(TestCase):
             plain_ctx, plain = self._get()
         self.assertLess(len(ctx.captured_queries), len(plain_ctx.captured_queries))
         strip = lambda html: "\n".join(  # noqa: E731
-            line for line in html.decode().splitlines() if "csrf" not in line.lower() and "nonce" not in line
+            re.sub(r"\b1\d{9}(?:\d{3})?\b", "<an>", line)  # serverin indiki anı (saniyə / ms) iki sorğuda fərqlidir
+            for line in html.decode().splitlines() if "csrf" not in line.lower() and "nonce" not in line
         )
         self.assertEqual(strip(resp.content), strip(plain.content))
