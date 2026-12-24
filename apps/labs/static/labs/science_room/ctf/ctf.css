@@ -73,7 +73,9 @@
 .cf-input { flex: 1; min-width: 9rem; min-height: 2.3rem; padding: .35rem .75rem; border: 1px solid #4c5a67; border-radius: .55rem; background: #0b0f12; color: var(--cf-ink); font: .88rem var(--cf-mono); }
 .cf-input::placeholder { color: #8493a0; }
 .cf-reply { display: grid; gap: .6rem; padding-top: 1rem; border-top: 1px solid var(--cf-line); }
-.cf-reply h4 { font-size: .95rem; }
+.cf-app h3 { font-weight: 750; }
+.cf-app :is(h4, h5) { font-size: .95rem; font-weight: 700; }
+.cf-app .cf-web-screen h5 { font-size: 1.15rem; }
 .cf-answer { display: flex; flex-wrap: wrap; gap: .5rem; max-width: 38rem; }
 .cf-status:empty { display: none; }
 .cf-hints { display: grid; gap: .4rem; padding-left: 1.3rem; max-width: 68ch; }
@@ -96,7 +98,6 @@
 .cf-web-host { font: .85rem var(--cf-mono); color: var(--cf-muted); }
 .cf-web-screen { display: grid; gap: .6rem; align-content: start; justify-items: start; min-height: 13rem; padding: 1rem 1.1rem; border-radius: .5rem; background: #fdfdfb; color: #1c2329; }
 .cf-web-screen.is-plain { background: #0b0f12; color: var(--cf-ink); }
-.cf-web-screen h5 { font-size: 1.15rem; }
 .cf-web-screen pre { width: 100%; font: .84rem/1.6 var(--cf-mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .cf-app button.cf-web-link { padding: 0; border: 0; background: none; color: #1a4fb4; text-decoration: underline; cursor: pointer; }
 .cf-web-form { display: grid; gap: .5rem; width: min(100%, 22rem); }
@@ -107,13 +108,14 @@
 .cf-cookie textarea { width: 100%; padding: .5rem; border: 1px solid #4c5a67; border-radius: .4rem; background: #181e24; color: var(--cf-ink); font: .85rem/1.5 var(--cf-mono); }
 
 @media (max-width: 1180px) {
-    .cf-app { grid-template-columns: 14rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-    .cf-side { grid-row: 1 / 3; }
-    .cf-tools { grid-column: 2; max-height: 19rem; border-left: 0; border-top: 1px solid var(--cf-line); }
+    /* alətlər şərtin altına düşür və sağ tərəf bütöv sürüşür — şərt heç vaxt dar zolağa sıxılmır */
+    .cf-app { grid-template: max-content max-content / 14rem minmax(0, 1fr); align-content: start; overflow: auto; background: linear-gradient(90deg, var(--cf-panel) 14rem, var(--cf-bg) 14rem); }
+    .cf-side { grid-row: 1 / 3; position: sticky; top: 0; align-self: start; border-right: 0; }
+    .cf-main { overflow: visible; }
+    .cf-tools { grid-column: 2; border-left: 0; border-top: 1px solid var(--cf-line); overflow: visible; }
 }
 @media (max-width: 760px) {
-    .cf-app { display: block; overflow: auto; }
-    .cf-side { border-right: 0; border-bottom: 1px solid var(--cf-line); }
-    .cf-main { overflow: visible; padding: 1rem .9rem; }
-    .cf-tools { max-height: none; }
+    .cf-app { display: block; background: var(--cf-bg); }
+    .cf-side { position: static; border-bottom: 1px solid var(--cf-line); }
+    .cf-main { padding: 1rem .9rem; }
 }

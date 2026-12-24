@@ -1,7 +1,7 @@
 /* Kod otağı (2026-12-25): solda tapşırıq, sağda redaktor + giriş / nəticə. Bütün siniflər .cl-app daxilindədir. */
 .cl-app {
     --cl-line: #d9e2ec; --cl-ink: #14202e; --cl-muted: #55677c; --cl-accent: #1d6f5c; --cl-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    position: absolute; inset: 0; container: cl / size; display: grid; grid-template-columns: minmax(17rem, 23rem) minmax(0, 1fr);
+    position: absolute; inset: 0; display: grid; grid-template-columns: minmax(17rem, 23rem) minmax(0, 1fr);
     background: #f5f8fb; color: var(--cl-ink); text-align: left; font-size: .92rem; line-height: 1.5; overflow: hidden;
 }
 .cl-app.is-free { grid-template-columns: minmax(0, 1fr); }
@@ -21,7 +21,7 @@
 .cl-level i { width: .42rem; height: .42rem; border-radius: 50%; background: #cfd9e4; }
 .cl-level i.is-on { background: #d97706; }
 .cl-statement { display: grid; gap: .7rem; align-content: start; padding: 1rem; overflow: auto; min-height: 0; }
-.cl-statement h3 { font-size: 1.05rem; }
+.cl-statement h3 { font-size: 1.05rem; font-weight: 750; }
 .cl-statement dl { display: grid; gap: .1rem; }
 .cl-statement dt { font-weight: 700; font-size: .82rem; color: var(--cl-muted); }
 .cl-statement dd + dt { margin-top: .4rem; }
@@ -63,9 +63,6 @@
 .cl-status small { font-weight: 500; color: var(--cl-muted); }
 .cl-hint { color: var(--cl-muted); }
 .cl-app.is-busy .cl-output { opacity: .7; }
-@container cl (max-width: 60rem) {
-    .cl-side { grid-template-rows: auto auto; overflow: auto; }
-}
 @media (max-width: 860px) {
     .cl-app { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; overflow: auto; align-content: start; }
     .cl-side { border-right: 0; border-bottom: 1px solid var(--cl-line); overflow: visible; }

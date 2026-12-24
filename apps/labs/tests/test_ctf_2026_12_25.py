@@ -175,7 +175,9 @@ class CtfSolutionTests(SimpleTestCase):
             return f"{hits[0]['dst']}:{hits[0]['info'].split()[0]}"
 
         def leak(c, u):
-            names = {re.search(r"([0-9a-f]+)\.(\d+)\.yenileme", r["info"]) for r in rows(c, u) if "yenileme" in r["info"]}
+            names = {
+                re.search(r"([0-9a-f]+)\.(\d+)\.yenileme", r["info"]) for r in rows(c, u) if "yenileme" in r["info"]
+            }
             parts = {int(m.group(2)): m.group(1) for m in names}
             return bytes.fromhex("".join(parts[k] for k in sorted(parts))).decode()
 

@@ -137830,3 +137830,191 @@ msgstr "İmtahanınız dayandırıldı — nəticəniz 0 bal"
 msgctxt "exams.zero_result"
 msgid "«{exam}» imtahanı qayda pozuntularına görə kilidləndi və davam icazəsi verilmədən bağlandı, ona görə balınız 0-dır."
 msgstr "«{exam}» imtahanı qayda pozuntularına görə kilidləndi və davam icazəsi verilmədən bağlandı, ona görə balınız 0-dır."
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriya otağı"
+msgstr "Laboratoriya otağı"
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriyada kod işlətmək"
+msgstr "Laboratoriyada kod işlətmək"
+
+msgctxt "core.runtime_settings"
+msgid "Kod otağında yazılan proqramlar imtahanın icra serverində, ayrıca aşağı limitlə işləyir və kod imtahanı gedəndə özü dayanır. Söndürüləndə «İşlət» və «Yoxla» heç kimdə işləmir; yazılmış kodlar və irəliləyiş qalır."
+msgstr "Kod otağında yazılan proqramlar imtahanın icra serverində, ayrıca aşağı limitlə işləyir və kod imtahanı gedəndə özü dayanır. Söndürüləndə «İşlət» və «Yoxla» heç kimdə işləmir; yazılmış kodlar və irəliləyiş qalır."
+
+msgctxt "labs.science_room"
+msgid "Kod"
+msgstr "Kod"
+
+msgctxt "labs.science_room"
+msgid "Kod otağı"
+msgstr "Kod otağı"
+
+msgctxt "labs.science_room"
+msgid "CTF otağı"
+msgstr "CTF otağı"
+
+msgctxt "labs.science_room"
+msgid "Kod otağına daxil oldunuz"
+msgstr "Kod otağına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "CTF otağına daxil oldunuz"
+msgstr "CTF otağına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Redaktor, icra və avtomatik yoxlanan tapşırıqlar"
+msgstr "Redaktor, icra və avtomatik yoxlanan tapşırıqlar"
+
+msgctxt "labs.science_room"
+msgid "Kriptoqrafiya, steqanoqrafiya, veb, paketlər və məntiq tapmacaları"
+msgstr "Kriptoqrafiya, steqanoqrafiya, veb, paketlər və məntiq tapmacaları"
+
+msgctxt "labs.science_room"
+msgid "Sərbəst kod"
+msgstr "Sərbəst kod"
+
+msgctxt "labs.science_room"
+msgid "Python, JavaScript, C++ və ya Java-da kod yazın, giriş verin və nəticəyə dərhal baxın."
+msgstr "Python, JavaScript, C++ və ya Java-da kod yazın, giriş verin və nəticəyə dərhal baxın."
+
+msgctxt "labs.science_room"
+msgid "Kod: ilk addımlar"
+msgstr "Kod: ilk addımlar"
+
+msgctxt "labs.science_room"
+msgid "Giriş oxuyun, hesablayın, şərt və dövr qurun: altı qısa tapşırıq avtomatik yoxlanılır."
+msgstr "Giriş oxuyun, hesablayın, şərt və dövr qurun: altı qısa tapşırıq avtomatik yoxlanılır."
+
+msgctxt "labs.science_room"
+msgid "Kod: sətirlər və siyahılar"
+msgstr "Kod: sətirlər və siyahılar"
+
+msgctxt "labs.science_room"
+msgid "FizzBuzz, palindrom, sadə ədəd, sıralama və söz sayma: dövrləri məlumatla birləşdirin."
+msgstr "FizzBuzz, palindrom, sadə ədəd, sıralama və söz sayma: dövrləri məlumatla birləşdirin."
+
+msgctxt "labs.science_room"
+msgid "Kod: alqoritmlər"
+msgstr "Kod: alqoritmlər"
+
+msgctxt "labs.science_room"
+msgid "Stek, şifr, dinamik proqramlaşdırma və labirintdə ən qısa yol: sürətli həll düşünün."
+msgstr "Stek, şifr, dinamik proqramlaşdırma və labirintdə ən qısa yol: sürətli həll düşünün."
+
+msgctxt "labs.science_room"
+msgid "Kriptoqrafiya"
+msgstr "Kriptoqrafiya"
+
+msgctxt "labs.science_room"
+msgid "Sezar, Vijener, XOR, Base64 və kiçik RSA: şifri sındırın və onun niyə zəif olduğunu anlayın."
+msgstr "Sezar, Vijener, XOR, Base64 və kiçik RSA: şifri sındırın və onun niyə zəif olduğunu anlayın."
+
+msgctxt "labs.science_room"
+msgid "Steqanoqrafiya"
+msgstr "Steqanoqrafiya"
+
+msgctxt "labs.science_room"
+msgid "Şəklin və adi mətnin içində gizlədilmiş mesajı tapın: metadata, rəng bitləri, görünməz simvollar."
+msgstr "Şəklin və adi mətnin içində gizlədilmiş mesajı tapın: metadata, rəng bitləri, görünməz simvollar."
+
+msgctxt "labs.science_room"
+msgid "Veb təhlükəsizlik"
+msgstr "Veb təhlükəsizlik"
+
+msgctxt "labs.science_room"
+msgid "Uydurma saytlarda tipik səhvləri tapın: açıq fayl, icazə yoxlaması, kuki və SQL sorğusu."
+msgstr "Uydurma saytlarda tipik səhvləri tapın: açıq fayl, icazə yoxlaması, kuki və SQL sorğusu."
+
+msgctxt "labs.science_room"
+msgid "Rəqəmsal ekspertiza"
+msgstr "Rəqəmsal ekspertiza"
+
+msgctxt "labs.science_room"
+msgid "Zədəli faylı bərpa edin, server jurnalında hücumun izini və şəklin arxasındakı arxivi tapın."
+msgstr "Zədəli faylı bərpa edin, server jurnalında hücumun izini və şəklin arxasındakı arxivi tapın."
+
+msgctxt "labs.science_room"
+msgid "Şəbəkə paketləri"
+msgstr "Şəbəkə paketləri"
+
+msgctxt "labs.science_room"
+msgid "Tutulmuş paketləri oxuyun: açıq parol, port yoxlaması və DNS ilə sızan məlumat."
+msgstr "Tutulmuş paketləri oxuyun: açıq parol, port yoxlaması və DNS ilə sızan məlumat."
+
+msgctxt "labs.science_room"
+msgid "Tərs mühəndislik"
+msgstr "Tərs mühəndislik"
+
+msgctxt "labs.science_room"
+msgid "Kiçik proqramın kodunu geriyə oxuyun və onun qəbul etdiyi açarı hesablayın."
+msgstr "Kiçik proqramın kodunu geriyə oxuyun və onun qəbul etdiyi açarı hesablayın."
+
+msgctxt "labs.science_room"
+msgid "Məntiq"
+msgstr "Məntiq"
+
+msgctxt "labs.science_room"
+msgid "Lampaların dili, seyfin kodu və on açar: xüsusi bilik lazım deyil, diqqət və ardıcıllıq bəsdir."
+msgstr "Lampaların dili, seyfin kodu və on açar: xüsusi bilik lazım deyil, diqqət və ardıcıllıq bəsdir."
+
+msgctxt "labs.science_room"
+msgid "Belə tapşırıq yoxdur."
+msgstr "Belə tapşırıq yoxdur."
+
+msgctxt "labs.science_room"
+msgid "Cavabı yazın."
+msgstr "Cavabı yazın."
+
+msgctxt "labs.science_room"
+msgid "Əvvəlcə kod yazın."
+msgstr "Əvvəlcə kod yazın."
+
+msgctxt "labs.science_room"
+msgid "Bu proqramlaşdırma dili dəstəklənmir."
+msgstr "Bu proqramlaşdırma dili dəstəklənmir."
+
+msgctxt "labs.science_room"
+msgid "Kod çox uzundur. Laboratoriyada 20 KB-a qədər kod işləyir."
+msgstr "Kod çox uzundur. Laboratoriyada 20 KB-a qədər kod işləyir."
+
+msgctxt "labs.science_room"
+msgid "Giriş məlumatı çox uzundur (ən çox 8 KB)."
+msgstr "Giriş məlumatı çox uzundur (ən çox 8 KB)."
+
+msgctxt "labs.science_room"
+msgid "Açıq imtahanınız var. Laboratoriyada kodu imtahandan sonra işlədə bilərsiniz."
+msgstr "Açıq imtahanınız var. Laboratoriyada kodu imtahandan sonra işlədə bilərsiniz."
+
+msgctxt "labs.science_room"
+msgid "Hazırda kod imtahanı gedir, ona görə laboratoriyada kod işlətmək müvəqqəti dayandırılıb."
+msgstr "Hazırda kod imtahanı gedir, ona görə laboratoriyada kod işlətmək müvəqqəti dayandırılıb."
+
+msgctxt "labs.science_room"
+msgid "Kod işlətmək hazırda söndürülüb. Kodunuzu yazıb saxlaya bilərsiniz."
+msgstr "Kod işlətmək hazırda söndürülüb. Kodunuzu yazıb saxlaya bilərsiniz."
+
+msgctxt "labs.science_room"
+msgid "Kod icra serveri hazırda əlçatan deyil. Kodunuz saxlanılıb, sonra yoxlayın."
+msgstr "Kod icra serveri hazırda əlçatan deyil. Kodunuz saxlanılıb, sonra yoxlayın."
+
+msgctxt "labs.science_room"
+msgid "İcra serveri məşğuldur. Bir neçə saniyədən sonra yenidən yoxlayın."
+msgstr "İcra serveri məşğuldur. Bir neçə saniyədən sonra yenidən yoxlayın."
+
+msgctxt "labs.science_room"
+msgid "Əvvəlki icra hələ bitməyib. Bitməsini gözləyin."
+msgstr "Əvvəlki icra hələ bitməyib. Bitməsini gözləyin."
+
+msgctxt "labs.science_room"
+msgid "Çox tez-tez işlədirsiniz. Bir az gözləyib yenidən yoxlayın."
+msgstr "Çox tez-tez işlədirsiniz. Bir az gözləyib yenidən yoxlayın."
+
+msgctxt "labs.science_room"
+msgid "Bu gün üçün kod işlətmə limiti dolub. Sabah davam edin."
+msgstr "Bu gün üçün kod işlətmə limiti dolub. Sabah davam edin."
+
+msgctxt "labs.science_room"
+msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
+msgstr "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."

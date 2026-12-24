@@ -43,8 +43,12 @@ class ScienceRoomTemplatesTests(SimpleTestCase):
         """Lobbi irəliləyişi sarğıdakı siyahıdan, yoxlama serverdən gəlir — ikisi ayrılsa tapşırıq bağlanmır."""
         from apps.labs.science import code_tasks, ctf
 
-        expected = {f"code_{key}": [(t.id, t.title) for t in code_tasks.TASKS if t.set == key] for key in code_tasks.SETS}
-        expected |= {f"ctf_{key}": [(c.id, c.title) for c in ctf.CHALLENGES if c.category == key] for key in ctf.CATEGORIES}
+        expected = {
+            f"code_{key}": [(t.id, t.title) for t in code_tasks.TASKS if t.set == key] for key in code_tasks.SETS
+        }
+        expected |= {
+            f"ctf_{key}": [(c.id, c.title) for c in ctf.CHALLENGES if c.category == key] for key in ctf.CATEGORIES
+        }
         expected["code_free"] = []
         for card_id, tasks in expected.items():
             with self.subTest(card=card_id):
