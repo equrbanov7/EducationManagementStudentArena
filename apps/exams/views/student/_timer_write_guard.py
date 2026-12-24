@@ -72,4 +72,9 @@ def exam_remaining_payload(attempt) -> dict:
     return {"remaining_seconds": max(0, int((deadline - timezone.now()).total_seconds()))}
 
 
-__all__ = ["exam_remaining_payload", "reject_unstarted_timed_write", "timer_skipped_payload"]
+def time_payload(attempt) -> dict:
+    """Əlavə vaxtın CƏMİ + qalan vaxt — brauzer taymeri səhifə yenilənmədən düzəlir (praktiki imtahan, 2026-12-24)."""
+    return {"extra_time_seconds": attempt.extra_time_seconds, **exam_remaining_payload(attempt)}
+
+
+__all__ = ["exam_remaining_payload", "reject_unstarted_timed_write", "time_payload", "timer_skipped_payload"]

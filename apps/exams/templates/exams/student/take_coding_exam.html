@@ -399,6 +399,7 @@ KLASSİK skriptdir — deferred `coding_exam.entry.js` modulundan əvvəl
     "runUrl": "{{ run_url|escapejs }}",
     "submitUrl": "{{ submit_url|escapejs }}",
     "resultUrl": "{{ result_url|escapejs }}",
+    "timeUrl": "{% url 'exams:supervision_status_api' attempt.id %}?time=1",
     "csrfToken": "{{ csrf_token }}",
     "cspNonce": "{{ request.csp_nonce|escapejs }}",
     "examId": "{{ exam.id }}",
@@ -416,6 +417,7 @@ KLASSİK skriptdir — deferred `coding_exam.entry.js` modulundan əvvəl
         "submitting": "{% filter escapejs %}{% trans 'Submitting...' context 'exams.template.coding_exam' %}{% endfilter %}",
         "submitSuccess": "{% filter escapejs %}{% trans 'Submission successful' context 'exams.template.coding_exam' %}{% endfilter %}",
         "timeOver": "{% filter escapejs %}{% trans 'Time is over' context 'exams.template.coding_exam' %}{% endfilter %}",
+        "timeExtended": "{% filter escapejs %}{% trans 'Sizə %(minutes)s dəqiqə əlavə vaxt verildi.' context 'exams.time_extension' %}{% endfilter %}",
         "passed": "{% filter escapejs %}{% trans 'Passed' context 'exams.template.coding_exam' %}{% endfilter %}",
         "failed": "{% filter escapejs %}{% trans 'Failed' context 'exams.template.coding_exam' %}{% endfilter %}",
         "mainFile": "{% filter escapejs %}{% trans 'Main File' context 'exams.template.coding_exam' %}{% endfilter %}",
@@ -479,7 +481,7 @@ KLASSİK skriptdir — deferred `coding_exam.entry.js` modulundan əvvəl
     <script src="{% static 'vendor/codemirror/addon/search/searchcursor.js' %}"></script>
     <script src="{% static 'exams/js/exam_time_warning.js' %}"></script>
     <script src="{% static 'exams/js/take_exam/identity_photo.js' %}?v=20261013-idcard"></script>
-    <script type="module" src="{% static 'exams/js/coding_exam/coding_exam.entry.js' %}?v=20261220-1"></script>
+    <script type="module" src="{% static 'exams/js/coding_exam/coding_exam.entry.js' %}?v=20261224-1"></script>
     {% if exam_supervision_enabled %}
         {{ supervision.config|json_script:"supervision-config-data" }}
         {% comment %}Nəzarət (supervision) konfiqi/i18n-i inline nonce skriptdən xarici

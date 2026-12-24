@@ -17,6 +17,7 @@ export function installApi(ctx) {
                     error.payload = body;
                     throw error;
                 }
+                if (ctx.applyServerTime) ctx.applyServerTime(body); // qalan vaxt / əlavə vaxt (time_sync.js)
                 return body;
             });
         });

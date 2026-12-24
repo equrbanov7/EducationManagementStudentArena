@@ -179,6 +179,15 @@ def _status_json_response(request, payload):
     return response
 
 
+def _time_fields(request, attempt) -> dict:
+    """Əlavə vaxtın cəmi; ``?time=1`` (praktiki imtahan, 2026-12-24) — qalan vaxt da (ETag onunla dəyişir)."""
+    if request.GET.get("time"):
+        from apps.exams.views.student._timer_write_guard import time_payload
+
+        return time_payload(attempt)
+    return {"extra_time_seconds": attempt.extra_time_seconds}
+
+
 @login_required
 @require_GET
 @never_cache
@@ -220,7 +229,7 @@ def supervision_status_api(request, attempt_id):
         )
     if not exam_supervision_enabled():
         payload = disabled_supervision_status(attempt)
-        payload["extra_time_seconds"] = attempt.extra_time_seconds
+        payload.update(_time_fields(request, attempt))
         return _status_json_response(request, payload)
 
     is_manual_lock = bool(attempt.supervision_manual_lock and attempt.supervision_status == "locked")
@@ -231,5 +240,5 @@ def supervision_status_api(request, attempt_id):
     status["is_finished"] = attempt.is_finished
     status["attempt_status"] = attempt.status
     # Sahib 2026-11-17: fərdi əlavə vaxtın CƏMİ (ETag-sabit) — brauzer artımı öz deadline-ına əlavə edir.
-    status["extra_time_seconds"] = attempt.extra_time_seconds
+    status.update(_time_fields(request, attempt))
     return _status_json_response(request, status)

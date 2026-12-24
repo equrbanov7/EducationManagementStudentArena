@@ -12,6 +12,11 @@ export function createCountdown(options) {
         return Math.max(0, Math.ceil((deadlineMs - now()) / 1000));
     }
 
+    function begin() {
+        timerId = (options.setInterval || window.setInterval)(tick, 1000);
+        tick();
+    }
+
     function tick() {
         if (done) {
             return;
@@ -28,10 +33,7 @@ export function createCountdown(options) {
     }
 
     return {
-        start: function () {
-            timerId = (options.setInterval || window.setInterval)(tick, 1000);
-            tick();
-        },
+        start: begin,
         tick: tick,
         remaining: remaining,
         isDone: function () { return done; },
@@ -41,6 +43,22 @@ export function createCountdown(options) {
                 deadlineMs += seconds * 1000;
                 tick();
             }
+        },
+        // 2026-12-24: serverin dediyi QALAN vaxt (hər iki istiqamətdə). 00:00-a çatmış taymer də yenidən işləyir —
+        // əlavə vaxt son saniyədə verilə bilər. 2 saniyəyədək fərq şəbəkə gecikməsidir, taymer titrəmir.
+        sync: function (seconds) {
+            var left = parseInt(seconds, 10);
+            if (isNaN(left) || (done ? left <= 0 : Math.abs(left - remaining()) <= 2)) {
+                return false;
+            }
+            deadlineMs = now() + Math.max(0, left) * 1000;
+            if (done) {
+                done = false;
+                begin();
+            } else {
+                tick();
+            }
+            return true;
         }
     };
 }

@@ -35,6 +35,7 @@ from ._coding_payload import _submission_payload
 from ._final_device import final_device_guarded
 from ._helpers import build_exam_result_url, current_return_to, ensure_student_exam_tenant_context
 from ._supervision_lock import supervision_locked_json
+from ._timer_write_guard import time_payload
 from .access_guard import ensure_active_attempt_access
 
 
@@ -409,7 +410,7 @@ def coding_autosave(request, slug, attempt_id):
         attempt.status = "draft"
         attempt.save(update_fields=["status"])
     record_autosave("success")
-    return JsonResponse({"success": True, "submission": _submission_payload(submission)})
+    return JsonResponse({"success": True, "submission": _submission_payload(submission), **time_payload(attempt)})
 
 
 @login_required
@@ -472,7 +473,8 @@ def coding_run(request, slug, attempt_id):
             "updated_at",
         ]
     )
-    return JsonResponse({"success": True, "submission": _submission_payload(submission)})
+    attempt.refresh_from_db(fields=["extra_time_seconds"])  # icra uzun çəkə bilər — bu arada əlavə vaxt verilə bilər
+    return JsonResponse({"success": True, "submission": _submission_payload(submission), **time_payload(attempt)})
 
 
 @login_required
