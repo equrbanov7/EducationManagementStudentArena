@@ -20,7 +20,7 @@
     var PING_TIMEOUT_MS = 5000;
     var SETTLE_MS = 25000;
     var FRESH_MS = 120000;
-    var state = { phase: "open", timer: 0, misses: 0, turn: 0, deadline: 0 };
+    var state = { phase: "open", timer: 0, misses: 0, turn: 0, deadline: 0, denied: 0 };
 
     function box() {
         return document.querySelector("[data-jd-offline]");
@@ -61,11 +61,19 @@
         });
     }
 
+    // Serverin yazmadığı (kilid, toqquşma, vaxtı keçib) xanaların ümumi sayı — kəsilmədən sonra artıbsa bu gizlədilmir.
+    function denied() {
+        var auto = window.EMSJournalAutosave;
+        return !auto ? 0 : forms().reduce(function (sum, form) {
+            return sum + (auto.state(form).denied || 0);
+        }, 0);
+    }
+
     // Yenilənsə itəcək və ya müəllimin görməli olduğu bir şey var.
     function mustStay() {
         var guard = window.EMSJournalFormGuard;
         var auto = window.EMSJournalAutosave;
-        if (guard && guard.dirty()) return true;
+        if ((guard && guard.dirty()) || denied() > state.denied) return true;
         return !!auto && forms().some(function (form) {
             return auto.parkedCells(form).length > 0 || auto.heldCells(form).length > 0;
         });
@@ -133,6 +141,7 @@
 
     function down() {
         if (!box() || !forms().length) return;
+        if (state.phase === "open") state.denied = denied();
         state.phase = "down";
         state.misses = 0;
         state.turn += 1;
@@ -210,7 +219,9 @@
         try {
             var at = Number(window.sessionStorage.getItem(flag()) || 0);
             window.sessionStorage.removeItem(flag());
-            if (at && Date.now() - at < FRESH_MS) toast("done");
+            var listed = document.getElementById("jd-unwritten-cells"); // serverin yazmayıb siyahıda saxladığı xanalar
+            var none = !listed || /^\s*(\[\s*\]|\{\s*\}|null|"")?\s*$/.test(listed.textContent);
+            if (at && Date.now() - at < FRESH_MS) toast(none ? "done" : "partial");
         } catch (err) { /* ignore */ }
     }
 

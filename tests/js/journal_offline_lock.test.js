@@ -134,3 +134,24 @@ test("yenilənmədən sonra nəticə bir dəfə göstərilir", async () => {
     assert.deepEqual(p.toasts, ["done"]);
     assert.equal(p.w.sessionStorage.getItem("jdNetBack:o1"), null);
 });
+
+test("server qeydi yazmayıbsa «hamısı yazılıb» deyilmir və səhifə yenilənmir", async () => {
+    const p = journal();
+    p.choose(0, "8");
+    p.cut();
+    p.restore();
+    await p.go(1500);
+    p.calls.forEach((c) => c.resolve({ ok: true, safe: true, saved: 0, skipped: 1, locked_cells: [{ key: "L1__A", message: "vaxt bitib", code: "time" }] }));
+    await p.go(4000);
+    assert.equal(p.reloads.n, 0);
+    assert.equal(p.shown(), false);
+    assert.ok(p.toasts.includes("partial"));
+});
+
+test("yazılmamış qeyd siyahıda qalıbsa nəticə «partial»dır", async () => {
+    const p = open({ body: grid(cell("A")), extra: BOX + '<script id="jd-unwritten-cells" type="application/json">[{"key":"L1__A"}]</script>' });
+    p.w.fetch = () => Promise.resolve({});
+    p.w.sessionStorage.setItem("jdNetBack:o1", String(p.w.Date.now()));
+    p.w.eval(JS("journal_offline_lock.js"));
+    assert.deepEqual(p.toasts, ["partial"]);
+});

@@ -4,14 +4,17 @@ Hər testin sonunda BAZA yoxlanılır: xana DƏQİQ bir dəfə, son yazılan də
 
 from __future__ import annotations
 
+import os
 from decimal import Decimal
 
 import pytest
+from playwright.sync_api import Error as PlaywrightError
 
 from . import builders
 from .helpers import Hold, cell_value, fail_with, set_cell, wait_until
 
 STATUS = "[data-jd-autosave-status]"
+LOCK = "[data-jd-offline]"
 SAVE_POST = r"/registrar/.*|/jurnal/.*"
 
 
@@ -89,8 +92,42 @@ def test_offline_then_online_event_flushes_without_reload(login_context, prefix)
     assert "İnternet" in _status(page)
     context.set_offline(False)
     _wait_saved(page, ns, {e1: ("present", Decimal("9")), e2: ("absent", None)})
-    wait_until(lambda: "Yadda saxlanıldı" in _status(page), page=page)
+    # Qeydlər çatandan sonra jurnal təzə məlumatla özü açılır (2026-12-24).
+    page.wait_for_selector(LOCK, state="hidden", timeout=20000)
+    page.wait_for_selector("form[data-jd-autosave]")
+    assert cell_value(page, ns.lesson, e1) == "9"
     _assert_once(ns)
+
+
+def test_offline_locks_page_and_reconnect_reloads_fresh(login_context, prefix):
+    """İnternet kəsiləndə jurnal bağlanır; qayıdanda qeyd yazılır və səhifə yenilənir (sahib 2026-12-24)."""
+    ns = builders.journal(prefix, students=2)
+    e1, _ = ns.enrollments
+    context, page = _open(login_context, ns)
+    page.evaluate("() => { window.__old = true; }")
+    set_cell(page, ns.lesson, e1, "8")
+    context.set_offline(True)
+    page.wait_for_selector(LOCK, state="visible", timeout=3000)
+    assert "İnternet kəsilib" in page.locator(LOCK).inner_text()
+    assert page.evaluate("() => document.querySelector('.jd-page').inert") is True
+    shot = os.environ.get("E2E_SHOT")
+    if shot:
+        page.screenshot(path=shot)
+    context.set_offline(False)
+    _wait_saved(page, ns, {e1: ("present", Decimal("8"))})
+    page.wait_for_function("() => !window.__old && document.readyState === 'complete'", timeout=30000)
+    assert not page.locator(LOCK).is_visible()
+    assert cell_value(page, ns.lesson, e1) == "8"
+    _assert_once(ns)
+
+
+def test_wifi_without_internet_is_detected(login_context, prefix):
+    ns = builders.journal(prefix, students=1)
+    context, page = _open(login_context, ns)
+    context.route("**/journal_idle_close*.css?t=*", lambda route: route.abort())
+    page.wait_for_selector(LOCK, state="visible", timeout=30000)
+    context.unroute("**/journal_idle_close*.css?t=*")
+    page.wait_for_selector(LOCK, state="hidden", timeout=20000)
 
 
 def test_reload_while_offline_keeps_draft_then_restores(login_context, prefix):
@@ -167,32 +204,27 @@ def test_413_keeps_draft_and_tells_user(login_context, prefix):
     fail_with(page, _url(ns) + "$", 413, times=1)
     set_cell(page, ns.lesson, e1, "3")
     wait_until(lambda: page.locator("[data-jd-autosave-retry]").first.is_visible(), page=page)
-    draft = page.evaluate("() => Object.keys(localStorage).filter(k => k.startsWith('jdDraft:')).length")
-    assert draft == 1
+    kept = page.evaluate("() => window.EMSJournalUnsent.list().length")  # brauzer seyfi (2026-12-23)
+    assert kept == 1
     page.locator("[data-jd-autosave-retry]").first.click()
     _wait_saved(page, ns, {e1: ("present", Decimal("3"))})
 
 
-def test_two_tabs_sync_and_stale_tab_does_not_overwrite(login_context, prefix):
+def test_two_tabs_second_tab_is_locked_and_takes_over_fresh(login_context, prefix):
+    """Bir jurnal — bir vərəq (2026-12-23): ikinci vərəq bağlıdır, «Burada davam et» təzə dəyərlə açır."""
     ns = builders.journal(prefix, students=1)
     (e1,) = ns.enrollments
     context, page_a = _open(login_context, ns)
     page_b = context.new_page()
     page_b.goto(_url(ns))
-    page_b.wait_for_selector("form[data-jd-autosave]")
+    page_b.wait_for_selector("[data-jd-tablock]", state="visible", timeout=10000)
     set_cell(page_a, ns.lesson, e1, "7")
     _wait_saved(page_a, ns, {e1: ("present", Decimal("7"))})
-    # B vərəqi yenilənir (journal_tab_sync) və ya köhnə qalırsa — onun yazısı 7-ni səssizcə silməməlidir.
-    page_b.wait_for_timeout(2500)
-    synced = cell_value(page_b, ns.lesson, e1)
-    set_cell(page_b, ns.lesson, e1, "qb")
-    page_b.wait_for_timeout(3000)
-    got = _db(ns)[e1.id]
-    if synced == "7":
-        assert got == ("absent", None)  # B təzə dəyəri görürdü — onun düzəlişi qanunidir
-    else:
-        assert got == ("present", Decimal("7")), "köhnə vərəq yeni dəyəri səssizcə sildi"
-        assert "dəyişdirilib" in page_b.locator(STATUS).first.inner_text()
+    page_b.locator("[data-jd-tablock-take]").click()
+    page_b.wait_for_selector("[data-jd-tablock]", state="hidden", timeout=20000)
+    page_b.wait_for_selector("form[data-jd-autosave]")
+    assert cell_value(page_b, ns.lesson, e1) == "7"
+    page_a.wait_for_selector("[data-jd-tablock]", state="visible", timeout=10000)
     _assert_once(ns)
 
 
@@ -251,7 +283,10 @@ def test_bfcache_back_with_pending_reloads_fresh(login_context, prefix):
     page.wait_for_timeout(1200)
     context.set_offline(False)
     page.goto("/")  # başqa səhifə (beacon göndərilir)
-    page.go_back()
+    try:
+        page.go_back(wait_until="commit")
+    except PlaywrightError as err:  # qayıdan səhifə özü dərhal yenilənir — brauzer əvvəlki keçidi «ABORTED» sayır
+        assert "ERR_ABORTED" in str(err)
     page.wait_for_selector("form[data-jd-autosave]")
     _wait_saved(page, ns, {e1: ("absent", None)})
     assert cell_value(page, ns.lesson, e1) == "qb"
