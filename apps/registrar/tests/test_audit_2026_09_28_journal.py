@@ -353,7 +353,7 @@ class ComponentScoreParsingTest(_JournalFixture):
 
             self.assertEqual(_save("15")["written"], 1)
             for raw in ("abc", "NaN", "Infinity", "-Infinity"):
-                self.assertEqual(_save(raw), {"written": 0, "rejected": 1})
+                self.assertEqual(_save(raw), {"written": 0, "rejected": 1, "settled": 0})
                 self.assertEqual(ComponentScore.objects.get(component=comp).score, Decimal("15"))
             # Sonlu kənar dəyər əvvəlki kimi tavana sıxılır.
             self.assertEqual(_save("25")["written"], 1)

@@ -244,7 +244,7 @@ class ComponentScoresQueryBudgetTest(TestCase):
                 bypass_edit_window=True,
                 report=True,
             )
-            self.assertEqual(result, {"written": 3, "rejected": 1})
+            self.assertEqual(result, {"written": 3, "rejected": 1, "settled": 1})
             scores = self._scores(case)
             self.assertNotIn(first.id, scores)
             self.assertEqual(scores[second.id].score, Decimal("15"))

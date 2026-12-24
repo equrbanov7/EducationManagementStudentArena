@@ -457,9 +457,7 @@ def update_lesson(
     if lesson.seminar_group is not None and lesson.kind != LessonKind.SEMINAR and "kind" in fields:
         lesson.seminar_group = None  # növ seminardan dəyişibsə alt qrup bağı düşür
         fields.append("seminar_group")
-    if (
-        lesson.start_time and lesson_update_audit.slot_key(lesson) != slot_before
-    ):  # yalnız mövzu düzəlişi yer yoxlamasına düşmür
+    if lesson.start_time and lesson_update_audit.slot_key(lesson) != slot_before:  # yalnız mövzu düzəlişi — yox
         from .lesson_share_scope import has_slot_collision
 
         CourseOffering.objects.select_for_update().get(pk=offering.pk)
