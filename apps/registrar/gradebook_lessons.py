@@ -567,15 +567,27 @@ def delete_lesson(*, lesson, by_user=None, allow_locked=False, full_edit=False) 
         return False  # ``full_edit`` — «Data bərpası» (səbəb + xanaların köhnə dəyəri: journal_full_edit.delete_lesson)
     offering = lesson.offering
     label = f"{lesson.date} · {lesson.get_kind_display()}"
-    touched = [m.enrollment for m in LessonMark.objects.filter(lesson=lesson).select_related("enrollment")]
+    marks = list(LessonMark.objects.filter(lesson=lesson).select_related("enrollment__student"))
+    changes = [{"student": "—", "item": label, "old": "dərs sütunu", "new": "silindi"}]
+    if not full_edit:  # 2026-12-24: hər xananın köhnə dəyəri tarixçədə qalır (tam bərpa rejimi özü yazır)
+        changes += [
+            {
+                "student": grade_audit.student_label(mark.enrollment),
+                "item": label,
+                "old": grade_audit.mark_repr(mark.status, mark.score),
+                "new": "—",
+            }
+            for mark in marks
+        ]
     passive_autofill.delete_lesson_row(lesson)  # sahib 2026-12-05: + rəsmi saata qədər passiv balans (commit-dən sonra)
-    for enrollment in touched:
-        recompute_absence_hours(enrollment=enrollment)
+    for mark in marks:
+        recompute_absence_hours(enrollment=mark.enrollment)
     grade_audit.log_grade_changes(
         offering=offering,
         by_user=by_user,
         kind="mark",
-        changes=[{"student": "—", "item": label, "old": "dərs sütunu", "new": "silindi"}],
+        changes=changes,
+        fail_closed=bool(marks),  # tarixçə yazılmırsa qeydli dərs silinmir
     )
     return True
 

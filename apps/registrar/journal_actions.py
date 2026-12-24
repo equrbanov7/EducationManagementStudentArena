@@ -211,8 +211,15 @@ def lesson_action(request, offering_id, lesson_id):
             form_drafts.mark_saved(request)
             return _back(offering)
         # Bura yalnız pəncərə AÇIQ olanda çatılır → `allow_locked` lazım deyil.
-        if gradebook.delete_lesson(lesson=lesson, by_user=request.user, allow_locked=False):
-            messages.success(request, _("Dərs silindi."))
+        count = lesson.marks.count()
+        try:
+            deleted = gradebook.delete_lesson(lesson=lesson, by_user=request.user, allow_locked=False)
+        except AuditWriteFailed:
+            messages.error(request, audit_failure_message())
+            return _back(offering)
+        if deleted:
+            with_marks = pgettext(_FE_CTX, "Dərs %(n)s qeydi ilə birlikdə silindi.") % {"n": count}
+            messages.success(request, with_marks if count else _("Dərs silindi."))
             form_drafts.mark_saved(request)
         else:
             messages.error(request, _("Dərs silinmədi — 2 saatlıq düzəliş pəncərəsi bitib."))
