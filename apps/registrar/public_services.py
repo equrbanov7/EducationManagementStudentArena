@@ -87,6 +87,7 @@ from . import subgroup_students_stats  # noqa: F401 — «Alt qrup tələbələr
 from . import subject_codes  # noqa: F401 — vahid QKU-N kod ayırıcısı (legacy delta, 2026-11-11)
 from . import subject_merge_apply  # noqa: F401 — açılışın fənn düzəlişi icazəsi (legacy kod toqquşması, 2026-10-26)
 from . import subject_recode  # noqa: F401 — köhnə fənn kodu → kart (legacy delta, 2026-11-11)
+from . import syllabus_subject_2026_12_01  # noqa: F401 — dosyenin fənn bağı (2026-12-24)
 from . import teacher_journal_list  # noqa: F401
 from . import transcript  # noqa: F401
 from . import transfer  # noqa: F401
@@ -309,6 +310,7 @@ __all__ = [
     "exam_journal_scope",
     "exam_taker_placement_2026_11_11",
     "subject_codes",
+    "syllabus_subject_2026_12_01",
     "subject_recode",
 ]
 

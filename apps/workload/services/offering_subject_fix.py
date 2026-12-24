@@ -34,8 +34,7 @@ from django.apps import apps
 from django.db import connection, transaction
 from django.utils import timezone
 
-from apps.registrar import syllabus_subject_2026_12_01 as syllabus_subject
-from apps.registrar.public import subject_merge_apply
+from apps.registrar.public import subject_merge_apply, syllabus_subject_2026_12_01
 from apps.syllabus.public import link_legacy_share
 from core.audit import log_action
 from core.constants import AuditAction
@@ -237,7 +236,7 @@ class _Fix:
             return
         if str(dossier.subject_id) != self.original:
             _fail("carry_syllabus_other_subject")
-        if syllabus_subject.is_linked(self.org, dossier):
+        if syllabus_subject_2026_12_01.is_linked(self.org, dossier):
             _fail("carry_syllabus_shared")  # başqa jurnal da istifadə edir — fənni tək dəyişmək onu pozardı
         self.carry = dossier
 
