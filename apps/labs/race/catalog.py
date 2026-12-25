@@ -101,6 +101,7 @@ _TOTALS: dict[str, dict[str, int]] = {
     "design": {
         "design_gallery": 0,
         "design_color": 6,
+        "design_brush": 6,
         "design_perspective": 6,
         "design_interior": 6,
         "design_poster": 6,

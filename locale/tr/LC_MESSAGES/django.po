@@ -140119,3 +140119,11 @@ msgstr "Dünya tarihi"
 msgctxt "labs.science_room"
 msgid "Qədim dünyadan bu günə səkkiz dövr: lenti çəkin, dövlətlər və hadisələr dəyişsin; eyni vaxtda Azərbaycanda nə baş verdiyini görün."
 msgstr "Eski dünyadan bugüne sekiz dönem: şeridi sürükleyin, devletler ve olaylar değişsin; aynı anda Azerbaycan'da ne olduğunu görün."
+
+msgctxt "labs.science_room"
+msgid "Fırça emalatxanası"
+msgstr "Fırça atölyesi"
+
+msgctxt "labs.science_room"
+msgid "Fırçanı boyaya batırıb çəkin: iz təzyiqdən və sürətdən dəyişir, boya qurtarır, sarı ilə göy qabda yaşıl verir. Altı vərəq, sonra sərbəst rəsm."
+msgstr "Fırçayı boyaya batırıp çizin: iz basınca ve hıza göre değişir, boya biter, sarı ile mavi kapta yeşil verir. Altı sayfa, ardından serbest resim."

@@ -143000,3 +143000,11 @@ msgstr "Weltgeschichte"
 msgctxt "labs.science_room"
 msgid "Qədim dünyadan bu günə səkkiz dövr: lenti çəkin, dövlətlər və hadisələr dəyişsin; eyni vaxtda Azərbaycanda nə baş verdiyini görün."
 msgstr "Acht Epochen von der Antike bis heute: Ziehen Sie die Zeitleiste, Staaten und Ereignisse wechseln; sehen Sie, was zur selben Zeit in Aserbaidschan geschah."
+
+msgctxt "labs.science_room"
+msgid "Fırça emalatxanası"
+msgstr "Pinselwerkstatt"
+
+msgctxt "labs.science_room"
+msgid "Fırçanı boyaya batırıb çəkin: iz təzyiqdən və sürətdən dəyişir, boya qurtarır, sarı ilə göy qabda yaşıl verir. Altı vərəq, sonra sərbəst rəsm."
+msgstr "Pinsel eintauchen und malen: Der Strich ändert sich mit Druck und Tempo, die Farbe geht aus, Gelb und Blau ergeben im Napf Grün. Sechs Blätter, danach freies Malen."

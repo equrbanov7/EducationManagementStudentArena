@@ -141329,3 +141329,11 @@ msgstr "Всемирная история"
 msgctxt "labs.science_room"
 msgid "Qədim dünyadan bu günə səkkiz dövr: lenti çəkin, dövlətlər və hadisələr dəyişsin; eyni vaxtda Azərbaycanda nə baş verdiyini görün."
 msgstr "Восемь эпох от древнего мира до наших дней: двигайте ленту — меняются государства и события; смотрите, что в это же время происходило в Азербайджане."
+
+msgctxt "labs.science_room"
+msgid "Fırça emalatxanası"
+msgstr "Мастерская кисти"
+
+msgctxt "labs.science_room"
+msgid "Fırçanı boyaya batırıb çəkin: iz təzyiqdən və sürətdən dəyişir, boya qurtarır, sarı ilə göy qabda yaşıl verir. Altı vərəq, sonra sərbəst rəsm."
+msgstr "Обмакните кисть и рисуйте: след меняется от нажима и скорости, краска заканчивается, жёлтая с синей дают в чашке зелёную. Шесть листов, затем свободный рисунок."
