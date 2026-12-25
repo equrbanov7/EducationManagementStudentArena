@@ -1,5 +1,14 @@
 // Zaman xəritəsi · yan panelin tapşırıq köməkçiləri: sıralama, müqayisə cavabı, karvan, müqavilələr. Hamısı klaviatura ilə işləyir.
 import * as M from "./hist_map_model.js";
+import {el} from "../shared/dom.js";
+
+/** «Mənbə: Vikipediya» keçidi, yeni vərəqdə açılır. about — bir neçə keçid yan-yana olanda hansı mövzuya aiddir. */
+export function sourceLink(src, about = src.title) {
+    const a = el("a", {href: src.url, target: "_blank", rel: "noopener noreferrer", title: src.title, "aria-label": `${src.label}, ${about}, yeni vərəqdə açılır`}, src.label);
+    a.style.textDecoration = "underline"; a.style.display = "inline-block"; a.style.padding = "4px 0"; return el("p.lab-note", {}, a);
+}
+/** Kətandakı kartdan eyni keçid. */
+export function openSource(src) { const a = el("a", {href: src.url, target: "_blank", rel: "noopener noreferrer", hidden: true}); document.body.append(a); a.click(); a.remove(); }
 
 export function createHelpers(ctx, st, act) {
     const {side, toast} = ctx;

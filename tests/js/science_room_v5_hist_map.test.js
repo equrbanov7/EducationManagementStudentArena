@@ -9,7 +9,7 @@ let M, T;
 before(async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "histmap-"));
     fs.writeFileSync(path.join(tmp, "package.json"), '{"type":"module"}');
-    for (const f of fs.readdirSync(EXP)) if (/^hist_map_(geo|topo|data|model|states_[abc])\.js$/.test(f)) fs.copyFileSync(path.join(EXP, f), path.join(tmp, f));
+    for (const f of fs.readdirSync(EXP)) if (/^hist_map_(geo|topo|data|model|sources|states_[abc])\.js$/.test(f)) fs.copyFileSync(path.join(EXP, f), path.join(tmp, f));
     M = await import(pathToFileURL(path.join(tmp, "hist_map_model.js")).href);
     T = await import(pathToFileURL(path.join(tmp, "hist_map_topo.js")).href);
 });
@@ -103,3 +103,10 @@ test("each task is reachable, and not by accident", () => {
     assert.ok(M.tradeOk(way, 1320)); assert.ok(!M.tradeOk(way, 1455)); assert.ok(!M.tradeOk(way, 1750)); assert.ok(!M.tradeOk(way.slice(0, 5), 1320)); assert.ok(!M.tradeOk(["trabzon", "tebriz", "nisapur"], 1320));
     const right = Object.fromEntries(M.TREATY.map(t => [t[0], M.treatyOf(t[2])])); assert.deepEqual(right, {qarabag: "1813", irevan: "1828", seki: "1813", naxcivan: "1828", lenkeran: "1813", tebriz: "none", qars: "none"}); assert.equal(M.treatyWrong(right), 0); assert.equal(M.treatyWrong({}), 7);
 });
+test("every state and event has a Wikipedia source with a safe https address", () => {
+    const ok = (s, what) => { assert.ok(s, `mənbə yoxdur: ${what}`); assert.match(s.url, /^https:\/\/(az|en)\.wikipedia\.org\/wiki\/[^\s/?#]+$/, what); assert.equal(decodeURIComponent(new URL(s.url).pathname.slice(6)).replaceAll("_", " "), s.title); assert.ok(s.label.startsWith("Mənbə: Vikipediya")); };
+    for (const id of Object.keys(M.STATES)) ok(M.stateSource(id), id);
+    for (const e of M.EVENTS) ok(M.eventSource(e.y), e.n);
+    assert.equal(new Set(M.EVENTS.map(e => e.y)).size, M.EVENTS.length); assert.equal(M.stateSource("yoxdur"), null);
+});
+test("the Safavid capital years behind the task are 1555 and 1598", () => assert.deepEqual(M.MOVES.map(m => m[0]), [1555, 1598]));

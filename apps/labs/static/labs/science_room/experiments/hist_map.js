@@ -3,7 +3,7 @@
 import * as M from "./hist_map_model.js";
 import {createAtlas, VIEW} from "./hist_map_draw.js";
 import {CARD, createUi, TL, tlX, tlYear} from "./hist_map_ui.js";
-import {createHelpers} from "./hist_map_panel.js";
+import {createHelpers, openSource, sourceLink} from "./hist_map_panel.js";
 
 const HOME = {x: M.proj([46.6, 39.7])[0], y: M.proj([46.6, 39.7])[1], z: 1.55}, ZMAX = 6;
 const PICK = ["baki", "gence", "tebriz", "berde", "samaxi", "naxcivan", "susa", "derbend", "erdebil", "tiflis", "irevan", "bagdad"];
@@ -136,6 +136,7 @@ export default {
         }});
         stage.add({z: 5, cursor: "ew-resize", hit: p => st.cmp && Math.abs(p.x - st.cut) < (Math.abs(p.y - 330) < 40 ? 28 : 10) && p.y < VIEW.h, draw() {}, onPointerDown: () => ({move(q) { st.cut = clamp(q.x, 60, 1140); ctl.cut.set(st.cut / 12); dirty = true; }, up() { ctx.changed(); }})});
         stage.add({z: 6, hit: inCard, cursor: "default", draw() {}, onClick(p) { if (p.x > CARD.x + CARD.w - 52 && p.y < CARD.y + 52) { st.card = false; dirty = true; ctx.changed(); } }});
+        stage.add({z: 7, cursor: "pointer", hit: p => inCard(p) && !!st.sel && ui.onLink(p), draw() {}, onClick() { openSource(M.stateSource(st.sel)); }});
         [1.4, 1 / 1.4, 0].forEach((k, i) => stage.add({z: 5, hit: p => K() === 1 && Math.hypot(p.x - 1172, p.y - (VIEW.h - 118 + i * 44)) < 21, draw() {}, onClick() { if (k) zoomAt(k); else { Object.assign(cam, HOME); bound(); ctl.zoom.set(cam.z); } ctx.changed(); }}));
         stage.add({z: 7, cursor: "pointer", hit: p => p.y >= VIEW.h, draw() {}, onPointerDown(p) {
             touch(); if (p.x < 84) return {up() { togglePlay(); }};
@@ -157,7 +158,7 @@ export default {
         ctl.type = tm.input({label: "Dəqiq il yazın", placeholder: "1501 və ya e.ə. 65", submitLabel: "Keç", mono: false, maxLength: 10, onSubmit(v) { const y = M.parseYear(v); if (y == null) { ctl.type.message(`${M.yearText(M.FIRST)} ilə ${M.LAST} arasında il yazın.`, "error"); return; } touch(); st.playing = false; ctl.type.message(""); setYear(y); ctx.changed(); }});
         const step = tm.row(), jump = d => { touch(); st.playing = false; const ys = M.KEYS.map(k => k.y), y = d > 0 ? ys.find(q => q > st.year) ?? M.LAST : ys.findLast(q => q < st.year) ?? M.FIRST; setYear(y); ctx.changed(); };
         step.button({label: "Əvvəlki dəyişiklik", onClick: () => jump(-1)}); ctl.play = step.button({label: "Oxut", onClick: togglePlay}); step.button({label: "Növbəti dəyişiklik", onClick: () => jump(1)});
-        const pickS = ctx.side.section("Bu ilin dövlətləri"), info = ctx.side.section("Dövlət kartı"), cityS = ctx.side.section("Şəhər");
+        const pickS = ctx.side.section("Bu ilin dövlətləri"), info = ctx.side.section("Dövlət kartı"), evS = ctx.side.section(""), cityS = ctx.side.section("Şəhər");
         ctl.city = cityS.chips({label: "Şəhər kimindir?", value: st.city, options: PICK.map(c => ({value: c, label: M.CITIES[c][0]})), onChange(c) { const s = M.holder(c, st.year); select(s === "-" ? null : s, c); if (s === "-") ctx.toast("Bu il həmin yer xəritədə ayrıca göstərilmir.", {}); }});
         const mp = ctx.side.section("Xəritə"); ctl.zoom = mp.slider({label: "Yaxınlaşdırma", min: 1, max: ZMAX, step: 0.05, value: cam.z, digits: 2, unit: "×", onInput: v => { cam.z = v; bound(); }, onChange: () => ctx.changed()});
         const mv = mp.row(); for (const [n, x, y] of [["Qərb", -1, 0], ["Şərq", 1, 0], ["Şimal", 0, -1], ["Cənub", 0, 1]]) mv.button({label: n, onClick() { cam.x += x * 160 / cam.z; cam.y += y * 120 / cam.z; bound(); ctx.changed(); }});
@@ -165,18 +166,19 @@ export default {
         ctl.yearB = cp.slider({label: "İkinci il", min: M.FIRST, max: M.LAST, step: 1, value: st.yearB, format: M.yearText, onInput: v => { st.yearB = M.whole(v); dirty = stale = true; }, onChange: () => ctx.changed()});
         ctl.cut = cp.slider({label: "Pərdənin yeri", min: 5, max: 95, step: 1, value: st.cut / 12, digits: 0, unit: "%", onInput: v => { st.cut = v * 12; dirty = true; }, onChange: () => ctx.changed()});
         const helpers = createHelpers(ctx, st, act);
-        ctx.side.section("Necə işləyir").note("Sərhədlər sxematik və təqribidir: tarixi vilayətlər əsasında əllə çəkilib, qədim dövrlər üçün mənbələr fərqlidir, bəzi tarixlər isə mənbədən asılı olaraq bir neçə il dəyişir. Rənglər açar illərdə dəyişir, qırmızı xətt hərəkət edən sərhəddir. Xətlənmiş zolaq aidiyyəti mübahisəli yerdir, rəngsiz yer isə bu xəritədə ayrıca göstərilmir. Zaman lentinin bölgüsü bərabər deyil: hadisəli dövrlər genişdir. Sahə poliqonun Yer kürəsi üzərindəki sahəsidir (R = 6371 km), xəritədən kənarda qalan torpaqlar daxil deyil.");
+        ctx.side.section("Necə işləyir").note("Sərhədlər sxematik və təqribidir: tarixi vilayətlər əsasında əllə çəkilib, qədim dövrlər üçün mənbələr fərqlidir, bəzi tarixlər isə mənbədən asılı olaraq bir neçə il dəyişir. Dövlətlərin illəri və paytaxtları Vikipediya ilə tutuşdurulub, məqaləyə keçid hər dövlətin kartındadır. Rənglər açar illərdə dəyişir, qırmızı xətt hərəkət edən sərhəddir. Xətlənmiş zolaq aidiyyəti mübahisəli yerdir, rəngsiz yer isə bu xəritədə ayrıca göstərilmir. Zaman lentinin bölgüsü bərabər deyil: hadisəli dövrlər genişdir. Sahə poliqonun Yer kürəsi üzərindəki sahəsidir (R = 6371 km), xəritədən kənarda qalan torpaqlar daxil deyil.");
         chart = ctx.bottom.chart({title: "Seçilmiş dövlətin xəritədəki sahəsi illər üzrə", x: {label: "il"}, y: {label: "min km²", min: 0}, series: [{id: "a", color: "#a8361f", type: "line"}, {id: "j", color: "#2d5f93", type: "dots"}]});
         const count = ctx.bottom.chart({title: "Xəritədə eyni vaxtda neçə dövlət var", x: {label: "il", min: 0, max: 2000}, y: {label: "say", min: 0}, series: [{id: "n", color: "#2f7a5b", type: "line"}]});
         count.set("n", M.KEYS.flatMap((k, i) => { const n = new Set(Object.values(M.SNAPS[i]).filter(q => q !== "-")).size; return [[Math.max(0, k.y), n], [Math.max(0, M.KEYS[i + 1]?.y ?? M.LAST), n]]; }));
         const table = ctx.bottom.table({columns: ["#", "İl", "Dövlət", "Şəhər", "Paytaxt", "Sahə, min km²"], max: 40});
         function rows() { table.load(st.log.map((r, i) => [i + 1, M.yearText(r.y), M.STATES[r.s].s, r.city ? M.CITIES[r.city][0] : "—", M.capitalOf(r.s, r.y).name, kit.fmt(r.a / 1000, 1)])); }
-        let infoKey = "", chartKey = "";
+        let infoKey = "", chartKey = "", evLinks = null;
         function show() {
             const s = st.sel, km = y => (M.present(y).includes(s) ? `${kit.fmt(M.area(s, y) / 1000, 1)} min km²` : "bu il yoxdur");
             read.set("y", M.yearText(st.year)); read.set("s", s ? M.STATES[s].s : "seçilməyib"); read.set("a", s ? km(st.year) : "—"); read.set("b", s && st.cmp ? `${M.yearText(st.yearB)}: ${km(st.yearB)}` : "—"); ctl.year.set(M.whole(st.year)); ctl.yearB.set(M.whole(st.yearB)); ctl.city.set(st.city); helpers.way();
             const list = M.present(st.year), pk = list.join() + s; if (pk !== presentKey && !st.playing) { presentKey = pk; const focus = pickS.host.contains(document.activeElement); pickS.clear(); pickS.chips({label: "Kartını açmaq üçün seçin", value: s, options: list.map(q => ({value: q, label: M.STATES[q].s, color: M.STATES[q].c})), onChange: q => { touch(); select(q); }}); if (focus) pickS.host.querySelector("[aria-checked=true]")?.focus(); }
-            const ik = s ? s + M.capitalOf(s, st.year).name : ""; if (ik !== infoKey) { infoKey = ik; info.clear(); if (!s) info.note("Xəritədə ərazinin üstünə basın və ya yuxarıdan dövlət seçin."); else { info.note(`${M.STATES[s].n}: ${M.spanText(M.STATES[s])}`); for (const [t, v] of ui.facts(s, st.year)) info.note(`${t}: ${Array.isArray(v) ? v.join("; ") : v}`); } }
+            const ik = s ? s + M.capitalOf(s, st.year).name : ""; if (ik !== infoKey) { infoKey = ik; info.clear(); if (!s) info.note("Xəritədə ərazinin üstünə basın və ya yuxarıdan dövlət seçin."); else { info.note(`${M.STATES[s].n}: ${M.spanText(M.STATES[s])}`); for (const [t, v] of ui.facts(s, st.year)) info.note(`${t}: ${Array.isArray(v) ? v.join("; ") : v}`); info.host.append(sourceLink(M.stateSource(s))); } }
+            const evs = M.EVENTS.filter(e => Math.abs(e.y - st.year) <= 1.1), ek = evs.map(e => e.y).join(); if (ek !== evLinks && !st.playing) { evLinks = ek; evS.clear(); const box = evS.section("Bu ilin hadisələri"); if (!evs.length) box.note("Bu ildə qeyd olunmuş hadisə yoxdur."); for (const e of evs) { box.note(`${M.yearText(e.y)}: ${e.n}. ${e.d}.`); box.host.append(sourceLink(M.eventSource(e.y), e.n)); } }
             const ck = s + st.log.length; if (ck !== chartKey) { chartKey = ck; const d = s && M.STATES[s], pts = []; if (s) { const ys = M.KEYS.flatMap((k, i) => [Math.max(k.y - k.over, i ? M.KEYS[i - 1].y : k.y), k.y]).concat(M.LAST).filter(y => y >= Math.max(M.FIRST, d.y[0] - 30) && y <= (d.y[1] ?? M.LAST) + 30); for (const y of ys) pts.push([y, M.area(s, y) / 1000]); } const xs = pts.map(p => p[0]); chart.axes({min: xs.length ? Math.min(...xs) : 0, max: xs.length ? Math.max(...xs) : 2000}); chart.set("a", pts); chart.set("j", st.log.filter(r => r.s === s).map(r => [r.y, r.a / 1000])); }
             chart.guides([{x: st.year, color: "#8a2f1c"}]); count.guides([{x: st.year, color: "#8a2f1c"}]);
         }

@@ -41,12 +41,16 @@ export function createUi(kit) {
         const d = M.STATES[s], c = M.capitalOf(s, year), many = d.cap.length > 1 ? ` (${M.yearText(year)}; başqa illərdə dəyişib)` : "", rows = [["Paytaxt", c.name + many], ["Hökmdarlar", d.r], ["Hadisələr", d.e], ["Nə qalıb", d.l]];
         if (d.m) rows.push(["Qeyd", d.m]); return rows;
     }
+    /** Kartdakı keçidin yeri: başlıq zolağında, illərin sağında. h — basılan sahə. */
+    let link = null;
+    const onLink = p => !!link && p.x > link.x - 8 && p.x < link.x + link.w + 8 && p.y > link.y - 9 && p.y < link.y + 12;
     function card(g, s, year, k) {
         const d = M.STATES[s], w = CARD.w, x = CARD.x + (1 - k) * 420, pad = 16, size = 14.5; g.font = draw.font(size, 500);
         const rows = facts(s, year), lay = []; let h = 81; g.font = draw.font(20, 800); const title = wrap(g, d.n, w - 70); h += (title.length - 1) * 24;
         for (const [t, v] of rows) { g.font = draw.font(size, 500); const items = Array.isArray(v) ? v.flatMap(q => wrap(g, q, w - pad * 2 - 14).map((l, n) => [l, n === 0])) : wrap(g, v, w - pad * 2).map(l => [l, false]); lay.push([t, items, Array.isArray(v)]); h += 21 + items.length * 18.5 + 5; }
         sheet(g, x, CARD.y, w, h, 12); g.save(); draw.roundRect(g, x, CARD.y, w, h, 12); g.clip(); g.fillStyle = shade(d.c, 0.15); g.fillRect(x, CARD.y, w, 44 + title.length * 24); g.restore();
-        g.textAlign = "left"; g.fillStyle = "#2a1f12"; g.font = draw.font(20, 800); title.forEach((l, n) => g.fillText(l, x + pad, CARD.y + 29 + n * 24)); let y = CARD.y + 29 + title.length * 24; g.font = draw.font(15, 700); g.fillText(M.spanText(d), x + pad, y - 2); y += 31;
+        g.textAlign = "left"; g.fillStyle = "#2a1f12"; g.font = draw.font(20, 800); title.forEach((l, n) => g.fillText(l, x + pad, CARD.y + 29 + n * 24)); let y = CARD.y + 29 + title.length * 24; g.font = draw.font(15, 700); g.fillText(M.spanText(d), x + pad, y - 2);
+        { const t = M.stateSource(s).label; g.font = draw.font(14, 600); const lw = g.measureText(t).width; link = {x: x + w - pad - lw, y: y - 2, w: lw}; g.fillText(t, link.x, link.y); g.fillRect(link.x, link.y + 3, lw, 1.2); } y += 31;
         for (const [t, items, list] of lay) { g.fillStyle = "#8a2f1c"; g.font = draw.font(14, 800); g.fillText(t, x + pad, y); y += 19; g.fillStyle = INK; g.font = draw.font(size, 500); for (const [l, dot] of items) { if (dot) { g.beginPath(); g.arc(x + pad + 4, y - 5, 2.6, 0, 6.283); g.fill(); } g.fillText(l, x + pad + (list ? 14 : 0), y); y += 18.5; } y += 7; }
         const bx = x + w - 26, by = CARD.y + 26; g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.arc(bx, by, 15, 0, 6.283); g.fill(); g.strokeStyle = "#5a4129"; g.lineWidth = 2.4; g.lineCap = "round"; g.beginPath(); g.moveTo(bx - 5, by - 5); g.lineTo(bx + 5, by + 5); g.moveTo(bx + 5, by - 5); g.lineTo(bx - 5, by + 5); g.stroke();
         return h;
@@ -57,5 +61,5 @@ export function createUi(kit) {
     }
     function button(g, x, y, kind) { g.fillStyle = "#fbf5e4"; g.strokeStyle = "#b39a6c"; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 19, 0, 6.283); g.fill(); g.stroke(); g.strokeStyle = "#5a4129"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); if (kind === "home") { g.lineWidth = 2.4; g.rect(x - 7, y - 5, 14, 10); } else { g.moveTo(x - 7, y); g.lineTo(x + 7, y); if (kind === "+") { g.moveTo(x, y - 7); g.lineTo(x, y + 7); } } g.stroke(); }
     function curtain(g, x) { g.strokeStyle = "rgba(60,40,15,.35)"; g.lineWidth = 9; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, VIEW.h); g.stroke(); g.strokeStyle = "#fff6dd"; g.lineWidth = 4; g.stroke(); g.fillStyle = "#8a2f1c"; g.strokeStyle = "#fff6dd"; g.lineWidth = 3; g.beginPath(); g.arc(x, 330, 21, 0, 6.283); g.fill(); g.stroke(); g.fillStyle = "#fff6dd"; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(x + d * 14, 330); g.lineTo(x + d * 6, 323); g.lineTo(x + d * 6, 337); g.fill(); } }
-    return {timeline, plate, card, tip, glyph, button, curtain, facts, sheet};
+    return {timeline, plate, card, onLink, tip, glyph, button, curtain, facts, sheet};
 }

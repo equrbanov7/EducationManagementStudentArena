@@ -42,7 +42,7 @@ export const KEYS = [
     {y: 1453, over: 5, t: "Cahanşahın İran yürüşləri", set: {qaraq: "HAM QAZ REY ISF LUR"}},
     {y: 1461, over: 1, t: "Trabzon Osmanlıya keçir", set: {osmanli: "TRB"}},
     {y: 1469, over: 2, t: "Uzun Həsən: Ağqoyunlu imperiyası", set: {aqq: `${AZS} LEN MUG ${ARR} NAX ZNG IRV SUR KAR VAN ERZ ${IRN} BAG MOS`}},
-    {y: 1491, over: 3, t: "Gürcüstanın bölünməsi", set: {gurcular: "GEW KRT KAX SAM ADJ LOR"}},
+    {y: 1490, over: 3, t: "Gürcüstanın bölünməsi", set: {gurcular: "GEW KRT KAX SAM ADJ LOR"}},
     {y: 1501, over: 1, t: "Səfəvilər dövlətinin yaranması", set: {sefevi: `${AZS} LEN MUG ${ARR} NAX ZNG IRV SUR KAR`, "-": "NCE NCW DAG"}},
     {y: 1508, over: 5, t: "I İsmayıl Bağdadda", set: {sefevi: `${IRN} BAG MOS VAN ERZ DIY`, "-": "XOR GOR MAZ"}},
     {y: 1510, over: 1, t: "Mərv döyüşü, Xorasan", set: {sefevi: "XOR GOR MAZ"}},

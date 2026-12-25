@@ -6,8 +6,9 @@ import {DISPUTED, EVENTS, KEYS, LAST, ROADS, TRADE} from "./hist_map_data.js";
 import {STATES_A} from "./hist_map_states_a.js";
 import {STATES_B} from "./hist_map_states_b.js";
 import {STATES_C} from "./hist_map_states_c.js";
+import {eventSource, stateSource} from "./hist_map_sources.js";
 
-export {CITIES, DISPUTED, EVENTS, KEYS, LAST, ROADS, TRADE, WORLD, proj, cellAt};
+export {eventSource, stateSource, CITIES, DISPUTED, EVENTS, KEYS, LAST, ROADS, TRADE, WORLD, proj, cellAt};
 export const STATES = {...STATES_A, ...STATES_B, ...STATES_C};
 export const topo = build();
 export const FIRST = KEYS[0].y;

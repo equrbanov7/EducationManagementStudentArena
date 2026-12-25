@@ -108,8 +108,9 @@ test("experiment sources keep the CSP rules (no inline handlers / style attribut
     for (const file of fs.readdirSync(path.join(ROOM, "experiments"))) {
         const src = fs.readFileSync(path.join(ROOM, "experiments", file), "utf8");
         assert.doesNotMatch(src, /innerHTML\s*=.*(style=|on\w+=)/, file);
-        // SVG ad fəzası («http://www.w3.org/2000/svg») şəbəkə sorğusu deyil.
-        assert.doesNotMatch(src, /\bfetch\(|XMLHttpRequest|https?:\/\/(?!www\.w3\.org\/)/, file);
+        // SVG ad fəzası («http://www.w3.org/2000/svg») şəbəkə sorğusu deyil; hist_map_sources.js-də yalnız klik keçidi var.
+        const own = file === "hist_map_sources.js" ? src.replace(/https:\/\/\$\{[^}]+\}\.wikipedia\.org\/|https:\/\/(az|en)\.wikipedia\.org\//g, "") : src;
+        assert.doesNotMatch(own, /\bfetch\(|XMLHttpRequest|https?:\/\/(?!www\.w3\.org\/)/, file);
         assert.doesNotMatch(src, /createElement\(["']select["']\)/, file);
         assert.ok(src.split("\n").length <= 600, file + " 600 sətirdən uzundur");
     }
