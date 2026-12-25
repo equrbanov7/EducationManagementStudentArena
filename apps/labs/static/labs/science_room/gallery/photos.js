@@ -1,9 +1,12 @@
 // Hazır sərgilərin portretləri: Wikimedia Commons-dan götürülmüş açıq lisenziyalı şəkillər (kəsilib, ölçüsü dəyişib).
 // Şəkli dəyişmək üçün: portraits/<açar>.webp faylını əvəz edin və buradakı mənbə sətrini yeniləyin.
+import {FIGURE_PHOTOS} from "./photos_figures.js";
+
 const COMMONS = "https://commons.wikimedia.org/wiki/File:", PD = "ictimai mülkiyyət", SA = "CC BY-SA 4.0", SA3 = "CC BY-SA 3.0", BY = "CC BY 4.0";
 // Universitetin şəhidləri: portretlər Qərbi Kaspi Universitetinin hazırladığı xatirə plakatlarından kəsilib; keçid universitetin öz səhifəsinədir.
 const WCU = "https://wcu.edu.az/az/page/our-heroes-of-the-patriotic-war", OWN = "universitetin öz materialı", POSTER = "Qərbi Kaspi Universitetinin xatirə plakatından";
 const PHOTOS = {
+    ...FIGURE_PHOTOS,
     wcuroyad: [POSTER, OWN, WCU], wcualirza: [POSTER, OWN, WCU], wcupervin: [POSTER, OWN, WCU], wcuilkin: [POSTER, OWN, WCU], wcucelal: [POSTER, OWN, WCU],
     mehseti: ["Sultan Səncər və Məhsəti, əlyazma miniatürü, 1552", PD, "Soltan_Sanjar_surprises_his_beloved_entertaining_Mahsati_in_his_tent.jpg"],
     nizami: ["Nizami oğlu Məhəmmədə nəsihət verir, Behzada aid edilən miniatür, 1482", PD, "Nezami_(detail)_Addressing_his_Son_Mohammad._Attributed_to_Behzad,_Leyli_and_Majnun_(Nizami_Ganjavi)_1482.jpg"],

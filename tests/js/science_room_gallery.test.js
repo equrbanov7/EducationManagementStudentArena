@@ -176,8 +176,12 @@ test("hazır zallar: sabit id, Vikipediya mənbəyi; xatirə zalında oyun yoxdu
         assert.match(`exhibit:${w.id}`, /^exhibit:(history|it|heroes)-[a-z0-9-]{1,40}$/);
         assert.match(wikiUrl(w.wiki), /^https:\/\/(az|en)\.wikipedia\.org\/wiki\/\S+$/, w.title);
     }
-    assert.deepEqual(BUILTIN.history.works.slice(0, 3).map(w => w.id), ["history-heydar", "history-ilham", "history-mehseti"], "girişdə həmişə bu iki lövhə");
-    assert.equal(BUILTIN.history.works.length, 15);
+    assert.deepEqual(BUILTIN.history.works.slice(0, 3).map(w => w.id), ["history-heydar", "history-ilham", "history-tomris"], "girişdə həmişə bu iki lövhə");
+    assert.ok(BUILTIN.history.works.length >= 34, "15 əvvəlki + yeni simalar");
+    assert.ok(BUILTIN.history.works.some(w => w.id === "history-resulzade"), "Məhəmməd Əmin Rəsulzadə zaldadır");
+    assert.deepEqual(BUILTIN.heroes.works.slice(0, 5).map(w => w.id), ["wcuroyad", "wcualirza", "wcupervin", "wcuilkin", "wcucelal"].map(k => `heroes-${k}`), "universitetin şəhidləri ən öndədir");
+    const order = fs.readFileSync(path.join(DIR, "exhibit_history.js"), "utf8").match(/const ORDER = \[([^\]]+)\]/)[1];
+    for (const w of BUILTIN.history.works.slice(2)) assert.ok(order.includes(`"${w.photo}"`), `${w.photo}: tarix sırasında yeri yoxdur`);
     assert.equal(BUILTIN.heroes.hall.solemn, true);
     assert.equal(wikiUrl("en:ARPANET"), "https://en.wikipedia.org/wiki/ARPANET");
     const rows = fs.readFileSync(path.join(DIR, "exhibit_heroes.js"), "utf8").match(/\["[^"]+", "\d\d\.\d\d\.\d{4} – \d\d\.\d\d\.2020"\]/g);
@@ -241,6 +245,6 @@ test("telefon: girişdəki ilk iki lövhə zal açılanda kadrdadır; geniş ekr
     for (const aspect of [0.5, 0.62, 0.8]) {
         const {spots, length} = arrange(works, "vault", leadFor(aspect, 66, half)), reach = Math.tan((33 * Math.PI) / 180) * aspect;
         for (const spot of spots.slice(0, 2)) assert.ok((spot.s - spot.w / 2 - 0.9) * reach > half, `${works[spot.index].title}, ${aspect}`);
-        assert.ok(length < 60);
+        assert.ok(length < 60 + works.length * 2, "zal əsərlərin sayına görə uzanır, boş yerə yox");
     }
 });
