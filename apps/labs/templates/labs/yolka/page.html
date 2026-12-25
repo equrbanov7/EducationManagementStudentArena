@@ -5,9 +5,10 @@
 {% block title %}{% translate "Yeni il yolkası" context "labs.yolka" %} — {{ site_brand_name }}{% endblock %}
 
 {% block extraCss %}
+<link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20260909-hover">
 <link rel="stylesheet" href="{% static 'labs/science_room/room_page.css' %}">
-<link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}">
-<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}">
+<link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}?v=20261225-1">
+<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}?v=20261225-1">
 {% endblock %}
 
 {% block navbar %}
@@ -121,7 +122,7 @@
             <div class="yk-field">
                 <span class="yk-legend">{% translate "3. Yer" context "labs.yolka" %}</span>
                 <p class="yk-help" id="yolka-spot-help">{% translate "Yolkada istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)." context "labs.yolka" %}</p>
-                <button type="button" class="ems-btn ems-btn--ghost ems-btn--sm" data-random>{% translate "Təsadüfi yer seç" context "labs.yolka" %}</button>
+                <button type="button" class="ems-btn ems-btn--sm" data-random>{% translate "Təsadüfi yer seç" context "labs.yolka" %}</button>
                 <span class="yk-spot" data-spot-status role="status"></span>
             </div>
 
@@ -136,7 +137,7 @@
             <p class="yk-feedback" data-feedback role="alert" hidden></p>
             <div class="yk-actions">
                 <button type="submit" class="ems-btn ems-btn--primary" data-submit>{% translate "Oyuncağı as" context "labs.yolka" %}</button>
-                <button type="button" class="ems-btn ems-btn--ghost" data-remove hidden>{% translate "Oyuncağımı götür" context "labs.yolka" %}</button>
+                <button type="button" class="ems-btn" data-remove hidden>{% translate "Oyuncağımı götür" context "labs.yolka" %}</button>
             </div>
         </form>
 
@@ -150,13 +151,13 @@
         <section class="yk-wishes" data-wishes aria-labelledby="yolka-wishes-title">
             <h2 id="yolka-wishes-title">{% translate "Arzular" context "labs.yolka" %}</h2>
             <p class="yk-help">{% translate "Bu siyahını yalnız RİM rəhbəri görür." context "labs.yolka" %}</p>
-            <button type="button" class="ems-btn ems-btn--ghost" data-wishes-load>{% translate "Arzuları göstər" context "labs.yolka" %}</button>
+            <button type="button" class="ems-btn" data-wishes-load>{% translate "Arzuları göstər" context "labs.yolka" %}</button>
             <p class="yk-wishes-count" data-wishes-count role="status"></p>
             <ol class="yk-wishes-list" data-wishes-list></ol>
             <div class="yk-wishes-pager" data-wishes-pager hidden>
-                <button type="button" class="ems-btn ems-btn--ghost ems-btn--sm" data-wishes-prev>{% translate "Əvvəlki" context "labs.yolka" %}</button>
+                <button type="button" class="ems-btn ems-btn--sm" data-wishes-prev>{% translate "Əvvəlki" context "labs.yolka" %}</button>
                 <span data-wishes-page></span>
-                <button type="button" class="ems-btn ems-btn--ghost ems-btn--sm" data-wishes-next>{% translate "Növbəti" context "labs.yolka" %}</button>
+                <button type="button" class="ems-btn ems-btn--sm" data-wishes-next>{% translate "Növbəti" context "labs.yolka" %}</button>
             </div>
         </section>
         {% endif %}
@@ -168,8 +169,8 @@
 
 {% block extraJs %}
 {% if yolka_season %}
-<script src="{% static 'labs/yolka/draw.js' %}"></script>
-<script src="{% static 'labs/yolka/page.js' %}"></script>
+<script src="{% static 'labs/yolka/draw.js' %}?v=20261225-1"></script>
+<script src="{% static 'labs/yolka/page.js' %}?v=20261225-1"></script>
 {% endif %}
 {% endblock %}
 

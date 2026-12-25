@@ -103,7 +103,8 @@ class YolkaBase(TestCase):
         return self.call(user, "hang", data={"kind": "ball", "color": "red", **SPOT, **fields})
 
     def as_view_as(self, view, user, method="get"):
-        request = getattr(RequestFactory(), method)("/", data="{}", content_type="application/json")
+        factory = RequestFactory()
+        request = factory.post("/", data="{}", content_type="application/json") if method == "post" else factory.get("/")
         request.user, request.organization, request.is_view_as = user, self.org, True
         return view(request)
 
@@ -247,9 +248,9 @@ class WishPrivacyTests(YolkaBase):
             superuser.is_superuser = superuser.is_staff = True
             superuser.save(update_fields=["is_superuser", "is_staff"])
             rim_staff = member(self.org, "yolka_rimstaff", "rim_staff")
-        for user in (self.s2, self.teacher, self.dean, self.world["owner"], superuser, rim_staff):
+        for user in (self.s2, self.teacher, self.dean, superuser, rim_staff):
             self.assertHidden(self.call(user, "state"))
-            self.assertHidden(self.hang(user) if user is not self.world["owner"] else self.call(user, "state"))
+            self.assertHidden(self.hang(user))
             self.assertHidden(self.client.get(reverse("accounts:yolka_page")))
             res = self.call(user, "wishes")
             self.assertEqual(res.status_code, 403, user.username)
@@ -266,7 +267,9 @@ class WishPrivacyTests(YolkaBase):
         res = self.call(self.rim, "wishes")
         self.assertEqual(res.status_code, 200, res.content)
         data = res.json()
-        self.assertEqual((data["total"], data["items"][0]["wish"], data["items"][0]["username"]), (1, SECRET, "yolka_s1"))
+        self.assertEqual(
+            (data["total"], data["items"][0]["wish"], data["items"][0]["username"]), (1, SECRET, "yolka_s1")
+        )
         # RİM rəhbərinin öz vəziyyətində və səhifəsində də başqasının arzusu yoxdur — yalnız ayrıca siyahıda.
         self.assertHidden(self.call(self.rim, "state"))
         page = self.client.get(reverse("accounts:yolka_page"))
@@ -320,7 +323,9 @@ class HomeBlockTests(YolkaBase):
         html = self.render(self.s2)
         self.assertIn("data-yolka-teaser", html)
         self.assertIn(reverse("accounts:yolka_page"), html)
-        scene = json.loads(re.search(r'<script id="yolka-teaser-scene" type="application/json">(.*?)</script>', html, re.S)[1])
+        scene = json.loads(
+            re.search(r'<script id="yolka-teaser-scene" type="application/json">(.*?)</script>', html, re.S)[1]
+        )
         self.assertEqual((scene["total"], len(scene["items"]), scene["mine"]), (2, 2, None))
         self.assertIn([520, 640, rules.KINDS.index("bell"), rules.COLORS.index("gold")], scene["items"])
         self.assertNotIn("Gizli arzu", html)

@@ -2,8 +2,8 @@
 {# Ana səhifədəki «Yeni il yolkası» bloku: kiçik yolka + asılmış oyuncaqlar; qar YALNIZ bu blokdadır. CSS/JS xaricidir (CSP). #}
 {% if yolka %}
 <div class="yk-teaser-wrap" data-yolka-teaser>
-  <link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}">
-  <link rel="stylesheet" href="{% static 'labs/yolka/teaser.css' %}">
+  <link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}?v=20261225-1">
+  <link rel="stylesheet" href="{% static 'labs/yolka/teaser.css' %}?v=20261225-1">
   {{ yolka.scene|json_script:"yolka-teaser-scene" }}
   <a class="yk-teaser" href="{{ yolka.url }}">
     <canvas class="yk-teaser-snow" data-teaser-snow aria-hidden="true"></canvas>
@@ -21,7 +21,7 @@
     </span>
     <span class="yk-teaser-go">{% translate "Yolkaya get" context "labs.yolka" %}</span>
   </a>
-  <script src="{% static 'labs/yolka/draw.js' %}"></script>
-  <script src="{% static 'labs/yolka/teaser.js' %}"></script>
+  <script src="{% static 'labs/yolka/draw.js' %}?v=20261225-1"></script>
+  <script src="{% static 'labs/yolka/teaser.js' %}?v=20261225-1"></script>
 </div>
 {% endif %}

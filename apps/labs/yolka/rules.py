@@ -124,7 +124,7 @@ def lights() -> list[tuple[int, int, int]]:
     found = []
     for number, (top, bottom, half) in enumerate(LAYERS):
         y0 = top + (bottom - top) * 0.72
-        reach = half * (y0 - top) / (bottom - top) - 22
+        reach = half * (y0 - top) / (bottom - top) - 44
         count = 4 + number * 2
         for index in range(count):
             share = index / (count - 1)

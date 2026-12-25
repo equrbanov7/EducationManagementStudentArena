@@ -62,7 +62,7 @@
 
 @media (max-width: 900px) {
     .yk-page { grid-template-columns: 1fr; }
-    .yk-stage { position: sticky; top: 0; z-index: 5; padding: 8px; }
+    .yk-stage { padding: 8px; }
     .yk-tree { width: min(100%, 52vh); }
     .yk-panel { max-height: none; padding: 16px 14px 28px; }
     .yk-option { width: calc(33.333% - 6px); }

@@ -16,7 +16,7 @@
             paint();
             if (window.ResizeObserver) new window.ResizeObserver(paint).observe(canvas);
         }
-        Y.snow(root.querySelector("[data-teaser-snow]"), {count: 26, alpha: 0.75, size: 2.4});
+        Y.snow(root.querySelector("[data-teaser-snow]"), {count: 34, alpha: 0.8, size: 2.9});
     }
 
     function boot() {

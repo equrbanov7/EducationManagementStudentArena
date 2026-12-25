@@ -124,7 +124,12 @@
             var step = event.shiftKey ? 40 : 10;
             place(draft.x + move[0] * step, draft.y + move[1] * step, true);
         });
-        q("[data-random]").addEventListener("click", function () { if (!readOnly) randomSpot(); });
+        q("[data-random]").addEventListener("click", function () {
+            if (readOnly) return;
+            randomSpot();
+            /* Telefonda yolka formanın üstündədir — seçilən yer görünsün deyə ora qayıdırıq. */
+            if (tree.getBoundingClientRect().bottom < 80 && tree.scrollIntoView) tree.scrollIntoView({block: "center"});
+        });
         form.addEventListener("change", function () {
             syncDraft();
             icons();

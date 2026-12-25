@@ -289,11 +289,8 @@
             return flake;
         }
         for (var i = 0; i < count; i++) flakes.push(seed({}, false));
-        function frame(now) {
-            raf = 0;
-            if (stopped || !canvas.isConnected) return;
-            var dt = Math.min(0.05, (now - last) / 1000 || 0.016);
-            last = now;
+        /* dt = 0 — dənələr yerində qalır, yalnız yenidən çəkilir (kətanın ölçüsü dəyişəndə). */
+        function render(dt) {
             var ctx = fitted.ctx;
             ctx.clearRect(0, 0, fitted.w, fitted.h);
             ctx.fillStyle = "rgba(255,255,255," + (opts.alpha || 0.85) + ")";
@@ -310,6 +307,12 @@
                 ctx.arc(f.x, f.y, f.r, 0, TAU);
             }
             ctx.fill();
+        }
+        function frame(now) {
+            raf = 0;
+            if (stopped || !canvas.isConnected) return;
+            render(Math.max(0, Math.min(0.05, (now - last) / 1000)));
+            last = now;
             if (!reduced.matches && visible && !document.hidden) raf = window.requestAnimationFrame(frame);
         }
         function wake() {
@@ -321,9 +324,10 @@
         }
         function resize() {
             fitted = fit(canvas) || fitted;
-            if (reduced.matches) frame(0);
+            /* fit() kətanı silir: növbəti kadrı gözləməyib dərhal çəkirik, yoxsa qar bir anlıq yox olur. */
+            render(0);
         }
-        frame(0);
+        render(0);
         wake();
         if (window.IntersectionObserver) {
             io = new window.IntersectionObserver(function (entries) {
