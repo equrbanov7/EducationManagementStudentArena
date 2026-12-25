@@ -255,6 +255,13 @@ def cached(key: str, stamp: str):
     return data
 
 
+def peek(organization, period):
+    """Keşdəki dəst — HEÇ NƏ qurmur və növbəyə vermir (yoxdursa ``None``); köhnəlmiş də qaytarılır. Dəstə yalnız
+    ortalama üçün baxan səthlər (laboratoriyanın «Yeni il yolkası») ekranın qurulma yoluna qarışmasın deyə."""
+    key = _fr().cache_key(organization.pk, period.pk)
+    return cached(key, final_results_cache.versions(key)[1])
+
+
 def dataset(
     organization, period, *, online_kinds=None, refresh=False, stale_ok=False, missing="build", on_rebuild=None
 ):
@@ -434,6 +441,7 @@ __all__ = [
     "merge",
     "needs_rebuild",
     "patch",
+    "peek",
     "pending",
     "register_signals",
     "touch_enrollments",

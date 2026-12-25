@@ -13,6 +13,7 @@ from .science_room import (  # noqa: F401
     SCIENCE_SAVE_MAX_PER_USER,
     ScienceRoomSave,
 )
+from .yolka import YolkaOrnament, YolkaStar  # noqa: F401
 
 __all__ = [
     "Exhibition",
@@ -34,5 +35,7 @@ __all__ = [
     "SCIENCE_SAVE_MAX_PER_USER",
     "ScienceChallengeProgress",
     "ScienceRoomSave",
+    "YolkaOrnament",
+    "YolkaStar",
     "clamp_lab_max_file_size_mb",
 ]
