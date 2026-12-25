@@ -1,0 +1,73 @@
+// Kompas və azimut — çöl mənzərəsi: relyefdən hesablanan 360°-lik panorama (yalnız görünən sütunlar,
+// yalnız yer dəyişəndə çəkilir), ağaclar, nişangahlar, bayraqlar, nəzarət məntəqələri.
+import {EYE, HALF, RAD, bearing, diff, dist, heightAt, norm} from "./geo_compass_model.js";
+export const VIEW = {w: 768, cx: 384, hor: 250, fov: 72};
+const NC = 2880, ROWS = 330, HOR = 187, PX = 4 / 3, F = NC / (Math.PI * 2), VE = 1.4, CG = 361, CC = 10, FAR = 65535;
+const {min, max, sin, cos, abs, floor, exp, hypot, PI} = Math, TAU = PI * 2;
+/** Bir metrin 1 m məsafədə piksel ölçüsü (şaquli). */
+const UNIT = F * PX * VE;
+const sheet = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+
+export function createView(kit) {
+    const {draw} = kit, strip = sheet(NC, ROWS), sg = strip.getContext("2d"), valid = new Int32Array(NC), depth = new Uint16Array(NC * ROWS);
+    let ver = 1, W = null, col = null, P = {x: 0, y: 0}, list = [];
+    const band = sg.createImageData(1, ROWS); let img = null;
+    function setWorld(w) {
+        W = w; col = new Uint8ClampedArray(CG * CG * 3); const L = [-0.55, 0.45, 0.7]; let a = 9; const rnd = () => (a = (a * 16807) % 2147483647) / 2147483647;
+        for (let j = 0; j < CG; j++) for (let i = 0; i < CG; i++) {
+            const x = i * CC - HALF, y = j * CC - HALF, h = heightAt(w, x, y), nx = (h - heightAt(w, x + 14, y)) / 14 * 2.2, ny = (h - heightAt(w, x, y + 14)) / 14 * 2.2, l = hypot(nx, ny, 1), lit = max(0, (nx * L[0] + ny * L[1] + L[2]) / l), riv = abs(x - w.river(y)), wood = w.wood(x, y), t = min(1, max(0, (h - 340) / 130));
+            let c = wood ? [58, 96, 52] : [126 + 52 * t, 158 + 6 * t, 78 + 16 * t]; const steep = hypot(nx, ny); if (steep > 0.95) c = [150, 138, 112]; if (riv < 11) c = [92, 150, 176]; else if (riv < 17) c = [196, 184, 140];
+            const k = riv < 11 ? 1 : (0.45 + 0.72 * lit) * (0.93 + rnd() * 0.14), o = (j * CG + i) * 3; col[o] = c[0] * k; col[o + 1] = c[1] * k; col[o + 2] = c[2] * k;
+        } move(P.x, P.y);
+    }
+    function move(x, y) { P = {x, y}; ver++; list = W.trees.map(t => ({t, az: bearing(P, t), d: dist(P, t)})).filter(q => q.d > 13 && q.d < 900).sort((p, q) => q.d - p.d); }
+    const ridge = (az, k) => { const a = az * RAD; return k ? 0.05 + 0.016 * sin(a * 5 + 1) + 0.011 * sin(a * 11 + 2) + 0.006 * abs(sin(a * 23)) : 0.075 + 0.026 * sin(a * 3 + 0.5) + 0.016 * abs(sin(a * 8 + 1)) + 0.009 * sin(a * 19); };
+    function column(c, data) {
+        const az = c * 360 / NC, dx = sin(az * RAD), dy = cos(az * RAD), eye = heightAt(W, P.x, P.y) + EYE; let top = ROWS;
+        for (let r = 0; r < ROWS; r++) data[r * 4 + 3] = 0;
+        for (let d = 4; d < 3400 && top > 0; d *= 1.042, d += 0.12) {
+            const x = P.x + dx * d, y = P.y + dy * d; if (abs(x) > HALF - 12 || abs(y) > HALF - 12) break;
+            const h = heightAt(W, x, y), row = max(0, floor(HOR - (h - eye) / d * F * VE)); if (row >= top) continue;
+            const u = (x + HALF) / CC, v = (y + HALF) / CC, i = floor(u), j = floor(v), a = u - i, b = v - j, o = (j * CG + i) * 3, o2 = o + CG * 3, m0 = (1 - a) * (1 - b), m1 = a * (1 - b), m2 = (1 - a) * b, m3 = a * b, R = col[o] * m0 + col[o + 3] * m1 + col[o2] * m2 + col[o2 + 3] * m3, G = col[o + 1] * m0 + col[o + 4] * m1 + col[o2 + 1] * m2 + col[o2 + 4] * m3, B = col[o + 2] * m0 + col[o + 5] * m1 + col[o2 + 2] * m2 + col[o2 + 5] * m3, f = 1 - exp(-d / 2300), n = d < 260 ? 0.95 + 0.1 * abs((sin(floor(x * 1.3) * 12.9898 + floor(y * 1.3) * 78.233) * 43758.5453) % 1) : 1;
+            for (let r = row; r < top; r++) { const q = r * 4; data[q] = R * n * (1 - f) + 178 * f; data[q + 1] = G * n * (1 - f) + 202 * f; data[q + 2] = B * n * (1 - f) + 214 * f; data[q + 3] = 255; depth[r * NC + c] = d; } top = row;
+        }
+        for (const [k, C] of [[1, [138, 164, 176]], [0, [166, 190, 204]]]) { const row = max(0, floor(HOR - ridge(az, k) * F * VE)); for (let r = row; r < top; r++) { const q = r * 4; data[q] = C[0]; data[q + 1] = C[1]; data[q + 2] = C[2]; data[q + 3] = 255; depth[r * NC + c] = FAR; } top = min(top, row); }
+        for (let r = 0; r < top; r++) depth[r * NC + c] = FAR;
+    }
+    function ensure(c0, n) { let a = -1; for (let i = 0; i <= n; i++) { const c = c0 + i, bad = i < n && valid[c] !== ver; if (bad && a < 0) a = c; if (!bad && a >= 0) { const w = c - a; if (!img || img.width !== w) img = sg.createImageData(w, ROWS); for (let k = 0; k < w; k++) { column(a + k, band.data); for (let r = 0; r < ROWS; r++) { const s = r * 4, t = (r * w + k) * 4; img.data[t] = band.data[s]; img.data[t + 1] = band.data[s + 1]; img.data[t + 2] = band.data[s + 2]; img.data[t + 3] = band.data[s + 3]; } valid[a + k] = ver; } sg.putImageData(img, a, 0); a = -1; } } }
+
+    // ── hazır şəkillər ───────────────────────────────────────────────
+    const sprite = [0, 1].map(k => { const c = sheet(96, 144), g = c.getContext("2d"); g.fillStyle = "#4c3825"; g.fillRect(44, 110, 8, 34); if (k) { for (const [x, y, r, s] of [[48, 66, 40, "#35602f"], [32, 54, 25, "#4b7d3c"], [62, 48, 26, "#54883f"], [44, 34, 24, "#669a4a"]]) { g.fillStyle = s; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } } else for (let i = 0; i < 5; i++) { const y = 122 - i * 24, w = 42 - i * 7; g.fillStyle = ["#234a2e", "#2a5535", "#33623c", "#3c6e44", "#497d4d"][i]; g.beginPath(); g.moveTo(48 - w, y); g.lineTo(48, y - 46); g.lineTo(48 + w, y); g.closePath(); g.fill(); } g.globalCompositeOperation = "source-atop"; const q = g.createLinearGradient(0, 0, 96, 0); q.addColorStop(0, "rgba(255,240,180,.22)"); q.addColorStop(1, "rgba(10,20,40,.32)"); g.fillStyle = q; g.fillRect(0, 0, 96, 144); return c; });
+    const clouds = (() => { const c = sheet(1920, 130), g = c.getContext("2d"); let a = 77; const rnd = () => (a = (a * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 26; i++) { const x = rnd() * 1920, y = 20 + rnd() * 78, s = 14 + rnd() * 24; for (let j = 0; j < 9; j++) for (const w of [-1920, 0, 1920]) { const X = x + w + (rnd() - 0.5) * s * 6, Y = y + (rnd() - 0.6) * s * 0.7, r = s * (0.5 + rnd() * 0.7), q = g.createRadialGradient(X, Y, 0, X, Y, r); q.addColorStop(0, "rgba(255,255,255,.5)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(X - r, Y - r, 2 * r, 2 * r); } } return c; })();
+    const fore = (() => { const c = sheet(VIEW.w * 2, 640), g = c.getContext("2d"); g.scale(2, 2); const q = g.createLinearGradient(0, 0, 0, 320); q.addColorStop(0, "rgba(66,92,44,0)"); q.addColorStop(0.22, "rgba(62,88,42,1)"); q.addColorStop(1, "#28391f"); g.fillStyle = q; g.fillRect(0, 0, VIEW.w, 320); let a = 5; const rnd = () => (a = (a * 16807) % 2147483647) / 2147483647; g.lineCap = "round"; for (let i = 0; i < 2600; i++) { const y = 34 + rnd() * 290, k = y / 320, x = rnd() * VIEW.w, h = 8 + 24 * k; g.strokeStyle = `rgba(${70 + rnd() * 80 | 0},${105 + rnd() * 75 | 0},${40 + rnd() * 30 | 0},${0.35 + 0.4 * rnd()})`; g.lineWidth = 0.8 + 1.4 * k; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (rnd() - 0.5) * 6, y - h * 0.6, x + (rnd() - 0.5) * 16, y - h); g.stroke(); } for (let i = 0; i < 46; i++) { const x = rnd() * VIEW.w, y = 60 + rnd() * 250; g.fillStyle = ["#f2e6a0", "#ffffff", "#d98bb0"][i % 3]; g.beginPath(); g.arc(x, y, 1.6 + rnd() * 1.8, 0, TAU); g.fill(); } return c; })();
+    function mark(g, m, x, y, s) {   // x, y — dib; s — piksel/metr
+        const h = m.h * s; g.save(); g.translate(x, y); g.lineJoin = "round"; const R = (a, b, w, k, c) => { g.fillStyle = c; g.fillRect(a * h, -b * h, w * h, k * h); };
+        if (m.id === "tower") { g.strokeStyle = "#5b4227"; g.lineWidth = max(1.2, h * 0.045); g.beginPath(); g.moveTo(-0.2 * h, 0); g.lineTo(-0.1 * h, -0.62 * h); g.moveTo(0.2 * h, 0); g.lineTo(0.1 * h, -0.62 * h); g.moveTo(-0.17 * h, -0.2 * h); g.lineTo(0.12 * h, -0.5 * h); g.moveTo(0.17 * h, -0.2 * h); g.lineTo(-0.12 * h, -0.5 * h); g.stroke(); R(-0.2, 0.86, 0.4, 0.25, "#8b6236"); R(-0.14, 0.8, 0.28, 0.1, "#2e2418"); g.fillStyle = "#6e2f24"; g.beginPath(); g.moveTo(-0.27 * h, -0.85 * h); g.lineTo(0, -1.04 * h); g.lineTo(0.27 * h, -0.85 * h); g.fill(); }
+        else if (m.id === "mast") { const n = 7; for (let i = 0; i < n; i++) { g.strokeStyle = i % 2 ? "#f2f2f2" : "#c8372d"; g.lineWidth = max(2, h * 0.05); g.beginPath(); g.moveTo(0, -i / n * h); g.lineTo(0, -(i + 1) / n * h); g.stroke(); } g.strokeStyle = "rgba(60,60,60,.7)"; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-0.25 * h, 0); g.lineTo(0, -0.8 * h); g.lineTo(0.25 * h, 0); g.stroke(); g.fillStyle = "#ff4b3a"; g.beginPath(); g.arc(0, -h, max(2, h * 0.04), 0, TAU); g.fill(); }
+        else if (m.id === "fort") { R(-0.55, 0.55, 1.1, 0.56, "#a18a68"); R(-0.7, 0.85, 0.32, 0.86, "#b39b77"); R(0.38, 0.95, 0.32, 0.96, "#8f7857"); for (let i = 0; i < 3; i++) { R(-0.7 + i * 0.12, 0.93, 0.07, 0.09, "#b39b77"); R(0.38 + i * 0.12, 1.03, 0.07, 0.09, "#8f7857"); } R(-0.1, 0.3, 0.2, 0.3, "#3c3022"); }
+        else if (m.id === "oak") { g.fillStyle = "#4b3520"; g.fillRect(-0.05 * h, -0.45 * h, 0.1 * h, 0.45 * h); for (const [a, b, r, c] of [[0, 0.62, 0.36, "#3b5d28"], [-0.22, 0.6, 0.24, "#4a7030"], [0.22, 0.66, 0.24, "#446a2c"], [-0.04, 0.82, 0.22, "#5b853a"]]) { g.fillStyle = c; g.beginPath(); g.arc(a * h, -b * h, r * h, 0, TAU); g.fill(); } }
+        else if (m.id === "water") { g.strokeStyle = "#5c6a75"; g.lineWidth = max(1.2, h * 0.05); g.beginPath(); for (const a of [-0.16, 0, 0.16]) { g.moveTo(a * h, 0); g.lineTo(a * 0.8 * h, -0.62 * h); } g.stroke(); const q = g.createLinearGradient(-0.25 * h, 0, 0.25 * h, 0); q.addColorStop(0, "#e8eef2"); q.addColorStop(1, "#7d93a3"); g.fillStyle = q; g.beginPath(); g.ellipse(0, -0.78 * h, 0.26 * h, 0.2 * h, 0, 0, TAU); g.fill(); }
+        else { g.fillStyle = "#8b8478"; g.beginPath(); g.moveTo(-0.4 * h, 0); g.lineTo(-0.2 * h, -0.55 * h); g.lineTo(-0.04 * h, -h); g.lineTo(0.12 * h, -0.62 * h); g.lineTo(0.38 * h, 0); g.fill(); g.fillStyle = "#625b51"; g.beginPath(); g.moveTo(-0.04 * h, -h); g.lineTo(0.12 * h, -0.62 * h); g.lineTo(0.38 * h, 0); g.lineTo(0.05 * h, 0); g.fill(); }
+        g.restore();
+    }
+    const flag = (g, x, y, s, c, text) => { g.strokeStyle = "#f5f2e8"; g.lineWidth = max(2, s * 0.1); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - s * 3); g.stroke(); g.fillStyle = c; g.beginPath(); g.moveTo(x, y - s * 3); g.lineTo(x + s * 1.5, y - s * 2.5); g.lineTo(x, y - s * 2); g.fill(); if (text) draw.tag(g, text, x, y - s * 3 - 16, {size: 13}); };
+    const prism = (g, x, y, s, text) => { g.strokeStyle = "#3d3d3d"; g.lineWidth = max(1.5, s * 0.08); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - s * 1.1); g.stroke(); const a = s * 0.85; g.fillStyle = "#fff"; g.beginPath(); g.moveTo(x - a, y - s * 2.6); g.lineTo(x + a, y - s * 2.6); g.lineTo(x - a, y - s * 1.1); g.fill(); g.fillStyle = "#e8701a"; g.beginPath(); g.moveTo(x + a, y - s * 2.6); g.lineTo(x + a, y - s * 1.1); g.lineTo(x - a, y - s * 1.1); g.fill(); if (text) draw.tag(g, text, x, y - s * 2.6 - 16, {size: 14}); };
+    const chest = (g, x, y, s, text) => { g.fillStyle = "#6b3f1c"; g.fillRect(x - s, y - s * 0.8, s * 2, s * 0.8); g.fillStyle = "#8a5426"; g.beginPath(); g.ellipse(x, y - s * 0.8, s, s * 0.55, 0, PI, TAU); g.fill(); g.fillStyle = "#e9bf52"; g.fillRect(x - s, y - s * 0.86, s * 2, s * 0.12); g.fillRect(x - s * 0.14, y - s * 0.95, s * 0.28, s * 0.4); if (text) draw.tag(g, text, x, y - s * 1.35 - 16, {size: 14}); };
+
+    /** Nöqtənin ekrandakı yeri: x, dib y, piksel/metr, görünürmü. */
+    function spot(p, heading, top = 2) { const az = bearing(P, p), d = max(3, dist(P, p)), da = diff(az, heading), s = UNIT / d, x = VIEW.cx + da * RAD * F * PX, eye = heightAt(W, P.x, P.y) + EYE, y = VIEW.hor - (heightAt(W, p.x, p.y) - eye) * s, c = floor(norm(az) / 360 * NC) % NC, r = floor((y - top * s) / PX); return {x, y, s, d, on: abs(da) < VIEW.fov / 2 + 4, clear: r < 0 || r >= ROWS || depth[r * NC + c] >= d * 0.93 - 6}; }
+    function render(g, {heading, extras = [], t = 0, bob = 0}) {
+        g.save(); g.beginPath(); g.rect(0, 0, VIEW.w, 720); g.clip(); const sky = g.createLinearGradient(0, 0, 0, VIEW.hor + 20); sky.addColorStop(0, "#5c9fd0"); sky.addColorStop(0.65, "#aed3e6"); sky.addColorStop(1, "#f3ead2"); g.fillStyle = sky; g.fillRect(0, 0, VIEW.w, 460);
+        const cw = 3840, cx = -(((heading / 360) * cw + t * 2) % cw) + VIEW.cx; for (const k of [-1, 0, 1]) if (cx + k * cw < VIEW.w && cx + (k + 1) * cw > 0) g.drawImage(clouds, cx + k * cw, 34, cw, 190);
+        const sx = VIEW.cx + diff(135, heading) * RAD * F * PX; if (sx > -260 && sx < VIEW.w + 260) { const q = g.createRadialGradient(sx, 96, 6, sx, 96, 230); q.addColorStop(0, "rgba(255,252,230,1)"); q.addColorStop(0.09, "rgba(255,246,205,.95)"); q.addColorStop(0.14, "rgba(255,240,190,.35)"); q.addColorStop(1, "rgba(255,235,180,0)"); g.fillStyle = q; g.fillRect(sx - 230, 0, 460, 330); }
+        g.translate(0, bob); const n = VIEW.w / PX + 2, f0 = norm(heading) / 360 * NC - VIEW.cx / PX, c0 = ((floor(f0) % NC) + NC) % NC, off = (f0 - floor(f0)) * PX;
+        const n1 = min(n, NC - c0); ensure(c0, n1); g.drawImage(strip, c0, 0, n1, ROWS, -off, 0, n1 * PX, ROWS * PX); if (n1 < n) { ensure(0, n - n1); g.drawImage(strip, 0, 0, n - n1, ROWS, n1 * PX - off - 0.8, 0, (n - n1) * PX, ROWS * PX); }
+        const labels = [], todo = [...W.marks.map(m => ({m, d: dist(P, m)})), ...extras.map(e => ({e, d: dist(P, e.p)}))].sort((a, b) => b.d - a.d); let i = 0;
+        const put = q => { if (q.m) { const s = spot(q.m, heading, q.m.h * 0.75); if (s.on && s.clear && s.d > 25) { mark(g, q.m, s.x, s.y + 2, s.s); labels.push([q.m.name, s.x, s.y - q.m.h * s.s - 18]); } } else { const s = spot(q.e.p, heading, 2.5); if (s.on && s.clear) (q.e.kind === "flag" ? flag : q.e.kind === "chest" ? chest : prism)(g, s.x, s.y, min(60, max(q.e.kind === "flag" ? 8 : 10, s.s)), q.e.color || q.e.text, q.e.text); } };
+        for (const q of list) { while (i < todo.length && todo[i].d > q.d) put(todo[i++]); const da = diff(q.az, heading); if (abs(da) > VIEW.fov / 2 + 5) continue; const s = spot(q.t, heading, q.t.h * 0.6); if (!s.clear) continue; const h = min(420, q.t.h * s.s); g.drawImage(sprite[q.t.k], s.x - h / 3, s.y - h + h * 0.02, h * 2 / 3, h); }
+        while (i < todo.length) put(todo[i++]);
+        labels.sort((a, b) => a[1] - b[1]); let lx = -999, ly = 0; for (const [s, x0, y] of labels) { const x = min(VIEW.w - 62, max(62, x0)); let Y = max(100, y); if (x - lx < 128 && abs(Y - ly) < 26) Y = ly - 27 < 96 ? ly + 27 : ly - 27; draw.tag(g, s, x, Y, {size: 13, bg: "rgba(255,252,240,.9)"}); lx = x; ly = Y; }
+        g.drawImage(fore, 0, 352, VIEW.w, 368); g.restore();
+    }
+    return {setWorld, move, render, spot};
+}
