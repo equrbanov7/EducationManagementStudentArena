@@ -227,7 +227,7 @@ test("deep link with open=: the DOM experiment mounts in a wide stage (no canvas
     assert.equal(log.ctx.stage, null);
     assert.equal(log.ctx.viewport, viewport);
     assert.equal(viewport.children.length, 1, "qutu yalnız təcrübənin öz DOM-unu saxlayır");
-    assert.ok($("[data-stage] [data-toasts]") && $("[data-stage] [data-hint]"), "bildiriş / ipucu qatları səhnədə qalır");
+    assert.ok($("[data-stage] [data-toasts]") && $("[data-lab] > [data-hint]"), "bildiriş / ipucu qatları yerindədir");
     assert.equal($("[data-speed]").hidden, true);
     assert.equal($("[data-export]").hidden, true);
     for (const sel of ["[data-play]", "[data-reset]", "[data-save]", "[data-fullscreen]", "[data-sound]"]) assert.equal($(sel).hidden, false, sel);

@@ -166,7 +166,7 @@
 .sr-canvas { position: absolute; inset: 0; display: block; touch-action: none; user-select: none; }
 .sr-canvas[data-grabbing] { cursor: grabbing !important; }
 .sr-stage-hint {
-    position: absolute; left: 50%; top: .75rem; transform: translateX(-50%); max-width: min(90%, 40rem);
+    grid-area: stage; align-self: start; justify-self: center; margin-top: .75rem; max-width: min(90%, 40rem);   /* səhnənin üstündə, eyni xanada */
     padding: .45rem .9rem; border-radius: 999px; background: rgba(15,23,42,.82); color: #f8fafc;
     font-size: .85rem; font-weight: 600; text-align: center; pointer-events: none; z-index: 2;
     box-shadow: 0 8px 20px -10px rgba(0,0,0,.5);
@@ -367,8 +367,15 @@
     .sr-intro { grid-template-columns: 1fr; }
     .sr-tool-group-end { margin-left: 0; }
     .sr-autosave { width: 100%; margin: 0; }
-    /* Telefonda ipucu səhnəni örtmür: dar, tam enli zolaq. */
-    .sr-stage-hint { width: calc(100% - 1rem); max-width: none; top: .4rem; padding: .3rem .7rem; border-radius: .6rem; font-size: .72rem; line-height: 1.3; }
+    .sr-tool, .sr-speed button { min-height: 2.5rem; }
+    .sr-speed button { min-height: calc(2.5rem - 6px); }
+    .sr-tool.is-primary { min-width: 6.2rem; }
+    /* Telefonda ikinci dərəcəli düymələr yalnız işarədir (ad ekran oxuyucusunda və title-da qalır): alətlər iki sıraya sığır. */
+    .sr-tool[data-reset], .sr-tool-group-end .sr-tool { font-size: 0; gap: 0; min-width: 2.5rem; justify-content: center; padding-inline: .6rem; }
+    /* Telefonda göstəriş səhnəni örtmür: üstündə öz sırası var, hündürlüyü sabitdir ki, səhnə tullanmasın. */
+    .sr-work:not([data-layout="wide"]) .sr-lab { grid-template-areas: "hint" "stage" "side" "journal"; grid-template-rows: minmax(2.6rem, auto); row-gap: .6rem; }
+    .sr-work:not([data-layout="wide"]) .sr-lab:fullscreen { grid-template-rows: minmax(2.6rem, auto) minmax(14rem, 1fr) auto; }
+    .sr-work:not([data-layout="wide"]) .sr-stage-hint { grid-area: hint; align-self: center; margin: 0; width: 100%; max-width: none; padding: .35rem .7rem; border-radius: .6rem; font-size: .78rem; line-height: 1.3; box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     .sr-card-open, .sr-toast, .sr-back, .sr-back .sr-svg, .sr-tool, .sr-tasks, .sr-tasks-bar span, .sr-task-mark { transition: none; animation: none; }
