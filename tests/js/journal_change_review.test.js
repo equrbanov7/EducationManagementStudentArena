@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { ALL, cell, grid, open } = require("./journal_harness.js");
+const { ALL, cell, grid, ok, open } = require("./journal_harness.js");
 
 function setup(body, answer) {
     const p = open({ body, scripts: [...ALL, "journal_change_review.js"] });
@@ -114,4 +114,37 @@ test("a pending clear is not a blank cell for a bulk action", async () => {
     await p.settle();
     assert.match(p.questions[0], /1.*i\/e/s);
     assert.deepEqual(Array.from(p.selects, s => s.value), ["", "ie"]);
+});
+
+test("an acknowledgement during review does not swallow the next confirmed choice", async () => {
+    const p = setup(grid(cell("E1", "present|7")), true);
+    p.pick(p.selects[0], "qb");
+    await p.settle();
+    p.tick(900);
+    let decide;
+    p.w.EMSConfirm.open = options => {
+        assert.equal(options.confirmLabel, "q/b → i/e");
+        return new Promise(resolve => { decide = resolve; });
+    };
+    p.pick(p.selects[0], "ie");
+    p.calls[0].resolve(ok());
+    await p.settle();
+    decide(true);
+    await p.settle();
+    p.tick(900);
+    assert.equal(p.calls[1].f.orig__L1__E1, "absent|");
+    assert.equal(p.calls[1].f.att__L1__E1, "present");
+    p.calls[1].resolve(ok());
+    await p.settle();
+    assert.deepEqual(p.kept(), []);
+});
+
+test("bulk selection cannot spill into another table for the same lesson", async () => {
+    const body = grid(cell("E1")).replace("<table>",
+        '<table><thead><tr><th><button type="button" data-lesson="L1" data-jd-bulk="absent">q/b</button></th></tr></thead>') +
+        grid(cell("E2"));
+    const p = setup(body, true);
+    p.w.document.querySelector("[data-jd-bulk]").click();
+    await p.settle();
+    assert.deepEqual(Array.from(p.w.document.querySelectorAll("[data-jd-semselect]"), s => s.value), ["qb", ""]);
 });

@@ -24,10 +24,10 @@
         const name = row && row.querySelector(".jd2-stu-name");
         return el.getAttribute("aria-label") || [name && name.textContent.trim(), column(el)].filter(Boolean).join(" · ");
     }
-    function ask(event, body, apply) {
+    function ask(event, body, apply, action) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        window.EMSConfirm.open({ title: gettext("Təsdiq"), body: body, danger: true }).then(ok => {
+        window.EMSConfirm.open({ title: gettext("Təsdiq"), body: body, confirmLabel: action, danger: true }).then(ok => {
             if (ok) apply();
         });
     }
@@ -48,7 +48,7 @@
             if (!button.isConnected || button.disabled) return;
             const current = emptyCells(button);
             if (current.length === cells.length && cells.every((el, i) => el === current[i])) replay(button);
-        });
+        }, cells.length + " × " + label(button.dataset.jdBulk));
     }
     function review(event, select, before, after, apply) {
         const score = select.closest("[data-joint-cell]")?.querySelector("[data-joint-score]");
@@ -57,13 +57,16 @@
         const snapshot = score && score.value;
         const original = select.closest("td")?.querySelector("[data-jd-orig]");
         const base = original && original.value;
+        // Təsdiq zamanı əvvəlki seçimə server cavabı gələ bilər.
+        const acknowledged = before === "ie" ? "present|" : before === "qb" ? "absent|" :
+            select.matches("[data-jd-semselect]") ? "present|" + before : before;
         select.value = before;
         ask(event, context(select) + "\n" + label(old) + " → " + label(after), () => {
             if (!select.isConnected || select.disabled || select.value !== before) return;
-            if ((score && score.value !== snapshot) || (original && original.value !== base)) return;
+            if ((score && score.value !== snapshot) || (original && original.value !== base && original.value !== acknowledged)) return;
             apply();
             if (select.form && window.EMSJournalFormGuard) window.EMSJournalFormGuard.mark(select.form);
-        });
+        }, label(old) + " → " + label(after));
     }
     // Bootstrap menyusu native change-i özü yaradır. Dəyər yazılmadan əvvəl soruş.
     document.addEventListener("click", event => {

@@ -144,14 +144,15 @@
         if (bulk) {
             var lessonId = bulk.getAttribute("data-lesson");
             var value = bulk.getAttribute("data-jd-bulk");
-            document
+            var scope = bulk.closest("table") || document;
+            scope
                 .querySelectorAll('[data-jd-chip][data-lesson="' + lessonId + '"]')
                 .forEach(function (cellChip) {
                     var cellInput = cellChip.parentElement.querySelector("[data-jd-att]");
                     if (cellInput && cellInput.value !== "") return; // yazılmış qeyd qalır
                     setCell(cellChip, value);
                 });
-            document
+            scope
                 .querySelectorAll('[data-jd-semselect][data-lesson="' + lessonId + '"]')
                 .forEach(function (sel) {
                     bulkSemSelect(sel, value);
