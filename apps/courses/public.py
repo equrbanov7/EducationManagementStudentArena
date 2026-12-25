@@ -15,6 +15,7 @@ from apps.courses.engagement import annotate_card_engagement  # noqa: F401
 from apps.courses.open_courses import open_courses_for  # noqa: F401
 from apps.courses.presentation import course_identity  # noqa: F401
 from apps.courses.profile_showcase import public_showcase_context  # noqa: F401
+from apps.courses.video_embed import embed_for as video_embed_for  # noqa: F401
 
 __all__ = [
     "annotate_card_engagement",
@@ -25,6 +26,7 @@ __all__ = [
     "public_showcase_context",
     "register",
     "register_task_counter",
+    "video_embed_for",
 ]
 
 

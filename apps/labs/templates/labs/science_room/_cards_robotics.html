@@ -1,0 +1,26 @@
+{% load static i18n %}
+{# «robotics» otağının təcrübə kartları (2026-12-25). Yeni kart: <article> blokunu köçürün, data-experiment / data-src dəyişin. #}
+<article class="sr-card" data-subject="robotics" data-experiment="rob_rlc" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/rob_rlc.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 30h14l4-8 6 16 6-16 6 16 4-8h12c0-10 10-10 10 0 0-10 10-10 10 0 0-10 10-10 10 0h6v18m-10 0h20m-20 8h20m-10 0v20H12V30" /><rect x="112" y="14" width="68" height="60" rx="6" fill="#10261f"/><path d="M118 44c6-24 10-24 14 0s8 24 14 0 8-14 12 0 8 8 16 0" stroke="#7be0ae"/><path d="M122 82h.01m12 0h.01m12 0h.01" stroke-width="5"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Robototexnika" context "labs.science_room" %}</span><strong>{% translate "RLC dövrə və ossiloqraf" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Sarğacı, kondensatoru və rezistoru qoşun, rezonansı ossiloqrafda tutun və süzgəc qurun." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="robotics" data-experiment="rob_arm" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/rob_arm.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M34 88h44l-6-18H40z" fill="#fff"/><path d="M56 66 82 28l44 14" stroke-width="9" stroke="#cf954f"/><circle cx="56" cy="66" r="7" fill="#fff"/><circle cx="82" cy="28" r="7" fill="#fff"/><circle cx="126" cy="42" r="6" fill="#fff"/><path d="M130 46l8 10m-8-10 14 2M138 56l-4 8m10-16 8 6"/><rect x="136" y="70" width="16" height="16" fill="#5aa9e6" fill-opacity=".5" stroke="#5aa9e6"/><path d="M100 88h84" opacity=".5"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Robototexnika" context "labs.science_room" %}</span><strong>{% translate "Robot əl" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Oynaqların bucağını idarə edin, düz və tərs kinematika ilə detalı götürüb yerinə qoyun." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="robotics" data-experiment="rob_micro" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/rob_micro.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="52" y="24" width="62" height="48" rx="5" fill="#24466b"/><rect x="72" y="36" width="22" height="22" rx="2" fill="#10151c"/><path d="M60 24v-8m12 8v-8m12 8v-8m12 8v-8m10 8v-8M60 80v-8m12 8v-8m12 8v-8m12 8v-8m10 8v-8"/><path d="M114 36h20v-8m-20 20h20m-20 12h20v8" stroke="#cf954f"/><rect x="134" y="10" width="22" height="76" rx="6" fill="#fff"/><circle cx="145" cy="24" r="6" fill="#d4573e" stroke="none"/><circle cx="145" cy="48" r="6" fill="#f6d77a" stroke="none"/><circle cx="145" cy="72" r="6" fill="#3f9a6b" stroke="none"/><path d="M52 48H28m0-8v16" stroke="#5aa9e6"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Robototexnika" context "labs.science_room" %}</span><strong>{% translate "Mikrokontroller" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Düymə, sensor və işıqfor qoşun, bloklarla proqram yığın və siqnalı addım-addım izləyin." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

@@ -96,6 +96,31 @@ SCIENCE_EXPERIMENTS = (
     "memspan",
     "phonetics",
     "corpus",
+    # v6, 2026-12-25: tədris planındakı fənlərə uyğun təcrübələr və Dizayn otağı
+    "design_gallery",
+    "design_color",
+    "design_perspective",
+    "design_interior",
+    "design_poster",
+    "design_ornament",
+    "eco_plume",
+    "eco_river",
+    "eco_climate",
+    "rob_rlc",
+    "rob_arm",
+    "rob_micro",
+    "med_heart",
+    "med_genetics",
+    "med_microbe",
+    "tensile",
+    "beam",
+    "linkage",
+    "hydraulics",
+    "ode",
+    "clt",
+    "matrix",
+    "kinetics",
+    "galvanic",
 )
 
 #: Dəhlizdəki qapılar — kartların ``data-subject`` dəyərləri ilə eynidir (dərin keçid: ``?room=<fənn>``).
@@ -112,6 +137,10 @@ SCIENCE_ROOMS = (
     "economics",
     "psychology",
     "linguistics",
+    "design",
+    "ecology",
+    "robotics",
+    "medicine",
 )
 
 

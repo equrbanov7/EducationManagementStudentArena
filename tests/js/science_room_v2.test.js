@@ -21,7 +21,7 @@ before(() => {
     copyTree(path.join(ROOM, "experiments"), path.join(tmp, "experiments"));
     // İT ssenariləri (experiments/it_*.js) ../itlab/… modullarını import edir.
     if (fs.existsSync(path.join(ROOM, "itlab"))) copyTree(path.join(ROOM, "itlab"), path.join(tmp, "itlab"));
-    for (const dir of ["shared", "codelab", "ctf"]) copyTree(path.join(ROOM, dir), path.join(tmp, dir));   // kod və CTF otaqları
+    for (const dir of ["shared", "codelab", "ctf", "gallery"]) copyTree(path.join(ROOM, dir), path.join(tmp, dir));   // kod, CTF və sərgi
     const dom = new JSDOM("<!doctype html><body></body>");
     global.window = dom.window;
     global.document = dom.window.document;
@@ -51,7 +51,7 @@ test("catalogue cards and the backend whitelist are the same ids (classic rooms 
     // Hər kartın fənni üçün dəhlizdə qapı var.
     const html = templateSources();
     const doors = new Set([...html.matchAll(/data-door="(\w+)"/g)].map(m => m[1]));
-    assert.deepEqual([...doors].sort(), ["astronomy", "biology", "chemistry", "code", "ctf", "economics", "engineering", "it", "linguistics", "mathematics", "physics", "psychology"]);
+    assert.deepEqual([...doors].sort(), ["astronomy", "biology", "chemistry", "code", "ctf", "design", "ecology", "economics", "engineering", "it", "linguistics", "mathematics", "medicine", "physics", "psychology", "robotics"]);
     for (const [, subject] of html.matchAll(/class="sr-card" data-subject="(\w+)"/g)) assert.ok(doors.has(subject), subject);
 });
 
@@ -82,6 +82,7 @@ test("v3: every experiment lists 4–6 tasks and its card announces the same tot
         const ids = tasks.map(t => t.id);
         assert.equal(new Set(ids).size, ids.length, id + ": tapşırıq id-ləri unikal olmalıdır");
         assert.equal(totals[id], tasks.length, id + ": kartın data-task-total dəyəri");
+        if (id === "design_gallery") { assert.equal(tasks.length, 0); continue; }   // sərgi zalı: tapşırıq yoxdur, gəzinti və yükləmədir
         if (/^(code|ctf)_/.test(id)) {
             // Kod / CTF: tapşırıqlar serverdədir, sarğıdakı siyahının onunla eyniliyini pytest yoxlayır.
             assert.ok(tasks.length >= (id === "code_free" ? 0 : 3) && tasks.length <= 6, id);

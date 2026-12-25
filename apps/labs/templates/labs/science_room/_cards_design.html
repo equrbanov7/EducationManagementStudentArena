@@ -1,0 +1,50 @@
+{% load static i18n %}
+{# «design» otağının təcrübə kartları (2026-12-25). Yeni kart: <article> blokunu köçürün, data-experiment / data-src dəyişin. #}
+<article class="sr-card" data-subject="design" data-experiment="design_gallery">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/design_gallery.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10l44 16v44L12 88zM180 10l-44 16v44l44 18z" fill="#fff"/><path d="M56 26h80v44H56z"/><path d="M24 30l20 6v24l-20 6z" fill="#f6d77a" stroke="#cf954f"/><path d="M168 30l-20 6v24l20 6z" fill="#cfe6f8" stroke="#5aa9e6"/><path d="M80 36h32v22H80z" fill="#fbe6e2" stroke="#d4573e"/><path d="m84 56 9-11 7 7 4-4 6 8" stroke="#d4573e"/><path d="M96 20v6"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Dizayn" context "labs.science_room" %}</span><strong>{% translate "Virtual sərgi" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Sərgi zallarında gəzin, əsərlərə yaxından baxın, öz işinizi sərgiyə göndərin və ya öz zalınızı qurun." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="design" data-experiment="design_color" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/design_color.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="38" r="24" fill="#d4573e" fill-opacity=".5" stroke="#d4573e"/><circle cx="36" cy="60" r="24" fill="#3f9a6b" fill-opacity=".5" stroke="#3f9a6b"/><circle cx="64" cy="60" r="24" fill="#5aa9e6" fill-opacity=".5" stroke="#5aa9e6"/><path d="M112 18h64v18h-64z" fill="#24466b"/><path d="M112 40h64v18h-64z" fill="#f6d77a"/><path d="M112 62h64v18h-64z" fill="#d4573e"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Dizayn" context "labs.science_room" %}</span><strong>{% translate "Rəng laboratoriyası" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Rəngləri işıqla və boya ilə qarışdırın, harmoniya qurun, mətnin fonda oxunmasını ölçün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="design" data-experiment="design_perspective" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/design_perspective.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40h176" stroke-dasharray="4 5" stroke="#d4573e"/><path d="M96 40 12 88m84-48 84 48M96 40 12 12m84 28 84-28" opacity=".45"/><path d="M40 28v44l28-16V34zm112 0v44l-28-16V34z" fill="#fff"/><circle cx="96" cy="40" r="5" fill="#d4573e" stroke="none"/><path d="M52 32v33m88-33v33" stroke="#cf954f"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Dizayn" context "labs.science_room" %}</span><strong>{% translate "Perspektiva masası" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Üfüqü və birləşmə nöqtələrini sürüşdürün, küçəni və otağı düzgün dərinliklə qurun." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="design" data-experiment="design_interior" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/design_interior.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 12h84v72H60m-14 0H14z" fill="#fff" stroke-width="3"/><path d="M60 84a14 14 0 0 0-14-14v14" opacity=".6"/><rect x="22" y="20" width="26" height="34" rx="3" stroke="#cf954f"/><path d="M22 30h26"/><circle cx="78" cy="58" r="10" stroke="#5aa9e6"/><path d="M116 62l32-18 32 18-32 20zM116 62V38l32-18 32 18v24M148 20v24" /><path d="M140 62l14-8 12 7-14 8z" fill="#cf954f" fill-opacity=".4" stroke="#cf954f"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Dizayn" context "labs.science_room" %}</span><strong>{% translate "İnteryer planlayıcı" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Otağın planını qurun, mebeli yerləşdirin, keçidləri və işığı ölçün, nəticəyə üçölçülü baxın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="design" data-experiment="design_poster" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/design_poster.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="60" y="6" width="62" height="84" fill="#fff"/><path d="M76 6v84m15-84v84m16-84v84" opacity=".25"/><circle cx="102" cy="32" r="13" fill="#d4573e" stroke="none"/><path d="M68 74 80 40l12 34m-20-11h16" stroke-width="4"/><path d="M98 58h16m-16 8h16m-16 8h10" stroke="#5aa9e6"/><path d="M136 26v40m-5-5 5 5 5-5m-10-30 5-5 5 5" stroke="#cf954f"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Dizayn" context "labs.science_room" %}</span><strong>{% translate "Plakat və tipoqrafika" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Şrift, tor və boşluqla plakat yığın, oxunaqlığı yoxlayın və hazır işi şəkil kimi saxlayın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="design" data-experiment="design_ornament" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/design_ornament.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M96 8 136 48 96 88 56 48z" fill="#fff"/><path d="M96 22 122 48 96 74 70 48z" stroke="#d4573e"/><path d="M96 36l12 12-12 12-12-12z" fill="#cf954f" stroke="#cf954f"/><path d="M30 30c8-10 2-16 10-18-2 12 10 14 6 26-4 10-20 8-20-2 0-3 2-4 4-6zM162 30c-8-10-2-16-10-18 2 12-10 14-6 26 4 10 20 8 20-2 0-3-2-4-4-6zM30 66c8 10 2 16 10 18-2-12 10-14 6-26-4-10-20-8-20 2 0 3 2 4 4 6zM162 66c-8 10-2 16-10 18 2-12-10-14-6-26 4-10 20-8 20 2 0 3-2 4-4 6z" stroke="#5aa9e6"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Dizayn" context "labs.science_room" %}</span><strong>{% translate "Naxış emalatxanası" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Buta, güzgü və dönmə simmetriyası ilə xalça və şəbəkə naxışı toxuyun." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

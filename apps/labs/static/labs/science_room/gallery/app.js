@@ -1,0 +1,289 @@
+// Virtual sərgi — idarəedici: hansı zal açıqdır, gəzinti / siyahı görünüşü, əsər kartı, yükləmə və təsdiq.
+import {copyText, el, segmented} from "../shared/dom.js";
+import {BUILTIN, DEMO_ID, demoCanvas} from "./demo.js";
+import {confirmSheet, hallForm, hallsSheet, workForm} from "./forms.js";
+import {createHall} from "./hall3d.js";
+import {step} from "./layout.js";
+
+const STATUS = {pending: "Yoxlanılır", rejected: "Qəbul olunmayıb"};
+const fold = s => String(s || "").toLocaleLowerCase("az");
+
+export function mountGallery(ctx) {
+    const base = ctx.urls.exhibitions, saved = ctx.saved && typeof ctx.saved === "object" ? ctx.saved : {};
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    let halls = [], units = [], canCreate = false, me = "", {hall, works} = BUILTIN.demo, canSubmit = false;
+    let view = saved.view === "list" ? "list" : "walk", scene = null, THREE = null, no3d = false, at = -1, dead = false, turnNo = 0, lastPlace = Number(saved.place) || 0;
+
+    // ── quruluş ───────────────────────────────────────────────────────────
+    const name = el("strong", {}), under = el("small", {});
+    const hallBtn = el("button.gx-title", {onclick: openHalls, title: "Zalı dəyiş"}, el("span", {}, name, under), el("i", {"aria-hidden": "true"}, "▾"));
+    const mode = segmented("gx", "Görünüş", [["walk", "Gəzinti"], ["list", "Siyahı"]], view, setView);
+    const addBtn = el("button.gx-btn.is-primary", {onclick: () => addWork(), hidden: true});
+    const editBtn = el("button.gx-btn", {onclick: editHall, hidden: true}, "Zalı idarə et");
+    const linkBtn = el("button.gx-btn", {onclick: shareHall}, "Keçid");
+    const copyBtn = el("button.gx-btn", {onclick: copyHall, hidden: true, title: "Redaktə olunan nüsxə yaradır: mətn, video və lövhə dəyişmək olur"}, "Öz zalım kimi köçür");
+    const bar = el("header.gx-bar", {}, hallBtn, mode.node, el("span.gx-gap"), linkBtn, copyBtn, editBtn, addBtn);
+    const stage = el("div.gx-stage"), tip = el("span.gx-tip", {hidden: true, "aria-hidden": "true"}, "Yaxından bax");
+    const track = el("input.gx-track", {type: "range", min: 0, max: 100, step: 0.5, value: 0, "aria-label": "Zalda yer", oninput: () => scene?.goTo(track.value / 100)});
+    const prev = el("button.gx-round", {"aria-label": "Əvvəlki əsər", onclick: () => go(-1)}, "‹"), next = el("button.gx-round", {"aria-label": "Növbəti əsər", onclick: () => go(1)}, "›");
+    const help = el("p.gx-help", {}, window.matchMedia?.("(pointer: coarse)").matches ? "Gəzmək üçün sürüşdürün, yaxınlaşmaq üçün əsərə toxunun." : "Gəzmək üçün sürüşdürün və ya ↑ ↓ basılı saxlayın. Əsərə yaxınlaşmaq üçün üstünə basın.");
+    const tourBtn = el("button.gx-btn.gx-tour", {onclick: () => toggleTour(), "aria-pressed": "false", title: "Bələdçi gəzintisi: zalı özü gəzdirir"}, "▶ Tur");
+    const controls = el("div.gx-controls", {}, prev, track, next, tourBtn);
+    const list = el("div.gx-list"), card = el("aside.gx-card", {hidden: true, "aria-label": "Əsər haqqında"});
+    const main = el("div.gx-main", {}, stage, list, tip, help, controls, card);
+    const root = el("div.gx-app", {}, bar, main);
+    ctx.viewport.append(root);
+
+    // ── server ────────────────────────────────────────────────────────────
+    const send = (path, data) => ctx.api(base + path, {method: "POST", data});
+    async function upload(hallId, data, file) {
+        const form = new FormData();
+        Object.entries(data).forEach(([k, v]) => form.append(k, v));
+        form.append("image", file, file.name);
+        const res = await fetch(`${base}${hallId}/works/`, {method: "POST", body: form, credentials: "same-origin", headers: {"X-CSRFToken": ctx.csrf(), "X-Requested-With": "XMLHttpRequest", Accept: "application/json"}});
+        const payload = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(payload?.message || "Şəkil göndərilmədi. İnterneti yoxlayıb yenidən cəhd edin.");
+        return payload.work;
+    }
+    const imageUrl = (work, thumb) => (work.draw ? "" : `${base}works/${work.id}/image/${thumb ? "?size=thumb" : ""}`);
+
+    async function loadHalls() {
+        const res = await ctx.api(base);
+        ({halls, units, me} = res); canCreate = res.can_create && !ctx.readOnly;
+    }
+    async function openHall(id, {place = 0, focus = ""} = {}) {
+        const mine = ++turnNo;
+        stopTour();
+        if (BUILTIN[id]) { ({hall, works} = BUILTIN[id]); canSubmit = false; }
+        else {
+            try {
+                const res = await ctx.api(`${base}${id}/`);
+                if (dead || mine !== turnNo) return;
+                hall = res.hall; works = res.works; canSubmit = res.can_submit;
+            } catch (err) {
+                if (dead || mine !== turnNo) return;
+                ctx.toast(err.message, {kind: "warn"});
+                if (hall.id === id || !scene) return openHall(DEMO_ID);
+                return;
+            }
+        }
+        lastPlace = place;
+        ctx.changed();
+        await render();
+        const index = works.findIndex(w => w.id === focus);
+        if (index >= 0) show(index);
+        ctx.announce(`${hall.title}. ${works.length} əsər.`);
+    }
+    async function refresh(focus) {
+        const place = scene?.place ?? lastPlace;
+        await loadHalls().catch(() => {});
+        await openHall(hall.id, {place, focus});
+    }
+
+    // ── görünüş ───────────────────────────────────────────────────────────
+    async function render() {
+        const managed = hall.can_manage && !ctx.readOnly, waiting = managed ? works.filter(w => w.status === "pending").length : 0;
+        name.textContent = hall.title;
+        under.textContent = [hall.unit_name, `${works.length} əsər`, hall.is_open ? "" : "bağlı zal", waiting ? `${waiting} yoxlanılmalı` : ""].filter(Boolean).join(" · ");
+        addBtn.hidden = !canSubmit; addBtn.textContent = managed ? "+ Əsər əlavə et" : "+ Əsər göndər";
+        editBtn.hidden = !managed; copyBtn.hidden = !(hall.builtin && canCreate);
+        root.dataset.theme = hall.theme;
+        hide();
+        scene?.destroy(); scene = null;
+        drawList();
+        root.dataset.view = no3d ? "list" : view; mode.set(root.dataset.view);
+        if (view === "walk" && !no3d) await build();
+    }
+    async function build() {
+        const mine = turnNo;
+        try {
+            THREE ??= await ctx.loadThree();
+            if (dead || mine !== turnNo || scene) return;
+            scene = createHall(THREE, stage, {
+                hall, works, calm, picture: w => (w.draw ? demoCanvas(w) : imageUrl(w, true)), detail: w => (w.draw ? "" : imageUrl(w)),
+                onMove: v => { lastPlace = v; if (document.activeElement !== track) track.value = v * 100; },
+                onHover: (index, e) => { tip.hidden = index < 0; if (index >= 0) { const r = main.getBoundingClientRect(); tip.style.transform = `translate(${Math.round(e.clientX - r.left + 14)}px, ${Math.round(e.clientY - r.top + 16)}px)`; } },
+            });
+            scene.onPick = index => { help.hidden = true; if (index < 0) hide(); else show(index); };
+            scene.onStep = go;
+            if (lastPlace) scene.place = lastPlace;
+        } catch (err) {
+            console.warn("Sərgi zalı 3D açılmadı", err);
+            no3d = true; root.dataset.view = "list"; mode.set("list");
+            ctx.toast("Bu cihazda üçölçülü zal açılmır. Əsərlər siyahıda göstərilir.", {kind: "warn"});
+        }
+    }
+    function setView(id) {
+        if (id === "walk" && no3d) { mode.set("list"); ctx.toast("Bu cihazda üçölçülü zal açılmır.", {kind: "warn"}); return; }
+        view = id; stopTour(); hide(); root.dataset.view = id; ctx.changed();
+        if (id === "walk" && !scene) build();
+    }
+
+    function thumb(work, big) {
+        if (work.draw) { const c = el("canvas", {width: big ? work.size[0] : Math.round(work.size[0] / 2), height: big ? work.size[1] : Math.round(work.size[1] / 2), role: "img", "aria-label": work.title}); c.getContext("2d").drawImage(demoCanvas(work), 0, 0, c.width, c.height); return c; }
+        const img = el("img", {alt: work.title, loading: big ? "eager" : "lazy", decoding: "async", src: imageUrl(work, !big)});
+        img.width = 400; img.height = Math.round(400 * work.ratio);
+        return img;
+    }
+    function drawList() {
+        const even = works.every(w => Math.abs(w.ratio - works[0].ratio) < 0.01), grid = el(`div.gx-grid${even ? ".is-even" : ""}`), count = el("p.gx-note", {role: "status"});
+        const tiles = works.map((work, i) => ({key: fold([work.title, work.author, work.technique, work.year].join(" ")), node: el(`button.gx-tile${work.status === "approved" ? "" : `.is-${work.status}`}`, {onclick: () => show(i)},
+            thumb(work), el("strong", {}, work.title), el("span", {}, [work.author, work.year].filter(Boolean).join(", ")), STATUS[work.status] ? el("em", {}, STATUS[work.status]) : null)}));
+        const find = el("input", {type: "search", placeholder: "Əsər, müəllif və ya texnika", "aria-label": "Əsər axtar", oninput: () => {
+            const q = fold(find.value.trim()); let shown = 0;
+            tiles.forEach(t => { t.node.hidden = !t.key.includes(q); shown += !t.node.hidden; });
+            count.textContent = q ? `${shown} əsər tapıldı` : "";
+        }, onkeydown: e => e.stopPropagation()});
+        grid.append(...tiles.map(t => t.node));
+        const empty = el("div.gx-empty", {}, el("strong", {}, "Bu zalda hələ əsər yoxdur"), el("p", {}, canSubmit ? "İlk əsəri siz əlavə edə bilərsiniz." : "Tezliklə burada əsərlər görünəcək."), canSubmit ? el("button.gx-btn.is-primary", {onclick: () => addWork()}, addBtn.textContent) : null);
+        list.replaceChildren(el("div.gx-about", {}, el("h3", {}, hall.title), el("p", {}, hall.description)), works.length > 5 ? find : "", count, works.length ? grid : empty);
+    }
+
+    // ── əsər kartı ────────────────────────────────────────────────────────
+    function show(index) {
+        const work = works[index];
+        if (!work) return;
+        at = index; help.hidden = true;
+        const managed = hall.can_manage && !ctx.readOnly, mineWaiting = work.own && work.status !== "approved" && !ctx.readOnly;
+        const act = (label, run, cls = "") => el(`button.gx-btn${cls}`, {onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await run(); } catch (err) { ctx.toast(err.message, {kind: "warn"}); b.disabled = false; } }}, label);
+        const facts = [["Müəllif", work.role ? "" : work.author], ["Texnika", work.technique], ["İl", work.role ? "" : work.year], ["Ölçü", work.role ? "" : `${work.width_cm} × ${Math.round(work.width_cm * work.ratio)} sm`], ["Göndərən", work.submitted_by]].filter(f => f[1]);
+        const note = el("input", {maxLength: 300, placeholder: "Rəy (istəyə bağlı)", "aria-label": "Rəy", value: work.review_note || "", onkeydown: e => e.stopPropagation()});
+        const judge = status => async () => { await send(`works/${work.id}/review/`, {status, note: note.value}); ctx.toast(status === "approved" ? "Əsər divara asıldı" : "Göndərənə bildiriş getdi", {kind: "ok"}); await refresh(work.id); };
+        const move = delta => async () => { await send(`works/${work.id}/move/`, {step: delta}); await refresh(work.id); };
+        card.replaceChildren(
+            el("div.gx-card-top", {}, el("small", {}, `${index + 1} / ${works.length}`), el("button.gx-x", {"aria-label": "Kartı bağla", onclick: hide}, "×")),
+            el("button.gx-photo", {"aria-label": `${work.title}: böyüt`, onclick: () => zoom(work)}, thumb(work)),
+            STATUS[work.status] ? el(`p.gx-state.is-${work.status}`, {}, STATUS[work.status], work.review_note ? `: ${work.review_note}` : "") : "",
+            el("h3", {}, work.title), work.role ? el("p.gx-who", {}, [work.role, work.years].join(" · ")) : "", work.embed ? el("button.gx-btn.is-primary", {onclick: () => play(work)}, "▶ Videoya bax") : "", work.description ? el("p.gx-text", {}, work.description) : "",
+            el("dl", {}, facts.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))])),
+            el("button.gx-btn", {onclick: () => zoom(work)}, "Böyüt və detallara bax"),
+            managed && work.status !== "approved" ? el("div.gx-review", {}, note, el("div.gx-actions", {}, work.status === "pending" ? act("Qəbul etmə", judge("rejected")) : null, act("Divara as", judge("approved"), ".is-primary"))) : "",
+            managed || (mineWaiting && work.status === "pending") ? el("div.gx-tools", {},
+                el("button.gx-btn", {onclick: () => workForm(root, {work, managed, onSave: async data => { await send(`works/${work.id}/`, data); await refresh(work.id); }})}, "Redaktə"),
+                managed ? act("← Əvvələ", move(-1)) : null, managed ? act("Sona →", move(1)) : null) : "",
+            managed || mineWaiting ? el("button.gx-link", {onclick: () => confirmSheet(root, "Əsəri sil", `«${work.title}» zaldan və serverdən silinəcək. Bunu geri qaytarmaq olmur.`, "Sil", async () => { await send(`works/${work.id}/delete/`, {}); ctx.toast("Əsər silindi", {kind: "ok"}); await refresh(); })}, work.own && !managed ? "Geri götür" : "Əsəri sil") : "",
+            el("div.gx-pager", {hidden: works.length < 2}, el("button.gx-btn", {onclick: () => go(-1)}, "‹ Əvvəlki"), el("button.gx-btn", {onclick: () => go(1)}, "Növbəti ›")),
+        );
+        card.hidden = false; card.scrollTop = 0; root.classList.add("has-card");
+        if (scene && root.dataset.view === "walk") scene.focusOn(index, main.clientWidth > 760 ? card.offsetWidth : card.offsetHeight);
+        ctx.announce(`${work.title}, ${work.author}`);
+    }
+    function hide() {
+        if (card.hidden) return;
+        card.hidden = true; at = -1; root.classList.remove("has-card");
+        scene?.release();
+    }
+    function go(delta) {
+        if (!works.length) return;
+        if (at < 0 && scene) { const first = scene.ahead(); show(delta > 0 ? Math.max(0, first) : step(Math.max(0, first), -1, works.length)); return; }
+        show(step(at, delta, works.length));
+    }
+
+    /** Tam ekran baxış: böyütmə (təkər, düymə, iki dəfə basmaq) və sürüşdürmə. */
+    function zoom(work) {
+        const box = el("dialog.gx-zoom", {"aria-label": work.title}), pic = thumb(work, true);
+        let k = 1, x = 0, y = 0, drag = null;
+        const put = () => { const r = box.getBoundingClientRect(); const mx = Math.max(0, (pic.offsetWidth * k - r.width) / 2), my = Math.max(0, (pic.offsetHeight * k - r.height) / 2); x = Math.min(mx, Math.max(-mx, x)); y = Math.min(my, Math.max(-my, y)); pic.style.transform = `translate(${x}px, ${y}px) scale(${k})`; out.textContent = `${Math.round(k * 100)}%`; };
+        const scale = (to, cx = 0, cy = 0) => { const n = Math.min(6, Math.max(1, to)); x = cx - ((cx - x) * n) / k; y = cy - ((cy - y) * n) / k; k = n; put(); };
+        const out = el("span", {role: "status"}, "100%");
+        const centre = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; };
+        box.append(pic, el("div.gx-zoom-bar", {}, el("button.gx-round", {"aria-label": "Kiçilt", onclick: () => scale(k / 1.5)}, "−"), out, el("button.gx-round", {"aria-label": "Böyüt", onclick: () => scale(k * 1.5)}, "+"), el("button.gx-btn", {onclick: () => box.close()}, "Bağla")));
+        pic.draggable = false;
+        box.addEventListener("wheel", e => { e.preventDefault(); scale(k * Math.exp(-e.deltaY * 0.0022), ...centre(e)); }, {passive: false});
+        box.addEventListener("dblclick", e => scale(k > 1.5 ? 1 : 3, ...centre(e)));
+        pic.addEventListener("pointerdown", e => { drag = [e.clientX - x, e.clientY - y]; pic.setPointerCapture(e.pointerId); });
+        pic.addEventListener("pointermove", e => { if (drag) { x = e.clientX - drag[0]; y = e.clientY - drag[1]; put(); } });
+        pic.addEventListener("pointerup", () => { drag = null; });
+        pic.addEventListener("pointercancel", () => { drag = null; });
+        box.addEventListener("keydown", e => { e.stopPropagation(); const f = {"+": () => scale(k * 1.5), "=": () => scale(k * 1.5), "-": () => scale(k / 1.5), ArrowLeft: () => { x += 80; put(); }, ArrowRight: () => { x -= 80; put(); }, ArrowUp: () => { y += 80; put(); }, ArrowDown: () => { y -= 80; put(); }}[e.key]; if (f) { e.preventDefault(); f(); } });
+        box.addEventListener("close", () => box.remove());
+        root.append(box); box.showModal();
+    }
+
+    /** Video yalnız düymə basılanda yüklənir (ünvanı server qurur, yalnız YouTube / Vimeo). */
+    function play(work) {
+        stopTour();
+        const box = el("dialog.gx-zoom.gx-video", {"aria-label": `${work.title}: video`});
+        const frame = el("iframe", {src: work.embed, title: work.title, allow: "autoplay; fullscreen; encrypted-media; picture-in-picture", referrerPolicy: "strict-origin-when-cross-origin"});
+        box.append(frame, el("button.gx-btn", {onclick: () => box.close()}, "Bağla"));
+        box.addEventListener("keydown", e => e.stopPropagation());
+        box.addEventListener("close", () => box.remove());
+        root.append(box); box.showModal();
+    }
+
+    // ── bələdçi gəzintisi: əsərdən əsərə özü aparır ───────────────────────
+    let tour = 0;
+    function stopTour() { clearTimeout(tour); tour = 0; tourBtn.textContent = "▶ Tur"; tourBtn.setAttribute("aria-pressed", "false"); }
+    function toggleTour() {
+        if (tour) { stopTour(); return; }
+        if (!works.length) return;
+        let index = at >= 0 ? at : 0;
+        const visit = () => {
+            if (dead || index >= works.length) { stopTour(); return; }
+            show(index);
+            const read = Math.min(16000, 5500 + (works[index].description || "").length * 38);
+            index += 1; tour = setTimeout(visit, read);
+        };
+        tour = 1; visit(); tourBtn.textContent = "■ Dayan"; tourBtn.setAttribute("aria-pressed", "true");
+    }
+    // Gəzən özü nəyəsə toxunanda tur dayanır.
+    main.addEventListener("pointerdown", e => { if (tour && !tourBtn.contains(e.target)) stopTour(); }, true);
+    main.addEventListener("keydown", e => { if (tour && !tourBtn.contains(e.target)) stopTour(); }, true);
+    main.addEventListener("wheel", e => { if (tour && !card.contains(e.target)) stopTour(); }, {capture: true, passive: true});
+
+    // ── hərəkətlər ────────────────────────────────────────────────────────
+    function openHalls() { hallsSheet(root, {halls, builtin: Object.values(BUILTIN).map(b => b.hall), current: hall.id, canCreate, onOpen: id => openHall(id), onCreate: createNew}); }
+    function createNew() {
+        hallForm(root, {units, onSave: async data => { const res = await send("", data); await loadHalls(); await openHall(res.hall.id); ctx.toast("Zal hazırdır. İndi əsər əlavə edin.", {kind: "ok"}); }});
+    }
+    function editHall() {
+        hallForm(root, {hall, units: units.some(u => u.id === hall.unit) || !hall.unit ? units : [{id: hall.unit, name: hall.unit_name}, ...units], onSave: async data => { await send(`${hall.id}/`, data); await refresh(); }});
+        const body = root.querySelector("dialog.gx-sheet[open] .gx-form");
+        body?.append(el("button.gx-link", {onclick: () => confirmSheet(root, "Zalı arxivlə", `«${hall.title}» zalı siyahıdan çıxacaq və heç kim onu görməyəcək.`, "Arxivlə", async () => { await send(`${hall.id}/archive/`, {}); root.querySelectorAll("dialog.gx-sheet").forEach(d => d.close()); await loadHalls(); await openHall(halls[0]?.id || DEMO_ID); })}, "Zalı arxivlə"));
+    }
+    function addWork() {
+        const managed = hall.can_manage && !ctx.readOnly;
+        workForm(root, {managed, me: managed ? "" : me, onSave: async (data, file) => { const work = await upload(hall.id, data, file); await refresh(work.id); ctx.toast(managed ? "Əsər divardadır" : "Əsər kuratora göndərildi", {kind: "ok"}); }});
+    }
+    /** Hazır sərginin redaktə olunan nüsxəsi: lövhələr şəkil kimi serverə yüklənir. */
+    function copyHall() {
+        const from = hall, list = works;
+        confirmSheet(root, "Öz zalım kimi köçür", `«${from.title}» sərgisinin nüsxəsi yaranacaq (${list.length} lövhə). Nüsxə siz açana qədər bağlı qalır; mətni, videonu və lövhələri dəyişə bilərsiniz.`, "Köçür", async () => {
+            const res = await send("", {title: from.title, description: from.description, theme: from.theme, unit: units[0]?.id || "", is_open: false, accepts_works: false});
+            let done = 0;
+            try {
+                for (const work of list) {
+                    const blob = await new Promise(ok => demoCanvas(work).toBlob(ok, "image/jpeg", 0.92));
+                    const who = [work.role, work.years].filter(Boolean).join(", ");
+                    await upload(res.hall.id, {title: work.title, author: "WCU E-Universitet", technique: work.technique || "Qrafik lövhə", width_cm: work.width_cm, description: [who, work.description].filter(Boolean).join("\n")}, new File([blob], "lovhe.jpg", {type: "image/jpeg"}));
+                    done += 1;
+                }
+                ctx.toast("Nüsxə hazırdır. «Zalı idarə et» ilə aça bilərsiniz.", {kind: "ok"});
+            } catch (err) { ctx.toast(`${list.length} lövhədən ${done}-i köçürüldü: ${err.message}`, {kind: "warn"}); }
+            await loadHalls().catch(() => {}); await openHall(res.hall.id);
+        });
+    }
+    async function shareHall() {
+        const url = new URL(document.querySelector("[data-science-room]").dataset.pageUrl, location.origin);
+        url.search = new URLSearchParams({room: "design", open: "design_gallery", hall: hall.id});
+        ctx.toast((await copyText(url.href)) ? "Zalın keçidi kopyalandı" : url.href, {kind: "ok"});
+    }
+
+    // ── başlanğıc ─────────────────────────────────────────────────────────
+    (async () => {
+        const asked = ctx.startQuery?.get("hall") || "";
+        ctx.startQuery?.delete("hall");                          // keçid bir dəfə işləyir, sonra istifadəçinin öz seçimi
+        if (asked) { view = "walk"; mode.set("walk"); }
+        try { await loadHalls(); } catch (err) { ctx.toast(err.message, {kind: "warn"}); }
+        if (dead) return;
+        const want = [asked, saved.hall].find(id => id && (BUILTIN[id] || halls.some(h => h.id === id)));
+        const first = halls.find(h => h.is_open && h.works) || null;
+        await openHall(want || first?.id || DEMO_ID, {place: want && want === saved.hall && !asked ? lastPlace : 0});
+    })();
+
+    return {
+        save: () => ({hall: hall.id, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
+        reset() { view = "walk"; mode.set("walk"); openHall(hall.id); },
+        destroy() { dead = true; stopTour(); scene?.destroy(); root.querySelectorAll("dialog").forEach(d => d.close()); root.remove(); },
+    };
+}

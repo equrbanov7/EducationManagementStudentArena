@@ -9,10 +9,10 @@ import {createLobby} from "./room_lobby.js";
 
 const mounted = new WeakSet();
 
+/** CSRF: EMSCore → kuki → səhifənin öz tokeni (ayrıca səhifədə kuki hələ olmaya bilər). */
 function csrf() {
-    if (window.EMSCore?.getCsrfToken) return window.EMSCore.getCsrfToken() || "";
     const m = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
-    return m ? decodeURIComponent(m[1]) : "";
+    return window.EMSCore?.getCsrfToken?.() || (m ? decodeURIComponent(m[1]) : "") || document.querySelector("[data-science-room]")?.dataset.csrf || "";
 }
 
 async function api(url, {method = "GET", data, keepalive = false} = {}) {
@@ -38,7 +38,7 @@ export function setupRoom(root) {
     const playBtn = $("[data-play]"), saveDialog = $("[data-save-dialog]"), savesDialog = $("[data-saves-dialog]");
     const savesUrl = root.dataset.savesUrl;
     // Kod və CTF otaqları (2026-12-25): server API-si və redaktorun faylları.
-    const urls = {code: root.dataset.codeUrl, ctf: root.dataset.ctfUrl};
+    const urls = {code: root.dataset.codeUrl, ctf: root.dataset.ctfUrl, exhibitions: root.dataset.exhibitionsUrl};
     const assets = JSON.parse($("[data-assets]")?.textContent || "{}");
     const cards = Array.from(root.querySelectorAll(".sr-card"));
     const time = {paused: false, scale: 1};
@@ -48,6 +48,8 @@ export function setupRoom(root) {
     let dirty = false, timer = 0, writeBlocked = root.dataset.viewAs === "1", pending = 0;
 
     const loadKit = async () => (kit ??= (await import(root.dataset.kitUrl)).kit);
+    // Ünvandakı əlavə parametrlər dəhliz ünvanı yeniləməzdən əvvəl götürülür (məsələn, sərgi zalının keçidi: &hall=…).
+    const startQuery = new URLSearchParams(window.location.search);
     const loadThree = async () => (three ??= await import(root.dataset.threeUrl));
     const cardTitle = id => cards.find(c => c.dataset.experiment === id)?.querySelector("strong")?.textContent || id;
     const pad = n => String(n).padStart(2, "0");
@@ -178,7 +180,7 @@ export function setupRoom(root) {
                 side: k.createPanel(sideEl), bottom: k.createPanel(bottomEl),
                 saved: state?.data ?? null,
                 changed: markDirty, toast, hint, announce,
-                api, urls, assets, readOnly: root.dataset.viewAs === "1",
+                api, urls, assets, csrf, loadThree, startQuery, readOnly: root.dataset.viewAs === "1",
                 sound: (sound ??= k.createSound()),
             };
             const tasks = Array.isArray(meta.tasks) ? meta.tasks.filter(x => x && x.id && x.text) : [];

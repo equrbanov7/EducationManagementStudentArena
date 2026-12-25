@@ -139137,3 +139137,363 @@ msgstr "Corpus and Zipf's law"
 msgctxt "labs.science_room"
 msgid "İstənilən mətni analiz edin: söz tezliyi, Zipf əyrisi, leksik zənginlik və müəllifin üslub izi."
 msgstr "Analyse any text: word frequency, the Zipf curve, lexical richness and the author's style fingerprint."
+
+msgctxt "labs.science_room"
+msgid "Bacadan çıxan tüstü"
+msgstr "Smoke from a chimney"
+
+msgctxt "labs.science_room"
+msgid "Bakteriyalar və antibiotik"
+msgstr "Bacteria and antibiotics"
+
+msgctxt "labs.science_room"
+msgid "Bazis vektorlarını sürüşdürün, tor necə əyilir görün, determinantı və məxsusi vektorları tapın."
+msgstr "Drag the basis vectors, watch the grid bend, and find the determinant and the eigenvectors."
+
+msgctxt "labs.science_room"
+msgid "Belə sərgi və ya əsər yoxdur."
+msgstr "There is no such exhibition or work."
+
+msgctxt "labs.science_room"
+msgid "Belə zal görünüşü yoxdur."
+msgstr "There is no such hall style."
+
+msgctxt "labs.science_room"
+msgid "Boru kəmərini qurun, sürəti və təzyiqi ölçün, laminar axının turbulent olduğu anı tutun."
+msgstr "Build a pipeline, measure speed and pressure, and catch the moment laminar flow turns turbulent."
+
+msgctxt "labs.science_room"
+msgid "Boruda axın və Bernulli"
+msgstr "Pipe flow and Bernoulli"
+
+msgctxt "labs.science_room"
+msgid "Bu bölmə sizin əhatənizdə deyil."
+msgstr "This unit is outside your scope."
+
+msgctxt "labs.science_room"
+msgid "Bu zal hazırda əsər qəbul etmir."
+msgstr "This hall is not accepting works right now."
+
+msgctxt "labs.science_room"
+msgid "Bu zalı idarə etmək icazəniz yoxdur."
+msgstr "You do not have permission to manage this hall."
+
+msgctxt "labs.science_room"
+msgid "Buta, güzgü və dönmə simmetriyası ilə xalça və şəbəkə naxışı toxuyun."
+msgstr "Weave carpet and lattice patterns with the buta motif, mirror and rotational symmetry."
+
+msgctxt "labs.science_room"
+msgid "Bəndlərin uzunluğunu seçin, dirsəyi fırladın və nöqtənin cızdığı əyridən maşın düzəldin."
+msgstr "Choose the link lengths, turn the crank and build a machine from the curve the point traces."
+
+msgctxt "labs.science_room"
+msgid "Dartılma sınağı"
+msgstr "Tensile test"
+
+msgctxt "labs.science_room"
+msgid "Diferensial tənliyin axınına nöqtə atın, tarazlıqları tapın, yırtıcı–şikar dövrünü qapayın."
+msgstr "Drop points into the flow of a differential equation, find the equilibria and close the predator–prey cycle."
+
+msgctxt "labs.science_room"
+msgid "Dizayn otağı"
+msgstr "Design room"
+
+msgctxt "labs.science_room"
+msgid "Dizayn otağına daxil oldunuz"
+msgstr "You entered the design room"
+
+msgctxt "labs.science_room"
+msgid "Dizayn"
+msgstr "Design"
+
+msgctxt "labs.science_room"
+msgid "Dördbəndli mexanizm"
+msgstr "Four-bar linkage"
+
+msgctxt "labs.science_room"
+msgid "Düymə, sensor və işıqfor qoşun, bloklarla proqram yığın və siqnalı addım-addım izləyin."
+msgstr "Connect a button, a sensor and a traffic light, assemble a program from blocks and follow the signal step by step."
+
+msgctxt "labs.science_room"
+msgid "Ekologiya otağı"
+msgstr "Ecology room"
+
+msgctxt "labs.science_room"
+msgid "Ekologiya otağına daxil oldunuz"
+msgstr "You entered the ecology room"
+
+msgctxt "labs.science_room"
+msgid "Ekologiya"
+msgstr "Ecology"
+
+msgctxt "labs.science_room"
+msgid "Elektronika, robot əl və mikrokontroller"
+msgstr "Electronics, a robot arm and a microcontroller"
+
+msgctxt "labs.science_room"
+msgid "Fayl şəkil kimi oxunmadı."
+msgstr "The file could not be read as an image."
+
+msgctxt "labs.science_room"
+msgid "Faza portreti"
+msgstr "Phase portrait"
+
+msgctxt "labs.science_room"
+msgid "Günəş işığı, buludlar və karbon qazı ilə planetin temperaturunu hesablayın və yüz ili irəli gedin."
+msgstr "Compute the planet's temperature from sunlight, clouds and carbon dioxide, and move a hundred years ahead."
+
+msgctxt "labs.science_room"
+msgid "Havanın, çayın və iqlimin taleyi"
+msgstr "The fate of air, rivers and climate"
+
+msgctxt "labs.science_room"
+msgid "Küləyi, havanın dayanıqlığını və bacanın hündürlüyünü dəyişin, şəhərdə çirklənməni normaya salın."
+msgstr "Change the wind, air stability and chimney height, and bring the city's pollution within the limit."
+
+msgctxt "labs.science_room"
+msgid "Matris və xətti çevrilmə"
+msgstr "Matrix and linear transformation"
+
+msgctxt "labs.science_room"
+msgid "Metalları məhlullara salın, duz körpüsünü qoyun, gərginliyi ölçün və Nernst tənliyini yoxlayın."
+msgstr "Dip metals into solutions, place the salt bridge, measure the voltage and test the Nernst equation."
+
+msgctxt "labs.science_room"
+msgid "Mikrokontroller"
+msgstr "Microcontroller"
+
+msgctxt "labs.science_room"
+msgid "Mikroskopa baxın, koloniyanı böyüdün, antibioqram qurun və davamlılığın necə yarandığını görün."
+msgstr "Look through the microscope, grow a colony, make an antibiogram and see how resistance arises."
+
+msgctxt "labs.science_room"
+msgid "Müəllifin adını yazın."
+msgstr "Enter the author's name."
+
+msgctxt "labs.science_room"
+msgid "Mərkəzi limit teoremi"
+msgstr "Central limit theorem"
+
+msgctxt "labs.science_room"
+msgid "Naxış emalatxanası"
+msgstr "Pattern workshop"
+
+msgctxt "labs.science_room"
+msgid "Noxudları çarpazlaşdırın, nəsli sayın, xi-kvadratla yoxlayın və genin populyasiyada taleyini görün."
+msgstr "Cross peas, count the offspring, check with chi-squared and see a gene's fate in a population."
+
+msgctxt "labs.science_room"
+msgid "Nümunəni qırılana qədər dartın, gərginlik əyrisindən axma həddini və möhkəmliyi oxuyun."
+msgstr "Pull a specimen until it breaks and read the yield point and strength from the stress curve."
+
+msgctxt "labs.science_room"
+msgid "Otağın planını qurun, mebeli yerləşdirin, keçidləri və işığı ölçün, nəticəyə üçölçülü baxın."
+msgstr "Draw the room plan, place furniture, measure passages and light, and view the result in 3D."
+
+msgctxt "labs.science_room"
+msgid "Oynaqların bucağını idarə edin, düz və tərs kinematika ilə detalı götürüb yerinə qoyun."
+msgstr "Control the joint angles and use forward and inverse kinematics to pick up a part and put it in place."
+
+msgctxt "labs.science_room"
+msgid "Perspektiva masası"
+msgstr "Perspective table"
+
+msgctxt "labs.science_room"
+msgid "Plakat və tipoqrafika"
+msgstr "Poster and typography"
+
+msgctxt "labs.science_room"
+msgid "Qalvanik element"
+msgstr "Galvanic cell"
+
+msgctxt "labs.science_room"
+msgid "Qərarı seçin."
+msgstr "Choose a decision."
+
+msgctxt "labs.science_room"
+msgid "RLC dövrə və ossiloqraf"
+msgstr "RLC circuit and oscilloscope"
+
+msgctxt "labs.science_room"
+msgid "Reaksiyanın sürəti"
+msgstr "Reaction rate"
+
+msgctxt "labs.science_room"
+msgid "Robot əl"
+msgstr "Robot arm"
+
+msgctxt "labs.science_room"
+msgid "Robototexnika otağı"
+msgstr "Robotics room"
+
+msgctxt "labs.science_room"
+msgid "Robototexnika otağına daxil oldunuz"
+msgstr "You entered the robotics room"
+
+msgctxt "labs.science_room"
+msgid "Robototexnika"
+msgstr "Robotics"
+
+msgctxt "labs.science_room"
+msgid "Rəng laboratoriyası"
+msgstr "Colour laboratory"
+
+msgctxt "labs.science_room"
+msgid "Rəngləri işıqla və boya ilə qarışdırın, harmoniya qurun, mətnin fonda oxunmasını ölçün."
+msgstr "Mix colours with light and with paint, build a harmony and measure how readable text is on its background."
+
+msgctxt "labs.science_room"
+msgid "Sarğacı, kondensatoru və rezistoru qoşun, rezonansı ossiloqrafda tutun və süzgəc qurun."
+msgstr "Connect a coil, a capacitor and a resistor, catch the resonance on the oscilloscope and build a filter."
+
+msgctxt "labs.science_room"
+msgid "Sərgi zallarında gəzin, əsərlərə yaxından baxın, öz işinizi sərgiyə göndərin və ya öz zalınızı qurun."
+msgstr "Walk through exhibition halls, look at works up close, submit your own work or build your own hall."
+
+msgctxt "labs.science_room"
+msgid "Sərgi zalı yaratmaq icazəniz yoxdur."
+msgstr "You do not have permission to create an exhibition hall."
+
+msgctxt "labs.science_room"
+msgid "Sərginin adını yazın."
+msgstr "Enter the exhibition title."
+
+msgctxt "labs.science_room"
+msgid "Sərgiyə yeni əsər göndərildi"
+msgstr "A new work was submitted to the exhibition"
+
+msgctxt "labs.science_room"
+msgid "Temperaturu, qatılığı və katalizatoru dəyişin, zərrəciklərin toqquşmasını sayın, aktivləşmə enerjisini tapın."
+msgstr "Change temperature, concentration and catalyst, count particle collisions and find the activation energy."
+
+msgctxt "labs.science_room"
+msgid "Tibb və genetika otağı"
+msgstr "Medicine and genetics room"
+
+msgctxt "labs.science_room"
+msgid "Tibb və genetika otağına daxil oldunuz"
+msgstr "You entered the medicine and genetics room"
+
+msgctxt "labs.science_room"
+msgid "Tibb"
+msgstr "Medicine"
+
+msgctxt "labs.science_room"
+msgid "Tirin əyilməsi"
+msgstr "Beam bending"
+
+msgctxt "labs.science_room"
+msgid "Virtual sərgi zalı, rəng, perspektiva, interyer və naxış"
+msgstr "Virtual exhibition hall, colour, perspective, interior and pattern"
+
+msgctxt "labs.science_room"
+msgid "Virtual sərgi"
+msgstr "Virtual exhibition"
+
+msgctxt "labs.science_room"
+msgid "Video üçün YouTube və ya Vimeo keçidi yazın."
+msgstr "Enter a YouTube or Vimeo link for the video."
+
+msgctxt "labs.science_room"
+msgid "Yerin iqlim balansı"
+msgstr "Earth's climate balance"
+
+msgctxt "labs.science_room"
+msgid "Yoxlanılmamış əsəriniz çoxdur. Əvvəlkilərin cavabını gözləyin."
+msgstr "You have too many works awaiting review. Wait for a reply to the earlier ones."
+
+msgctxt "labs.science_room"
+msgid "Yükü tirin üstündə gəzdirin, əyici moment diaqramını oxuyun və düzgün en kəsiyi seçin."
+msgstr "Move the load along the beam, read the bending moment diagram and choose the right cross-section."
+
+msgctxt "labs.science_room"
+msgid "Zalda yer yoxdur: bir zala ən çox 80 əsər yerləşir."
+msgstr "The hall is full: one hall holds at most 80 works."
+
+msgctxt "labs.science_room"
+msgid "Çayın özünü təmizləməsi"
+msgstr "A river cleans itself"
+
+msgctxt "labs.science_room"
+msgid "Çirkab suyu çaya axıdın, oksigenin düşdüyü yeri tapın və balıqları xilas edin."
+msgstr "Release wastewater into the river, find where oxygen drops and save the fish."
+
+msgctxt "labs.science_room"
+msgid "Çox zal yaratmısınız. Əvvəl lazım olmayanı arxivləyin."
+msgstr "You have created too many halls. Archive the ones you do not need first."
+
+msgctxt "labs.science_room"
+msgid "Üfüqü və birləşmə nöqtələrini sürüşdürün, küçəni və otağı düzgün dərinliklə qurun."
+msgstr "Drag the horizon and the vanishing points, and build a street and a room with correct depth."
+
+msgctxt "labs.science_room"
+msgid "Ürək və EKQ"
+msgstr "Heart and ECG"
+
+msgctxt "labs.science_room"
+msgid "Ürəyin işi, irsiyyət və bakteriyalar"
+msgstr "The working heart, heredity and bacteria"
+
+msgctxt "labs.science_room"
+msgid "Ürəyin işini EKQ və təzyiqlə birgə izləyin, ritm pozuntusunu tanıyın, klapanın səsini dinləyin."
+msgstr "Follow the heart together with ECG and pressure, recognise arrhythmia and listen to the valves."
+
+msgctxt "labs.science_room"
+msgid "İli düzgün yazın."
+msgstr "Enter a valid year."
+
+msgctxt "labs.science_room"
+msgid "İnteryer planlayıcı"
+msgstr "Interior planner"
+
+msgctxt "labs.science_room"
+msgid "İrsiyyət: Mendeldən populyasiyaya"
+msgstr "Heredity: from Mendel to populations"
+
+msgctxt "labs.science_room"
+msgid "İstənilən paylanmadan seçmə götürün, ortalamaların zəng əyrisinə yığılmasını və etibarlılıq intervalını görün."
+msgstr "Sample from any distribution, and watch the means gather into a bell curve and form a confidence interval."
+
+msgctxt "labs.science_room"
+msgid "Şrift, tor və boşluqla plakat yığın, oxunaqlığı yoxlayın və hazır işi şəkil kimi saxlayın."
+msgstr "Compose a poster with type, grid and white space, check readability and save the finished work as an image."
+
+msgctxt "labs.science_room"
+msgid "Şəkil JPG, PNG və ya WEBP formatında olmalıdır."
+msgstr "The image must be in JPG, PNG or WEBP format."
+
+msgctxt "labs.science_room"
+msgid "Şəkil seçin."
+msgstr "Choose an image."
+
+msgctxt "labs.science_room"
+msgid "Şəkil çox kiçikdir: hər tərəfi ən azı 200 piksel olmalıdır."
+msgstr "The image is too small: each side must be at least 200 pixels."
+
+msgctxt "labs.science_room"
+msgid "Şəklin həcmi %(mb)s MB-dan çox olmamalıdır."
+msgstr "The image must not be larger than %(mb)s MB."
+
+msgctxt "labs.science_room"
+msgid "Şəklin ölçüsü çox böyükdür."
+msgstr "The image dimensions are too large."
+
+msgctxt "labs.science_room"
+msgid "Əsərin adını yazın."
+msgstr "Enter the title of the work."
+
+msgctxt "labs.science_room"
+msgid "Əsərin eni 10–400 sm arasında olmalıdır."
+msgstr "The width of the work must be between 10 and 400 cm."
+
+msgctxt "labs.science_room"
+msgid "Əsəriniz sərgidədir"
+msgstr "Your work is on display"
+
+msgctxt "labs.science_room"
+msgid "Əsəriniz sərgiyə qəbul olunmadı"
+msgstr "Your work was not accepted for the exhibition"
+
+msgctxt "organizations.permission.label"
+msgid "Virtual sərgi zalı yaratmaq və əsərləri təsdiqləmək (öz əhatəsində)"
+msgstr "Create virtual exhibition halls and approve works (within own scope)"

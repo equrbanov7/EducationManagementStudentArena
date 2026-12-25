@@ -171,7 +171,8 @@
     font-size: .85rem; font-weight: 600; text-align: center; pointer-events: none; z-index: 2;
     box-shadow: 0 8px 20px -10px rgba(0,0,0,.5);
 }
-.sr-toasts { position: absolute; left: .75rem; bottom: .75rem; display: grid; gap: .4rem; z-index: 3; max-width: min(90%, 28rem); }
+.sr-toasts { position: absolute; left: .75rem; bottom: .75rem; display: grid; gap: .4rem; z-index: 3; max-width: min(90%, 28rem); pointer-events: none; }
+.sr-toasts button { pointer-events: auto; }
 .sr-toast {
     display: flex; align-items: center; gap: .7rem; padding: .55rem .8rem; border-radius: .7rem;
     background: rgba(255,255,255,.96); color: var(--sr-ink); font-size: .86rem; font-weight: 600;

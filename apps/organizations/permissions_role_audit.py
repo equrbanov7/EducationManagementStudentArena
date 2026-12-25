@@ -6,6 +6,7 @@ eyni naxış: burada YALNIZ data, birləşmə ``permissions.py``-ın sonunda bir
 
 from django.utils.translation import pgettext_lazy
 
+from .permissions_exhibition import merge_exhibition_permissions
 from .permissions_tutor_circle import merge_tutor_circle_permissions
 
 _PERM_CTX = "organizations.permission.label"
@@ -51,6 +52,7 @@ def merge_role_audit_permissions(categories: dict, category_labels: dict, permis
     permission_labels.update(ROLE_AUDIT_PERMISSION_LABELS)
     # Tyutorun «qrup dövrəsi» (2026-11-19) — `permissions.py` 600 sətir sərhədindədir, birləşmə buradan gedir.
     merge_tutor_circle_permissions(categories, permission_labels)
+    merge_exhibition_permissions(categories, category_labels, permission_labels)  # 2026-12-25 virtual sərgi
 
 
 __all__ = [

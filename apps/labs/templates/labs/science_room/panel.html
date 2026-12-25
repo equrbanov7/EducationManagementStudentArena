@@ -5,8 +5,9 @@
    Eyni panel iki yerdə işləyir: kabinet bölməsi (?section=science-room) və tam pəncərəli səhifə (accounts:science_room_page,
    `science_standalone`). Dərin keçid: ?room=<fənn>&open=<təcrübə> → data-initial-* (yalnız tanınan dəyərlər).{% endcomment %}
 <section class="profile-section-panel {% if active_section == 'science-room' %}is-active{% endif %}" data-profile-section-panel="science-room" data-science-room lang="{{ science_language }}"
-         data-saves-url="{% url 'accounts:science_saves' %}" data-view-as="{% if request.is_view_as %}1{% endif %}"
+         data-csrf="{{ csrf_token }}" data-saves-url="{% url 'accounts:science_saves' %}" data-view-as="{% if request.is_view_as %}1{% endif %}"
          data-code-url="{% url 'accounts:science_code' %}" data-ctf-url="{% url 'accounts:science_ctf' %}"
+         data-exhibitions-url="{% url 'accounts:science_exhibitions' %}"
          data-three-url="{% static 'labs/vendor/three/three.module.min.js' %}"
          data-kit-url="{% static 'labs/science_room/kit/index.js' %}"
          data-page-url="{% url 'accounts:science_room_page' %}" data-standalone="{% if science_standalone %}1{% endif %}"
@@ -24,6 +25,7 @@
   <link rel="stylesheet" href="{% static 'labs/science_room/itlab/css/endpoints.css' %}">
   <link rel="stylesheet" href="{% static 'labs/science_room/codelab/code.css' %}">
   <link rel="stylesheet" href="{% static 'labs/science_room/ctf/ctf.css' %}">
+  <link rel="stylesheet" href="{% static 'labs/science_room/gallery/gallery.css' %}">
   {# Kod otağının redaktoru (imtahandakı CodeMirror) — yalnız kod otağı açılanda yüklənir. #}
   <script type="application/json" data-assets>{"codemirror": {"css": ["{% static 'vendor/codemirror/lib/codemirror.css' %}", "{% static 'vendor/codemirror/theme/monokai.css' %}"],
     "js": ["{% static 'vendor/codemirror/lib/codemirror.js' %}",
@@ -80,6 +82,10 @@
         {% include "labs/science_room/_cards_economics.html" %}
         {% include "labs/science_room/_cards_psychology.html" %}
         {% include "labs/science_room/_cards_linguistics.html" %}
+        {% include "labs/science_room/_cards_design.html" %}
+        {% include "labs/science_room/_cards_ecology.html" %}
+        {% include "labs/science_room/_cards_robotics.html" %}
+        {% include "labs/science_room/_cards_medicine.html" %}
       </div>
       <div class="sr-empty" data-empty hidden>
         <strong>{% translate "Uyğun təcrübə tapılmadı" context "labs.science_room" %}</strong>
