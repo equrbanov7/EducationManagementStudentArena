@@ -138610,3 +138610,67 @@ msgstr "Əsəriniz sərgiyə qəbul olunmadı"
 msgctxt "organizations.permission.label"
 msgid "Virtual sərgi zalı yaratmaq və əsərləri təsdiqləmək (öz əhatəsində)"
 msgstr "Virtual sərgi zalı yaratmaq və əsərləri təsdiqləmək (öz əhatəsində)"
+
+msgctxt "labs.science_room"
+msgid "Memarlıq"
+msgstr "Memarlıq"
+
+msgctxt "labs.science_room"
+msgid "Memarlıq otağı"
+msgstr "Memarlıq otağı"
+
+msgctxt "labs.science_room"
+msgid "Memarlıq otağına daxil oldunuz"
+msgstr "Memarlıq otağına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Günəş, tağ, plan, zəlzələ və zalın səsi"
+msgstr "Günəş, tağ, plan, zəlzələ və zalın səsi"
+
+msgctxt "labs.science_room"
+msgid "Günəş və kölgə"
+msgstr "Günəş və kölgə"
+
+msgctxt "labs.science_room"
+msgid "Tağ və günbəz"
+msgstr "Tağ və günbəz"
+
+msgctxt "labs.science_room"
+msgid "Mənzil planı"
+msgstr "Mənzil planı"
+
+msgctxt "labs.science_room"
+msgid "Zəlzələ və bina"
+msgstr "Zəlzələ və bina"
+
+msgctxt "labs.science_room"
+msgid "Zalın akustikası"
+msgstr "Zalın akustikası"
+
+msgctxt "labs.science_room"
+msgid "Divarın istiliyi"
+msgstr "Divarın istiliyi"
+
+msgctxt "labs.science_room"
+msgid "Binanı döndərin, ili və saatı dəyişin; kölgənin həyətə nə vaxt düşdüyünü və otağa neçə saat günəş girdiyini tapın."
+msgstr "Binanı döndərin, ili və saatı dəyişin; kölgənin həyətə nə vaxt düşdüyünü və otağa neçə saat günəş girdiyini tapın."
+
+msgctxt "labs.science_room"
+msgid "Zənciri asın, tərsinə çevirib tağa çevirin; daş hörgünün niyə dayandığını və nə vaxt uçduğunu görün."
+msgstr "Zənciri asın, tərsinə çevirib tağa çevirin; daş hörgünün niyə dayandığını və nə vaxt uçduğunu görün."
+
+msgctxt "labs.science_room"
+msgid "Divarları çəkin, qapı və pəncərə qoyun; sahə, işıq, keçid və təhlükəsizlik normalarını eyni planda ödəyin."
+msgstr "Divarları çəkin, qapı və pəncərə qoyun; sahə, işıq, keçid və təhlükəsizlik normalarını eyni planda ödəyin."
+
+msgctxt "labs.science_room"
+msgid "Bina yığın, yeri silkələyin, rezonansı tutun; dayaq, sönümləyici və kütlə ilə onu xilas edin."
+msgstr "Bina yığın, yeri silkələyin, rezonansı tutun; dayaq, sönümləyici və kütlə ilə onu xilas edin."
+
+msgctxt "labs.science_room"
+msgid "Səsi buraxın, əksləri izləyin; divar materialını seçib zalı konsertə və mühazirəyə uyğunlaşdırın."
+msgstr "Səsi buraxın, əksləri izləyin; divar materialını seçib zalı konsertə və mühazirəyə uyğunlaşdırın."
+
+msgctxt "labs.science_room"
+msgid "Divarı qat-qat yığın; istilik itkisini, səthin temperaturunu və şehin harada düşdüyünü ölçün."
+msgstr "Divarı qat-qat yığın; istilik itkisini, səthin temperaturunu və şehin harada düşdüyünü ölçün."

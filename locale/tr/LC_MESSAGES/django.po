@@ -138509,3 +138509,67 @@ msgstr "Eseriniz sergiye kabul edilmedi"
 msgctxt "organizations.permission.label"
 msgid "Virtual sərgi zalı yaratmaq və əsərləri təsdiqləmək (öz əhatəsində)"
 msgstr "Sanal sergi salonu oluşturma ve eserleri onaylama (kendi kapsamında)"
+
+msgctxt "labs.science_room"
+msgid "Memarlıq"
+msgstr "Mimarlık"
+
+msgctxt "labs.science_room"
+msgid "Memarlıq otağı"
+msgstr "Mimarlık odası"
+
+msgctxt "labs.science_room"
+msgid "Memarlıq otağına daxil oldunuz"
+msgstr "Mimarlık odasına girdiniz"
+
+msgctxt "labs.science_room"
+msgid "Günəş, tağ, plan, zəlzələ və zalın səsi"
+msgstr "Güneş, kemer, plan, deprem ve salonun sesi"
+
+msgctxt "labs.science_room"
+msgid "Günəş və kölgə"
+msgstr "Güneş ve gölge"
+
+msgctxt "labs.science_room"
+msgid "Tağ və günbəz"
+msgstr "Kemer ve kubbe"
+
+msgctxt "labs.science_room"
+msgid "Mənzil planı"
+msgstr "Daire planı"
+
+msgctxt "labs.science_room"
+msgid "Zəlzələ və bina"
+msgstr "Deprem ve bina"
+
+msgctxt "labs.science_room"
+msgid "Zalın akustikası"
+msgstr "Salon akustiği"
+
+msgctxt "labs.science_room"
+msgid "Divarın istiliyi"
+msgstr "Duvarın ısısı"
+
+msgctxt "labs.science_room"
+msgid "Binanı döndərin, ili və saatı dəyişin; kölgənin həyətə nə vaxt düşdüyünü və otağa neçə saat günəş girdiyini tapın."
+msgstr "Binayı döndürün, tarihi ve saati değiştirin; gölgenin avluya ne zaman düştüğünü ve odanın kaç saat güneş aldığını bulun."
+
+msgctxt "labs.science_room"
+msgid "Zənciri asın, tərsinə çevirib tağa çevirin; daş hörgünün niyə dayandığını və nə vaxt uçduğunu görün."
+msgstr "Zinciri asın, ters çevirip kemere dönüştürün; taş örgünün neden ayakta durduğunu ve ne zaman yıkıldığını görün."
+
+msgctxt "labs.science_room"
+msgid "Divarları çəkin, qapı və pəncərə qoyun; sahə, işıq, keçid və təhlükəsizlik normalarını eyni planda ödəyin."
+msgstr "Duvarları çizin, kapı ve pencere yerleştirin; alan, ışık, geçiş ve güvenlik normlarını tek planda sağlayın."
+
+msgctxt "labs.science_room"
+msgid "Bina yığın, yeri silkələyin, rezonansı tutun; dayaq, sönümləyici və kütlə ilə onu xilas edin."
+msgstr "Bina kurun, zemini sallayın, rezonansı yakalayın; çapraz, sönümleyici ve kütle ile onu kurtarın."
+
+msgctxt "labs.science_room"
+msgid "Səsi buraxın, əksləri izləyin; divar materialını seçib zalı konsertə və mühazirəyə uyğunlaşdırın."
+msgstr "Sesi bırakın, yansımaları izleyin; duvar malzemesini seçip salonu konsere ve derse uygun hale getirin."
+
+msgctxt "labs.science_room"
+msgid "Divarı qat-qat yığın; istilik itkisini, səthin temperaturunu və şehin harada düşdüyünü ölçün."
+msgstr "Duvarı kat kat kurun; ısı kaybını, yüzey sıcaklığını ve çiyin nerede oluştuğunu ölçün."

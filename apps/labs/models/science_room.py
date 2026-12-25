@@ -121,6 +121,13 @@ SCIENCE_EXPERIMENTS = (
     "matrix",
     "kinetics",
     "galvanic",
+    # Memarlıq otağı, 2026-12-25
+    "arch_sun",
+    "arch_dome",
+    "arch_plan",
+    "arch_quake",
+    "arch_acoustic",
+    "arch_wall",
 )
 
 #: Dəhlizdəki qapılar — kartların ``data-subject`` dəyərləri ilə eynidir (dərin keçid: ``?room=<fənn>``).
@@ -141,6 +148,7 @@ SCIENCE_ROOMS = (
     "ecology",
     "robotics",
     "medicine",
+    "architecture",
 )
 
 

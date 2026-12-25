@@ -139497,3 +139497,67 @@ msgstr "Your work was not accepted for the exhibition"
 msgctxt "organizations.permission.label"
 msgid "Virtual sərgi zalı yaratmaq və əsərləri təsdiqləmək (öz əhatəsində)"
 msgstr "Create virtual exhibition halls and approve works (within own scope)"
+
+msgctxt "labs.science_room"
+msgid "Memarlıq"
+msgstr "Architecture"
+
+msgctxt "labs.science_room"
+msgid "Memarlıq otağı"
+msgstr "Architecture room"
+
+msgctxt "labs.science_room"
+msgid "Memarlıq otağına daxil oldunuz"
+msgstr "You entered the architecture room"
+
+msgctxt "labs.science_room"
+msgid "Günəş, tağ, plan, zəlzələ və zalın səsi"
+msgstr "Sun, arch, plan, earthquake and hall sound"
+
+msgctxt "labs.science_room"
+msgid "Günəş və kölgə"
+msgstr "Sun and shadow"
+
+msgctxt "labs.science_room"
+msgid "Tağ və günbəz"
+msgstr "Arch and dome"
+
+msgctxt "labs.science_room"
+msgid "Mənzil planı"
+msgstr "Apartment plan"
+
+msgctxt "labs.science_room"
+msgid "Zəlzələ və bina"
+msgstr "Earthquake and building"
+
+msgctxt "labs.science_room"
+msgid "Zalın akustikası"
+msgstr "Hall acoustics"
+
+msgctxt "labs.science_room"
+msgid "Divarın istiliyi"
+msgstr "Heat through a wall"
+
+msgctxt "labs.science_room"
+msgid "Binanı döndərin, ili və saatı dəyişin; kölgənin həyətə nə vaxt düşdüyünü və otağa neçə saat günəş girdiyini tapın."
+msgstr "Turn the building, change the date and the hour; find when the shadow falls on the courtyard and how many hours of sun a room gets."
+
+msgctxt "labs.science_room"
+msgid "Zənciri asın, tərsinə çevirib tağa çevirin; daş hörgünün niyə dayandığını və nə vaxt uçduğunu görün."
+msgstr "Hang a chain and flip it into an arch; see why masonry stands and when it falls."
+
+msgctxt "labs.science_room"
+msgid "Divarları çəkin, qapı və pəncərə qoyun; sahə, işıq, keçid və təhlükəsizlik normalarını eyni planda ödəyin."
+msgstr "Draw walls, place doors and windows; meet the area, light, passage and safety norms in one plan."
+
+msgctxt "labs.science_room"
+msgid "Bina yığın, yeri silkələyin, rezonansı tutun; dayaq, sönümləyici və kütlə ilə onu xilas edin."
+msgstr "Build a tower, shake the ground and catch the resonance; save it with bracing, dampers and a tuned mass."
+
+msgctxt "labs.science_room"
+msgid "Səsi buraxın, əksləri izləyin; divar materialını seçib zalı konsertə və mühazirəyə uyğunlaşdırın."
+msgstr "Release a sound and follow the reflections; choose wall materials to suit the hall for concerts and lectures."
+
+msgctxt "labs.science_room"
+msgid "Divarı qat-qat yığın; istilik itkisini, səthin temperaturunu və şehin harada düşdüyünü ölçün."
+msgstr "Build the wall layer by layer; measure heat loss, surface temperature and where dew forms."

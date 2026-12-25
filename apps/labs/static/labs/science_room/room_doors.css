@@ -23,6 +23,7 @@
 .sr-room [data-subject="ecology"] { --subject: #2f6b2f; --tint: #edf6e9; }
 .sr-room [data-subject="robotics"] { --subject: #4b4fa8; --tint: #eef0fc; }
 .sr-room [data-subject="medicine"] { --subject: #a8322b; --tint: #fdefed; }
+.sr-room [data-subject="architecture"] { --subject: #7a5230; --tint: #f8f1e8; }
 .sr-door { --door: #2f8fa8; --door-deep: #0f6278; --door-lite: #8fd0e0; --glow: #ffe9a8; --glow-deep: #f2c25f; --spill: 255, 222, 140; }
 .sr-door[data-subject="chemistry"] { --door: #c9772a; --door-deep: #9a5512; --door-lite: #f3c48f; }
 .sr-door[data-subject="mathematics"] { --door: #7d4fd6; --door-deep: #5a2fb0; --door-lite: #c9b3f5; }
@@ -39,13 +40,14 @@
 .sr-door[data-subject="ecology"] { --door: #4f9150; --door-deep: #2f6331; --door-lite: #bfe0b8; }
 .sr-door[data-subject="robotics"] { --door: #5f66c4; --door-deep: #383d8f; --door-lite: #c0c5f5; }
 .sr-door[data-subject="medicine"] { --door: #d25a50; --door-deep: #97322a; --door-lite: #f7c2bb; }
+.sr-door[data-subject="architecture"] { --door: #b98452; --door-deep: #7a5230; --door-lite: #ecd2b3; }
 
 /* ── dəhliz ── */
 .sr-lobby-stage {
     position: relative; overflow: hidden; isolation: isolate; border-radius: 1.25rem;
     border: 1px solid #d3deeb; background: #e6edf5; box-shadow: 0 18px 40px -30px rgba(15,23,42,.55);
 }
-/* səkkiz qapı: geniş ekranda iki sıra × 4, dar ekranda 2 sütun — heç vaxt yarımçıq sıra qalmır */
+/* qapılar: geniş ekranda 4, dar ekranda 2 sütun — heç vaxt yarımçıq sıra qalmır */
 .sr-corridor {
     list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     transform-origin: var(--ox, 50%) var(--oy, 50%);
@@ -53,6 +55,9 @@
 }
 .sr-door { display: grid; min-width: 0; }
 .sr-door:nth-child(n + 5) .sr-door-scene { border-top: 1px solid #d3deeb; }
+/* sırada tək qalan son qapı bütün eni tutur — dəhlizin baş girişi kimi */
+.sr-door:last-child:nth-child(4n + 1) { grid-column: 1 / -1; }
+.sr-door:last-child:nth-child(4n + 1) .sr-door-scene { aspect-ratio: auto; height: 21rem; }
 .sr-room .sr-door-btn {
     display: grid; grid-template-rows: auto 1fr; width: 100%; padding: 0; border: 0; background: var(--sr-paper);
     text-align: center; color: var(--sr-ink); -webkit-tap-highlight-color: transparent;
