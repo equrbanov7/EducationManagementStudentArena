@@ -104,7 +104,9 @@ class YolkaBase(TestCase):
 
     def as_view_as(self, view, user, method="get"):
         factory = RequestFactory()
-        request = factory.post("/", data="{}", content_type="application/json") if method == "post" else factory.get("/")
+        request = (
+            factory.post("/", data="{}", content_type="application/json") if method == "post" else factory.get("/")
+        )
         request.user, request.organization, request.is_view_as = user, self.org, True
         return view(request)
 
@@ -332,10 +334,11 @@ class HomeBlockTests(YolkaBase):
         )
         self.assertEqual((scene["total"], len(scene["items"]), scene["mine"]), (2, 2, None))
         self.assertIn(
-            [520, 640, rules.KINDS.index("bell"), rules.COLORS.index("gold"), self.teacher.get_full_name()], scene["items"]
+            [520, 640, rules.KINDS.index("bell"), rules.COLORS.index("gold"), self.teacher.get_full_name()],
+            scene["items"],
         )
         # Ən son asan ana səhifədə yazılır (telefonda siçan yoxdur).
-        self.assertIn(f"Son oyuncağı asdı: {self.teacher.get_full_name()}", html
+        self.assertIn(f"Son oyuncağı asdı: {self.teacher.get_full_name()}", html)
         self.assertNotIn("Gizli arzu", html)
         # CSP: inline <style>, style="…", on*= və src-siz icra olunan <script> yoxdur.
         self.assertNotIn("<style", html)
