@@ -352,8 +352,10 @@ def _settle(user, offering, kind, cells, cleared, typed, response, autosave=Fals
         body["safe"] = getattr(response, "status_code", 500) < 500
         shown = [cells[ids][0] for ids in lost if ids not in stale]
         body["unwritten_cells"] = shown
-        body["unwritten_notes"] = {key: notes.note(*each.get(key, (code, text))) for key in shown}
-        body["outdated_cells"] = [cells[ids][0] for ids in stale]
+        if shown:
+            body["unwritten_notes"] = {key: notes.note(*each.get(key, (code, text))) for key in shown}
+        if stale:
+            body["outdated_cells"] = [cells[ids][0] for ids in stale]
         body["unkept_cells"] = [cells[ids][0] for ids in gone]
         body["uncleared_cells"] = uncleared
         response.content = json.dumps(body)

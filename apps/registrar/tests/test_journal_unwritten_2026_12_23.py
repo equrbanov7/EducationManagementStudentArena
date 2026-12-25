@@ -190,7 +190,8 @@ class UnwrittenCellTests(TestCase):
         self._post([(self.today, "present", "10", "present|")])
         body = self._post([(self.today, "present", "", "")], **self._age(self.today, 600)).json()
         key = f"{self.today.pk}__{self.enrollment.pk}"
-        self.assertEqual((body["safe"], body["unwritten_cells"], body["unwritten_notes"]), (True, [], {}))
+        self.assertEqual((body["safe"], body["unwritten_cells"]), (True, []))
+        self.assertNotIn("unwritten_notes", body)
         self.assertEqual((body["outdated_cells"], body["conflict_values"][key]), ([key], "present|10"))
         with bypass_rls():
             self.assertEqual(LessonMark.objects.get(lesson=self.today).score, 10)
@@ -201,7 +202,8 @@ class UnwrittenCellTests(TestCase):
         with bypass_rls():
             LessonMark.objects.filter(lesson=self.today).update(entered_by=self.owner)
         body = self._post([(self.today, "present", "7", "")], **self._age(self.today, 600)).json()
-        self.assertEqual((body["outdated_cells"], self._open()), ([], ["present|7"]))
+        self.assertNotIn("outdated_cells", body)
+        self.assertEqual(self._open(), ["present|7"])
 
     def test_red_cell_says_why_and_what_to_do(self):
         self._post([(self.today, "present", "8", "")])
