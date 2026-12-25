@@ -21,7 +21,7 @@ before(() => {
     copyTree(path.join(ROOM, "experiments"), path.join(tmp, "experiments"));
     // İT ssenariləri (experiments/it_*.js) ../itlab/… modullarını import edir.
     if (fs.existsSync(path.join(ROOM, "itlab"))) copyTree(path.join(ROOM, "itlab"), path.join(tmp, "itlab"));
-    for (const dir of ["shared", "codelab", "ctf", "gallery"]) copyTree(path.join(ROOM, dir), path.join(tmp, dir));   // kod, CTF və sərgi
+    for (const dir of ["shared", "codelab", "ctf", "gallery", "materials"]) copyTree(path.join(ROOM, dir), path.join(tmp, dir));   // kod, CTF və sərgi
     const dom = new JSDOM("<!doctype html><body></body>");
     global.window = dom.window;
     global.document = dom.window.document;

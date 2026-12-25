@@ -10,7 +10,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "gallery-"));
 fs.writeFileSync(path.join(tmp, "package.json"), '{"type":"module"}');
 fs.mkdirSync(path.join(tmp, "gallery"));
 FILES.forEach(f => fs.copyFileSync(path.join(DIR, f), path.join(tmp, "gallery", f)));
-fs.cpSync(path.join(DIR, "../shared"), path.join(tmp, "shared"), {recursive: true});
+for (const dir of ["shared", "materials"]) fs.cpSync(path.join(DIR, "..", dir), path.join(tmp, dir), {recursive: true});
 const load = file => import(pathToFileURL(path.join(tmp, "gallery", file)).href);
 test.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
 
@@ -111,7 +111,7 @@ test("hərəkəti azalt rejimi: yırğalanma və sürüşmə yoxdur, zalın ucun
 
 test("hazır sərgilər: id-lər fərqlidir, hər lövhənin adı, izahı, ölçüsü və çəkilişi var", async () => {
     const {BUILTIN} = await load("demo.js"), {THEMES} = await load("themes.js");
-    assert.deepEqual(Object.keys(BUILTIN), ["demo", "history", "it"]);
+    assert.deepEqual(Object.keys(BUILTIN), ["demo", "history", "heroes", "it"]);
     const all = Object.values(BUILTIN).flatMap(b => b.works);
     assert.equal(new Set(all.map(w => w.id)).size, all.length);
     for (const {hall, works: list} of Object.values(BUILTIN)) {
@@ -148,7 +148,7 @@ test("qayda: istifadəçi mətni HTML kimi yazılmır, native select və xarici 
     for (const file of FILES) {
         const code = fs.readFileSync(path.join(DIR, file), "utf8");
         // Şəkillərin mənbə keçidləri (photos.js) istisnadır: onlar yalnız keçiddir, şəkil öz serverimizdən gəlir.
-        const own = file === "photos.js" ? code.replace(/https:\/\/(commons\.wikimedia|creativecommons)\.org\//g, "") : code;
+        const own = file === "photos.js" ? code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\//g, "") : code;
         assert.doesNotMatch(own, /innerHTML|insertAdjacentHTML|\beval\(|https?:\/\/|"select"/, file);
         assert.ok(code.split("\n").length <= 600, file);
     }
@@ -156,9 +156,9 @@ test("qayda: istifadəçi mətni HTML kimi yazılmır, native select və xarici 
 
 test("portretlər: hər açarın faylı, mənbəyi və lisenziyası var; artıq fayl yoxdur", async () => {
     const {creditOf, photoKeys} = await load("photos.js"), {BUILTIN} = await load("demo.js");
-    const used = [...BUILTIN.history.works, ...BUILTIN.it.works].map(w => w.photo).filter(Boolean);
-    assert.equal(BUILTIN.history.works.every(w => w.photo), true);
-    assert.deepEqual([...used].sort(), [...photoKeys].sort());
+    const used = [...BUILTIN.history.works, ...BUILTIN.heroes.works, ...BUILTIN.it.works].map(w => w.photo);
+    assert.ok(BUILTIN.history.works.every(w => photoKeys.includes(w.photo)));
+    assert.ok(used.every(Boolean) && photoKeys.every(k => used.includes(k)) && new Set(used).size === used.length);
     assert.deepEqual(fs.readdirSync(path.join(DIR, "portraits")).sort(), photoKeys.map(k => `${k}.webp`).sort());
     for (const key of photoKeys) {
         const c = creditOf(key);
@@ -166,4 +166,67 @@ test("portretlər: hər açarın faylı, mənbəyi və lisenziyası var; artıq 
         if (c.license.startsWith("CC")) assert.ok(c.licenseUrl, key);
     }
     assert.equal(creditOf(undefined), null);
+});
+
+test("hazır zallar: sabit id, Vikipediya mənbəyi; xatirə zalında oyun yoxdur və adlar lövhəsi tamdır", async () => {
+    const {BUILTIN} = await load("demo.js"), {wikiUrl} = await load("photos.js");
+    for (const id of ["history", "heroes", "it"]) for (const w of BUILTIN[id].works) {
+        assert.match(`exhibit:${w.id}`, /^exhibit:(history|it|heroes)-[a-z0-9-]{1,40}$/);
+        assert.match(wikiUrl(w.wiki), /^https:\/\/(az|en)\.wikipedia\.org\/wiki\/\S+$/, w.title);
+    }
+    assert.ok(["history-heydar", "history-ilham"].every(id => BUILTIN.history.works.some(w => w.id === id)));
+    assert.equal(BUILTIN.heroes.hall.solemn, true);
+    assert.equal(wikiUrl("en:ARPANET"), "https://en.wikipedia.org/wiki/ARPANET");
+    const rows = fs.readFileSync(path.join(DIR, "exhibit_heroes.js"), "utf8").match(/\["[^"]+", "\d\d\.\d\d\.\d{4} – \d\d\.\d\d\.2020"\]/g);
+    assert.equal(rows.length, 34); assert.equal(new Set(rows).size, 34);
+});
+
+test("materiallar: lövhəyə yalnız təsdiqlənmiş əsas şəkil qoyulur, zal şəkli ayrıca asılır", async () => {
+    const {mainImages, wallImages} = await load("extras.js");
+    const row = (id, place, more) => ({id, place, kind: "image", status: "approved", is_main: true, ratio: 1.4, title: id, body: "", source: "", ...more});
+    const works = [{id: "heroes-elif", photo: "elif"}, {id: "heroes-riad", photo: "riad"}];
+    const rows = [row("a", "exhibit:heroes-elif", {status: "pending"}), row("b", "exhibit:heroes-elif"), row("c", "exhibit:heroes-riad", {is_main: false}), row("d", "hall:heroes"), row("e", "hall:heroes", {status: "pending"}), row("f", "hall:heroes", {kind: "file"})];
+    assert.deepEqual(mainImages(works, rows).map(m => [m.key, m.row.id]), [["elif", "b"]]);
+    const wall = wallImages({id: "heroes"}, rows, (id, thumb) => `/f/${id}${thumb ? "?t" : ""}`);
+    assert.deepEqual(wall.map(w => [w.id, w.src, w.thumb]), [["m-d", "/f/d", "/f/d?t"]]);
+});
+
+test("materiallar: fayl növü və ad fayldan düzgün götürülür", async () => {
+    const {kindOf, nameOf, sizeText} = await import(pathToFileURL(path.join(tmp, "materials/api.js")).href);
+    assert.deepEqual(["a.JPG", "b.pdf", "c.Docx", "d.exe", "e.svg"].map(kindOf), ["image", "file", "file", "", ""]);
+    assert.deepEqual(["IMG_2041.jpg", "WhatsApp Image 2026-12-25 at 10.31.jpeg", "Ada.png", "nizami_gencevi.pdf"].map(nameOf), ["", "", "Ada", "nizami gencevi"]);
+    assert.equal(sizeText(1572864), "1,5 MB");
+    for (const file of fs.readdirSync(path.join(DIR, "../materials"))) assert.doesNotMatch(fs.readFileSync(path.join(DIR, "../materials", file), "utf8"), /innerHTML|insertAdjacentHTML|\beval\(|"select"/, file);
+});
+
+test("bəzək yerləri: əsərə, etiketə, tağa və giriş lövhəsinə dəymir, istənilən sayda işləyir", async () => {
+    const {arrange, createPath, formOf, profile} = await load("layout.js");
+    for (const form of ["wave", "vault", "hex", "memorial"]) for (const n of [0, 1, 3, 12, 15, 24, 25, 80]) {
+        const plan = arrange(works(n), form), {spots, ribs, niches, length, intro} = plan;
+        assert.deepEqual(plan, arrange(works(n), form), "eyni əsərlər — eyni zal");
+        for (const x of niches) {
+            const lo = x.s - x.w / 2, hi = x.s + x.w / 2, where = `${form} ${n}: ${x.s}`;
+            assert.ok(lo > 0 && hi < length - 3, where);
+            for (const p of spots.filter(p => p.side === x.side)) {
+                const left = p.s - p.w / 2 - (p.side > 0 ? 0.65 : 0.05), right = p.s + p.w / 2 + (p.side < 0 ? 0.65 : 0.05);   // etiket baxana görə sağda
+                assert.ok(hi < left + 0.01 || lo > right - 0.01, where);
+            }
+            if (x.side < 0) assert.ok(lo > intro + 1.2, `${where}: giriş lövhəsi`);
+            for (const r of ribs) assert.ok(r < lo - 0.2 || r > hi + 0.2, `${where}: tağ`);
+        }
+    }
+    assert.ok(arrange(works(13), "vault").niches.length >= 4 && arrange(works(12), "hex").niches.length >= 4);
+    const {half, wall, top} = formOf("memorial"), line = profile("memorial");
+    assert.deepEqual([line[0], line.at(-1)], [[half, 0], [0, top]]);
+    assert.ok(top > wall && createPath(60, "memorial").at(60).a === 0);
+    for (const s of arrange(works(20), "memorial").spots) assert.ok(s.y + s.h / 2 < wall - 0.2);
+});
+
+test("zalın görünüşləri: hər mövzunun forması var, xatirə zalı tünddür; bəzək hər dəfə eyni qurulur", async () => {
+    const {THEMES} = await load("themes.js"), {FORMS} = await load("layout.js"), {HERITAGE, TECH} = await load("decor_objects.js");
+    for (const t of Object.values(THEMES)) assert.ok(t.name && (!t.form || FORMS[t.form]), t.name);
+    assert.deepEqual([THEMES.memorial.name, THEMES.memorial.dark], ["Xatirə", true]);
+    assert.ok(Object.keys(THEMES.heritage).every(k => k in THEMES.memorial));
+    for (const list of [HERITAGE, TECH]) { assert.equal(new Set(list.map(i => i.name)).size, 5); assert.ok(list.every(i => typeof i.draw === "function")); }
+    for (const file of ["decor.js", "decor_art.js", "decor_objects.js", "layout.js", "themes.js"]) assert.doesNotMatch(fs.readFileSync(path.join(DIR, file), "utf8"), /Math\.random|Date\.now|new Date/, file);
 });

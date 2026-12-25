@@ -39,7 +39,7 @@ export function setupRoom(root) {
     const playBtn = $("[data-play]"), saveDialog = $("[data-save-dialog]"), savesDialog = $("[data-saves-dialog]");
     const savesUrl = root.dataset.savesUrl;
     // Kod və CTF otaqları (2026-12-25): server API-si və redaktorun faylları.
-    const urls = {code: root.dataset.codeUrl, ctf: root.dataset.ctfUrl, exhibitions: root.dataset.exhibitionsUrl};
+    const urls = {code: root.dataset.codeUrl, ctf: root.dataset.ctfUrl, exhibitions: root.dataset.exhibitionsUrl, materials: root.dataset.materialsUrl};
     const assets = JSON.parse($("[data-assets]")?.textContent || "{}");
     const cards = Array.from(root.querySelectorAll(".sr-card"));
     const time = {paused: false, scale: 1};

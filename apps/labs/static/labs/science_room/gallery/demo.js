@@ -1,7 +1,8 @@
 // Daimi «Nümunə zal»: hamısı brauzerdə çəkilən orijinal kompozisiyalar — boş sistemdə də gəzməyə zal olsun.
+import {heroesHall, heroesWorks} from "./exhibit_heroes.js";
 import {historyHall, historyWorks} from "./exhibit_history.js";
 import {itHall, itWorks} from "./exhibit_it.js";
-import {photoOf} from "./photos.js";
+import {photoVersion} from "./photos.js";
 import {canvasOf} from "./themes.js";
 
 const TAU = Math.PI * 2;
@@ -123,13 +124,13 @@ const demo = {id: DEMO_ID, title: "Forma və rəng", theme: "plaster", unit_name
 const demoList = pieces.map(([title, technique, width_cm, w, h, description, draw]) => ({title, technique, width_cm, description, draw, size: [w, h], author: "Nümunə əsər"}));
 const ready = (hall, works) => ({
     hall: {unit: "", curator: "", is_open: true, accepts_works: false, can_manage: false, pending: null, ...hall, works: works.length, builtin: true},
-    works: works.map((w, i) => ({technique: "", author: w.role || "", year: w.years || null, video: "", embed: "", own: false, review_note: "", submitted_by: "", status: "approved", ...w, id: `${hall.id}-${i}`, ratio: w.size[1] / w.size[0]})),
+    works: works.map((w, i) => ({technique: "", author: w.role || "", year: w.years || null, video: "", embed: "", own: false, review_note: "", submitted_by: "", status: "approved", ...w, id: `${hall.id}-${w.key || i}`, ratio: w.size[1] / w.size[0]})),
 });
-export const BUILTIN = {demo: ready(demo, demoList), history: ready(historyHall, historyWorks), it: ready(itHall, itWorks)};
+export const BUILTIN = {demo: ready(demo, demoList), history: ready(historyHall, historyWorks), heroes: ready(heroesHall, heroesWorks), it: ready(itHall, itWorks)};
 const cache = new Map();
 /** Hazır əsərin kətanı (bir dəfə çəkilir). */
 export function demoCanvas(work) {
-    const key = photoOf(work.photo) ? `${work.id}+foto` : work.id;
+    const key = `${work.id}+${photoVersion(work.photo)}`;
     if (!cache.has(key)) cache.set(key, canvasOf(work.size[0], work.size[1], (g, w, h) => work.draw(g, w, h)));
     return cache.get(key);
 }

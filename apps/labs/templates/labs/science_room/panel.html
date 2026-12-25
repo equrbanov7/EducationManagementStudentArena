@@ -7,7 +7,7 @@
 <section class="profile-section-panel {% if active_section == 'science-room' %}is-active{% endif %}" data-profile-section-panel="science-room" data-science-room lang="{{ science_language }}"
          data-csrf="{{ csrf_token }}" data-saves-url="{% url 'accounts:science_saves' %}" data-view-as="{% if request.is_view_as %}1{% endif %}"
          data-code-url="{% url 'accounts:science_code' %}" data-ctf-url="{% url 'accounts:science_ctf' %}"
-         data-exhibitions-url="{% url 'accounts:science_exhibitions' %}"
+         data-exhibitions-url="{% url 'accounts:science_exhibitions' %}" data-materials-url="{% url 'accounts:science_materials' %}"
          data-three-url="{% static 'labs/vendor/three/three.module.min.js' %}"
          data-kit-url="{% static 'labs/science_room/kit/index.js' %}"
          data-page-url="{% url 'accounts:science_room_page' %}" data-standalone="{% if science_standalone %}1{% endif %}"

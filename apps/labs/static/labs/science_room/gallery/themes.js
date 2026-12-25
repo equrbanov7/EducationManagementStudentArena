@@ -6,11 +6,12 @@ export const THEMES = {
     wood: {name: "Ağac", wall: "#c9a57a", floor: "#8a5f3a", ceiling: "#f3ece1", glow: "#fff6e2", fog: "#e2cfb4", frame: "#f6f1e8", label: "#fffaf0", ink: "#2b2017", pool: 0.42, shine: 0.84},
     heritage: {name: "Tarix zalı", form: "vault", wall: "#dcc496", floor: "#a88a5c", ceiling: "#f2e3c2", glow: "#fff3cf", fog: "#dcc79c", frame: "#5a3416", label: "#fdf6e4", ink: "#2d1d0c", pool: 0.5, shine: 0.86},
     tech: {name: "İT tuneli", form: "hex", dark: true, wall: "#141d33", floor: "#0c1322", ceiling: "#0d1528", glow: "#bfeaff", fog: "#0a1122", frame: "#0a0f1c", label: "#e9f3ff", ink: "#0d1830", pool: 0.34, shine: 0.62},
+    memorial: {name: "Xatirə", form: "memorial", dark: true, wall: "#2b2d31", floor: "#17181b", ceiling: "#1b1c1f", glow: "#ffdca8", fog: "#131416", frame: "#8a6d40", label: "#efe9dd", ink: "#1f1d1a", pool: 0.3, shine: 0.66},
 };
 THEMES.brick.dark = THEMES.night.dark = true;
 export const themeOf = id => THEMES[id] || THEMES.plaster;
 
-function rng(seed) {
+export function rng(seed) {
     let a = seed >>> 0;
     return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
@@ -28,6 +29,11 @@ const shade = (g, x, y, r, color, alpha) => {
 /** Kənarda təkrarlananda tikiş görünməsin: ləkə qonşu kafellərə də çəkilir. */
 function wrapShade(g, w, h, x, y, r, color, alpha) {
     for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) shade(g, x + dx, y + dy, r, color, alpha);
+}
+
+/** Qranitin dənələri. */
+function speckle(g, w, h, rand, n) {
+    for (let i = 0; i < n; i++) { const k = rand(); g.fillStyle = k > 0.6 ? "rgba(215,215,225,.13)" : k > 0.25 ? "rgba(0,0,0,.3)" : "rgba(165,130,115,.13)"; const q = 1 + rand() * 2.6; g.fillRect(rand() * w, rand() * h, q, q * (0.6 + rand())); }
 }
 
 export function wallTexture(id) {
@@ -73,6 +79,11 @@ export function wallTexture(id) {
                 });
             }
             for (let i = 0; i < 1500; i++) { g.fillStyle = rand() > 0.5 ? "rgba(255,248,225,.16)" : "rgba(110,75,30,.12)"; g.fillRect(rand() * w, rand() * h, 1 + rand() * 5, 1 + rand() * 2); }
+        } else if (id === "memorial") {                         // cilalanmış tünd qranit lövhələr
+            for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) { const k = rand(); g.fillStyle = `hsl(220 5% ${17 + k * 3.5}%)`; g.fillRect((c * w) / 2, (r * h) / 4, w / 2, h / 4); }
+            speckle(g, w, h, rand, 9000);
+            g.fillStyle = "rgba(0,0,0,.55)"; for (let r = 0; r < 4; r++) g.fillRect(0, (r * h) / 4, w, 2.5); for (let c = 0; c < 2; c++) g.fillRect((c * w) / 2, 0, 2.5, h);
+            g.fillStyle = "rgba(255,240,215,.1)"; for (let r = 0; r < 4; r++) g.fillRect(0, (r * h) / 4 + 2.5, w, 1.5);
         } else if (id === "tech") {                             // metal lövhələr, incə birləşmələr
             for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
                 const x = (c * w) / 2, y = (r * h) / 2, k = rand();
@@ -118,6 +129,10 @@ export function floorTexture(id) {
                 for (const turn of [0, Math.PI / 4]) { g.save(); g.translate(x, y); g.rotate(turn); g.fillRect(-c * 0.2, -c * 0.2, c * 0.4, c * 0.4); g.restore(); }
                 g.fillStyle = "#e3cb96"; g.beginPath(); g.arc(x, y, c * 0.11, 0, 7); g.fill();
             }
+        } else if (id === "memorial") {
+            for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { g.fillStyle = `hsl(220 6% ${9 + rand() * 3}%)`; g.fillRect((c * w) / 4, (r * h) / 4, w / 4, h / 4); }
+            speckle(g, w, h, rand, 9000);
+            g.fillStyle = "rgba(200,190,170,.13)"; for (let i = 0; i < 4; i++) { g.fillRect(0, (i * h) / 4, w, 2); g.fillRect((i * w) / 4, 0, 2, h); }
         } else if (id === "tech") {
             g.strokeStyle = "rgba(95,230,255,.34)"; g.lineWidth = 2;
             for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(0, (i * h) / 4); g.lineTo(w, (i * h) / 4); g.moveTo((i * w) / 4, 0); g.lineTo((i * w) / 4, h); g.stroke(); }
@@ -129,29 +144,14 @@ export function floorTexture(id) {
     });
 }
 
-/** Zalın sonundakı nişan: tarix zalında səkkizguşəli ulduz pəncərə, İT tunelində işıqlı halqa. */
+/** Zalın sonundakı yazı: sadə zallarda vida mətni. Qalan formaların ucunu decor.js qurur, burada boş vərəq qalır. */
 export function endTexture(form, ink = "#1d1a16") {
+    if (form !== "wave") return canvasOf(2, 2, () => {});
     return canvasOf(1024, 1024, (g, w) => {
         g.translate(w / 2, w / 2);
-        if (form === "wave") {                                    // sadə zal: vida yazısı
-            g.fillStyle = ink; g.textAlign = "center"; g.textBaseline = "middle";
-            g.font = `700 104px ${SERIF}`; g.fillText("Təşəkkürlər", 0, -60); g.fillRect(-65, 28, 130, 6);
-            g.font = `400 42px ${SANS}`; g.globalAlpha = 0.85; g.fillText("Sərgi burada bitir. Geri qayıdıb", 0, 96); g.fillText("əsərlərə bir də baxa bilərsiniz.", 0, 152);
-            return;
-        }
-        if (form === "vault") {
-            const star = (r, color) => { g.fillStyle = color; for (const a of [0, Math.PI / 4]) { g.save(); g.rotate(a); g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); } };
-            star(330, "#8a5a2a"); star(300, "#fff0c0");
-            const glass = ["#b7352d", "#e0a030", "#1f7a8c", "#2f8f5b"];
-            for (let ring = 0; ring < 3; ring++) for (let i = 0; i < 16; i++) {
-                const a = (i / 16) * Math.PI * 2 + ring * 0.2, r = 90 + ring * 88;
-                g.save(); g.rotate(a); g.translate(r, 0); g.rotate(Math.PI / 4); g.fillStyle = glass[(i + ring) % 4]; const q = 15 + ring * 7; g.fillRect(-q, -q, 2 * q, 2 * q); g.restore();
-            }
-            star(52, "#8a5a2a"); star(40, "#fff6d8");
-            return;
-        }
-        for (const [r, lw, c, from, to] of [[430, 10, "#5fe6ff", 0.2, 5.4], [380, 4, "#a78bff", 1.4, 7.2], [320, 22, "#1d3f63", 0, 6.29], [320, 22, "#5fe6ff", -0.6, 1.9], [240, 4, "#a78bff", 2.4, 8]]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.arc(0, 0, r, from, to); g.stroke(); }
-        g.fillStyle = "#e9f7ff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 200px ui-monospace, Menlo, Consolas, monospace"; g.fillText("0 1", 0, 8);
+        g.fillStyle = ink; g.textAlign = "center"; g.textBaseline = "middle";
+        g.font = `700 104px ${SERIF}`; g.fillText("Təşəkkürlər", 0, -60); g.fillRect(-65, 28, 130, 6);
+        g.font = `400 42px ${SANS}`; g.globalAlpha = 0.85; g.fillText("Sərgi burada bitir. Geri qayıdıb", 0, 96); g.fillText("əsərlərə bir də baxa bilərsiniz.", 0, 152);
     });
 }
 /** Əsərin arxasındakı işıq ləkəsi: ellips kənara çatmadan tam sönür (divarda kəsik xətt qalmasın). */

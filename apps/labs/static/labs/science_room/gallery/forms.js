@@ -1,5 +1,6 @@
 // Sərginin pəncərələri: zalların siyahısı, yeni zal / redaktə, əsər əlavə etmək. Mətn həmişə textContent ilə yazılır.
 import {el} from "../shared/dom.js";
+import {shrink} from "../shared/image.js";
 import {THEMES} from "./themes.js";
 
 /** Pəncərə (native <dialog>: fokus tələsi və Esc hazırdır, tam ekranda da üstdə qalır). */
@@ -17,10 +18,10 @@ export function sheet(root, title, build, {wide = false} = {}) {
     return {close, body};
 }
 
-export function confirmSheet(root, title, text, action, run) {
+export function confirmSheet(root, title, text, action, run, look = "is-danger") {
     sheet(root, title, (body, close) => {
         const error = el("p.gx-error", {role: "alert"});
-        const go = el("button.gx-btn.is-danger", {onclick: async () => { go.disabled = true; try { await run(); close(); } catch (e) { error.textContent = e.message; go.disabled = false; } }}, action);
+        const go = el(`button.gx-btn.${look}`, {onclick: async () => { go.disabled = true; try { await run(); close(); } catch (e) { error.textContent = e.message; go.disabled = false; } }}, action);
         body.append(el("p", {}, text), error, el("div.gx-actions", {}, el("button.gx-btn", {onclick: close}, "Ləğv et"), go));
     });
 }
@@ -61,8 +62,8 @@ export function hallForm(root, {hall, units, onSave}) {
         let theme = hall?.theme || "plaster";
         const looks = Object.entries(THEMES).map(([id, t]) => el(`button.gx-look.is-${id}`, {role: "radio", "aria-checked": String(id === theme), onclick: e => { theme = id; looks.forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); }}, el("i", {"aria-hidden": "true"}, el("b", {})), t.name));
         const unit = unitPicker(units, hall?.unit ?? units[0]?.id);
-        const open = check("Zal açıqdır", "Söndürsəniz, zalı yalnız onu idarə edənlər görür.", hall ? hall.is_open : true);
-        const accept = check("Hamı əsər göndərə bilər", "Göndərilən əsər siz təsdiqləyəndən sonra divarda görünür.", hall ? hall.accepts_works : true);
+        const open = check("Zal açıqdır", hall && !hall.can_approve && !hall.is_approved ? "Zal kafedra müdiri, dekan və ya RİM təsdiqləyəndən sonra hamıya açılır." : "Söndürsəniz, zalı yalnız onu idarə edənlər görür.", hall ? hall.is_open : true);
+        const accept = check("Hamı əsər göndərə bilər", "Göndərilən əsər təsdiqdən sonra divarda görünür.", hall ? hall.accepts_works : true);
         submitForm(body, close, hall ? "Yadda saxla" : "Zalı yarat", [
             field("Sərginin adı", title), field("Haqqında", about),
             el("div.gx-field", {}, el("span", {}, "Zalın görünüşü"), el("div.gx-looks", {role: "radiogroup", "aria-label": "Zalın görünüşü"}, looks)),
@@ -72,24 +73,9 @@ export function hallForm(root, {hall, units, onSave}) {
     });
 }
 
-const MAX_SIDE = 2400, KEEP_BYTES = 3.5 * 1024 * 1024;
-/** Böyük foto brauzerdə kiçildilir: yükləmə tez gedir, 8 MB həddinə dəymir. */
-async function shrink(file) {
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Şəkil JPG, PNG və ya WEBP formatında olmalıdır.");
-    let bitmap;
-    try { bitmap = await createImageBitmap(file, {imageOrientation: "from-image"}); } catch { throw new Error("Fayl şəkil kimi oxunmadı."); }
-    const {width, height} = bitmap, k = Math.min(1, MAX_SIDE / Math.max(width, height));
-    if (Math.min(width, height) < 200) { bitmap.close(); throw new Error("Şəkil çox kiçikdir: hər tərəfi ən azı 200 piksel olmalıdır."); }
-    if (k === 1 && file.size <= KEEP_BYTES) { bitmap.close(); return {file, width, height}; }
-    const c = document.createElement("canvas"); c.width = Math.round(width * k); c.height = Math.round(height * k);
-    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bitmap, 0, 0, c.width, c.height); bitmap.close();
-    const blob = await new Promise(done => c.toBlob(done, "image/jpeg", 0.92));
-    return {file: new File([blob], "eser.jpg", {type: "image/jpeg"}), width: c.width, height: c.height};
-}
-
 const TECHNIQUES = ["Yağlı boya", "Akvarel", "Karandaş", "Qrafika", "Rəqəmsal", "Fotoqrafiya", "Plakat", "Keramika", "Maket", "3D model"];
 
-export function workForm(root, {work, managed, me, onSave}) {
+export function workForm(root, {work, managed, approver, me, onSave}) {
     sheet(root, work ? "Əsərin məlumatı" : managed ? "Əsər əlavə et" : "Sərgiyə əsər göndər", (body, close) => {
         let picked = null, preview = "";
         const title = el("input", {value: work?.title || "", maxLength: 120, required: true});
@@ -118,13 +104,13 @@ export function workForm(root, {work, managed, me, onSave}) {
             if (!title.value && !/^(img|dsc|image|photo|screenshot|ekran)?[\s_\-\d.]*$/i.test(file.name.replace(/\.\w+$/, ""))) title.value = file.name.replace(/\.\w+$/, "").replace(/[_-]+/g, " ").slice(0, 120);
             showSize();
         }
-        submitForm(body, () => { if (preview) URL.revokeObjectURL(preview); close(); }, work ? "Yadda saxla" : managed ? "Divara as" : "Yoxlamaya göndər", [
+        submitForm(body, () => { if (preview) URL.revokeObjectURL(preview); close(); }, work ? "Yadda saxla" : approver ? "Divara as" : "Yoxlamaya göndər", [
             work ? null : drop, work ? null : wrong,
             el("div.gx-two", {}, field("Əsərin adı", title), field("Müəllif", author)),
             field("Texnika", technique), el("div.gx-chips", {}, TECHNIQUES.map(t => el("button.gx-chip", {onclick: () => { technique.value = t; }}, t))),
             el("div.gx-two", {}, field("İl", year), el("label.gx-field", {}, el("span", {}, "Eni, sm"), width, size)),
             field("Haqqında", about), managed ? field("Video (istəyə bağlı)", video) : null,
-            work ? null : el("p.gx-note", {}, managed ? "Yalnız paylaşmaq icazəniz olan əsəri yükləyin." : "Yalnız öz işinizi göndərin. Kurator baxandan sonra bildiriş alacaqsınız."),
+            work ? null : el("p.gx-note", {}, approver ? "Yalnız paylaşmaq icazəniz olan əsəri yükləyin." : managed ? "Yalnız paylaşmaq icazəniz olan əsəri yükləyin. Kafedra müdiri, dekan və ya RİM təsdiqləyəndən sonra hamı görəcək." : "Yalnız öz işinizi göndərin. Təsdiqdən sonra bildiriş alacaqsınız."),
         ].filter(Boolean), () => {
             const data = {title: title.value, author: author.value, technique: technique.value, year: year.value, width_cm: width.value, description: about.value, ...(managed ? {video: video.value} : {})};
             if (!work && !picked) throw new Error("Əsərin şəklini seçin.");
@@ -139,7 +125,7 @@ export function hallsSheet(root, {halls, builtin, current, canCreate, onOpen, on
         const card = h => el(`button.gx-hall.is-${h.theme}${h.id === current ? ".is-current" : ""}`, {"aria-current": h.id === current ? "true" : null, onclick: () => { close(); onOpen(h.id); }},
             el("i", {"aria-hidden": "true"}, el("b", {})),
             el("span", {}, el("strong", {}, h.title), el("small", {}, [h.unit_name, h.curator].filter(Boolean).join(" · ") || "Ümumi zal"),
-                el("em", {}, `${h.works ?? 0} əsər`, h.is_open ? "" : " · bağlıdır", h.pending ? el("u", {}, `${h.pending} yoxlanılmalı`) : null)));
+                el("em", {}, `${h.works ?? 0} əsər`, h.is_open ? (h.is_approved === false ? " · təsdiq gözləyir" : "") : " · bağlıdır", h.pending ? el("u", {}, `${h.pending} yoxlanılmalı`) : null)));
         body.append(...(canCreate ? [el("button.gx-btn.is-primary.gx-new", {onclick: () => { close(); onCreate(); }}, "+ Yeni zal")] : []),
             el("div.gx-halls", {}, [...halls, ...builtin].map(card)),
             halls.length ? "" : el("p.gx-note", {}, canCreate ? "Hələ sərgi yoxdur. İlk zalı siz aça bilərsiniz." : "Hələ açıq sərgi yoxdur. Müəllim və ya kafedra zal açanda burada görünəcək."));

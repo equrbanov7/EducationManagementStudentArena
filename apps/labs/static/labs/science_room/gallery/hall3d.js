@@ -1,6 +1,7 @@
 // Virtual sərgi zalının üçölçülü səhnəsi. Yalnız dəyişiklik olanda çəkir (boş duranda prosessoru yormur).
 // Şəkillər yaxınlaşdıqca kiçik ölçüdə yüklənir, uzaqda qalanlar yaddaşdan silinir.
 import {arrange, createPath, formOf, stand} from "./layout.js";
+import {createDecor} from "./decor.js";
 import {createWalker, turn} from "./motion.js";
 import {buildShell} from "./shell.js";
 import {butaTexture, introTexture, labelTexture, poolTexture, shadowTexture, themeOf} from "./themes.js";
@@ -11,7 +12,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 /** createHall(THREE, box, {hall, works, picture(work) → url | canvas, detail(work) → tam ölçülü url, onFocus, onMove, calm}) */
 export function createHall(THREE, box, {hall, works, picture, detail, onFocus, onMove, onHover, calm = false}) {
     const theme = themeOf(hall.theme), dark = Boolean(theme.dark), formId = theme.form || "wave", form = {...formOf(formId), id: formId};
-    const {spots, length, ribs, intro: introAt} = arrange(works, formId), path = createPath(length, formId), HALF = form.half;
+    const plan = arrange(works, formId), {spots, length, ribs, intro: introAt} = plan, path = createPath(length, formId), HALF = form.half;
     const renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: "low-power"});
     const canvas = renderer.domElement;
     canvas.className = "gx-canvas";
@@ -38,6 +39,7 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
     scene.add(room, art);
 
     const {solids, floor} = buildShell(THREE, {hall, theme, form, path, length, ribs, room, tex, basic, keep});
+    const decor = createDecor(THREE, {hall, theme, form, path, plan, scene, room, solids, floor, tex, basic, keep, calm});
     const plane = (w, h, material, parent = room) => { const m = new THREE.Mesh(keep(new THREE.PlaneGeometry(w, h)), material); parent.add(m); return m; };
     /** Divara as: mərkəz s, hündürlük y; `out` — divardan aralıq. */
     function hang(object, s, side, y, out) {
@@ -78,7 +80,7 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
         art.add(holder, mirror);
         glow(s, side, w + 2.6, h + 2.6, Math.min(y + 0.2, form.wall - (h + 2.6) / 2));
         if (formId !== "hex") {                                  // lampa: tavandan, tağlı zalda karnizdən
-            const lamp = new THREE.Mesh(can, lampMat), lp = path.point(s, side * (HALF - (formId === "vault" ? 0.34 : 1.25)));
+            const lamp = new THREE.Mesh(can, lampMat), lp = path.point(s, side * (HALF - (formId === "wave" ? 1.25 : 0.34)));
             lamp.position.set(lp.x, form.wall - 0.1, lp.z); lamp.rotation.set(0, -lp.a, side * 0.45); art.add(lamp);
         }
         return {spot, work, pic, face, state: "empty", texture: null, holder};
@@ -96,16 +98,6 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
             charmPic.renderOrder = 2; charmPic.userData.charm = index; item.holder.add(charmPic);
         }
         wake();
-    }
-
-    // ── skamyalar ─────────────────────────────────────────────────────────
-    const seatMat = lambert({color: {wood: "#5d3f25", tech: "#2b3a5c", heritage: "#7a4a22"}[hall.theme] || "#8c6844"}), legMat = lambert({color: "#26292d"});
-    for (let s = 9, k = 0; s < length - 4; s += 13, k++) {
-        const bench = new THREE.Group(), p = path.point(s, k % 2 ? 1.35 : -1.35);
-        const seat = new THREE.Mesh(unit, seatMat); seat.scale.set(0.46, 0.08, 1.7); seat.position.y = 0.44; bench.add(seat);
-        for (const z of [-0.62, 0.62]) { const leg = new THREE.Mesh(unit, legMat); leg.scale.set(0.38, 0.4, 0.05); leg.position.set(0, 0.2, z); bench.add(leg); }
-        const blob = plane(0.95, 2.2, shadowMat, bench); blob.rotation.x = -Math.PI / 2; blob.position.y = 0.012; blob.renderOrder = 3;
-        bench.position.set(p.x, 0, p.z); bench.rotation.y = -p.a; room.add(bench);
     }
 
     // ── şəkillərin yüklənməsi ─────────────────────────────────────────────
@@ -143,18 +135,27 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
 
     // ── hərəkət ───────────────────────────────────────────────────────────
     const walker = createWalker(path, {min: 0.9, max: length - 4.2, calm}), {now} = walker;
-    let focus = -1, inset = 0, frame = 0, last = 0, lastStream = -99;
-    function wake() { if (!frame && !dead) { last = 0; frame = requestAnimationFrame(tick); } }
+    const IDLE = 45000;                                          // toxunulmayan zalda bəzək bundan sonra donur, ms
+    let focus = -1, inset = 0, frame = 0, last = 0, lastStream = -99, dirty = true, seen = true, rest = 0, skip = false;
+    function wake() { dirty = true; rest = performance.now() + IDLE; if (!frame && !dead) { last = 0; again(); } }
+    /** Növbəti kadr: kadrın içində wake() çağırılsa da, dövrə tək qalır. */
+    function again() { frame ||= requestAnimationFrame(tick); }
     function tick(t) {
         frame = 0;
+        if (dead) return;
         const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
-        const moving = walker.update(dt), v = walker.view();
+        const moving = walker.update(dt), idle = !moving && seen && t < rest && decor.live(now.s);
+        skip = !dirty && !moving && !skip;                       // duranda bəzək hər ikinci kadrda çəkilir
+        if (skip) { if (idle) again(); return; }
+        const v = walker.view(), fresh = dirty || moving;
+        dirty = false;
+        decor.update(t / 1000);
         camera.position.set(v.x, v.y, v.z);
         camera.rotation.set(v.pitch, -v.yaw, v.roll, "YXZ");
         renderer.render(scene, camera);
         if (Math.abs(now.s - lastStream) > 1.5) { lastStream = now.s; stream(); }
-        onMove?.(now.s / length);
-        if (moving) frame = requestAnimationFrame(tick);
+        if (fresh) onMove?.(now.s / length);
+        if (moving || idle) again();
     }
     function size() {
         const w = Math.max(2, box.clientWidth), h = Math.max(2, box.clientHeight);
@@ -256,6 +257,7 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
         return best;
     }
     const watcher = new ResizeObserver(size); watcher.observe(box);
+    const eye = new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) wake(); }); eye.observe(box);
     size();
 
     const api = {
@@ -265,7 +267,7 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
         set place(v) { walker.jump((Number(v) || 0) * length); wake(); },
         shot() { renderer.render(scene, camera); return canvas; },
         destroy() {
-            dead = true; cancelAnimationFrame(frame); watcher.disconnect();
+            dead = true; cancelAnimationFrame(frame); watcher.disconnect(); eye.disconnect();
             items.forEach(i => i.texture?.dispose()); trash.forEach(x => x.dispose());
             renderer.dispose(); renderer.forceContextLoss?.(); canvas.remove();
         },

@@ -7,12 +7,14 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 /**
  * Zalın formaları. half — yarım en, wall — əsər asılan divarın hündürlüyü, top — tavanın ən uca yeri,
- * heading(s) — orta xəttin istiqaməti (|bucaq| < 90°, ona görə zal öz üstünə qayıtmır), bays — əsərlər tağ aralarında cüt-cüt asılır.
+ * heading(s) — orta xəttin istiqaməti (|bucaq| < 90°, ona görə zal öz üstünə qayıtmır), bays — əsərlər tağ aralarında cüt-cüt asılır,
+ * rest — neçə aralıqdan bir əsərsiz (vitrin, pəncərə üçün) aralıq gəlir; 0 — heç vaxt.
  */
 export const FORMS = {
     wave: {half: 3.3, wall: 4.3, top: 4.3, bays: false, heading: s => 0.42 * Math.sin((TAU * s) / 46)},
-    vault: {half: 3.7, wall: 3.75, top: 6.5, bays: true, heading: () => 0},
-    hex: {half: 3.5, wall: 3.45, top: 4.6, bays: true, heading: s => 0.92 * Math.sin((TAU * s) / 74)},
+    vault: {half: 3.7, wall: 3.75, top: 6.5, bays: true, rest: 2, heading: () => 0},
+    hex: {half: 3.5, wall: 3.45, top: 4.6, bays: true, rest: 2, heading: s => 0.92 * Math.sin((TAU * s) / 74)},
+    memorial: {half: 3.6, wall: 4.3, top: 6.2, bays: true, rest: 0, heading: () => 0},
 };
 export const formOf = id => FORMS[id] || FORMS.wave;
 
@@ -20,6 +22,7 @@ export const formOf = id => FORMS[id] || FORMS.wave;
 export function profile(form) {
     const {half, wall, top} = formOf(form);
     if (form === "hex") return [[half - 0.75, 0], [half, 0.62], [half, 1.4], [half, 2.6], [half, wall], [1.9, top], [0, top]];
+    if (form === "memorial") return [[half, 0], [half, 0.4], [half, 1.4], [half, 2.9], [half, wall], [1.7, top], [0, top]];
     if (form === "vault") {                                     // iki mərkəzli çatma tağ
         const c = 1.1, R = half + c, end = Math.acos(c / R), k = (top - wall) / (R * Math.sin(end)), out = [[half, 0], [half, 0.4], [half, 1.4], [half, 2.7]];
         for (let i = 0; i <= 12; i++) { const a = (i / 12) * end; out.push([R * Math.cos(a) - c, wall + R * Math.sin(a) * k]); }
@@ -67,32 +70,44 @@ export function wallSize(widthCm, ratio) {
     return {w, h: w * r};
 }
 
+const REST = 3.4, SPARE = 4.6, NOOK = 1.9;                      // əsərsiz aralıqların eni, m
 /**
- * Əsərləri iki divara düzür: {spots: [{index, s, side, w, h, y}], length, ribs: [s…]}. Solda əvvəl sərginin giriş lövhəsi durur.
+ * Əsərləri iki divara düzür: {spots: [{index, s, side, w, h, y}], length, ribs: [s…], niches: [{s, side, w}]}. Solda əvvəl sərginin giriş lövhəsi durur.
  * Tağlı formalarda hər aralıqda sol və sağ divarda bir əsər olur, tağ heç vaxt əsərin üstünə düşmür.
+ * niches — divarın əsər, etiket və tağ olmayan boş yerləri (bəzək yalnız ora qoyulur).
  */
 export function arrange(works, form = "wave") {
-    const {wall, bays} = formOf(form), sizes = works.map(w => wallSize(w.width_cm, w.ratio));
+    const {wall, bays, rest} = formOf(form), sizes = works.map(w => wallSize(w.width_cm, w.ratio)), niches = [];
     const spot = (index, side, s) => ({index, s, side, ...sizes[index], y: clamp(1.62, sizes[index].h / 2 + 0.45, wall - sizes[index].h / 2 - 0.3)});
     if (bays) {
-        const spots = [], ribs = [START - 0.6];
+        const spots = [], ribs = [START - 0.6], every = works.length > 24 ? rest * 2 : rest;
         let s = ribs[0], next = 0;
+        const empty = size => { for (const side of [-1, 1]) niches.push({s: s + size / 2, side, w: size - 0.9}); s += size; ribs.push(s); };
         for (let bay = 0; bay === 0 || next < works.length; bay++) {
             const pair = bay ? [[next, -1], [next + 1, 1]] : [[next, 1]], here = pair.filter(p => p[0] < works.length);
             const size = Math.max(bay ? 0 : 2.4, ...here.map(p => sizes[p[0]].w)) + 2.1;
             here.forEach(([index, side]) => spots.push(spot(index, side, s + size / 2)));
+            if (here.length < pair.length) niches.push({s: s + size / 2, side: 1, w: size - 0.9});
             next += here.length; s += size; ribs.push(s);
+            if (every && bay && bay % every === 0 && next < works.length) empty(REST);
         }
-        while (s + TAIL < MIN_LENGTH) { s += 4.6; ribs.push(s); }
-        return {spots, ribs, length: s + TAIL, intro: (ribs[0] + ribs[1]) / 2};
+        while (s + TAIL < MIN_LENGTH) empty(SPARE);
+        return {spots, ribs, niches, length: s + TAIL, intro: (ribs[0] + ribs[1]) / 2};
     }
-    const cursor = {"-1": START + 4, 1: START};
+    const cursor = {"-1": START + 4, 1: START}, hung = {"-1": 0, 1: 0};
+    // Etiket baxana görə sağdadır: sol divarda əsərdən sonra, sağ divarda növbəti əsərdən əvvəl yer tutur.
+    const nook = side => { niches.push({s: cursor[side] - GAP + (side < 0 ? 0.75 : 0.1) + NOOK / 2, side, w: NOOK}); cursor[side] += NOOK - 0.3; };
     const spots = works.map((work, index) => {
         const {w} = sizes[index], side = cursor[-1] <= cursor[1] ? -1 : 1, s = cursor[side] + w / 2;
         cursor[side] = s + w / 2 + GAP;
+        if (++hung[side] % 4 === 0) nook(side);
         return spot(index, side, s);
     });
-    return {spots, ribs: [], length: Math.max(MIN_LENGTH, cursor[-1] + TAIL, cursor[1] + TAIL), intro: 5.2};
+    const length = Math.max(MIN_LENGTH, cursor[-1] + TAIL, cursor[1] + TAIL);
+    for (const side of [-1, 1]) for (let s = cursor[side] + 0.9; s < length - 4.5; s += 4.4) niches.push({s, side, w: NOOK});
+    // Hündür əsərə baxanda kamera əks divara yaxınlaşır: orada bəzək qoyulmur.
+    const back = n => spots.some(p => p.side !== n.side && Math.abs(p.s - n.s) < 2.6 && 2 * FORMS.wave.half - Math.max(p.h * 2.4, p.w * 1.3) < 1.1);
+    return {spots, ribs: [], niches: niches.filter(n => !back(n)), length, intro: 5.2};
 }
 
 /** Əsərin qarşısında durmaq: {s, lat, yaw} — yaw orta xəttin istiqamətinə nisbətən. */

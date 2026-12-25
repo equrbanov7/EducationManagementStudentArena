@@ -1,6 +1,6 @@
 // Hazır sərgilərin portretləri: Wikimedia Commons-dan götürülmüş açıq lisenziyalı şəkillər (kəsilib, ölçüsü dəyişib).
 // Şəkli dəyişmək üçün: portraits/<açar>.webp faylını əvəz edin və buradakı mənbə sətrini yeniləyin.
-const COMMONS = "https://commons.wikimedia.org/wiki/File:", PD = "ictimai mülkiyyət", SA = "CC BY-SA 4.0";
+const COMMONS = "https://commons.wikimedia.org/wiki/File:", PD = "ictimai mülkiyyət", SA = "CC BY-SA 4.0", SA3 = "CC BY-SA 3.0", BY = "CC BY 4.0";
 const PHOTOS = {
     mehseti: ["Sultan Səncər və Məhsəti, əlyazma miniatürü, 1552", PD, "Soltan_Sanjar_surprises_his_beloved_entertaining_Mahsati_in_his_tent.jpg"],
     nizami: ["Nizami oğlu Məhəmmədə nəsihət verir, Behzada aid edilən miniatür, 1482", PD, "Nezami_(detail)_Addressing_his_Son_Mohammad._Attributed_to_Behzad,_Leyli_and_Majnun_(Nizami_Ganjavi)_1482.jpg"],
@@ -10,39 +10,67 @@ const PHOTOS = {
     fuzuli: ["Aşıq Çələbinin təzkirəsindən miniatür, 1568", PD, "Fuzûlî.jpg"],
     natavan: ["Fotoşəkil, XIX əsr, Əlyazmalar İnstitutu", PD, "Natavan.jpg"],
     axundzade: ["Fotoşəkil, XIX əsr, Əlyazmalar İnstitutu", PD, "Mirzə_Fətəli_Axundov.jpg"],
-    zerdabi: ["Foto: Georgi Şamxarov, Bakı, 1894", PD, "Hasan_bey_Zardabi_2.jpg"],
+    zerdabi: ["Georgi Şamxarov, Bakı, 1894", PD, "Hasan_bey_Zardabi_2.jpg"],
     tagiyev: ["Fotoşəkil, XX əsrin əvvəli", PD, "Haji_Zeynalabdin_Taghiyev.jpg"],
     memmedquluzade: ["Fotoşəkil, təxminən 1920", PD, "Jalil_Mammadguluzadeh,_c._1920.jpg"],
     hacibeyli: ["Fotoşəkil, 1940-cı illər", PD, "Üzeyir_Hacıbəyov_(cropped).jpg"],
     resulzade: ["Fotoşəkil, 1950-ci illər, Dilqəm Əhməd kolleksiyası", PD, "Mahammad_Amin_Rasulzade_5.jpg"],
     xarezmi: ["Madriddəki abidə, foto: Zarateman, 2022", "CC0", "Madrid_-_Ciudad_Universitaria,_Monumento_a_Muhammad_al-Juarismi_(cropped).jpg"],
     ada: ["Dagerotip: Antuan Klode, təxminən 1843", PD, "Ada_Lovelace_daguerreotype_by_Antoine_Claudet_1843_-_cropped.png"],
-    turing: ["Foto: Elliott & Fry, 1951", PD, "Alan_turing_header.jpg"],
-    shannon: ["Foto: Bell laboratoriyası, təxminən 1956", PD, "C.E._Shannon._Tekniska_museet_43069_(2x3_crop).jpg"],
-    hopper: ["Foto: Ceyms Devis, ABŞ Hərbi Dəniz Qüvvələri, 1984", PD, "Commodore_Grace_M._Hopper,_USN_(covered)_head_and_shoulders_crop.jpg"],
-    zadeh: ["Foto: BBR100, 2005 (kəsilib)", SA, "Zadeh,_L.A._2005.jpg"],
+    turing: ["Elliott & Fry, 1951", PD, "Alan_turing_header.jpg"],
+    shannon: ["Bell laboratoriyası, təxminən 1956", PD, "C.E._Shannon._Tekniska_museet_43069_(2x3_crop).jpg"],
+    hopper: ["Ceyms Devis, ABŞ Hərbi Dəniz Qüvvələri, 1984", PD, "Commodore_Grace_M._Hopper,_USN_(covered)_head_and_shoulders_crop.jpg"],
+    zadeh: ["BBR100, 2005 (kəsilib)", SA, "Zadeh,_L.A._2005.jpg"],
+    heydar: ["Azərbaycan Respublikası Prezidentinin Mətbuat Xidməti (kəsilib)", BY, "Heydar_Aliyev_(crop).jpg"],
+    ilham: ["Azərbaycan Respublikası Prezidentinin Mətbuat Xidməti, dekabr 2025 (kəsilib)", BY, "Ilham_Aliyev,_December_2025_(cropped).jpg"],
+    // «Şəhidlər və Milli Qəhrəmanlar» zalı: abidə, lövhə və məzar şəkilləri.
+    albert: ["Qırmızı Qəsəbədəki xatirə lövhəsi, foto: Aykhan Zayedzadeh, 2025 (kəsilib)", BY, "Qırmızı_Qəsəbə_in_November_2025_(86506).jpg"],
+    bagirov: ["Ağdamdakı məzarı, foto: UzeyirMikayil, 2025 (kəsilib)", BY, "Allahverdi_Bağırov.jpg"],
+    polad: ["Sumqayıt, 28 nömrəli məktəbdəki büstü, foto: TarPas, 2021 (kəsilib)", SA, "Sumqayıt,_28_nömrəli_məktəb,_Polad_Həşimovun_büstü.jpg"],
+    xiyaban: ["Urek Meniashvili, 2013 (kəsilib)", SA3, "Martyrs'_Lane_common_view.JPG"],
+    yanvar: ["20 Yanvar abidəsi, foto: Rəcəb Həsənbəyov, 2020 (kəsilib)", SA, "20_yanvar_abidəsi.jpg"],
+    xocali: ["Haaqadakı Xocalı abidəsi, foto: Mursel, 2012 (kəsilib)", "CC0", "Khojaly_Genocide_memorial_3.JPG"],
+    zefer: ["Bakı, Bülbül prospekti, 10 noyabr 2020, foto: Toghrul Rahimli (kəsilib)", SA, "Azerbaijani_people_celebrating_victory_in_Karabakh._Bulbul_avenue2.jpg"],
 };
-const LICENSE = {[SA]: "https://creativecommons.org/licenses/by-sa/4.0/deed.az", CC0: "https://creativecommons.org/publicdomain/zero/1.0/deed.az"};
-const loaded = new Map(), waiting = new Map();
+const LICENSE = {
+    [SA]: "https://creativecommons.org/licenses/by-sa/4.0/deed.az", [SA3]: "https://creativecommons.org/licenses/by-sa/3.0/deed.az",
+    [BY]: "https://creativecommons.org/licenses/by/4.0/deed.az", CC0: "https://creativecommons.org/publicdomain/zero/1.0/deed.az",
+};
+/** az.wikipedia məqaləsi; «en:» ilə başlayan ad ingiliscə səhifədir. */
+export function wikiUrl(name) {
+    const [, lang, title] = String(name).match(/^(?:(en):)?(.+)$/);
+    return `https://${lang || "az"}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`;
+}
+const loaded = new Map(), waiting = new Map(), replaced = new Map();   // replaced: «Materiallar»dan gələn əsas şəkil
 
 export const photoKeys = Object.keys(PHOTOS);
-export const photoOf = key => loaded.get(key) || null;
-/** Şəklin mənbəyi: mətn, lisenziya və Commons səhifəsi. */
+export const photoOf = key => replaced.get(key)?.image || loaded.get(key) || null;
+/** Hansı şəkil göstərilir (kətan keşi üçün); şəkil yoxdursa boş sətir. */
+export const photoVersion = key => replaced.get(key)?.id || (loaded.has(key) ? "foto" : "");
+/** Şəklin mənbəyi: mətn, lisenziya və Commons səhifəsi (yüklənmiş şəkildə yalnız mətn). */
 export function creditOf(key) {
-    const row = PHOTOS[key];
+    const own = replaced.get(key), row = PHOTOS[key];
+    if (own) return own.source ? {text: own.source, license: "", licenseUrl: "", url: ""} : null;
     return row ? {text: row[0], license: row[1], licenseUrl: LICENSE[row[1]] || "", url: COMMONS + encodeURIComponent(row[2])} : null;
 }
+/** Şəkli çərçivəni dolduracaq qədər kəsib çəkir (üz yuxarıda qalsın deyə artıq hissə əsasən altdan gedir). */
+export function drawCover(g, image, x, y, w, h) {
+    const k = Math.max(w / image.width, h / image.height), sw = w / k, sh = h / k;
+    g.drawImage(image, (image.width - sw) / 2, (image.height - sh) * 0.25, sw, sh, x, y, w, h);
+}
+const fetchImage = url => new Promise(done => { const image = new Image(); image.onload = () => done(image); image.onerror = () => done(null); image.src = url; });
 function load(key) {
-    if (!waiting.has(key)) waiting.set(key, new Promise(done => {
-        const image = new Image();
-        image.onload = () => { loaded.set(key, image); done(); };
-        image.onerror = () => { waiting.delete(key); done(); };
-        image.src = new URL(`./portraits/${key}.webp`, import.meta.url).href;
-    }));
+    if (!waiting.has(key)) waiting.set(key, fetchImage(new URL(`./portraits/${key}.webp`, import.meta.url).href).then(image => { if (image) loaded.set(key, image); else waiting.delete(key); }));
     return waiting.get(key);
 }
+const capped = (jobs, limit) => (jobs.length ? Promise.race([Promise.all(jobs), new Promise(done => { setTimeout(done, limit); })]) : Promise.resolve());
 /** Zal açılmazdan əvvəl şəkilləri gətirir; ləngisə, gözləmir — lövhə simvolla çəkilir. */
 export function loadPhotos(works, limit = 5000) {
-    const keys = works.map(w => w.photo).filter(key => key && !loaded.has(key));
-    return keys.length ? Promise.race([Promise.all(keys.map(load)), new Promise(done => { setTimeout(done, limit); })]) : Promise.resolve();
+    return capped(works.map(w => w.photo).filter(key => PHOTOS[key] && !loaded.has(key)).map(load), limit);
+}
+/** Təsdiqlənmiş əsas şəkilləri lövhələrə qoyur: [{key, id, url, source}]. Siyahıda olmayan lövhə öz şəklinə qayıdır. */
+export function replacePhotos(keys, rows, limit = 6000) {
+    const wanted = new Map(rows.map(row => [row.key, row]));
+    keys.forEach(key => { if (replaced.has(key) && replaced.get(key).id !== wanted.get(key)?.id) replaced.delete(key); });
+    return capped([...wanted.values()].filter(row => !replaced.has(row.key)).map(row => fetchImage(row.url).then(image => { if (image) replaced.set(row.key, {...row, image}); })), limit);
 }

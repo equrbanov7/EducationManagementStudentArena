@@ -1,5 +1,5 @@
 // Hazır sərgi «Tariximizin simaları»: portret (photos.js); şəkil yüklənməsə, şəxsin işini göstərən simvolik lövhə çəkilir.
-import {photoOf} from "./photos.js";
+import {drawCover, photoOf} from "./photos.js";
 import {wrapText} from "./themes.js";
 
 const TAU = Math.PI * 2, W = 900, H = 1200, SERIF = 'Georgia, "Times New Roman", serif';
@@ -10,10 +10,10 @@ const poly = (g, c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y]
 const star = (g, x, y, r, c, a0 = 0) => { g.fillStyle = c; for (const a of [0, Math.PI / 4]) { g.save(); g.translate(x, y); g.rotate(a + a0); g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); } };
 
 /** Lövhənin sahəsi: çərçivə, simvol (0…900 × 0…820), altda ad və illər. */
-function plaque(name, years, [bg, ink, accent], art, photo) {
+export function plaque(name, years, [bg, ink, accent], art, photo) {
     return g => {
         g.fillStyle = bg; g.fillRect(0, 0, W, H);
-        g.save(); g.beginPath(); g.rect(44, 44, W - 88, 800); g.clip(); const face = photoOf(photo); if (face) g.drawImage(face, 44, 44, W - 88, 800); else art(g, ink, accent, bg); g.restore();
+        g.save(); g.beginPath(); g.rect(44, 44, W - 88, 800); g.clip(); const face = photoOf(photo); if (face) drawCover(g, face, 44, 44, W - 88, 800); else art(g, ink, accent, bg); g.restore();
         g.strokeStyle = accent; g.lineWidth = 5; g.strokeRect(24, 24, W - 48, H - 48); g.lineWidth = 1.5; g.strokeRect(38, 38, W - 76, H - 76);
         for (const [x, y] of [[24, 24], [W - 24, 24], [24, H - 24], [W - 24, H - 24]]) star(g, x, y, 12, accent);
         g.fillStyle = ink; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.font = `700 74px ${SERIF}`;
@@ -21,6 +21,15 @@ function plaque(name, years, [bg, ink, accent], art, photo) {
         rows.forEach((r, i) => g.fillText(r, W / 2, y0 + i * 82));
         g.fillStyle = accent; g.fillRect(W / 2 - 60, 1066, 120, 4); g.font = `400 44px ${SERIF}`; g.fillText(years, W / 2, 1128);
     };
+}
+
+/** Dövlət bayrağı. */
+export function flag(g, ink) {
+    const wave = x => Math.sin(x / 120) * 34, H3 = 165;
+    [["#00a3dd", 170], ["#e4002b", 170 + H3], ["#00ae65", 170 + 2 * H3]].forEach(([c, y]) => { g.fillStyle = c; g.beginPath(); for (let x = 130; x <= 830; x += 10) g.lineTo(x, y + wave(x)); for (let x = 830; x >= 130; x -= 10) g.lineTo(x, y + H3 + wave(x)); g.fill(); });
+    const cy = 170 + H3 * 1.5 + wave(450); dot(g, 450, cy, 62, "#fff"); dot(g, 468, cy, 51, "#e4002b");
+    g.save(); g.translate(530, cy + 4); g.fillStyle = "#fff"; g.beginPath(); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, r = i % 2 ? 15 : 34; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); g.restore();
+    g.fillStyle = ink; g.fillRect(112, 110, 16, 740); dot(g, 120, 104, 17, "#b07a1e");
 }
 
 const people = [
@@ -89,16 +98,14 @@ const people = [
         [[150, 3], [265, 1], [380, 2], [495, 0], [610, 3], [725, 1.5]].forEach(([x, row], i) => { const y = 300 + row * 44 + Math.sin(x / 150) * 74; g.fillStyle = i % 2 ? accent : "#fff6df"; g.beginPath(); g.ellipse(x, y, 33, 24, -0.35, 0, TAU); g.fill(); g.fillRect(x + 25, y - 165, 8, 160); if (i % 2) line(g, accent, 16, [x + 29, y - 160], [x + 86, y - 118]); });
         g.save(); g.translate(450, 700); g.rotate(-0.5); g.fillStyle = "#a35a26"; g.beginPath(); g.ellipse(-60, 0, 92, 64, 0, 0, TAU); g.ellipse(48, 0, 58, 44, 0, 0, TAU); g.fill(); g.fillStyle = "#f0dcb0"; g.beginPath(); g.ellipse(-60, 0, 70, 46, 0, 0, TAU); g.fill(); g.fillStyle = "#5a2d10"; g.fillRect(90, -11, 300, 22); for (let i = -1; i <= 1; i++) line(g, accent, 2.5, [-110, i * 9], [388, i * 6]); g.restore();   // tar
     }],
-    ["Məhəmməd Əmin Rəsulzadə", "1884–1955", "Siyasi xadim və publisist", "28 may 1918-ci ildə elan olunan Azərbaycan Xalq Cümhuriyyətinin qurucularından, Milli Şuranın sədri. «Bir kərə yüksələn bayraq bir daha enməz» sözləri onundur.", ["#f4efe2", "#1d2733", "#b07a1e"], (g, ink) => {
-        const wave = x => Math.sin(x / 120) * 34, H3 = 165;
-        [["#00a3dd", 170], ["#e4002b", 170 + H3], ["#00ae65", 170 + 2 * H3]].forEach(([c, y]) => { g.fillStyle = c; g.beginPath(); for (let x = 130; x <= 830; x += 10) g.lineTo(x, y + wave(x)); for (let x = 830; x >= 130; x -= 10) g.lineTo(x, y + H3 + wave(x)); g.fill(); });
-        const cy = 170 + H3 * 1.5 + wave(450); dot(g, 450, cy, 62, "#fff"); dot(g, 468, cy, 51, "#e4002b");
-        g.save(); g.translate(530, cy + 4); g.fillStyle = "#fff"; g.beginPath(); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, r = i % 2 ? 15 : 34; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); g.restore();
-        g.fillStyle = ink; g.fillRect(112, 110, 16, 740); dot(g, 120, 104, 17, "#b07a1e");
-    }],
+    ["Məhəmməd Əmin Rəsulzadə", "1884–1955", "Siyasi xadim və publisist", "28 may 1918-ci ildə elan olunan Azərbaycan Xalq Cümhuriyyətinin qurucularından, Milli Şuranın sədri. «Bir kərə yüksələn bayraq bir daha enməz» sözləri onundur.", ["#f4efe2", "#1d2733", "#b07a1e"], flag],
+    ["Heydər Əliyev", "1923–2003", "Ümummilli lider, Prezident (1993–2003)", "10 may 1923-cü ildə Naxçıvanda anadan olub. 1969–1982-ci illərdə respublikaya rəhbərlik edib, 1993–2003-cü illərdə Azərbaycan Respublikasının Prezidenti olub. Onun dövründə 1994-cü ildə cəbhədə atəşkəs əldə edilib, «Əsrin müqaviləsi» imzalanıb, 1995-ci ildə müstəqil dövlətin ilk Konstitusiyası qəbul olunub. 12 dekabr 2003-cü ildə vəfat edib, Bakıda Fəxri xiyabanda dəfn olunub.", ["#f4efe2", "#1d2733", "#b07a1e"], flag],
+    ["İlham Əliyev", "1961-ci ildə doğulub", "Prezident və Ali Baş Komandan (2003-cü ildən)", "24 dekabr 1961-ci ildə Bakıda anadan olub. 2020-ci il 27 sentyabr – 10 noyabr tarixlərində davam edən 44 günlük Vətən müharibəsində Ali Baş Komandan olub. Müharibədə Cəbrayıl, Füzuli, Zəngilan, Qubadlı və Şuşa işğaldan azad edilib; 10 noyabr bəyanatından sonra Ağdam, Kəlbəcər və Laçın rayonları qaytarılıb. 8 noyabr Zəfər Günüdür.", ["#f4efe2", "#1d2733", "#b07a1e"], flag],
 ];
 
 export const historyHall = {id: "history", title: "Tariximizin simaları", theme: "heritage", unit_name: "Hazır sərgi",
-    description: "XII əsrdən XX əsrə on üç nəfər: şairlər, alimlər, maarifçilər, dövlət qurucuları. Orta əsr şəxslərinin üzü miniatür və ya təsəvvür əsasındadır, sonrakılar fotoşəkildir. Lövhəyə yaxınlaşın və onun hekayəsini oxuyun."};
-const FACES = ["mehseti", "nizami", "tusi", "nesimi", "xetai", "fuzuli", "natavan", "axundzade", "zerdabi", "tagiyev", "memmedquluzade", "hacibeyli", "resulzade"];
-export const historyWorks = people.map(([title, years, role, description, colors, art], i) => ({title, years, role, description, photo: FACES[i], width_cm: 135, size: [W, H], draw: plaque(title, years, colors, art, FACES[i])}));
+    description: "XII əsrdən bu günə on beş nəfər: şairlər, alimlər, maarifçilər, dövlət qurucuları. Orta əsr şəxslərinin üzü miniatür və ya təsəvvür əsasındadır, sonrakılar fotoşəkildir. Lövhəyə yaxınlaşın və onun hekayəsini oxuyun."};
+// Sabit açar (portraits/<açar>.webp, material yeri) və az.wikipedia məqaləsinin adı.
+const KEYS = [["mehseti", "Məhsəti Gəncəvi"], ["nizami", "Nizami Gəncəvi"], ["tusi", "Nəsirəddin Tusi"], ["nesimi", "İmadəddin Nəsimi"], ["xetai", "I İsmayıl"], ["fuzuli", "Məhəmməd Füzuli"], ["natavan", "Xurşidbanu Natəvan"],
+    ["axundzade", "Mirzə Fətəli Axundzadə"], ["zerdabi", "Həsən bəy Zərdabi"], ["tagiyev", "Zeynalabdin Tağıyev"], ["memmedquluzade", "Cəlil Məmmədquluzadə"], ["hacibeyli", "Üzeyir bəy Hacıbəyli"], ["resulzade", "Məhəmməd Əmin Rəsulzadə"], ["heydar", "Heydər Əliyev"], ["ilham", "İlham Əliyev"]];
+export const historyWorks = people.map(([title, years, role, description, colors, art], i) => ({key: KEYS[i][0], wiki: KEYS[i][1], title, years, role, description, photo: KEYS[i][0], width_cm: 135, size: [W, H], draw: plaque(title, years, colors, art, KEYS[i][0])}));

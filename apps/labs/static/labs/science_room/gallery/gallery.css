@@ -75,6 +75,11 @@
 .gx-app[data-view="list"] button.gx-photo { display: block; cursor: zoom-in; }
 .gx-state { padding: .45rem .7rem; border-radius: .5rem; background: #fdf0cf; color: #644400; font-weight: 600; font-size: .87rem; overflow-wrap: anywhere; }
 .gx-state.is-rejected { background: #fbe6e2; color: #84200f; }
+.gx-extras { display: grid; gap: .6rem; }
+.gx-extras:empty { display: none; }
+.gx-extras h4 { margin: 0; font-size: 1rem; }
+.gx-extras .mt-list { columns: 1; }
+.gx-extras .mt-card { padding: .75rem; margin-bottom: .6rem; }
 .gx-review { display: grid; gap: .55rem; padding: .75rem; border: 1px solid var(--gx-line); border-radius: .7rem; background: var(--gx-soft); }
 .gx-tools, .gx-pager, .gx-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .gx-actions { justify-content: flex-end; }
@@ -142,6 +147,7 @@
 .is-night { --w: #22344a; --f: #10161f; --r: #c8a25a; }
 .is-wood { --w: #c9a57a; --f: #7d5533; --r: #f6f1e8; }
 .is-heritage { --w: #dcc496; --f: #a07f4e; --r: #5a3416; }
+.is-memorial { --w: #33363c; --f: #141518; --r: #c9a24b; }
 .is-tech { --w: #16233f; --f: #0a101d; --r: #5fe6ff; }
 .is-heritage > i { border-radius: 2.4rem 2.4rem .4rem .4rem !important; }
 .is-tech > i { clip-path: polygon(14% 0, 86% 0, 100% 24%, 100% 80%, 90% 100%, 10% 100%, 0 80%, 0 24%); }

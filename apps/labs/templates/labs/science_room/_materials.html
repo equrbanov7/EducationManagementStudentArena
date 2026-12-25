@@ -1,0 +1,9 @@
+{% load static i18n %}
+{# «Materiallar» (2026-12-25): müəllim, kafedra və dekanlıq üçün yükləmə və təsdiq növbəsi. Sətri materials/app.js icazəyə görə açır. #}
+<section class="mt-strip" data-materials hidden aria-label="{% translate 'Materiallar' context 'labs.science_room' %}">
+  <link rel="stylesheet" href="{% static 'labs/science_room/materials/materials.css' %}">
+  <p><strong>{% translate "Materiallar" context "labs.science_room" %}</strong>{% translate "Təcrübələrə və sərgi zallarına şəkil, mətn, video və fayl əlavə edin. Təsdiqdən sonra hamı görür." context "labs.science_room" %}</p>
+  <span class="mt-waiting" data-materials-waiting hidden></span>
+  <button type="button" class="mt-btn" data-materials-open>{% translate "Materialları aç" context "labs.science_room" %}</button>
+</section>
+<script type="module" src="{% static 'labs/science_room/materials/app.js' %}" nonce="{{ request.csp_nonce }}"></script>
