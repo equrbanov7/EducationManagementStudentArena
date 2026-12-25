@@ -1,6 +1,7 @@
 // Bakteriyalar 3–4 — antibioqram (disklər, ştangenpərgar, MİK çuxurları) və müalicə kursunda davamlılığın seçilməsi.
 import * as M from "./med_microbe_model.js";
 import {CORAL, GOLD, INK, SOFT, TEAL, inside, sci} from "./med_microbe_draw.js";
+import {nth} from "../shared/nth.js";
 
 const DISH = {x: 252, y: 336, r: 222}, MM = (DISH.r * 2) / 90, CARD = {x: 600, y: 62, w: 578, h: 372}, WELL = {x: 600, y: 452, w: 578, h: 242};
 const COL = {A: "#2f7fb8", B: "#8a5fb0", C: "#c07a1c", D: "#b8475c"}, KIND = {S: "həssas", I: "aralıq", R: "davamlı"}, KCOL = {S: "#24713d", I: "#8a5a10", R: "#a32a22"}, STRAIN = ["Ştamm 1", "Ştamm 2"];
@@ -96,7 +97,7 @@ export function createCourse(ctx, st, D, api) {
     function log() {
         if (!ended) { ctx.toast("Əvvəlcə 20 günlük müşahidəni sona çatdırın.", {kind: "warn"}); return; }
         K.log.push({days: K.days, dose: K.dose, cured: res.cured}); if (K.log.length > 30) K.log.shift();
-        api.log([`Kurs ${K.days} gün, doza ×${fmt(K.dose)}`, res.cured ? `${fmt(res.clearDay, 1)}-ci gündə sıfır` : `${sci(at().S + at().R)} bakteriya`, res.cured ? "davamlı pay: 0" : `davamlı pay: ${share(res.share)}`, res.cured ? "infeksiya bitib" : "yenidən artıb"]);
+        api.log([`Kurs ${K.days} gün, doza ×${fmt(K.dose)}`, res.cured ? `${nth(fmt(res.clearDay, 1))} gündə sıfır` : `${sci(at().S + at().R)} bakteriya`, res.cured ? "davamlı pay: 0" : `davamlı pay: ${share(res.share)}`, res.cured ? "infeksiya bitib" : "yenidən artıb"]);
         if (M.courseDone(K.log)) api.win("course", "Yarımçıq kursda sağ qalanlar yenidən artdı və davamlıların payı böyüdü."); else ctx.toast(res.cured ? "Yazıldı. İndi eyni dozada kursu yarımçıq kəsin." : "Yazıldı. İndi eyni dozada kursu uzadıb müqayisə edin."); ctx.changed();
     }
     const share = v => (v >= 0.001 ? `${fmt(v * 100, v >= 0.1 ? 0 : 1)} %` : v > 0 ? "0,1 %-dən az" : "0 %");

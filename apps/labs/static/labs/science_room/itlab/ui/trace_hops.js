@@ -2,6 +2,7 @@
 // Həm aşağı paneldəki «Paket izi», həm də tapşırıq diaqnostikası («Niyə alınmır?») bunu işlədir.
 import {h} from "./dom.js";
 import {glyph} from "./icons.js";
+import {nth} from "../sim/nth.js";
 
 export const LAYER_AZ = {1: "Fiziki", 2: "Kanal", 3: "Şəbəkə", 4: "Nəqliyyat", 7: "Tətbiq"};
 export const ACTION_AZ = {
@@ -43,7 +44,7 @@ export function hopsTable(ui, hops, {active = -1, onPick} = {}) {
             onClick: onPick ? () => onPick(i) : null, onKeydown: onPick ? ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onPick(i); } } : null},
         h("td", {class: "itl-hop-n"}, String(i + 1)),
         h("td", {}, h("strong", {}, name(hop))),
-        h("td", {}, h("span", {class: `itl-osi is-l${hop.layer || 3}`, title: `OSI ${hop.layer || 3}-ci qat: ${LAYER_AZ[hop.layer] || ""}`}, `L${hop.layer || 3}`)),
+        h("td", {}, h("span", {class: `itl-osi is-l${hop.layer || 3}`, title: `OSI ${nth(hop.layer || 3)} qat: ${LAYER_AZ[hop.layer] || ""}`}, `L${hop.layer || 3}`)),
         h("td", {class: "itl-mono"}, [hop.inIf, hop.outIf].filter(Boolean).join(" → ") || "—"),
         h("td", {}, ACTION_AZ[hop.action] || hop.action || ""),
         h("td", {class: "itl-hop-note"}, hop.note || "", hop.vlan ? h("span", {class: "itl-tag"}, `VLAN ${hop.vlan}`) : null,

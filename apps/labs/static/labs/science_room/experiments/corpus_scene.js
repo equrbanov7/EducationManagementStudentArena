@@ -1,6 +1,7 @@
 // «Korpus və Zipf qanunu» səhnəsi: işıqlı mətnşünas otağı. Solda vərəq, sözlər ondan qalxıb rəfdəki şüşə bankalara düşür,
 // sağda ölçü lövhəsi: Zipf qrafiki, üslub barmaq izi, hərflər, Delta sütunları.
 import {AXES, radar} from "./corpus_model.js";
+import {nth} from "../shared/nth.js";
 
 export const PAGE = {x: 36, y: 86, w: 440, h: 610, L: 60, R: 452, T: 142, B: 676, lh: 23};
 export const BOARD = {x: 502, y: 86, w: 670, h: 322, L: 566, R: 1144, T: 134, B: 362};
@@ -111,7 +112,7 @@ export function createScene(kit) {
         g.textAlign = "right"; g.fillText("sözün yeri", R, B + 36); g.textAlign = "left"; g.fillText("tezlik", L + 6, T + 13);
         if (zipf) { const x2 = Math.min(xm, (Math.log10(zipf.c)) / zipf.alpha); g.strokeStyle = "#b3402b"; g.lineWidth = 2.4; g.setLineDash([9, 5]); g.beginPath(); g.moveTo(X(0), Y(Math.log10(zipf.c))); g.lineTo(X(x2), Y(Math.log10(zipf.c) - zipf.alpha * x2)); g.stroke(); g.setLineDash([]); }
         const step = Math.max(1, Math.floor(freq.length / 700)); g.fillStyle = rgba(color, 0.75); freq.forEach((f, i) => { if (i > 200 && i % step) return; g.beginPath(); g.arc(X(Math.log10(i + 1)), Y(Math.log10(f.n)), i < 8 ? 5 : 3.2, 0, 6.283); g.fill(); });
-        const k = freq.findIndex(f => f.w === selected); if (k >= 0) { const x = X(Math.log10(k + 1)), y = Y(Math.log10(freq[k].n)); g.strokeStyle = "#d08a00"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 9, 0, 6.283); g.stroke(); draw.tag(g, `${freq[k].w}: ${k + 1}-ci yer, ${freq[k].n} dəfə`.replace("-ci yer", ". yer"), clamp(x + 20, L + 100, R - 110), Math.max(T + 34, y - 24), {bg: "#fff1c9", color: INK, size: 14}); }
+        const k = freq.findIndex(f => f.w === selected); if (k >= 0) { const x = X(Math.log10(k + 1)), y = Y(Math.log10(freq[k].n)); g.strokeStyle = "#d08a00"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 9, 0, 6.283); g.stroke(); draw.tag(g, `${freq[k].w}: ${nth(k + 1)} yer, ${freq[k].n} dəfə`.replace("-ci yer", ". yer"), clamp(x + 20, L + 100, R - 110), Math.max(T + 34, y - 24), {bg: "#fff1c9", color: INK, size: 14}); }
         if (zipf) draw.tag(g, `f = ${fmt(zipf.c, 1)} / r^${fmt(zipf.alpha, 2)}   R² = ${fmt(zipf.r2, 2)}`, R - 104, T + 16, {bg: "#f7dfd8", color: "#7c2416", size: 14});
     }
     function radarPlot(g, me, other) {

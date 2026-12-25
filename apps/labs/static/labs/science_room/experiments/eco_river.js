@@ -2,6 +2,7 @@
 // Qayıqdakı zondla ölçün, balıq buraxın, aeratoru yerləşdirin. Model: eco_river_model.js (Striter–Felps).
 import * as M from "./eco_river_model.js";
 import {BED, TOP, X, Y, createScene, toKm} from "./eco_river_scene.js";
+import {nth} from "../shared/nth.js";
 
 const START = {Q: 8, T: 20, st: "none", second: false, aer: null, x: 4, kind: "ceki", k: 0.2};
 
@@ -35,7 +36,7 @@ export default {
         function write() {
             const O = M.at(s.O, st.x), L = M.at(s.L, st.x), r = {x: st.x, Q: st.Q, T: st.T, st: st.st, two: st.second, aer: st.aer, O, L, v: s.v, low: Math.abs(st.x - s.xmin) <= 2 || (st.x >= M.TOWN1 && O - s.min < 0.02)};
             log.push(r); if (log.length > 40) log.shift(); rows(); sound(r.low ? "ding" : "tick", {volume: 0.5}); P.emit({x: X(st.x), y: Y(O), count: 10, kind: "bubble", speed: 40, spread: 6.28, life: 0.9, size: 4, gravity: -60});
-            if (r.low) ctx.toast(`Ən aşağı oksigen: ${kit.fmt(O, 2)} mq/l, ${kit.fmt(st.x, 1)}-ci km`, {kind: "ok"});
+            if (r.low) ctx.toast(`Ən aşağı oksigen: ${kit.fmt(O, 2)} mq/l, ${nth(kit.fmt(st.x, 1))} km`, {kind: "ok"});
             const same = (a, b, keys) => keys.every(k => a[k] === b[k]);
             if (r.low && s.min < s.Cs - 1) ctx.complete?.("critical");
             const lows = log.filter(q => q.low); if (lows.some(a => a.T < 12 && lows.some(b => b.T > 26 && same(a, b, ["Q", "st", "two", "aer"])))) ctx.complete?.("heat");
@@ -58,7 +59,7 @@ export default {
         }
         function finish() {
             const {f, end} = run; run.done = true;
-            if (end != null) { sound("error", {volume: 0.5}); return ctx.toast(st.T > f.Tmax ? `${f.label} ${st.T} °C-lik suda yaşaya bilmir.` : `${f.label} ${kit.fmt(end, 0)}-ci km-də boğuldu: oksigen ${kit.fmt(f.DO, 1)} mq/l-dən az oldu.`, {kind: "warn"}); }
+            if (end != null) { sound("error", {volume: 0.5}); return ctx.toast(st.T > f.Tmax ? `${f.label} ${st.T} °C-lik suda yaşaya bilmir.` : `${f.label} ${nth(kit.fmt(end, 0))} km-də boğuldu: oksigen ${kit.fmt(f.DO, 1)} mq/l-dən az oldu.`, {kind: "warn"}); }
             sound("ding"); ctx.toast(`${f.label}: hamısı 120 km üzüb keçdi`, {kind: "ok"}); if (f.id !== "xram") return;
             if (!st.second && st.aer == null && st.T === 26 && st.Q === 8) { const i = M.STAGES.findIndex(q => q.id === st.st), less = i > 0 && M.lives(f, M.solve({...st, st: M.STAGES[i - 1].id}), st.T); if (less) ctx.toast("Daha sadə təmizləmə də kifayət edərdi.", {kind: "warn"}); else if (i > 0) ctx.complete?.("rescue"); }
             if (st.second && st.aer != null && st.st === "mech" && st.T === 22 && st.Q === 15) ctx.complete?.("aerator");

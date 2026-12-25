@@ -2,6 +2,7 @@
 // təsir əvvəlcə buraxılışa, sonra inflyasiyaya gecikmə ilə çatır. Nəticə Teylor qaydasının kölgəsi ilə müqayisə olunur.
 import * as M from "./macro_model.js";
 import {KNOB, NEXT, createScene} from "./macro_scene.js";
+import {nth} from "../shared/nth.js";
 
 export default {
     id: "macro",
@@ -47,7 +48,7 @@ export default {
             const s = last(), ev = M.SCENARIOS[st.id].news?.[s.t];
             if (ev) { ctx.sound?.play("error", {volume: 0.4}); stage.shake(4, 0.3); }
             ctx.hint(st.rates.length === 1 ? "Buraxılış bir rüb sonra, inflyasiya isə daha gec reaksiya verir. Qabaqcadan düşünün." : "");
-            ctx.announce(`${s.t}-ci rüb: inflyasiya ${fmt(s.pi, 1)}, buraxılış fərqi ${fmt(s.y, 1)} faiz`);
+            ctx.announce(`${nth(s.t)} rüb: inflyasiya ${fmt(s.pi, 1)}, buraxılış fərqi ${fmt(s.y, 1)} faiz`);
             for (const id of ["soft", "boom", "disinflation", "zero", "better"]) if (M.checks[id](st.id, st.path)) { ctx.complete?.(id); ctx.sound?.play("ding"); }
             if (done()) finish();
             sync(); ctx.changed();

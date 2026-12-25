@@ -5,6 +5,7 @@ import * as M from "./market_model.js";
 import {MONO, SCENE_W, createDraw, monoPrice, monoY} from "./market_draw.js";
 import {BOARD, X, Y, createBoard, pAt, qAt} from "./market_board.js";
 import {createCrowd} from "./market_crowd.js";
+import {nth} from "../shared/nth.js";
 
 const MARK0 = {q: 6, p: 4.6};
 const DAY = 13;                                            // günün uzunluğu, s
@@ -104,7 +105,7 @@ export default {
             if (M.incidenceShown(rows)) ctx.complete?.("incidence");
             if (M.squareLawShown(rows)) ctx.complete?.("deadweight");
             if (s.day < 3) ctx.toast("Yazıldı, amma tacirlər hələ qiyməti öyrənir: müqayisə üçün 3-cü gün və sonrası dəqiqdir.", {});
-            else ctx.announce(`${s.day}-ci gün: ${s.q} yeşik, orta qiymət ${fmt(s.pb, 2)} manat`);
+            else ctx.announce(`${nth(s.day)} gün: ${s.q} yeşik, orta qiymət ${fmt(s.pb, 2)} manat`);
         }
 
         // ── tək köşk ──────────────────────────────────────────────────

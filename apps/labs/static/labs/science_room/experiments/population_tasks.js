@@ -1,6 +1,7 @@
 // Yırtıcı və şikar — tapşırıqlar və məlumatın təhlili (gündəlik tarix: [gün, R, F, ot %]).
 //   detectCycle: 7 günlük sürüşkən ortalama ilə dovşan piki → ondan sonra tülkü piki → dovşanların ≥ 50 % çöküşü.
 //   lagEstimate: R(t) və F(t+L) arasında çarpaz korrelyasiya; ən böyük korrelyasiya verən L — tülkünün gecikməsi.
+import {nth} from "../shared/nth.js";
 
 export const TASKS = [
     {id: "place", text: "Rəfdən çəmənə ən azı 10 dovşan və 2 tülkü sürükləyin və 10 gün izləyin"},
@@ -83,7 +84,7 @@ export function extinctionText(kind, causes) {
 export function conclusion(lag, cyc) {
     const parts = [];
     if (lag) parts.push(`Çarpaz korrelyasiyaya görə tülkü sayı dovşan sayından ≈ ${lag.lag} gün geri qalır (r = ${lag.r.toFixed(2).replace(".", ",")}).`);
-    if (cyc) parts.push(`Ölçülmüş dövr: dovşan piki ${Math.round(cyc.rDay)}-cü gün (${cyc.rPeak}), tülkü piki ${Math.round(cyc.fDay)}-cü gün (${cyc.fPeak}).`);
+    if (cyc) parts.push(`Ölçülmüş dövr: dovşan piki ${nth(Math.round(cyc.rDay))} gün (${cyc.rPeak}), tülkü piki ${nth(Math.round(cyc.fDay))} gün (${cyc.fPeak}).`);
     parts.push("Nəticə: şikar çoxalanda yırtıcılar artır, onlar şikarı azaldır, sonra özləri acından azalır — sayların dalğaları eyni dövrlü, lakin faza sürüşməsi ilə gedir (Lotka–Volterra).");
     return parts.join(" ");
 }

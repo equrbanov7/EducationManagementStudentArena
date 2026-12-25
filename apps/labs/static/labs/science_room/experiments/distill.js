@@ -3,6 +3,7 @@
 import * as M from "./distill_model.js";
 import {COL, FUR, SCALE, TRAYS, createScene, trayY} from "./distill_scene.js";
 import {createBoard, hitCut, plotT} from "./distill_board.js";
+import {nth} from "../shared/nth.js";
 
 const L = M.LIMITS, KEYS = ["furnace", "reflux", "trays", "c1", "c2", "c3", "feed"], CUTS = ["c1", "c2", "c3"], COLD = 120;
 
@@ -126,7 +127,7 @@ export default {
                 r = M.distil(mode());
                 if (active()) {
                     let full = false; r.yields.forEach((y, i) => { st.levels[i] += y / (i ? 46 : 9) * dt * 0.03 * st.feed / 120; if (st.levels[i] >= 1) full = true; });
-                    if (full) { st.sent++; st.levels = [0, 0, 0, 0, 0]; st.ship = 0; sound("ding"); ctx.toast(`${st.sent}-ci partiya tankerə yükləndi`, {kind: "ok"}); }
+                    if (full) { st.sent++; st.levels = [0, 0, 0, 0, 0]; st.ship = 0; sound("ding"); ctx.toast(`${nth(st.sent)} partiya tankerə yükləndi`, {kind: "ok"}); }
                 }
                 if (st.ship >= 0) { st.ship += dt / 16; if (st.ship > 1) st.ship = -1; }
                 st.puff -= dt; if (st.on && st.puff < 0) { const bad = st.T > M.SPEC.coke; st.puff = bad ? 0.07 : 0.22; P.emit({x: FUR.x + 100, y: 192, count: 1, kind: "smoke", angle: -1.35, spread: 0.4, speed: bad ? 58 : 38, life: 2.4, size: bad ? 14 : 9, grow: 16, color: bad ? "rgba(38,30,28,.6)" : "rgba(226,226,222,.26)"}); }

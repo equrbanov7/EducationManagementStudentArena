@@ -2,6 +2,7 @@
 // və ya soyuyur. «100 il» rejimində emissiya yolunu əyin və 2125-ci ilə qədər istiləşməni izləyin. Model: eco_climate_model.js.
 import * as M from "./eco_climate_model.js";
 import {EARTH, LEVER, TAPE, createScene, tapeE, tapeX, tapeY} from "./eco_climate_scene.js";
+import {nth} from "../shared/nth.js";
 
 const START = {mode: "balance", sun: 1, cloud: 50, lg: 0, vapor: true, ice: true, air: true}, SPEED = 6, RUN = 9, GOAL = 1.7, DROP = 0.7;
 
@@ -98,7 +99,7 @@ export default {
         const r1 = p1.row(); r1.button({label: "Jurnala yaz", kind: "primary", onClick: write}); r1.button({label: "Bugünkü Yerə qaytar", onClick() { S.T = M.T0; Object.assign(st, {...START, mode: st.mode}); sync(); ctx.changed(); }});
         const p2 = ctx.side.section("Emissiya yolu (100 il)"); const load = name => { M.PATHS[name].forEach((e, i) => { if (i) setKnot(i, e); }); if (!isRun()) setMode("run"); };
         p2.chips({label: "Hazır yollar", value: null, options: [{value: "rise", label: "Artım"}, {value: "flat", label: "Sabit"}, {value: "zero", label: "2050-də sıfır"}], onChange: load});
-        for (const i of [1, 2, 3, 4]) ui.knots[i] = p2.slider({label: `${M.KNOTS[i]}-ci il`, min: 0, max: 90, step: 1, value: path[i], unit: "Gt CO₂", digits: 0, onInput: v => { setKnot(i, v); if (!isRun()) setMode("run"); }, onChange: () => ctx.changed()});
+        for (const i of [1, 2, 3, 4]) ui.knots[i] = p2.slider({label: `${nth(M.KNOTS[i])} il`, min: 0, max: 90, step: 1, value: path[i], unit: "Gt CO₂", digits: 0, onInput: v => { setKnot(i, v); if (!isRun()) setMode("run"); }, onChange: () => ctx.changed()});
         p2.button({label: "100 ili başlat", kind: "primary", onClick() { if (!isRun()) setMode("run"); startRun(); }});
         ctx.side.section("Necə işləyir").note("Udulan enerji S/4·(1 − α), gedən istilik isə σT⁴-ün istixana qazlarından keçən hissəsidir. CO₂-nin radiasiya təsiri 5,35·ln(C/280) W/m²-dir. İsti hava daha çox su buxarı saxlayır, isti planetdə buz azalır: hər iki əks əlaqə isinməni gücləndirir. 100 illik hesabda okeanın iki qatı istiliyi udur, CO₂-nin bir hissəsini okean və meşələr götürür. Planet bir nöqtə kimi hesablanır, aerozollar nəzərə alınmayıb.");
         const chart = ctx.bottom.chart({title: "Tarazlıq temperaturu CO₂-dən asılı (jurnal)", x: {label: "log₂(C/280)", min: -1, max: 4}, y: {label: "°C", min: -60, max: 40}, series: [{id: "on", color: "#c8452f", type: "dots"}, {id: "off", color: "#2f78b7", type: "dots"}]}); ctx.bottom.legend([{label: "əks əlaqələrlə", color: "#c8452f"}, {label: "əks əlaqəsiz", color: "#2f78b7"}]);

@@ -1,6 +1,7 @@
 // Bakteriyalar 1–2 — böyümə əyrisi (mikroskop + iki nöqtə ilə ikiləşmə vaxtı) və durulaşdırma (koloniyaların qələmlə sayılması).
 import * as M from "./med_microbe_model.js";
 import {CORAL, GOLD, INK, SOFT, TEAL, inside, pow10, sci} from "./med_microbe_draw.js";
+import {nth} from "../shared/nth.js";
 
 const EYE = {x: 262, y: 338, r: 204}, CARD = {x: 566, y: 62, w: 612, h: 632}, P = {x: 632, y: 112, w: 520, h: 370};
 export function createGrowth(ctx, st, D, api) {
@@ -52,7 +53,7 @@ export function createGrowth(ctx, st, D, api) {
     });
     function mark(i, v) { v = fx.clamp(v, 0, M.G.points - 1); if (v === W.m[1 - i] || v === W.m[i]) return; W.m[i] = v; mS[i].set(v); ctx.sound?.play("tick", {volume: 0.3}); }
     const S = ctx.side.section("Kultura"), tS = S.slider({label: "Temperatur", min: 18, max: 44, step: 1, value: W.T, unit: "°C", digits: 0, onInput: setT, onChange: () => ctx.changed()}), row = S.row(); row.button({label: "İşə sal / dayandır", kind: "primary", onClick: start}); row.button({label: "Jurnala yaz", onClick: log});
-    const mS = [0, 1].map(i => S.slider({label: `${i + 1}-ci nöqtənin nömrəsi`, min: 0, max: M.G.points - 1, step: 1, value: W.m[i], digits: 0, onInput: v => { if (v === W.m[1 - i]) mS[i].set(W.m[i]); else W.m[i] = v; }, onChange: () => ctx.changed()}));
+    const mS = [0, 1].map(i => S.slider({label: `${nth(i + 1)} nöqtənin nömrəsi`, min: 0, max: M.G.points - 1, step: 1, value: W.m[i], digits: 0, onInput: v => { if (v === W.m[1 - i]) mS[i].set(W.m[i]); else W.m[i] = v; }, onChange: () => ctx.changed()}));
     const chart = ctx.bottom.chart({title: "İkiləşmə vaxtı temperaturdan asılı olaraq", x: {label: "°C", min: 15, max: 47}, y: {label: "T₂, dəq", min: 0, max: 120}, series: [{id: "a", color: CORAL, type: "dots"}]}); function draws() { chart.set("a", W.log); }
     function sync() { pts = M.samples(W.T, W.seed); sp = M.span(W.T); run = false; tS.set(W.T); mS.forEach((s, i) => s.set(W.m[i])); draws(); }
     return {sections: [S.host], chart: chart.el, sync, leave() { run = false; }, hint: () => ctx.hint(W.at >= 1 ? "İki nöqtəni əyrinin düz hissəsinə çəkin." : "İnkubatoru işə salın və bakteriyaların çoxalmasını izləyin."),

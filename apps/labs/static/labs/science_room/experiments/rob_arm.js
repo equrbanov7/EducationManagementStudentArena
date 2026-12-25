@@ -2,6 +2,7 @@
 // tək vəziyyət, ağırlıq momentləri, sürət profili və öyrədilən proqramla «götür–qoy». Hesablama: rob_arm_model.js.
 import * as M from "./rob_arm_model.js";
 import {JC, OX, OY, PAD, VIEW, X, Y, createScene, toX, toZ} from "./rob_arm_scene.js";
+import {nth} from "../shared/nth.js";
 
 const MAXP = 10, D = M.DEG, WAY = {line: "düz xətt", joint: "oynaqla"}, PROF = {trap: "trapes", cubic: "kubik"}, RUN_C = {joint: "#b3261e", trap: "#2563a8", cubic: "#0f766e"};
 
@@ -130,7 +131,7 @@ export default {
         function teach() {
             if (busy()) return; if (st.goal) return warn("Əl hələ hərəkət edir.");
             if (points.length >= MAXP) return warn(`Proqramda ən çox ${MAXP} nöqtə ola bilər.`);
-            points = [...points, {q: st.q.slice(), grip: st.grip, way: st.way}]; st.time = null; sound("tick"); say(`${points.length}-ci nöqtə yazıldı`, "ok"); ctx.changed();
+            points = [...points, {q: st.q.slice(), grip: st.grip, way: st.way}]; st.time = null; sound("tick"); say(`${nth(points.length)} nöqtə yazıldı`, "ok"); ctx.changed();
         }
         function runProgram() {
             if (busy()) return stop();
@@ -194,7 +195,7 @@ draw.tag(g, `Tutacaq  x ${kit.fmt(f.t.x, 3)}  z ${kit.fmt(f.t.z, 3)} m`.replaceA
         stage.add({z: 70, draw(g) { const cur = st.seq?.steps[st.seq.i]; scene.pad(g, {q: st.q, tau: M.torques(st.q, load()), points, active: cur?.row ?? -1, status: st.status[0], kind: st.status[1], time: st.seq?.clock > 0 ? st.seq.clock : st.time}); }});
         stage.add({z: 71, hit: p => p.x > PAD.x + 20 && p.x < PAD.x + PAD.w - 20 && points.some((_, i) => Math.abs(p.y - scene.rowY(i) + 5) < 12.5), onClick(p) {
             if (busy()) return; const i = points.findIndex((_, k) => Math.abs(p.y - scene.rowY(k) + 5) < 12.5), way = i >= 0 && approach(points[i].q); if (i < 0) return;
-            if (!way) return warn("Əl bu nöqtəyə təhlükəsiz keçə bilmir: onu yuxarı qaldırın."); say(`${i + 1}-ci nöqtəyə gedir`, "run"); play(way, () => say("hazır"));
+            if (!way) return warn("Əl bu nöqtəyə təhlükəsiz keçə bilmir: onu yuxarı qaldırın."); say(`${nth(i + 1)} nöqtəyə gedir`, "run"); play(way, () => say("hazır"));
         }});
         const pads = [
             {t: () => (st.grip ? "Tutacağı aç" : "Tutacağı bağla"), go: () => { if (!busy()) grip(!st.grip); }}, {t: () => "Dirsəyi çevir", go: flip},
