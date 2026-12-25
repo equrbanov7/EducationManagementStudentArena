@@ -139625,3 +139625,107 @@ msgstr "Place camera, ticket and phone records on a timeline; find the contradic
 msgctxt "labs.science_room"
 msgid "Otaqdakı əşyaları araşdırın; işıq, ağırlıq, su və maqnit tapmacalarını həll edib qapının şifrəsini tapın."
 msgstr "Explore the objects in the room; solve puzzles with light, weight, water and a magnet to find the door code."
+
+msgctxt "labs.science_room"
+msgid "Tarix"
+msgstr "History"
+
+msgctxt "labs.science_room"
+msgid "Tarix və siyasət otağı"
+msgstr "History and politics room"
+
+msgctxt "labs.science_room"
+msgid "Tarix və siyasət otağına daxil oldunuz"
+msgstr "You entered the history and politics room"
+
+msgctxt "labs.science_room"
+msgid "Qazıntı, danışıqlar masası və seçki sistemləri"
+msgstr "Excavation, negotiation table and electoral systems"
+
+msgctxt "labs.science_room"
+msgid "Qazıntı və yaş"
+msgstr "Excavation and age"
+
+msgctxt "labs.science_room"
+msgid "Təbəqələri fırça ilə açın, tapıntıları xəritəyə yazın və karbon-14 ilə yaşını hesablayıb hadisələri sıraya düzün."
+msgstr "Open the layers with a brush, map the finds, compute their age with carbon-14 and put events in order."
+
+msgctxt "labs.science_room"
+msgid "Danışıqlar masası"
+msgstr "Negotiation table"
+
+msgctxt "labs.science_room"
+msgid "İki ölkənin maraqlarını öyrənin, güzəştləri tərəziyə qoyun və hər iki tərəfin imzalayacağı sazişi tapın."
+msgstr "Learn what two countries want, weigh concessions and find an agreement both sides will sign."
+
+msgctxt "labs.science_room"
+msgid "Seçki sistemləri"
+msgstr "Electoral systems"
+
+msgctxt "labs.science_room"
+msgid "Eyni səsləri müxtəlif qaydalarla sayın, dairələrin sərhədini çəkin və qalibin niyə dəyişdiyini görün."
+msgstr "Count the same votes under different rules, draw district borders and see why the winner changes."
+
+msgctxt "labs.science_room"
+msgid "Turizm"
+msgstr "Tourism"
+
+msgctxt "labs.science_room"
+msgid "Turizm və coğrafiya otağı"
+msgstr "Tourism and geography room"
+
+msgctxt "labs.science_room"
+msgid "Turizm və coğrafiya otağına daxil oldunuz"
+msgstr "You entered the tourism and geography room"
+
+msgctxt "labs.science_room"
+msgid "İpək Yolu marşrutu, otel idarəsi və xəritə"
+msgstr "Silk Road route, hotel management and maps"
+
+msgctxt "labs.science_room"
+msgid "İpək Yolu marşrutu"
+msgstr "Silk Road route"
+
+msgctxt "labs.science_room"
+msgid "Azərbaycan xəritəsində turun yolunu qurun; vaxtı, xərci və yorğunluğu tarazlayıb ən yaxşı marşrutu tapın."
+msgstr "Build a tour on the map of Azerbaijan; balance time, cost and fatigue to find the best route."
+
+msgctxt "labs.science_room"
+msgid "Otel müdiri"
+msgstr "Hotel manager"
+
+msgctxt "labs.science_room"
+msgid "Otağın qiymətini gündən-günə idarə edin, ləğvləri nəzərə alın və mövsümü ən yaxşı gəlirlə bağlayın."
+msgstr "Manage the room price day by day, allow for cancellations and close the season with the best revenue."
+
+msgctxt "labs.science_room"
+msgid "Xəritə və relyef"
+msgstr "Map and relief"
+
+msgctxt "labs.science_room"
+msgid "Relyefi əllə yoğurun, horizontalları oxuyun, yolun mailliyini ölçün və yastı xəritənin nəyi təhrif etdiyini görün."
+msgstr "Shape the relief by hand, read contour lines, measure a road's slope and see what a flat map distorts."
+
+msgctxt "labs.science_room"
+msgid "Zaman xəritəsi"
+msgstr "Map of time"
+
+msgctxt "labs.science_room"
+msgid "İlləri sürüşdürün, dövlətlərin sərhədi necə dəyişir görün; ərazinin üstünə basıb hökmdarı, paytaxtı və hadisələri oxuyun."
+msgstr "Move through the years and watch state borders change; click a territory to read about its ruler, capital and events."
+
+msgctxt "labs.science_room"
+msgid "Kompas və azimut"
+msgstr "Compass and bearing"
+
+msgctxt "labs.science_room"
+msgid "Kompası tutub istiqaməti ölçün, iki azimutla yerinizi tapın və maqnit meylini nəzərə alıb gizli nöqtəyə çatın."
+msgstr "Take bearings with a compass, find your position from two of them, allow for magnetic declination and reach a hidden point."
+
+msgctxt "labs.science_room"
+msgid "Qlobus və dünya"
+msgstr "Globe and world"
+
+msgctxt "labs.science_room"
+msgid "Qlobusu fırladın, koordinatla yer tapın, iki şəhər arasında ən qısa yolu çəkin və saat qurşaqlarını hesablayın."
+msgstr "Spin the globe, find places by coordinates, draw the shortest path between two cities and work out time zones."

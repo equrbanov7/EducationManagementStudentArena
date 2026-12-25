@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Laboratoriya v7 (2026-12-25): Memarlıq və Detektiv otaqlarının mətnləri; yalnız yeni msgid-lər."""
+"""Laboratoriya v7 (2026-12-25): Memarlıq, Detektiv, Tarix və Turizm otaqlarının mətnləri; yalnız yeni msgid-lər."""
 
 import json
 from pathlib import Path
@@ -203,6 +203,162 @@ CONTEXTS = {
             "Исследуйте предметы в комнате; решите загадки со светом, весом, водой и магнитом и найдите код двери.",
             "Odadaki eşyaları inceleyin; ışık, ağırlık, su ve mıknatıs bulmacalarını çözüp kapının şifresini bulun.",
             "Untersuchen Sie die Gegenstände im Raum; lösen Sie Rätsel mit Licht, Gewicht, Wasser und Magnet und finden Sie den Türcode.",
+        ),
+        "Tarix": (
+            "History",
+            "История",
+            "Tarih",
+            "Geschichte",
+        ),
+        "Tarix və siyasət otağı": (
+            "History and politics room",
+            "Кабинет истории и политики",
+            "Tarih ve siyaset odası",
+            "Raum für Geschichte und Politik",
+        ),
+        "Tarix və siyasət otağına daxil oldunuz": (
+            "You entered the history and politics room",
+            "Вы вошли в кабинет истории и политики",
+            "Tarih ve siyaset odasına girdiniz",
+            "Sie haben den Raum für Geschichte und Politik betreten",
+        ),
+        "Qazıntı, danışıqlar masası və seçki sistemləri": (
+            "Excavation, negotiation table and electoral systems",
+            "Раскопки, стол переговоров и избирательные системы",
+            "Kazı, müzakere masası ve seçim sistemleri",
+            "Ausgrabung, Verhandlungstisch und Wahlsysteme",
+        ),
+        "Qazıntı və yaş": (
+            "Excavation and age",
+            "Раскопки и возраст",
+            "Kazı ve yaş",
+            "Ausgrabung und Alter",
+        ),
+        "Təbəqələri fırça ilə açın, tapıntıları xəritəyə yazın və karbon-14 ilə yaşını hesablayıb hadisələri sıraya düzün.": (
+            "Open the layers with a brush, map the finds, compute their age with carbon-14 and put events in order.",
+            "Раскройте слои кистью, нанесите находки на план, вычислите возраст по углероду-14 и расставьте события.",
+            "Katmanları fırçayla açın, buluntuları haritaya işleyin, karbon-14 ile yaşı hesaplayıp olayları sıralayın.",
+            "Legen Sie die Schichten mit dem Pinsel frei, kartieren Sie die Funde, bestimmen Sie das Alter mit Kohlenstoff-14 und ordnen Sie die Ereignisse.",
+        ),
+        "Danışıqlar masası": (
+            "Negotiation table",
+            "Стол переговоров",
+            "Müzakere masası",
+            "Verhandlungstisch",
+        ),
+        "İki ölkənin maraqlarını öyrənin, güzəştləri tərəziyə qoyun və hər iki tərəfin imzalayacağı sazişi tapın.": (
+            "Learn what two countries want, weigh concessions and find an agreement both sides will sign.",
+            "Изучите интересы двух стран, взвесьте уступки и найдите соглашение, которое подпишут обе стороны.",
+            "İki ülkenin çıkarlarını öğrenin, tavizleri tartın ve iki tarafın da imzalayacağı anlaşmayı bulun.",
+            "Lernen Sie die Interessen zweier Länder kennen, wägen Sie Zugeständnisse ab und finden Sie ein Abkommen, das beide unterschreiben.",
+        ),
+        "Seçki sistemləri": (
+            "Electoral systems",
+            "Избирательные системы",
+            "Seçim sistemleri",
+            "Wahlsysteme",
+        ),
+        "Eyni səsləri müxtəlif qaydalarla sayın, dairələrin sərhədini çəkin və qalibin niyə dəyişdiyini görün.": (
+            "Count the same votes under different rules, draw district borders and see why the winner changes.",
+            "Посчитайте одни и те же голоса по разным правилам, проведите границы округов и увидите, почему меняется победитель.",
+            "Aynı oyları farklı kurallarla sayın, bölge sınırlarını çizin ve kazananın neden değiştiğini görün.",
+            "Zählen Sie dieselben Stimmen nach verschiedenen Regeln, ziehen Sie Wahlkreisgrenzen und sehen Sie, warum der Sieger wechselt.",
+        ),
+        "Turizm": (
+            "Tourism",
+            "Туризм",
+            "Turizm",
+            "Tourismus",
+        ),
+        "Turizm və coğrafiya otağı": (
+            "Tourism and geography room",
+            "Кабинет туризма и географии",
+            "Turizm ve coğrafya odası",
+            "Raum für Tourismus und Geografie",
+        ),
+        "Turizm və coğrafiya otağına daxil oldunuz": (
+            "You entered the tourism and geography room",
+            "Вы вошли в кабинет туризма и географии",
+            "Turizm ve coğrafya odasına girdiniz",
+            "Sie haben den Raum für Tourismus und Geografie betreten",
+        ),
+        "İpək Yolu marşrutu, otel idarəsi və xəritə": (
+            "Silk Road route, hotel management and maps",
+            "Маршрут Шёлкового пути, управление отелем и карта",
+            "İpek Yolu rotası, otel yönetimi ve harita",
+            "Seidenstraßen-Route, Hotelführung und Karte",
+        ),
+        "İpək Yolu marşrutu": (
+            "Silk Road route",
+            "Маршрут Шёлкового пути",
+            "İpek Yolu rotası",
+            "Seidenstraßen-Route",
+        ),
+        "Azərbaycan xəritəsində turun yolunu qurun; vaxtı, xərci və yorğunluğu tarazlayıb ən yaxşı marşrutu tapın.": (
+            "Build a tour on the map of Azerbaijan; balance time, cost and fatigue to find the best route.",
+            "Постройте тур на карте Азербайджана; уравновесьте время, расходы и усталость и найдите лучший маршрут.",
+            "Azerbaycan haritasında tur yolunu kurun; süreyi, maliyeti ve yorgunluğu dengeleyip en iyi rotayı bulun.",
+            "Stellen Sie auf der Karte Aserbaidschans eine Tour zusammen; wägen Sie Zeit, Kosten und Ermüdung ab und finden Sie die beste Route.",
+        ),
+        "Otel müdiri": (
+            "Hotel manager",
+            "Управляющий отелем",
+            "Otel müdürü",
+            "Hoteldirektor",
+        ),
+        "Otağın qiymətini gündən-günə idarə edin, ləğvləri nəzərə alın və mövsümü ən yaxşı gəlirlə bağlayın.": (
+            "Manage the room price day by day, allow for cancellations and close the season with the best revenue.",
+            "Управляйте ценой номера изо дня в день, учитывайте отмены и закройте сезон с лучшим доходом.",
+            "Oda fiyatını günden güne yönetin, iptalleri hesaba katın ve sezonu en iyi gelirle kapatın.",
+            "Steuern Sie den Zimmerpreis Tag für Tag, berücksichtigen Sie Stornierungen und schließen Sie die Saison mit dem besten Ertrag ab.",
+        ),
+        "Xəritə və relyef": (
+            "Map and relief",
+            "Карта и рельеф",
+            "Harita ve kabartma",
+            "Karte und Relief",
+        ),
+        "Relyefi əllə yoğurun, horizontalları oxuyun, yolun mailliyini ölçün və yastı xəritənin nəyi təhrif etdiyini görün.": (
+            "Shape the relief by hand, read contour lines, measure a road's slope and see what a flat map distorts.",
+            "Лепите рельеф руками, читайте горизонтали, измеряйте уклон дороги и смотрите, что искажает плоская карта.",
+            "Kabartmayı elle şekillendirin, eşyükselti eğrilerini okuyun, yolun eğimini ölçün ve düz haritanın neyi bozduğunu görün.",
+            "Formen Sie das Relief von Hand, lesen Sie Höhenlinien, messen Sie die Steigung einer Straße und sehen Sie, was eine flache Karte verzerrt.",
+        ),
+        "Zaman xəritəsi": (
+            "Map of time",
+            "Карта времени",
+            "Zaman haritası",
+            "Zeitkarte",
+        ),
+        "İlləri sürüşdürün, dövlətlərin sərhədi necə dəyişir görün; ərazinin üstünə basıb hökmdarı, paytaxtı və hadisələri oxuyun.": (
+            "Move through the years and watch state borders change; click a territory to read about its ruler, capital and events.",
+            "Двигайте годы и смотрите, как меняются границы государств; нажмите на территорию, чтобы узнать о правителе, столице и событиях.",
+            "Yılları kaydırın, devletlerin sınırlarının nasıl değiştiğini görün; bölgeye tıklayıp hükümdarı, başkenti ve olayları okuyun.",
+            "Schieben Sie die Jahre und sehen Sie, wie sich Staatsgrenzen ändern; klicken Sie auf ein Gebiet, um Herrscher, Hauptstadt und Ereignisse zu lesen.",
+        ),
+        "Kompas və azimut": (
+            "Compass and bearing",
+            "Компас и азимут",
+            "Pusula ve azimut",
+            "Kompass und Azimut",
+        ),
+        "Kompası tutub istiqaməti ölçün, iki azimutla yerinizi tapın və maqnit meylini nəzərə alıb gizli nöqtəyə çatın.": (
+            "Take bearings with a compass, find your position from two of them, allow for magnetic declination and reach a hidden point.",
+            "Измеряйте направление компасом, найдите своё место по двум азимутам, учтите магнитное склонение и дойдите до скрытой точки.",
+            "Pusulayla yön ölçün, iki azimutla yerinizi bulun, manyetik sapmayı hesaba katıp gizli noktaya ulaşın.",
+            "Peilen Sie mit dem Kompass, bestimmen Sie Ihren Standort aus zwei Azimuten, berücksichtigen Sie die Missweisung und erreichen Sie einen verborgenen Punkt.",
+        ),
+        "Qlobus və dünya": (
+            "Globe and world",
+            "Глобус и мир",
+            "Küre ve dünya",
+            "Globus und Welt",
+        ),
+        "Qlobusu fırladın, koordinatla yer tapın, iki şəhər arasında ən qısa yolu çəkin və saat qurşaqlarını hesablayın.": (
+            "Spin the globe, find places by coordinates, draw the shortest path between two cities and work out time zones.",
+            "Вращайте глобус, находите места по координатам, проведите кратчайший путь между городами и рассчитайте часовые пояса.",
+            "Küreyi döndürün, koordinatla yer bulun, iki şehir arasındaki en kısa yolu çizin ve saat dilimlerini hesaplayın.",
+            "Drehen Sie den Globus, finden Sie Orte über Koordinaten, zeichnen Sie den kürzesten Weg zwischen zwei Städten und berechnen Sie Zeitzonen.",
         ),
     },
 }

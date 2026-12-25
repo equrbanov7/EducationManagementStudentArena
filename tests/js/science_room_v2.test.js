@@ -51,7 +51,7 @@ test("catalogue cards and the backend whitelist are the same ids (classic rooms 
     // Hər kartın fənni üçün dəhlizdə qapı var.
     const html = templateSources();
     const doors = new Set([...html.matchAll(/data-door="(\w+)"/g)].map(m => m[1]));
-    assert.deepEqual([...doors].sort(), ["architecture", "astronomy", "biology", "chemistry", "code", "ctf", "design", "detective", "ecology", "economics", "engineering", "it", "linguistics", "mathematics", "medicine", "physics", "psychology", "robotics"]);
+    assert.deepEqual([...doors].sort(), ["architecture", "astronomy", "biology", "chemistry", "code", "ctf", "design", "detective", "ecology", "economics", "engineering", "history", "it", "linguistics", "mathematics", "medicine", "physics", "psychology", "robotics", "tourism"]);
     for (const [, subject] of html.matchAll(/class="sr-card" data-subject="(\w+)"/g)) assert.ok(doors.has(subject), subject);
 });
 

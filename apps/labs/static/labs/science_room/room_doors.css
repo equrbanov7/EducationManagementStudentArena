@@ -25,6 +25,8 @@
 .sr-room [data-subject="medicine"] { --subject: #a8322b; --tint: #fdefed; }
 .sr-room [data-subject="architecture"] { --subject: #7a5230; --tint: #f8f1e8; }
 .sr-room [data-subject="detective"] { --subject: #3f4a5c; --tint: #f3f0e8; }
+.sr-room [data-subject="history"] { --subject: #6e4a7e; --tint: #f6f0f8; }
+.sr-room [data-subject="tourism"] { --subject: #0f6a72; --tint: #e6f5f5; }
 .sr-door { --door: #2f8fa8; --door-deep: #0f6278; --door-lite: #8fd0e0; --glow: #ffe9a8; --glow-deep: #f2c25f; --spill: 255, 222, 140; }
 .sr-door[data-subject="chemistry"] { --door: #c9772a; --door-deep: #9a5512; --door-lite: #f3c48f; }
 .sr-door[data-subject="mathematics"] { --door: #7d4fd6; --door-deep: #5a2fb0; --door-lite: #c9b3f5; }
@@ -43,6 +45,8 @@
 .sr-door[data-subject="medicine"] { --door: #d25a50; --door-deep: #97322a; --door-lite: #f7c2bb; }
 .sr-door[data-subject="architecture"] { --door: #b98452; --door-deep: #7a5230; --door-lite: #ecd2b3; }
 .sr-door[data-subject="detective"] { --door: #4a566b; --door-deep: #262f3e; --door-lite: #e0c98f; }
+.sr-door[data-subject="history"] { --door: #8d64a0; --door-deep: #5a3a6b; --door-lite: #dcc6e6; }
+.sr-door[data-subject="tourism"] { --door: #1f93a0; --door-deep: #0c5b66; --door-lite: #a4e0e4; }
 
 /* ── dəhliz ── */
 .sr-lobby-stage {

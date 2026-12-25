@@ -135,6 +135,17 @@ SCIENCE_EXPERIMENTS = (
     "det_tracks",
     "det_alibi",
     "det_escape",
+    # Tarix və siyasət otağı, 2026-12-25
+    "hist_dig",
+    "hist_talks",
+    "hist_votes",
+    "hist_map",
+    # Turizm və coğrafiya otağı, 2026-12-25
+    "tour_route",
+    "tour_hotel",
+    "tour_map",
+    "geo_compass",
+    "geo_globe",
 )
 
 #: Dəhlizdəki qapılar — kartların ``data-subject`` dəyərləri ilə eynidir (dərin keçid: ``?room=<fənn>``).
@@ -157,6 +168,8 @@ SCIENCE_ROOMS = (
     "medicine",
     "architecture",
     "detective",
+    "history",
+    "tourism",
 )
 
 
