@@ -30,6 +30,8 @@ export function createPanelUi(ctx, M, st, act) {
     side.section("Necə işləyir").note("Xəritə sxematikdir: dairələr dövlətin harada yerləşdiyini göstərir, sərhədini yox. Qədim dövrün illəri təqribidir və mənbədən asılı olaraq dəyişə bilər. Lentdə hər dövrə bərabər yer verilib, ona görə qədim minilliklər sıx, son əsrlər geniş görünür. Hər hadisənin və dövlətin mənbəyi Vikipediya məqaləsidir; məqalələrin mövcudluğu 25.12.2026-da yoxlanıb.");
     const table = bottom.table({columns: ["#", "İl", "Hadisə", "Bölgə", "Dövr"], max: 40, empty: "Hələ heç bir hadisə açılmayıb. Xəritədəki nişana və ya siyahıdakı hadisəyə basın."});
 
+    /** Bölmənin başlığı: bölmə hər dəfə boşaldılıb yenidən qurulur. */
+    const head = (box, title) => { box.host.append(el("h4.lab-sec-title", {}, title)); return box; };
     /** Hadisə düyməsi: il və ad; seçiləndə həmin ilə keçir. */
     function eventButton(box, e) {
         const b = box.button({label: `${yearText(e.year)} · ${e.name}`, kind: st.sel?.kind === "event" && st.sel.id === e.id ? "primary" : "", onClick: () => act.pick(e.id)});
@@ -38,24 +40,24 @@ export function createPanelUi(ctx, M, st, act) {
     }
     function lists(era) {
         const keep = side.host.contains(document.activeElement) ? document.activeElement.textContent : "";
-        eraS.clear(); const a = eraS.section(`${era.name} (${era.years})`); a.note(era.text);
-        homeS.clear(); const h = homeS.section("Azərbaycanda bu dövrdə"), mine = M.eventsOfEra(era, M.home);
+        eraS.clear(); const a = head(eraS, `${era.name} (${era.years})`); a.note(era.text);
+        homeS.clear(); const h = head(homeS, "Azərbaycanda bu dövrdə"), mine = M.eventsOfEra(era, M.home);
         if (!mine.length) h.note("Bu dövr üçün Azərbaycan hadisəsi qeyd olunmayıb."); for (const e of mine) eventButton(h, e);
-        worldS.clear(); const w = worldS.section("Dünyada bu dövrdə");
+        worldS.clear(); const w = head(worldS, "Dünyada bu dövrdə");
         w.chips({label: "Bölgə", value: st.filter, options: [{value: "", label: "Hamısı"}, ...M.regions.filter(r => r.id !== M.home).map(r => ({value: r.id, label: r.name, color: REGION_COLOR[r.id]}))], onChange(v) { st.filter = v; key.list = ""; show(); ctx.changed(); }});
         const rest = M.eventsOfEra(era, st.filter).filter(e => e.region !== M.home);
         if (!rest.length) w.note("Bu dövrdə həmin bölgə üçün hadisə qeyd olunmayıb."); for (const e of rest) eventButton(w, e);
         if (keep) [...side.host.querySelectorAll("button")].find(b => b.textContent === keep)?.focus();
     }
     function selected() {
-        selS.clear(); const box = selS.section("Seçilmiş"), s = st.sel;
+        selS.clear(); const box = head(selS, "Seçilmiş"), s = st.sel;
         if (!s) { box.note("Xəritədə nişana və ya dövlətin dairəsinə basın, yaxud aşağıdakı siyahıdan hadisə seçin."); return; }
         if (s.kind === "event") { const e = M.eventById.get(s.id); box.note(`${yearText(e.year)} · ${e.name}`, "ok"); box.note(`${e.text}.`); box.note(`Bölgə: ${M.regionName[e.region]}. Dövr: ${M.eraOf(e.year).name}.`); box.host.append(sourceLink(e.wiki, e.name)); }
         else { const p = M.powers.find(q => q.id === s.id); box.note(`${p.name} · ${M.spanText(p)}`, "ok"); box.note(`Bölgə: ${M.regionName[p.region]}. Ətraflı oxumaq üçün mənbəni açın.`); box.host.append(sourceLink(p.wiki, p.name)); }
     }
     // «Zamandaş hadisə»: Azərbaycan hadisəsi ilə eyni onillikdə dünyada nə baş verib?
     function quiz() {
-        quizS.clear(); const box = quizS.section("Zamandaş hadisə"), n = M.quiz.length, i = M.quiz.findIndex((q, k) => st.answers[k] !== q.right);
+        quizS.clear(); const box = head(quizS, "Zamandaş hadisə"), n = M.quiz.length, i = M.quiz.findIndex((q, k) => st.answers[k] !== q.right);
         if (i < 0) { box.note(`Dörd sualın hamısı düz tapılıb: ${M.quiz.map(q => `${M.eventById.get(q.about).name} — ${M.eventById.get(q.right).name}`).join("; ")}.`, "ok"); return; }
         const q = M.quiz[i], about = M.eventById.get(q.about);
         box.note(`Sual ${i + 1}/${n}. «${about.name}» (${yearText(about.year)}). Dünyada ona ən yaxın vaxtda hansı hadisə baş verib? Lenti həmin ilə gətirib xəritəyə baxın.`);
@@ -64,7 +66,7 @@ export function createPanelUi(ctx, M, st, act) {
     }
     // «Sırala»: beş hadisəni ən qədimdən başlayaraq seçmək
     function order() {
-        ordS.clear(); const box = ordS.section("Hadisələri sırala"), done = st.order.length === M.order.length;
+        ordS.clear(); const box = head(ordS, "Hadisələri sırala"), done = st.order.length === M.order.length;
         box.note(done ? `Düzgün sıra: ${st.order.map(id => `${M.eventById.get(id).name} (${yearText(M.eventById.get(id).year)})`).join(" → ")}.` : "Beş hadisəni ən qədimdən ən yenisinə doğru bir-bir seçin. İllərini lentdən və ya siyahılardan tapın.", done ? "ok" : "");
         if (done) return;
         if (st.order.length) box.note(`Seçilib: ${st.order.map(id => M.eventById.get(id).name).join(" → ")}`);

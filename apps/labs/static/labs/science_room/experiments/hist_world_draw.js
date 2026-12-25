@@ -2,7 +2,7 @@
 import {BAKU, INSET, LAND, MAP, SEAS, inInset, proj, projInset} from "./hist_world_geo.js";
 import {yearText} from "./hist_world_model.js";
 
-export const TL = {x0: 96, x1: 1180, top: 604, bar: 616, barH: 38};
+export const TL = {x0: 152, x1: 1180, top: 604, bar: 616, barH: 38};
 const TAU = Math.PI * 2, GOLD = "#d4a72c", INK = "#2b2620";
 /** Dövrün palitrası: dəniz, quru, sahil xətti, vurğu, lentin fonu. Dövr dəyişəndə rənglər bir-birinə qarışaraq keçir. */
 export const PALETTES = {
@@ -60,24 +60,33 @@ export function createScene(kit, M) {
         ground(g, pal, proj, 1.2);
         const list = M.powersAt(year).sort((a, b) => b.p.size[0] * b.p.size[1] - a.p.size[0] * a.p.size[1]);
         for (const q of list) { blob(g, q, proj, KX, KY, sel?.kind === "power" && sel.id === q.p.id); const [x, y] = proj(q.p.at); blobs.push({p: q.p, x, y, rx: q.p.size[0] * KX, ry: q.p.size[1] * KY}); }
-        const named = list.filter(q => q.a > 0.45 && q.p.size[0] * KX >= 13 && q.p.region !== M.home).slice(0, K > 1 ? 5 : 40);
-        for (const q of named) { const [x, y] = proj(q.p.at); label(g, q.p.name, x, y, 12.5 * Math.sqrt(K), fx.rgba(INK, Math.min(1, q.a + 0.2))); }
+        // Adlar: hadisə yazıları, lövhələr, Azərbaycan pəncərəsi və bir-biri ilə üst-üstə düşməsin
+        const near = M.eventsNear(year, 8), shown = near.filter(e => !inInset(e.at)); if (sel?.kind === "event" && !inInset(sel.e.at) && !shown.includes(sel.e)) shown.push(sel.e);
+        const taken = [[INSET.x, INSET.y, INSET.x + INSET.w, INSET.y + INSET.h], [14, 14, 330 * K, 112 * K], [1030, 14, 1190, 124]], free = b => taken.every(t => b[2] < t[0] || b[0] > t[2] || b[3] < t[1] || b[1] > t[3]);
+        if (sel) taken.push(K > 1 ? [14, 150, 1186, 204] : [336, 14, 1020, 150]);
+        const tags = []; for (const e of [...shown].sort((a, b) => (sel?.e === b || hover === b) - (sel?.e === a || hover === a))) {
+            const on = (sel?.kind === "event" && sel.e === e) || hover === e, text = `${yearText(e.year)}: ${e.name}`, size = 13 * K, [x, y] = proj(e.at), cx = clampX(g, text, x, size), cy = y + 6 * Math.sqrt(K) + size, half = g.measureText(text).width / 2 + 10;
+            const box = [cx - half, cy - size, cx + half, cy + size]; if (on || (tags.length < (K > 1 ? 1 : 3) && free(box))) { tags.push({e, text, cx, cy, size}); taken.push(box); }
+        }
+        for (const q of list.filter(o => o.a > 0.45 && o.p.size[0] * KX >= 13 && o.p.region !== M.home)) {
+            const [x, y] = proj(q.p.at), size = 12.5 * Math.sqrt(K); g.font = draw.font(size, 700); const half = g.measureText(q.p.name).width / 2 + 3, box = [x - half, y - size * 0.6, x + half, y + size * 0.6];
+            if (free(box)) { taken.push(box); label(g, q.p.name, x, y, size, fx.rgba(INK, Math.min(1, q.a + 0.2))); }
+        }
         // Azərbaycan: xəritədəki yeri və böyüdülmüş pəncərəyə aparan xətt
-        const [bx, by] = proj(BAKU), near = M.eventsNear(year, 8), homeNear = near.some(e => e.region === M.home);
+        const [bx, by] = proj(BAKU), homeNear = near.some(e => e.region === M.home);
         const [ax, ay] = proj([INSET.lon[0], INSET.lat[1]]), aw = (INSET.lon[1] - INSET.lon[0]) * KX, ah = (INSET.lat[1] - INSET.lat[0]) * KY;
         g.strokeStyle = GOLD; g.lineWidth = 2; g.strokeRect(ax, ay, aw, ah);
         g.setLineDash([5, 5]); g.lineWidth = 1.4; g.beginPath(); g.moveTo(ax, ay + ah); g.lineTo(INSET.x + INSET.w, INSET.y); g.stroke(); g.setLineDash([]);
         if (homeNear && !calm) { const k = (t * 0.6) % 1; g.strokeStyle = fx.rgba(GOLD, 0.9 * (1 - k)); g.lineWidth = 2.5; g.beginPath(); g.arc(bx, by, 9 + 22 * k, 0, TAU); g.stroke(); }
         star(g, bx, by, 8 * Math.sqrt(K), GOLD);
         // hadisə nişanları (Azərbaycan hadisələri pəncərədə çəkilir)
-        const shown = near.filter(e => !inInset(e.at)); if (sel?.kind === "event" && !inInset(sel.e.at) && !shown.includes(sel.e)) shown.push(sel.e);
-        shown.forEach((e, i) => {
+        shown.forEach(e => {
             const [x, y] = proj(e.at), on = sel?.kind === "event" && sel.e === e, r = (on ? 8 : 6) * Math.sqrt(K);
             if (on && !calm) { const k = (t * 0.7) % 1; g.strokeStyle = fx.rgba(REGION_COLOR[e.region], 0.8 * (1 - k)); g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 4 + 14 * k, 0, TAU); g.stroke(); }
             g.fillStyle = REGION_COLOR[e.region]; g.strokeStyle = "#fffdf4"; g.lineWidth = on ? 3 : 2; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.stroke();
             pins.push({e, x, y});
-            if (on || hover === e || i < (K > 1 ? 1 : 3)) draw.tag(g, `${yearText(e.year)}: ${e.name}`, clampX(g, `${yearText(e.year)}: ${e.name}`, x, 13 * K), y + r + 13 * K, {size: 13 * K, bg: "rgba(255,253,244,.95)", color: INK, border: fx.rgba(REGION_COLOR[e.region], 0.6)});
         });
+        for (const q of tags) draw.tag(g, q.text, q.cx, q.cy, {size: q.size, bg: "rgba(255,253,244,.95)", color: INK, border: REGION_COLOR[q.e.region]});
         inset(g, v, list, near, pins, blobs);
         return {pins, blobs};
     }
@@ -102,11 +111,11 @@ export function createScene(kit, M) {
             if (on && !calm) { const k = (t * 0.7) % 1; g.strokeStyle = fx.rgba(GOLD, 0.9 * (1 - k)); g.lineWidth = 2.5; g.beginPath(); g.arc(px, py, r + 4 + 12 * k, 0, TAU); g.stroke(); }
             g.fillStyle = REGION_COLOR[e.region]; g.strokeStyle = on ? INK : "#fffdf4"; g.lineWidth = on ? 2.6 : 2; g.beginPath(); g.arc(px, py, r, 0, TAU); g.fill(); g.stroke();
             pins.unshift({e, x: px, y: py});
-            if (on || hover === e) draw.tag(g, `${yearText(e.year)}: ${e.name}`.slice(0, 34), fx.clamp(px, x + 110, x + w - 110), fx.clamp(py + r + 13, y + 48, y + h - 14), {size: 12 * Math.sqrt(K), bg: "rgba(255,253,244,.96)", color: INK, border: GOLD});
+            if (K === 1 && (on || hover === e)) draw.tag(g, `${yearText(e.year)}: ${e.name}`.slice(0, 34), fx.clamp(px, x + 110, x + w - 110), fx.clamp(py + r + 13, y + 48, y + h - 14), {size: 12 * Math.sqrt(K), bg: "rgba(255,253,244,.96)", color: INK, border: GOLD});
         });
         g.restore();
         g.strokeStyle = GOLD; g.lineWidth = 2.5; draw.roundRect(g, x, y, w, h, 10); g.stroke();
-        g.fillStyle = "rgba(255,250,232,.94)"; draw.roundRect(g, x + 8, y + 8, K > 1 ? 172 : 196, K > 1 ? 30 : 24, 6); g.fill();
+        g.fillStyle = "rgba(255,250,232,.94)"; draw.roundRect(g, x + 8, y + 8, K > 1 ? 172 : 236, K > 1 ? 30 : 24, 6); g.fill();
         g.fillStyle = "#5a4208"; g.font = draw.font(K > 1 ? 18 : 13, 700); g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(K > 1 ? "Azərbaycan" : "Azərbaycan və ətrafı (böyüdülüb)", x + 16, y + (K > 1 ? 24 : 20.5)); g.textBaseline = "alphabetic";
     }
 
@@ -164,7 +173,7 @@ export function createScene(kit, M) {
             if (on) { g.strokeStyle = "#fff3cf"; g.lineWidth = 2.5; g.stroke(); }
             g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = on ? "#fffaf0" : "rgba(255,248,230,.78)";
             if (K > 1) { g.font = draw.font(24, 800); g.fillText(String(i + 1), x + seg / 2, TL.bar + TL.barH / 2 + 1); }
-            else { g.font = draw.font(13, 800); g.fillText(e.short, x + seg / 2, TL.bar + TL.barH / 2 + 1); g.font = draw.font(11, 600); g.fillStyle = on ? "#f6e6bd" : "rgba(246,230,189,.6)"; g.fillText(e.years, x + seg / 2, 706); }
+            else { let z = 13; g.font = draw.font(z, 800); while (z > 9 && g.measureText(e.short).width > seg - 14) g.font = draw.font(z -= 0.5, 800); g.fillText(e.short, x + seg / 2, TL.bar + TL.barH / 2 + 1); g.font = draw.font(11, 600); g.fillStyle = on ? "#f6e6bd" : "rgba(246,230,189,.6)"; g.fillText(e.years, x + seg / 2, 706); }
         });
         g.textBaseline = "alphabetic";
         for (const e of M.events) { const x = X(e.year), home = e.region === M.home, y = home ? 668 : 682; g.fillStyle = home ? GOLD : "rgba(255,248,230,.55)"; g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 4, y); g.lineTo(x, y + 5); g.lineTo(x - 4, y); g.fill(); }

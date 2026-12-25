@@ -55,7 +55,7 @@ export function createModel(data) {
     function presence(p, year) {
         if (year < p.from || year > p.to) return 0;
         const fade = clamp((p.to - p.from) * 0.12, 2, 60), end = p.to >= LAST ? 1 : (p.to - year) / fade;
-        return smooth(Math.min(1, (year - p.from) / fade + 0.25, end + 0.25));
+        return smooth(Math.min(1, (year - p.from) / fade + 0.45, end + 0.45));
     }
     const powersAt = year => powers.map(p => ({p, a: presence(p, year)})).filter(q => q.a > 0);
     /** Hadisənin «yaxınlıq pəncərəsi»: qədim dövrdə illər seyrəkdir, ona görə pəncərə dövrün uzunluğundan asılıdır. */

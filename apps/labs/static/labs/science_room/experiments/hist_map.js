@@ -4,6 +4,7 @@ import * as M from "./hist_map_model.js";
 import {createAtlas, VIEW} from "./hist_map_draw.js";
 import {CARD, createUi, TL, tlX, tlYear} from "./hist_map_ui.js";
 import {createHelpers, openSource, sourceLink} from "./hist_map_panel.js";
+import {createWorldNote} from "./hist_map_world.js";
 
 const HOME = {x: M.proj([46.6, 39.7])[0], y: M.proj([46.6, 39.7])[1], z: 1.55}, ZMAX = 6;
 const PICK = ["baki", "gence", "tebriz", "berde", "samaxi", "naxcivan", "susa", "derbend", "erdebil", "tiflis", "irevan", "bagdad"];
@@ -158,7 +159,7 @@ export default {
         ctl.type = tm.input({label: "Dəqiq il yazın", placeholder: "1501 və ya e.ə. 65", submitLabel: "Keç", mono: false, maxLength: 10, onSubmit(v) { const y = M.parseYear(v); if (y == null) { ctl.type.message(`${M.yearText(M.FIRST)} ilə ${M.LAST} arasında il yazın.`, "error"); return; } touch(); st.playing = false; ctl.type.message(""); setYear(y); ctx.changed(); }});
         const step = tm.row(), jump = d => { touch(); st.playing = false; const ys = M.KEYS.map(k => k.y), y = d > 0 ? ys.find(q => q > st.year) ?? M.LAST : ys.findLast(q => q < st.year) ?? M.FIRST; setYear(y); ctx.changed(); };
         step.button({label: "Əvvəlki dəyişiklik", onClick: () => jump(-1)}); ctl.play = step.button({label: "Oxut", onClick: togglePlay}); step.button({label: "Növbəti dəyişiklik", onClick: () => jump(1)});
-        const pickS = ctx.side.section("Bu ilin dövlətləri"), info = ctx.side.section("Dövlət kartı"), evS = ctx.side.section(""), cityS = ctx.side.section("Şəhər");
+        const pickS = ctx.side.section("Bu ilin dövlətləri"), info = ctx.side.section("Dövlət kartı"), evS = ctx.side.section(""), worldNow = createWorldNote(ctx.side), cityS = ctx.side.section("Şəhər");
         ctl.city = cityS.chips({label: "Şəhər kimindir?", value: st.city, options: PICK.map(c => ({value: c, label: M.CITIES[c][0]})), onChange(c) { const s = M.holder(c, st.year); select(s === "-" ? null : s, c); if (s === "-") ctx.toast("Bu il həmin yer xəritədə ayrıca göstərilmir.", {}); }});
         const mp = ctx.side.section("Xəritə"); ctl.zoom = mp.slider({label: "Yaxınlaşdırma", min: 1, max: ZMAX, step: 0.05, value: cam.z, digits: 2, unit: "×", onInput: v => { cam.z = v; bound(); }, onChange: () => ctx.changed()});
         const mv = mp.row(); for (const [n, x, y] of [["Qərb", -1, 0], ["Şərq", 1, 0], ["Şimal", 0, -1], ["Cənub", 0, 1]]) mv.button({label: n, onClick() { cam.x += x * 160 / cam.z; cam.y += y * 120 / cam.z; bound(); ctx.changed(); }});
@@ -174,6 +175,7 @@ export default {
         function rows() { table.load(st.log.map((r, i) => [i + 1, M.yearText(r.y), M.STATES[r.s].s, r.city ? M.CITIES[r.city][0] : "—", M.capitalOf(r.s, r.y).name, kit.fmt(r.a / 1000, 1)])); }
         let infoKey = "", chartKey = "", evLinks = null;
         function show() {
+            worldNow(st.year, st.playing);
             const s = st.sel, km = y => (M.present(y).includes(s) ? `${kit.fmt(M.area(s, y) / 1000, 1)} min km²` : "bu il yoxdur");
             read.set("y", M.yearText(st.year)); read.set("s", s ? M.STATES[s].s : "seçilməyib"); read.set("a", s ? km(st.year) : "—"); read.set("b", s && st.cmp ? `${M.yearText(st.yearB)}: ${km(st.yearB)}` : "—"); ctl.year.set(M.whole(st.year)); ctl.yearB.set(M.whole(st.yearB)); ctl.city.set(st.city); helpers.way();
             const list = M.present(st.year), pk = list.join() + s; if (pk !== presentKey && !st.playing) { presentKey = pk; const focus = pickS.host.contains(document.activeElement); pickS.clear(); pickS.chips({label: "Kartını açmaq üçün seçin", value: s, options: list.map(q => ({value: q, label: M.STATES[q].s, color: M.STATES[q].c})), onChange: q => { touch(); select(q); }}); if (focus) pickS.host.querySelector("[aria-checked=true]")?.focus(); }
