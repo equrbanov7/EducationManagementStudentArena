@@ -25,7 +25,7 @@
   <p class="ese-chance__hint">{% trans "Verilmiş şans rəsmi qeyddir və geri alınmır (25% müraciətinin cəhdi yalnız müraciətin rəsmi bağlanması ilə geri alınır). Şans heç bir balı silmir və dəyişmir." context "registrar.exam_score_retake" %}</p>
 
   {% if s.can_grant_chance %}
-  <form class="ese-chance__form" data-ese-chance-form enctype="multipart/form-data" novalidate>
+  <form autocomplete="off" class="ese-chance__form" data-ese-chance-form enctype="multipart/form-data" novalidate>
     <label class="ems-field">
       <span class="ems-field__label">{% trans "Səbəb" context "registrar.exam_score_retake" %} *</span>
       <div class="bootstrap-single-select bootstrap-single-select--ems">

@@ -14,7 +14,7 @@ göstərilir. Yazı: apps/registrar/exempt_final_write.py.{% endcomment %}
       <p class="ems-card__sub">{% trans "Bu tələbələrin giriş və imtahan balı yoxdur — yekun balı 100 üzərindən yazın. Sənəd opsionaldır; boş xana toxunulmur." context "registrar.exempt_final" %}</p>
     </div>
   </div>
-  <form method="post" action="{% url 'accounts:exam_score_entry' %}" enctype="multipart/form-data" class="ese-exempt__form" data-ese-exempt-form novalidate>
+  <form autocomplete="off" method="post" action="{% url 'accounts:exam_score_entry' %}" enctype="multipart/form-data" class="ese-exempt__form" data-ese-exempt-form novalidate>
     {% csrf_token %}
     <input type="hidden" name="action" value="save_exempt">
     <input type="hidden" name="next" value="{{ s.post_next_url }}">

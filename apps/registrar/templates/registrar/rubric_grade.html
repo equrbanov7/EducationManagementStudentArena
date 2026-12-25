@@ -35,7 +35,7 @@
 
     {% include "accounts/profile/_messages.html" %}
 
-    <form method="post">
+    <form autocomplete="off" method="post">
         {% csrf_token %}
         <div class="journal-grid-wrap jd-grid-wrap">
             <table class="journal-grid jd-grid rubric-grid">

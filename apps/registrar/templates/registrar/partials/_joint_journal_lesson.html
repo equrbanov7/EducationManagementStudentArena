@@ -1,7 +1,7 @@
 {% load i18n ems_ui %}
 <dialog class="joint-lesson-dialog" data-joint-lesson-dialog aria-labelledby="joint-lesson-title">
     <div class="jd-modal-head jd2-modal-head"><div class="jd2-modal-head__text"><h3 id="joint-lesson-title">{% trans "Yeni dərs əlavə et" context "registrar.journal" %}</h3><span class="jd2-modal-head__sub">{{ joint.group_label }} · {{ kind_label }}</span></div><button type="button" class="jd-modal-close jd2-modal-close" data-joint-close-lesson aria-label="{% trans 'Bağla' context 'registrar.journal' %}">✕</button></div>
-    <form method="post" class="jd-modal-form joint-create">
+    <form autocomplete="off" method="post" class="jd-modal-form joint-create">
         {% csrf_token %}<input type="hidden" name="action" value="add_lesson">
         <div class="jd-modal-body">
             <div class="jd2-field"><label class="jd2-field-label" for="joint-date">{% trans "TARİX" context "registrar.journal" %}</label>{% ems_date_input "date" today input_id="joint-date" required=True max_date=today css_class="jd2-date-input" %}</div>
