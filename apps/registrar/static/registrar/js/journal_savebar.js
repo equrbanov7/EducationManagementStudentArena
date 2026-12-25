@@ -148,7 +148,11 @@
         if (asked.has(form) && !api.busy(form) && !(vault && vault.busy())) {
             asked.delete(form);
             if (kind === "clean" && st.denied) toast(text(bar, "asked-bad", st.denied), "warning"); // server rədd edib
-            else if (kind === "clean") toast(text(bar, "asked-ok", 0), "success");
+            else if (kind === "clean") {
+                var empty = form.querySelector("[data-jd-empty-next]:not([hidden])");
+                if (empty) toast(text(bar, "clean", 0) + " · " + empty.textContent.trim(), "warning");
+                else toast(text(bar, "asked-ok", 0), "success");
+            }
             else toast(text(bar, kind === "held" ? "held" : "asked-bad", missing || kept), "warning");
         }
     }

@@ -5,7 +5,7 @@ həmin xanaları balsız göndərdi və server üzərinə yazdı. İndi:
 
 * xananın gizli ``orig__`` sahəsi (vərəqin gördüyü dəyər) bazadakı ilə üst-üstə düşmürsə xana YAZILMIR,
   cavabda ``conflict_cells`` qayıdır («Yadda saxla»da xəbərdarlıq);
-* ``orig__`` göndərilməyibsə (köhnə klient) davranış dəyişmir;
+* ``orig__`` göndərilməyibsə (köhnə klient) mövcud bal qorunur;
 * bal sahəsi ümumiyyətlə göndərilməyibsə mövcud bal SAXLANIR (boş sahə isə açıq «sil»);
 * jurnal şablonu hər yazıla bilən xanaya ``orig__`` sahəsi qoyur.
 """
@@ -96,12 +96,47 @@ class StaleOverwriteTest(TestCase):
         self.assertTrue(any("başqa vərəqdə" in t for t in texts), texts)
         self.assertEqual(self._mark().score, Decimal("9"))
 
-    def test_without_orig_behaviour_unchanged(self):
+    def test_without_orig_only_fills_empty_cell(self):
         client = self._client()
         att, score, _orig = self._keys()
         self._post(client, **{att: "present", score: "8"})
-        self._post(client, **{att: "present", score: ""})  # açıq boş bal — köhnə qayda: silinir
-        self.assertIsNone(self._mark().score)
+        for status, value in (("present", ""), ("present", "4"), ("absent", "")):
+            body = self._post(client, **{att: status, score: value}).json()
+            self.assertEqual((body["conflict"], self._mark().score), (1, 8))
+        key = f"{self.lesson.id}__{self.enrollment.id}"
+        self._post(client, **{f"cell__{key}": "1", score: ""})
+        self.assertEqual(self._mark().score, 8)
+
+    def test_lost_reply_never_authorizes_an_older_or_undated_replacement(self):
+        client = self._client()
+        att, score, orig = self._keys()
+        key = f"{self.lesson.id}__{self.enrollment.id}"
+        self._post(client, **{att: "present", score: "7", orig: ""})
+        for status, value in (("present", ""), ("present", "6"), ("absent", "")):
+            for timing in ({}, {f"age__{key}": "60"}):
+                data = {att: status, score: value, orig: "present|5", f"origsent__{key}": "present|6;present|7"}
+                body = self._post(client, **data, **timing).json()
+                self.assertEqual((body["written"], body["conflict"], self._mark().score), (0, 1, 7))
+
+    def test_late_same_value_retry_is_idempotent(self):
+        client = self._client()
+        att, score, orig = self._keys()
+        key = f"{self.lesson.id}__{self.enrollment.id}"
+        data = {att: "present", score: "0", orig: ""}
+        self._post(client, **data)
+        at = self._mark().updated_at
+        body = self._post(client, **data, **{f"origsent__{key}": "present|0", f"age__{key}": "60"}).json()
+        self.assertEqual((body["written"], body["conflict"], self._mark().updated_at), (0, 0, at))
+
+    def test_attendance_requires_a_current_version_in_both_directions(self):
+        client = self._client()
+        att, score, orig = self._keys()
+        self._post(client, **{att: "absent", score: "", orig: ""})
+        for current, other in (("absent", "present"), ("present", "absent")):
+            body = self._post(client, **{att: other, score: ""}).json()
+            self.assertEqual((body["conflict"], self._mark().status), (1, current))
+            body = self._post(client, **{att: other, score: "", orig: current + "|"}).json()
+            self.assertEqual((body["written"], self._mark().status), (1, other))
 
     def test_missing_score_field_keeps_score(self):
         client = self._client()
@@ -109,6 +144,13 @@ class StaleOverwriteTest(TestCase):
         self._post(client, **{att: "present", score: "6"})
         self._post(client, **{att: "present"})  # bal sahəsi heç göndərilməyib (mühazirə kimi açılmış vərəq)
         self.assertEqual(self._mark().score, Decimal("6"))
+
+    def test_missing_score_in_versioned_post_does_not_report_a_phantom_clear(self):
+        client = self._client()
+        att, score, orig = self._keys()
+        self._post(client, **{att: "present", score: "8", orig: ""})
+        body = self._post(client, **{att: "present", orig: "present|8"}).json()
+        self.assertEqual((body["unwritten_cells"], self._mark().score), ([], 8))
 
     def test_matches_helper(self):
         self.assertTrue(journal_mark_version.matches(None, ""))

@@ -5,8 +5,7 @@ brauzer qaralaması həmin xanaları balsız göndərdi və server üzərinə ya
 
 Qayda: grid hər yazıla bilən xanada serverin render etdiyi dəyəri gizli ``orig__<dərs>__<qeydiyyat>`` sahəsində
 saxlayır (``"status|bal"``, xana boşdursa ``""``); göndəriş onu da aparır. Server bazadakı dəyər HƏMİN deyilsə xananı
-YAZMIR (``conflict``) — başqa yerdə edilmiş daha yeni dəyişiklik köhnə vərəqlə silinmir. Sahə göndərilməyibsə (köhnə
-klient, API, seed) davranış dəyişmir.
+YAZMIR (``conflict``) — başqa yerdə edilmiş daha yeni dəyişiklik köhnə vərəqlə silinmir. Versiyasız jurnal forması mövcud balı əvəz edə bilməz.
 """
 
 from __future__ import annotations
@@ -105,6 +104,12 @@ def timing(post, key) -> dict:
     return {name: value for name, value in found.items() if value}
 
 
+def unversioned(entry, mark, rim_override):
+    # Forma həmişə «expected» açarını verir. Versiyasız köhnə forma mövcud
+    # qeydi (i/e, q/b, 0 daxil) dəyişə bilməz. Daxili servis və ayrıca RİM bərpası öz qaydalarını tətbiq edir.
+    return "expected" in entry and entry["expected"] is None and mark is not None and not rim_override
+
+
 def accepts(mark, entry) -> bool:
     """Xana yazıla bilərmi: vərəqin gördüyü dəyər bazadadır və qeyd bazadakından SONRA yazılıb.
 
@@ -112,11 +117,10 @@ def accepts(mark, entry) -> bool:
     gəlirdi — «gördüyüm dəyər» yenə üst-üstə düşür. Yazılma vaxtı köhnədirsə toqquşmadır (siyahıda qalır)."""
     if not matches_any(mark, entry.get("expected"), entry.get("expected_sent")):
         return False
-    if not matches(mark, entry.get("expected")):
-        return True  # öz cavabı itmiş yazımız bazadadır
-    return not stale(
-        entry, mark, own=bool(entry.get("expected_sent")) and matches_any(mark, None, entry["expected_sent"])
-    )
+    # Cavabsız göndərişin dəyəri sonradan başqa cihazda da seçilə bilər.
+    sent = entry.get("expected_sent")
+    own = bool(sent) and any(part.strip() and matches(mark, part) for part in str(sent).split(";")[:SENT_LIMIT])
+    return not stale(entry, mark, own=own)
 
 
 def stale(entry, row, *, own=False) -> bool:
@@ -126,7 +130,13 @@ def stale(entry, row, *, own=False) -> bool:
     seen = entry.get("seen_at")
     if row is None:
         return False
-    if seen is None or own:
+    if own:
+        # Təkcə dəyər uyğunluğu balı əvəz etmək üçün kifayət deyil.
+        # Vaxtı naməlum nüsxəni konflikt kimi saxla, təkrar eyni yazı ayrıca tanınır.
+        if entry.get("typed_at") is None:
+            return True
+        return _older(entry, row)
+    if seen is None:
         return _older(entry, row)
     return row.updated_at > seen + timedelta(milliseconds=1)  # brauzerə ms gedir — kəsilən hissə
 

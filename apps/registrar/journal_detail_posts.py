@@ -340,6 +340,8 @@ def handle_save_marks(request, offering):
                     "lesson_id": lesson_id,
                     "enrollment_id": enrollment_id,
                     "status": AttendanceStatus.ABSENT if absent else AttendanceStatus.PRESENT,
+                    "expected": request.POST.get(f"orig__{lesson_id}__{enrollment_id}"),
+                    **mark_version.timing(request.POST, f"{lesson_id}__{enrollment_id}"),
                     "score": request.POST.get(f"score__{lesson_id}__{enrollment_id}"),
                 }
             )

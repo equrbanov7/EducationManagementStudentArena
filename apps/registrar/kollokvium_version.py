@@ -14,7 +14,7 @@ Qayda (davamiyyət/bal grid-inin ``orig__``/``origsent__`` qaydası ilə eyni m�
 * Bazadakı bal gördüyümdən və ``korigsent__``-dəki (cavabı itmiş) öz göndərişlərimdən fərqlidirsə xana YAZILMIR
   (``conflict``); göndərilən dəyər onsuz da bazadadırsa (cavabı itən sorğunun təkrarı) — uğur (``unchanged``).
 * Boş dəyər balı yalnız vərəq həmin xanada DOLU dəyər görübsə silir.
-* ``korig__`` gəlməyibsə (köhnə açıq qalmış vərəq, API): boş dəyər heç vaxt silmir; dolu dəyər əvvəlki kimi yazılır.
+* ``korig__`` gəlməyibsə (köhnə açıq qalmış vərəq, API): yalnız boş xanaya yeni bal yazılır.
 """
 
 from __future__ import annotations
@@ -70,7 +70,9 @@ def verdict(entry, score) -> str:
     """Xana üçün qərar: ``ok`` (yaz) | ``unchanged`` (yazılacaq bir şey yoxdur) | ``conflict`` (köhnə vərəq)."""
     raw = entry.get("score")
     if "expected" not in entry:
-        return UNCHANGED if _parse(None if raw is None else str(raw)) is None else OK
+        if _parse(None if raw is None else str(raw)) is None or _same(raw, score):
+            return UNCHANGED
+        return OK if score is None else CONFLICT
     expected = entry["expected"]
     sent = str(entry.get("expected_sent") or "")
     if _same_text(raw, expected) and sent and not _same(raw, score) and matches_any(score, expected, sent):
@@ -100,10 +102,12 @@ def screen(offering, entries):
     for entry in entries:
         target = (str(entry["component_id"]), str(entry["enrollment_id"]))
         decision = verdict(entry, scores.get(target))
-        if decision == OK and _same(entry.get("expected"), scores.get(target)):
+        if decision == OK:
             sent = str(entry.get("expected_sent") or "")
             own = bool(sent) and matches_any(scores.get(target), "invalid", sent)
-            if stale(entry, rows.get(target), own=own):
+            if _same(entry.get("score"), scores.get(target)):
+                decision = UNCHANGED
+            elif stale(entry, rows.get(target), own=own):
                 decision = CONFLICT  # vərəq görəndən SONRA başqa cihazda yazılıb (2026-12-23/24)
         if decision == OK:
             kept.append(entry)

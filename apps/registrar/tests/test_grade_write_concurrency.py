@@ -179,6 +179,36 @@ class GradeWriteConcurrencyTest(TransactionTestCase):
             self.enrollment.refresh_from_db()
             self.assertEqual(self.enrollment.absence_hours, 0)
 
+    def test_two_devices_editing_the_same_seen_score_have_exactly_one_winner(self):
+        with bypass_rls():
+            self.assertEqual(self._save_cell(7)()["written"], 1)
+
+        def write(status, score):
+            def run():
+                entry = {
+                    "lesson_id": self.lesson.pk,
+                    "enrollment_id": self.enrollment.pk,
+                    "status": status,
+                    "score": score,
+                    "expected": "present|7",
+                }
+                return gradebook.save_marks(
+                    offering=self.offering, entries=[entry], by_user=self.teacher, enforce_day=False, report=True
+                )
+
+            return run
+
+        results = _run_parallel([write("present", "9"), write("absent", "")])
+        self.assertEqual(sorted(item["written"] for item in results), [0, 1])
+        winner = 0 if results[0]["written"] else 1
+        key = f"{self.lesson.pk}__{self.enrollment.pk}"
+        self.assertEqual(results[1 - winner]["conflict_values"], {key: ("present|9", "absent|")[winner]})
+        with bypass_rls():
+            mark = LessonMark.objects.get(lesson=self.lesson, enrollment=self.enrollment)
+            self.assertEqual((mark.status, mark.score), (("present", 9), ("absent", None))[winner])
+            self.enrollment.refresh_from_db()
+            self.assertEqual(self.enrollment.absence_hours, (0, self.lesson.hours)[winner])
+
     def test_parallel_final_exam_scores_leave_one_final_grade_and_at_most_one_resit(self):
         """Əvvəl: `evaluate_resit`-in `first()`→`create` cütü paralel çağırışda dublikat
         `ResitRecord` (unikal məhdudiyyət → IntegrityError) verə bilirdi."""

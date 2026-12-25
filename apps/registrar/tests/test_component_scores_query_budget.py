@@ -156,6 +156,11 @@ class ComponentScoresQueryBudgetTest(TestCase):
             f"kscore__{case['midterm'].id}__{enrollment.id}": score_for(index)
             for index, enrollment in enumerate(case["enrollments"])
         }
+        # Ölçüyə yalnız POST düşür. Klient cədvəldə gördüyü dəyərləri də göndərir.
+        before = self._scores(case)
+        for enrollment in case["enrollments"]:
+            row = before.get(enrollment.id)
+            data[f"korig__{case['midterm'].id}__{enrollment.id}"] = str(row.score) if row else ""
         with CaptureQueriesContext(connection) as ctx:
             with self.captureOnCommitCallbacks(execute=run_on_commit):
                 response = self.client.post(url, data)

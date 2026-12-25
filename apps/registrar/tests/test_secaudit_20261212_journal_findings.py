@@ -18,6 +18,7 @@ from django.utils import timezone
 
 from apps.organizations.models import Membership
 from apps.registrar import finals, gradebook
+from apps.registrar.journal_cell_locks import mark_value
 from apps.registrar.models import AttendanceStatus, ComponentScore, FinalGrade, Lesson, LessonKind, LessonMark
 from apps.registrar.tests.test_journal_rules import _setup_offering
 from apps.registrar.tests.test_past_marks_rim_only_2026_11_27 import PROD
@@ -95,6 +96,7 @@ class JournalSecAuditTest(TestCase):
                 "action": "save_marks",
                 "autosave": "1",
                 f"att__{self.lesson.id}__{self.enrollment.id}": status,
+                f"orig__{self.lesson.id}__{self.enrollment.id}": mark_value(self.mark()),
                 f"score__{self.lesson.id}__{self.enrollment.id}": "",
             },
         )
@@ -152,7 +154,7 @@ class JournalSecAuditTest(TestCase):
     def test_teacher_flip_chain_cannot_keep_old_cell_editable(self):
         teacher = self.client_for(self.teacher)
         self.write(status=AttendanceStatus.ABSENT, minutes=14)  # q/b, 1 min before its 15-min lock
-        self.cell(teacher, "present")
+        self.assertEqual(self.cell(teacher, "present").json()["written"], 1)
         self.assertGreater(timezone.now() - self.mark().created_at, timedelta(minutes=10))  # clock kept
         with bypass_rls():
             _age(self.mark(), 60 * 23)

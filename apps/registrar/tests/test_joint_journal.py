@@ -367,6 +367,12 @@ class JointJournalTests(TestCase):
         levels = [message.level_tag for message in client.post(url, only, follow=True).context["messages"]]
         self.assertEqual(levels, ["warning"])
         self.assertNotIn("ems_drafts_saved", client.session)
+        self.assertContains(page, 'name="seen__joint"')
+        old = str(int(newer.updated_at.timestamp() * 1000) - 60000)
+        self._client().post(url, {**only, f"orig__{key}": "absent|", "seen__joint": old})
+        newer.refresh_from_db()
+        self.assertEqual(newer.status, "absent")
+        data[f"age__{key}"] = "0"
         data[f"origsent__{lessons[0].pk}__{self.enrollments[0].pk}"] = "absent|"  # own lost send → not a conflict
         self._client().post(url, data)
         newer.refresh_from_db()

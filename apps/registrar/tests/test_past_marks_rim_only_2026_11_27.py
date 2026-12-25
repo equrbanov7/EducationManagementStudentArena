@@ -22,6 +22,7 @@ from django.utils import timezone
 
 from apps.organizations.models import Membership
 from apps.registrar import gradebook, journal_full_edit
+from apps.registrar.journal_cell_locks import mark_value
 from apps.registrar.models import AttendanceStatus, Lesson, LessonKind, LessonMark
 from apps.registrar.tests.test_journal_rules import _setup_offering
 from core.rls import bypass_rls
@@ -85,6 +86,7 @@ class PastMarksRimOnlyTest(TestCase):
             "action": "save_marks",
             "autosave": "1",
             f"att__{self.lesson.id}__{self.enrollment.id}": status,
+            f"orig__{self.lesson.id}__{self.enrollment.id}": mark_value(self.mark()),
             f"score__{self.lesson.id}__{self.enrollment.id}": score,
             "full_edit_reason": reason,
         }

@@ -153,9 +153,27 @@ class KollokviumStaleGuardTest(TestCase):
 
     def test_own_lost_send_is_not_a_conflict(self):
         self._set(self.enrollment, "15")
-        resp = self._post({f"kscore__{self._x()}": "18", f"korig__{self._x()}": "", f"korigsent__{self._x()}": "12;15"})
+        resp = self._post(
+            {
+                f"kscore__{self._x()}": "18",
+                f"korig__{self._x()}": "",
+                f"korigsent__{self._x()}": "12;15",
+                f"age__{self._x()}": "0",
+            }
+        )
         self.assertEqual(resp.json()["conflict_cells"], [])
         self.assertEqual(self._score(self.enrollment), Decimal("18"))
+
+    def test_lost_send_cannot_authorize_old_clear_or_overwrite(self):
+        self._set(self.enrollment, "15")
+        key = self._x()
+        for value in ("", "13", "0"):
+            for timing in ({}, {f"age__{key}": "60"}):
+                data = {f"kscore__{key}": value, f"korig__{key}": "", f"korigsent__{key}": "12;15"}
+                body = self._post(data | timing).json()
+                self.assertEqual((body["conflict_cells"], self._score(self.enrollment)), ([key], 15))
+        self._post({f"kscore__{key}": "14"})
+        self.assertEqual(self._score(self.enrollment), 15)
 
     def test_legacy_client_without_orig_never_clears(self):
         self._set(self.enrollment, "15")

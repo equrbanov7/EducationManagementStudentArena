@@ -57,6 +57,7 @@ class JournalScenarioTest(TestCase):
         }
         if sent is not None:
             data[f"origsent__{cell}"] = sent
+            data[f"age__{cell}"] = "0"
         headers = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"} if ajax else {}
         resp = client.post(reverse("registrar:journal_detail", args=[self.offering.id]), data, **headers)
         self.assertEqual(resp.status_code, 200, resp.content[:300])

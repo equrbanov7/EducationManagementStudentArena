@@ -92,6 +92,25 @@
         }).length;
     }
 
+    // Bir xana toqquşubsa, müəllim həm yazmaq istədiyini, həm bazada qalanı görsün.
+    function conflictText(form, sentValues, data) {
+        var box = form.querySelector("[data-jd-save-why]");
+        var count = conflicts(data);
+        var fallback = C.message(form, "conflict").replace("{n}", String(count));
+        if (count !== 1 || !box || !box.dataset.current || !box.dataset.rejected) return fallback;
+        var key = (data.conflict_cells || []).find(function (id) {
+            return (data.outdated_cells || []).indexOf(id) < 0;
+        });
+        var sent = sentValues.find(function (pair) { return C.key(pair[0]) === key; });
+        if (!sent || !data.unwritten_notes || !data.unwritten_notes[key] ||
+            !Object.prototype.hasOwnProperty.call(data.conflict_values || {}, key)) return fallback;
+        function label(value) {
+            return value === "ie" ? "i/e" : value === "qb" ? "q/b" : value || "—";
+        }
+        var current = C.selectValue(sent[0], data.conflict_values[key]);
+        return box.dataset.current + " · " + label(current) + "  /  " + box.dataset.rejected + " · " + label(sent[1]);
+    }
+
     // Server yazmayıb, siyahıya salıb və xana bazadakı dəyərə qayıdıb — zolaq «hamısı yazılıb» deməsin.
     function refused(st, sentValues, data) {
         var kept = (data && data.unwritten_cells) || [];
@@ -139,6 +158,9 @@
         if (!known) return false;
         select.value = target;
         C.sawAs(select, entry.f);
+        // Səhifə arada ilk göndərişin dəyərini alıb. İkinci seçimin vaxtı
+        // və cavabsız göndəriş birlikdə getməlidir (eyni dəyər başqa cihazdan da gələ bilər).
+        if (orig.value !== seen) C.rememberSent(select, orig.value);
         var att = entry.v.indexOf("clear") === 0 && C.cell(select).querySelector("[data-jd-sem-att]");
         if (att) att.value = "clear";
         placing = true; // müəllimin yeni seçimi deyil (journal_reason_gate.js)
@@ -235,7 +257,7 @@
         var lock = window.EMSJournalCellLock;
         var entry = store && store.peek(offering(), kindOf(form), C.key(select));
         var late = age(form, select);
-        if (!entry || !(late > 60 || (lock && typeof lock.soon === "function" && lock.soon(select)))) return;
+        if (!entry || !(C.unanswered(select) || late > 60 || (lock && typeof lock.soon === "function" && lock.soon(select)))) return;
         body.append("age__" + C.key(select), String(late));
         if (entry.s) body.append("chosen__" + C.key(select), String(Math.round(entry.s)));
     }
@@ -245,5 +267,5 @@
         return store ? store.now() : Date.now();
     }
 
-    window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, conflicts: conflicts, refused: refused, age: age, kept: kept, stampAge: stampAge, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
+    window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, conflicts: conflicts, conflictText: conflictText, refused: refused, age: age, kept: kept, stampAge: stampAge, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
 })();

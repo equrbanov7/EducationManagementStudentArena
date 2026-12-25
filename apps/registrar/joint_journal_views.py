@@ -99,16 +99,22 @@ def _entries(post):
         if len(parts) != 3:
             raise joint_journal.JointJournalError("Xana açarı düzgün deyil.")
         lesson_id, enrollment_id = parts[1:]
-        score = post.get(f"score__{lesson_id}__{enrollment_id}", "")
+        score = post.get(f"score__{lesson_id}__{enrollment_id}")
         if status == "":
-            if not score.strip():
+            if not (score or "").strip():
                 continue
             status = "present"
-        entry = dict(lesson_id=lesson_id, enrollment_id=enrollment_id, status=status, score=score)
+        entry = dict(lesson_id=lesson_id, enrollment_id=enrollment_id, status=status)
+        if score is not None:
+            entry["score"] = score
         # Audit 2026-12-09: «gördüyüm dəyər» — adi grid kimi (``journal_mark_version``); köhnə vərəq yeni dəyəri silmir.
         expected = post.get(f"orig__{lesson_id}__{enrollment_id}")
-        if expected is not None:
-            entry.update(expected=expected, expected_sent=post.get(f"origsent__{lesson_id}__{enrollment_id}") or "")
+        entry.update(expected=expected, expected_sent=post.get(f"origsent__{lesson_id}__{enrollment_id}") or "")
+        entry.update(journal_mark_version.timing(post, f"{lesson_id}__{enrollment_id}"))
+        if "seen_at" not in entry:
+            seen = journal_mark_version.seen_at(post, "joint")
+            if seen:
+                entry["seen_at"] = seen
         entries.append(entry)
     return entries
 
@@ -190,6 +196,7 @@ def detail(request, source_row_id, kind):
 
 def _render_detail(request, joint, *, record_user, read_only=False):
     organization, kind = joint.offerings[0].organization, joint.kind
+    request.jd_seen_ms = str(int(timezone.now().timestamp() * 1000))
     columns, rows = _grid(joint, request.user, read_only=read_only)
     from .joint_journal_records import summaries
 

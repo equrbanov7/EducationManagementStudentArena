@@ -74,9 +74,14 @@ test("2. a correction made while the first save is in flight and then leaving: t
     p.fire("pagehide");
     assert.equal(p.beacons.length, 1);
     assert.equal(p.beacons[0].score__L1__E1, "9");
+    assert.ok(Number(p.beacons[0].chosen__L1__E1) > 0);
+    assert.equal(p.beacons[0].age__L1__E1, "0");
     assert.ok(p.beacons[0].origsent__L1__E1.split(";").includes("present|8"));
     const again = open({ body: grid(cell("E1", "present|8")), store: p.dump() });
     assert.equal(again.selects[0].value, "9", "restored over our own earlier value");
+    again.tick(900);
+    assert.equal(again.calls[0].f.origsent__L1__E1, "present|8");
+    assert.equal(again.calls[0].f.chosen__L1__E1, p.beacons[0].chosen__L1__E1);
 });
 
 test("3. a form without autosave: no refresh over it, no «all saved», the browser asks", () => {

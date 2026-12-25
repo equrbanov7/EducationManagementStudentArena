@@ -105,3 +105,6 @@ body:has(.ai-bot-btn) .jd2-savebar:has([data-jd-save-summary]) { padding-right: 
 .jd-unwritten__lesson ul { margin: 2px 0 0; padding-left: 18px; }
 .jd-unwritten__lesson small { opacity: 0.8; }
 html.jd-tab-locked body { overflow: hidden; }
+
+.jd2-savebar [data-jd-empty-next][hidden] { display: none; }
+.jd2-table td.jd-empty-target { outline: 3px solid var(--ems-primary-600); outline-offset: -3px; }

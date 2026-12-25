@@ -269,14 +269,15 @@ class HttpTest(_Base):
             self._save("present")
             _age(self._mark(), 30)
         client = self._client()
-        resp = self._post(client, "absent", autosave="1")
+        seen = {f"orig__{self.lesson.id}__{self.enrollment.id}": "present|"}
+        resp = self._post(client, "absent", autosave="1", **seen)
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()["written"], 1)
         with bypass_rls():
             self.assertEqual(self._mark().status, AttendanceStatus.ABSENT)
             LessonMark.objects.filter(pk=self._mark().pk).update(status=AttendanceStatus.PRESENT)
             _age(self._mark(), 30)
-        resp = self._post(client, "present", score="8")  # adi «Yadda saxla»
+        resp = self._post(client, "present", score="8", **seen)  # adi «Yadda saxla»
         self.assertEqual(resp.status_code, 302)
         with bypass_rls():
             self.assertEqual(self._mark().score, Decimal("8"))
