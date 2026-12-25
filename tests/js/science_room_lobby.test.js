@@ -324,3 +324,29 @@ test("view-as: nothing is written even after changes in a DOM experiment", async
     await sleep(60);
     assert.deepEqual(globalThis.__labLog.posts, []);
 });
+
+test("Tarix otağının sərgi kartları: zalı birbaşa açır, geri qayıdanda Tarix otağı qalır; keçid zalı da saxlayır", async () => {
+    const page = await mount({attrs: {standalone: "1"}});
+    const cards = [...page.root.querySelectorAll('.sr-card[data-hall]')];
+    assert.deepEqual(cards.map(c => [c.dataset.subject, c.dataset.hall]), [["history", "heroes"], ["history", "history"]]);
+    const button = cards[0].querySelector("[data-open]");
+    button.dataset.src = page.root.querySelector('[data-experiment="it_lan"] [data-open]').dataset.src;
+    button.click();
+    for (let i = 0; i < 100 && page.$("[data-work]").hidden; i++) await sleep(10);
+    assert.equal(page.$("[data-work]").dataset.experiment, "design_gallery");
+    assert.equal(page.$("[data-work]").dataset.subject, "history");
+    page.$("[data-back]").click(); await sleep(30);
+    assert.equal(page.$("[data-room-head]").dataset.subject, "history");
+
+    // Dəhlizdə ən üstdəki xatirə lövhəsi eyni zalı açır.
+    assert.equal(page.$("[data-lobby]").firstElementChild.dataset.hallLink, "heroes");
+
+    const cabinet = await mount();
+    let opened = "";
+    globalThis.window.open = url => { opened = url; return {}; };
+    cabinet.root.querySelector('[data-hall="heroes"] [data-open]').click();
+    assert.match(opened, /\?room=history&open=design_gallery&hall=heroes$/);
+    opened = "";
+    cabinet.$("[data-hall-link]").click();
+    assert.match(opened, /hall=heroes$/);
+});

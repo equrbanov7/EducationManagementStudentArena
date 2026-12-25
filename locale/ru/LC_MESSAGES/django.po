@@ -141258,10 +141258,34 @@ msgctxt "core.runtime_settings"
 msgid "Tarix otağında «Zaman xəritəsi»"
 msgstr "«Карта времени» в кабинете истории"
 
-msgctxt "core.runtime_settings"
-msgid "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixləri və sərhədləri Tarix kafedrası yoxlayıb təsdiq edəndən sonra yandırın; söndürülü ikən otaqda heç kimə görünmür."
-msgstr "Как менялись границы государств по годам. Включайте после того, как кафедра истории проверит и утвердит даты и границы; пока выключено, в кабинете её никто не видит."
-
 msgctxt "labs.science_room"
 msgid "Server başqa şəkillə məşğuldur. Bir az sonra yenidən göndərin."
 msgstr "Сервер занят другим изображением. Отправьте ещё раз чуть позже."
+
+msgctxt "labs.science_room"
+msgid "Şəhidlər və Milli Qəhrəmanlar"
+msgstr "Шехиды и Национальные герои"
+
+msgctxt "labs.science_room"
+msgid "Xatirə zalı: Şəhidlər xiyabanı, Qara Yanvar, Xocalı, Milli Qəhrəmanlar və Vətən müharibəsi. Lövhələrə yaxınlaşın, onların hekayəsini oxuyun."
+msgstr "Мемориальный зал: Аллея шехидов, Чёрный январь, Ходжалы, Национальные герои и Отечественная война. Подойдите к стендам и прочитайте их истории."
+
+msgctxt "labs.science_room"
+msgid "Tariximizin simaları"
+msgstr "Лица нашей истории"
+
+msgctxt "labs.science_room"
+msgid "Sərgi zalı: Heydər Əliyev, İlham Əliyev və tariximizin şairləri, alimləri, maarifçiləri. Zalda gəzin və lövhələri oxuyun."
+msgstr "Выставочный зал: Гейдар Алиев, Ильхам Алиев, а также поэты, учёные и просветители нашей истории. Пройдитесь по залу и прочитайте стенды."
+
+msgctxt "core.runtime_settings"
+msgid "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixlərin mənbəyi Vikipediyadır, sərhədlər sxematikdir. Tarix kafedrası səhv tapsa, düzəldilənə qədər söndürün; söndürülü ikən otaqda heç kimə görünmür."
+msgstr "Изменение границ государств по годам. Источник дат — Википедия, границы схематичны. Если кафедра истории найдёт ошибку, отключите карту до исправления; в отключённом виде её никто не видит."
+
+msgctxt "labs.science_room"
+msgid "Şəhidlərimizin və Milli Qəhrəmanlarımızın xatirə zalı"
+msgstr "Мемориальный зал наших шехидов и Национальных героев"
+
+msgctxt "labs.science_room"
+msgid "Zala daxil ol"
+msgstr "Войти в зал"

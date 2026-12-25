@@ -259,3 +259,19 @@
     .sr-catalog.is-leaving :is(.sr-roomhead, .sr-cards, .sr-empty) { transform: none; }
 }
 @keyframes sr-fade { from { opacity: 0; } }
+
+/* ── xatirə lövhəsi: dəhlizin ən üstündə ── */
+.sr-room button.sr-memorial { display: flex; align-items: center; gap: 1.1rem; width: 100%; margin: 0 0 1rem; padding: .9rem 1.25rem; border: 1px solid #8f6d33; border-radius: 1rem; background: linear-gradient(100deg, #15171b, #25282e); color: #f6f1e6; font: inherit; text-align: left; cursor: pointer; }
+.sr-memorial:hover { border-color: #e0b660; }
+.sr-memorial:focus-visible { outline: 3px solid #2f7fd8; outline-offset: 2px; }
+.sr-memorial svg { flex: none; width: 7.5rem; height: auto; }
+.sr-memorial > span { display: grid; flex: 1; gap: .15rem; min-width: 0; }
+.sr-memorial strong { font: 700 1.3rem/1.25 Georgia, "Times New Roman", serif; }
+.sr-memorial > span > span { color: #cfc8ba; font-size: .92rem; }
+.sr-memorial b { flex: none; padding: .55rem 1.1rem; border-radius: .65rem; background: #e0b660; color: #1b1a17; font-size: .92rem; }
+@media (max-width: 640px) {
+    .sr-room button.sr-memorial { flex-wrap: wrap; gap: .7rem; padding: .9rem 1rem; }
+    .sr-memorial svg { width: 4.6rem; }
+    .sr-memorial strong { font-size: 1.1rem; }
+    .sr-memorial b { flex: 1 1 100%; text-align: center; }
+}

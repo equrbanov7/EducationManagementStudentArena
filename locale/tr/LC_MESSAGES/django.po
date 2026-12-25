@@ -140048,10 +140048,34 @@ msgctxt "core.runtime_settings"
 msgid "Tarix otağında «Zaman xəritəsi»"
 msgstr "Tarih odasında «Zaman haritası»"
 
-msgctxt "core.runtime_settings"
-msgid "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixləri və sərhədləri Tarix kafedrası yoxlayıb təsdiq edəndən sonra yandırın; söndürülü ikən otaqda heç kimə görünmür."
-msgstr "Devlet sınırlarının yıllara göre değişimi. Tarihleri ve sınırları Tarih bölümü kontrol edip onayladıktan sonra açın; kapalıyken odada kimseye görünmez."
-
 msgctxt "labs.science_room"
 msgid "Server başqa şəkillə məşğuldur. Bir az sonra yenidən göndərin."
 msgstr "Sunucu başka bir görselle meşgul. Biraz sonra yeniden gönderin."
+
+msgctxt "labs.science_room"
+msgid "Şəhidlər və Milli Qəhrəmanlar"
+msgstr "Şehitler ve Millî Kahramanlar"
+
+msgctxt "labs.science_room"
+msgid "Xatirə zalı: Şəhidlər xiyabanı, Qara Yanvar, Xocalı, Milli Qəhrəmanlar və Vətən müharibəsi. Lövhələrə yaxınlaşın, onların hekayəsini oxuyun."
+msgstr "Anma salonu: Şehitler Hıyabanı, Kara Ocak, Hocalı, Millî Kahramanlar ve Vatan Savaşı. Levhalara yaklaşın, hikâyelerini okuyun."
+
+msgctxt "labs.science_room"
+msgid "Tariximizin simaları"
+msgstr "Tarihimizin simaları"
+
+msgctxt "labs.science_room"
+msgid "Sərgi zalı: Heydər Əliyev, İlham Əliyev və tariximizin şairləri, alimləri, maarifçiləri. Zalda gəzin və lövhələri oxuyun."
+msgstr "Sergi salonu: Haydar Aliyev, İlham Aliyev ve tarihimizin şairleri, bilginleri, aydınları. Salonda gezin ve levhaları okuyun."
+
+msgctxt "core.runtime_settings"
+msgid "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixlərin mənbəyi Vikipediyadır, sərhədlər sxematikdir. Tarix kafedrası səhv tapsa, düzəldilənə qədər söndürün; söndürülü ikən otaqda heç kimə görünmür."
+msgstr "Devlet sınırlarının yıllara göre değişimi. Tarihlerin kaynağı Vikipedi'dir, sınırlar şematiktir. Tarih bölümü hata bulursa düzeltilene kadar kapatın; kapalıyken odada kimse görmez."
+
+msgctxt "labs.science_room"
+msgid "Şəhidlərimizin və Milli Qəhrəmanlarımızın xatirə zalı"
+msgstr "Şehitlerimizin ve Millî Kahramanlarımızın anma salonu"
+
+msgctxt "labs.science_room"
+msgid "Zala daxil ol"
+msgstr "Salona gir"

@@ -9,6 +9,8 @@ import {step} from "./layout.js";
 import {creditOf, loadPhotos, wikiUrl} from "./photos.js";
 
 const STATUS = {pending: "Yoxlanılır", rejected: "Qəbul olunmayıb"};
+/** Hazır zalların zolaqdakı sırası: hər biri bir toxunuşla açılır (siyahı pəncərəsi olmadan). */
+const TABS = ["heroes", "history", "it", "demo"];
 const fold = s => String(s || "").toLocaleLowerCase("az");
 
 export function mountGallery(ctx) {
@@ -35,6 +37,8 @@ export function mountGallery(ctx) {
     const moreBtn = el("button.gx-btn", {onclick: () => extras.openHall(), hidden: true});
     const openBtn = el("button.gx-btn.is-primary", {onclick: approveHall, hidden: true}, "Zalı təsdiqlə");
     const bar = el("header.gx-bar", {}, hallBtn, mode.node, el("span.gx-gap"), huntBtn, moreBtn, linkBtn, copyBtn, checkBtn, editBtn, addBtn, openBtn);
+    const tabs = TABS.map(id => el("button.gx-tab", {onclick: () => { if (hall.id !== id) openHall(id); }}, BUILTIN[id].hall.title));
+    bar.append(el("nav.gx-tabs", {"aria-label": "Sərgi zalları"}, ...tabs, el("button.gx-tab", {onclick: openHalls}, "Bütün zallar")));
     const stage = el("div.gx-stage"), tip = el("span.gx-tip", {hidden: true, "aria-hidden": "true"}, "Yaxından bax");
     const track = el("input.gx-track", {type: "range", min: 0, max: 100, step: 0.5, value: 0, "aria-label": "Zalda yer", oninput: () => scene?.goTo(track.value / 100)});
     const prev = el("button.gx-round", {"aria-label": "Əvvəlki əsər", onclick: () => go(-1)}, "‹"), next = el("button.gx-round", {"aria-label": "Növbəti əsər", onclick: () => go(1)}, "›");
@@ -104,6 +108,7 @@ export function mountGallery(ctx) {
     async function render() {
         const managed = hall.can_manage && !ctx.readOnly, waiting = managed ? works.filter(w => w.status === "pending").length : 0;
         name.textContent = hall.title;
+        tabs.forEach((tab, i) => { if (TABS[i] === hall.id) { tab.setAttribute("aria-current", "true"); tab.scrollIntoView?.({block: "nearest", inline: "nearest"}); } else tab.removeAttribute("aria-current"); });
         under.textContent = [hall.unit_name, `${works.length} ${hall.solemn ? "lövhə" : "əsər"}`, hall.is_open ? (hall.is_approved === false ? "təsdiq gözləyir" : "") : "bağlı zal", waiting ? `${waiting} yoxlanılmalı` : ""].filter(Boolean).join(" · ");
         addBtn.hidden = !canSubmit; openBtn.hidden = !(managed && hall.can_approve && hall.is_open && !hall.is_approved); moreBtn.hidden = !extras.hallButton; moreBtn.textContent = extras.hallButton;
         addBtn.textContent = managed ? "+ Əsər əlavə et" : "+ Əsər göndər";
@@ -264,7 +269,7 @@ export function mountGallery(ctx) {
     main.addEventListener("wheel", e => { if (tour && !card.contains(e.target)) stopTour(); }, {capture: true, passive: true});
 
     // ── hərəkətlər ────────────────────────────────────────────────────────
-    function openHalls() { hallsSheet(root, {halls, builtin: Object.values(BUILTIN).map(b => b.hall), current: hall.id, canCreate, onOpen: id => openHall(id), onCreate: createNew}); }
+    function openHalls() { hallsSheet(root, {halls, builtin: TABS.map(id => BUILTIN[id].hall), current: hall.id, canCreate, onOpen: id => openHall(id), onCreate: createNew}); }
     function createNew() {
         hallForm(root, {units, onSave: async data => { const res = await send("", data); await loadHalls(); await openHall(res.hall.id); ctx.toast(res.hall.is_approved ? "Zal hazırdır. İndi əsər əlavə edin." : "Zal yaradıldı. Əsərləri əlavə edin; təsdiqdən sonra hamıya açılacaq.", {kind: "ok"}); }});
     }

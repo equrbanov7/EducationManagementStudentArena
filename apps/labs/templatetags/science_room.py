@@ -28,7 +28,7 @@ def science_race() -> dict | None:
 
 @register.simple_tag
 def science_history_map() -> bool:
-    """«Zaman xəritəsi» kartı yazılsınmı — Tarix kafedrasının təsdiqinə qədər bağlıdır (tənzimləmə açarı)."""
+    """«Zaman xəritəsi» kartı yazılsınmı — tənzimləmə açarı ilə söndürülə bilər."""
     from core import runtime_settings
     from core.runtime_settings_labs import KEY_HISTORY_MAP_ENABLED
 

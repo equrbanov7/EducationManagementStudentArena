@@ -1,7 +1,7 @@
 /* Virtual sərgi zalı (2026-12-25). Bütün siniflər .gx-app daxilindədir; səhnə three.js kətanıdır. */
 .gx-app {
     --gx-ink: #23201b; --gx-muted: #655e53; --gx-line: #ded6c8; --gx-paper: #fffdf9; --gx-soft: #f4efe6; --gx-accent: #a63d22;
-    position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--gx-soft); color: var(--gx-ink);
+    position: absolute; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); background: var(--gx-soft); color: var(--gx-ink);
     text-align: left; font-size: .94rem; line-height: 1.5; overflow: hidden;
 }
 .gx-app *, .gx-app *::before { box-sizing: border-box; }
@@ -31,6 +31,13 @@
 .gx-app button.gx-x:hover { background: #e6dccb; }
 .gx-app button.gx-round { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border: 1px solid rgba(35, 32, 27, .25); border-radius: 50%; background: rgba(255, 253, 249, .94); font-size: 1.4rem; line-height: 1; }
 .gx-app button.gx-round:hover { border-color: var(--gx-ink); }
+
+/* ── zalların zolağı ── */
+.gx-tabs { display: flex; flex: 1 1 100%; gap: .4rem; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.gx-app button.gx-tab { flex: none; min-height: 2.3rem; padding: .25rem .95rem; border: 1px solid var(--gx-line); border-radius: 99px; background: var(--gx-soft); font-weight: 650; font-size: .88rem; white-space: nowrap; }
+.gx-app button.gx-tab:hover { border-color: var(--gx-ink); }
+.gx-app button.gx-tab:focus-visible { outline-offset: -3px; }
+.gx-app button.gx-tab[aria-current="true"] { background: var(--gx-ink); border-color: var(--gx-ink); color: #fff; }
 
 /* ── gəzinti ── */
 .gx-main { position: relative; min-height: 0; overflow: hidden; }

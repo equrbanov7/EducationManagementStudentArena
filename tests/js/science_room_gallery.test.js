@@ -174,7 +174,8 @@ test("hazır zallar: sabit id, Vikipediya mənbəyi; xatirə zalında oyun yoxdu
         assert.match(`exhibit:${w.id}`, /^exhibit:(history|it|heroes)-[a-z0-9-]{1,40}$/);
         assert.match(wikiUrl(w.wiki), /^https:\/\/(az|en)\.wikipedia\.org\/wiki\/\S+$/, w.title);
     }
-    assert.ok(["history-heydar", "history-ilham"].every(id => BUILTIN.history.works.some(w => w.id === id)));
+    assert.deepEqual(BUILTIN.history.works.slice(0, 3).map(w => w.id), ["history-heydar", "history-ilham", "history-mehseti"], "girişdə həmişə bu iki lövhə");
+    assert.equal(BUILTIN.history.works.length, 15);
     assert.equal(BUILTIN.heroes.hall.solemn, true);
     assert.equal(wikiUrl("en:ARPANET"), "https://en.wikipedia.org/wiki/ARPANET");
     const rows = fs.readFileSync(path.join(DIR, "exhibit_heroes.js"), "utf8").match(/\["[^"]+", "\d\d\.\d\d\.\d{4} – \d\d\.\d\d\.2020"\]/g);

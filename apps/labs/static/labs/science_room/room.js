@@ -53,6 +53,8 @@ export function setupRoom(root) {
     const startQuery = new URLSearchParams(window.location.search);
     const loadThree = async () => (three ??= await import(root.dataset.threeUrl));
     const cardTitle = id => cards.find(c => c.dataset.experiment === id)?.querySelector("strong")?.textContent || id;
+    /** Kartın təcrübəsi. data-hall — başqa otaqdan birbaşa sərgi zalına aparan kart (öz təcrübəsi yoxdur). */
+    const labOf = card => (card.dataset.hall ? "design_gallery" : card.dataset.experiment);
     const pad = n => String(n).padStart(2, "0");
     const clock = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
     const stamp = d => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${clock(d)}`;
@@ -131,7 +133,8 @@ export function setupRoom(root) {
     }
 
     async function open(card, {saved, restoredFrom} = {}) {
-        const id = card.dataset.experiment;
+        const id = labOf(card);
+        if (card.dataset.hall) startQuery.set("hall", card.dataset.hall);
         const request = ++pending;
         const feedback = $("[data-feedback]");
         feedback.textContent = t.loading;
@@ -432,13 +435,16 @@ export function setupRoom(root) {
     function openCard(card) {
         const pageUrl = root.dataset.pageUrl;
         if (standalone || !pageUrl) return open(card);
-        const params = new URLSearchParams({room: card.dataset.subject || "", open: card.dataset.experiment || ""});
+        const params = new URLSearchParams({room: card.dataset.subject || "", open: labOf(card) || ""});
+        if (card.dataset.hall) params.set("hall", card.dataset.hall);
         const tab = window.open(`${pageUrl}?${params}`, "_blank");
         if (!tab) return open(card);
         try { tab.opener = null; } catch { /* noopener — köhnə tab yeni tabdan idarə olunmasın */ }
         return null;
     }
     cards.forEach(card => card.querySelector("[data-open]").addEventListener("click", () => openCard(card)));
+    // Dəhlizin ən üstündəki xatirə lövhəsi: Tarix otağındakı eyni zal kartını açır.
+    root.querySelectorAll("[data-hall-link]").forEach(b => b.addEventListener("click", () => openCard(cards.find(c => c.dataset.hall === b.dataset.hallLink))));
     $("[data-back]").addEventListener("click", back);
     playBtn.addEventListener("click", () => setPaused(!time.paused));
     $("[data-speed]").addEventListener("click", e => {
@@ -499,7 +505,8 @@ export function setupRoom(root) {
     document.addEventListener("visibilitychange", () => { if (document.hidden) autosave({keepalive: true}); });
     refreshBadges();
     // Dərin keçid (?room=<fənn>&open=<təcrübə>): server yalnız tanınan dəyərləri data-initial-*-a yazır.
-    const deepCard = cards.find(c => c.dataset.experiment === root.dataset.initialOpen);
+    const deepHall = root.dataset.initialOpen === "design_gallery" && startQuery.get("hall");
+    const deepCard = cards.find(c => deepHall && c.dataset.hall === deepHall && c.dataset.subject === root.dataset.initialRoom) || cards.find(c => c.dataset.experiment && c.dataset.experiment === root.dataset.initialOpen);
     const deepRoom = deepCard?.dataset.subject || root.dataset.initialRoom;
     if (deepRoom) lobby.enter(deepRoom, {animate: false, focus: false, quiet: true});
     if (deepCard) open(deepCard);

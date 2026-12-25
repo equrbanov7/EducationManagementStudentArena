@@ -30,8 +30,8 @@ def default_race_enabled() -> bool:
 
 
 def default_history_map_enabled() -> bool:
-    """Bağlı gəlir: tarixlər və sərhədlər mənbəsizdir, Tarix kafedrası təsdiq edəndən sonra açılır."""
-    return bool(getattr(settings, "LAB_HISTORY_MAP_ENABLED", False))
+    """Açıq gəlir (sahib 2026-12-25). Tarix kafedrası səhv tapsa, tənzimləmədən dərhal söndürülür."""
+    return bool(getattr(settings, "LAB_HISTORY_MAP_ENABLED", True))
 
 
 def build_specs(spec_cls) -> tuple:
@@ -60,8 +60,8 @@ def build_specs(spec_cls) -> tuple:
             pgettext_lazy(_CTX, "Tarix otağında «Zaman xəritəsi»"),
             pgettext_lazy(
                 _CTX,
-                "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixləri və sərhədləri Tarix kafedrası yoxlayıb təsdiq "
-                "edəndən sonra yandırın; söndürülü ikən otaqda heç kimə görünmür.",
+                "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixlərin mənbəyi Vikipediyadır, sərhədlər sxematikdir. "
+                "Tarix kafedrası səhv tapsa, düzəldilənə qədər söndürün; söndürülü ikən otaqda heç kimə görünmür.",
             ),
         ),
     )  # fmt: skip

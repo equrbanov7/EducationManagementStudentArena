@@ -142929,10 +142929,34 @@ msgctxt "core.runtime_settings"
 msgid "Tarix otağında «Zaman xəritəsi»"
 msgstr "«Zeitkarte» im Geschichtsraum"
 
-msgctxt "core.runtime_settings"
-msgid "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixləri və sərhədləri Tarix kafedrası yoxlayıb təsdiq edəndən sonra yandırın; söndürülü ikən otaqda heç kimə görünmür."
-msgstr "Wie sich Staatsgrenzen im Lauf der Jahre änderten. Erst einschalten, wenn der Fachbereich Geschichte Daten und Grenzen geprüft und freigegeben hat; ausgeschaltet sieht sie im Raum niemand."
-
 msgctxt "labs.science_room"
 msgid "Server başqa şəkillə məşğuldur. Bir az sonra yenidən göndərin."
 msgstr "Der Server ist mit einem anderen Bild beschäftigt. Senden Sie es gleich noch einmal."
+
+msgctxt "labs.science_room"
+msgid "Şəhidlər və Milli Qəhrəmanlar"
+msgstr "Märtyrer und Nationalhelden"
+
+msgctxt "labs.science_room"
+msgid "Xatirə zalı: Şəhidlər xiyabanı, Qara Yanvar, Xocalı, Milli Qəhrəmanlar və Vətən müharibəsi. Lövhələrə yaxınlaşın, onların hekayəsini oxuyun."
+msgstr "Gedenksaal: Allee der Märtyrer, Schwarzer Januar, Chodschali, Nationalhelden und der Vaterländische Krieg. Treten Sie an die Tafeln heran und lesen Sie ihre Geschichten."
+
+msgctxt "labs.science_room"
+msgid "Tariximizin simaları"
+msgstr "Gesichter unserer Geschichte"
+
+msgctxt "labs.science_room"
+msgid "Sərgi zalı: Heydər Əliyev, İlham Əliyev və tariximizin şairləri, alimləri, maarifçiləri. Zalda gəzin və lövhələri oxuyun."
+msgstr "Ausstellungssaal: Heydər Əliyev, İlham Əliyev sowie Dichter, Gelehrte und Aufklärer unserer Geschichte. Gehen Sie durch den Saal und lesen Sie die Tafeln."
+
+msgctxt "core.runtime_settings"
+msgid "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixlərin mənbəyi Vikipediyadır, sərhədlər sxematikdir. Tarix kafedrası səhv tapsa, düzəldilənə qədər söndürün; söndürülü ikən otaqda heç kimə görünmür."
+msgstr "Wie sich Staatsgrenzen im Lauf der Jahre änderten. Quelle der Daten ist Wikipedia, die Grenzen sind schematisch. Findet der Lehrstuhl für Geschichte einen Fehler, schalten Sie die Karte bis zur Korrektur aus; ausgeschaltet sieht sie niemand."
+
+msgctxt "labs.science_room"
+msgid "Şəhidlərimizin və Milli Qəhrəmanlarımızın xatirə zalı"
+msgstr "Gedenksaal für unsere Märtyrer und Nationalhelden"
+
+msgctxt "labs.science_room"
+msgid "Zala daxil ol"
+msgstr "Saal betreten"

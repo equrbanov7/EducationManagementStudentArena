@@ -1,6 +1,13 @@
 {% load i18n %}
 {# Dəhliz (sahib 2026-12-04: «otaqlar qapı kimi olsun — klikləyirsən, qapı açılır, içəri girirsən»). Hər qapı doors/_<fənn>.html-dədir. #}
 <div class="sr-lobby" data-lobby>
+  {# Xatirə lövhəsi (sahib 2026-12-25): şəhidlər zalı həmişə ən üstdə, bir toxunuşla açılır. #}
+  <button type="button" class="sr-memorial" data-hall-link="heroes">
+    <svg viewBox="0 0 120 64" aria-hidden="true" focusable="false"><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 60V30m0 16-8-6m8 13 8-6" stroke="#5aa777"/><path d="M20 30c-9 0-12-6-11-13 3 1 5 2 6 4 0-4 2-7 5-9 3 2 5 5 5 9 1-2 3-3 6-4 1 7-2 13-11 13z" fill="#c2182c" stroke="#e0566a"/><path d="M100 60V30m0 16-8-6m8 13 8-6" stroke="#5aa777"/><path d="M100 30c-9 0-12-6-11-13 3 1 5 2 6 4 0-4 2-7 5-9 3 2 5 5 5 9 1-2 3-3 6-4 1 7-2 13-11 13z" fill="#c2182c" stroke="#e0566a"/><path d="M44 60h32M48 60l4-10h16l4 10" stroke="#d9b36a"/><path d="M60 8c9 10 14 17 14 26a14 14 0 0 1-28 0c0-6 4-9 7-13 1 4 2 6 4 6 3-6 1-13 3-19z" fill="#e2a72e" stroke="#f3cf7a"/></g></svg>
+    <span><strong>{% translate "Şəhidlər və Milli Qəhrəmanlar" context "labs.science_room" %}</strong>
+      <span>{% translate "Şəhidlərimizin və Milli Qəhrəmanlarımızın xatirə zalı" context "labs.science_room" %}</span></span>
+    <b>{% translate "Zala daxil ol" context "labs.science_room" %}</b>
+  </button>
   <header class="sr-intro">
     <div class="sr-intro-copy">
       <h2>{% translate "Laboratoriyalar" context "labs.science_room" %}</h2>

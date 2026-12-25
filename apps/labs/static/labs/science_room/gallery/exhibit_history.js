@@ -104,8 +104,10 @@ const people = [
 ];
 
 export const historyHall = {id: "history", title: "Tariximizin simaları", theme: "heritage", unit_name: "Hazır sərgi",
-    description: "XII əsrdən bu günə on beş nəfər: şairlər, alimlər, maarifçilər, dövlət qurucuları. Orta əsr şəxslərinin üzü miniatür və ya təsəvvür əsasındadır, sonrakılar fotoşəkildir. Lövhəyə yaxınlaşın və onun hekayəsini oxuyun."};
+    description: "Girişdə Heydər Əliyev və İlham Əliyev, sonra XII əsrdən bu yana on üç nəfər: şairlər, alimlər, maarifçilər, dövlət qurucuları. Orta əsr şəxslərinin üzü miniatür və ya təsəvvür əsasındadır, sonrakılar fotoşəkildir. Lövhəyə yaxınlaşın və onun hekayəsini oxuyun."};
 // Sabit açar (portraits/<açar>.webp, material yeri) və az.wikipedia məqaləsinin adı.
 const KEYS = [["mehseti", "Məhsəti Gəncəvi"], ["nizami", "Nizami Gəncəvi"], ["tusi", "Nəsirəddin Tusi"], ["nesimi", "İmadəddin Nəsimi"], ["xetai", "I İsmayıl"], ["fuzuli", "Məhəmməd Füzuli"], ["natavan", "Xurşidbanu Natəvan"],
     ["axundzade", "Mirzə Fətəli Axundzadə"], ["zerdabi", "Həsən bəy Zərdabi"], ["tagiyev", "Zeynalabdin Tağıyev"], ["memmedquluzade", "Cəlil Məmmədquluzadə"], ["hacibeyli", "Üzeyir bəy Hacıbəyli"], ["resulzade", "Məhəmməd Əmin Rəsulzadə"], ["heydar", "Heydər Əliyev"], ["ilham", "İlham Əliyev"]];
-export const historyWorks = people.map(([title, years, role, description, colors, art], i) => ({key: KEYS[i][0], wiki: KEYS[i][1], title, years, role, description, photo: KEYS[i][0], width_cm: 135, size: [W, H], draw: plaque(title, years, colors, art, KEYS[i][0])}));
+// Sahibin qaydası (2026-12-25): zalın girişində həmişə bu iki lövhə durur, qalanlar tarix sırası ilə gəlir.
+const LEAD = ["heydar", "ilham"], rank = work => (LEAD.indexOf(work.key) + 1) || LEAD.length + 1;
+export const historyWorks = people.map(([title, years, role, description, colors, art], i) => ({key: KEYS[i][0], wiki: KEYS[i][1], title, years, role, description, photo: KEYS[i][0], width_cm: 135, size: [W, H], draw: plaque(title, years, colors, art, KEYS[i][0])})).sort((a, b) => rank(a) - rank(b));
