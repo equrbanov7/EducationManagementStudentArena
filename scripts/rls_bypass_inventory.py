@@ -88,6 +88,12 @@ CATEGORY_RULES = (
         "idarə əmri (--org + superadmin --actor; yalnız əlavə, dry-run defolt, idempotent)",
     ),
     ("apps/exams/", "C", "imtahan mərkəzi / müəllim cross-org əməli"),
+    # 2026-12-25: laboratoriya yarışında saxta xalın ləğvi — iştirakçı id-si ilə, defolt sınaq, auditli.
+    (
+        "apps/labs/management/commands/lab_race_void.py",
+        "C",
+        "idarə əmri (dəqiq iştirakçı id-si + səbəb; dry-run defolt, iştirakçının öz təşkilatında auditli)",
+    ),
     # 2026-10-23: aktivləşdirmə bildirişi — alıcılar sabit RİM rolları + aktivləşdirənin ÖZ təşkilatı, sətir qayıtmır.
     ("apps/accounts/services/rim/activation.py", "A", "recipient-scoped bildiriş (RİM rolları, öz təşkilat)"),
     ("apps/accounts/services/view_as.py", "C", "view-as (hədəf yoxlaması ilə)"),
