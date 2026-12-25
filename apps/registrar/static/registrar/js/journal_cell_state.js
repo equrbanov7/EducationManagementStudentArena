@@ -150,7 +150,10 @@
         return field;
     }
 
+    // Midterm xanasında BOŞ göndəriş də yazıdır (server balı SİLİR) — `-` kimi yadda qalır (2026-12-25): cavabı itəndən
+    // sonra yazılan bal toqquşma sayılırdı, əvvəlki bala qayıdış isə heç getmirdi. Dərs xanasında boş dəyər yazılmır.
     function rememberSent(select, sentValue) {
+        if (!sentValue && select.matches("select[data-jd-kscore]")) sentValue = EMPTY;
         if (!sentValue) return;
         var field = sentField(select, true);
         if (!field) return;
@@ -169,7 +172,7 @@
         var field = sentField(select, false);
         var now = value(select);
         return !!field && field.value.split(";").some(function (item) {
-            return item && item !== now;
+            return item && (item === EMPTY ? "" : item) !== now;
         });
     }
 

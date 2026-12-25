@@ -11,7 +11,12 @@ const SHEET = "1800000000000";
 const BOX =
     '<div data-jd-sheet-moved hidden><div role="alertdialog" aria-modal="true"><button type="button" data-jd-sheet-moved-reload>go</button></div></div>';
 const sheetGrid = (cells) => grid(cells).replace("<table>", `<input type="hidden" name="sheet_ms" value="${SHEET}" data-jd-autosave-extra><table>`);
-const moved = () => fail(409, { ok: false, code: "moved", message: "elsewhere", server_now_ms: 1 });
+// Serverin əsl cavabı (journal_sheet.py): xanalar «Yazılmamış qeydlər»dədir, amma `safe` YOXDUR — seyf də saxlayır.
+const moved = (cells = ["L1__E1"]) =>
+    fail(409, {
+        ok: false, code: "moved", message: "elsewhere", server_now_ms: 1, safe: false, unwritten_cells: cells,
+        unwritten_notes: Object.fromEntries(cells.map((key) => [key, "elsewhere"])), unkept_cells: [], uncleared_cells: [],
+    });
 
 function page(options = {}) {
     const p = open({ extra: BOX, scripts: [...ALL, "journal_sheet_moved.js"], ...options });
@@ -39,7 +44,7 @@ test("the overlay appears on `moved`, the page becomes inert and the button relo
 
     p.button.click();
     assert.equal(p.reloads.n, 1);
-    assert.equal(p.button.disabled, true);
+    assert.equal(p.button.disabled, false, "never a dead end");
     p.tick(60000);
     assert.equal(p.reloads.n, 1, "the automatic reload does not fire a second time");
 });
@@ -116,4 +121,77 @@ test("the vault sends the sheet only for the journal open on this page and repor
     await c.settle();
     assert.equal(c.box.hidden, true);
     assert.deepEqual(c.kept(), []);
+});
+
+// Əsl yenilənmə kimi: brauzer əvvəl `beforeunload` verir; işləyicilərdən biri ləğv etsə «Səhifəni tərk edirsiniz?» çıxır
+// və (müəllim «qal» desə) səhifə yerində qalır. `api.reload` burada kəsilmir — bütün jurnal skriptləri iştirak edir.
+function realReload(p) {
+    const seen = { prompts: 0, reloads: 0 };
+    p.w.EMSJournalSheetMoved.reload = () => {
+        if (p.fire("beforeunload").defaultPrevented) seen.prompts += 1;
+        else seen.reloads += 1;
+    };
+    return seen;
+}
+
+test("the reload of a moved page is not stopped by the native leave prompt — the cells are in the vault", async () => {
+    const p = page({ body: sheetGrid(cell("E1") + cell("E2")) });
+    const seen = realReload(p);
+    p.choose(0, "qb");
+    p.tick(900);
+    p.calls[0].reject(moved());
+    await p.settle();
+    assert.equal(p.fire("beforeunload").defaultPrevented, false, "moved: values are kept, leaving is safe");
+    p.tick(8000);
+    assert.deepEqual(seen, { prompts: 0, reloads: 1 }, "automatic reload");
+    assert.equal(p.beacons.length, 0, "the stale page sends no exit beacon");
+    assert.deepEqual(p.kept(), ["L1__E1=absent|"]);
+
+    // Yazı dayanıb, amma səhifə «moved» DEYİL (məs. jurnal bağlıdır) — sual əvvəlki kimi çıxır.
+    const q = page({ body: sheetGrid(cell("E1")) });
+    q.choose(0, "qb");
+    q.tick(900);
+    q.calls[0].reject(fail(409, { ok: false, code: "locked", message: "closed" }));
+    await q.settle();
+    assert.equal(q.fire("beforeunload").defaultPrevented, true);
+});
+
+test("when the vault could not keep the cells the prompt stays, and cancelling it is not a dead end", async () => {
+    const p = page({ body: sheetGrid(cell("E1")), throwing: true });
+    const seen = realReload(p);
+    p.choose(0, "qb");
+    p.tick(900);
+    p.calls[0].reject(moved());
+    await p.settle();
+    assert.equal(p.box.hidden, false);
+    p.button.click();
+    assert.deepEqual(seen, { prompts: 1, reloads: 0 }, "values exist only in this page — the browser asks");
+    assert.equal(p.button.disabled, false, "the teacher stayed: the button still works");
+    p.button.click();
+    assert.equal(seen.prompts, 2);
+    p.tick(60000);
+    assert.equal(seen.prompts, 2, "no automatic nagging after the teacher's own choice");
+});
+
+test("the browser id is stable, stamped into the forms and sent with autosave and the vault", async () => {
+    const place = '<input type="hidden" name="sheet_place" value="" data-jd-autosave-extra data-jd-sheet-place>';
+    const body = sheetGrid(cell("E1")).replace("<table>", place + "<table>");
+    const p = page({ body });
+    const id = p.w.localStorage.getItem("jdPlace");
+    assert.match(id, /^[a-z0-9]{20}$/);
+    assert.equal(p.w.document.querySelector("[data-jd-sheet-place]").value, id);
+    p.choose(0, "qb");
+    p.tick(900);
+    assert.equal(p.calls[0].f.sheet_place, id);
+    p.calls[0].reject(new TypeError("net"));
+    await p.settle();
+
+    const q = page({ body: `<form method="post"><input type="hidden" name="sheet_ms" value="${SHEET}">${place}</form>`, store: p.dump() });
+    assert.equal(q.w.localStorage.getItem("jdPlace"), id, "the next page of this browser is the same place");
+    q.tick(130000);
+    assert.equal(q.calls[0].f.sheet_place, id);
+    assert.equal(q.calls[0].f.sheet_ms, SHEET);
+
+    const blocked = page({ body, throwing: true });
+    assert.equal(blocked.w.document.querySelector("[data-jd-sheet-place]").value, "", "no storage — the sheet rule alone applies");
 });

@@ -140111,3 +140111,15 @@ msgstr "Sayfayı kapatmayın: kayıt otomatik olarak yeniden gönderilecek."
 msgctxt "registrar.journal_unwritten"
 msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
 msgstr "Kaydın değiştirilmesi gerekiyorsa RİM'e başvuru gönderin."
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə açılıb"
+msgstr "Jurnal başka bir yerde açıldı"
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin; yazdığınız qeydlər itmir, səhifə yenilənəndə özü göndəriləcək."
+msgstr "Jurnal başka bir yerde (başka bilgisayar, telefon veya tarayıcıda) açıldı ve orada yazıldı. Bu sayfa eski — yenileyin; yazdığınız kayıtlar kaybolmaz, sayfa yenilenince kendiliğinden gönderilir."
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb, ona görə bu göndəriş yazılmadı. Səhifə yeniləndi: yazdığınız qeydlər formaya qaytarılır — yoxlayın və «Yadda saxla» düyməsini basın."
+msgstr "Jurnal başka bir yerde (başka bilgisayar, telefon veya tarayıcıda) açıldı ve orada yazıldı; bu nedenle bu gönderim kaydedilmedi. Sayfa yenilendi: yazdığınız kayıtlar forma geri getirilir — kontrol edip «Kaydet» düğmesine basın."

@@ -141099,3 +141099,15 @@ msgstr "Do not close the page: the entry will be sent again automatically."
 msgctxt "registrar.journal_unwritten"
 msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
 msgstr "If the entry needs to be changed, send a request to RİM."
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə açılıb"
+msgstr "The journal was opened elsewhere"
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin; yazdığınız qeydlər itmir, səhifə yenilənəndə özü göndəriləcək."
+msgstr "The journal was opened elsewhere (another computer, phone or browser) and written there. This page is out of date — reload it; the entries you made are not lost and will be sent automatically once the page reloads."
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb, ona görə bu göndəriş yazılmadı. Səhifə yeniləndi: yazdığınız qeydlər formaya qaytarılır — yoxlayın və «Yadda saxla» düyməsini basın."
+msgstr "The journal was opened elsewhere (another computer, phone or browser) and written there, so this submission was not saved. The page has been reloaded: the entries you made are put back into the form — check them and press “Save”."

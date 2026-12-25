@@ -34,11 +34,17 @@ _ADVICE = {
 def reason_text(code, text="") -> str:
     if code in _REASONS and (code != "locked" or not text):
         return str(_REASONS[code])
+    if code == "moved":  # journal_sheet: köhnə səhifədən göndəriş — qeyd səhifə yenilənəndə özü göndərilir
+        return pgettext("registrar.journal_sheet", "Jurnal başqa yerdə açılıb")
     return text or pgettext(_CTX, "Qayda ilə yazılmayıb")
 
 
 def note(code, text="") -> str:
     """«Niyə yazılmayıb. Nə etməli.» — bir sətir mətn."""
+    if code == "moved":
+        from . import journal_sheet
+
+        return text or journal_sheet.message()
     advice = _ADVICE.get(code) or pgettext(_CTX, "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin.")
     return f"{reason_text(code, text).rstrip(' .')}. {advice}"
 

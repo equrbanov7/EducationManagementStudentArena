@@ -4,6 +4,7 @@ Forma bir tələbənin mövzu + bal + tarixini birlikdə yazır. Səhifə hər t
 ``cwseen__<qeydiyyat>`` sahəsində aparır (:func:`version`; qeyd yox idisə boş):
 
 * qeyd arada başqa vərəqdə dəyişibsə — yazılmır, cari dəyər göstərilir (göndərilən onsuz da bazadadırsa — uğur);
+* ``cwseen__`` sahəsi gəlməyibsə (köhnə açıq vərəq) — yalnız boş sahələr doldurulur, dolu dəyər əvəz olunmur;
 * bal / tarix boşdursa mövcud dəyər yalnız forma həmin tələbənin qeydi ilə dolubsa silinir (``cw_filled``,
   ``journal_coursework.js``); əks halda saxlanılır və istifadəçiyə deyilir.
 """
@@ -56,6 +57,12 @@ def _date(raw):
     return value
 
 
+def _replaces(work, topic, value, submitted) -> bool:
+    """Göndərilən dolu sahələrdən hər hansı biri bazadakı DOLU, lakin fərqli dəyərin yerinə keçərdimi."""
+    pairs = ((work.topic or None, topic or None), (work.score, value), (work.submitted_on, submitted))
+    return any(stored is not None and sent is not None and stored != sent for stored, sent in pairs)
+
+
 def describe(work) -> str:
     """Toqquşma mesajı üçün cari dəyər: «Mövzu, 80, 12.10.2026»."""
     parts = [work.topic or "—", grade_audit.score_repr(work.score)]
@@ -66,7 +73,8 @@ def describe(work) -> str:
 
 @transaction.atomic
 def save(*, enrollment, topic, score, date, by_user, seen=None, filled=False) -> tuple[str, str]:
-    """Bir tələbənin kurs işi → ``(nəticə, cari dəyərin mətni)``. ``seen=None`` — köhnə açıq qalmış vərəq."""
+    """Bir tələbənin kurs işi → ``(nəticə, cari dəyərin mətni)``. ``seen=None`` — gördüyünü deməyən
+    göndəriş: yalnız boş sahəni doldurur, dolu dəyəri əvəz etmir."""
     from . import journal_extras
     from .gradebook import journal_is_locked
 
@@ -88,6 +96,14 @@ def save(*, enrollment, topic, score, date, by_user, seen=None, filled=False) ->
             return SAVED, ""  # cavabı itən göndərişin təkrarı — onsuz da bazadadır
         if seen is not None and seen != version(work):
             return CONFLICT, describe(work)
+        if seen is None:
+            # Gördüyünü deməyən göndəriş (köhnə vərəq, gecikmiş sorğu) yalnız BOŞ sahəni doldurur — bazadakı mövzunu,
+            # balı və ya tarixi başqa dəyərlə əvəz etmir (sahib 2026-12-25).
+            if _replaces(work, topic, value, submitted):
+                return CONFLICT, describe(work)
+            merged = (topic or work.topic, work.score if value is None else value, submitted or work.submitted_on)
+            if merged == (work.topic, work.score, work.submitted_on):
+                return SAVED, ""  # yazılacaq yeni heç nə yoxdur — göndərilənlər onsuz da bazadadır
         if not (filled and seen):
             kept = (value is None and work.score is not None) or (submitted is None and work.submitted_on is not None)
             value = work.score if value is None else value

@@ -141321,3 +141321,15 @@ msgstr "Не закрывайте страницу: отметка будет о
 msgctxt "registrar.journal_unwritten"
 msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
 msgstr "Если отметку нужно изменить, отправьте обращение в RİM."
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə açılıb"
+msgstr "Журнал открыт в другом месте"
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin; yazdığınız qeydlər itmir, səhifə yenilənəndə özü göndəriləcək."
+msgstr "Журнал открыт в другом месте (на другом компьютере, телефоне или в другом браузере), и там внесены записи. Эта страница устарела — обновите её; ваши отметки не потеряны и будут отправлены автоматически после обновления."
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb, ona görə bu göndəriş yazılmadı. Səhifə yeniləndi: yazdığınız qeydlər formaya qaytarılır — yoxlayın və «Yadda saxla» düyməsini basın."
+msgstr "Журнал открыт в другом месте (на другом компьютере, телефоне или в другом браузере), и там внесены записи, поэтому эта отправка не сохранена. Страница обновлена: ваши отметки возвращаются в форму — проверьте их и нажмите «Сохранить»."

@@ -14,6 +14,8 @@ Qayda (davamiyyət/bal grid-inin ``orig__``/``origsent__`` qaydası ilə eyni m�
 * Bazadakı bal gördüyümdən və ``korigsent__``-dəki (cavabı itmiş) öz göndərişlərimdən fərqlidirsə xana YAZILMIR
   (``conflict``); göndərilən dəyər onsuz da bazadadırsa (cavabı itən sorğunun təkrarı) — uğur (``unchanged``).
 * Boş dəyər balı yalnız vərəq həmin xanada DOLU dəyər görübsə silir.
+* Cavabı itmiş BOŞ göndəriş (balın silinməsi) ``korigsent__``-də ``-`` kimi gəlir (2026-12-25): bazada bal yoxdursa bu,
+  vərəqin öz silməsidir — ondan sonra yazılan bal toqquşma sayılmır, əvvəlki bala qayıdış da yazılır.
 * ``korig__`` gəlməyibsə (köhnə açıq qalmış vərəq, API): yalnız boş xanaya yeni bal yazılır.
 """
 
@@ -27,6 +29,7 @@ from .journal_mark_version import conflict_message, stale, timing
 
 FIELD_PREFIX = "korig__"
 SENT_PREFIX = "korigsent__"
+SENT_EMPTY = "-"  # ``korigsent__``-də «boş göndərmişəm» (journal_cell_state.js ``EMPTY``)
 OK, UNCHANGED, CONFLICT = "ok", "unchanged", "conflict"
 
 
@@ -59,6 +62,8 @@ def matches_any(score, expected, sent="") -> bool:
     if _same(expected, score):
         return True
     candidates = [part.strip() for part in str(sent or "").split(";")[:SENT_LIMIT]]
+    if score is None:
+        return SENT_EMPTY in candidates  # öz silməmiz çatıb, cavabı itib
     return any(part and _same(part, score) for part in candidates)
 
 
@@ -78,6 +83,10 @@ def verdict(entry, score) -> str:
     if _same_text(raw, expected) and sent and not _same(raw, score) and matches_any(score, expected, sent):
         return OK  # öz cavabı itmiş yazımız bazadadır, müəllim isə əvvəlki dəyərə qaytarıb (sahib 2026-12-23)
     if _same_text(raw, expected):
+        if sent.strip() and not _same(raw, score) and _parse(None if raw is None else str(raw)) is not None:
+            # Cavabsız göndərişdən sonra müəllim gördüyü BALA qayıdıb, bazada isə nə o, nə öz göndərişidir (başqa
+            # cihaz yazıb): «dəyişməyib» demək ekrandakı balı yazılmış göstərərdi (2026-12-25).
+            return CONFLICT
         return UNCHANGED  # bu vərəqdə toxunulmayıb (gördüyüm boş idisə boş dəyər heç nə silmir)
     if matches_any(score, expected, entry.get("expected_sent")):
         return OK

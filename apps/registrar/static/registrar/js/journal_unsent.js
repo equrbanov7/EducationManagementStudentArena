@@ -253,11 +253,11 @@
         write(entry.key, now);
     }
 
-    // Bu səhifədə AÇIQ olan jurnalın vərəqi (journal_sheet.py: jurnal bir yerdən yazılır). Başqa jurnalın yetim xanaları
-    // vərəqsiz gedir — bu səhifə həmin jurnalın səhifəsi deyil, orada əvvəlki kimi `orig__` yoxlaması işləyir.
-    function sheet(off) {
+    // Bu səhifədə AÇIQ olan jurnalın vərəqi və brauzer nişanı (journal_sheet.py: jurnal bir yerdən yazılır). Başqa
+    // jurnalın yetim xanaları vərəqsiz gedir — bu səhifə həmin jurnalın səhifəsi deyil, orada `orig__` yoxlaması işləyir.
+    function sheet(off, name) {
         var page = document.querySelector(".jd-page[data-offering-id]");
-        var field = page && page.getAttribute("data-offering-id") === off ? page.querySelector("input[name='sheet_ms']") : null;
+        var field = page && page.getAttribute("data-offering-id") === off ? page.querySelector("input[name='" + name + "']") : null;
         return field ? field.value : "";
     }
 
@@ -269,7 +269,9 @@
         body.append("autosave", "1");
         body.append("page_user", user());
         body.append("until_ms", String(serverNow() + TIMEOUT_MS)); // gec çatan göndəriş yazılmasın (journal_autosave.py)
-        if (sheet(entries[0].off)) body.append("sheet_ms", sheet(entries[0].off));
+        ["sheet_ms", "sheet_place"].forEach(function (name) {
+            if (sheet(entries[0].off, name)) body.append(name, sheet(entries[0].off, name));
+        });
         Object.keys(extra || {}).forEach(function (name) {
             body.append(name, extra[name]);
         });

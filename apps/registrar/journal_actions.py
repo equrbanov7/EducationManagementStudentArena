@@ -395,15 +395,15 @@ def kollokvium_save(request, offering_id):
     from apps.registrar import language_business_grading
 
     offering = _offering_or_404(request, offering_id)
-    # Sahib 2026-12-25: jurnal başqa yerdə yazılıb — köhnə səhifə yazmır, «Yazılmamış qeydlər»ə də düşmür. Başqa hesabın
-    # / vaxtı keçmiş göndəriş növbəni götürmür (``denial`` əvvəl).
-    denied = journal_autosave.denial(request) or journal_sheet.gate(
-        request, offering, back=_back(offering, "kollokvium").url
-    )
-    if denied is not None:
-        return denied
+    # Sahib 2026-12-25: jurnal başqa yerdə yazılıb — köhnə səhifə yazmır; xanalar «Yazılmamış qeydlər»də və brauzer
+    # seyfində qalır. Başqa hesabın / vaxtı keçmiş göndəriş növbəni götürmür (``denial`` əvvəl).
+    moved = None
+    if journal_autosave.denial(request) is None:
+        moved = journal_sheet.gate(request, offering, back=_back(offering, "kollokvium").url)
     if (denied := journal_unwritten.midterm_gate(request, offering)) is not None:
         return denied  # hesab dəyişib; əks halda yazılmayan ballar serverdə saxlanır (sahib 2026-12-23)
+    if moved is not None:
+        return journal_sheet.refused(moved)
     spec = interim_assessment.spec_for_offering(offering)
     title = spec.title
     blocked = _corrector_direct_write_blocked(request, offering, "kollokvium")

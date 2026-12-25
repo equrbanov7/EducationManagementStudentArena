@@ -150,7 +150,7 @@
         var orig = C.orig(select);
         var seen = String(entry.f[orig.name] || "");
         var sent = String(entry.f[orig.name.replace("orig__", "origsent__")] || "").split(";");
-        if (orig.value !== seen && (!orig.value || sent.indexOf(orig.value) < 0)) return false;
+        if (orig.value !== seen && (orig.value ? sent.indexOf(orig.value) < 0 : sent.indexOf("-") < 0)) return false; // «-» = cavabı itən öz silməyim (Midterm)
         var target = C.selectValue(select, entry.v);
         var known = Array.prototype.some.call(select.options, function (option) {
             return option.value === target;

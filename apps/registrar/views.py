@@ -166,10 +166,10 @@ def journal_detail(request, offering_id):
         if action == "save_marks":
             from . import journal_sheet
 
-            # Jurnal başqa yerdə yazılıb — köhnə səhifə yazmır və «Yazılmamış qeydlər»ə düşmür (sahib 2026-12-25).
-            if (denied := journal_sheet.gate(request, offering)) is not None:
-                return denied
+            moved = journal_sheet.gate(request, offering)  # jurnal başqa yerdə yazılıb — köhnə səhifə yazmır
             journal_unwritten.watch(request, offering, "mark")  # yazılmayan hər xana serverdə də qalsın (2026-12-23)
+            if moved is not None:
+                return journal_sheet.refused(moved)
         if not is_direct_editor:
             raise Http404
         if (denied := _share_guard.detail_post_guard(request, offering)) is not None:
