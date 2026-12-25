@@ -148,7 +148,7 @@ test("qayda: istifadəçi mətni HTML kimi yazılmır, native select və xarici 
     for (const file of FILES) {
         const code = fs.readFileSync(path.join(DIR, file), "utf8");
         // Şəkillərin mənbə keçidləri (photos.js) istisnadır: onlar yalnız keçiddir, şəkil öz serverimizdən gəlir.
-        const own = file === "photos.js" ? code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\//g, "") : code;
+        const own = file === "photos.js" ? code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\/|https:\/\/wcu\.edu\.az\//g, "") : code;
         assert.doesNotMatch(own, /innerHTML|insertAdjacentHTML|\beval\(|https?:\/\/|"select"/, file);
         assert.ok(code.split("\n").length <= 600, file);
     }
@@ -162,6 +162,8 @@ test("portretlər: hər açarın faylı, mənbəyi və lisenziyası var; artıq 
     assert.deepEqual(fs.readdirSync(path.join(DIR, "portraits")).sort(), photoKeys.map(k => `${k}.webp`).sort());
     for (const key of photoKeys) {
         const c = creditOf(key);
+        // Universitetin şəhidləri: şəkil universitetin öz plakatındandır, keçid universitetin səhifəsinədir.
+        if (key.startsWith("wcu")) { assert.ok(c.text && c.license && c.url.startsWith("https://wcu.edu.az/") && c.label, key); continue; }
         assert.ok(c.text && c.license && c.url.startsWith("https://commons.wikimedia.org/wiki/File:"), key);
         if (c.license.startsWith("CC")) assert.ok(c.licenseUrl, key);
     }

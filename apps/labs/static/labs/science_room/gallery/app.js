@@ -191,7 +191,7 @@ export function mountGallery(ctx) {
             STATUS[work.status] ? el(`p.gx-state.is-${work.status}`, {}, STATUS[work.status], work.review_note ? `: ${work.review_note}` : "") : "",
             el("h3", {}, work.title), work.role ? el("p.gx-who", {}, [work.role, work.years].join(" · ")) : "", work.embed ? el("button.gx-btn.is-primary", {onclick: () => play(work)}, "▶ Videoya bax") : "", work.description ? el("p.gx-text", {}, work.description) : "",
             work.wiki ? el("p.gx-credit", {}, "Mənbə: ", link(wikiUrl(work.wiki), "Vikipediya")) : "",
-            credit ? el("p.gx-credit", {}, `Şəkil: ${credit.text}`, ...(credit.url ? [". Lisenziya: ", credit.licenseUrl ? link(credit.licenseUrl, credit.license) : credit.license, ". ", link(credit.url, "Wikimedia Commons")] : [])) : "",
+            credit ? el("p.gx-credit", {}, `Şəkil: ${credit.text}`, ...(credit.url ? [". Lisenziya: ", credit.licenseUrl ? link(credit.licenseUrl, credit.license) : credit.license, ". ", link(credit.url, credit.label || "Wikimedia Commons")] : [])) : "",
             el("dl", {}, facts.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))])),
             hunt.active() ? el("button.gx-btn.is-primary", {onclick: () => hunt.search(index)}, "Butanı burada axtar") : "",
             el("button.gx-btn", {onclick: () => zoom(work)}, "Böyüt və detallara bax"), extras.section(work, managed),

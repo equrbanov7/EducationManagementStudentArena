@@ -1,7 +1,10 @@
 // Hazır sərgilərin portretləri: Wikimedia Commons-dan götürülmüş açıq lisenziyalı şəkillər (kəsilib, ölçüsü dəyişib).
 // Şəkli dəyişmək üçün: portraits/<açar>.webp faylını əvəz edin və buradakı mənbə sətrini yeniləyin.
 const COMMONS = "https://commons.wikimedia.org/wiki/File:", PD = "ictimai mülkiyyət", SA = "CC BY-SA 4.0", SA3 = "CC BY-SA 3.0", BY = "CC BY 4.0";
+// Universitetin şəhidləri: portretlər Qərbi Kaspi Universitetinin hazırladığı xatirə plakatlarından kəsilib; keçid universitetin öz səhifəsinədir.
+const WCU = "https://wcu.edu.az/az/page/our-heroes-of-the-patriotic-war", OWN = "universitetin öz materialı", POSTER = "Qərbi Kaspi Universitetinin xatirə plakatından";
 const PHOTOS = {
+    wcuroyad: [POSTER, OWN, WCU], wcualirza: [POSTER, OWN, WCU], wcupervin: [POSTER, OWN, WCU], wcuilkin: [POSTER, OWN, WCU], wcucelal: [POSTER, OWN, WCU],
     mehseti: ["Sultan Səncər və Məhsəti, əlyazma miniatürü, 1552", PD, "Soltan_Sanjar_surprises_his_beloved_entertaining_Mahsati_in_his_tent.jpg"],
     nizami: ["Nizami oğlu Məhəmmədə nəsihət verir, Behzada aid edilən miniatür, 1482", PD, "Nezami_(detail)_Addressing_his_Son_Mohammad._Attributed_to_Behzad,_Leyli_and_Majnun_(Nizami_Ganjavi)_1482.jpg"],
     tusi: ["İran poçt markası, ölümünün 700 illiyinə", PD, "Nasir_al-Din_Tusi.jpg"],
@@ -47,11 +50,12 @@ export const photoKeys = Object.keys(PHOTOS);
 export const photoOf = key => replaced.get(key)?.image || loaded.get(key) || null;
 /** Hansı şəkil göstərilir (kətan keşi üçün); şəkil yoxdursa boş sətir. */
 export const photoVersion = key => replaced.get(key)?.id || (loaded.has(key) ? "foto" : "");
-/** Şəklin mənbəyi: mətn, lisenziya və Commons səhifəsi (yüklənmiş şəkildə yalnız mətn). */
+/** Şəklin mənbəyi: mətn, lisenziya və mənbə səhifəsi (Commons və ya universitetin səhifəsi) (yüklənmiş şəkildə yalnız mətn). */
 export function creditOf(key) {
     const own = replaced.get(key), row = PHOTOS[key];
     if (own) return own.source ? {text: own.source, license: "", licenseUrl: "", url: ""} : null;
-    return row ? {text: row[0], license: row[1], licenseUrl: LICENSE[row[1]] || "", url: COMMONS + encodeURIComponent(row[2])} : null;
+    if (row?.[2] === WCU) return {text: row[0], license: row[1], licenseUrl: "", url: WCU, label: "universitetin səhifəsi"};
+    return row ? {text: row[0], license: row[1], licenseUrl: LICENSE[row[1]] || "", url: COMMONS + encodeURIComponent(row[2]), label: "Wikimedia Commons"} : null;
 }
 /** Şəkli çərçivəni dolduracaq qədər kəsib çəkir (üz yuxarıda qalsın deyə artıq hissə əsasən altdan gedir). */
 export function drawCover(g, image, x, y, w, h) {
