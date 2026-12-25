@@ -21,7 +21,7 @@
         var tree = q("[data-tree]"), canvas = q("[data-ornaments]"), form = q("[data-form]");
         var feedback = q("[data-feedback]"), submit = q("[data-submit]"), removeBtn = q("[data-remove]");
         var wish = q("[data-wish]"), spotStatus = q("[data-spot-status]"), starBtn = q("[data-star-button]");
-        var readOnly = root.dataset.viewAs === "1";
+        var tip = q("[data-tip]"), readOnly = root.dataset.viewAs === "1";
         // Qaralama: formada seçilən, hələ saxlanmamış oyuncaq. Yer seçilməyibsə x/y boşdur.
         var draft = {kind: null, color: null, x: null, y: null}, busy = false;
 
@@ -32,6 +32,16 @@
         function fail(text) {
             feedback.textContent = text || "";
             feedback.hidden = !text;
+        }
+
+        /* Oyuncağı kimin asdığını hamı görür: siçan üstünə gələndə, toxunanda və ox düymələri ilə üstündən keçəndə. */
+        function showName(x, y) {
+            var item = Y.find(state, x, y);
+            Y.label(tree, tip, item, item && (item[4] ? fill(t.hungBy, {name: item[4]}) : t.hungByNobody));
+        }
+        function spotOf(event) {
+            var box = tree.getBoundingClientRect();
+            return [((event.clientX - box.left) / box.width) * GRID, ((event.clientY - box.top) / box.height) * GRID];
         }
 
         function syncDraft() {
@@ -111,9 +121,17 @@
         }
 
         tree.addEventListener("click", function (event) {
-            if (readOnly) return;
-            var box = tree.getBoundingClientRect();
-            place(((event.clientX - box.left) / box.width) * GRID, ((event.clientY - box.top) / box.height) * GRID);
+            var at = spotOf(event);
+            showName(at[0], at[1]);
+            if (!readOnly) place(at[0], at[1]);
+        });
+        tree.addEventListener("pointermove", function (event) {
+            if (event.pointerType === "touch") return;
+            var at = spotOf(event);
+            showName(at[0], at[1]);
+        });
+        tree.addEventListener("pointerleave", function (event) {
+            if (event.pointerType !== "touch") tip.hidden = true;
         });
         tree.addEventListener("keydown", function (event) {
             var moves = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
@@ -123,6 +141,7 @@
             if (draft.x === null) return randomSpot();
             var step = event.shiftKey ? 40 : 10;
             place(draft.x + move[0] * step, draft.y + move[1] * step, true);
+            showName(draft.x, draft.y);
         });
         q("[data-random]").addEventListener("click", function () {
             if (readOnly) return;

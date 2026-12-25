@@ -80,19 +80,26 @@ def _star(organization, season) -> dict | None:
 
 
 def scene(organization, season, limit=SCENE_LIMIT) -> dict:
-    """``{"items": [[x, y, növ, rəng], …], "total": n, "star": {...} | None}`` — arzu və ad YOXDUR; qısa keşlənir."""
+    """``{"items": [[x, y, növ, rəng, ad], …], "total": n, "star": {...} | None}`` — ən yenisi əvvəldə; qısa keşlənir.
+
+    Oyuncağı kimin asdığını HAMI görür (sahib 2026-12-25). Arzu burada YOXDUR — onu yalnız müəllif və RİM rəhbəri oxuyur.
+    """
     key = _scene_key(organization, season, limit)
     data = cache.get(key)
     if data is None:
         rows = YolkaOrnament.objects.filter(organization=organization, season=season)
         kinds = {name: index for index, name in enumerate(rules.KINDS)}
         colors = {name: index for index, name in enumerate(rules.COLORS)}
+        fields = ("x", "y", "kind", "color", "user__first_name", "user__last_name")
+        found = list(rows.order_by("-created_at").values_list(*fields)[:limit])
         items = [
-            [x, y, kinds[kind], colors[color]]
-            for x, y, kind, color in rows.order_by("-created_at").values_list("x", "y", "kind", "color")[:limit]
+            [x, y, kinds[kind], colors[color], f"{first} {last}".strip()]
+            for x, y, kind, color, first, last in found
             if kind in kinds and color in colors
         ]
-        data = {"items": items, "total": rows.count(), "star": _star(organization, season)}
+        # Hamısı sığıbsa say məlumdur — ana səhifədə artıq sorğu getmir.
+        total = len(found) if len(found) < limit else rows.count()
+        data = {"items": items, "total": total, "star": _star(organization, season)}
         cache.set(key, data, SCENE_TTL)
     return data
 

@@ -140556,3 +140556,19 @@ msgstr "Əvvəlcə yolkada yer seçin: budağa toxunun."
 msgctxt "labs.yolka"
 msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
 msgstr "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur."
+msgstr "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur."
+
+msgctxt "labs.yolka"
+msgid "Asdı: {name}"
+msgstr "Asdı: {name}"
+
+msgctxt "labs.yolka"
+msgid "Asanın adı qeyd olunmayıb"
+msgstr "Asanın adı qeyd olunmayıb"
+
+msgctxt "labs.yolka"
+msgid "Son oyuncağı asdı: %(name)s"
+msgstr "Son oyuncağı asdı: %(name)s"

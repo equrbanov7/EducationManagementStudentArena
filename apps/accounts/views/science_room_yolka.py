@@ -46,7 +46,7 @@ def _limited(request) -> JsonResponse | None:
 
 
 def state(request, organization, season) -> dict:
-    """Brauzerə gedən vəziyyət. Başqalarının arzusu və kimin nə asdığı burada YOXDUR."""
+    """Brauzerə gedən vəziyyət. Oyuncağı kimin asdığını hamı görür; başqalarının arzusu burada YOXDUR."""
     person = service.profile(request.user, organization)
     scene = service.scene(organization, season)
     average = person["average"]

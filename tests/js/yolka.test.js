@@ -58,8 +58,8 @@ function pageHtml(state, wishes) {
     return (
         '<main data-yolka data-hang-url="/hang/" data-remove-url="/remove/" data-star-url="/star/" data-wishes-url="/wishes/" data-view-as="">' +
         '<script id="yolka-state" type="application/json">' + JSON.stringify({...state, geometry: GEO}) + "</script>" +
-        '<script id="yolka-i18n" type="application/json">{"pickSpot":"yer seçin","pickKind":"növ seçin","hang":"as","save":"saxla","hung":"asıldı","total":"{count} oyuncaq","mineYes":"var","mineNo":"yox","spot":"seçildi","wishesCount":"{count} arzu","pageOf":"{page}/{pages}"}</script>' +
-        '<canvas data-snow-back></canvas><div data-tree tabindex="0"><g data-yolka-star></g><canvas data-ornaments></canvas></div><canvas data-snow-front></canvas>' +
+        '<script id="yolka-i18n" type="application/json">{"pickSpot":"yer seçin","pickKind":"növ seçin","hang":"as","save":"saxla","hung":"asıldı","total":"{count} oyuncaq","mineYes":"var","mineNo":"yox","spot":"seçildi","hungBy":"Asdı: {name}","hungByNobody":"adsız","wishesCount":"{count} arzu","pageOf":"{page}/{pages}"}</script>' +
+        '<canvas data-snow-back></canvas><div data-tree tabindex="0"><g data-yolka-star></g><canvas data-ornaments></canvas><span data-tip hidden></span></div><canvas data-snow-front></canvas>' +
         "<p data-total></p><p data-mine-status></p>" +
         "<form data-form>" + radio("kind", "ball", 0) + radio("kind", "crystal", 7, " disabled") + radio("color", "red", 0) + radio("color", "blue", 2) +
         '<button type="button" data-random>r</button><span data-spot-status></span><textarea data-wish></textarea>' +
@@ -118,4 +118,20 @@ test("arzular siyahısı mətn kimi yazılır (HTML kimi yox)", async () => {
     assert.equal($(".yk-wish-text").textContent, evil);
     assert.equal(d.window.hacked, undefined);
     assert.equal($("[data-wishes-count]").textContent, "1 arzu");
+});
+
+test("oyuncağın üstünə gələndə asanın adı mətn kimi görünür, kənarda gizlənir", async () => {
+    const name = "Aysel <b>Məmmədova</b>";
+    const {d, $} = await openPage({...EMPTY, items: [[500, 300, 0, 0, name], [500, 700, 0, 0, ""]], total: 2}, {respond: () => ({})});
+    const tree = $("[data-tree]"), tip = $("[data-tip]");
+    tree.getBoundingClientRect = () => ({left: 0, top: 0, width: 1000, height: 1000});
+    const at = (type, x, y) => tree.dispatchEvent(new d.window.MouseEvent(type, {clientX: x, clientY: y, bubbles: true}));
+    at("pointermove", 505, 304);
+    assert.equal(tip.hidden, false);
+    assert.equal(tip.textContent, "Asdı: " + name);
+    assert.equal(tip.querySelector("b"), null);
+    at("pointermove", 700, 900);
+    assert.equal(tip.hidden, true);
+    at("click", 500, 700);
+    assert.equal(tip.textContent, "adsız");
 });

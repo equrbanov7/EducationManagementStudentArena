@@ -43,7 +43,8 @@ def _teaser(context) -> dict | None:
         "has_mine": own is not None,
         "star_lit": scene["star"] is not None,
         "art": rules.tree_art(),
-        # Brauzerə gedən: yer, növ, rəng. Arzu və ad YOXDUR.
+        "last_name": scene["items"][0][4] if scene["items"] else "",
+        # Brauzerə gedən: yer, növ, rəng və asanın adı. Arzu YOXDUR.
         "scene": {"items": scene["items"], "total": scene["total"], "mine": own},
     }
 

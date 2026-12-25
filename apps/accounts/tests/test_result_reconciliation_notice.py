@@ -9,7 +9,8 @@ from django.test import SimpleTestCase
 
 
 class ResultReconciliationNoticeTest(SimpleTestCase):
-    def test_dashboard_notice_does_not_depend_on_password_reset(self):
+    def test_home_page_has_no_marks_notice(self):
+        """Sahib 2026-12-25: bal izahı ana səhifədə yazılmır — yalnız nəticələrin yanında qalır."""
         context = {
             "allowed_sections": ["dashboard"],
             "active_section": "dashboard",
@@ -18,11 +19,8 @@ class ResultReconciliationNoticeTest(SimpleTestCase):
             "grades_notice": False,
         }
         html = render_to_string("accounts/profile/sections/_dashboard.html", context)
-        self.assertIn('class="ems-banner ems-banner--danger result-reconciliation-notice" role="note"', html)
-        self.assertIn("İmtahan Mərkəzi", html)
-        context["role_capabilities"]["is_student"] = False
-        teacher_html = render_to_string("accounts/profile/sections/_dashboard.html", context)
-        self.assertNotIn("result-reconciliation-notice", teacher_html)
+        self.assertIn('data-profile-section-panel="dashboard"', html)
+        self.assertNotIn("result-reconciliation-notice", html)
 
     def test_every_result_card_keeps_notice_with_its_result(self):
         for category in ("exams", "academic", "labs"):

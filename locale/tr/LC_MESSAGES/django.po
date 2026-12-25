@@ -140455,3 +140455,19 @@ msgstr "Önce ağaçta yer seçin: bir dala dokunun."
 msgctxt "labs.yolka"
 msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
 msgstr "Çok sık istek gönderiyorsunuz. Bir dakika bekleyin."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur."
+msgstr "Süsünüzü ve adınızı herkes görür. Dileğinizi ise yalnızca siz ve DGM başkanı okur."
+
+msgctxt "labs.yolka"
+msgid "Asdı: {name}"
+msgstr "Asan: {name}"
+
+msgctxt "labs.yolka"
+msgid "Asanın adı qeyd olunmayıb"
+msgstr "Asanın adı kayıtlı değil"
+
+msgctxt "labs.yolka"
+msgid "Son oyuncağı asdı: %(name)s"
+msgstr "Son süsü asan: %(name)s"

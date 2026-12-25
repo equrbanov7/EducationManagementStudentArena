@@ -16,6 +16,15 @@
             paint();
             if (window.ResizeObserver) new window.ResizeObserver(paint).observe(canvas);
         }
+        var tree = root.querySelector("[data-teaser-tree]"), tip = root.querySelector("[data-tip]");
+        if (scene && tree && tip) {
+            tree.addEventListener("pointermove", function (event) {
+                var box = tree.getBoundingClientRect(), k = Y.GRID / box.width;
+                var item = Y.find(scene, (event.clientX - box.left) * k, (event.clientY - box.top) * k, 40);
+                Y.label(tree, tip, item && item[4] ? item : null, item && item[4]);
+            });
+            tree.addEventListener("pointerleave", function () { tip.hidden = true; });
+        }
         Y.snow(root.querySelector("[data-teaser-snow]"), {count: 34, alpha: 0.8, size: 2.9});
     }
 

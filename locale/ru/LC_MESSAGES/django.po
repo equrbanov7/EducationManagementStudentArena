@@ -141665,3 +141665,19 @@ msgstr "Сначала выберите место на ёлке: косните
 msgctxt "labs.yolka"
 msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
 msgstr "Вы отправляете запросы слишком часто. Подождите минуту."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur."
+msgstr "Вашу игрушку и ваше имя видят все. Желание читаете только вы и руководитель ЦЦР."
+
+msgctxt "labs.yolka"
+msgid "Asdı: {name}"
+msgstr "Повесил(а): {name}"
+
+msgctxt "labs.yolka"
+msgid "Asanın adı qeyd olunmayıb"
+msgstr "Имя не указано"
+
+msgctxt "labs.yolka"
+msgid "Son oyuncağı asdı: %(name)s"
+msgstr "Последнюю игрушку повесил(а): %(name)s"

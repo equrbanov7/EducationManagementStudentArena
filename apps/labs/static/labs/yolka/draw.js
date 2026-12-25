@@ -232,6 +232,26 @@
         return 9;
     }
 
+    /* Bu yerdəki oyuncaq (tor vahidi) — ən yaxını; yoxdursa null. Sətir: [x, y, növ, rəng, asanın adı]. */
+    function find(scene, x, y, reach) {
+        var items = scene.items || [], best = null, near = reach || sizeFor(scene.total || items.length) * 1.5;
+        near *= near;
+        for (var i = 0; i < items.length; i++) {
+            var dx = items[i][0] - x, dy = items[i][1] - y, d = dx * dx + dy * dy;
+            if (d < near) { near = d; best = items[i]; }
+        }
+        return best;
+    }
+
+    /* Oyuncağın üstündə asanın adı; `box` — yolkanın qabı, `tip` — yazı. Ad mətn kimi yazılır. */
+    function label(box, tip, item, text) {
+        tip.hidden = !item;
+        if (!item) return;
+        tip.textContent = text;
+        tip.style.left = Math.max(12, Math.min(88, item[0] / 10)) + "%";
+        tip.style.top = item[1] / 10 + "%";
+    }
+
     /* Kətanı qabın ölçüsünə və ekranın sıxlığına uyğunlaşdırır; kontekst yoxdursa (köhnə brauzer / test) null. */
     function fit(canvas) {
         if (!canvas || !canvas.getContext) return null;
@@ -351,5 +371,5 @@
         return stop;
     }
 
-    window.EMSYolka = {GRID: GRID, draw: draw, paint: paint, fit: fit, onTree: onTree, sizeFor: sizeFor, snow: snow};
+    window.EMSYolka = {GRID: GRID, draw: draw, paint: paint, fit: fit, onTree: onTree, sizeFor: sizeFor, find: find, label: label, snow: snow};
 })(window);

@@ -12,6 +12,9 @@
 .yk-art-star-glow { opacity: 0; }
 .yk-art-star.is-lit polygon { fill: #ffd84a; stroke: #fff3b0; stroke-dasharray: none; }
 .yk-art-star.is-lit .yk-art-star-glow { opacity: 1; animation: yk-glow 3.2s ease-in-out infinite; }
+.yk-tip { position: absolute; z-index: 6; transform: translate(-50%, calc(-100% - 14px)); width: max-content; max-width: 240px; padding: 5px 10px; border-radius: 8px;
+    background: rgba(6, 16, 34, .94); color: #fff; font-size: .82rem; font-weight: 600; line-height: 1.3; text-align: center; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.yk-tip[hidden] { display: none; }
 @keyframes yk-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @keyframes yk-glow { 0%, 100% { opacity: .95; } 50% { opacity: .5; } }
 @media (prefers-reduced-motion: reduce) {

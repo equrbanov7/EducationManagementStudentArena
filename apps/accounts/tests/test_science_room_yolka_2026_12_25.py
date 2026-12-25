@@ -255,10 +255,14 @@ class WishPrivacyTests(YolkaBase):
             res = self.call(user, "wishes")
             self.assertEqual(res.status_code, 403, user.username)
             self.assertNotIn("Gizli arzu", res.content.decode())
-        # Siyahıda kimin nə asdığı da yoxdur: yalnız yer, növ, rəng.
-        items = self.call(self.s2, "state").json()["state"]["items"]
-        self.assertTrue(all(len(item) == 4 and all(isinstance(part, int) for part in item) for item in items))
-        self.assertNotIn("yolka_s1", self.call(self.s2, "state").content.decode())
+
+    def test_everyone_sees_who_hung_each_ornament(self):
+        name = self.s1.get_full_name()
+        self.assertTrue(name)
+        for user in (self.s2, self.teacher, self.dean, self.rim):
+            items = self.call(user, "state").json()["state"]["items"]
+            # Yer, növ, rəng və ad — başqa heç nə (arzu, id, istifadəçi adı) yoxdur.
+            self.assertEqual(items, [[SPOT["x"], SPOT["y"], 0, 0, name]])
 
     def test_only_the_rim_head_reads_the_wishes(self):
         self.assertTrue(access.is_rim_head(self.rim, self.org))
@@ -327,7 +331,11 @@ class HomeBlockTests(YolkaBase):
             re.search(r'<script id="yolka-teaser-scene" type="application/json">(.*?)</script>', html, re.S)[1]
         )
         self.assertEqual((scene["total"], len(scene["items"]), scene["mine"]), (2, 2, None))
-        self.assertIn([520, 640, rules.KINDS.index("bell"), rules.COLORS.index("gold")], scene["items"])
+        self.assertIn(
+            [520, 640, rules.KINDS.index("bell"), rules.COLORS.index("gold"), self.teacher.get_full_name()], scene["items"]
+        )
+        # Ən son asan ana səhifədə yazılır (telefonda siçan yoxdur).
+        self.assertIn(f"Son oyuncağı asdı: {self.teacher.get_full_name()}", html
         self.assertNotIn("Gizli arzu", html)
         # CSP: inline <style>, style="…", on*= və src-siz icra olunan <script> yoxdur.
         self.assertNotIn("<style", html)

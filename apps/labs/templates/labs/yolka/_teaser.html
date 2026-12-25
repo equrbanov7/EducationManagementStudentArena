@@ -2,14 +2,15 @@
 {# Ana səhifədəki «Yeni il yolkası» bloku: kiçik yolka + asılmış oyuncaqlar; qar YALNIZ bu blokdadır. CSS/JS xaricidir (CSP). #}
 {% if yolka %}
 <div class="yk-teaser-wrap" data-yolka-teaser>
-  <link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}?v=20261225-1">
-  <link rel="stylesheet" href="{% static 'labs/yolka/teaser.css' %}?v=20261225-1">
+  <link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}?v=20261225-2">
+  <link rel="stylesheet" href="{% static 'labs/yolka/teaser.css' %}?v=20261225-2">
   {{ yolka.scene|json_script:"yolka-teaser-scene" }}
   <a class="yk-teaser" href="{{ yolka.url }}">
     <canvas class="yk-teaser-snow" data-teaser-snow aria-hidden="true"></canvas>
-    <span class="yk-teaser-tree" aria-hidden="true">
+    <span class="yk-teaser-tree" data-teaser-tree aria-hidden="true">
       {% include "labs/yolka/_tree.html" with art=yolka.art star_lit=yolka.star_lit %}
       <canvas class="yk-teaser-ornaments" data-teaser-ornaments></canvas>
+      <span class="yk-tip" data-tip hidden></span>
     </span>
     <span class="yk-teaser-body">
       <span class="yk-teaser-title">{% blocktranslate with year=yolka.season context "labs.yolka" %}Yeni il yolkası {{ year }}{% endblocktranslate %}</span>
@@ -18,10 +19,11 @@
         {% elif yolka.total %}{% blocktranslate with total=yolka.total context "labs.yolka" %}Yolkada {{ total }} oyuncaq var. Siz də öz oyuncağınızı asın və arzunuzu yazın.{% endblocktranslate %}
         {% else %}{% translate "Yolkadan ilk oyuncağı siz asın və arzunuzu yazın." context "labs.yolka" %}{% endif %}
       </span>
+      {% if yolka.last_name %}<span class="yk-teaser-last">{% blocktranslate with name=yolka.last_name context "labs.yolka" %}Son oyuncağı asdı: {{ name }}{% endblocktranslate %}</span>{% endif %}
     </span>
     <span class="yk-teaser-go">{% translate "Yolkaya get" context "labs.yolka" %}</span>
   </a>
-  <script src="{% static 'labs/yolka/draw.js' %}?v=20261225-1"></script>
-  <script src="{% static 'labs/yolka/teaser.js' %}?v=20261225-1"></script>
+  <script src="{% static 'labs/yolka/draw.js' %}?v=20261225-2"></script>
+  <script src="{% static 'labs/yolka/teaser.js' %}?v=20261225-2"></script>
 </div>
 {% endif %}

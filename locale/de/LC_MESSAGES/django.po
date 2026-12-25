@@ -143336,3 +143336,19 @@ msgstr "Wählen Sie zuerst einen Platz am Baum: Tippen Sie auf einen Zweig."
 msgctxt "labs.yolka"
 msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
 msgstr "Sie senden zu häufig Anfragen. Warten Sie eine Minute."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur."
+msgstr "Ihren Schmuck und Ihren Namen sehen alle. Ihren Wunsch lesen nur Sie und die Leitung des Zentrums für digitale Entwicklung."
+
+msgctxt "labs.yolka"
+msgid "Asdı: {name}"
+msgstr "Aufgehängt von: {name}"
+
+msgctxt "labs.yolka"
+msgid "Asanın adı qeyd olunmayıb"
+msgstr "Der Name ist nicht hinterlegt"
+
+msgctxt "labs.yolka"
+msgid "Son oyuncağı asdı: %(name)s"
+msgstr "Zuletzt geschmückt von: %(name)s"

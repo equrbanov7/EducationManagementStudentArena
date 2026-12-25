@@ -7,8 +7,8 @@
 {% block extraCss %}
 <link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20260909-hover">
 <link rel="stylesheet" href="{% static 'labs/science_room/room_page.css' %}">
-<link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}?v=20261225-1">
-<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}?v=20261225-1">
+<link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}?v=20261225-2">
+<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}?v=20261225-2">
 {% endblock %}
 
 {% block navbar %}
@@ -55,6 +55,8 @@
       "mineYes": "{% filter escapejs %}{% translate 'Oyuncağınız yolkadadır: onu dəyişə və ya başqa budağa köçürə bilərsiniz.' context 'labs.yolka' %}{% endfilter %}",
       "mineNo": "{% filter escapejs %}{% translate 'Hələ oyuncaq asmamısınız. Hər kəs yolkadan bir oyuncaq asa bilər.' context 'labs.yolka' %}{% endfilter %}",
       "spot": "{% filter escapejs %}{% translate 'Yer seçildi. Ox düymələri ilə dəqiqləşdirə bilərsiniz.' context 'labs.yolka' %}{% endfilter %}",
+      "hungBy": "{% filter escapejs %}{% translate 'Asdı: {name}' context 'labs.yolka' %}{% endfilter %}",
+      "hungByNobody": "{% filter escapejs %}{% translate 'Asanın adı qeyd olunmayıb' context 'labs.yolka' %}{% endfilter %}",
       "starBy": "{% filter escapejs %}{% translate 'Ulduzu taxdı: {name}' context 'labs.yolka' %}{% endfilter %}",
       "starAverage": "{% filter escapejs %}{% translate 'ortalama {average}' context 'labs.yolka' %}{% endfilter %}",
       "starMine": "{% filter escapejs %}{% translate 'Yolkanın ulduzunu siz taxmısınız.' context 'labs.yolka' %}{% endfilter %}",
@@ -69,6 +71,7 @@
              aria-label="{% translate 'Yolka. Yer seçmək üçün budağa toxunun və ya ox düymələrindən istifadə edin.' context 'labs.yolka' %}" aria-describedby="yolka-spot-help">
             {% include "labs/yolka/_tree.html" with art=yolka_art star_lit=yolka_state.star %}
             <canvas class="yk-ornaments" data-ornaments aria-hidden="true"></canvas>
+            <span class="yk-tip" data-tip role="status" hidden></span>
         </div>
         <canvas class="yk-snow yk-snow--front" data-snow-front aria-hidden="true"></canvas>
         <p class="yk-count" data-total role="status"></p>
@@ -131,7 +134,7 @@
                 <textarea id="yolka-wish" name="wish" rows="3" maxlength="{{ yolka_wish_max }}" data-wish
                           placeholder="{% translate 'Yeni ildən arzunuzu oyuncağın içinə yazın…' context 'labs.yolka' %}"></textarea>
                 <p class="yk-help"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 10V8a6 6 0 0 1 12 0v2m-13 0h14v10H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                    {% translate "Arzunuzu yalnız siz və RİM rəhbəri görür; başqa heç kimə göstərilmir." context "labs.yolka" %}</p>
+                    {% translate "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur." context "labs.yolka" %}</p>
             </div>
 
             <p class="yk-feedback" data-feedback role="alert" hidden></p>
@@ -169,8 +172,8 @@
 
 {% block extraJs %}
 {% if yolka_season %}
-<script src="{% static 'labs/yolka/draw.js' %}?v=20261225-1"></script>
-<script src="{% static 'labs/yolka/page.js' %}?v=20261225-1"></script>
+<script src="{% static 'labs/yolka/draw.js' %}?v=20261225-2"></script>
+<script src="{% static 'labs/yolka/page.js' %}?v=20261225-2"></script>
 {% endif %}
 {% endblock %}
 

@@ -46,11 +46,24 @@ CONTEXTS = {
         ),
         "Arzular": ("Wishes", "Желания", "Dilekler", "Wünsche"),
         "Arzuları göstər": ("Show wishes", "Показать желания", "Dilekleri göster", "Wünsche anzeigen"),
-        "Arzunuzu yalnız siz və RİM rəhbəri görür; başqa heç kimə göstərilmir.": (
-            "Only you and the head of the Digital Development Centre see your wish; it is shown to nobody else.",
-            "Ваше желание видите только вы и руководитель ЦЦР; больше оно никому не показывается.",
-            "Dileğinizi yalnızca siz ve DGM başkanı görür; başka hiç kimseye gösterilmez.",
-            "Ihren Wunsch sehen nur Sie und die Leitung des Zentrums für digitale Entwicklung; sonst niemand.",
+        "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur.": (
+            "Everyone sees your ornament and your name. Only you and the head of the Digital Development Centre read your wish.",
+            "Вашу игрушку и ваше имя видят все. Желание читаете только вы и руководитель ЦЦР.",
+            "Süsünüzü ve adınızı herkes görür. Dileğinizi ise yalnızca siz ve DGM başkanı okur.",
+            "Ihren Schmuck und Ihren Namen sehen alle. Ihren Wunsch lesen nur Sie und die Leitung des Zentrums für digitale Entwicklung.",
+        ),
+        "Asdı: {name}": ("Hung by: {name}", "Повесил(а): {name}", "Asan: {name}", "Aufgehängt von: {name}"),
+        "Asanın adı qeyd olunmayıb": (
+            "The name is not recorded",
+            "Имя не указано",
+            "Asanın adı kayıtlı değil",
+            "Der Name ist nicht hinterlegt",
+        ),
+        "Son oyuncağı asdı: %(name)s": (
+            "Latest ornament hung by: %(name)s",
+            "Последнюю игрушку повесил(а): %(name)s",
+            "Son süsü asan: %(name)s",
+            "Zuletzt geschmückt von: %(name)s",
         ),
         "Başqa istifadəçinin adından baxırsınız: yolkada heç nə dəyişmir və arzu göstərilmir.": (
             "You are viewing as another user: nothing changes on the tree and no wish is shown.",

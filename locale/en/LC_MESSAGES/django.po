@@ -141443,3 +141443,19 @@ msgstr "Choose a spot on the tree first: tap a branch."
 msgctxt "labs.yolka"
 msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
 msgstr "You are sending requests too often. Wait a minute."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur."
+msgstr "Everyone sees your ornament and your name. Only you and the head of the Digital Development Centre read your wish."
+
+msgctxt "labs.yolka"
+msgid "Asdı: {name}"
+msgstr "Hung by: {name}"
+
+msgctxt "labs.yolka"
+msgid "Asanın adı qeyd olunmayıb"
+msgstr "The name is not recorded"
+
+msgctxt "labs.yolka"
+msgid "Son oyuncağı asdı: %(name)s"
+msgstr "Latest ornament hung by: %(name)s"
