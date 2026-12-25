@@ -1,5 +1,5 @@
 /* «Yeni il yolkası» — oyuncaqların çəkilməsi, yolkanın forması və qar (böyük otaq və ana səhifədəki blok üçün ortaq).
-   Rəsmlər öz əlimizlədir (canvas). Həndəsə serverdən gəlir (apps/labs/yolka/rules.py) — burada rəqəm təkrarlanmır.
+   Rəsmlər öz əlimizlədir (canvas). Forma `shape`-dədir; yerin hədləri serverdən gəlir (apps/labs/yolka/rules.py).
    AJAX-safe: idempotent IIFE, `window.EMSYolka` bir dəfə yaradılır. */
 (function (window) {
     "use strict";
@@ -212,24 +212,40 @@
         ctx.restore();
     }
 
-    /* Nöqtə budaq qatlarından birinin üstündədirmi — serverdəki `rules.on_tree` ilə eyni hesab; qatlar və kənar
-       boşluqları (`geo.inset`) serverdən gəlir. */
-    function onTree(geo, x, y) {
-        var layers = geo.layers, inset = geo.inset;
-        for (var i = 0; i < layers.length; i++) {
-            var top = layers[i][0], bottom = layers[i][1], half = layers[i][2];
-            if (y < top + inset.tip || y > bottom - inset.hem) continue;
-            if (Math.abs(x - GRID / 2) <= (half * (y - top)) / (bottom - top) - inset.edge) return true;
+    /* Yolkanın forması — 3D səhnə (scene/*.js) və ana səhifədəki kiçik yolka üçün ORTAQ. Oyuncağın yeri torda belədir:
+       x — yolkanın ətrafındakı bucaq (0…1000 = tam dövrə), y — yuxarıdan aşağı hündürlük. Ölçülər metrdir. */
+    var TAU = Math.PI * 2, TOP = 6.35, LOW = 0.72, WIDE = 2.3, FRAME = {w: 6, h: 7.5, base: -0.15};
+    var shape = {
+        frame: FRAME,
+        height: function (h) { return TOP - (TOP - LOW) * h; },
+        level: function (y) { return (TOP - y) / (TOP - LOW); },
+        radius: function (h) { return WIDE * (0.03 + 0.97 * Math.pow(Math.max(0, h), 0.88)); },
+        angle: function (x) { return (x / GRID) * TAU; },
+        /* Torun yeri → fəza nöqtəsi; `out` — səthdən nə qədər kənar. */
+        point: function (x, y, out) {
+            var h = y / GRID, a = shape.angle(x), r = shape.radius(h) * (out || 1);
+            return {x: Math.sin(a) * r, y: shape.height(h), z: Math.cos(a) * r, angle: a};
+        },
+        spot: function (angle, h) {
+            return {x: Math.round((((angle / TAU) % 1) + 1) % 1 * GRID) % GRID, y: Math.round(h * GRID)};
+        },
+        /* Düz şəkildəki yer: u, v — kadrın hissəsi (0…1), depth — 1 öndə, −1 arxada. */
+        flat: function (x, y, yaw) {
+            var a = shape.angle(x) - (yaw || 0), h = y / GRID;
+            return {u: 0.5 + (Math.sin(a) * shape.radius(h)) / FRAME.w, v: 1 - (shape.height(h) - FRAME.base) / FRAME.h, depth: Math.cos(a)};
         }
-        return false;
+    };
+
+    /* Oyuncaq bu yerdən asıla bilərmi — serverdəki `rules.on_tree` ilə eyni hədlər (geo.top, geo.bottom). */
+    function onTree(geo, x, y) {
+        return x >= 0 && x <= GRID && y >= geo.top && y <= geo.bottom;
     }
 
-    /* Oyuncağın ölçüsü (tor vahidi ilə): yolka doldukca kiçilir ki, budaqlar görünsün. */
+    /* Kiçik (düz) yolkada oyuncağın radiusu, kadrın eninin hissəsi: yolka doldukca kiçilir. */
     function sizeFor(total) {
-        if (total <= 120) return 19;
-        if (total <= 600) return 15;
-        if (total <= 2000) return 11.5;
-        return 9;
+        if (total <= 60) return 0.026;
+        if (total <= 300) return 0.021;
+        return 0.017;
     }
 
     /* Kətanı qabın ölçüsünə və ekranın sıxlığına uyğunlaşdırır; kontekst yoxdursa (köhnə brauzer / test) null. */
@@ -247,26 +263,34 @@
         return {ctx: ctx, w: w, h: h};
     }
 
-    /* Səhnənin bütün oyuncaqları. `skip` — çəkilməyən bir sətir (öz köhnə yerim), `own` — vurğulanan oyuncaq. */
-    function paint(canvas, scene, own, skip) {
-        var fitted = fit(canvas);
+    /* Düz yolkanın (hazır şəklin) üstündəki oyuncaqlar: yalnız `yaw` tərəfdən görünənlər, uzaqdakı əvvəl çəkilir.
+       `skip` — çəkilməyən bir sətir (öz köhnə yerim), `own` — vurğulanan oyuncaq. */
+    function paint(canvas, scene, own, skip, yaw, fitted) {
+        fitted = fitted || fit(canvas);
         if (!fitted) return;
-        var ctx = fitted.ctx, scale = fitted.w / GRID, items = scene.items || [];
-        var r = sizeFor(scene.total || items.length) * scale, skipped = false;
+        var ctx = fitted.ctx, items = scene.items || [], skipped = false, seen = [];
+        var r = Math.max(1.6, sizeFor(scene.total || items.length) * fitted.w);
         ctx.clearRect(0, 0, fitted.w, fitted.h);
-        for (var i = items.length - 1; i >= 0; i--) {
+        for (var i = 0; i < items.length; i++) {
             var it = items[i];
             if (skip && !skipped && it[0] === skip.x && it[1] === skip.y && it[2] === skip.kind && it[3] === skip.color) {
                 skipped = true;
                 continue;
             }
-            draw(ctx, it[2], it[3], it[0] * scale, it[1] * scale, r);
+            var at = shape.flat(it[0], it[1], yaw);
+            if (at.depth > 0.02) seen.push([at, it]);
         }
-        if (own) {
-            var big = Math.max(r * 1.35, 7);
-            halo(ctx, own.x * scale, own.y * scale, big);
-            draw(ctx, own.kind, own.color, own.x * scale, own.y * scale, big);
-        }
+        seen.sort(function (a, b) { return a[0].depth - b[0].depth; });
+        seen.forEach(function (row) {
+            ctx.globalAlpha = Math.min(1, 0.35 + row[0].depth * 1.6);
+            draw(ctx, row[1][2], row[1][3], row[0].u * fitted.w, row[0].v * fitted.h, r * (0.75 + 0.25 * row[0].depth));
+        });
+        ctx.globalAlpha = 1;
+        if (!own) return;
+        var mine = shape.flat(own.x, own.y, yaw), big = Math.max(r * 1.35, 5.5);
+        if (mine.depth <= -0.05) return;
+        halo(ctx, mine.u * fitted.w, mine.v * fitted.h, big);
+        draw(ctx, own.kind, own.color, mine.u * fitted.w, mine.v * fitted.h, big);
     }
 
     var reduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {matches: false};
@@ -351,5 +375,5 @@
         return stop;
     }
 
-    window.EMSYolka = {GRID: GRID, draw: draw, paint: paint, fit: fit, onTree: onTree, sizeFor: sizeFor, snow: snow};
+    window.EMSYolka = {GRID: GRID, draw: draw, paint: paint, fit: fit, onTree: onTree, sizeFor: sizeFor, shape: shape, snow: snow};
 })(window);
