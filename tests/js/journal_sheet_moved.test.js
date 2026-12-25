@@ -195,3 +195,40 @@ test("the browser id is stable, stamped into the forms and sent with autosave an
     const blocked = page({ body, throwing: true });
     assert.equal(blocked.w.document.querySelector("[data-jd-sheet-place]").value, "", "no storage — the sheet rule alone applies");
 });
+
+// QA 2026-12-25: örtüyün özü `aria-modal`-dır və static/js/modal_scroll_lock.js ona görə `<html>`-ə `ems-modal-open`
+// qoyur. `busy()` bu sinfi «açıq pəncərə» sayırdı — avtomatik yenilənmə HEÇ VAXT işləmirdi.
+test("the overlay's own scroll lock (`ems-modal-open` on <html>) does not hold the automatic reload back", async () => {
+    const p = page({ body: sheetGrid(cell("E1") + cell("E2")) });
+    p.choose(0, "qb");
+    p.tick(900);
+    p.calls[0].reject(moved());
+    await p.settle();
+    assert.equal(p.box.hidden, false);
+    p.w.document.documentElement.classList.add("ems-modal-open"); // modal_scroll_lock.js: görünən aria-modal var
+    assert.deepEqual(p.kept(), ["L1__E1=absent|"], "the vault holds the cell");
+    p.tick(7900);
+    assert.equal(p.reloads.n, 0);
+    p.tick(200);
+    assert.equal(p.reloads.n, 1, "reloads by itself");
+    assert.deepEqual(p.kept(), ["L1__E1=absent|"]);
+});
+
+test("a really open journal window still holds the reload back — with or without the scroll-lock class", () => {
+    const modal = '<div class="jd-modal" data-m><div role="dialog" aria-modal="true"><input name="topic"></div></div>';
+    const idle = '<div class="jd-idle"><div role="alertdialog" aria-modal="true"></div></div>';
+    const p = page({ body: sheetGrid(cell("E1")) + modal, extra: BOX + idle + '<div class="jd-modal" hidden><div aria-modal="true"></div></div>' });
+    const html = p.w.document.documentElement;
+    html.classList.add("ems-modal-open");
+    p.refuse("moved");
+    p.tick(60000);
+    assert.equal(p.reloads.n, 0, "the lesson window is open");
+    html.classList.remove("ems-modal-open");
+    p.tick(60000);
+    assert.equal(p.reloads.n, 0, "the window itself counts, not the class");
+
+    html.classList.add("ems-modal-open"); // örtük hələ ekrandadır — sinif qalır
+    p.w.document.querySelector("[data-m]").hidden = true;
+    p.tick(2000);
+    assert.equal(p.reloads.n, 1, "the window is closed: hidden windows, the overlay and the idle notice do not count");
+});

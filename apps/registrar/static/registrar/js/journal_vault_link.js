@@ -30,7 +30,7 @@
         var store = safe();
         var locks = window.EMSJournalCellLock;
         // Kilid / toqquşma xananı bazadakı dəyərə QAYTARIR — bu, müəllimin qərarı deyil, seyfdəki qeyd qalır.
-        if (!store || select.disabled || (locks && locks.reverting && locks.reverting())) return;
+        if (!store || showing || select.disabled || (locks && locks.reverting && locks.reverting())) return;
         var value = C.value(select);
         var orig = C.orig(select);
         var was = orig && store.peek(offering(), kindOf(form), C.key(select));
@@ -141,6 +141,7 @@
     }
 
     var placing = false;
+    var showing = false;
 
     // Qeydi ekrandakı xanaya qoyur (`true` — xana artıq bu dəyərdədir). Bazada dəyər arada dəyişibsə toxunulmur.
     function place(entry) {
@@ -237,8 +238,10 @@
                 C.refreshOrig(select, entry.v, entry.seen);
                 C.forgetSent(select);
                 auto.state(select.closest(FORM)).saved.set(select, select.value);
-            } else if (C.value(select) === C.orig(select).value && shown(select, entry, auto)) {
-                return; // xana bu səhifədə toxunulmayıb — seyfin çatdırdığı qeyd ekrana da gəldi
+            } else if (C.value(select) === C.orig(select).value) {
+                // Xana bu səhifədə toxunulmayıb: çatdırılan qeyd ekrana gəlir. Seçimdə belə dəyər yoxdursa xana olduğu
+                // kimi qalır — «cavabsız göndəriş» izi qoyulmur ki, köhnə ekran dəyəri yeni seçim kimi getməsin.
+                shown(select, entry, auto);
             } else C.rememberSent(select, entry.v);
         });
     });
@@ -254,11 +257,11 @@
         var st = auto.state(select.closest(FORM));
         select.value = target;
         st.saved.set(select, target);
-        placing = true;
+        placing = showing = true; // ekranın düzəlişidir: seyfə toxunulmur (orada daha yeni qeyd ola bilər)
         try {
             select.dispatchEvent(new Event("change", { bubbles: true }));
         } finally {
-            placing = false;
+            placing = showing = false;
         }
         C.refreshOrig(select, entry.v, entry.seen);
         C.forgetSent(select);
