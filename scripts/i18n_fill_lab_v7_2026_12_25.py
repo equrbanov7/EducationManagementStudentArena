@@ -108,12 +108,7 @@ CONTEXTS = {
             "Duvarı kat kat kurun; ısı kaybını, yüzey sıcaklığını ve çiyin nerede oluştuğunu ölçün.",
             "Bauen Sie die Wand Schicht für Schicht; messen Sie Wärmeverlust, Oberflächentemperatur und den Ort der Tauwasserbildung.",
         ),
-        "Detektiv": (
-            "Detective",
-            "Детектив",
-            "Dedektif",
-            "Detektiv",
-        ),
+        "Detektiv": ("Detective", "Детектив", "Dedektif", "Ermittlung"),
         "Detektiv otağı": (
             "Detective room",
             "Кабинет детектива",
