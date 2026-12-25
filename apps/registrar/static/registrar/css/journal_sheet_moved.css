@@ -1,0 +1,19 @@
+/* «Jurnal başqa yerdə açılıb» (registrar/partials/_jd_sheet_moved.html, sahib 2026-12-25).
+   Görünüş `.jd-idle` pəncərəsi ilə eynidir (journal_idle_close.css); burada yalnız fərqlər. */
+html.jd-sheet-moved-locked body {
+    overflow: hidden;
+}
+
+/* «Başqa vərəqdə açıqdır» pəncərəsinin də üstündə: bu səhifə artıq yaza bilmir. */
+.jd-sheet-moved {
+    z-index: 2060;
+}
+
+.jd-sheet-moved .jd-idle__icon {
+    background: var(--ems-warning-bg, #fffbeb);
+    color: var(--ems-warning-700, #b45309);
+}
+
+.jd-sheet-moved .jd-idle__text {
+    margin-bottom: 18px;
+}

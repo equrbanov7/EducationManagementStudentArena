@@ -166,6 +166,11 @@ def detail(request, source_row_id, kind):
                 messages.success(request, "Birgə dərs bütün qrupların jurnalına əlavə edildi.")
                 form_drafts.mark_saved(request)
             elif request.POST.get("action") == "save_marks":
+                from . import journal_sheet
+
+                # Sahib 2026-12-25: birgə jurnal da bir yerdən yazılır — açar mənbə sətri + dərs növüdür.
+                if (denied := journal_sheet.gate(request, f"joint:{source_row_id}:{kind}", back=url)) is not None:
+                    return denied
                 report = joint_journal.save_marks(**args, entries=_entries(request.POST), request=request)
                 refused = report["locked_cells"]
                 if not (refused or report["conflict_cells"]):

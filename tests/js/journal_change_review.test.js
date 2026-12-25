@@ -1,88 +1,67 @@
 "use strict";
+/* Sahib 2026-12-25: seçim təsdiq pəncərəsi GÖZLƏMƏDƏN yazılır; mövcud bal / q/b əvəz olunanda görünən bildiriş çıxır. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { ALL, cell, grid, ok, open } = require("./journal_harness.js");
 
-function setup(body, answer) {
-    const p = open({ body, scripts: [...ALL, "journal_change_review.js"] });
-    p.questions = [];
-    p.w.EMSConfirm = { open(options) { p.questions.push(options.body); return Promise.resolve(answer); } };
-    p.pick = (select, value) => {
-        const wrap = select.parentElement;
-        wrap.classList.add("bootstrap-single-select");
-        const button = p.w.document.createElement("button");
-        button.type = "button";
-        button.className = "bootstrap-single-select__option";
-        button.dataset.value = value;
-        button.onclick = () => {
-            select.value = value;
-            select.dispatchEvent(new p.w.Event("change", { bubbles: true }));
-        };
-        wrap.appendChild(button);
-        button.click();
-    };
-    return p;
-}
+const setup = (body) => open({ body, scripts: [...ALL, "journal_change_review.js"] });
+const BULK = (mode) => `<table><thead><tr><th data-jd-hint-col="25.12"><button type="button" data-lesson="L1" data-jd-bulk="${mode}">x</button></th></tr></thead>`;
 
-for (const target of ["qb", "ie", "8", ""]) {
-    test("cancel 7 → " + target + " leaves screen, payload and vault intact", async () => {
-        const p = setup(grid(cell("E1", "present|7")), false);
-        p.pick(p.selects[0], target);
-        await p.settle();
+for (const [target, status, score] of [["qb", "absent", ""], ["ie", "present", ""], ["8", "present", "8"]]) {
+    test("7 → " + target + " is written at once, with the value the sheet saw, and announced", async () => {
+        const p = setup(grid(cell("E1", "present|7")));
+        p.choose(0, target);
         p.tick(900);
-        assert.equal(p.questions.length, 1);
-        assert.equal(p.selects[0].value, "7");
-        assert.equal(p.td(0).querySelector("[data-jd-sem-score]").value, "7");
+        assert.equal(p.calls.length, 1);
+        assert.equal(p.calls[0].f.orig__L1__E1, "present|7");
+        assert.equal(p.calls[0].f.att__L1__E1, status);
+        assert.equal(p.calls[0].f.score__L1__E1, score);
+        assert.equal(p.toasts.length, 1);
+        assert.match(p.toasts[0], /7 → /);
+        p.calls[0].resolve(ok());
+        await p.settle();
         assert.deepEqual(p.kept(), []);
-        assert.equal(p.calls.length, 0);
     });
 }
-test("explicit correction is autosaved once, including the original score", async () => {
-    const p = setup(grid(cell("E1", "present|7")), true);
-    p.pick(p.selects[0], "qb");
-    await p.settle();
-    p.tick(900);
-    assert.equal(p.questions.length, 1);
-    assert.equal(p.calls.length, 1);
-    assert.equal(p.calls[0].f.orig__L1__E1, "present|7");
-    assert.equal(p.calls[0].f.att__L1__E1, "absent");
-});
-test("locking while confirming leaves the original score", async () => {
-    const p = setup(grid(cell("E1", "present|7")), true);
-    p.pick(p.selects[0], "ie");
-    p.selects[0].disabled = true;
-    await p.settle();
-    assert.equal(p.selects[0].value, "7");
-});
-test("first attendance and adding a mark to attendance need no dialog", () => {
-    const p = setup(grid(cell("E1")), false);
-    p.pick(p.selects[0], "ie");
-    p.pick(p.selects[0], "7");
-    assert.deepEqual(p.questions, []);
+test("first attendance and adding a mark to attendance are not announced", () => {
+    const p = setup(grid(cell("E1")));
+    p.choose(0, "ie");
+    p.choose(0, "7");
+    assert.deepEqual(p.toasts, []);
     assert.deepEqual(p.kept(), ["L1__E1=present|7"]);
 });
-test("bulk attendance counts only empty cells and honours cancellation", async () => {
-    const body = grid(cell("E1") + cell("E2", "present|7") + cell("E3", "absent|")).replace("<table>",
-        '<table><thead><tr><th data-jd-hint-col="25.12"><button type="button" data-lesson="L1" data-jd-bulk="absent">q/b</button></th></tr></thead>');
-    for (const ok of [true, false]) {
-        const p = setup(body, ok);
-        p.w.document.querySelector("[data-jd-bulk]").click();
-        await p.settle();
-        assert.match(p.questions[0], /25.12.*1.*q\/b/s);
-        assert.deepEqual(Array.from(p.selects, s => s.value), [ok ? "qb" : "", "7", "qb"]);
-    }
-});
-test("a midterm zero is an existing mark", async () => {
-    const p = setup('<table><tr><td><div><select data-jd-kscore><option></option><option selected>0</option></select></div></td></tr></table>', false);
-    const select = p.w.document.querySelector("select");
-    p.pick(select, "");
+test("a correction made while the previous answer is on its way is sent after it, never dropped", async () => {
+    const p = setup(grid(cell("E1", "present|7")));
+    p.choose(0, "qb");
+    p.tick(900);
+    p.choose(0, "ie");
+    p.calls[0].resolve(ok());
     await p.settle();
-    assert.match(p.questions[0], /0 → —/);
-    assert.equal(select.value, "0");
+    p.tick(900);
+    assert.equal(p.calls.length, 2);
+    assert.equal(p.calls[1].f.orig__L1__E1, "absent|");
+    assert.equal(p.calls[1].f.att__L1__E1, "present");
+    p.calls[1].resolve(ok());
+    await p.settle();
+    assert.deepEqual(p.kept(), []);
+    assert.equal(p.selects[0].value, "ie");
+});
+test("bulk attendance fills only empty cells", () => {
+    const p = setup(grid(cell("E1") + cell("E2", "present|7") + cell("E3", "absent|")).replace("<table>", BULK("absent")));
+    p.w.document.querySelector("[data-jd-bulk]").click();
+    assert.deepEqual(Array.from(p.selects, s => s.value), ["qb", "7", "qb"]);
+    assert.deepEqual(p.toasts, []);
+});
+test("a midterm zero is an existing mark: clearing it is announced", () => {
+    const p = setup('<table><tr><td><div><select data-jd-kscore><option></option><option selected>0</option></select></div></td></tr></table>');
+    const select = p.w.document.querySelector("select");
+    select.value = "";
+    select.dispatchEvent(new p.w.Event("change", { bubbles: true }));
+    assert.match(p.toasts[0], /0 → —/);
 });
 test("empty cell navigation ignores zero, disabled and filled cells without making a mark", () => {
     const p = setup(grid(cell("E1") + cell("E2", "present|7") + cell("E3")).replace("</form>",
-        '<button type="button" data-jd-empty-next><b></b></button></form>'), false);
+        '<button type="button" data-jd-empty-next><b></b></button></form>'));
     const button = p.w.document.querySelector("[data-jd-empty-next]");
     assert.equal(button.textContent, "2");
     const visited = [];
@@ -95,56 +74,19 @@ test("empty cell navigation ignores zero, disabled and filled cells without maki
     p.tick(20);
     assert.equal(button.hidden, true);
 });
-test("joint journal clearing zero requires review before submit", async () => {
-    const p = setup('<form data-joint-marks-form><div data-joint-cell><input name="orig__a" value="present|0">' +
-        '<input type="number" data-joint-score aria-label="Student" value=""></div></form>', false);
-    const form = p.w.document.querySelector("form[data-joint-marks-form]");
-    const ev = new p.w.Event("submit", { bubbles: true, cancelable: true });
-    form.dispatchEvent(ev);
-    await p.settle();
-    assert.equal(ev.defaultPrevented, true);
-    assert.match(p.questions[0], /Student · 0 → i\/e/);
-});
-test("a pending clear is not a blank cell for a bulk action", async () => {
-    const body = grid(cell("E1","present|7") + cell("E2")).replace("<table>",
-        '<table><thead><tr><th><button type="button" data-lesson="L1" data-jd-bulk="present">i/e</button></th></tr></thead>');
-    const p = setup(body, true);
+test("a pending clear is not a blank cell for a bulk action", () => {
+    const p = setup(grid(cell("E1", "present|7") + cell("E2")).replace("<table>", BULK("present")));
     p.choose(0, "");
     p.w.document.querySelector("[data-jd-bulk]").click();
-    await p.settle();
-    assert.match(p.questions[0], /1.*i\/e/s);
     assert.deepEqual(Array.from(p.selects, s => s.value), ["", "ie"]);
 });
-
-test("an acknowledgement during review does not swallow the next confirmed choice", async () => {
-    const p = setup(grid(cell("E1", "present|7")), true);
-    p.pick(p.selects[0], "qb");
-    await p.settle();
-    p.tick(900);
-    let decide;
-    p.w.EMSConfirm.open = options => {
-        assert.equal(options.confirmLabel, "q/b → i/e");
-        return new Promise(resolve => { decide = resolve; });
-    };
-    p.pick(p.selects[0], "ie");
-    p.calls[0].resolve(ok());
-    await p.settle();
-    decide(true);
-    await p.settle();
-    p.tick(900);
-    assert.equal(p.calls[1].f.orig__L1__E1, "absent|");
-    assert.equal(p.calls[1].f.att__L1__E1, "present");
-    p.calls[1].resolve(ok());
-    await p.settle();
-    assert.deepEqual(p.kept(), []);
-});
-
-test("bulk selection cannot spill into another table for the same lesson", async () => {
-    const body = grid(cell("E1")).replace("<table>",
-        '<table><thead><tr><th><button type="button" data-lesson="L1" data-jd-bulk="absent">q/b</button></th></tr></thead>') +
-        grid(cell("E2"));
-    const p = setup(body, true);
+test("bulk selection cannot spill into another table for the same lesson", () => {
+    const p = setup(grid(cell("E1")).replace("<table>", BULK("absent")) + grid(cell("E2")));
     p.w.document.querySelector("[data-jd-bulk]").click();
-    await p.settle();
     assert.deepEqual(Array.from(p.w.document.querySelectorAll("[data-jd-semselect]"), s => s.value), ["qb", ""]);
+});
+test("a value put back by the lock or the vault is not announced", () => {
+    const p = setup(grid(cell("E1", "present|7")));
+    p.w.EMSJournalCellLock.revert(p.selects[0], "absent|");
+    assert.deepEqual(p.toasts, []);
 });

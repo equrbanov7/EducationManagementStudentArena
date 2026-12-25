@@ -79,7 +79,28 @@
         var orig = origOf(select);
         var at = orig && seen(orig);
         if (at) out[seenName(orig)] = at;
+        var hand = orig && orig.getAttribute("data-picked");
+        if (hand) out[pickedName(orig)] = hand;
         return out;
+    }
+
+    // SEÇİLMƏ ANI (sahib 2026-12-25): xananı müəllim ÖZ əli ilə (klik / klaviatura) seçib — server saatı ilə. Toplu
+    // doldurma, qaralama bərpası və proqramın qaytardığı dəyər seçim deyil. Server bu anla müəllimin ÖZ əvvəlki
+    // qeydindən sonra yazdığını toqquşma saymır (journal_mark_version.later_pick).
+    function pickedName(orig) {
+        return orig.name.replace("orig__", "picked__");
+    }
+
+    function picked(select, at) {
+        var orig = origOf(select);
+        if (!orig) return;
+        if (at) orig.setAttribute("data-picked", String(at));
+        else orig.removeAttribute("data-picked");
+    }
+
+    function pickedAs(select, saved) {
+        var orig = origOf(select);
+        if (orig) picked(select, (saved || {})[pickedName(orig)]);
     }
 
     function seenName(orig) {
@@ -110,6 +131,7 @@
         if (!orig) return;
         var now = sentValue === undefined ? value(select) : sentValue;
         orig.value = String(now).indexOf("clear") === 0 ? "" : now;
+        if (value(select) === now) picked(select, ""); // yazıldı — seçim anı artıq lazım deyil
         sawAt(select, at);
     }
 
@@ -235,6 +257,8 @@
         refreshOrig: refreshOrig,
         sawAt: sawAt,
         sawAs: sawAs,
+        picked: picked,
+        pickedAs: pickedAs,
         rememberSent: rememberSent,
         forgetSent: forgetSent,
     };

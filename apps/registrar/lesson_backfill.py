@@ -233,6 +233,7 @@ def _mark_present(offering, lesson_rows, actor, result: Result, *, include_late_
                     "enrollment_id": str(enrollment.pk),
                     "status": AttendanceStatus.PRESENT,
                     "score": "",
+                    "expected": "",  # arada müəllim q/b / bal yazıbsa üzərinə i/e düşmür
                 }
             )
     if not entries:

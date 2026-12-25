@@ -253,6 +253,14 @@
         write(entry.key, now);
     }
 
+    // Bu səhifədə AÇIQ olan jurnalın vərəqi (journal_sheet.py: jurnal bir yerdən yazılır). Başqa jurnalın yetim xanaları
+    // vərəqsiz gedir — bu səhifə həmin jurnalın səhifəsi deyil, orada əvvəlki kimi `orig__` yoxlaması işləyir.
+    function sheet(off) {
+        var page = document.querySelector(".jd-page[data-offering-id]");
+        var field = page && page.getAttribute("data-offering-id") === off ? page.querySelector("input[name='sheet_ms']") : null;
+        return field ? field.value : "";
+    }
+
     // `extra` — bütün sorğuya qoşulan sahələr (journal_unwritten_banner.js: yazılan səbəb).
     function send(entries, done, extra) {
         var body = new FormData();
@@ -261,6 +269,7 @@
         body.append("autosave", "1");
         body.append("page_user", user());
         body.append("until_ms", String(serverNow() + TIMEOUT_MS)); // gec çatan göndəriş yazılmasın (journal_autosave.py)
+        if (sheet(entries[0].off)) body.append("sheet_ms", sheet(entries[0].off));
         Object.keys(extra || {}).forEach(function (name) {
             body.append(name, extra[name]);
         });
@@ -299,6 +308,10 @@
         }
         window.EMSCore.fetchJSON(url(entries[0]), options).then(settle, function (err) {
             if (err && err.status === 401) state.paused = true; // sessiya bitib — `ems:session-restored` davam etdirir
+            // Jurnal başqa yerdə yazılıb: qeydlər seyfdə qalır, səhifə örtülüb yenilənir (journal_sheet_moved.js).
+            if (err && err.status === 409 && err.payload && err.payload.code === "moved") {
+                document.dispatchEvent(new CustomEvent("jd:autosave-refused", { detail: { code: "moved", status: 409 } }));
+            }
             settle(err && err.payload);
         });
     }

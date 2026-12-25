@@ -44,9 +44,11 @@ def note(code, text="") -> str:
 
 
 def outdated(offering, kind, lost, typed, reasons, user) -> set:
-    """``lost``-dan köhnəlmiş nüsxələr: toqquşub, bazadakı qeydi HƏMİN müəllim ondan SONRA yazıb.
+    """``lost``-dan (``{xana: göndərilən dəyər}``) köhnəlmiş nüsxələr — jurnaldakı qeyd düzgündür, xana qırmızı olmur.
 
-    Yazılma vaxtı bilinmirsə (``typed`` = indi) və ya qeydi başqası yazıbsa xana əvvəlki kimi qırmızı qalır."""
+    * toqquşub, bazadakı qeydi HƏMİN müəllim ondan SONRA yazıb (yazılma vaxtı bilinmirsə — ``typed`` = indi — yox);
+    * gələn dəyər balsız «i/e»dir, jurnalda isə həmin xanada BAL var: bal iştirakı onsuz da bildirir, «i/e» nüsxəsi
+      heç nə əlavə etmir (sahib 2026-12-25: «bir xananın iki fərqli dəyəri görünməsin»)."""
     from .models import LessonMark
 
     ids = [item for item in lost if reasons(item) == "conflict"] if kind == "mark" else []
@@ -54,12 +56,19 @@ def outdated(offering, kind, lost, typed, reasons, user) -> set:
         return set()
     rows = LessonMark.objects.filter(
         lesson__offering=offering,
-        entered_by_id=user.pk,
         lesson_id__in={item[0] for item in ids},
         enrollment_id__in={item[1] for item in ids},
-    ).values_list("lesson_id", "enrollment_id", "updated_at")
-    written = {(lesson, enrollment): at for lesson, enrollment, at in rows}
-    return {item for item in ids if item in written and written[item] > typed[item]}
+    ).values_list("lesson_id", "enrollment_id", "updated_at", "entered_by_id", "status", "score")
+    old = set()
+    for lesson, enrollment, at, author, status, score in rows:
+        item = (lesson, enrollment)
+        if item not in lost or reasons(item) != "conflict":
+            continue
+        if (author == user.pk and at > typed[item]) or (
+            lost[item] == "present|" and status == "present" and score is not None
+        ):
+            old.add(item)
+    return old
 
 
 __all__ = ["note", "outdated", "reason_text"]

@@ -158,6 +158,7 @@
         if (!known) return false;
         select.value = target;
         C.sawAs(select, entry.f);
+        C.pickedAs(select, entry.f); // müəllimin seçdiyi an qeydlə birlikdə qayıdır
         // Səhifə arada ilk göndərişin dəyərini alıb. İkinci seçimin vaxtı
         // və cavabsız göndəriş birlikdə getməlidir (eyni dəyər başqa cihazdan da gələ bilər).
         if (orig.value !== seen) C.rememberSent(select, orig.value);
@@ -266,6 +267,33 @@
         var store = safe();
         return store ? store.now() : Date.now();
     }
+
+    // SEÇİLMƏ ANI (sahib 2026-12-25): dəyişiklik müəllimin öz hərəkətindən (toxunuş / klaviatura) dərhal sonra gəlibsə
+    // xanaya server saatı ilə yazılır. Toplu doldurma (`jdBulkFill`), seyfin / qaralamanın bərpası və kilidin
+    // qaytardığı dəyər seçim sayılmır — onlar köhnə vərəqdən gəlib mövcud qeydi əvəz edə bilməz.
+    var GESTURE_MS = 1500;
+    var gestureAt = -GESTURE_MS;
+    var gestureBulk = false;
+
+    function ticks() {
+        return window.performance && typeof window.performance.now === "function" ? window.performance.now() : Date.now();
+    }
+
+    ["pointerdown", "mousedown", "touchstart", "keydown"].forEach(function (name) {
+        document.addEventListener(name, function (event) {
+            gestureAt = ticks();
+            gestureBulk = !!(event.target && event.target.closest && event.target.closest("[data-jd-bulk]"));
+        }, true);
+    });
+
+    document.addEventListener("change", function (event) {
+        var select = event.target;
+        if (!select || !select.matches || !select.matches(CONTROL) || placing) return;
+        var locks = window.EMSJournalCellLock;
+        var bulk = gestureBulk || document.documentElement.hasAttribute("data-jd-bulk-fill");
+        var own = !bulk && !(locks && locks.reverting && locks.reverting()) && (event.isTrusted || ticks() - gestureAt <= GESTURE_MS);
+        C.picked(select, own ? Math.round(now()) : "");
+    }, true);
 
     window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, conflicts: conflicts, conflictText: conflictText, refused: refused, age: age, kept: kept, stampAge: stampAge, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
 })();

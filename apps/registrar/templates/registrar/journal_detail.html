@@ -373,7 +373,7 @@
 </div>
 {% if syllabus_notice.can_open %}{% include "registrar/partials/_syllabus_drawer.html" %}{% endif %}
 {# Hərəkətsiz jurnal N dəqiqədən sonra bağlanır — əvvəl avtomatik yadda saxlanılır (sahib 2026-10-27). Düzəliş rejimində yox. #}
-{% if not correction_mode %}{% include "registrar/partials/_jd_idle_close.html" %}{% include "registrar/partials/_jd_tab_lock.html" %}{% include "registrar/partials/_jd_offline_lock.html" %}{% endif %}
+{% if not correction_mode %}{% include "registrar/partials/_jd_idle_close.html" %}{% include "registrar/partials/_jd_tab_lock.html" %}{% include "registrar/partials/_jd_offline_lock.html" %}{% include "registrar/partials/_jd_sheet_moved.html" %}{% endif %}
 {% endblock %}
 
 {% block extraJs %}

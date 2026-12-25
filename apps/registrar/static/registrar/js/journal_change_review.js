@@ -1,12 +1,13 @@
-/* Müəllimin seçimini dəyişməzdən əvvəl yoxla. Server cavabı, kilid, qaralama
-   və digər proqramlı dəyişikliklər müəllimin yeni seçimi deyil. */
+/* Müəllimin seçimi GÖZLƏMƏDƏN yazılır (sahib 2026-12-25: «müəllimin diqqətinə güvənmə»). Əvvəlki təsdiq pəncərəsi
+   özü itki yaradırdı: «İmtina» susmaya görə seçili idi, pəncərə açıq ikən gələn cavab təsdiqlənmiş seçimi səssiz
+   atırdı. İndi mövcud bal / q/b başqa dəyərlə əvəz olunanda yalnız GÖRÜNƏN bildiriş çıxır (kim, nədən nəyə) —
+   müəllim səhv tələbəyə yazdığını dərhal görür və xananı yenidən seçir; köhnə dəyər jurnal tarixçəsində qalır. */
 (function () {
     "use strict";
     if (window.EMSJournalReview) return;
     window.EMSJournalReview = true;
     const selector = "select[data-jd-semselect],select[data-jd-kscore],select[data-joint-attendance]";
     const previous = new WeakMap();
-    const approved = new WeakSet();
     const label = value => {
         if (value === "present" || value === "ie") return "i/e";
         if (value === "absent" || value === "qb") return "q/b";
@@ -24,102 +25,22 @@
         const name = row && row.querySelector(".jd2-stu-name");
         return el.getAttribute("aria-label") || [name && name.textContent.trim(), column(el)].filter(Boolean).join(" · ");
     }
-    function ask(event, body, apply, action) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        window.EMSConfirm.open({ title: gettext("Təsdiq"), body: body, confirmLabel: action, danger: true }).then(ok => {
-            if (ok) apply();
-        });
+    function quiet() {
+        const locks = window.EMSJournalCellLock;
+        const link = window.EMSJournalVaultLink;
+        return (locks && locks.reverting && locks.reverting()) || (link && link.placing && link.placing());
     }
-    function replay(button) {
-        approved.add(button);
-        try { button.click(); } finally { approved.delete(button); }
-    }
-    function emptyCells(button) {
-        return Array.from(button.closest("table").querySelectorAll("select[data-jd-semselect]"))
-            .filter(el => el.dataset.lesson === button.dataset.lesson && !el.disabled && !el.value &&
-                !el.closest("td")?.querySelector("[data-jd-orig]")?.value);
-    }
-    function reviewBulk(event, button) {
-        const cells = emptyCells(button);
-        if (!cells.length) return;
-        const body = [column(button), gettext("Tələbə sayı") + " · " + cells.length, "— → " + label(button.dataset.jdBulk)];
-        ask(event, body.filter(Boolean).join("\n"), () => {
-            if (!button.isConnected || button.disabled) return;
-            const current = emptyCells(button);
-            if (current.length === cells.length && cells.every((el, i) => el === current[i])) replay(button);
-        }, cells.length + " × " + label(button.dataset.jdBulk));
-    }
-    function review(event, select, before, after, apply) {
-        const score = select.closest("[data-joint-cell]")?.querySelector("[data-joint-score]");
-        const old = score && before === "present" && score.value !== "" ? score.value : before;
-        if (!old || before === after || (old === "ie" && after && after !== "qb")) return;
-        const snapshot = score && score.value;
-        const original = select.closest("td")?.querySelector("[data-jd-orig]");
-        const base = original && original.value;
-        // Təsdiq zamanı əvvəlki seçimə server cavabı gələ bilər.
-        const acknowledged = before === "ie" ? "present|" : before === "qb" ? "absent|" :
-            select.matches("[data-jd-semselect]") ? "present|" + before : before;
-        select.value = before;
-        ask(event, context(select) + "\n" + label(old) + " → " + label(after), () => {
-            if (!select.isConnected || select.disabled || select.value !== before) return;
-            if ((score && score.value !== snapshot) || (original && original.value !== base && original.value !== acknowledged)) return;
-            apply();
-            if (select.form && window.EMSJournalFormGuard) window.EMSJournalFormGuard.mark(select.form);
-        }, label(old) + " → " + label(after));
-    }
-    // Bootstrap menyusu native change-i özü yaradır. Dəyər yazılmadan əvvəl soruş.
-    document.addEventListener("click", event => {
-        const button = event.target.closest?.("[data-jd-bulk],.bootstrap-single-select__option");
-        if (!button || approved.has(button) || button.disabled) return;
-        if (button.hasAttribute("data-jd-bulk")) {
-            if (button.closest("table")) reviewBulk(event, button);
-            return;
-        }
-        const select = button.closest(".bootstrap-single-select")?.querySelector(selector);
-        if (!select || select.disabled) return;
-        const target = button.dataset.value;
-        review(event, select, select.value, target, () => {
-            if (button.isConnected && button.dataset.value === target) replay(button);
-        });
-    }, true);
-    // Birgə jurnalda bal ayrıca number sahəsidir. Müəllim yazıb qurtaranda,
-    // göndərişdən əvvəl əvvəlki balı dəyişən bütün sətirləri bir dəfə göstər.
-    function replacements(form) {
-        const changes = [];
-        form.querySelectorAll("[data-joint-score]").forEach(field => {
-            const editor = field.closest("[data-joint-cell]");
-            const orig = editor?.querySelector('input[name^="orig__"]');
-            const old = orig && orig.value.split("|")[1];
-            if (field.disabled || !old || (field.value !== "" && Number(old) === Number(field.value))) return;
-            changes.push(context(field) + " · " + old + " → " + (field.value || "i/e"));
-        });
-        return changes.join("\n");
-    }
-    window.addEventListener("submit", event => {
-        const form = event.target;
-        if (!form.matches?.("[data-joint-marks-form]") || approved.has(form)) return;
-        const changes = replacements(form);
-        if (!changes) return;
-        ask(event, changes, () => {
-            if (!form.isConnected || replacements(form) !== changes) return;
-            approved.add(form);
-            try { form.requestSubmit(); } finally { approved.delete(form); }
-        });
-    }, true);
-    // Native klaviatura və mobil seçim. Avtomatik bərpa da son görünən dəyəri yeniləyir.
     document.querySelectorAll(selector).forEach(el => previous.set(el, el.value));
     window.addEventListener("change", event => {
         const el = event.target;
         if (!el.matches?.(selector)) return;
-        const next = el.value;
-        if (event.isTrusted && previous.has(el)) {
-            review(event, el, previous.get(el), next, () => {
-                el.value = next;
-                el.dispatchEvent(new Event("change", { bubbles: true }));
-            });
-        }
+        const before = previous.has(el) ? previous.get(el) : "";
         previous.set(el, el.value);
+        // Yalnız mövcud bal və ya q/b əvəz olunanda (i/e → bal adi axındır); proqramın qaytardığı dəyər seçim deyil.
+        if (!before || before === el.value || before === "ie" || before === "present" || quiet()) return;
+        if (window.EMSToast && typeof window.EMSToast.show === "function") {
+            window.EMSToast.show([context(el), label(before) + " → " + label(el.value)].filter(Boolean).join(": "), "info", 6000);
+        }
     }, true);
 })();
 

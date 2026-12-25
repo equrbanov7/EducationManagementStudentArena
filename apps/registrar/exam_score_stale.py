@@ -94,6 +94,22 @@ def decide(*, orig, submitted, current, has_questions=False) -> str:
     raise ValidationError(stale_message())
 
 
+def recheck_locked(row, *, locked, new_score) -> bool:
+    """KİLİD ALTINDA təkrar yoxlama (2026-12-25): ``True`` — yaz, ``False`` — artıq bazadadır; əks halda rədd.
+
+    :func:`filter_rows` bazanı sətir kilidindən ƏVVƏL oxuyur. Açılış kilidini götürməyən yazıcı (onlayn imtahanın
+    körpüsü — ``finals.set_exam_score`` yalnız qeydiyyatı kilidləyir) o oxu ilə kilid arasında balı dəyişə bilər;
+    yazıcı isə kilid altında TƏZƏ balı «köhnə bal» sayıb üstündən yazırdı. ``locked`` — kilidli sətirdən oxunan bal.
+    Apellyasiya xanasının ``orig``-i apellyasiya balıdır (effektiv bal deyil) — o, açılış kilidi altında yoxlanıb.
+    """
+    orig = row.get("orig")
+    if orig is None or row.get("appeal_cell") or same(locked, orig):
+        return True
+    if same(new_score, locked):
+        return False
+    raise ValidationError(stale_message())
+
+
 def _uuid(value):
     try:
         return uuid.UUID(str(value))
@@ -157,4 +173,13 @@ def filter_rows(rows, *, current, sheet=None, cap=None) -> tuple:
     return kept, rejected
 
 
-__all__ = ["PREFIX", "current_exam_scores", "decide", "filter_rows", "orig_from_post", "same", "stale_message"]
+__all__ = [
+    "PREFIX",
+    "current_exam_scores",
+    "decide",
+    "filter_rows",
+    "orig_from_post",
+    "recheck_locked",
+    "same",
+    "stale_message",
+]

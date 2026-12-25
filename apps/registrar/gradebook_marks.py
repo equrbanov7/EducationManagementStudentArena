@@ -230,7 +230,7 @@ def save_marks(
             continue
         mark = existing.get((lesson.id, enrollment.id))
         clearing = entry.get("status") == CLEAR
-        if entry.get("expected") is not None and not mark_version.accepts(mark, entry):
+        if entry.get("expected") is not None and not mark_version.accepts(mark, entry, by_user_id):
             if mark is not None and not clearing and not _differs(mark, entry, lesson):
                 unchanged += 1  # göndərilən dəyər onsuz da bazadakıdır (cavabı itən sorğunun təkrarı) — problem deyil
                 continue
@@ -361,7 +361,7 @@ def save_marks(
                     entered_by=by_user,
                 )
             )
-        elif mark.status != status or mark.score != score or (mark.entered_by_id != by_user_id and not reopened):
+        elif mark.status != status or mark.score != score or (mark.entered_by_id is None and not reopened):
             # Dəyişməyən xana yenidən yazılmır; köçürülmüş açıq i/e də eyni dəyərlə «sahib» dəyişmir.
             # Sahib 2026-12-07: müəllimin YENİ dəyəri öz saatını alır (10:14-də yazılan q/b 10:29-dək) — RİM / data
             # bərpası yazısı saatı sıfırlamır (müəllimə pəncərə açılmasın).

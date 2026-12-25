@@ -318,7 +318,7 @@ def _settle(user, offering, kind, cells, cleared, typed, response, autosave=Fals
             stale = notes.outdated(
                 offering,
                 kind,
-                [ids for ids in lost if ids not in pending],
+                {ids: cells[ids][1] for ids in lost if ids not in pending},
                 typed,
                 lambda ids: each.get(cells[ids][0], (code,))[0],
                 user,
