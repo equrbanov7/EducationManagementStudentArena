@@ -139449,3 +139449,83 @@ msgstr "The entry score was not saved — reload the page and check again."
 msgctxt "registrar.records_correction"
 msgid "Bu fənnin giriş balı jurnaldakı ballardan yığılır — düzəlişi jurnalda edin."
 msgstr "The entry score of this subject comes from the journal marks — make the correction in the journal."
+
+msgctxt "core.net_guard"
+msgid "İnternet kəsilib"
+msgstr "No internet connection"
+
+msgctxt "core.net_guard"
+msgid "İnternet qayıtdı"
+msgstr "Internet is back"
+
+msgctxt "core.net_guard"
+msgid "Heç nə sistemə yazılmır. Səhifəni bağlamayın və yeniləməyin, internet qayıdanda davam edin."
+msgstr "Nothing is being saved. Do not close or reload the page; continue when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Qaldığınız yerdən davam edin."
+msgstr "Continue where you left off."
+
+msgctxt "core.net_guard"
+msgid "Yazdıqlarınız yerindədir, amma hələ yadda saxlanılmayıb: düyməni yenidən basın."
+msgstr "What you typed is still here but not saved yet: press the button again."
+
+msgctxt "core.net_guard"
+msgid "Bal hələ düzəldilməyib. Pəncərəni bağlamayın, internet qayıdanda «Yadda saxla» düyməsini basın."
+msgstr "The score has not been corrected yet. Keep this window open and press “Save” when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Verdiyiniz ballar və rəylər hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın."
+msgstr "Your scores and comments are not saved yet. Do not close the page; save when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Sual və cavablar hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın."
+msgstr "Questions and answers are not saved yet. Do not close the page; save when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Apellyasiya hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin."
+msgstr "The appeal has not been sent yet. Do not close the page; send it when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Müraciət və cavablar göndərilmir. Pəncərəni bağlamayın, internet qayıdanda göndərin."
+msgstr "Applications and replies are not being sent. Keep the window open and send when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Yük bölgüsü yazılmır. Səhifəni bağlamayın, internet qayıdanda dəyişikliyi yenidən yadda saxlayın."
+msgstr "The workload is not being saved. Do not close the page; save the change again when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Cədvəl dəyişikliyi yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın."
+msgstr "Timetable changes are not being saved. Do not close the page; save again when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Təkrar imtahan şansı və qərarlar yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən təsdiqləyin."
+msgstr "Retake chances and decisions are not being saved. Do not close the page; confirm again when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "İmtahan zalında gördüyünüz vəziyyət köhnələ bilər, əmrlər (vaxt, başlat, dayandır) göndərilmir. İnternet qayıdanda yoxlayın."
+msgstr "The exam room view may be out of date and commands (time, start, stop) are not being sent. Check when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Tapşırıq hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin."
+msgstr "The assignment has not been sent yet. Do not close the page; send it when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Mətn hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin."
+msgstr "The text has not been sent yet. Do not close the page; send it when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Tələbə və qrup dəyişiklikləri yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın."
+msgstr "Student and group changes are not being saved. Do not close the page; save again when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Tənzimləmə dəyişmir. İnternet qayıdanda açarı yenidən seçin."
+msgstr "The setting is not being changed. Set the switch again when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Sorğu cavabları hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda davam edin."
+msgstr "Survey answers have not been sent yet. Do not close the page; continue when the internet is back."
+
+msgctxt "core.net_guard"
+msgid "Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin."
+msgstr "Files and documents are not being uploaded. Do not close the page; upload again when the internet is back."

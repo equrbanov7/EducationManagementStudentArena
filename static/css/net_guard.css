@@ -1,0 +1,32 @@
+/* «İnternet kəsilib» zolağı — templates/partials/_net_guard.html, static/js/core/net_guard.js */
+.ems-net {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2200; /* dialoqların və toast-ların üstündə */
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px max(16px, calc((100vw - 1100px) / 2));
+    background: var(--ems-warning-50, #fff7ed);
+    color: var(--ems-warning-900, #7c2d12);
+    border-bottom: 3px solid var(--ems-warning-600, #ea580c);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .18);
+}
+.ems-net[hidden] { display: none; }
+.ems-net__icon { flex: 0 0 auto; font-size: 1.25rem; }
+.ems-net__title { display: block; font-size: 1rem; font-weight: 800; }
+.ems-net__text { display: block; font-size: .92rem; line-height: 1.4; }
+.ems-net.is-back {
+    background: var(--ems-success-50, #f0fdf4);
+    color: var(--ems-success-900, #14532d);
+    border-bottom-color: var(--ems-success-600, #16a34a);
+}
+.ems-net.is-flash { animation: ems-net-flash .45s ease-in-out 2; }
+@keyframes ems-net-flash { 50% { transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .ems-net.is-flash { animation: none; outline: 3px solid currentColor; } }
+
+/* Jurnalın və bal siyahısının tam bağlanan pəncərəsi, sillabusun öz zolağı varsa — iki xəbərdarlıq olmasın. */
+html.jd-offline-locked .ems-net,
+body:has([data-syl-banner="offline"]:not([hidden])) .ems-net { display: none; }

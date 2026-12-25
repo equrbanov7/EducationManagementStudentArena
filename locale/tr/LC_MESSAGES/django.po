@@ -138461,3 +138461,83 @@ msgstr "Giriş puanı kaydedilmedi — sayfayı yenileyip tekrar kontrol edin."
 msgctxt "registrar.records_correction"
 msgid "Bu fənnin giriş balı jurnaldakı ballardan yığılır — düzəlişi jurnalda edin."
 msgstr "Bu dersin giriş puanı yoklama defterindeki puanlardan oluşur — düzeltmeyi defterde yapın."
+
+msgctxt "core.net_guard"
+msgid "İnternet kəsilib"
+msgstr "İnternet kesildi"
+
+msgctxt "core.net_guard"
+msgid "İnternet qayıtdı"
+msgstr "İnternet geri geldi"
+
+msgctxt "core.net_guard"
+msgid "Heç nə sistemə yazılmır. Səhifəni bağlamayın və yeniləməyin, internet qayıdanda davam edin."
+msgstr "Hiçbir şey kaydedilmiyor. Sayfayı kapatmayın ve yenilemeyin, internet gelince devam edin."
+
+msgctxt "core.net_guard"
+msgid "Qaldığınız yerdən davam edin."
+msgstr "Kaldığınız yerden devam edin."
+
+msgctxt "core.net_guard"
+msgid "Yazdıqlarınız yerindədir, amma hələ yadda saxlanılmayıb: düyməni yenidən basın."
+msgstr "Yazdıklarınız duruyor ama henüz kaydedilmedi: düğmeye yeniden basın."
+
+msgctxt "core.net_guard"
+msgid "Bal hələ düzəldilməyib. Pəncərəni bağlamayın, internet qayıdanda «Yadda saxla» düyməsini basın."
+msgstr "Puan henüz düzeltilmedi. Pencereyi kapatmayın, internet gelince «Kaydet» düğmesine basın."
+
+msgctxt "core.net_guard"
+msgid "Verdiyiniz ballar və rəylər hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın."
+msgstr "Verdiğiniz puanlar ve yorumlar henüz kaydedilmedi. Sayfayı kapatmayın, internet gelince kaydedin."
+
+msgctxt "core.net_guard"
+msgid "Sual və cavablar hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın."
+msgstr "Soru ve cevaplar henüz kaydedilmedi. Sayfayı kapatmayın, internet gelince kaydedin."
+
+msgctxt "core.net_guard"
+msgid "Apellyasiya hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin."
+msgstr "İtiraz henüz gönderilmedi. Sayfayı kapatmayın, internet gelince gönderin."
+
+msgctxt "core.net_guard"
+msgid "Müraciət və cavablar göndərilmir. Pəncərəni bağlamayın, internet qayıdanda göndərin."
+msgstr "Başvurular ve yanıtlar gönderilmiyor. Pencereyi kapatmayın, internet gelince gönderin."
+
+msgctxt "core.net_guard"
+msgid "Yük bölgüsü yazılmır. Səhifəni bağlamayın, internet qayıdanda dəyişikliyi yenidən yadda saxlayın."
+msgstr "Ders yükü dağılımı kaydedilmiyor. Sayfayı kapatmayın, internet gelince değişikliği yeniden kaydedin."
+
+msgctxt "core.net_guard"
+msgid "Cədvəl dəyişikliyi yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın."
+msgstr "Program değişikliği kaydedilmiyor. Sayfayı kapatmayın, internet gelince yeniden kaydedin."
+
+msgctxt "core.net_guard"
+msgid "Təkrar imtahan şansı və qərarlar yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən təsdiqləyin."
+msgstr "Tekrar sınav hakkı ve kararlar kaydedilmiyor. Sayfayı kapatmayın, internet gelince yeniden onaylayın."
+
+msgctxt "core.net_guard"
+msgid "İmtahan zalında gördüyünüz vəziyyət köhnələ bilər, əmrlər (vaxt, başlat, dayandır) göndərilmir. İnternet qayıdanda yoxlayın."
+msgstr "Sınav salonu görünümü eski olabilir, komutlar (süre, başlat, durdur) gönderilmiyor. İnternet gelince kontrol edin."
+
+msgctxt "core.net_guard"
+msgid "Tapşırıq hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin."
+msgstr "Ödev henüz gönderilmedi. Sayfayı kapatmayın, internet gelince gönderin."
+
+msgctxt "core.net_guard"
+msgid "Mətn hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin."
+msgstr "Metin henüz gönderilmedi. Sayfayı kapatmayın, internet gelince gönderin."
+
+msgctxt "core.net_guard"
+msgid "Tələbə və qrup dəyişiklikləri yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın."
+msgstr "Öğrenci ve grup değişiklikleri kaydedilmiyor. Sayfayı kapatmayın, internet gelince yeniden kaydedin."
+
+msgctxt "core.net_guard"
+msgid "Tənzimləmə dəyişmir. İnternet qayıdanda açarı yenidən seçin."
+msgstr "Ayar değişmiyor. İnternet gelince anahtarı yeniden seçin."
+
+msgctxt "core.net_guard"
+msgid "Sorğu cavabları hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda davam edin."
+msgstr "Anket cevapları henüz gönderilmedi. Sayfayı kapatmayın, internet gelince devam edin."
+
+msgctxt "core.net_guard"
+msgid "Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin."
+msgstr "Dosya ve belgeler yüklenmiyor. Sayfayı kapatmayın, internet gelince yeniden yükleyin."

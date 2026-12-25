@@ -63,6 +63,8 @@
             } catch (ignore) {
                 /* dondurulmuş obyekt — xəta olduğu kimi qalır */
             }
+            // core/net_guard.js bağlantını dərhal yoxlasın («Wi-Fi var, internet yox»).
+            if (typeof window.CustomEvent === "function") document.dispatchEvent(new window.CustomEvent("ems:net-fail"));
         }
         return error;
     }
