@@ -81,8 +81,8 @@ test("v3: every experiment lists 4–6 tasks and its card announces the same tot
         const tasks = meta.tasks || [];
         const ids = tasks.map(t => t.id);
         assert.equal(new Set(ids).size, ids.length, id + ": tapşırıq id-ləri unikal olmalıdır");
+        if (id === "design_gallery") { assert.equal(tasks.length, 0); assert.equal(totals[id], undefined); continue; }   // sərgi zalı: tapşırıq yoxdur, gəzinti və yükləmədir
         assert.equal(totals[id], tasks.length, id + ": kartın data-task-total dəyəri");
-        if (id === "design_gallery") { assert.equal(tasks.length, 0); continue; }   // sərgi zalı: tapşırıq yoxdur, gəzinti və yükləmədir
         if (/^(code|ctf)_/.test(id)) {
             // Kod / CTF: tapşırıqlar serverdədir, sarğıdakı siyahının onunla eyniliyini pytest yoxlayır.
             assert.ok(tasks.length >= (id === "code_free" ? 0 : 3) && tasks.length <= 6, id);
