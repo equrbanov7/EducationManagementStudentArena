@@ -3,6 +3,7 @@ import {copyText, el, segmented} from "../shared/dom.js";
 import {BUILTIN, DEMO_ID, demoCanvas} from "./demo.js";
 import {confirmSheet, hallForm, hallsSheet, workForm} from "./forms.js";
 import {createHall} from "./hall3d.js";
+import {createHunt} from "./hunt.js";
 import {step} from "./layout.js";
 
 const STATUS = {pending: "Yoxlanılır", rejected: "Qəbul olunmayıb"};
@@ -23,7 +24,13 @@ export function mountGallery(ctx) {
     const checkBtn = el("button.gx-btn", {onclick: () => nextPending(), hidden: true}, "Yoxla");
     const linkBtn = el("button.gx-btn", {onclick: shareHall}, "Keçid");
     const copyBtn = el("button.gx-btn", {onclick: copyHall, hidden: true, title: "Redaktə olunan nüsxə yaradır: mətn, video və lövhə dəyişmək olur"}, "Öz zalım kimi köçür");
-    const bar = el("header.gx-bar", {}, hallBtn, mode.node, el("span.gx-gap"), linkBtn, copyBtn, checkBtn, editBtn, addBtn);
+    const hunt = createHunt({
+        works: () => works, hall: () => hall, scene: () => scene, sideOf: i => scene?.sideOf(i), toast: ctx.toast, announce: ctx.announce, changed: () => ctx.changed(),
+        sound: (id, options) => ctx.sound?.play(id, options), onFound: () => { if (at >= 0) hide(); },
+        onState: on => { root.classList.toggle("is-hunting", on); huntBtn.setAttribute("aria-pressed", String(on)); if (at >= 0) show(at); },
+    }, saved.hunt);
+    const huntBtn = el("button.gx-btn", {onclick: () => { if (hunt.on) hunt.end(); else { stopTour(); hide(); help.hidden = true; hunt.begin(); } }, "aria-pressed": "false", title: "Gizli buta: ipucunu oxuyun, əsəri tanıyın, yanındakı butanı tapın"}, "Gizli buta");
+    const bar = el("header.gx-bar", {}, hallBtn, mode.node, el("span.gx-gap"), huntBtn, linkBtn, copyBtn, checkBtn, editBtn, addBtn);
     const stage = el("div.gx-stage"), tip = el("span.gx-tip", {hidden: true, "aria-hidden": "true"}, "Yaxından bax");
     const track = el("input.gx-track", {type: "range", min: 0, max: 100, step: 0.5, value: 0, "aria-label": "Zalda yer", oninput: () => scene?.goTo(track.value / 100)});
     const prev = el("button.gx-round", {"aria-label": "Əvvəlki əsər", onclick: () => go(-1)}, "‹"), next = el("button.gx-round", {"aria-label": "Növbəti əsər", onclick: () => go(1)}, "›");
@@ -31,7 +38,7 @@ export function mountGallery(ctx) {
     const tourBtn = el("button.gx-btn.gx-tour", {onclick: () => toggleTour(), "aria-pressed": "false", title: "Bələdçi gəzintisi: zalı özü gəzdirir"}, "▶ Tur");
     const controls = el("div.gx-controls", {}, prev, track, next, tourBtn);
     const list = el("div.gx-list"), card = el("aside.gx-card", {hidden: true, "aria-label": "Əsər haqqında"});
-    const main = el("div.gx-main", {}, stage, list, tip, help, controls, card);
+    const main = el("div.gx-main", {}, stage, list, tip, help, controls, hunt.panel, card);
     const root = el("div.gx-app", {}, bar, main);
     ctx.viewport.append(root);
 
@@ -69,6 +76,7 @@ export function mountGallery(ctx) {
             }
         }
         lastPlace = place;
+        if (hunt.on) hunt.end();
         ctx.changed();
         await render();
         const index = works.findIndex(w => w.id === focus);
@@ -88,7 +96,7 @@ export function mountGallery(ctx) {
         under.textContent = [hall.unit_name, `${works.length} əsər`, hall.is_open ? "" : "bağlı zal", waiting ? `${waiting} yoxlanılmalı` : ""].filter(Boolean).join(" · ");
         addBtn.hidden = !canSubmit; addBtn.textContent = managed ? "+ Əsər əlavə et" : "+ Əsər göndər";
         checkBtn.hidden = !waiting; checkBtn.textContent = `Yoxla (${waiting})`; editBtn.hidden = !managed; copyBtn.hidden = !(hall.builtin && canCreate);
-        root.dataset.theme = hall.theme;
+        root.dataset.theme = hall.theme; huntBtn.hidden = !hunt.ready();
         hide();
         scene?.destroy(); scene = null;
         drawList();
@@ -106,7 +114,8 @@ export function mountGallery(ctx) {
                 onHover: (index, e) => { tip.hidden = index < 0; if (index >= 0) { const r = main.getBoundingClientRect(); tip.style.transform = `translate(${Math.round(e.clientX - r.left + 14)}px, ${Math.round(e.clientY - r.top + 16)}px)`; } },
             });
             scene.onPick = index => { help.hidden = true; if (index < 0) hide(); else show(index); };
-            scene.onStep = go;
+            scene.onStep = go; scene.onCharm = index => hunt.search(index);
+            hunt.place();
             if (lastPlace) scene.place = lastPlace;
         } catch (err) {
             console.warn("Sərgi zalı 3D açılmadı", err);
@@ -157,6 +166,7 @@ export function mountGallery(ctx) {
             STATUS[work.status] ? el(`p.gx-state.is-${work.status}`, {}, STATUS[work.status], work.review_note ? `: ${work.review_note}` : "") : "",
             el("h3", {}, work.title), work.role ? el("p.gx-who", {}, [work.role, work.years].join(" · ")) : "", work.embed ? el("button.gx-btn.is-primary", {onclick: () => play(work)}, "▶ Videoya bax") : "", work.description ? el("p.gx-text", {}, work.description) : "",
             el("dl", {}, facts.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))])),
+            hunt.active() ? el("button.gx-btn.is-primary", {onclick: () => hunt.search(index)}, "Butanı burada axtar") : "",
             el("button.gx-btn", {onclick: () => zoom(work)}, "Böyüt və detallara bax"),
             managed && work.status !== "approved" ? el("div.gx-review", {}, note, el("div.gx-actions", {}, work.status === "pending" ? act("Qəbul etmə", judge("rejected")) : null, act("Divara as", judge("approved"), ".is-primary"))) : "",
             managed || (mineWaiting && work.status === "pending") ? el("div.gx-tools", {},
@@ -288,7 +298,7 @@ export function mountGallery(ctx) {
     })();
 
     return {
-        save: () => ({hall: hall.id, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
+        save: () => ({hunt: hunt.save(), hall: hall.id, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
         reset() { view = "walk"; mode.set("walk"); openHall(hall.id); },
         destroy() { dead = true; stopTour(); scene?.destroy(); root.querySelectorAll("dialog").forEach(d => d.close()); root.remove(); },
     };

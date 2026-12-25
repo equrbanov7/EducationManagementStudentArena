@@ -8,8 +8,10 @@ const DIR = path.join(__dirname, "../../apps/labs/static/labs/science_room/galle
 const FILES = fs.readdirSync(DIR).filter(f => f.endsWith(".js"));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "gallery-"));
 fs.writeFileSync(path.join(tmp, "package.json"), '{"type":"module"}');
-FILES.forEach(f => fs.copyFileSync(path.join(DIR, f), path.join(tmp, f)));
-const load = file => import(pathToFileURL(path.join(tmp, file)).href);
+fs.mkdirSync(path.join(tmp, "gallery"));
+FILES.forEach(f => fs.copyFileSync(path.join(DIR, f), path.join(tmp, "gallery", f)));
+fs.cpSync(path.join(DIR, "../shared"), path.join(tmp, "shared"), {recursive: true});
+const load = file => import(pathToFileURL(path.join(tmp, "gallery", file)).href);
 test.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
 
 const FORM_IDS = ["wave", "vault", "hex"];
@@ -117,6 +119,29 @@ test("hazır sərgilər: id-lər fərqlidir, hər lövhənin adı, izahı, ölç
         for (const w of list) assert.ok(w.title && w.author && w.description.length > 40 && w.ratio > 0.4 && typeof w.draw === "function", w.title);
     }
     assert.notEqual(BUILTIN.history.hall.theme, BUILTIN.it.hall.theme);
+});
+
+test("gizli buta: yol zala və günə bağlıdır, ipucu adı açıqlamır, az əsərli zalda oyun yoxdur", async () => {
+    const {planHunt, clueOf, areaOf, clock, STEPS} = await load("hunt.js"), {BUILTIN} = await load("demo.js");
+    for (const {hall, works: list} of Object.values(BUILTIN)) {
+        const plan = planHunt(list, hall.id + "|2026-12-25");
+        assert.equal(plan.length, STEPS, hall.id);
+        assert.deepEqual(plan, planHunt(list, hall.id + "|2026-12-25"), "eyni gün eyni yol");
+        assert.notDeepEqual(plan.map(p => p.index), planHunt(list, hall.id + "|2026-12-26").map(p => p.index));
+        assert.equal(new Set(plan.map(p => p.index)).size, STEPS);
+        for (const work of list) {
+            const clue = clueOf(work);
+            assert.ok(clue.length <= 230, work.title);
+            for (const w of work.title.match(/\p{L}{4,}/gu) || []) assert.ok(!clue.toLocaleLowerCase("az").includes(w.toLocaleLowerCase("az")), `${work.title}: ${clue}`);
+        }
+        assert.ok(plan.every(p => p.clue && p.spot >= 0 && p.spot < 4));
+    }
+    const plain = Array.from({length: 6}, (_, i) => ({title: "Bağ " + i, author: "Aysel", description: "Səhər işığında köhnə bağın divarı və nar ağacı görünür."}));
+    assert.equal(planHunt(plain.slice(0, 3), "a").length, 0);
+    assert.equal(planHunt(plain.map(w => ({...w, description: ""})), "a").length, 0);
+    assert.equal(planHunt(plain.map((w, i) => ({...w, status: i ? "pending" : "approved"})), "a").length, 0, "yoxlanılmamış əsər ipucu olmur");
+    assert.deepEqual([areaOf(0, 12).third, areaOf(6, 12).third, areaOf(11, 12).third], ["əvvəlində", "ortasında", "sonunda"]);
+    assert.equal(clock(125000), "2:05");
 });
 
 test("qayda: istifadəçi mətni HTML kimi yazılmır, native select və xarici ünvan yoxdur", () => {

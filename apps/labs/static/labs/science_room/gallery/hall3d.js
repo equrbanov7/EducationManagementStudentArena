@@ -3,7 +3,7 @@
 import {arrange, createPath, formOf, stand} from "./layout.js";
 import {createWalker, turn} from "./motion.js";
 import {buildShell} from "./shell.js";
-import {introTexture, labelTexture, poolTexture, shadowTexture, themeOf} from "./themes.js";
+import {butaTexture, introTexture, labelTexture, poolTexture, shadowTexture, themeOf} from "./themes.js";
 
 const FOV = 52, NEAR_LOAD = 24, FAR_DROP = 40, PARALLEL = 4, BAR = 64;   // BAR — aşağıdakı düymə zolağı, px
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -83,6 +83,20 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
         }
         return {spot, work, pic, face, state: "empty", texture: null, holder};
     });
+
+    // ── gizli buta (axtarış oyunu): çərçivənin bir küncündə, bir hissəsi arxada qalır ──
+    let charmPic = null;
+    function charm(index, corner = 0) {
+        charmPic?.removeFromParent();
+        const item = items[index];
+        if (item) {
+            charmPic ??= plane(0.17, 0.2125, basic({map: tex(butaTexture()), transparent: true, alphaTest: 0.2}), item.holder);
+            const {w, h} = item.spot, right = corner % 2 ? 1 : -1, up = corner > 1 ? 1 : -1;
+            charmPic.position.set(right * (w / 2 + 0.09), up * (h / 2 - 0.13), 0.02); charmPic.rotation.z = right * -0.35;
+            charmPic.renderOrder = 2; charmPic.userData.charm = index; item.holder.add(charmPic);
+        }
+        wake();
+    }
 
     // ── skamyalar ─────────────────────────────────────────────────────────
     const seatMat = lambert({color: {wood: "#5d3f25", tech: "#2b3a5c", heritage: "#7a4a22"}[hall.theme] || "#8c6844"}), legMat = lambert({color: "#26292d"});
@@ -182,15 +196,15 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
         const r = canvas.getBoundingClientRect();
         at.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2);
         ray.setFromCamera(at, camera);
-        const hit = ray.intersectObjects([...targets, ...solids], false)[0];
-        return hit ? {index: hit.object.userData.index ?? -1, floor: hit.object === floor ? hit.point : null} : {index: -1, floor: null};
+        const hit = ray.intersectObjects([...(charmPic?.parent ? [charmPic] : []), ...targets, ...solids], false)[0];
+        return hit ? {index: hit.object.userData.index ?? -1, charm: hit.object.userData.charm ?? -1, floor: hit.object === floor ? hit.point : null} : {index: -1, charm: -1, floor: null};
     }
     let drag = null;
     canvas.addEventListener("pointerdown", e => { if (e.button) return; drag = {x: e.clientX, y: e.clientY, moved: 0, t: e.timeStamp, vs: 0, vy: 0}; canvas.setPointerCapture(e.pointerId); canvas.focus({preventScroll: true}); });
     canvas.addEventListener("pointermove", e => {
         if (!drag) {
-            const over = pick(e).index;
-            canvas.classList.toggle("is-over", over >= 0 && over !== focus);
+            const under = pick(e), over = under.index;
+            canvas.classList.toggle("is-over", over >= 0 && over !== focus); canvas.classList.toggle("is-charm", under.charm >= 0);
             onHover?.(over !== focus ? over : -1, e);
             return;
         }
@@ -209,7 +223,8 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
         if (moved >= 7) { walker.grab(false, still ? 0 : vs, still ? 0 : vy); wake(); }
         if (!click) return;
         const hit = pick(e);
-        if (hit.index >= 0) api.onPick(hit.index);
+        if (hit.charm >= 0) api.onCharm(hit.charm);
+        else if (hit.index >= 0) api.onPick(hit.index);
         else if (hit.floor) { release(); walker.goal.s = clamp(path.nearest(hit.floor.x, hit.floor.z), 0.9, length - 4.2); wake(); }
     };
     canvas.addEventListener("pointerup", drop);
@@ -244,8 +259,8 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
     size();
 
     const api = {
-        focusOn, release, walk, look, goTo, ahead, canvas,
-        onPick() {}, onStep() {},
+        focusOn, release, walk, look, goTo, ahead, canvas, charm, sideOf: i => (items[i]?.spot.side < 0 ? "sol" : "sağ"),
+        onPick() {}, onStep() {}, onCharm() {},
         get focus() { return focus; }, get place() { return now.s / length; },
         set place(v) { walker.jump((Number(v) || 0) * length); wake(); },
         shot() { renderer.render(scene, camera); return canvas; },

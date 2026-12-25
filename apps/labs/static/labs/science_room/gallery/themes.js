@@ -162,6 +162,14 @@ export function poolTexture() {
         g.fillStyle = f; g.fillRect(0, 0, w, w);
     });
 }
+/** Gizli buta: qızılı naxış (axtarış oyunu). */
+export function butaTexture() {
+    return canvasOf(128, 160, g => {
+        const leaf = k => { g.beginPath(); g.moveTo(64 + 34 * k, 80 - 68 * k); g.bezierCurveTo(64 - 8 * k, 80 - 62 * k, 64 - 52 * k, 80 - 6 * k, 64 - 46 * k, 80 + 34 * k); g.bezierCurveTo(64 - 40 * k, 80 + 78 * k, 64 + 40 * k, 80 + 78 * k, 64 + 46 * k, 80 + 28 * k); g.bezierCurveTo(64 + 50 * k, 80 - 6 * k, 64 + 8 * k, 80 - 14 * k, 64 + 10 * k, 80 - 40 * k); g.bezierCurveTo(64 + 11 * k, 80 - 54 * k, 64 + 24 * k, 80 - 62 * k, 64 + 34 * k, 80 - 68 * k); g.closePath(); };
+        leaf(1); g.fillStyle = "#7a1f2b"; g.fill(); g.lineWidth = 7; g.strokeStyle = "#f0c24b"; g.stroke();
+        leaf(0.58); g.fillStyle = "#f0c24b"; g.fill(); leaf(0.28); g.fillStyle = "#1f6f78"; g.fill();
+    });
+}
 /** Yumşaq kölgə: düzbucağın özü kətandan kənarda çəkilir, içəri yalnız bulanıq kölgəsi düşür. */
 export function shadowTexture() {
     return canvasOf(256, 256, (g, w) => {
