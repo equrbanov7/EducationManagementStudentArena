@@ -22,7 +22,7 @@ export function eigen(A) {
     return {real: true, every, double: s < 1e-6 && !every, vals, vecs};
 }
 /** v və Av arasındakı bucaq xətt kimi (0–90°). Av ≈ 0 olarsa null. */
-export function lineAngle(A, v) { const w = apply(A, v), n = norm(v) * norm(w); return n < 1e-6 ? null : Math.asin(Math.min(1, Math.abs(v[0] * w[1] - v[1] * w[0]) / n)) * 180 / Math.PI; }
+export function lineAngle(A, v) { const w = apply(A, v), n = norm(v) * norm(w); return n < 0.01 * norm(v) ** 2 ? null : Math.asin(Math.min(1, Math.abs(v[0] * w[1] - v[1] * w[0]) / n)) * 180 / Math.PI; }
 /** v istiqaməti məxsusidirsə uyğun λ-nın nömrəsi (0/1), deyilsə −1. */
 export function eigenHit(A, v, tol = 1.5) {
     const e = eigen(A); if (!e.real || norm(v) < 0.2) return -1;

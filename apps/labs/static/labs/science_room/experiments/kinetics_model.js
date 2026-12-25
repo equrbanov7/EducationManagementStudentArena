@@ -48,7 +48,7 @@ export function orders(rows) {
 }
 
 export function makeRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-export const RAD = 8, V0 = 150;                                 // piksel; 300 K-də bir oxda orta kvadratik sürət V0
+export const RAD = 8, V0 = 260;                                 // piksel; 300 K-də bir oxda orta kvadratik sürət V0
 /** Kamera: w×h qutuda na + nb disk (və nc katalizator). Kütlələr eynidir; enerji vahidi kT ilə ölçülür. */
 export function makeGas(w, h, na, nb, nc, T, rng) {
     const g = {w, h, T, list: [], hits: 0, good: 0, tries: 0}, s = V0 * Math.sqrt(T / 300);
