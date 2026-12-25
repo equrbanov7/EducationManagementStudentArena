@@ -17,13 +17,18 @@ from .models import CourseOffering, Lesson, TeachingHandover
 
 #: Workload statuses whose assignments are in force (same set as ``workload`` journal assignments).
 LIVE_TASK_STATUSES = ("approved", "distributed", "amended")
+KINDS = ("lecture", "seminar", "lab")
 
 
 def kind_filters(user, organization):
+    """``{kind: Q}`` — evaluated to plain ids: most teachers have no handover, and the list query stays cheap."""
+    received = TeachingHandover.objects.filter(to_instructor=user, reverted_at__isnull=True)
+    if organization is None or not received.filter(organization=organization).exists():
+        return {kind: Q(pk__in=[]) for kind in KINDS}
     try:
         task_row = django_apps.get_model("workload", "TeachingTaskRow")
     except LookupError:
-        return {kind: Q(pk__in=[]) for kind in ("lecture", "seminar", "lab")}
+        return {kind: Q(pk__in=[]) for kind in KINDS}
     rows = task_row.objects.filter(
         organization_id=OuterRef("organization_id"),
         subject_id=OuterRef("subject_id"),
@@ -59,12 +64,12 @@ def kind_filters(user, organization):
         .filter(Q(_has_official_row=False) | Q(_held_by_other=True), _current_handover=True)
     )
     lessons = Lesson.objects.filter(
-        organization_id=OuterRef("organization_id"),
-        offering_id=OuterRef("pk"),
+        organization=organization,
+        offering_id__in=list(courses.values_list("pk", flat=True)),
         date__lte=timezone.localdate(),
         hours__gt=0,
     )
-    return {
-        kind: Q(pk__in=courses.annotate(_recorded_kind=Exists(lessons.filter(kind=kind))).filter(_recorded_kind=True))
-        for kind in ("lecture", "seminar", "lab")
-    }
+    found = {kind: set() for kind in KINDS}
+    for offering_id, kind in lessons.order_by().values_list("offering_id", "kind").distinct():
+        found.setdefault(kind, set()).add(offering_id)
+    return {kind: Q(pk__in=found[kind]) for kind in KINDS}

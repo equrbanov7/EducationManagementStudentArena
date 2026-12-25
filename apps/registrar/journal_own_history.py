@@ -10,7 +10,7 @@ already open the full journal read-only can see the same subset for another teac
 (``?own_history=1&teacher=<id>``, «Müəllimin yazdığı hissə»).
 """
 
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Exists, F, OuterRef, Q
 from django.http import Http404
 from django.shortcuts import render
 from django.utils import timezone
@@ -40,30 +40,30 @@ def recorded_lessons(user):
     )
 
 
-def offering_ids(user, organization) -> list:
-    """Journals holding :func:`recorded_lessons` of ``user`` — evaluated here, from the user's own rows outwards.
+def recorded_pairs(user) -> set:
+    """``{(offering_id, kind, organization_id)}`` of :func:`recorded_lessons` — read once, from the user's own rows.
 
-    As a sub-query the planner could walk EVERY lesson of the organization and probe its marks one by one (live
-    2026-12-25: 4.5 s on the cabinet home page). Three index-driven reads (instructor / created_by / entered_by)
-    give the same set, and the caller gets plain ids. Keep the conditions in step with :func:`recorded_lessons`.
+    As sub-queries inside the journal list the planner could walk EVERY lesson of the organization and probe its marks
+    one by one (live 2026-12-25: the cabinet home page took 6.6 s). Three index-driven reads (instructor / created_by /
+    entered_by) give the same set. Keep the conditions in step with :func:`recorded_lessons`.
     """
-    if not eligible(user, organization):
-        return []
     today = timezone.localdate()
-    lessons = Lesson.objects.filter(organization=organization, date__lte=today)
+    fields = ("offering_id", "kind", "organization_id")
+    lessons = Lesson.objects.filter(date__lte=today, organization_id=F("offering__organization_id")).order_by()
     marks = LessonMark.objects.filter(
-        organization=organization, entered_by=user, lesson__organization=organization, lesson__date__lte=today
-    )
-    found = (
+        entered_by=user,
+        lesson__date__lte=today,
+        organization_id=F("lesson__organization_id"),
+        lesson__organization_id=F("lesson__offering__organization_id"),
+    ).order_by()
+    return set(
         lessons.filter(instructor=user, auto_passive=False)
-        .order_by()
-        .values_list("offering_id")
+        .values_list(*fields)
         .union(
-            lessons.filter(created_by=user).order_by().values_list("offering_id"),
-            marks.order_by().values_list("lesson__offering_id"),
+            lessons.filter(created_by=user).values_list(*fields),
+            marks.values_list("lesson__offering_id", "lesson__kind", "lesson__organization_id"),
         )
     )
-    return [pk for (pk,) in found]
 
 
 def can_view_teacher_part(request, offering) -> bool:

@@ -4,7 +4,7 @@ from collections import defaultdict
 from types import SimpleNamespace
 
 from django.apps import apps as django_apps
-from django.db.models import BooleanField, Case, Count, Exists, OuterRef, Q, Sum, Value, When
+from django.db.models import BooleanField, Case, Count, Exists, F, OuterRef, Q, Sum, Value, When
 from django.utils import timezone
 
 from core.group_identity import canonical_aliases
@@ -13,7 +13,7 @@ from .current_handover_journals import kind_filters as handover_kind_filters
 from .journal_assignment_sources import teacher_journal_assignments
 from .journal_master_history import attach as attach_master_history
 from .journal_master_history import historical_marks, identity_q
-from .journal_own_history import recorded_lessons
+from .journal_own_history import recorded_lessons, recorded_pairs
 from .models import Enrollment, JournalShare, Lesson, SlotKind, StudentAcademicRecord
 from .practical_label import kind_choices
 
@@ -49,34 +49,45 @@ def _workload_filters(queryset, user, organization):
 def own_visible_queryset(queryset, user, organization):
     """Personal list authority and projection shared by the journal page and dashboard."""
     from .handover import observer_offering_ids
-    from .journal_own_history import eligible, offering_ids
+    from .journal_own_history import eligible
     from .journal_shares import own_or_shared_q
 
     if not eligible(user, organization):
         return project(queryset.none(), user, organization)
     observed = observer_offering_ids(user, organization)
-    authorized = queryset.filter(
-        own_or_shared_q(user) | Q(pk__in=observed) | Q(pk__in=offering_ids(user, organization))
+    recorded = recorded_pairs(user)
+    own_ids = {pk for pk, _kind, org_id in recorded if org_id == organization.pk}
+    authorized = queryset.filter(own_or_shared_q(user) | Q(pk__in=observed) | Q(pk__in=own_ids))
+    return project(authorized, user, organization, observed=observed, recorded=recorded)
+
+
+def _assessed_offering_ids(user) -> set:
+    """Journals with exact linked, non-trial academic activity; drafts alone supply no history.
+
+    Evaluated from the user's own exams, not per journal: attempts are never re-read for every row of the list.
+    """
+    exam = django_apps.get_model("exams", "Exam")
+    attempts = django_apps.get_model("exams", "ExamAttempt").objects.filter(
+        exam_id=OuterRef("pk"), is_trial=False, status__in=("in_progress", "submitted", "expired")
     )
-    return project(authorized, user, organization, observed=observed)
-
-
-def _recorded_exam_attempts(user):
-    """Exact linked, non-trial academic activity; drafts alone supply no history."""
-    return (
-        django_apps.get_model("exams", "ExamAttempt")
-        .objects.filter(
-            exam__organization_id=OuterRef("organization_id"),
-            exam__journal_offerings=OuterRef("pk"),
-            is_trial=False,
-            status__in=("in_progress", "submitted", "expired"),
-        )
-        .filter(Q(exam__author=user) | Q(exam__journal_teacher=user))
+    return set(
+        exam.objects.filter(Q(author=user) | Q(journal_teacher=user))
+        .filter(Exists(attempts), journal_offerings__organization_id=F("organization_id"))
+        .order_by()
+        .values_list("journal_offerings", flat=True)
     )
 
 
-def project(queryset, user, organization, *, observed=()):
-    """Do not add a single offering to the already-authorized own/share/observer set."""
+def _flag(condition):
+    return Case(When(condition, then=Value(True)), default=Value(False), output_field=BooleanField())
+
+
+def project(queryset, user, organization, *, observed=(), recorded=None):
+    """Do not add a single offering to the already-authorized own/share/observer set.
+
+    What the user recorded / assessed is read once into plain ids (``recorded`` — from :func:`own_visible_queryset`);
+    the list query must stay cheap whatever plan the database picks.
+    """
     if queryset.query.is_empty():
         flags = {
             "journal_is_current_load",
@@ -90,10 +101,12 @@ def project(queryset, user, organization, *, observed=()):
         flags.update(f"journal_master_{kind}" for kind in KINDS)
         return queryset.annotate(**{name: Value(False) for name in flags})
     filters = _workload_filters(queryset, user, organization)
-    recorded = recorded_lessons(user).filter(organization_id=OuterRef("organization_id"), offering_id=OuterRef("pk"))
+    by_kind = defaultdict(set)
+    for pk, kind, _org_id in recorded_pairs(user) if recorded is None else recorded:
+        by_kind[kind].add(pk)
     annotations = {
-        "journal_has_records": Exists(recorded),
-        "journal_has_assessment_history": Exists(_recorded_exam_attempts(user)),
+        "journal_has_records": _flag(Q(pk__in=set().union(*by_kind.values()))),
+        "journal_has_assessment_history": _flag(Q(pk__in=_assessed_offering_ids(user))),
     }
     master = identity_q(user, organization)
     master_marks = historical_marks()
@@ -121,19 +134,15 @@ def project(queryset, user, organization, *, observed=()):
         )
         condition &= Q(instructor=user) | Q(pk__in=shares.values("offering_id"))
         condition |= handed_over[kind]
-        annotations[f"journal_current_{kind}"] = Case(
-            When(condition, then=Value(True)), default=Value(False), output_field=BooleanField()
-        )
-        annotations[f"journal_recorded_{kind}"] = Exists(recorded.filter(kind=kind))
+        annotations[f"journal_current_{kind}"] = _flag(condition)
+        annotations[f"journal_recorded_{kind}"] = _flag(Q(pk__in=by_kind[kind]))
         annotations[f"journal_master_{kind}"] = Case(
             When(master, then=Exists(master_marks.filter(lesson__kind=kind))),
             default=Value(False),
             output_field=BooleanField(),
         )
         current |= condition
-    annotations["journal_is_current_load"] = Case(
-        When(current, then=Value(True)), default=Value(False), output_field=BooleanField()
-    )
+    annotations["journal_is_current_load"] = _flag(current)
     annotations["journal_is_empty_rolled_subgroup"] = _empty_rolled_subgroup()
     return (
         queryset.annotate(**annotations)
@@ -177,11 +186,9 @@ def _empty_rolled_subgroup():
     )
     own_students = Enrollment.objects.filter(offering_id=OuterRef("pk"), status=Enrollment.Status.ENROLLED)
     lessons = Lesson.objects.filter(offering_id=OuterRef("pk"))
-    return Case(
-        When(Exists(rolled) & ~Exists(own_students) & ~Exists(lessons), then=Value(True)),
-        default=Value(False),
-        output_field=BooleanField(),
-    )
+    # Ucuz şərtlər ƏVVƏL: jurnalların demək olar hamısında dərs var, ağır ``rolled`` yalnız boş jurnalda işləsin
+    # (2026-12-25: canlıda hər jurnal üçün bütün bacı jurnalların tələbələri oxunurdu).
+    return _flag(~Exists(lessons) & ~Exists(own_students) & Exists(rolled))
 
 
 def select_view(queryset, request):
