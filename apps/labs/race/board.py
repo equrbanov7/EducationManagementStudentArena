@@ -23,16 +23,31 @@ BOARD_TTL = {"week": 45, "month": 90, "all": 180}
 FIRSTS_TTL = 60
 _STALE = 900
 _LOCK = 20
+_WAIT_STEPS = 10
+_WAIT_SECONDS = 0.1
 
 
 def cached(key: str, ttl: int, build):
-    """Köhnəlmiş siyahını bir sorğu təzələyir, qalanları o vaxtadək köhnəsini alır (eyni anda yüz sorğu yığılmır)."""
+    """Siyahını bir sorğu qurur: qalanları köhnəsini alır, köhnəsi yoxdursa qısa müddət hazır olanı gözləyir."""
+    lock = f"{key}:lock"
     hit = cache.get(key)
     now = time.time()
-    if hit is not None and (now - hit[0] < ttl or not cache.add(f"{key}:lock", 1, _LOCK)):
+    if hit is not None and now - hit[0] < ttl:
         return hit[1]
-    value = build()
-    cache.set(key, (now, value), ttl + _STALE)
+    mine = cache.add(lock, 1, _LOCK)
+    if not mine:
+        if hit is not None:
+            return hit[1]
+        for _ in range(_WAIT_STEPS):
+            time.sleep(_WAIT_SECONDS)
+            if (hit := cache.get(key)) is not None:
+                return hit[1]
+    try:
+        value = build()
+        cache.set(key, (now, value), ttl + _STALE)
+    finally:
+        if mine:
+            cache.delete(lock)
     return value
 
 

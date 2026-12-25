@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass
 
@@ -41,6 +42,7 @@ RESERVED = (
     "imtahan mərkəzi",
     "wcu",
     "rim",
+    "rəsmi",
     "sistem",
 )
 ROOT_WORDS = ("rektor", "dekan", "admin", "müəllim", "muellim")
@@ -117,14 +119,20 @@ def shown_name(player: RacePlayer) -> str:
     return player.user.get_full_name() or pgettext(CTX, "Adsız iştirakçı")
 
 
+def _fold(text: str) -> str:
+    """Böyük-kiçik hərf və «ı/i» fərqi olmadan müqayisə üçün («RIM», «Rim», «rım» eynidir)."""
+    return text.replace("İ", "i").replace("I", "i").lower().replace("ı", "i")
+
+
 def clean_nickname(value) -> str:
     name = " ".join(str(value or "").replace("\x00", "").split())
     if not NICKNAME_MIN <= len(name) <= NICKNAME_MAX:
         raise Refused(pgettext(CTX, "Ləqəb 3–20 işarə olmalıdır."))
     if not all(ch.isalnum() or ch in " _-." for ch in name) or not any(ch.isalpha() for ch in name):
         raise Refused(pgettext(CTX, "Ləqəbdə yalnız hərf, rəqəm, boşluq, nöqtə, defis və alt xətt ola bilər."))
-    folded = name.replace("İ", "i").replace("I", "ı").lower()
-    if folded in RESERVED or any(word in folded or word in name.lower() for word in ROOT_WORDS):
+    folded = _fold(name)
+    padded = f" {' '.join(re.split(r'[ _.-]+', folded))} "
+    if any(f" {_fold(word)} " in padded for word in RESERVED) or any(_fold(word) in folded for word in ROOT_WORDS):
         raise Refused(pgettext(CTX, "Bu ləqəb rəsmi şəxsi xatırladır. Başqasını seçin."))
     return name
 
@@ -150,6 +158,7 @@ def join(user, organization, data: dict) -> RacePlayer:
     try:
         with transaction.atomic():
             player = locked_player(user, organization, person)
+            before = (player.joined_at is not None, player.display, player.nickname)
             player.display = display
             if nickname is not None:
                 player.nickname = nickname
@@ -157,15 +166,17 @@ def join(user, organization, data: dict) -> RacePlayer:
             player.save(update_fields=["display", "nickname", "joined_at", "updated_at"])
     except IntegrityError:
         raise Refused(pgettext(CTX, "Bu ləqəb tutulub. Başqasını seçin.")) from None
-    bump_board(organization.pk)
+    if before != (True, player.display, player.nickname):  # dəyişiklik yoxdursa hamının siyahısı köhnəlmir
+        bump_board(organization.pk)
     player.user = user
     return player
 
 
 def leave(user, organization) -> None:
     """Reytinqdən çıxmaq: xal qalır, ad heç bir siyahıda görünmür."""
-    RacePlayer.objects.filter(organization=organization, user=user).update(joined_at=None, updated_at=timezone.now())
-    bump_board(organization.pk)
+    joined = RacePlayer.objects.filter(organization=organization, user=user, joined_at__isnull=False)
+    if joined.update(joined_at=None, updated_at=timezone.now()):
+        bump_board(organization.pk)
 
 
 def reset_nickname(viewer: Viewer, player_id) -> None:

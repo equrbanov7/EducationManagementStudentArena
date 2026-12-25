@@ -13,8 +13,8 @@ ECONOMICS = section(
         ),
         (
             "Seçim edəndə imtina olunan ən yaxşı alternativin dəyəri necə adlanır?",
-            ("Alternativ (fürsət) xərci", "Sabit xərc", "Batmış xərc", "Orta xərc"),
-            "Pulsuz görünən qərarın da fürsət xərci ola bilər — məsələn, sərf olunan vaxt.",
+            ("Fürsət xərci", "Sabit xərc", "Batmış xərc", "Orta xərc"),
+            "Buna alternativ xərc də deyilir; pulsuz görünən qərarda bu, məsələn, sərf olunan vaxtdır.",
         ),
         (
             "Qiymətlərin ümumi səviyyəsinin davamlı artması necə adlanır?",
@@ -33,8 +33,8 @@ ECONOMICS = section(
         ),
         (
             "Bir ölkənin ərazisində il ərzində yaradılan son əmtəə və xidmətlərin bazar dəyəri necə adlanır?",
-            ("Ümumi daxili məhsul (ÜDM)", "Dövlət büdcəsi", "Ticarət balansı", "Valyuta ehtiyatı"),
-            "ÜDM-də aralıq mallar ayrıca sayılmır ki, dəyər iki dəfə hesablanmasın.",
+            ("Ümumi daxili məhsul", "Dövlət büdcəsi", "Ticarət balansı", "Valyuta ehtiyatı"),
+            "Ümumi daxili məhsulda (ÜDM) aralıq mallar ayrıca sayılmır ki, dəyər iki dəfə hesablanmasın.",
         ),
         (
             "Mərkəzi bank uçot dərəcəsini artıranda kreditlər adətən necə dəyişir?",
@@ -79,19 +79,19 @@ LINGUISTICS = section(
             "Qalın saitli kökə qalın, incə saitli kökə incə saitli şəkilçi qoşulur: dağ-lar, ev-lər.",
         ),
         (
-            "Səslərin beynəlxalq yazılışı üçün hansı sistem işlədilir?",
-            ("Beynəlxalq Fonetik Əlifba (IPA)", "Morze əlifbası", "Brayl yazısı", "ASCII"),
-            "IPA-da hər səsə ayrıca işarə uyğun gəlir, ona görə tələffüz dildən asılı olmadan yazılır.",
+            "Müxtəlif dillərin səslərini vahid işarələrlə yazmaq üçün hansı sistem işlədilir?",
+            ("Fonetik əlifba (IPA)", "Morze əlifbası", "Brayl yazısı", "ASCII"),
+            "Beynəlxalq Fonetik Əlifbada hər səsə ayrıca işarə uyğun gəlir, ona görə tələffüz dildən asılı olmadan yazılır.",
         ),
         (
-            "Sipf qanununa görə böyük mətndə ən çox işlənən ikinci sözün tezliyi birincininkinin təxminən neçə hissəsidir?",
-            ("Yarısı", "Onda biri", "Eynisi", "Yüzdə biri"),
-            "Tezlik sözün sıra nömrəsi ilə təxminən tərs mütənasibdir.",
+            "Zipf qanununa əsasən böyük mətndə ən çox işlənən söz 1000 dəfə təkrarlanırsa, ikinci yerdəki söz təxminən neçə dəfə təkrarlanır?",
+            ("500", "100", "1000", "10"),
+            "Sözün tezliyi siyahıdakı sıra nömrəsi ilə təxminən tərs mütənasibdir: 1000 / 2 = 500.",
         ),
         (
             "Tələffüzdə «b» və «p» samitləri nə ilə fərqlənir?",
             (
-                "Səs tellərinin titrəməsi ilə (cingilti)",
+                "Səs tellərinin titrəməsi ilə",
                 "Dodaqların iştirakı ilə",
                 "Hecanın sayı ilə",
                 "Yalnız ucalıqla",
@@ -122,7 +122,7 @@ HISTORY = section(
         ),
         (
             "Radiokarbon üsulu ilə hansı tapıntının yaşını birbaşa təyin etmək olar?",
-            ("Taxta kömürünün", "Qızıl üzüyün", "Şüşə qabın", "Bazalt daşın"),
+            ("Odun kömürünün", "Qızıl üzüyün", "Şüşə qabın", "Bazalt daşın"),
             "Üsul canlı orqanizmdən qalmış karbon tələb edir və təxminən 50 min ilə qədər işləyir.",
         ),
         (
@@ -141,7 +141,7 @@ HISTORY = section(
             "Daşda eyni mətn heroqlif, demotik və qədim yunan yazısı ilə verilib; Şampolyon 1822-ci ildə açarı tapıb.",
         ),
         (
-            "Avropada daşınan metal hərflərlə çap dəzgahını XV əsrdə kim qurub?",
+            "Avropada yığma metal hərflərlə işləyən çap dəzgahını XV əsrdə kim qurub?",
             ("İohann Qutenberq", "Leonardo da Vinçi", "Qalileo Qaliley", "İsaak Nyuton"),
             "Qutenberqin Maynsdakı mətbəəsi kitabı ucuzlaşdırıb biliyin yayılmasını sürətləndirdi.",
         ),
@@ -184,7 +184,7 @@ TOURISM = section(
         ),
         (
             "Kürə üzərində iki nöqtə arasında ən qısa yol nə üzrə gedir?",
-            ("Böyük çevrənin qövsü", "Paralel", "Həmişə meridian", "Ekvatora paralel xətt"),
+            ("Böyük çevrənin qövsü", "Paralel", "Həmişə meridian", "Loksodrom"),
             "Buna görə uzaq uçuşlar düz xəritədə əyri görünür.",
         ),
         (
@@ -192,19 +192,24 @@ TOURISM = section(
             (
                 "Coğrafi və maqnit şimalı arasındakı bucaq",
                 "Kompas əqrəbinin uzunluğu",
-                "Yamacın dikliyi",
-                "Yer oxunun mailliyi",
+                "Yamacın üfüqə nisbətən dikliyi",
+                "Yerin fırlanma oxunun mailliyi",
             ),
             "Xəritə azimutu ilə kompas azimutunu uyğunlaşdıranda bu bucağı nəzərə almaq lazımdır.",
         ),
         (
             "Dünyanın sahəsinə görə ən böyük gölü hansıdır?",
             ("Xəzər dənizi", "Baykal", "Viktoriya", "Yuxarı göl"),
-            "Xəzər okeanla birləşmir, ona görə göl sayılır; Baykal isə ən dərin göldür.",
+            "Xəzər okeanla birləşmir, ona görə coğrafiyada göl sayılır; Baykal isə ən dərin göldür.",
         ),
         (
             "Otelçilikdə ADR göstəricisi nəyi bildirir?",
-            ("Satılmış otağın orta günlük qiymətini", "Otağın sahəsini", "Boş otaqların sayını", "İşçilərin sayını"),
+            (
+                "Satılmış otağın orta günlük qiymətini",
+                "Otağın orta sahəsini",
+                "Gün ərzində boş qalan otaqların sayını",
+                "Bir otağa düşən işçi sayını",
+            ),
             "ADR = otaq gəliri / satılmış otaqların sayı; dolumla birlikdə RevPAR verir.",
         ),
     ),

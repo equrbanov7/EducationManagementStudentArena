@@ -3,12 +3,15 @@
 import json
 import re
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from io import StringIO
 from pathlib import Path
 from unittest import mock
 
 from django.core.cache import cache
+from django.core.management import call_command
 from django.db import DatabaseError, close_old_connections, connection, transaction
 from django.test import RequestFactory, TestCase, TransactionTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
@@ -18,10 +21,13 @@ from django.utils import timezone
 import pytest
 
 from apps.announcements.tests.world import build_world, member
+from apps.audit.models import AuditLog
 from apps.labs import race as race_package
 from apps.labs.models import RaceAward, RacePlayer, RaceQuiz, RaceResult, ScienceRoomSave
 from apps.labs.models.science_room import SCIENCE_EXPERIMENTS
-from apps.labs.race import awards, catalog, players, quiz, stats
+from apps.labs.race import awards
+from apps.labs.race import board as board_module
+from apps.labs.race import catalog, players, quiz, stats
 from apps.labs.race.quiz_bank import BANK, BY_ID
 from apps.labs.science import ctf
 from apps.organizations.models import Membership
@@ -110,6 +116,36 @@ class AwardTests(RaceBase):
         fast = self.finish(self.s1, minutes=0)
         self.assertEqual((fast["finished"], fast["place"], fast["earned"]), (True, None, 100))
         self.assertEqual([self.finish(user)["place"] for user in others], [1, 2, 3, None])
+
+    def test_one_student_cannot_take_every_first_place(self):
+        names = [name for name in catalog.EXPERIMENTS if not name.startswith(("code_", "ctf_"))][:5]
+        got = [self.finish(self.s1, name)["place"] for name in names]
+        self.assertEqual(got, [1, 1, 1, None, None])
+        self.assertEqual(self.finish(self.s2, names[4])["place"], 1)
+
+    def test_work_finished_before_the_race_earns_points_but_no_place(self):
+        state = {"v": 1, "data": {}, "tasks": PENDULUM}
+        ScienceRoomSave.objects.create(user=self.s1, experiment="pendulum", is_autosave=True, state=state)
+        old = self.finish(self.s1)
+        self.assertEqual((old["earned"], old["place"]), (100, None))
+        self.assertEqual(self.finish(self.s2)["place"], 1)
+
+    def test_forged_points_can_be_voided(self):
+        self.finish(self.s1)
+        self.join(self.s1)
+        player = RacePlayer.objects.get(user=self.s1)
+        args = ["lab_race_void", str(player.pk), "--reason", "skript"]
+        call_command(*args, stdout=StringIO())
+        player.refresh_from_db()
+        self.assertEqual(player.points, 150)
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command(*args, "--apply", stdout=StringIO())
+        player.refresh_from_db()
+        self.assertEqual((player.points, player.awards.count()), (0, 0))
+        self.assertTrue(AuditLog.objects.filter(resource_type="RacePlayer", reason="skript").exists())
+        cache.clear()
+        self.assertIsNone(self.save(self.s1, PENDULUM))
+        self.assertEqual(self.finish(self.s2)["place"], 1)
 
     def test_opening_time_comes_from_the_server(self):
         self.call(self.s1, "saves", query={"experiment": "pendulum"})
@@ -201,7 +237,23 @@ class PrivacyTests(RaceBase):
                 self.assertNotIn("race_s1", body)
 
     def test_nickname_validation_and_uniqueness(self):
-        bad = ("", "ab", "x" * 21, "<b>a</b>", "a&b c", "12345", "Rektor", "Dekan 1", "Admin_1", None, "a\u202eb")
+        bad = (
+            "",
+            "ab",
+            "x" * 21,
+            "<b>a</b>",
+            "a&b c",
+            "12345",
+            "Rektor",
+            "Dekan 1",
+            "Admin_1",
+            "RIM",
+            "Rim 1",
+            "SISTEM",
+            "WCU rəsmi",
+            None,
+            "a\u202eb",
+        )
         for nickname in bad:
             res = self.call(self.s1, "race_join", data={"display": "nick", "nickname": nickname})
             self.assertEqual(res.status_code, 400, nickname)
@@ -301,6 +353,21 @@ class BoardTests(RaceBase):
         self.save(self.s1, ["a", "b", "c"])
         again = self.board(self.s1)
         self.assertEqual((again["me"]["rank"], again["rows"][0]["me"], again["rows"][0]["points"]), (1, True, 30))
+
+    def test_empty_cache_is_built_once_and_idle_leave_keeps_it(self):
+        built = []
+
+        def build():
+            built.append(1)
+            time.sleep(0.2)
+            return ["x"]
+
+        with ThreadPoolExecutor(12) as pool:
+            rows = list(pool.map(lambda _n: board_module.cached("lab-race-test", 60, build), range(12)))
+        self.assertEqual((len(built), rows), (1, [["x"]] * 12))
+        version = players.board_version(self.org.pk)
+        self.call(self.s1, "race_leave", data={})
+        self.assertEqual(players.board_version(self.org.pk), version)
 
     def test_movement_compares_with_the_start_of_the_day(self):
         for user in (self.s1, self.s2):

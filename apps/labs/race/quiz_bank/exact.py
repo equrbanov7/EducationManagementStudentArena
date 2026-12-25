@@ -32,7 +32,7 @@ PHYSICS = section(
             "Xarici qüvvə yoxdursa ümumi impuls saxlanılır, kinetik enerjinin bir hissəsi isə daxili enerjiyə çevrilir.",
         ),
         (
-            "İsti mənbə 500 K, soyuducu 300 K olan Karno mühərrikinin faydalı iş əmsalı neçədir?",
+            "Qızdırıcısı 500 K, soyuducusu 300 K olan Karno mühərrikinin faydalı iş əmsalı neçədir?",
             ("40 %", "60 %", "67 %", "20 %"),
             "Karno dövründə η = 1 − T₂/T₁ = 1 − 300/500 = 0,4.",
         ),
@@ -70,7 +70,7 @@ MATHEMATICS = section(
         ),
         (
             "Determinantı sıfır olan kvadrat matris haqqında hansı fikir doğrudur?",
-            ("Tərs matrisi yoxdur", "Vahid matrisdir", "Bütün elementləri sıfırdır", "Rənqi ölçüsünə bərabərdir"),
+            ("Tərs matrisi yoxdur", "Vahid matrisdir", "Bütün elementləri sıfırdır", "Ranqı ölçüsünə bərabərdir"),
             "Tərs matris yalnız determinant sıfırdan fərqli olanda mövcuddur.",
         ),
         (
@@ -202,12 +202,12 @@ ASTRONOMY = section(
         (
             "Günəşin enerjisinin əsas mənbəyi nədir?",
             (
-                "Hidrogenin heliuma çevrilməsi (termonüvə sintezi)",
+                "Hidrogenin heliuma çevrilməsi",
                 "Uranın parçalanması",
                 "Kimyəvi yanma",
                 "Meteoritlərin düşməsi",
             ),
-            "Nüvədə hidrogen nüvələri birləşib helium əmələ gətirir və kütlə fərqi enerjiyə çevrilir.",
+            "Günəşin mərkəzində termonüvə sintezi gedir: hidrogen nüvələri birləşib helium əmələ gətirir və kütlə fərqi enerjiyə çevrilir.",
         ),
         (
             "Günəş sistemində ən böyük planet hansıdır?",

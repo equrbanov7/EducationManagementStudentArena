@@ -145,6 +145,8 @@ FINISH_POINTS = 40
 PLACE_POINTS = {1: 50, 2: 30, 3: 20}
 #: Bütün tapşırıqlar bundan tez bitirsə (tapşırıq başına saniyə), «ilk tapan» yeri verilmir.
 MIN_SECONDS_PER_TASK = 5
+#: Say brauzerin sözüdür: bir nəfər skriptlə bütün yerləri tutmasın deyə saatda ən çox bu qədər yer verilir.
+PLACES_PER_HOUR = 3
 
 
 def enabled() -> bool:
@@ -156,6 +158,7 @@ __all__ = [
     "EXPERIMENTS",
     "FINISH_POINTS",
     "MIN_SECONDS_PER_TASK",
+    "PLACES_PER_HOUR",
     "PLACE_POINTS",
     "ROOMS",
     "ROOM_SIZES",

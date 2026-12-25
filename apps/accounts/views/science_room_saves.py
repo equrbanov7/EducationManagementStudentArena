@@ -102,9 +102,9 @@ def profile_section_allowed(user) -> bool:
     return "science-room" in capabilities.get("allowed_sections", ())
 
 
-def race_award(request, experiment: str, tasks=()) -> dict:
+def race_award(request, experiment: str, tasks=(), before=()) -> dict:
     """Yarış xalı (``{"race": …}`` və ya boş) — iş artıq saxlanıb, yarışın xətası cavabı dəyişmir."""
-    earned = race.record(request.user, getattr(request, "organization", None), experiment, tasks)
+    earned = race.record(request.user, getattr(request, "organization", None), experiment, tasks, before)
     return {"race": earned} if earned else {}
 
 
@@ -186,10 +186,11 @@ def science_saves(request):
                 is_autosave=True,
                 defaults={"state": state},
             )
+            before = () if _created else (save.state or {}).get("tasks")
             if not _created:
                 save.state = state
                 save.save(update_fields=["state", "updated_at"])
-        earned = race_award(request, experiment, state.get("tasks"))
+        earned = race_award(request, experiment, state.get("tasks"), before)
         return JsonResponse({"success": True, "save": _summary(save), **earned})
 
     title = _clean_title(data.get("title"))

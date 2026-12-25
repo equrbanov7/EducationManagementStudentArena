@@ -47,7 +47,7 @@ IT = section(
                 "Çatdırılmanı təsdiqləyir və itən seqmenti təkrar göndərir",
                 "Heç vaxt təkrar göndərmir",
                 "Yalnız simsiz şəbəkədə işləyir",
-                "Bağlantı qurmur",
+                "Bağlantı qurmadan seqmentləri nömrəsiz göndərir",
             ),
             "TCP bağlantı qurur və ardıcıllığı təmin edir, UDP isə daha yüngüldür, amma zəmanət vermir.",
         ),
@@ -163,7 +163,7 @@ SECURITY = section(
         (
             "Kriptoqrafik heş funksiyası üçün hansı xassə tələb olunur?",
             (
-                "Nəticədən ilkin mətni tapmaq praktik mümkün deyil",
+                "Nəticədən ilkin mətni tapmaq praktik olaraq mümkün deyil",
                 "Nəticə açarla geri açılır",
                 "Eyni mətn hər dəfə fərqli heş verir",
                 "Nəticənin uzunluğu mətnin uzunluğuna bərabərdir",

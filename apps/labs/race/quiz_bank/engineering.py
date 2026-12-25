@@ -7,7 +7,7 @@ ENGINEERING = section(
     "en",
     (
         (
-            "Dartılma diaqramında gərginliyin deformasiyaya xətti asılılığı hansı modulla təyin olunur?",
+            "Dartılma diaqramında gərginliyin deformasiyadan xətti asılılığı hansı modulla təyin olunur?",
             ("Yunq modulu", "Sürüşmə əmsalı", "Puasson əmsalı", "Özlülük"),
             "Elastiklik həddində σ = E·ε; E materialın sərtliyini göstərir.",
         ),
@@ -25,8 +25,8 @@ ENGINEERING = section(
             "Qanadın hücum bucağı kritik həddi keçəndə nə baş verir?",
             (
                 "Axın qopur və qaldırıcı qüvvə kəskin azalır",
-                "Qaldırıcı qüvvə sonsuz artır",
-                "Müqavimət sıfır olur",
+                "Qaldırıcı qüvvə artmağa davam edir",
+                "Havanın müqaviməti tamamilə yox olur",
                 "Heç nə dəyişmir",
             ),
             "Bu hadisə axının qopması (stall) adlanır.",
@@ -37,7 +37,7 @@ ENGINEERING = section(
             "Paskal qanununa görə təzyiq eynidir, qüvvə isə sahə ilə mütənasibdir.",
         ),
         (
-            "Boruda sıxılmayan mayenin axdığı kəsik 2 dəfə kiçilir. Sürət necə dəyişir?",
+            "Sıxılmayan maye axan borunun en kəsiyinin sahəsi 2 dəfə kiçilir. Sürət necə dəyişir?",
             ("2 dəfə artır", "2 dəfə azalır", "4 dəfə artır", "Dəyişmir"),
             "Kəsilməzlik tənliyi: A₁v₁ = A₂v₂.",
         ),
@@ -65,7 +65,7 @@ ARCHITECTURE = section(
         ),
         (
             "Tağın yuxarı mərkəzi daşı necə adlanır?",
-            ("Kilid (qıfıl) daşı", "Kapitel", "Karniz", "Plintus"),
+            ("Kilid daşı", "Kapitel", "Karniz", "Plintus"),
             "O, sonuncu qoyulur və tağın daşlarını bağlayır.",
         ),
         (
@@ -87,7 +87,7 @@ ARCHITECTURE = section(
             "Zəlzələ zamanı bina üçün ən təhlükəli hal hansıdır?",
             (
                 "Yerin rəqs tezliyi binanın məxsusi tezliyinə yaxın olanda",
-                "Tezliklər çox fərqli olanda",
+                "Yerin rəqs tezliyi binanınkından çox fərqli olanda",
                 "Bina yüngül olanda",
                 "Yerin rəqs tezliyi sıfra yaxın olanda",
             ),
@@ -142,8 +142,8 @@ DESIGN = section(
         ),
         (
             "Ayrı hərf cütləri arasındakı məsafənin tənzimlənməsi necə adlanır?",
-            ("Kerninq", "Leadinq", "Trekinq", "Rasterləşdirmə"),
-            "Leadinq sətirlərarası məsafə, trekinq isə bütün mətnin hərfarası məsafəsidir.",
+            ("Kerninq", "Ledinq", "Trekinq", "Rasterləşdirmə"),
+            "Ledinq sətirlərarası məsafə, trekinq isə bütün mətnin hərfarası məsafəsidir.",
         ),
         (
             "Keyfiyyət itirmədən istənilən ölçüyə böyüdülə bilən qrafika hansıdır?",
@@ -178,7 +178,7 @@ LOGIC = section(
             "Lokar prinsipi qısaca belə deyilir: «hər təmas iz qoyur».",
         ),
         (
-            "Qutuda 5 ağ və 5 qara corab var. Qaranlıqda eyni rəngli bir cüt almaq üçün ən azı neçə corab götürmək kifayətdir?",
+            "Qutuda 5 ağ və 5 qara corab var. Qaranlıqda eyni rəngli bir cütü mütləq almaq üçün ən azı neçə corab götürmək kifayətdir?",
             ("3", "2", "6", "10"),
             "İki rəng var, ona görə üç corabdan ən azı ikisi mütləq eyni rəngdə olur (Dirixle prinsipi).",
         ),
@@ -186,9 +186,9 @@ LOGIC = section(
             "Kağız xromatoqrafiyası sənəd ekspertizasında nəyi yoxlamağa kömək edir?",
             (
                 "İki yazının eyni mürəkkəblə yazılıb-yazılmadığını",
-                "Müəllifin yaşını",
-                "Kağızın qiymətini",
-                "Yazının dilini",
+                "Yazını yazan adamın yaşını",
+                "Kağızın istehsal qiymətini",
+                "Mətnin hansı dildə yazıldığını",
             ),
             "Mürəkkəbin boyaları kağızda fərqli sürətlə yayılır və hər mürəkkəb öz zolaqlarını verir.",
         ),

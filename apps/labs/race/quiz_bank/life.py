@@ -101,9 +101,9 @@ MEDICINE = section(
         (
             "Bakteriyanın antibiotikə həssaslığını yoxlayan diskdiffuziya üsulunda nə ölçülür?",
             (
-                "Diskin ətrafındakı böyümənin ləngimə zonası",
-                "Koloniyaların rəngi",
-                "Mühitin pH-ı",
+                "Diskin ətrafındakı ləngimə zonası",
+                "Diskin üstündəki koloniyaların rəngi",
+                "Qidalı mühitin pH-ı",
                 "Bakteriyanın uzunluğu",
             ),
             "Disk ətrafında bakteriyanın bitmədiyi zonanın diametri cədvəl hədləri ilə müqayisə edilir.",
@@ -124,15 +124,15 @@ ECOLOGY = section(
             "Çaya üzvi tullantı axıdılandan sonra aşağı axında həll olmuş oksigen əvvəlcə niyə azalır?",
             (
                 "Mikroorqanizmlər üzvi maddəni parçalayanda oksigen sərf edir",
-                "Su soyuyur",
-                "Balıqlar çoxalır",
-                "Çayın sürəti artır",
+                "Tullantı suyu soyudur və oksigen dibə çökür",
+                "Balıqların sayı kəskin artır",
+                "Çayın axın sürəti artır",
             ),
             "Bu, biokimyəvi oksigen tələbatıdır (BOT); sonra hava ilə təmas oksigeni bərpa edir.",
         ),
         (
             "Evtrofikasiyanın əsas səbəbi hansı maddələrin suya çox düşməsidir?",
-            ("Azot və fosfor birləşmələrinin", "Oksigenin", "Qumun", "Xörək duzunun"),
+            ("Azot və fosforun", "Həll olmuş oksigenin", "Qum və gilin", "Xörək duzunun"),
             "Qida maddələri yosunların kütləvi artımına səbəb olur, onların çürüməsi isə oksigeni tükədir.",
         ),
         (
@@ -152,7 +152,7 @@ ECOLOGY = section(
         ),
         (
             "Stratosferdəki ozon qatı canlıları nədən qoruyur?",
-            ("Ultrabənövşəyi şüalanmanın böyük hissəsindən", "Turşu yağışından", "Radiodalğalardan", "Küləkdən"),
+            ("Ultrabənövşəyi şüalardan", "Turşu yağışlarından", "Radiodalğalardan", "Küləkdən"),
             "Ozon UV-C-ni tam, UV-B-nin isə çox hissəsini udur.",
         ),
         (
