@@ -141454,3 +141454,67 @@ msgstr "Lassen Sie einen Ton los und verfolgen Sie die Reflexionen; wählen Sie 
 msgctxt "labs.science_room"
 msgid "Divarı qat-qat yığın; istilik itkisini, səthin temperaturunu və şehin harada düşdüyünü ölçün."
 msgstr "Bauen Sie die Wand Schicht für Schicht; messen Sie Wärmeverlust, Oberflächentemperatur und den Ort der Tauwasserbildung."
+
+msgctxt "labs.science_room"
+msgid "Detektiv"
+msgstr "Detektiv"
+
+msgctxt "labs.science_room"
+msgid "Detektiv otağı"
+msgstr "Detektivraum"
+
+msgctxt "labs.science_room"
+msgid "Detektiv otağına daxil oldunuz"
+msgstr "Sie haben den Detektivraum betreten"
+
+msgctxt "labs.science_room"
+msgid "Gizli izlər, dəlillər, saxta sənəd və kilidli otaq"
+msgstr "Verborgene Spuren, Beweise, ein gefälschtes Dokument und ein verschlossener Raum"
+
+msgctxt "labs.science_room"
+msgid "Muzeydə oğurluq"
+msgstr "Diebstahl im Museum"
+
+msgctxt "labs.science_room"
+msgid "Barmaq izi"
+msgstr "Fingerabdruck"
+
+msgctxt "labs.science_room"
+msgid "Saxta sənəd"
+msgstr "Gefälschtes Dokument"
+
+msgctxt "labs.science_room"
+msgid "İzlər danışır"
+msgstr "Spuren sprechen"
+
+msgctxt "labs.science_room"
+msgid "Alibi və vaxt xətti"
+msgstr "Alibi und Zeitachse"
+
+msgctxt "labs.science_room"
+msgid "Kilidli otaq"
+msgstr "Verschlossener Raum"
+
+msgctxt "labs.science_room"
+msgid "Qaranlıq zalda fənər və UB lampa ilə gizli izləri tapın, dəlilləri birləşdirib əsərin kim tərəfindən götürüldüyünü sübut edin."
+msgstr "Finden Sie im dunklen Saal mit Taschenlampe und UV-Lampe verborgene Spuren, verknüpfen Sie die Beweise und belegen Sie, wer das Werk nahm."
+
+msgctxt "labs.science_room"
+msgid "İzi toz ilə üzə çıxarın, xətlərin naxışını və ayrılma nöqtələrini işarələyin, şübhəlilərin izləri ilə müqayisə edin."
+msgstr "Machen Sie den Abdruck mit Pulver sichtbar, markieren Sie Linienmuster und Verzweigungen und vergleichen Sie ihn mit den Verdächtigen."
+
+msgctxt "labs.science_room"
+msgid "Mürəkkəbi rənglərə ayırın, kağıza UB və yandan işıq salın, silinmiş yazını oxuyub saxtanı tapın."
+msgstr "Trennen Sie Tinte in Farben, beleuchten Sie das Papier mit UV und Streiflicht, lesen Sie den gelöschten Text und finden Sie die Fälschung."
+
+msgctxt "labs.science_room"
+msgid "Ayaq və təkər izlərini ölçün; boyu, sürəti və əyləc yolunu hesablayıb hadisənin ardıcıllığını qurun."
+msgstr "Vermessen Sie Schuh- und Reifenspuren; berechnen Sie Körpergröße, Tempo und Bremsweg und rekonstruieren Sie den Ablauf."
+
+msgctxt "labs.science_room"
+msgid "Kamera, bilet və telefon qeydlərini vaxt xəttinə düzün; ifadələrdəki ziddiyyəti tapıb kimin yalan dediyini göstərin."
+msgstr "Ordnen Sie Kamera-, Ticket- und Telefondaten auf der Zeitachse; finden Sie den Widerspruch und zeigen Sie, wer lügt."
+
+msgctxt "labs.science_room"
+msgid "Otaqdakı əşyaları araşdırın; işıq, ağırlıq, su və maqnit tapmacalarını həll edib qapının şifrəsini tapın."
+msgstr "Untersuchen Sie die Gegenstände im Raum; lösen Sie Rätsel mit Licht, Gewicht, Wasser und Magnet und finden Sie den Türcode."

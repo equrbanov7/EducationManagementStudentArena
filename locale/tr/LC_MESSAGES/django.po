@@ -138573,3 +138573,67 @@ msgstr "Sesi bırakın, yansımaları izleyin; duvar malzemesini seçip salonu k
 msgctxt "labs.science_room"
 msgid "Divarı qat-qat yığın; istilik itkisini, səthin temperaturunu və şehin harada düşdüyünü ölçün."
 msgstr "Duvarı kat kat kurun; ısı kaybını, yüzey sıcaklığını ve çiyin nerede oluştuğunu ölçün."
+
+msgctxt "labs.science_room"
+msgid "Detektiv"
+msgstr "Dedektif"
+
+msgctxt "labs.science_room"
+msgid "Detektiv otağı"
+msgstr "Dedektif odası"
+
+msgctxt "labs.science_room"
+msgid "Detektiv otağına daxil oldunuz"
+msgstr "Dedektif odasına girdiniz"
+
+msgctxt "labs.science_room"
+msgid "Gizli izlər, dəlillər, saxta sənəd və kilidli otaq"
+msgstr "Gizli izler, deliller, sahte belge ve kilitli oda"
+
+msgctxt "labs.science_room"
+msgid "Muzeydə oğurluq"
+msgstr "Müzede hırsızlık"
+
+msgctxt "labs.science_room"
+msgid "Barmaq izi"
+msgstr "Parmak izi"
+
+msgctxt "labs.science_room"
+msgid "Saxta sənəd"
+msgstr "Sahte belge"
+
+msgctxt "labs.science_room"
+msgid "İzlər danışır"
+msgstr "İzler konuşuyor"
+
+msgctxt "labs.science_room"
+msgid "Alibi və vaxt xətti"
+msgstr "Mazeret ve zaman çizelgesi"
+
+msgctxt "labs.science_room"
+msgid "Kilidli otaq"
+msgstr "Kilitli oda"
+
+msgctxt "labs.science_room"
+msgid "Qaranlıq zalda fənər və UB lampa ilə gizli izləri tapın, dəlilləri birləşdirib əsərin kim tərəfindən götürüldüyünü sübut edin."
+msgstr "Karanlık salonda fener ve UV lamba ile gizli izleri bulun, delilleri birleştirip eseri kimin aldığını kanıtlayın."
+
+msgctxt "labs.science_room"
+msgid "İzi toz ilə üzə çıxarın, xətlərin naxışını və ayrılma nöqtələrini işarələyin, şübhəlilərin izləri ilə müqayisə edin."
+msgstr "İzi tozla ortaya çıkarın, çizgi desenini ve ayrılma noktalarını işaretleyin, şüphelilerin izleriyle karşılaştırın."
+
+msgctxt "labs.science_room"
+msgid "Mürəkkəbi rənglərə ayırın, kağıza UB və yandan işıq salın, silinmiş yazını oxuyub saxtanı tapın."
+msgstr "Mürekkebi renklerine ayırın, kâğıda UV ve yandan ışık tutun, silinmiş yazıyı okuyup sahteyi bulun."
+
+msgctxt "labs.science_room"
+msgid "Ayaq və təkər izlərini ölçün; boyu, sürəti və əyləc yolunu hesablayıb hadisənin ardıcıllığını qurun."
+msgstr "Ayak ve lastik izlerini ölçün; boyu, hızı ve fren mesafesini hesaplayıp olayın sırasını kurun."
+
+msgctxt "labs.science_room"
+msgid "Kamera, bilet və telefon qeydlərini vaxt xəttinə düzün; ifadələrdəki ziddiyyəti tapıb kimin yalan dediyini göstərin."
+msgstr "Kamera, bilet ve telefon kayıtlarını zaman çizelgesine dizin; ifadelerdeki çelişkiyi bulup kimin yalan söylediğini gösterin."
+
+msgctxt "labs.science_room"
+msgid "Otaqdakı əşyaları araşdırın; işıq, ağırlıq, su və maqnit tapmacalarını həll edib qapının şifrəsini tapın."
+msgstr "Odadaki eşyaları inceleyin; ışık, ağırlık, su ve mıknatıs bulmacalarını çözüp kapının şifresini bulun."

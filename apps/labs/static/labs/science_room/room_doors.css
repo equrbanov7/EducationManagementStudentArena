@@ -24,6 +24,7 @@
 .sr-room [data-subject="robotics"] { --subject: #4b4fa8; --tint: #eef0fc; }
 .sr-room [data-subject="medicine"] { --subject: #a8322b; --tint: #fdefed; }
 .sr-room [data-subject="architecture"] { --subject: #7a5230; --tint: #f8f1e8; }
+.sr-room [data-subject="detective"] { --subject: #3f4a5c; --tint: #f3f0e8; }
 .sr-door { --door: #2f8fa8; --door-deep: #0f6278; --door-lite: #8fd0e0; --glow: #ffe9a8; --glow-deep: #f2c25f; --spill: 255, 222, 140; }
 .sr-door[data-subject="chemistry"] { --door: #c9772a; --door-deep: #9a5512; --door-lite: #f3c48f; }
 .sr-door[data-subject="mathematics"] { --door: #7d4fd6; --door-deep: #5a2fb0; --door-lite: #c9b3f5; }
@@ -41,6 +42,7 @@
 .sr-door[data-subject="robotics"] { --door: #5f66c4; --door-deep: #383d8f; --door-lite: #c0c5f5; }
 .sr-door[data-subject="medicine"] { --door: #d25a50; --door-deep: #97322a; --door-lite: #f7c2bb; }
 .sr-door[data-subject="architecture"] { --door: #b98452; --door-deep: #7a5230; --door-lite: #ecd2b3; }
+.sr-door[data-subject="detective"] { --door: #4a566b; --door-deep: #262f3e; --door-lite: #e0c98f; }
 
 /* ── dəhliz ── */
 .sr-lobby-stage {
@@ -55,9 +57,10 @@
 }
 .sr-door { display: grid; min-width: 0; }
 .sr-door:nth-child(n + 5) .sr-door-scene { border-top: 1px solid #d3deeb; }
-/* sırada tək qalan son qapı bütün eni tutur — dəhlizin baş girişi kimi */
+/* yarımçıq qalan son sıra: tək qapı bütün eni, iki qapı yarı-yarı tutur (yalnız 4 sütunlu dəhliz) */
 .sr-door:last-child:nth-child(4n + 1) { grid-column: 1 / -1; }
-.sr-door:last-child:nth-child(4n + 1) .sr-door-scene { aspect-ratio: auto; height: 21rem; }
+.sr-door:nth-last-child(2):nth-child(4n + 1), .sr-door:last-child:nth-child(4n + 2) { grid-column: span 2; }
+:is(.sr-door:last-child:nth-child(4n + 1), .sr-door:nth-last-child(2):nth-child(4n + 1), .sr-door:last-child:nth-child(4n + 2)) .sr-door-scene { aspect-ratio: auto; height: 21rem; }
 .sr-room .sr-door-btn {
     display: grid; grid-template-rows: auto 1fr; width: 100%; padding: 0; border: 0; background: var(--sr-paper);
     text-align: center; color: var(--sr-ink); -webkit-tap-highlight-color: transparent;
@@ -237,6 +240,8 @@
 }
 @container science-room (max-width: 36rem) {
     .sr-corridor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sr-door:nth-last-child(2):nth-child(4n + 1), .sr-door:last-child:nth-child(4n + 2) { grid-column: auto; }
+    .sr-door .sr-door-scene { height: auto; }
     .sr-door:nth-child(n + 3) .sr-door-scene { border-top: 1px solid #d3deeb; }
     .sr-door-scene { aspect-ratio: 4 / 5.6; min-height: 12.5rem; }
     .sr-intro-actions { justify-content: flex-start; }

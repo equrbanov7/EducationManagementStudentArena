@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Laboratoriya v7 (2026-12-25): Memarlıq otağının mətnləri; yalnız yeni msgid-lər."""
+"""Laboratoriya v7 (2026-12-25): Memarlıq və Detektiv otaqlarının mətnləri; yalnız yeni msgid-lər."""
 
 import json
 from pathlib import Path
@@ -107,6 +107,102 @@ CONTEXTS = {
             "Соберите стену слой за слоем; измерьте теплопотери, температуру поверхности и место выпадения росы.",
             "Duvarı kat kat kurun; ısı kaybını, yüzey sıcaklığını ve çiyin nerede oluştuğunu ölçün.",
             "Bauen Sie die Wand Schicht für Schicht; messen Sie Wärmeverlust, Oberflächentemperatur und den Ort der Tauwasserbildung.",
+        ),
+        "Detektiv": (
+            "Detective",
+            "Детектив",
+            "Dedektif",
+            "Detektiv",
+        ),
+        "Detektiv otağı": (
+            "Detective room",
+            "Кабинет детектива",
+            "Dedektif odası",
+            "Detektivraum",
+        ),
+        "Detektiv otağına daxil oldunuz": (
+            "You entered the detective room",
+            "Вы вошли в кабинет детектива",
+            "Dedektif odasına girdiniz",
+            "Sie haben den Detektivraum betreten",
+        ),
+        "Gizli izlər, dəlillər, saxta sənəd və kilidli otaq": (
+            "Hidden traces, evidence, a forged document and a locked room",
+            "Скрытые следы, улики, поддельный документ и запертая комната",
+            "Gizli izler, deliller, sahte belge ve kilitli oda",
+            "Verborgene Spuren, Beweise, ein gefälschtes Dokument und ein verschlossener Raum",
+        ),
+        "Muzeydə oğurluq": (
+            "Theft at the museum",
+            "Кража в музее",
+            "Müzede hırsızlık",
+            "Diebstahl im Museum",
+        ),
+        "Barmaq izi": (
+            "Fingerprint",
+            "Отпечаток пальца",
+            "Parmak izi",
+            "Fingerabdruck",
+        ),
+        "Saxta sənəd": (
+            "Forged document",
+            "Поддельный документ",
+            "Sahte belge",
+            "Gefälschtes Dokument",
+        ),
+        "İzlər danışır": (
+            "Tracks tell the story",
+            "Следы говорят",
+            "İzler konuşuyor",
+            "Spuren sprechen",
+        ),
+        "Alibi və vaxt xətti": (
+            "Alibi and timeline",
+            "Алиби и шкала времени",
+            "Mazeret ve zaman çizelgesi",
+            "Alibi und Zeitachse",
+        ),
+        "Kilidli otaq": (
+            "Locked room",
+            "Запертая комната",
+            "Kilitli oda",
+            "Verschlossener Raum",
+        ),
+        "Qaranlıq zalda fənər və UB lampa ilə gizli izləri tapın, dəlilləri birləşdirib əsərin kim tərəfindən götürüldüyünü sübut edin.": (
+            "Find hidden traces in a dark hall with a torch and a UV lamp, link the evidence and prove who took the work.",
+            "Найдите скрытые следы в тёмном зале с фонарём и УФ-лампой, свяжите улики и докажите, кто взял экспонат.",
+            "Karanlık salonda fener ve UV lamba ile gizli izleri bulun, delilleri birleştirip eseri kimin aldığını kanıtlayın.",
+            "Finden Sie im dunklen Saal mit Taschenlampe und UV-Lampe verborgene Spuren, verknüpfen Sie die Beweise und belegen Sie, wer das Werk nahm.",
+        ),
+        "İzi toz ilə üzə çıxarın, xətlərin naxışını və ayrılma nöqtələrini işarələyin, şübhəlilərin izləri ilə müqayisə edin.": (
+            "Bring out a print with powder, mark the ridge pattern and branching points, and compare it with the suspects' prints.",
+            "Проявите след порошком, отметьте узор линий и точки разветвления, сравните с отпечатками подозреваемых.",
+            "İzi tozla ortaya çıkarın, çizgi desenini ve ayrılma noktalarını işaretleyin, şüphelilerin izleriyle karşılaştırın.",
+            "Machen Sie den Abdruck mit Pulver sichtbar, markieren Sie Linienmuster und Verzweigungen und vergleichen Sie ihn mit den Verdächtigen.",
+        ),
+        "Mürəkkəbi rənglərə ayırın, kağıza UB və yandan işıq salın, silinmiş yazını oxuyub saxtanı tapın.": (
+            "Separate ink into colours, light the paper with UV and from the side, read the erased text and find the forgery.",
+            "Разделите чернила на цвета, осветите бумагу УФ и сбоку, прочтите стёртую запись и найдите подделку.",
+            "Mürekkebi renklerine ayırın, kâğıda UV ve yandan ışık tutun, silinmiş yazıyı okuyup sahteyi bulun.",
+            "Trennen Sie Tinte in Farben, beleuchten Sie das Papier mit UV und Streiflicht, lesen Sie den gelöschten Text und finden Sie die Fälschung.",
+        ),
+        "Ayaq və təkər izlərini ölçün; boyu, sürəti və əyləc yolunu hesablayıb hadisənin ardıcıllığını qurun.": (
+            "Measure shoe and tyre tracks; work out height, speed and braking distance and rebuild the order of events.",
+            "Измерьте следы обуви и шин; рассчитайте рост, скорость и тормозной путь и восстановите ход событий.",
+            "Ayak ve lastik izlerini ölçün; boyu, hızı ve fren mesafesini hesaplayıp olayın sırasını kurun.",
+            "Vermessen Sie Schuh- und Reifenspuren; berechnen Sie Körpergröße, Tempo und Bremsweg und rekonstruieren Sie den Ablauf.",
+        ),
+        "Kamera, bilet və telefon qeydlərini vaxt xəttinə düzün; ifadələrdəki ziddiyyəti tapıb kimin yalan dediyini göstərin.": (
+            "Place camera, ticket and phone records on a timeline; find the contradiction and show who is lying.",
+            "Расставьте записи камер, билетов и телефона на шкале времени; найдите противоречие и покажите, кто лжёт.",
+            "Kamera, bilet ve telefon kayıtlarını zaman çizelgesine dizin; ifadelerdeki çelişkiyi bulup kimin yalan söylediğini gösterin.",
+            "Ordnen Sie Kamera-, Ticket- und Telefondaten auf der Zeitachse; finden Sie den Widerspruch und zeigen Sie, wer lügt.",
+        ),
+        "Otaqdakı əşyaları araşdırın; işıq, ağırlıq, su və maqnit tapmacalarını həll edib qapının şifrəsini tapın.": (
+            "Explore the objects in the room; solve puzzles with light, weight, water and a magnet to find the door code.",
+            "Исследуйте предметы в комнате; решите загадки со светом, весом, водой и магнитом и найдите код двери.",
+            "Odadaki eşyaları inceleyin; ışık, ağırlık, su ve mıknatıs bulmacalarını çözüp kapının şifresini bulun.",
+            "Untersuchen Sie die Gegenstände im Raum; lösen Sie Rätsel mit Licht, Gewicht, Wasser und Magnet und finden Sie den Türcode.",
         ),
     },
 }

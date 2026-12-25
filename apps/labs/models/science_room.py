@@ -128,6 +128,13 @@ SCIENCE_EXPERIMENTS = (
     "arch_quake",
     "arch_acoustic",
     "arch_wall",
+    # Detektiv otağı, 2026-12-25
+    "det_museum",
+    "det_prints",
+    "det_document",
+    "det_tracks",
+    "det_alibi",
+    "det_escape",
 )
 
 #: Dəhlizdəki qapılar — kartların ``data-subject`` dəyərləri ilə eynidir (dərin keçid: ``?room=<fənn>``).
@@ -149,6 +156,7 @@ SCIENCE_ROOMS = (
     "robotics",
     "medicine",
     "architecture",
+    "detective",
 )
 
 
