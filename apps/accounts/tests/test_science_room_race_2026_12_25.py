@@ -23,7 +23,14 @@ import pytest
 from apps.announcements.tests.world import build_world, member
 from apps.audit.models import AuditLog
 from apps.labs import race as race_package
-from apps.labs.models import RaceAward, RacePlayer, RaceQuiz, RaceResult, ScienceRoomSave
+from apps.labs.models import (
+    RaceAward,
+    RacePlayer,
+    RaceQuiz,
+    RaceResult,
+    ScienceChallengeProgress,
+    ScienceRoomSave,
+)
 from apps.labs.models.science_room import SCIENCE_EXPERIMENTS
 from apps.labs.race import awards
 from apps.labs.race import board as board_module
@@ -129,6 +136,14 @@ class AwardTests(RaceBase):
         old = self.finish(self.s1)
         self.assertEqual((old["earned"], old["place"]), (100, None))
         self.assertEqual(self.finish(self.s2)["place"], 1)
+
+    def test_ctf_solved_before_the_race_gets_no_place(self):
+        past = timezone.now() - timedelta(days=2)
+        for item in ctf.CHALLENGES:
+            if item.category == "crypto":
+                ScienceChallengeProgress.objects.create(user=self.s1, challenge=f"ctf:{item.id}", solved_at=past)
+        old = self.finish(self.s1, "ctf_crypto")
+        self.assertEqual((old["finished"], old["place"]), (True, None))
 
     def test_forged_points_can_be_voided(self):
         self.finish(self.s1)

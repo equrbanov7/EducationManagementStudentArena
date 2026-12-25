@@ -53,6 +53,12 @@ def _checked(user, keys: list[str]) -> int:
     return ScienceChallengeProgress.objects.filter(user=user, challenge__in=keys, solved_at__isnull=False).count()
 
 
+def _solved_earlier(user, keys: list[str]) -> bool:
+    """Kod və CTF: son həll indicə olmayıbsa, otaq yarışdan əvvəl bitib — yer verilmir."""
+    fresh = timezone.now() - timedelta(minutes=1)
+    return not ScienceChallengeProgress.objects.filter(user=user, challenge__in=keys, solved_at__gte=fresh).exists()
+
+
 def _count(tasks) -> int:
     return len({item for item in tasks if isinstance(item, str)}) if isinstance(tasks, (list, tuple)) else 0
 
@@ -83,7 +89,7 @@ def record(user, organization, experiment: str, tasks=(), before=()) -> dict | N
             done = min(claimed if keys is None else _checked(user, keys), total)
             earned = None
             if done > seen:
-                old = keys is None and _count(before) >= total
+                old = _count(before) >= total if keys is None else _solved_earlier(user, keys)
                 earned = _award(user, organization, person, experiment, room, total, done, started, old)
             transaction.on_commit(lambda: cache.set(seen_key, done, SEEN_TTL))
         return earned
