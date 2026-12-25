@@ -140049,3 +140049,15 @@ msgstr "Ehtiyat nüsxə: 3-2-1 qaydası və bərpa təlimi"
 msgctxt "labs.science_room"
 msgid "Xarab diski dəyişin, pozulmuş faylı qaytarın, arxivi iki ayrı yerə köçürün və bərpanı sınaqdan keçirin."
 msgstr "Xarab diski dəyişin, pozulmuş faylı qaytarın, arxivi iki ayrı yerə köçürün və bərpanı sınaqdan keçirin."
+
+msgctxt "core.runtime_settings"
+msgid "Tarix otağında «Zaman xəritəsi»"
+msgstr "Tarix otağında «Zaman xəritəsi»"
+
+msgctxt "core.runtime_settings"
+msgid "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixləri və sərhədləri Tarix kafedrası yoxlayıb təsdiq edəndən sonra yandırın; söndürülü ikən otaqda heç kimə görünmür."
+msgstr "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixləri və sərhədləri Tarix kafedrası yoxlayıb təsdiq edəndən sonra yandırın; söndürülü ikən otaqda heç kimə görünmür."
+
+msgctxt "labs.science_room"
+msgid "Server başqa şəkillə məşğuldur. Bir az sonra yenidən göndərin."
+msgstr "Server başqa şəkillə məşğuldur. Bir az sonra yenidən göndərin."

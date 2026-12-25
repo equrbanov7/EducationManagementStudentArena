@@ -139948,3 +139948,15 @@ msgstr "Yedekleme: 3-2-1 kuralı ve geri yükleme tatbikatı"
 msgctxt "labs.science_room"
 msgid "Xarab diski dəyişin, pozulmuş faylı qaytarın, arxivi iki ayrı yerə köçürün və bərpanı sınaqdan keçirin."
 msgstr "Arızalı diski değiştirin, bozulan dosyayı geri getirin, arşivi iki ayrı yere kopyalayın ve geri yüklemeyi sınayın."
+
+msgctxt "core.runtime_settings"
+msgid "Tarix otağında «Zaman xəritəsi»"
+msgstr "Tarih odasında «Zaman haritası»"
+
+msgctxt "core.runtime_settings"
+msgid "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixləri və sərhədləri Tarix kafedrası yoxlayıb təsdiq edəndən sonra yandırın; söndürülü ikən otaqda heç kimə görünmür."
+msgstr "Devlet sınırlarının yıllara göre değişimi. Tarihleri ve sınırları Tarih bölümü kontrol edip onayladıktan sonra açın; kapalıyken odada kimseye görünmez."
+
+msgctxt "labs.science_room"
+msgid "Server başqa şəkillə məşğuldur. Bir az sonra yenidən göndərin."
+msgstr "Sunucu başka bir görselle meşgul. Biraz sonra yeniden gönderin."

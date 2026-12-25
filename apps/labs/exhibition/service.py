@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Count, Max, Q
 from django.utils import timezone
@@ -37,6 +38,8 @@ CTX = images.CTX
 MAX_WORKS = 80
 MAX_HALLS_PER_USER = 20
 MAX_PENDING_PER_USER = 10
+#: Əsərin redaktə olunan sahələri — status və qərar yalnız ``review_work``-dən yazılır.
+WORK_FIELDS = ("title", "author", "technique", "description", "year", "width_cm", "video")
 UNIT_TYPES = (
     OrgUnitType.FACULTY,
     OrgUnitType.DEANERY,
@@ -324,6 +327,20 @@ def _notify(viewer, recipient, title: str, message: str) -> None:
     )
 
 
+def _check_room(viewer: Viewer, hall: Exhibition, managed: bool) -> None:
+    """Yer həddi. Kurator üçün yalnız divardakılar sayılır — gözləyən əsərlər onun yolunu bağlamasın."""
+    taken = hall.works.filter(status=Status.APPROVED) if managed else hall.works.exclude(status=Status.REJECTED)
+    if taken.count() >= MAX_WORKS:
+        raise Refused(pgettext(CTX, "Zalda yer yoxdur: bir zala ən çox 80 əsər yerləşir."))
+    if managed:
+        return
+    waiting = ExhibitionWork.objects.filter(
+        organization=viewer.organization, submitted_by=viewer.user, status=Status.PENDING
+    ).count()
+    if waiting >= MAX_PENDING_PER_USER:
+        raise Refused(pgettext(CTX, "Yoxlanılmamış əsəriniz çoxdur. Əvvəlkilərin cavabını gözləyin."))
+
+
 def add_work(viewer: Viewer, hall_pk, data, upload) -> ExhibitionWork:
     hall = get_hall(viewer, hall_pk)
     managed = viewer.manages(hall)
@@ -331,28 +348,23 @@ def add_work(viewer: Viewer, hall_pk, data, upload) -> ExhibitionWork:
         raise Refused(pgettext(CTX, "Bu zal hazırda əsər qəbul etmir."), 403)
     work = ExhibitionWork(organization=viewer.organization, exhibition=hall, submitted_by=viewer.user)
     _apply_work(work, data)
+    _check_room(viewer, hall, managed)  # şəkil açılmazdan əvvəl; kilid altında təkrar yoxlanır
     try:
         full, thumb, work.image_width, work.image_height = images.encode(upload)
     except images.ImageRefused as exc:
-        raise Refused(str(exc)) from exc
+        raise Refused(str(exc), 429 if isinstance(exc, images.ImageBusy) else 400) from exc
     with transaction.atomic():
         Exhibition.objects.select_for_update().get(pk=hall.pk)  # say həddi paralel yükləmədə aşılmasın
-        if hall.works.exclude(status=Status.REJECTED).count() >= MAX_WORKS:
-            raise Refused(pgettext(CTX, "Zalda yer yoxdur: bir zala ən çox 80 əsər yerləşir."))
+        _check_room(viewer, hall, managed)
         if managed:
             work.status, work.reviewed_by, work.reviewed_at = Status.APPROVED, viewer.user, timezone.now()
-        else:
-            waiting = ExhibitionWork.objects.filter(
-                organization=viewer.organization, submitted_by=viewer.user, status=Status.PENDING
-            ).count()
-            if waiting >= MAX_PENDING_PER_USER:
-                raise Refused(pgettext(CTX, "Yoxlanılmamış əsəriniz çoxdur. Əvvəlkilərin cavabını gözləyin."))
         work.position = (hall.works.aggregate(top=Max("position"))["top"] or 0) + 1
         work.image.save("work.jpg", full, save=False)
         work.thumb.save("thumb.jpg", thumb, save=False)
         work.save()
-        # Kurator hər əsər üçün yox, növbə boş ikən gələn ilk əsər üçün bildiriş alır.
-        if not managed and hall.works.filter(status=Status.PENDING).count() == 1:
+        # Kurator hər əsər üçün yox, növbə boş ikən gələn ilk əsər üçün bildiriş alır — zal üzrə saatda bir dəfə.
+        first = not managed and hall.works.filter(status=Status.PENDING).count() == 1
+        if first and cache.add(f"labs:exhibition:notice:{hall.pk}", 1, 3600):
             _notify(
                 viewer,
                 hall.created_by,
@@ -367,9 +379,15 @@ def update_work(viewer: Viewer, pk, data: dict) -> tuple[ExhibitionWork, bool]:
     own_pending = work.submitted_by_id == viewer.user.pk and work.status == Status.PENDING
     if viewer.read_only or not (managed or own_pending):
         raise _forbidden()
-    _apply_work(work, data)
-    work.save()
-    return work, managed
+    with transaction.atomic():
+        # Bu arada kurator qərar verə bilər: status kilid altında yenidən oxunur və buradan heç vaxt yazılmır.
+        fresh = ExhibitionWork.objects.select_for_update().get(pk=work.pk)
+        if not managed and fresh.status != Status.PENDING:
+            raise _forbidden()
+        fresh.exhibition = work.exhibition
+        _apply_work(fresh, data)
+        fresh.save(update_fields=[*WORK_FIELDS, "updated_at"])
+    return fresh, managed
 
 
 def review_work(viewer: Viewer, pk, status: str, note: str = "") -> ExhibitionWork:
@@ -379,6 +397,8 @@ def review_work(viewer: Viewer, pk, status: str, note: str = "") -> ExhibitionWo
     if status not in (Status.APPROVED, Status.REJECTED):
         raise Refused(pgettext(CTX, "Qərarı seçin."))
     changed = work.status != status
+    if changed and status == Status.APPROVED:
+        _check_room(viewer, work.exhibition, managed)
     work.status, work.review_note = status, _text(note, 300)
     work.reviewed_by, work.reviewed_at = viewer.user, timezone.now()
     work.save(update_fields=["status", "review_note", "reviewed_by", "reviewed_at", "updated_at"])

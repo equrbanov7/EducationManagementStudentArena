@@ -141158,3 +141158,15 @@ msgstr "Резервная копия: правило 3-2-1 и учебное в
 msgctxt "labs.science_room"
 msgid "Xarab diski dəyişin, pozulmuş faylı qaytarın, arxivi iki ayrı yerə köçürün və bərpanı sınaqdan keçirin."
 msgstr "Замените неисправный диск, верните повреждённый файл, скопируйте архив в два разных места и проверьте восстановление."
+
+msgctxt "core.runtime_settings"
+msgid "Tarix otağında «Zaman xəritəsi»"
+msgstr "«Карта времени» в кабинете истории"
+
+msgctxt "core.runtime_settings"
+msgid "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixləri və sərhədləri Tarix kafedrası yoxlayıb təsdiq edəndən sonra yandırın; söndürülü ikən otaqda heç kimə görünmür."
+msgstr "Как менялись границы государств по годам. Включайте после того, как кафедра истории проверит и утвердит даты и границы; пока выключено, в кабинете её никто не видит."
+
+msgctxt "labs.science_room"
+msgid "Server başqa şəkillə məşğuldur. Bir az sonra yenidən göndərin."
+msgstr "Сервер занят другим изображением. Отправьте ещё раз чуть позже."

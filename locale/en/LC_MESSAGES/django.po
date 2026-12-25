@@ -140936,3 +140936,15 @@ msgstr "Backup: the 3-2-1 rule and a restore drill"
 msgctxt "labs.science_room"
 msgid "Xarab diski dəyişin, pozulmuş faylı qaytarın, arxivi iki ayrı yerə köçürün və bərpanı sınaqdan keçirin."
 msgstr "Replace the failed disk, bring back a damaged file, copy the archive to two separate places and test the restore."
+
+msgctxt "core.runtime_settings"
+msgid "Tarix otağında «Zaman xəritəsi»"
+msgstr "«Time map» in the History room"
+
+msgctxt "core.runtime_settings"
+msgid "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixləri və sərhədləri Tarix kafedrası yoxlayıb təsdiq edəndən sonra yandırın; söndürülü ikən otaqda heç kimə görünmür."
+msgstr "How state borders changed over the years. Switch it on after the History department has checked and approved the dates and borders; while it is off, nobody sees it in the room."
+
+msgctxt "labs.science_room"
+msgid "Server başqa şəkillə məşğuldur. Bir az sonra yenidən göndərin."
+msgstr "The server is busy with another picture. Send it again in a moment."

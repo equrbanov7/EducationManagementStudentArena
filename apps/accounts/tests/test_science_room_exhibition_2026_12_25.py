@@ -14,7 +14,7 @@ from django.urls import reverse
 from PIL import Image
 
 from apps.announcements.tests.world import build_world, member
-from apps.labs.exhibition import service
+from apps.labs.exhibition import images, service
 from apps.labs.models import Exhibition, ExhibitionWork
 from apps.organizations.default_roles_university import UNIVERSITY_ROLES
 from apps.organizations.permissions import PERMISSION_CATEGORIES, get_permission_label
@@ -185,6 +185,47 @@ class ExhibitionApiTests(TestCase):
             self.assertEqual(self.upload(self.student, hall["id"]).status_code, 400)
         with mock.patch("apps.accounts.views.science_room_exhibition.UPLOADS_PER_MINUTE", 0):
             self.assertEqual(self.upload(self.teacher, hall["id"]).status_code, 429)
+
+    def test_big_plain_pictures_are_refused_and_encoding_is_queued(self):
+        """4 KB-lıq PNG yüzlərlə MB yaddaş tuta bilər: hədd kiçikdir və şəkillər bir-bir açılır."""
+        hall = self.hall()
+        with mock.patch.object(images, "MAX_PIXELS_PLAIN", 100_000):
+            self.assertEqual(self.upload(self.teacher, hall["id"]).status_code, 400)
+            jpeg = picture("is.jpg", fmt="JPEG")
+            self.assertEqual(self.upload(self.teacher, hall["id"], jpeg).status_code, 200)
+        with mock.patch.object(images, "BUSY_WAIT", 0.01), images._one_at_a_time:
+            self.assertEqual(self.upload(self.teacher, hall["id"]).status_code, 429)
+        self.assertEqual(self.upload(self.teacher, hall["id"]).status_code, 200)
+        with mock.patch.object(images, "encode") as encode, mock.patch.object(service, "MAX_WORKS", 2):
+            self.assertEqual(self.upload(self.teacher, hall["id"]).status_code, 400)
+            encode.assert_not_called()
+
+    def test_waiting_works_do_not_block_the_curator_and_notice_is_hourly(self):
+        hall = self.hall()
+        with mock.patch.object(service, "MAX_WORKS", 1), mock.patch.object(service, "_notify") as notify:
+            work = self.upload(self.student, hall["id"]).json()["work"]
+            self.assertEqual(self.call(self.student, "work_delete", work["id"], data={}).status_code, 200)
+            work = self.upload(self.student, hall["id"]).json()["work"]
+            self.assertEqual(notify.call_count, 1)
+            self.assertEqual(self.upload(self.teacher, hall["id"]).status_code, 200)
+            review = self.call(self.teacher, "work_review", work["id"], data={"status": "approved"})
+            self.assertEqual(review.status_code, 400)
+
+    def test_late_student_edit_does_not_undo_the_decision(self):
+        hall = self.hall()
+        work = self.upload(self.student, hall["id"]).json()["work"]
+        real = service.get_work
+
+        def approved_meanwhile(viewer, pk, *args, **kwargs):
+            found = real(viewer, pk, *args, **kwargs)
+            ExhibitionWork.objects.filter(pk=pk).update(status="approved")
+            return found
+
+        with mock.patch.object(service, "get_work", approved_meanwhile):
+            res = self.call(self.student, "work", work["id"], data={"title": "Başqa ad"})
+        self.assertEqual(res.status_code, 403)
+        with bypass_rls():
+            self.assertEqual(ExhibitionWork.objects.get(pk=work["id"]).status, "approved")
 
     def test_order_on_the_wall(self):
         hall = self.hall()

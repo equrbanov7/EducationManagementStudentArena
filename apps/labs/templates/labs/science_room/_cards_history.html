@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n science_room %}
 {# «history» otağının təcrübə kartları (2026-12-25). Yeni kart: <article> blokunu köçürün, data-experiment / data-src dəyişin. #}
 <article class="sr-card" data-subject="history" data-experiment="hist_dig" data-task-total="6">
   <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/hist_dig.js' %}">
@@ -24,6 +24,8 @@
     <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
   </button>
 </article>
+{# Tarix kafedrası təsdiq edənə qədər bağlıdır: «Sistem tənzimləmələri» → Laboratoriya otağı. #}
+{% science_history_map as history_map_on %}{% if history_map_on %}
 <article class="sr-card" data-subject="history" data-experiment="hist_map" data-task-total="6">
   <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/hist_map.js' %}">
     <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16l40-6 44 8 42-8 38 8v44l-38-6-42 8-44-8-40 6z" fill="#fff"/><path d="M54 10v44m44-36v44m42-52v44" opacity=".4"/><path d="M34 30c16-10 40-4 52 4s36-2 46 10-22 14-44 10-62-6-54-24z" fill="#cf954f" fill-opacity=".5"/><path d="M20 82h152"/><circle cx="104" cy="82" r="7" fill="#d4573e" stroke="none"/><path d="M40 78v8m32-8v8m64-8v8"/></g></svg></span>
@@ -32,3 +34,4 @@
     <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
   </button>
 </article>
+{% endif %}

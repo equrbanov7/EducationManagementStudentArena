@@ -142829,3 +142829,15 @@ msgstr "Datensicherung: 3-2-1-Regel und Wiederherstellungsübung"
 msgctxt "labs.science_room"
 msgid "Xarab diski dəyişin, pozulmuş faylı qaytarın, arxivi iki ayrı yerə köçürün və bərpanı sınaqdan keçirin."
 msgstr "Tauschen Sie die defekte Festplatte, holen Sie eine beschädigte Datei zurück, kopieren Sie das Archiv an zwei getrennte Orte und testen Sie die Wiederherstellung."
+
+msgctxt "core.runtime_settings"
+msgid "Tarix otağında «Zaman xəritəsi»"
+msgstr "«Zeitkarte» im Geschichtsraum"
+
+msgctxt "core.runtime_settings"
+msgid "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixləri və sərhədləri Tarix kafedrası yoxlayıb təsdiq edəndən sonra yandırın; söndürülü ikən otaqda heç kimə görünmür."
+msgstr "Wie sich Staatsgrenzen im Lauf der Jahre änderten. Erst einschalten, wenn der Fachbereich Geschichte Daten und Grenzen geprüft und freigegeben hat; ausgeschaltet sieht sie im Raum niemand."
+
+msgctxt "labs.science_room"
+msgid "Server başqa şəkillə məşğuldur. Bir az sonra yenidən göndərin."
+msgstr "Der Server ist mit einem anderen Bild beschäftigt. Senden Sie es gleich noch einmal."

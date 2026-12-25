@@ -12,7 +12,7 @@ from unittest import mock
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.template.loader import render_to_string
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 from apps.labs.models import SCIENCE_EXPERIMENTS
@@ -85,6 +85,13 @@ class ScienceRoomPageTest(TestCase):
         self.assertEqual((_attr(html, "data-initial-room"), _attr(html, "data-initial-open")), ("", ""))
         self.assertNotIn("alert(1)", html)
 
+    def test_history_map_waits_for_the_history_department(self):
+        """Tarixlər və sərhədlər yoxlanana qədər «Zaman xəritəsi» heç kimə yazılmır (2026-12-25)."""
+        html = self.client.get(self.url, {"room": "history", "open": "hist_map"}).content.decode()
+        self.assertIn('data-experiment="hist_votes"', html)
+        self.assertNotIn('data-experiment="hist_map"', html)
+
+    @override_settings(LAB_HISTORY_MAP_ENABLED=True)
     def test_doors_and_cards_match_the_backend_lists(self):
         html = self.client.get(self.url).content.decode()
         self.assertEqual(tuple(re.findall(r'data-door="(\w+)"', html)), SCIENCE_ROOMS)
