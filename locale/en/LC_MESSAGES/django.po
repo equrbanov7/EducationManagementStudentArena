@@ -140932,3 +140932,99 @@ msgstr "Backup: the 3-2-1 rule and a restore drill"
 msgctxt "labs.science_room"
 msgid "Xarab diski dəyişin, pozulmuş faylı qaytarın, arxivi iki ayrı yerə köçürün və bərpanı sınaqdan keçirin."
 msgstr "Replace the failed disk, bring back a damaged file, copy the archive to two separate places and test the restore."
+
+msgctxt "labs.science_room"
+msgid "Materiallar"
+msgstr "Materials"
+
+msgctxt "labs.science_room"
+msgid "Materialları aç"
+msgstr "Open materials"
+
+msgctxt "labs.science_room"
+msgid "Təcrübələrə və sərgi zallarına şəkil, mətn, video və fayl əlavə edin. Təsdiqdən sonra hamı görür."
+msgstr "Add pictures, texts, videos and files to experiments and exhibition halls. Everyone sees them after approval."
+
+msgctxt "labs.science_room"
+msgid "Bunu kafedra müdiri, dekan və ya RİM təsdiqləyir."
+msgstr "This is approved by the head of department, the dean or the digital centre."
+
+msgctxt "labs.science_room"
+msgid "Sərgi zalı təsdiq gözləyir"
+msgstr "An exhibition hall is waiting for approval"
+
+msgctxt "labs.science_room"
+msgid "Sərgi zalınız təsdiqləndi"
+msgstr "Your exhibition hall has been approved"
+
+msgctxt "labs.science_room"
+msgid "Sərgi əsəri təsdiq gözləyir"
+msgstr "An exhibition work is waiting for approval"
+
+msgctxt "labs.science_room"
+msgid "Belə material yoxdur."
+msgstr "There is no such material."
+
+msgctxt "labs.science_room"
+msgid "Bu əsərə material əlavə etmək icazəniz yoxdur."
+msgstr "You are not allowed to add material to this work."
+
+msgctxt "labs.science_room"
+msgid "Materialın yerini seçin."
+msgstr "Choose where the material belongs."
+
+msgctxt "labs.science_room"
+msgid "Keçid https:// ilə başlamalıdır."
+msgstr "The link must start with https://."
+
+msgctxt "labs.science_room"
+msgid "Materialın adını yazın."
+msgstr "Enter a name for the material."
+
+msgctxt "labs.science_room"
+msgid "Mətni yazın."
+msgstr "Enter the text."
+
+msgctxt "labs.science_room"
+msgid "Fayl seçin."
+msgstr "Choose a file."
+
+msgctxt "labs.science_room"
+msgid "Fayl PDF, DOCX, PPTX və ya XLSX olmalıdır."
+msgstr "The file must be PDF, DOCX, PPTX or XLSX."
+
+msgctxt "labs.science_room"
+msgid "Material yükləmək icazəniz yoxdur."
+msgstr "You are not allowed to upload material."
+
+msgctxt "labs.science_room"
+msgid "Materialın növünü seçin."
+msgstr "Choose the type of material."
+
+msgctxt "labs.science_room"
+msgid "Bu yerdə material çoxdur. Əvvəl lazım olmayanı silin."
+msgstr "There is too much material here. Delete what is not needed first."
+
+msgctxt "labs.science_room"
+msgid "Yoxlanılmamış materialınız çoxdur. Əvvəlkilərin cavabını gözləyin."
+msgstr "You have too many materials waiting for review. Please wait for the earlier ones."
+
+msgctxt "labs.science_room"
+msgid "Laboratoriya materialı təsdiq gözləyir"
+msgstr "Laboratory material is waiting for approval"
+
+msgctxt "labs.science_room"
+msgid "Materialınız təsdiqləndi"
+msgstr "Your material has been approved"
+
+msgctxt "labs.science_room"
+msgid "Materialınız qəbul olunmadı"
+msgstr "Your material was not accepted"
+
+msgctxt "organizations.permission.label"
+msgid "Virtual sərgi zalı yaratmaq, laboratoriyaya material yükləmək"
+msgstr "Create virtual exhibition halls and upload laboratory materials"
+
+msgctxt "organizations.permission.label"
+msgid "Sərgi əsərini və laboratoriya materialını təsdiqləmək (öz əhatəsində)"
+msgstr "Approve exhibition works and laboratory materials (within own scope)"

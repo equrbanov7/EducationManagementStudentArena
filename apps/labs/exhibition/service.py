@@ -2,13 +2,15 @@
 
 * Zalı ``exhibition.manage`` açarı olan yaradır: müəllim, laborant, kafedra, dekanlıq, təşkilat rolu.
 * Zalı idarə edən: onu yaradan (açar hələ varsa), bölməsi öz əhatəsində olan rəhbər, təşkilat rolu / superadmin.
-* Kuratorun əsəri dərhal divara çıxır; qalanlarınkı ``pending`` olur və kurator təsdiqləyənədək yalnız
-  göndərən və kuratorlar görür.
+* Hamıya açılma yalnız ``exhibition.approve`` ilədir: kafedra müdiri və dekan (öz əhatəsində), RİM / superadmin.
+  Müəllimin zalı və əsəri təsdiqə qədər yalnız ona və təsdiqləyənə görünür; təsdiqdən sonra məzmunu dəyişsə,
+  yenidən təsdiqə düşür. Təsdiqləyənin öz yüklədiyi dərhal açılır.
 * Başqa istifadəçinin adından baxış (view-as) heç vaxt yazmır.
 """
 
 from __future__ import annotations
 
+import uuid
 from datetime import date
 
 from django.db import transaction
@@ -22,7 +24,9 @@ from apps.organizations.models import Membership, OrgUnit
 from apps.organizations.public import (
     EMPTY_SCOPE,
     ORG_WIDE_SCOPE,
+    chair_head_memberships_for_unit,
     create_audit_log,
+    dean_memberships_for_unit,
     get_permission_scope,
     has_active_membership_permission,
 )
@@ -33,6 +37,7 @@ from ..models.exhibition import SHORT_MAX, TEXT_MAX, TITLE_MAX, VIDEO_MAX, Exhib
 from . import images
 
 PERM = "exhibition.manage"
+PERM_APPROVE = "exhibition.approve"
 CTX = images.CTX
 MAX_WORKS = 80
 MAX_HALLS_PER_USER = 20
@@ -61,8 +66,33 @@ def _missing() -> Refused:
     return Refused(pgettext(CTX, "Belə sərgi və ya əsər yoxdur."), 404)
 
 
+def _no_approval() -> Refused:
+    return Refused(pgettext(CTX, "Bunu kafedra müdiri, dekan və ya RİM təsdiqləyir."), 403)
+
+
+def is_uuid(value) -> bool:
+    try:
+        uuid.UUID(str(value))
+    except ValueError:
+        return False
+    return True
+
+
 def _forbidden() -> Refused:
     return Refused(pgettext(CTX, "Bu zalı idarə etmək icazəniz yoxdur."), 403)
+
+
+def home_unit(user, organization):
+    """İstifadəçinin əsas bölməsi — materialını kimin təsdiqlədiyini göstərir."""
+    if user is None:
+        return None
+    row = (
+        Membership.objects.filter(user=user, organization=organization, is_active=True, scope_unit__isnull=False)
+        .select_related("scope_unit")
+        .order_by("-is_primary", "created_at")
+        .first()
+    )
+    return row.scope_unit if row else None
 
 
 # ── icazə ────────────────────────────────────────────────────────────────
@@ -72,28 +102,44 @@ class Viewer:
     def __init__(self, user, organization, request=None):
         self.user, self.organization, self.request = user, organization, request
         self.read_only = bool(getattr(request, "is_view_as", False))
-        self.holds_key, self.scope = False, EMPTY_SCOPE
+        self.holds_key, self.scope, self.approve_scope = False, EMPTY_SCOPE, EMPTY_SCOPE
         if organization is None or self.read_only:
             return
         if is_superadmin_user(user):
-            self.holds_key, self.scope = True, ORG_WIDE_SCOPE
+            self.holds_key, self.scope, self.approve_scope = True, ORG_WIDE_SCOPE, ORG_WIDE_SCOPE
             return
+        self.approve_scope = get_permission_scope(user, organization, PERM_APPROVE, request=request)
         self.scope = get_permission_scope(user, organization, PERM, request=request)
         self.holds_key = self.scope.has_structure_access or has_active_membership_permission(user, organization, PERM)
 
-    def _covers(self, unit) -> bool:
-        if self.scope.is_org_wide:
+    @staticmethod
+    def _covers(scope, unit) -> bool:
+        if scope.is_org_wide:
             return True
-        if not self.scope.is_unit_scoped or unit is None or self.scope.excludes_unit(unit.pk):
+        if not scope.is_unit_scoped or unit is None or scope.excludes_unit(unit.pk):
             return False
-        if str(unit.pk) in {str(pk) for pk in self.scope.unit_ids}:
+        if str(unit.pk) in {str(pk) for pk in scope.unit_ids}:
             return True
-        return any((unit.path or "").startswith(f"{path}/") for path in self.scope.unit_paths)
+        return any((unit.path or "").startswith(f"{path}/") for path in scope.unit_paths)
+
+    @property
+    def is_approver(self) -> bool:
+        return self.approve_scope.has_structure_access
+
+    def approves_unit(self, unit) -> bool:
+        return self._covers(self.approve_scope, unit)
+
+    def approves(self, hall: Exhibition) -> bool:
+        """Zalı və içindəkiləri hamıya aça bilərmi; bölməsiz zalda onu yaradanın bölməsinə baxılır."""
+        if hall.organization_id != getattr(self.organization, "pk", None) or not self.is_approver:
+            return False
+        return self.approves_unit(hall.unit or home_unit(hall.created_by, self.organization))
 
     def manages(self, hall: Exhibition) -> bool:
-        if not self.holds_key or hall.organization_id != self.organization.pk:
+        if hall.organization_id != getattr(self.organization, "pk", None):
             return False
-        return hall.created_by_id == self.user.pk or self._covers(hall.unit)
+        own = hall.created_by_id == self.user.pk or self._covers(self.scope, hall.unit)
+        return (self.holds_key and own) or self.approves(hall)
 
     def unit_options(self):
         """Zalın bağlana biləcəyi bölmələr: rəhbər — öz alt-ağacı, müəllim — öz kafedrası."""
@@ -122,9 +168,10 @@ def get_hall(viewer: Viewer, pk, *, manage: bool = False) -> Exhibition:
     if hall is None:
         raise _missing()
     managed = viewer.manages(hall)
+    public = hall.is_open and hall.is_approved
     if manage and not managed:
-        raise _forbidden() if hall.is_open else _missing()
-    if not (hall.is_open or managed):
+        raise _forbidden() if public else _missing()
+    if not (public or managed):
         raise _missing()
     return hall
 
@@ -135,14 +182,15 @@ def get_work(viewer: Viewer, pk) -> tuple[ExhibitionWork, bool]:
         raise _missing()
     work = (
         ExhibitionWork.objects.filter(organization=viewer.organization, pk=pk, exhibition__is_archived=False)
-        .select_related("exhibition__unit", "submitted_by")
+        .select_related("exhibition__unit", "exhibition__created_by", "submitted_by")
         .first()
     )
     if work is None:
         raise _missing()
     managed = viewer.manages(work.exhibition)
     own = work.submitted_by_id == viewer.user.pk
-    if not (managed or (work.exhibition.is_open and (own or work.status == Status.APPROVED))):
+    public = work.exhibition.is_open and work.exhibition.is_approved
+    if not (managed or (public and (own or work.status == Status.APPROVED))):
         raise _missing()
     return work, managed
 
@@ -157,8 +205,10 @@ def hall_data(viewer: Viewer, hall: Exhibition) -> dict:
         "unit_name": hall.unit.name if hall.unit else "",
         "curator": (hall.created_by.get_full_name() or "") if hall.created_by else "",
         "is_open": hall.is_open,
+        "is_approved": hall.is_approved,
         "accepts_works": hall.accepts_works,
         "can_manage": viewer.manages(hall),
+        "can_approve": viewer.approves(hall),
         "works": getattr(hall, "approved_count", None),
         "pending": getattr(hall, "pending_count", None) if viewer.manages(hall) else None,
     }
@@ -190,7 +240,7 @@ def list_halls(viewer: Viewer) -> dict:
         approved_count=Count("works", filter=Q(works__status=Status.APPROVED)),
         pending_count=Count("works", filter=Q(works__status=Status.PENDING)),
     )
-    halls = [hall_data(viewer, hall) for hall in rows if hall.is_open or viewer.manages(hall)]
+    halls = [hall_data(viewer, hall) for hall in rows if (hall.is_open and hall.is_approved) or viewer.manages(hall)]
     units = [{"id": str(pk), "name": name} for pk, name in viewer.unit_options().values_list("pk", "name")[:300]]
     me = viewer.user.get_full_name() or ""
     return {"halls": halls, "can_create": viewer.holds_key, "units": units, "me": me}
@@ -230,6 +280,7 @@ def _audit(viewer, action, obj, **values):
 
 
 def _apply_hall(viewer: Viewer, hall: Exhibition, data: dict) -> None:
+    before = (hall.title, hall.description, hall.unit_id)
     if "title" in data:
         hall.title = _text(data["title"], TITLE_MAX)
     if not hall.title:
@@ -249,6 +300,10 @@ def _apply_hall(viewer: Viewer, hall: Exhibition, data: dict) -> None:
         if wanted and unit is None:
             raise Refused(pgettext(CTX, "Bu bölmə sizin əhatənizdə deyil."), 403)
         hall.unit = unit
+    if viewer.approves(hall):
+        hall.is_approved = hall.is_approved or hall._state.adding
+    elif before != (hall.title, hall.description, hall.unit_id):
+        hall.is_approved = False  # hamının gördüyü mətn dəyişdi — yenidən təsdiq lazımdır
 
 
 def create_hall(viewer: Viewer, data: dict) -> Exhibition:
@@ -260,14 +315,41 @@ def create_hall(viewer: Viewer, data: dict) -> Exhibition:
     _apply_hall(viewer, hall, data)
     hall.save()
     _audit(viewer, AuditAction.CREATE, hall, title=hall.title, is_open=hall.is_open)
+    _ask_for_hall(viewer, hall)
     return hall
 
 
 def update_hall(viewer: Viewer, pk, data: dict) -> Exhibition:
     hall = get_hall(viewer, pk, manage=True)
+    asked = hall.is_open and not hall.is_approved
     _apply_hall(viewer, hall, data)
     hall.save()
+    if not asked:
+        _ask_for_hall(viewer, hall)
     _audit(viewer, AuditAction.UPDATE, hall, title=hall.title, is_open=hall.is_open)
+    return hall
+
+
+def _ask_for_hall(viewer: Viewer, hall: Exhibition) -> None:
+    if hall.is_open and not hall.is_approved:
+        unit = hall.unit or home_unit(hall.created_by, viewer.organization)
+        notify_approvers(viewer, unit, pgettext(CTX, "Sərgi zalı təsdiq gözləyir"), hall.title)
+
+
+def approve_hall(viewer: Viewer, pk, data: dict) -> Exhibition:
+    """Zalı və təsdiqləyənin gördüyü (``works`` siyahısındakı) əsərləri birlikdə hamıya açır."""
+    hall = get_hall(viewer, pk, manage=True)
+    if not viewer.approves(hall):
+        raise _no_approval()
+    seen = [str(item) for item in data.get("works") or [] if is_uuid(item)][:MAX_WORKS]
+    with transaction.atomic():
+        hall.is_approved = True
+        hall.save(update_fields=["is_approved", "updated_at"])
+        opened = hall.works.filter(pk__in=seen, status=Status.PENDING).update(
+            status=Status.APPROVED, reviewed_by=viewer.user, reviewed_at=timezone.now(), updated_at=timezone.now()
+        )
+        _audit(viewer, AuditAction.UPDATE, hall, is_approved=True, works=opened)
+        _notify(viewer, hall.created_by, pgettext(CTX, "Sərgi zalınız təsdiqləndi"), hall.title)
     return hall
 
 
@@ -312,21 +394,35 @@ def _apply_work(work: ExhibitionWork, data) -> None:
         raise Refused(pgettext(CTX, "Müəllifin adını yazın."))
 
 
-def _notify(viewer, recipient, title: str, message: str) -> None:
+GALLERY_LINK = "/accounts/profile/lab/?room=design&open=design_gallery"
+
+
+def _notify(viewer, recipient, title: str, message: str, link: str = GALLERY_LINK) -> None:
     if recipient is None or recipient.pk == viewer.user.pk:
         return
     create_notification(
         recipient=recipient,
         title=title,
         message=message,
-        link="/accounts/profile/lab/?room=design&open=design_gallery",
+        link=link,
         organization=viewer.organization,
     )
 
 
+def notify_approvers(viewer: Viewer, unit, title: str, message: str, link: str = GALLERY_LINK) -> None:
+    """Bölmənin kafedra müdiri, yoxdursa dekanı; bölmə bilinmirsə heç kim (növbə RİM-ə onsuz da görünür)."""
+    if unit is None or viewer.approves_unit(unit):
+        return
+    rows = list(chair_head_memberships_for_unit(viewer.organization, unit)[:5]) or list(
+        dean_memberships_for_unit(viewer.organization, unit)[:5]
+    )
+    for user in {row.user_id: row.user for row in rows}.values():
+        _notify(viewer, user, title, message, link)
+
+
 def add_work(viewer: Viewer, hall_pk, data, upload) -> ExhibitionWork:
     hall = get_hall(viewer, hall_pk)
-    managed = viewer.manages(hall)
+    managed, approver = viewer.manages(hall), viewer.approves(hall)
     if viewer.read_only or not (managed or hall.accepts_works):
         raise Refused(pgettext(CTX, "Bu zal hazırda əsər qəbul etmir."), 403)
     work = ExhibitionWork(organization=viewer.organization, exhibition=hall, submitted_by=viewer.user)
@@ -339,9 +435,9 @@ def add_work(viewer: Viewer, hall_pk, data, upload) -> ExhibitionWork:
         Exhibition.objects.select_for_update().get(pk=hall.pk)  # say həddi paralel yükləmədə aşılmasın
         if hall.works.exclude(status=Status.REJECTED).count() >= MAX_WORKS:
             raise Refused(pgettext(CTX, "Zalda yer yoxdur: bir zala ən çox 80 əsər yerləşir."))
-        if managed:
+        if approver:
             work.status, work.reviewed_by, work.reviewed_at = Status.APPROVED, viewer.user, timezone.now()
-        else:
+        elif not managed:
             waiting = ExhibitionWork.objects.filter(
                 organization=viewer.organization, submitted_by=viewer.user, status=Status.PENDING
             ).count()
@@ -351,14 +447,13 @@ def add_work(viewer: Viewer, hall_pk, data, upload) -> ExhibitionWork:
         work.image.save("work.jpg", full, save=False)
         work.thumb.save("thumb.jpg", thumb, save=False)
         work.save()
-        # Kurator hər əsər üçün yox, növbə boş ikən gələn ilk əsər üçün bildiriş alır.
-        if not managed and hall.works.filter(status=Status.PENDING).count() == 1:
-            _notify(
-                viewer,
-                hall.created_by,
-                pgettext(CTX, "Sərgiyə yeni əsər göndərildi"),
-                f"{hall.title}: {work.title}",
-            )
+        # Hər əsər üçün yox, növbə boş ikən gələn ilk əsər üçün bildiriş gedir.
+        if not approver and hall.works.filter(status=Status.PENDING).count() == 1:
+            text = f"{hall.title}: {work.title}"
+            if not managed:
+                _notify(viewer, hall.created_by, pgettext(CTX, "Sərgiyə yeni əsər göndərildi"), text)
+            unit = hall.unit or home_unit(hall.created_by, viewer.organization)
+            notify_approvers(viewer, unit, pgettext(CTX, "Sərgi əsəri təsdiq gözləyir"), text)
     return work
 
 
@@ -368,6 +463,8 @@ def update_work(viewer: Viewer, pk, data: dict) -> tuple[ExhibitionWork, bool]:
     if viewer.read_only or not (managed or own_pending):
         raise _forbidden()
     _apply_work(work, data)
+    if not viewer.approves(work.exhibition):
+        work.status = Status.PENDING  # məzmun dəyişdi — yenidən təsdiq lazımdır
     work.save()
     return work, managed
 
@@ -378,6 +475,8 @@ def review_work(viewer: Viewer, pk, status: str, note: str = "") -> ExhibitionWo
         raise _forbidden()
     if status not in (Status.APPROVED, Status.REJECTED):
         raise Refused(pgettext(CTX, "Qərarı seçin."))
+    if status == Status.APPROVED and not viewer.approves(work.exhibition):
+        raise _no_approval()
     changed = work.status != status
     work.status, work.review_note = status, _text(note, 300)
     work.reviewed_by, work.reviewed_at = viewer.user, timezone.now()
@@ -413,4 +512,7 @@ def delete_work(viewer: Viewer, pk) -> None:
     with transaction.atomic():
         _audit(viewer, AuditAction.DELETE, work, exhibition=str(work.exhibition_id))
         images.delete_on_commit(work.image, work.thumb)
+        from .materials import delete_for_work  # dövrəvi import: materials bu modula söykənir
+
+        delete_for_work(work)
         work.delete()

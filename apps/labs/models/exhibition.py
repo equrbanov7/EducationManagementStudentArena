@@ -1,7 +1,7 @@
 """Virtual sərgi zalı (2026-12-25) — laboratoriya dəhlizinin «Dizayn» otağı.
 
 * :class:`Exhibition` — bir zal: müəllim, kafedra və ya dekanlıq yaradır; bölmə (``unit``) idarə əhatəsini verir.
-* :class:`ExhibitionWork` — divardakı əsər. Kuratorun əsəri dərhal, tələbəninki təsdiqdən sonra görünür.
+* :class:`ExhibitionWork` — divardakı əsər. Hər əsər yalnız kafedra müdiri / dekan / RİM təsdiqindən sonra hamıya görünür.
 
 Hər iki cədvəldə ``organization_id`` var və RLS ``rls_tenant_isolation`` siyasəti ilə qorunur (miqrasiya 0008).
 Şəkil faylları yalnız icazə qapılı uçla verilir; diskdə orijinal ad və metadata saxlanılmır.
@@ -34,6 +34,7 @@ class Exhibition(UUIDModel, TimeStampedModel):
         WOOD = "wood", "wood"
         HERITAGE = "heritage", "heritage"  # tağlı tarix zalı
         TECH = "tech", "tech"  # altıbucaqlı İT tuneli
+        MEMORIAL = "memorial", "memorial"  # xatirə zalı
 
     organization = models.ForeignKey(
         "organizations.Organization", on_delete=models.CASCADE, related_name="lab_exhibitions"
@@ -46,6 +47,8 @@ class Exhibition(UUIDModel, TimeStampedModel):
     description = models.TextField(blank=True, default="")
     theme = models.CharField(max_length=12, choices=Theme.choices, default=Theme.PLASTER)
     is_open = models.BooleanField(default=False)
+    #: Kafedra müdiri / dekan / RİM təsdiqi — olmadan zal yalnız idarə edənlərə görünür (sahib, 2026-12-25).
+    is_approved = models.BooleanField(default=False)
     accepts_works = models.BooleanField(default=True)
     is_archived = models.BooleanField(default=False)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")

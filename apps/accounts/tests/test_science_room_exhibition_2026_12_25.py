@@ -15,7 +15,7 @@ from PIL import Image
 
 from apps.announcements.tests.world import build_world, member
 from apps.labs.exhibition import service
-from apps.labs.models import Exhibition, ExhibitionWork
+from apps.labs.models import Exhibition, ExhibitionWork, LabMaterial
 from apps.organizations.default_roles_university import UNIVERSITY_ROLES
 from apps.organizations.permissions import PERMISSION_CATEGORIES, get_permission_label
 from core.rls import bypass_rls
@@ -41,6 +41,7 @@ class ExhibitionApiTests(TestCase):
             cls.teacher3 = member(cls.org, "exh_teacher3", "teacher", unit=cls.world["chair_a"])
             cls.dean2 = member(cls.org, "exh_dean2", "dean", unit=cls.world["f2"])
             cls.student = member(cls.org, "exh_student", "student")
+            cls.head = member(cls.org, "exh_head", "chair_head", unit=cls.world["chair_a"])
         cls.dean = cls.world["dean"]
 
     @classmethod
@@ -70,6 +71,13 @@ class ExhibitionApiTests(TestCase):
         self.assertEqual(res.status_code, 200, res.content)
         return res.json()["hall"]
 
+    def open_hall(self, **data):
+        """Müəllimin zalı, kafedra müdiri təsdiqləyib."""
+        hall = self.hall(**data)
+        res = self.call(self.head, "exhibition_approve", hall["id"], data={})
+        self.assertEqual(res.status_code, 200, res.content)
+        return res.json()["hall"]
+
     def upload(self, user, hall_id, image=None, **data):
         self.client.force_login(user)
         payload = {"title": "Nar", "author": "Aysel", "year": "2026", "width_cm": "120", **data}
@@ -86,6 +94,8 @@ class ExhibitionApiTests(TestCase):
         holders = {role["name"] for role in UNIVERSITY_ROLES if service.PERM in role["permissions"]}
         self.assertTrue({"teacher", "chair_head", "dean", "dean_office_assistant", "lab_assistant"} <= holders)
         self.assertFalse({"student", "alumni", "member"} & holders)
+        approvers = {role["name"] for role in UNIVERSITY_ROLES if service.PERM_APPROVE in role["permissions"]}
+        self.assertEqual(approvers, {"dean", "chair_head"})
 
     def test_student_cannot_create_and_does_not_see_closed_halls(self):
         self.assertEqual(self.call(self.student, "exhibitions", data={"title": "X"}).status_code, 403)
@@ -95,7 +105,7 @@ class ExhibitionApiTests(TestCase):
         self.assertEqual(self.call(self.student, "exhibition", hall["id"]).status_code, 404)
 
     def test_teacher_manages_only_own_hall_and_the_dean_only_own_faculty(self):
-        hall = self.hall()
+        hall = self.open_hall()
         change = {"title": "Yeni ad", "theme": "night"}
         self.assertEqual(self.call(self.teacher3, "exhibition", hall["id"], data=change).status_code, 403)
         self.assertEqual(self.call(self.dean2, "exhibition", hall["id"], data=change).status_code, 403)
@@ -112,12 +122,50 @@ class ExhibitionApiTests(TestCase):
         self.assertEqual(self.call(self.teacher, "exhibitions", data={"title": "  "}).status_code, 400)
 
     # ── əsər ──
-    def test_curator_work_is_shown_at_once_and_reencoded(self):
+    def test_teacher_hall_and_work_open_only_after_the_chair_head(self):
+        hall = self.hall()
+        self.assertEqual((hall["is_approved"], hall["can_approve"]), (False, False))
+        first = self.upload(self.teacher, hall["id"]).json()["work"]
+        self.assertEqual(first["status"], "pending")
+        for user in (self.student, self.teacher3, self.dean2):
+            self.assertEqual(self.call(user, "exhibition", hall["id"]).status_code, 404)
+            self.assertEqual(self.call(user, "work_image", first["id"]).status_code, 404)
+        for user in (self.teacher, self.student, self.dean2):
+            res = self.call(user, "exhibition_approve", hall["id"], data={"works": [first["id"]]})
+            self.assertIn(res.status_code, (403, 404))
+        self.assertEqual(
+            self.call(self.teacher, "work_review", first["id"], data={"status": "approved"}).status_code, 403
+        )
+        res = self.call(self.head, "exhibition_approve", hall["id"], data={"works": [first["id"], "x"]})
+        self.assertTrue(res.json()["hall"]["is_approved"])
+        self.assertEqual([w["id"] for w in self.works(self.student, hall["id"])], [first["id"]])
+        # sonradan əlavə olunan və dəyişdirilən əsər yenidən təsdiq gözləyir
+        second = self.upload(self.teacher, hall["id"], title="Yeni").json()["work"]
+        self.assertEqual(len(self.works(self.student, hall["id"])), 1)
+        self.call(self.teacher, "work", first["id"], data={"description": "başqa mətn"})
+        self.assertEqual(self.works(self.student, hall["id"]), [])
+        self.assertEqual(
+            self.call(self.dean, "work_review", second["id"], data={"status": "approved"}).status_code, 200
+        )
+        self.assertEqual([w["title"] for w in self.works(self.student, hall["id"])], ["Yeni"])
+        # zalın adı dəyişəndə zal bağlanır, görünüşü dəyişəndə yox
+        self.call(self.teacher, "exhibition", hall["id"], data={"theme": "night"})
+        self.assertEqual(self.call(self.student, "exhibition", hall["id"]).status_code, 200)
+        self.call(self.teacher, "exhibition", hall["id"], data={"title": "Başqa ad"})
+        self.assertEqual(self.call(self.student, "exhibition", hall["id"]).status_code, 404)
+
+    def test_approvers_own_hall_and_work_are_open_at_once(self):
+        hall = self.hall(self.head)
+        self.assertTrue(hall["is_approved"])
+        self.assertEqual(self.upload(self.head, hall["id"]).json()["work"]["status"], "approved")
+        self.assertEqual(len(self.works(self.student, hall["id"])), 1)
+
+    def test_work_is_reencoded(self):
         hall = self.hall()
         res = self.upload(self.teacher, hall["id"], picture("foto.jpg", (3000, 1500), "JPEG"))
         self.assertEqual(res.status_code, 200, res.content)
         work = res.json()["work"]
-        self.assertEqual((work["status"], work["ratio"], work["width_cm"]), ("approved", 0.5, 120))
+        self.assertEqual((work["status"], work["ratio"], work["width_cm"]), ("pending", 0.5, 120))
         for query, side in (("", 2000), ("?size=thumb", 720)):
             image = self.client.get(self.url("work_image", work["id"]) + query)
             self.assertEqual(image["Content-Type"], "image/jpeg")
@@ -134,11 +182,12 @@ class ExhibitionApiTests(TestCase):
         good = self.call(self.teacher, "work", work["id"], data={"video": "https://youtu.be/dQw4w9WgXcQ?t=5"})
         self.assertTrue(good.json()["work"]["embed"].startswith("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"))
 
-    def test_student_work_waits_for_the_curator(self):
-        hall = self.hall()
+    def test_student_work_waits_for_the_chair_head(self):
+        hall = self.open_hall()
         with mock.patch.object(service, "create_notification") as notify:
             work = self.upload(self.student, hall["id"]).json()["work"]
-            self.assertEqual(notify.call_args.kwargs["recipient"], self.teacher)
+            told = {call.kwargs["recipient"] for call in notify.call_args_list}
+            self.assertEqual(told, {self.teacher, self.head})
             other = self.world["s1"]
             self.assertEqual(work["status"], "pending")
             self.assertEqual([w["id"] for w in self.works(self.student, hall["id"])], [work["id"]])
@@ -147,14 +196,15 @@ class ExhibitionApiTests(TestCase):
             verdict = {"status": "approved", "note": "Gözəl"}
             self.assertEqual(self.call(self.student, "work_review", work["id"], data=verdict).status_code, 403)
             self.assertEqual(self.call(self.teacher3, "work_review", work["id"], data=verdict).status_code, 404)
-            self.assertEqual(self.call(self.teacher, "work_review", work["id"], data=verdict).status_code, 200)
+            self.assertEqual(self.call(self.teacher, "work_review", work["id"], data=verdict).status_code, 403)
+            self.assertEqual(self.call(self.head, "work_review", work["id"], data=verdict).status_code, 200)
             self.assertEqual(notify.call_args.kwargs["recipient"], self.student)
         self.assertEqual([w["title"] for w in self.works(other, hall["id"])], ["Nar"])
         self.assertEqual(self.works(other, hall["id"])[0]["review_note"], "")
         self.assertEqual(self.call(self.student, "work_delete", work["id"], data={}).status_code, 403)
 
     def test_student_withdraws_own_pending_work_and_the_file_goes_too(self):
-        hall = self.hall()
+        hall = self.open_hall()
         work_id = self.upload(self.student, hall["id"]).json()["work"]["id"]
         with bypass_rls():
             row = ExhibitionWork.objects.get(pk=work_id)
@@ -166,7 +216,7 @@ class ExhibitionApiTests(TestCase):
         self.assertFalse(any(storage.exists(name) for name in names))
 
     def test_bad_files_and_fields_are_refused(self):
-        hall = self.hall()
+        hall = self.open_hall()
         html = SimpleUploadedFile("x.jpg", b"<html><script>alert(1)</script></html>")
         for image in (html, picture("x.svg"), picture(size=(50, 50)), picture("x.png", fmt="GIF")):
             self.assertEqual(self.upload(self.teacher, hall["id"], image).status_code, 400)
@@ -177,9 +227,9 @@ class ExhibitionApiTests(TestCase):
             self.assertEqual(ExhibitionWork.objects.count(), 0)
 
     def test_closed_for_works_pending_limit_and_upload_rate(self):
-        hall = self.hall(accepts_works=False)
+        hall = self.open_hall(accepts_works=False)
         self.assertEqual(self.upload(self.student, hall["id"]).status_code, 403)
-        hall = self.hall()
+        hall = self.open_hall()
         with mock.patch.object(service, "MAX_PENDING_PER_USER", 1):
             self.assertEqual(self.upload(self.student, hall["id"]).status_code, 200)
             self.assertEqual(self.upload(self.student, hall["id"]).status_code, 400)
@@ -191,7 +241,7 @@ class ExhibitionApiTests(TestCase):
         ids = [self.upload(self.teacher, hall["id"], title=t).json()["work"]["id"] for t in "ABC"]
         self.assertEqual(self.call(self.teacher, "work_move", ids[2], data={"step": -1}).status_code, 200)
         self.assertEqual([w["title"] for w in self.works(self.teacher, hall["id"])], ["A", "C", "B"])
-        self.assertEqual(self.call(self.student, "work_move", ids[0], data={"step": 1}).status_code, 403)
+        self.assertEqual(self.call(self.student, "work_move", ids[0], data={"step": 1}).status_code, 404)
 
     # ── sərhədlər ──
     def test_other_tenant_sees_nothing(self):
@@ -217,7 +267,7 @@ class ExhibitionApiTests(TestCase):
         with connection.cursor() as cursor:
             cursor.execute(
                 "SELECT tablename FROM pg_policies WHERE policyname = 'rls_tenant_isolation' AND tablename LIKE %s",
-                ["labs_exhibition%"],
+                ["labs_%"],
             )
             tables = {row[0] for row in cursor.fetchall()}
-        self.assertEqual(tables, {Exhibition._meta.db_table, ExhibitionWork._meta.db_table})
+        self.assertLessEqual({m._meta.db_table for m in (Exhibition, ExhibitionWork, LabMaterial)}, tables)

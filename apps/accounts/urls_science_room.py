@@ -5,6 +5,7 @@ from django.urls import path
 from .views import science_room_code as science_code_views
 from .views import science_room_ctf as science_ctf_views
 from .views import science_room_exhibition as exhibition_views
+from .views import science_room_materials as material_views
 from .views import science_room_page as science_room_page_views
 from .views import science_room_race as race_views
 from .views import science_room_saves as science_room_views
@@ -69,6 +70,27 @@ science_room_urlpatterns = [
         "profile/api/science-room/exhibitions/works/<uuid:pk>/image/",
         exhibition_views.work_image,
         name="science_work_image",
+    ),
+    path(
+        "profile/api/science-room/exhibitions/<uuid:pk>/approve/",
+        material_views.exhibition_approve,
+        name="science_exhibition_approve",
+    ),
+    # Əlavə materiallar (2026-12-25) — təcrübə, zal və lövhələr üçün; təsdiqdən sonra görünür.
+    path("profile/api/science-room/materials/", material_views.materials, name="science_materials"),
+    path("profile/api/science-room/materials/<uuid:pk>/", material_views.material_update, name="science_material"),
+    path(
+        "profile/api/science-room/materials/<uuid:pk>/review/",
+        material_views.material_review,
+        name="science_material_review",
+    ),
+    path(
+        "profile/api/science-room/materials/<uuid:pk>/delete/",
+        material_views.material_delete,
+        name="science_material_delete",
+    ),
+    path(
+        "profile/api/science-room/materials/<uuid:pk>/file/", material_views.material_file, name="science_material_file"
     ),
     # Tələbə yarışı (2026-12-25) — xal, reytinq, günün viktorinası.
     path("profile/api/science-room/race/", race_views.race_overview, name="science_race"),
