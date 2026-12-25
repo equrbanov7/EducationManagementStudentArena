@@ -22,7 +22,7 @@
                     <div class="ems-field"><span class="ems-field__label">{% trans "İndiki bal" context "accounts.student_results" %}</span><output class="srp-change__old js-srp-old"></output></div>
                     <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     <div class="ems-field"><label class="ems-field__label" for="srpScore">{% trans "Yeni bal" context "accounts.student_results" %} <span class="ems-field__req">*</span></label>
-                        <select class="ems-select bootstrap-single-select__native" id="srpScore" name="score" required data-bootstrap-select data-live-search="true" data-placeholder="{% trans 'Balı seçin' context 'accounts.student_results' %}"></select></div>
+                        <div class="bootstrap-single-select bootstrap-single-select--ems"><select class="ems-select bootstrap-single-select__native" id="srpScore" name="score" required data-bootstrap-select data-live-search="true" data-placeholder="{% trans 'Balı seçin' context 'accounts.student_results' %}"></select></div></div>
                 </div>
                 <p class="srp-sum js-srp-sum" aria-live="polite"></p>
                 <p class="srp-note js-srp-entry-note" hidden>{% trans "Bu fənnin giriş balı jurnaldakı ballardan yığılır — onu jurnalda düzəldin." context "accounts.student_results" %}</p>
