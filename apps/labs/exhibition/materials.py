@@ -12,6 +12,7 @@ import os
 import re
 from urllib.parse import urlsplit
 
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count, Q
@@ -240,7 +241,7 @@ def _attach(row: LabMaterial, upload) -> None:
         try:
             full, thumb, row.image_width, row.image_height = images.encode(upload)
         except images.ImageRefused as exc:
-            raise Refused(str(exc)) from exc
+            raise Refused(str(exc), 429 if isinstance(exc, images.ImageBusy) else 400) from exc
         row.file_size = full.size
         row.file.save("material.jpg", full, save=False)
         row.thumb.save("thumb.jpg", thumb, save=False)
@@ -278,7 +279,8 @@ def add_material(viewer: Viewer, data, upload=None) -> LabMaterial:
         _attach(row, upload)
     row.save()
     service._audit(viewer, AuditAction.CREATE, row, place=place, kind=kind, status=row.status)
-    if not approver and mine == 0:  # növbə boş ikən gələn ilk material üçün bir bildiriş
+    # Növbə boş ikən gələn ilk material üçün bir bildiriş — göndərən üzrə saatda bir dəfə.
+    if not approver and mine == 0 and cache.add(f"labs:material:notice:{viewer.user.pk}", 1, 3600):
         _ask(viewer, row)
     return row
 

@@ -1,0 +1,23 @@
+{% load i18n %}{# Tələbə səhifəsi açılandan sonra gəlir (student_page.js) — cəhd yoxdursa boş cavab. #}
+{% if exam_history %}
+<details class="srp-year">
+    <summary class="srp-year__head">
+        <span class="srp-year__title">{% trans "İmtahan cəhdləri və apellyasiyalar" context "accounts.student_results" %}</span>
+        <span class="srp-year__meta">{{ exam_history|length }}</span>
+    </summary>
+    <ul class="srp-attempts">
+        {% for item in exam_history %}
+        <li class="srp-attempt">
+            <strong>{{ item.subject }}</strong>
+            <span>{{ item.category_label }} · {{ item.number }}. {% trans "cəhd" context "accounts.student_results" %}{% if item.finished_at %} · {{ item.finished_at }}{% endif %}</span>
+            <span class="srp-attempt__tags">
+                {% if item.percent is not None %}<span class="ems-badge">{{ item.percent }}%</span>{% endif %}
+                {% if item.is_official %}<span class="ems-badge ems-badge--success">{% trans "rəsmi" context "accounts.student_results" %}</span>{% endif %}
+                {% if item.is_expelled %}<span class="ems-badge ems-badge--danger">{% trans "nəzarətçi çıxarıb" context "accounts.student_results" %}</span>{% endif %}
+                {% for appeal in item.appeals %}<span class="ems-badge ems-badge--info">{% trans "Apellyasiya" context "accounts.student_results" %}: {{ appeal.status_label }}{% if appeal.delta %} {{ appeal.delta }}{% endif %}</span>{% endfor %}
+            </span>
+        </li>
+        {% endfor %}
+    </ul>
+</details>
+{% endif %}

@@ -162,6 +162,29 @@
             });
     });
 
+    /* İmtahan cəhdləri: qiymətlər göründükdən sonra gətirilir (serverdə hesablanması 1–3 saniyə çəkir). */
+    window.EMSReady(function () {
+        var box = document.querySelector(".js-srp-history");
+        if (!box || box.dataset.loading) {
+            return;
+        }
+        box.dataset.loading = "1";
+        window
+            .fetch(box.dataset.url, { credentials: "same-origin", headers: { "X-Requested-With": "XMLHttpRequest" } })
+            .then(function (response) {
+                if (!response.ok || response.redirected) {
+                    throw new Error("history");
+                }
+                return response.text();
+            })
+            .then(function (html) {
+                box.innerHTML = html;
+            })
+            .catch(function () {
+                box.textContent = box.dataset.error;
+            });
+    });
+
     /* Bildirişdən / düzəlişdən sonra: hədəf fənnin ili və semestri açılır. */
     window.EMSReady(function () {
         var id = window.location.hash.slice(1);

@@ -24,3 +24,12 @@ def science_race() -> dict | None:
     from apps.labs.race import catalog, strings
 
     return strings.interface() if catalog.enabled() else None
+
+
+@register.simple_tag
+def science_history_map() -> bool:
+    """«Zaman xəritəsi» kartı yazılsınmı — Tarix kafedrasının təsdiqinə qədər bağlıdır (tənzimləmə açarı)."""
+    from core import runtime_settings
+    from core.runtime_settings_labs import KEY_HISTORY_MAP_ENABLED
+
+    return runtime_settings.get_bool(KEY_HISTORY_MAP_ENABLED)

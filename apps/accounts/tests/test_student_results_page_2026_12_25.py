@@ -134,6 +134,20 @@ class StudentPageTests(_PageBase):
         url = reverse("accounts:records_student_page", args=[self.student.pk])
         self.assertEqual(self.client_class().get(url).status_code, 302)
 
+    def test_exam_attempts_load_separately_within_scope(self):
+        """Cəhdlər səhifəni gözlətmir: ayrıca ünvandan gəlir, əhatə eynidir (2026-12-25)."""
+        url = reverse("accounts:records_student_history", args=[self.student.pk])
+        with mock.patch("apps.appeals.public.student_exam_history") as history:
+            self.assertContains(self._page(self.dean), f'data-url="{url}"')
+            history.assert_not_called()
+            history.return_value = [{"subject": "Anatomiya", "number": 1, "percent": 66.7, "appeals": []}]
+            self.assertContains(self._client(self.dean).get(url), "Anatomiya")
+            history.return_value = []
+            self.assertNotContains(self._client(self.dean).get(url), "<details")
+        self.assertEqual(self._client(self.teacher).get(url).status_code, 404)
+        foreign = reverse("accounts:records_student_history", args=[self.students_b[0].pk])
+        self.assertEqual(self._client(self.dean).get(foreign).status_code, 404)
+
     def test_button_follows_the_switch_and_the_role(self):
         self.assertNotContains(self._page(self.rim), "js-srp-correct")
         with ON:

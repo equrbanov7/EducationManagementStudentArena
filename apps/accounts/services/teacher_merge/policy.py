@@ -119,7 +119,13 @@ _REPOINT = (
     "hr_contracts.EmploymentContract.employee",
     "hr_contracts.EmploymentContract.sent_by",
     # labs
+    # Virtual sərgi (2026-12-25) — müəllimin zalı, göndərdiyi əsərlər və kurator qərarları yeni hesabla qalır.
+    "labs.Exhibition.created_by",
+    "labs.ExhibitionWork.reviewed_by",
+    "labs.ExhibitionWork.submitted_by",
     "labs.Lab.created_by",
+    "labs.LabMaterial.reviewed_by",
+    "labs.LabMaterial.submitted_by",
     "labs.LabSubmission.graded_by",
     "live_exam.LiveSession.host_user",
     # monitoring
@@ -260,6 +266,8 @@ _KEEP_PERSONAL = (
     "labs.ScienceRoomSave.user",
     # Kod / CTF otağının irəliləyişi (2026-12-25) — şəxsi oyun nəticəsi; (istifadəçi, tapşırıq) unikaldır.
     "labs.ScienceChallengeProgress.user",
+    # Laboratoriya yarışının iştirakçısı (2026-12-25) — şəxsi oyun xalı; (təşkilat, istifadəçi) unikaldır.
+    "labs.RacePlayer.user",
     "monitoring.SecurityEvent.user",
     "notifications.PushDevice.user",
     # «Risk altında» bildiriş jurnalı (2026-12-08) — təkrar göndərməni bloklayan şəxsi iz; (təşkilat, alıcı, açar)

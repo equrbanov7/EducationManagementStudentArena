@@ -12,7 +12,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from apps.announcements.tests.world import build_world, member
-from apps.labs.exhibition import materials, service
+from apps.labs.exhibition import images, materials, service
 from apps.labs.models import LabMaterial
 from core.rls import bypass_rls
 
@@ -138,6 +138,11 @@ class MaterialApiTests(TestCase):
         video = self.added(self.head, kind="video", url="https://youtu.be/dQw4w9WgXcQ")
         self.assertTrue(video["embed"].startswith("https://www.youtube-nocookie.com/embed/"))
         self.assertEqual(self.added(self.head, kind="link", url="https://az.wikipedia.org/wiki/Şuşa")["kind"], "link")
+
+    def test_busy_server_asks_to_retry(self):
+        with mock.patch.object(images, "BUSY_WAIT", 0.01), images._one_at_a_time:
+            self.assertEqual(self.add(self.head, kind="image", file=picture()).status_code, 429)
+        self.assertEqual(self.add(self.head, kind="image", file=picture()).status_code, 200)
 
     def test_bad_input_is_refused(self):
         page = SimpleUploadedFile("x.pdf", b"<html><script>1</script></html>", content_type="application/pdf")

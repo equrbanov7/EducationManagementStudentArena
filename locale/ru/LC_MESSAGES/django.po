@@ -139751,6 +139751,10 @@ msgctxt "core.net_guard"
 msgid "Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin."
 msgstr "Файлы и документы не загружаются. Не закрывайте страницу, загрузите снова, когда интернет вернётся."
 
+msgctxt "accounts.student_results"
+msgid "İmtahan cəhdləri yüklənmədi. Səhifəni yeniləyin."
+msgstr "Не удалось загрузить попытки экзаменов. Обновите страницу."
+
 msgctxt "labs.science_room"
 msgid "Mühəndislik"
 msgstr "Инженерия"
@@ -141250,3 +141254,14 @@ msgstr "Создавать залы виртуальной выставки и �
 msgctxt "organizations.permission.label"
 msgid "Sərgi əsərini və laboratoriya materialını təsdiqləmək (öz əhatəsində)"
 msgstr "Утверждать работы выставки и материалы лаборатории (в своей области)"
+msgctxt "core.runtime_settings"
+msgid "Tarix otağında «Zaman xəritəsi»"
+msgstr "«Карта времени» в кабинете истории"
+
+msgctxt "core.runtime_settings"
+msgid "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixləri və sərhədləri Tarix kafedrası yoxlayıb təsdiq edəndən sonra yandırın; söndürülü ikən otaqda heç kimə görünmür."
+msgstr "Как менялись границы государств по годам. Включайте после того, как кафедра истории проверит и утвердит даты и границы; пока выключено, в кабинете её никто не видит."
+
+msgctxt "labs.science_room"
+msgid "Server başqa şəkillə məşğuldur. Bir az sonra yenidən göndərin."
+msgstr "Сервер занят другим изображением. Отправьте ещё раз чуть позже."

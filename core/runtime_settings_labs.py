@@ -18,6 +18,7 @@ GROUP = ("labs", pgettext_lazy(_CTX, "Laboratoriya otağı"))
 
 KEY_CODE_RUNNER_ENABLED = "labs.code_runner_enabled"
 KEY_RACE_ENABLED = "labs.race_enabled"
+KEY_HISTORY_MAP_ENABLED = "labs.history_map_enabled"
 
 
 def default_code_runner_enabled() -> bool:
@@ -26,6 +27,11 @@ def default_code_runner_enabled() -> bool:
 
 def default_race_enabled() -> bool:
     return bool(getattr(settings, "LAB_RACE_ENABLED", True))
+
+
+def default_history_map_enabled() -> bool:
+    """Bağlı gəlir: tarixlər və sərhədlər mənbəsizdir, Tarix kafedrası təsdiq edəndən sonra açılır."""
+    return bool(getattr(settings, "LAB_HISTORY_MAP_ENABLED", False))
 
 
 def build_specs(spec_cls) -> tuple:
@@ -47,6 +53,15 @@ def build_specs(spec_cls) -> tuple:
                 _CTX,
                 "Tapşırıqlara xal, «Günün viktorinası» və reytinq. Bu, oyundur, qiymətə təsir etmir. Söndürüləndə yarış "
                 "heç kimdə görünmür və xal yazılmır; təcrübələr əvvəlki kimi işləyir, yığılmış xallar qalır.",
+            ),
+        ),
+        spec_cls(
+            KEY_HISTORY_MAP_ENABLED, GROUP[0], "bool", default_history_map_enabled,
+            pgettext_lazy(_CTX, "Tarix otağında «Zaman xəritəsi»"),
+            pgettext_lazy(
+                _CTX,
+                "Dövlətlərin sərhədinin illər üzrə dəyişməsi. Tarixləri və sərhədləri Tarix kafedrası yoxlayıb təsdiq "
+                "edəndən sonra yandırın; söndürülü ikən otaqda heç kimə görünmür.",
             ),
         ),
     )  # fmt: skip

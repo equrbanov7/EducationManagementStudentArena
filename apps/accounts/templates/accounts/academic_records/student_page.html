@@ -62,33 +62,14 @@ yandırılanda və yalnız balı düzəldə bilən şəxsə render olunur.{% end
     <div class="ems-state" role="status"><p class="ems-state__title">{% trans "Bu tələbənin hələ tədris qeydi yoxdur." context "accounts.student_results" %}</p></div>
     {% endfor %}
 
-    {% if page.exam_history %}
-    <details class="srp-year">
-        <summary class="srp-year__head">
-            <span class="srp-year__title">{% trans "İmtahan cəhdləri və apellyasiyalar" context "accounts.student_results" %}</span>
-            <span class="srp-year__meta">{{ page.exam_history|length }}</span>
-        </summary>
-        <ul class="srp-attempts">
-            {% for item in page.exam_history %}
-            <li class="srp-attempt">
-                <strong>{{ item.subject }}</strong>
-                <span>{{ item.category_label }} · {{ item.number }}. {% trans "cəhd" context "accounts.student_results" %}{% if item.finished_at %} · {{ item.finished_at }}{% endif %}</span>
-                <span class="srp-attempt__tags">
-                    {% if item.percent is not None %}<span class="ems-badge">{{ item.percent }}%</span>{% endif %}
-                    {% if item.is_official %}<span class="ems-badge ems-badge--success">{% trans "rəsmi" context "accounts.student_results" %}</span>{% endif %}
-                    {% if item.is_expelled %}<span class="ems-badge ems-badge--danger">{% trans "nəzarətçi çıxarıb" context "accounts.student_results" %}</span>{% endif %}
-                    {% for appeal in item.appeals %}<span class="ems-badge ems-badge--info">{% trans "Apellyasiya" context "accounts.student_results" %}: {{ appeal.status_label }}{% if appeal.delta %} {{ appeal.delta }}{% endif %}</span>{% endfor %}
-                </span>
-            </li>
-            {% endfor %}
-        </ul>
-    </details>
-    {% endif %}
+    {# Cəhdlərin faizi cavablardan hesablanır (1–3 san) — qiymətlər onu gözləmir, ayrıca gətirilir. #}
+    <div class="js-srp-history" data-url="{% url 'accounts:records_student_history' page.student.pk %}"
+         data-error="{% trans 'İmtahan cəhdləri yüklənmədi. Səhifəni yeniləyin.' context 'accounts.student_results' %}"></div>
 
     {% if page.can_correct %}{% include "accounts/academic_records/_correct_dialog.html" %}{% endif %}
 </div>
 {% endblock %}
 
 {% block extraJs %}
-    <script src="{% static 'accounts/js/academic_records/student_page.js' %}?v=20261225-1"></script>
+    <script src="{% static 'accounts/js/academic_records/student_page.js' %}?v=20261225-2"></script>
 {% endblock %}

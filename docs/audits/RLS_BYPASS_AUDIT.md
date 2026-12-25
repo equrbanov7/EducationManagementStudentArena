@@ -87,6 +87,7 @@ Yazı, hadisə və bildiriş eyni müraciətin tenantına bağlı qalır.
 | `apps/registrar/management/commands/set_program_official_codes.py` | 2 | C — idarə əmrləri |
 | `apps/surveys/services/pending.py` | 2 | D — anonim cavab buferi köçürməsi (artıq icazəli kampaniya id-si) |
 | `apps/surveys/tasks.py` | 2 | D — Celery (rls_worker_atomic; sorğunun öz təşkilatı) |
+| `apps/labs/management/commands/lab_race_void.py` | 1 | C — idarə əmri (dəqiq iştirakçı id-si + səbəb; dry-run defolt, iştirakçının öz təşkilatında auditli) |
 | `apps/accounts/management/commands/assign_first_year_student_codes.py` | 1 | C — idarə əmrləri (prod kill-switch-li) |
 | `apps/accounts/management/commands/audit_staff_placement.py` | 1 | C — idarə əmrləri (prod kill-switch-li) |
 | `apps/accounts/management/commands/blocked_accounts_report.py` | 1 | C — idarə əmrləri (prod kill-switch-li) |
