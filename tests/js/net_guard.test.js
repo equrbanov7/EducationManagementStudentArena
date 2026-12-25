@@ -137,3 +137,11 @@ test("server xətası kəsilmə sayılmır və tələbənin imtahan səhifəsin�
     assert.equal(exam.bar.hidden, true);
     exam.window.close();
 });
+
+test("cədvəldəki hər yerin şablonda mətni var", () => {
+    const keys = [...GUARD.matchAll(/^ {8}\["(\w+)", /gm)].map((match) => match[1]);
+    const ctx = load();
+    assert.ok(keys.length > 15);
+    keys.forEach((key) => assert.ok(ctx.doc.querySelector(`[data-net-place="${key}"]`).dataset.text, key));
+    ctx.window.close();
+});

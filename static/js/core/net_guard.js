@@ -9,7 +9,7 @@
  *   keçid açılmır: hər ikisi brauzerin xəta səhifəsini açıb yazılanı itirərdi. Zolaq yanıb-sönür.
  * * QAYIDIŞ — səhifə YENİLƏNMİR, yazılanlar yerindədir; yaşıl zolaq «yenidən basın» deyir.
  * Jurnal, imtahan balı siyahısı və sillabus öz pəncərəsini göstərir (net_guard.css), tələbənin imtahan səhifəsi
- * `data-skip` ilə istisnadır.
+ * (`SKIP`) istisnadır.
  */
 (function (window, document) {
     "use strict";
@@ -19,13 +19,41 @@
     var DOWN_EVERY_MS = 3000;
     var TIMEOUT_MS = 5000;
     var BACK_MS = 9000;
+    var SKIP = /^\/exams\/[^/]+\/attempt\/\d+\/$/; // tələbənin imtahanı — cavabları saxlayan öz axını var
+    // [mətn, ünvan (RegExp) | «#dialoq» | profil bölmələri] — ilk uyğun gələn göstərilir.
+    var PLACES = [
+        ["correction", "#srpCorrect"],
+        ["grading", /^\/exams\/.+\/attempt\/\d+\/check\//],
+        ["grading", /^\/(assignments|projects)\/submission\//],
+        ["grading", /\/rubrik\//],
+        ["grading", "pending-review pending-answers"],
+        ["questions", /^\/exams\/(question|create\/|.+\/(edit|add-question|create-bank|process-bank|test-bank|questions-bank)\/)/],
+        ["questions", "question-bank question-submissions question-chair-review"],
+        ["appeal", /^\/appeals\//],
+        ["appeal", "my-appeals manage-appeals teaching-appeals"],
+        ["application", "applications applications-oversight"],
+        ["workload", "workload-distribution workload-approval workload-visa workload-center teaching-handover"],
+        ["timetable", /^\/cedvel-generatoru\//],
+        ["timetable", "schedule-manage"],
+        ["retake", /^\/tekrar-imtahan\//],
+        ["retake", "exam-chance retake-desk retake-windows my-retakes"],
+        ["hall", /^\/exams\/(center\/(rooms|sessions)\/|.*supervis)/],
+        ["assignment", /^\/(assignments|projects)\//],
+        ["text", /^\/elanlar\/idare\//],
+        ["text", "publish-notification announcements create-post"],
+        ["students", "groups-registry student-registry student-intake student-admission subgroup-placement people-students people-teachers credit-recognition"],
+        ["settings", "system-settings"],
+        ["survey", /^\/sorgu\//],
+        ["files", /^\/fenn-qovlugu\//],
+        ["files", "subject-folders my-subject-folders hr-contracts my-contracts"],
+    ];
     var state = { down: false, misses: 0, turn: 0, timer: 0, touched: false, hide: 0 };
     var bar = document.querySelector("[data-ems-net]");
 
     if (!bar || typeof window.fetch !== "function") return;
-    if (new RegExp(bar.getAttribute("data-skip")).test(window.location.pathname)) return;
+    if (SKIP.test(window.location.pathname)) return;
 
-    /* ---- Mətn: ilk uyğun gələn yer; açıq dialoq səhifədən əvvəl gəlir (sıra şablondadır) ---- */
+    /* ---- Mətn: ilk uyğun gələn yer; açıq dialoq səhifədən əvvəl gəlir (sıra `PLACES`-dədir) ---- */
 
     function shown(selector) {
         return Array.prototype.some.call(document.querySelectorAll(selector), function (el) {
@@ -33,13 +61,18 @@
         });
     }
 
+    function here(where) {
+        if (where instanceof RegExp) return where.test(window.location.pathname);
+        if (where.charAt(0) === "#") return shown(where);
+        return where.split(" ").some(function (section) {
+            return shown('[data-profile-section-panel="' + section + '"]');
+        });
+    }
+
     function placeText() {
-        var places = bar.querySelectorAll("[data-net-place]");
-        for (var i = 0; i < places.length; i += 1) {
-            var path = places[i].getAttribute("data-path");
-            var selector = places[i].getAttribute("data-el");
-            if (path ? new RegExp(path).test(window.location.pathname) : shown(selector)) {
-                return places[i].getAttribute("data-net-place");
+        for (var i = 0; i < PLACES.length; i += 1) {
+            if (here(PLACES[i][1])) {
+                return bar.querySelector('[data-net-place="' + PLACES[i][0] + '"]').getAttribute("data-text");
             }
         }
         return bar.getAttribute("data-msg-any") || "";

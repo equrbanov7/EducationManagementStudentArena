@@ -1,13 +1,11 @@
 {% load static i18n %}{% comment %}
 «İnternet kəsilib» zolağı (sahib 2026-12-25: «mümkün riskli yerlərin hər birində yazsın») — static/js/core/net_guard.js.
-Hər `<span>` bir riskli yerdir: `data-path` (ünvan) və ya `data-el` (görünən bölmə / dialoq) → həmin yerin öz mətni.
-Sıra vacibdir — ilk uyğun gələn göstərilir. Yeni riskli yer üçün bura bir sətir əlavə etmək kifayətdir.
-`data-skip` — tələbənin imtahan səhifəsi: orada cavabları saxlayan və vaxtı idarə edən öz axını var.
+Hər `<span>` bir riskli yerin mətnidir; hansı ünvan / bölmə / dialoqda göstərildiyi skriptin `PLACES` cədvəlindədir —
+səhifədə başqasının bölmə adı və ünvanı görünməsin. Yeni riskli yer: burada mətn, orada sətir.
 {% endcomment %}
 <link rel="stylesheet" href="{% static 'css/net_guard.css' %}?v=20261225-1">
 <div class="ems-net" data-ems-net role="alert" hidden
      data-ping-url="{% static 'css/net_guard.css' %}"
-     data-skip="^/exams/[^/]+/attempt/\d+/$"
      data-title-down="{% trans 'İnternet kəsilib' context 'core.net_guard' %}"
      data-title-back="{% trans 'İnternet qayıtdı' context 'core.net_guard' %}"
      data-msg-any="{% trans 'Heç nə sistemə yazılmır. Səhifəni bağlamayın və yeniləməyin, internet qayıdanda davam edin.' context 'core.net_guard' %}"
@@ -15,29 +13,20 @@ Sıra vacibdir — ilk uyğun gələn göstərilir. Yeni riskli yer üçün bura
      data-msg-back-typed="{% trans 'Yazdıqlarınız yerindədir, amma hələ yadda saxlanılmayıb: düyməni yenidən basın.' context 'core.net_guard' %}">
   <i class="fas fa-wifi ems-net__icon" aria-hidden="true"></i>
   <span><strong class="ems-net__title" data-net-title></strong><span class="ems-net__text" data-net-text></span></span>
-  <span hidden data-el="#srpCorrect" data-net-place="{% trans 'Bal hələ düzəldilməyib. Pəncərəni bağlamayın, internet qayıdanda «Yadda saxla» düyməsini basın.' context 'core.net_guard' %}"></span>
-  <span hidden data-path="^/exams/.+/attempt/\d+/check/" data-net-place="{% trans 'Verdiyiniz ballar və rəylər hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın.' context 'core.net_guard' %}"></span>
-  <span hidden data-path="^/(assignments|projects)/submission/" data-net-place="{% trans 'Verdiyiniz ballar və rəylər hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın.' context 'core.net_guard' %}"></span>
-  <span hidden data-path="/rubrik/" data-net-place="{% trans 'Verdiyiniz ballar və rəylər hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın.' context 'core.net_guard' %}"></span>
-  <span hidden data-el="[data-profile-section-panel='pending-review'], [data-profile-section-panel='pending-answers']" data-net-place="{% trans 'Verdiyiniz ballar və rəylər hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın.' context 'core.net_guard' %}"></span>
-  <span hidden data-path="^/exams/(question|create/|.+/(edit|add-question|create-bank|process-bank|test-bank|questions-bank)/)" data-net-place="{% trans 'Sual və cavablar hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın.' context 'core.net_guard' %}"></span>
-  <span hidden data-el="[data-profile-section-panel='question-bank'], [data-profile-section-panel='question-submissions'], [data-profile-section-panel='question-chair-review']" data-net-place="{% trans 'Sual və cavablar hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın.' context 'core.net_guard' %}"></span>
-  <span hidden data-path="^/appeals/" data-net-place="{% trans 'Apellyasiya hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
-  <span hidden data-el="[data-profile-section-panel='my-appeals'], [data-profile-section-panel='manage-appeals'], [data-profile-section-panel='teaching-appeals']" data-net-place="{% trans 'Apellyasiya hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
-  <span hidden data-el="[data-profile-section-panel='applications'], [data-profile-section-panel='applications-oversight']" data-net-place="{% trans 'Müraciət və cavablar göndərilmir. Pəncərəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
-  <span hidden data-el="[data-profile-section-panel='workload-distribution'], [data-profile-section-panel='workload-approval'], [data-profile-section-panel='workload-visa'], [data-profile-section-panel='workload-center'], [data-profile-section-panel='teaching-handover']" data-net-place="{% trans 'Yük bölgüsü yazılmır. Səhifəni bağlamayın, internet qayıdanda dəyişikliyi yenidən yadda saxlayın.' context 'core.net_guard' %}"></span>
-  <span hidden data-path="^/cedvel-generatoru/" data-net-place="{% trans 'Cədvəl dəyişikliyi yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın.' context 'core.net_guard' %}"></span>
-  <span hidden data-el="[data-profile-section-panel='schedule-manage']" data-net-place="{% trans 'Cədvəl dəyişikliyi yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın.' context 'core.net_guard' %}"></span>
-  <span hidden data-path="^/tekrar-imtahan/" data-net-place="{% trans 'Təkrar imtahan şansı və qərarlar yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən təsdiqləyin.' context 'core.net_guard' %}"></span>
-  <span hidden data-el="[data-profile-section-panel='exam-chance'], [data-profile-section-panel='retake-desk'], [data-profile-section-panel='retake-windows'], [data-profile-section-panel='my-retakes']" data-net-place="{% trans 'Təkrar imtahan şansı və qərarlar yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən təsdiqləyin.' context 'core.net_guard' %}"></span>
-  <span hidden data-path="^/exams/(center/(rooms|sessions)/|.*supervis)" data-net-place="{% trans 'İmtahan zalında gördüyünüz vəziyyət köhnələ bilər, əmrlər (vaxt, başlat, dayandır) göndərilmir. İnternet qayıdanda yoxlayın.' context 'core.net_guard' %}"></span>
-  <span hidden data-path="^/(assignments|projects)/" data-net-place="{% trans 'Tapşırıq hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
-  <span hidden data-path="^/elanlar/idare/" data-net-place="{% trans 'Mətn hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
-  <span hidden data-el="[data-profile-section-panel='publish-notification'], [data-profile-section-panel='announcements'], [data-profile-section-panel='create-post']" data-net-place="{% trans 'Mətn hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
-  <span hidden data-el="[data-profile-section-panel='groups-registry'], [data-profile-section-panel='student-registry'], [data-profile-section-panel='student-intake'], [data-profile-section-panel='student-admission'], [data-profile-section-panel='subgroup-placement'], [data-profile-section-panel='people-students'], [data-profile-section-panel='people-teachers'], [data-profile-section-panel='credit-recognition']" data-net-place="{% trans 'Tələbə və qrup dəyişiklikləri yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın.' context 'core.net_guard' %}"></span>
-  <span hidden data-el="[data-profile-section-panel='system-settings']" data-net-place="{% trans 'Tənzimləmə dəyişmir. İnternet qayıdanda açarı yenidən seçin.' context 'core.net_guard' %}"></span>
-  <span hidden data-path="^/sorgu/" data-net-place="{% trans 'Sorğu cavabları hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda davam edin.' context 'core.net_guard' %}"></span>
-  <span hidden data-path="^/fenn-qovlugu/" data-net-place="{% trans 'Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin.' context 'core.net_guard' %}"></span>
-  <span hidden data-el="[data-profile-section-panel='subject-folders'], [data-profile-section-panel='my-subject-folders'], [data-profile-section-panel='hr-contracts'], [data-profile-section-panel='my-contracts']" data-net-place="{% trans 'Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="correction" data-text="{% trans 'Bal hələ düzəldilməyib. Pəncərəni bağlamayın, internet qayıdanda «Yadda saxla» düyməsini basın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="grading" data-text="{% trans 'Verdiyiniz ballar və rəylər hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="questions" data-text="{% trans 'Sual və cavablar hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="appeal" data-text="{% trans 'Apellyasiya hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="application" data-text="{% trans 'Müraciət və cavablar göndərilmir. Pəncərəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="workload" data-text="{% trans 'Yük bölgüsü yazılmır. Səhifəni bağlamayın, internet qayıdanda dəyişikliyi yenidən yadda saxlayın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="timetable" data-text="{% trans 'Cədvəl dəyişikliyi yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="retake" data-text="{% trans 'Təkrar imtahan şansı və qərarlar yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən təsdiqləyin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="hall" data-text="{% trans 'İmtahan zalında gördüyünüz vəziyyət köhnələ bilər, əmrlər (vaxt, başlat, dayandır) göndərilmir. İnternet qayıdanda yoxlayın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="assignment" data-text="{% trans 'Tapşırıq hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="text" data-text="{% trans 'Mətn hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="students" data-text="{% trans 'Tələbə və qrup dəyişiklikləri yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="settings" data-text="{% trans 'Tənzimləmə dəyişmir. İnternet qayıdanda açarı yenidən seçin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="survey" data-text="{% trans 'Sorğu cavabları hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda davam edin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="files" data-text="{% trans 'Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin.' context 'core.net_guard' %}"></span>
 </div>
-<script src="{% static 'js/core/net_guard.js' %}?v=20261225-1"></script>
+<script src="{% static 'js/core/net_guard.js' %}?v=20261225-2"></script>
