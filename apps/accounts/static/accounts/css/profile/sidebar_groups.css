@@ -149,7 +149,8 @@
 
 /* Aktiv bölmənin qrupu (`ui.js` → `.has-active`): ikon brend tonunda; qrup
    BAĞLIDIRSA başlıq da yüngül tint alır ki, «harada olduğun» itməsin. */
-.sidebar-menu-group.has-active .sidebar-menu-group-icon {
+.sidebar-menu-group.has-active > .sidebar-group > .sidebar-menu-group-toggle .sidebar-menu-group-icon,
+.sidebar-subgroup.has-active > .sidebar-menu-group-toggle .sidebar-menu-group-icon {
     color: var(--sb-accent);
 }
 
@@ -191,6 +192,77 @@
 
 .sidebar-menu-group-items .sidebar-menu-icon {
     display: none;
+}
+
+/* ── Qrupun içindəki kateqoriya (iç-içə <details>, sahib 2026-12-25) ─────────
+   «Sistem tənzimləmələri» və digər uzun qruplar: başlıq qrupun bəndləri ilə eyni sütundan başlayır,
+   bəndləri isə kateqoriya ADININ altına düşür. Uzun adlar üçün 3 sətir. */
+
+.sidebar-subgroup-item {
+    list-style: none;
+    min-width: 0;
+}
+
+.sidebar-subgroup {
+    --sb-sub-pad: calc(var(--sb-pad-x, 12px) + var(--sb-icon-col, 20px) + var(--sb-gap, 10px));
+    --sb-sub-icon: 16px;
+    --sb-sub-gap: 8px;
+}
+
+.sidebar-subgroup-toggle {
+    padding-left: var(--sb-sub-pad);
+    font-size: 0.875rem;
+}
+
+.sidebar-subgroup-toggle .sidebar-menu-group-title {
+    gap: var(--sb-sub-gap);
+}
+
+.sidebar-subgroup-toggle .sidebar-menu-group-icon {
+    flex-basis: var(--sb-sub-icon);
+    width: var(--sb-sub-icon);
+}
+
+.sidebar-subgroup[open] > .sidebar-subgroup-toggle {
+    color: var(--sb-fg-strong);
+}
+
+.sidebar-subgroup[open] > .sidebar-subgroup-toggle .sidebar-menu-group-caret {
+    transform: rotate(180deg);
+}
+
+/* Aktiv bəndin kateqoriyası əl ilə bağlanıbsa «harada olduğun» itməsin. */
+.sidebar-subgroup.has-active:not([open]) > .sidebar-subgroup-toggle {
+    background: var(--sb-active-bg);
+    color: var(--sb-active-fg);
+}
+
+/* Bağlı kateqoriyada gözləyən nişan varsa — qrup başlığındakı kəhrəba nöqtə. */
+.sidebar-subgroup:not([open]):has(.sidebar-menu-badge:not(:empty)) > .sidebar-subgroup-toggle .sidebar-menu-group-title::after {
+    content: "";
+    flex: 0 0 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ems-warning-500);
+}
+
+.sidebar-subgroup-items {
+    list-style: none;
+    margin: 0;
+    padding: 2px 0 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.sidebar-subgroup-items .sidebar-menu-link {
+    padding-left: calc(var(--sb-sub-pad) + var(--sb-sub-icon) + var(--sb-sub-gap));
+    font-size: 0.875rem;
+}
+
+.sidebar-subgroup-items .sidebar-menu-text {
+    -webkit-line-clamp: 3;
 }
 
 @keyframes sidebarGroupIn {

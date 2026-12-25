@@ -1,4 +1,4 @@
-{% load i18n nav_icons language_cohort_links %}
+{% load i18n nav_icons sidebar_subgroups language_cohort_links %}
 {% comment %}
 «Tədris şöbəsi» sidebar qrupu — dizayn handoff Mərhələ 1 (ekran 01–04).
 
@@ -21,6 +21,7 @@ açılır, SOL SIDEBAR QALIR (sahibin tələbi).
         {% trans "Tədris şöbəsi" context "profile.sidebar" as group_label %}
         {% include "accounts/profile/sidebar/_group_summary.html" with group_icon="landmark" %}
         <ul class="sidebar-menu-group-items">
+            {% sidebar_subgroups "teaching-office" %}
             {% if "org-structure-tree" in allowed_sections %}
             <li class="sidebar-menu-item">
                 <a href="{{ profile_base_url }}?section=org-structure-tree"
@@ -127,6 +128,7 @@ açılır, SOL SIDEBAR QALIR (sahibin tələbi).
             {% include "accounts/profile/sidebar/items/_subgroup_students.html" %}
             {% include "accounts/profile/sidebar/items/_credit_recognition.html" %}
             {% include "accounts/profile/sidebar/items/_document_seals.html" %}
+            {% endsidebar_subgroups %}
         </ul>
     </details>
 </li>

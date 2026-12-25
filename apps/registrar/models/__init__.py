@@ -114,6 +114,7 @@ from .movement import (
 )
 from .offering_format import CourseFormat
 from .passive_hours import PassiveHour
+from .records_correction_entry import RecordsCorrectionCell, RecordsCorrectionEntry
 from .retake import ACTIVE_STATUSES as RETAKE_ACTIVE_STATUSES
 from .retake import CONSUMED_STATUSES as RETAKE_CONSUMED_STATUSES
 from .retake import RetakeApplication, RetakeKind, RetakeRefundState, RetakeResultSource, RetakeStatus
@@ -165,6 +166,8 @@ __all__ = [
     "EVIDENCE_EXTENSIONS",
     "ExamAssessment",
     "ExamScoreEntry",
+    "RecordsCorrectionCell",
+    "RecordsCorrectionEntry",
     "ExamScoreEntryKind",
     "ExamScoreSheetKind",
     "ExamScoreSheet",

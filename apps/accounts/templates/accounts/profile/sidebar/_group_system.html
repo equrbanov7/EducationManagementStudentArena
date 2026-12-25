@@ -1,4 +1,4 @@
-{% load i18n nav_icons %}
+{% load i18n nav_icons sidebar_subgroups %}
 {% comment %}«Sistem» qrupu — PLATFORMA səthləri: təşkilat məlumatları/özəllikləri,
 imtahan zalları, superadmin idarəetməsi, istifadəçilər, AI parametrləri, sistem
 monitorinqi.
@@ -22,6 +22,7 @@ superadmin olmayan RİM rəhbəri də qrupu və bəndi görür.{% endcomment %}
         {% trans "Sistem idarəetməsi" context "profile.sidebar" as group_label %}
         {% include "accounts/profile/sidebar/_group_summary.html" with group_icon="server" %}
         <ul class="sidebar-menu-group-items">
+            {% sidebar_subgroups "system" %}
             {% if 'superadmin-org-inspector' in allowed_sections %}
             <li class="sidebar-menu-item">
                 <a href="{{ profile_base_url }}?section=superadmin-org-inspector"
@@ -131,6 +132,7 @@ superadmin olmayan RİM rəhbəri də qrupu və bəndi görür.{% endcomment %}
                 </a>
             </li>
             {% endif %}
+            {% endsidebar_subgroups %}
         </ul>
     </details>
 </li>

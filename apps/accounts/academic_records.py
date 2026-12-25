@@ -136,10 +136,8 @@ def _scoped_records(organization, scope: UnitScope, filters: dict):
     qruplara bağlı qeydləri görür (``group__path``); org-wide hamısını görür;
     scope yoxdursa (adi müəllim/tələbə) heç nə.
 
-    Qəsdən queryset qaytarır (``list()`` YOX): çağıran ya bazada səhifələyir
-    (:func:`build_records_page`), ya da yalnız ``student_id``-lərini alt-sorğu
-    kimi ötürür (:func:`build_records_summary`) — heç birində 5 000+ sətrin
-    Python-a çəkilməsinə ehtiyac yoxdur."""
+    Qəsdən queryset qaytarır (``list()`` YOX): çağıran ya bazada səhifələyir, ya da yalnız
+    ``student_id``-lərini alt-sorğu kimi ötürür — 5 000+ sətir Python-a çəkilmir."""
     qs = StudentAcademicRecord.objects.filter(organization=organization, is_active=True).select_related(
         "student", "program", "group"
     )
@@ -151,6 +149,8 @@ def _scoped_records(organization, scope: UnitScope, filters: dict):
         qs = qs.filter(student_id=filters["student"])
     if filters.get("program"):
         qs = qs.filter(program_id=filters["program"])
+    if filters.get("subject"):  # fənni götürmüş tələbələr (sahib 2026-12-25)
+        qs = qs.filter(student_id__in=subject_enrollments(organization, filters["subject"]).values("student_id"))
     unit_id = filters.get("group") or filters.get("department") or filters.get("faculty")
     if unit_id:
         unit = OrgUnit.objects.filter(organization=organization, pk=unit_id).only("id", "path").first()
@@ -204,10 +204,7 @@ def _distinct_student_ids(records):
     halında eyni tələbə iki sətirlə gəlir. Cədvəl tələbə-başına bir sətir
     göstərdiyi üçün həm sayım, həm səhifələmə TƏLƏBƏ üzrə təkrarsız olmalıdır.
 
-    ``.distinct()`` sıralama sütunlarını da SELECT-ə əlavə edir; burada bu
-    TƏHLÜKƏSİZDİR, çünki həmin sütunlar (``student__last_name`` və s.) məhz
-    tələbənin öz sahələridir — yəni ``student_id``-dən funksional asılıdır və
-    təkrarsızlığı poza bilmir."""
+    Sıralama sütunları tələbənin öz sahələridir — ``.distinct()``-in təkrarsızlığını pozmur."""
     return records.order_by(*_NAME_ORDER).values_list("student_id", flat=True).distinct()
 
 
@@ -220,13 +217,17 @@ def _distinct_student_count(records) -> int:
 def _year_options(periods) -> list:
     """Dropdown üçün tədris ili seçimləri — ən yeni öndə.
 
-    Əvvəllər bu siyahı BÜTÜN enrollment-ləri gəzərək qurulurdu; indi birbaşa
-    dövrlər cədvəlindən gəlir (onluqlarla sətir) və siyahı ÇAĞIRANDAN gəlir —
-    yəni bir icmal sorğusunda ``AcademicPeriod`` cəmi bir dəfə oxunur."""
+    Siyahı ÇAĞIRANDAN gəlir — bir icmal sorğusunda ``AcademicPeriod`` bir dəfə oxunur."""
     return sorted({p.year_display for p in periods if p.year_display}, reverse=True)
 
 
 # ── Yüngül enrollment yükləməsi ──────────────────────────────────────────────
+
+
+def subject_enrollments(organization, subject_id):
+    """Fənnin aktiv qeydiyyatları — «Fənn» süzgəci və Excel ixracı eyni çoxluqdan."""
+    rows = Enrollment.objects.filter(organization=organization, offering__subject_id=subject_id)
+    return rows.exclude(status=Enrollment.Status.DROPPED)
 
 
 def _enrollment_qs(organization, student_ids, period_ids=None):
@@ -245,8 +246,8 @@ def _enrollment_qs(organization, student_ids, period_ids=None):
 def _load_enrollments(organization, enrollment_qs):
     """Enrollment-ləri YÜNGÜL çəkir — obyekt sayı ~4× azalır.
 
-    ``_evaluate`` enrollment-dən yalnız ``id``, ``student_id``, ``absence_hours``
-    və açılışın ``id`` / ``lesson_hours`` / ``subject.ects/name`` sahələrini oxuyur.
+    ``_evaluate`` enrollment-dən yalnız ``id``, ``student_id``, ``absence_hours``, ``legacy_qb_fail``
+    (2026-12-25: siyahıda yox idi → hər sətrə ayrıca sorğu gedirdi) və açılışın ``id`` / ``lesson_hours`` / ``subject.ects/name`` sahələrini oxuyur.
     Ona görə enrollment-lər ``.only(...)`` ilə çəkilir, açılışlar isə bir dəfə
     lüğətə yığılıb FK-ya mənimsədilir: ``e.offering = obj`` FK keşini doldurur,
     yəni ``e.offering.subject.ects`` sonradan ƏLAVƏ SORĞU vermir. Obyektlər real
@@ -257,7 +258,7 @@ def _load_enrollments(organization, enrollment_qs):
         .select_related("subject")
         .only("id", "lesson_hours", "credits_override", "subject__ects", "subject__name", "period", "course_format")
     }
-    enrollments = list(enrollment_qs.only("id", "student_id", "offering_id", "absence_hours"))
+    enrollments = list(enrollment_qs.only("id", "student_id", "offering_id", "absence_hours", "legacy_qb_fail"))
     for enrollment in enrollments:
         offering = offerings.get(enrollment.offering_id)
         if offering is not None:
@@ -522,8 +523,7 @@ def build_records_summary(*, organization, scope: UnitScope, filters=None):
         return cached
 
     records = _scoped_records(organization, scope, filters)
-    # Dövrlər BİR dəfə oxunur: süzgəc id-ləri və tədris ili seçimləri eyni
-    # siyahıdan çıxır (əvvəl iki eyni ``AcademicPeriod`` SELECT-i gedirdi).
+    # Dövrlər BİR dəfə oxunur: süzgəc id-ləri və tədris ili seçimləri eyni siyahıdan çıxır.
     periods = _org_periods(organization)
     period_ids = _period_ids_for(organization, filters.get("year"), filters.get("season"), periods=periods)
 

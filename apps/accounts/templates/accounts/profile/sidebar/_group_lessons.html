@@ -1,4 +1,4 @@
-{% load i18n nav_icons %}
+{% load i18n nav_icons sidebar_subgroups %}
 {% comment %}«Dərs və cədvəl» qrupu — GÜNDƏLİK tədris işi: cədvəl, təqvim, jurnal,
 keçilmiş dərslər, fənn təhvili və müəllimin ÖZ dərs yükü.
 
@@ -15,6 +15,7 @@ olanlar (cədvəl idarəetməsi, jurnal bağlama, fənn təhvili) burada qalır.
         {% trans "Dərs və cədvəl" context "profile.sidebar" as group_label %}
         {% include "accounts/profile/sidebar/_group_summary.html" with group_icon="calendar-days" %}
         <ul class="sidebar-menu-group-items">
+            {% sidebar_subgroups "lessons" %}
             {% include "accounts/profile/sidebar/items/_my_schedule.html" %}
             {% comment %}Cədvəl idarəetməsi — `schedule.manage` (proqram koordinatoru, RİM,
             dekan, kafedra müdiri). Adi müəllim bu sətri GÖRMÜR: onun üçün yuxarıdakı «Dərs
@@ -65,6 +66,7 @@ olanlar (cədvəl idarəetməsi, jurnal bağlama, fənn təhvili) burada qalır.
             </li>
             {% endif %}
             {% include "accounts/profile/sidebar/items/_my_workload.html" %}
+            {% endsidebar_subgroups %}
         </ul>
     </details>
 </li>

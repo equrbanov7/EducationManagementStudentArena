@@ -485,8 +485,8 @@ class RecordsEndpointTest(_RecordsBase):
         UI markeri bu lüğəti oxuyur; açar itməsinə görə əvvəllər serverdə fakt
         olsa da akademik-qeyd modalında mənşə və qırmızı warning görünmürdü.
 
-        ``warning`` review statusundan asılı olmayan daimi legacy-bal
-        bildirişidir; fakt sonradan VERIFIED olsa da itməməlidir.
+        ``warning`` adi VERIFIED-dən sonra da qalır; yalnız bal düzəldiləndə /
+        dəqiqləşdiriləndə itir (sahib 2026-12-25, ``RESOLVED_REASONS``).
         """
         student = self.students_a[1]
         enrollment = student.enrollments.get()
@@ -547,14 +547,14 @@ class RecordsEndpointTest(_RecordsBase):
     def test_section_uses_the_shared_ems_ui_layer(self):
         """2026-09-10 redizaynı: bölmə ORTAQ komponent qatı ilədir.
 
-        Qutu/cədvəl/çekməcə sinifləri `ems_ui`-dən gəlir; sütun sırası isə
+        Qutu/cədvəl sinifləri `ems_ui`-dən gəlir; sütun sırası isə
         `_data_table.html` müqaviləsi ilə eynidir — sıra başlığı (`th
         scope="row"` üçün ayrılan sütun) ƏN ƏVVƏL, əməliyyat sütunu ƏN SONDA."""
         resp = self._client(self.dean).get(reverse("accounts:profile"), {"section": "academic-records"})
         html = resp.content.decode()
         panel = html[html.index("profile-section--academic-records") :]
         panel = panel[: panel.index("</section>")]
-        for marker in ("ems-kpis", "ems-tablewrap", "ems-table", "ems-overlay--drawer", "ems-tablefoot"):
+        for marker in ("ems-kpis", "ems-tablewrap", "ems-table", "ems-tablefoot"):
             self.assertIn(marker, panel, f"{marker} yoxdur — ortaq komponent qatı tətbiq olunmayıb")
         headers = re.findall(r'<th scope="col"[^>]*>(.*?)</th>', panel, re.S)
         self.assertEqual(len(headers), 9)

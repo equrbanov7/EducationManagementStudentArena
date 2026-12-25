@@ -1,0 +1,32 @@
+{% load static i18n %}{% comment %}
+«İnternet kəsilib» zolağı (sahib 2026-12-25: «mümkün riskli yerlərin hər birində yazsın») — static/js/core/net_guard.js.
+Hər `<span>` bir riskli yerin mətnidir; hansı ünvan / bölmə / dialoqda göstərildiyi skriptin `PLACES` cədvəlindədir —
+səhifədə başqasının bölmə adı və ünvanı görünməsin. Yeni riskli yer: burada mətn, orada sətir.
+{% endcomment %}
+<link rel="stylesheet" href="{% static 'css/net_guard.css' %}?v=20261225-1">
+<div class="ems-net" data-ems-net role="alert" hidden
+     data-ping-url="{% static 'css/net_guard.css' %}"
+     data-title-down="{% trans 'İnternet kəsilib' context 'core.net_guard' %}"
+     data-title-back="{% trans 'İnternet qayıtdı' context 'core.net_guard' %}"
+     data-msg-any="{% trans 'Heç nə sistemə yazılmır. Səhifəni bağlamayın və yeniləməyin, internet qayıdanda davam edin.' context 'core.net_guard' %}"
+     data-msg-back="{% trans 'Qaldığınız yerdən davam edin.' context 'core.net_guard' %}"
+     data-msg-back-typed="{% trans 'Yazdıqlarınız yerindədir, amma hələ yadda saxlanılmayıb: düyməni yenidən basın.' context 'core.net_guard' %}">
+  <i class="fas fa-wifi ems-net__icon" aria-hidden="true"></i>
+  <span><strong class="ems-net__title" data-net-title></strong><span class="ems-net__text" data-net-text></span></span>
+  <span hidden data-net-place="correction" data-text="{% trans 'Bal hələ düzəldilməyib. Pəncərəni bağlamayın, internet qayıdanda «Yadda saxla» düyməsini basın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="grading" data-text="{% trans 'Verdiyiniz ballar və rəylər hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="questions" data-text="{% trans 'Sual və cavablar hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="appeal" data-text="{% trans 'Apellyasiya hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="application" data-text="{% trans 'Müraciət və cavablar göndərilmir. Pəncərəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="workload" data-text="{% trans 'Yük bölgüsü yazılmır. Səhifəni bağlamayın, internet qayıdanda dəyişikliyi yenidən yadda saxlayın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="timetable" data-text="{% trans 'Cədvəl dəyişikliyi yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="retake" data-text="{% trans 'Təkrar imtahan şansı və qərarlar yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən təsdiqləyin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="hall" data-text="{% trans 'İmtahan zalında gördüyünüz vəziyyət köhnələ bilər, əmrlər (vaxt, başlat, dayandır) göndərilmir. İnternet qayıdanda yoxlayın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="assignment" data-text="{% trans 'Tapşırıq hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="text" data-text="{% trans 'Mətn hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="students" data-text="{% trans 'Tələbə və qrup dəyişiklikləri yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="settings" data-text="{% trans 'Tənzimləmə dəyişmir. İnternet qayıdanda açarı yenidən seçin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="survey" data-text="{% trans 'Sorğu cavabları hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda davam edin.' context 'core.net_guard' %}"></span>
+  <span hidden data-net-place="files" data-text="{% trans 'Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin.' context 'core.net_guard' %}"></span>
+</div>
+<script src="{% static 'js/core/net_guard.js' %}?v=20261225-2"></script>

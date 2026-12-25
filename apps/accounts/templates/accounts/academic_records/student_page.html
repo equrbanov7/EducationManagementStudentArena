@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{% comment %}«Akademik qeydlər» → «Bax» (yeni tab, sahib 2026-12-25): tələbənin bütün nəticələri il → semestr → fənn.
+Kontekst: `services/student_results.py::build_student_results`. «Düzəlt» yalnız «Sistem tənzimləmələri»ndə açar
+yandırılanda və yalnız balı düzəldə bilən şəxsə render olunur.{% endcomment %}
+{% block title %}{{ page.name }} · {% trans "Akademik nəticələr" context "accounts.student_results" %}{% endblock %}
+
+{% block extraCss %}
+    {% include "partials/ems_ui/_assets.html" %}
+    <link rel="stylesheet" href="{% static 'accounts/css/academic_records/student_page.css' %}?v=20261225-1">
+{% endblock %}
+
+{% block content %}
+<div class="srp" id="srpPage">
+    <nav class="srp-crumbs" aria-label="{% trans 'Naviqasiya' context 'accounts.student_results' %}">
+        <a href="{% url 'accounts:profile' %}?section=academic-records">{% trans "Akademik qeydlər" context "accounts.student_results" %}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ page.name }}</span>
+    </nav>
+
+    <header class="srp-head">
+        <div>
+            <h1 class="srp-head__name">{{ page.name }}</h1>
+            <p class="srp-head__meta">
+                {% if page.group %}<span class="ems-badge ems-badge--primary">{{ page.group }}</span>{% endif %}
+                {% if page.program %}<span>{{ page.program }}</span>{% endif %}
+            </p>
+        </div>
+        {% if can_download and page.semesters %}
+        <a class="ems-btn ems-btn--primary" href="{% url 'accounts:records_student_download' page.student.pk %}">
+            <i class="fas fa-file-excel" aria-hidden="true"></i> {% trans "Excel yüklə" context "accounts.student_results" %}
+        </a>
+        {% endif %}
+    </header>
+
+    <div class="ems-kpis srp-kpis" role="group" aria-label="{% trans 'Ümumi mənzərə' context 'accounts.student_results' %}">
+        <div class="ems-kpi ems-kpi--accent-primary"><div class="ems-kpi__label">{% trans "ÜOMG" context "accounts.student_results" %}</div><div class="ems-kpi__value">{{ page.kpi.uomg|default:"—" }}</div></div>
+        <div class="ems-kpi ems-kpi--accent-success"><div class="ems-kpi__label">{% trans "Toplanmış kredit" context "accounts.student_results" %}</div><div class="ems-kpi__value">{{ page.kpi.credits }}</div></div>
+        <div class="ems-kpi"><div class="ems-kpi__label">{% trans "Fənn" context "accounts.student_results" %}</div><div class="ems-kpi__value">{{ page.kpi.subjects }}</div></div>
+        <div class="ems-kpi ems-kpi--accent-success"><div class="ems-kpi__label">{% trans "Keçib" context "accounts.student_results" %}</div><div class="ems-kpi__value">{{ page.kpi.passed }}</div></div>
+        <div class="ems-kpi ems-kpi--accent-danger"><div class="ems-kpi__label">{% trans "Kəsr" context "accounts.student_results" %}</div><div class="ems-kpi__value">{{ page.kpi.failed }}</div></div>
+        <div class="ems-kpi ems-kpi--accent-warning"><div class="ems-kpi__label">{% trans "25% ilə təkrar verib" context "accounts.student_results" %}</div><div class="ems-kpi__value">{{ page.kpi.retakes }}</div></div>
+    </div>
+
+    {% for year in page.years %}
+    <details class="srp-year"{% if forloop.first %} open{% endif %}>
+        <summary class="srp-year__head">
+            <span class="srp-year__title">{{ year.year }}</span>
+            <span class="srp-year__meta">{{ year.subjects }} {% trans "fənn" context "accounts.student_results" %}{% if year.failed %} · <span class="srp-bad">{{ year.failed }} {% trans "kəsr" context "accounts.student_results" %}</span>{% endif %}</span>
+        </summary>
+        {% for sem in year.semesters %}
+        <details class="srp-sem" open>
+            <summary class="srp-sem__head">
+                <span class="srp-sem__title">{{ sem.season }}</span>
+                <span class="srp-sem__meta">{{ sem.rows|length }} {% trans "fənn" context "accounts.student_results" %} · {{ sem.credits }} {% trans "kredit" context "accounts.student_results" %}{% if sem.gpa %} · {% trans "ÜOMG" context "accounts.student_results" %} {{ sem.gpa }}{% endif %}</span>
+            </summary>
+            {% include "accounts/academic_records/_semester_table.html" with rows=sem.rows %}
+        </details>
+        {% endfor %}
+    </details>
+    {% empty %}
+    <div class="ems-state" role="status"><p class="ems-state__title">{% trans "Bu tələbənin hələ tədris qeydi yoxdur." context "accounts.student_results" %}</p></div>
+    {% endfor %}
+
+    {% if page.exam_history %}
+    <details class="srp-year">
+        <summary class="srp-year__head">
+            <span class="srp-year__title">{% trans "İmtahan cəhdləri və apellyasiyalar" context "accounts.student_results" %}</span>
+            <span class="srp-year__meta">{{ page.exam_history|length }}</span>
+        </summary>
+        <ul class="srp-attempts">
+            {% for item in page.exam_history %}
+            <li class="srp-attempt">
+                <strong>{{ item.subject }}</strong>
+                <span>{{ item.category_label }} · {{ item.number }}. {% trans "cəhd" context "accounts.student_results" %}{% if item.finished_at %} · {{ item.finished_at }}{% endif %}</span>
+                <span class="srp-attempt__tags">
+                    {% if item.percent is not None %}<span class="ems-badge">{{ item.percent }}%</span>{% endif %}
+                    {% if item.is_official %}<span class="ems-badge ems-badge--success">{% trans "rəsmi" context "accounts.student_results" %}</span>{% endif %}
+                    {% if item.is_expelled %}<span class="ems-badge ems-badge--danger">{% trans "nəzarətçi çıxarıb" context "accounts.student_results" %}</span>{% endif %}
+                    {% for appeal in item.appeals %}<span class="ems-badge ems-badge--info">{% trans "Apellyasiya" context "accounts.student_results" %}: {{ appeal.status_label }}{% if appeal.delta %} {{ appeal.delta }}{% endif %}</span>{% endfor %}
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+    </details>
+    {% endif %}
+
+    {% if page.can_correct %}{% include "accounts/academic_records/_correct_dialog.html" %}{% endif %}
+</div>
+{% endblock %}
+
+{% block extraJs %}
+    <script src="{% static 'accounts/js/academic_records/student_page.js' %}?v=20261225-1"></script>
+{% endblock %}

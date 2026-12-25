@@ -1,0 +1,52 @@
+{% load i18n %}
+<div class="ems-overlay ems-overlay--dialog" id="srpCorrect" hidden data-ems-static="true">
+    <div class="ems-dialog" role="dialog" aria-modal="true" aria-labelledby="srpCorrect-title">
+        <form id="srpCorrectForm" action="{% url 'accounts:records_student_correct' page.student.pk %}" method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="enrollment"><input type="hidden" name="orig">
+            <div class="ems-dialog__head">
+                <div>
+                    <h2 class="ems-dialog__title" id="srpCorrect-title">{% trans "Balı düzəlt" context "accounts.student_results" %}</h2>
+                    <p class="ems-dialog__sub js-srp-subject"></p>
+                </div>
+                <button type="button" class="ems-dialog__x" data-ems-overlay-close aria-label="{% trans 'Bağla' context 'accounts.student_results' %}">×</button>
+            </div>
+            <div class="ems-dialog__body srp-form">
+                <fieldset class="srp-cells">
+                    <legend class="ems-field__label">{% trans "Hansı bal" context "accounts.student_results" %}</legend>
+                    <label class="srp-cell js-srp-cell-entry"><input type="radio" name="cell" value="entry"> {% trans "Giriş balı" context "accounts.student_results" %}</label>
+                    <label class="srp-cell js-srp-cell-exam"><input type="radio" name="cell" value="exam"> {% trans "Çıxış (imtahan)" context "accounts.student_results" %}</label>
+                    <label class="srp-cell js-srp-cell-retake"><input type="radio" name="cell" value="retake"> {% trans "25% təkrar imtahan" context "accounts.student_results" %}</label>
+                </fieldset>
+                <div class="srp-change">
+                    <div class="ems-field"><span class="ems-field__label">{% trans "İndiki bal" context "accounts.student_results" %}</span><output class="srp-change__old js-srp-old"></output></div>
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    <div class="ems-field"><label class="ems-field__label" for="srpScore">{% trans "Yeni bal" context "accounts.student_results" %} <span class="ems-field__req">*</span></label>
+                        <div class="bootstrap-single-select bootstrap-single-select--ems"><select class="ems-select bootstrap-single-select__native" id="srpScore" name="score" required data-bootstrap-select data-live-search="true" data-placeholder="{% trans 'Balı seçin' context 'accounts.student_results' %}"></select></div></div>
+                </div>
+                <p class="srp-sum js-srp-sum" aria-live="polite"></p>
+                <p class="srp-note js-srp-entry-note" hidden>{% trans "Bu fənnin giriş balı jurnaldakı ballardan yığılır — onu jurnalda düzəldin." context "accounts.student_results" %}</p>
+                <div class="ems-field">
+                    <label class="ems-field__label" for="srpReason">{% trans "Səbəb" context "accounts.student_results" %} <span class="ems-field__req">*</span></label>
+                    <textarea class="ems-textarea" id="srpReason" name="reason" rows="3" required minlength="{{ reason_min }}" maxlength="{{ reason_max }}"
+                              placeholder="{% trans 'Məsələn: imtahan vərəqində 32-dir, köçürmədə 23 yazılıb' context 'accounts.student_results' %}"></textarea>
+                </div>
+                <div class="ems-field">
+                    <label class="ems-field__label" for="srpDocument">{% trans "Sənəd (istəyə bağlı)" context "accounts.student_results" %}</label>
+                    <input class="ems-input" type="file" id="srpDocument" name="document" accept="{{ document_accept }}">
+                    <span class="srp-note">{% trans "PDF, Word və ya şəkil" context "accounts.student_results" %}</span>
+                </div>
+                <p class="srp-note">{% trans "Dəyişiklik audit jurnalına yazılır; RİM-ə, tələbəyə, prorektorlara və rektora bildiriş gedir. Bal doğrudursa eyni balı yazıb səbəbi göstərin — yalnız «dəqiqləşdirilsin» yazısı götürüləcək." context "accounts.student_results" %}</p>
+                <p class="srp-error js-srp-error" role="alert" hidden></p>
+            </div>
+            <div class="ems-dialog__foot">
+                <button type="button" class="ems-btn" data-ems-overlay-close>{% trans "Ləğv et" context "accounts.student_results" %}</button>
+                <button type="submit" class="ems-btn ems-btn--primary js-srp-save">{% trans "Yadda saxla" context "accounts.student_results" %}</button>
+            </div>
+            <span hidden class="js-srp-msg" data-score="{% trans 'Yeni balı siyahıdan seçin.' context 'accounts.student_results' %}"
+                  data-total="{% trans 'Giriş {a} + çıxış {b} = {c}' context 'accounts.student_results' %}" data-over="{% trans 'Cəm 100-dən çox ola bilməz.' context 'accounts.student_results' %}"
+                  data-reason="{% trans 'Səbəbi yazın — məcburidir.' context 'accounts.student_results' %}"
+                  data-network="{% trans 'Göndərilmədi — interneti yoxlayıb yenidən cəhd edin.' context 'accounts.student_results' %}"></span>
+        </form>
+    </div>
+</div>

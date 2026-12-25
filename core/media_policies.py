@@ -33,6 +33,8 @@ from django.apps import apps as django_apps
 from django.utils.http import content_disposition_header
 from django.utils.module_loading import import_string
 
+from .media_policies_records import check_records_correction_access
+
 #: lab_assistant = 50, teacher = 60 → müəllim səviyyəsi.
 TEACHER_MIN_LEVEL = 50
 
@@ -550,6 +552,7 @@ PRIVATE_PREFIXES: tuple[str, ...] = (
     "journal_component_corrections/",
     "exam_score_entries/",
     "exam_score_sheets/",
+    "records_corrections/",
     "guest_roster_documents/",
     "legacy_excuse_documents/",
     "student_movements/",
@@ -569,6 +572,7 @@ ACCESS_CHECKERS: dict[str, object] = {
     "journal_coursework_corrections/": check_coursework_correction_access,
     "journal_component_corrections/": check_component_correction_access,
     "exam_score_entries/": check_exam_score_evidence_access,
+    "records_corrections/": check_records_correction_access,
     "exam_score_sheets/": check_exam_score_sheet_access,
     "guest_roster_documents/": check_guest_roster_document_access,
     "legacy_excuse_documents/": check_legacy_excuse_document_access,

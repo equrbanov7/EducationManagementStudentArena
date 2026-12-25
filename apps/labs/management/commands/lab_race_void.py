@@ -8,6 +8,7 @@ from apps.labs.race.awards import void_player
 from apps.organizations.public import create_audit_log
 from core.constants import AuditAction
 from core.rls import bypass_rls
+from core.rls_pooling import rls_worker_atomic
 
 
 class Command(BaseCommand):
@@ -19,7 +20,7 @@ class Command(BaseCommand):
         parser.add_argument("--apply", action="store_true")
 
     def handle(self, *args, **options):
-        with bypass_rls(), transaction.atomic():
+        with rls_worker_atomic(), bypass_rls(), transaction.atomic():
             player = RacePlayer.objects.select_related("organization").filter(pk=options["player"]).first()
             if player is None:
                 raise CommandError("Belə iştirakçı yoxdur.")

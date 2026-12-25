@@ -138927,7 +138927,6 @@ msgctxt "exams.zero_result"
 msgid "İmtahandan çıxarılıb — 0 bal"
 msgstr "Удалён с экзамена — 0 баллов"
 
-
 msgctxt "registrar.journal"
 msgid "tələbə axtar…"
 msgstr "найти студента…"
@@ -139127,6 +139126,630 @@ msgstr "Лимит запусков кода на сегодня исчерпа�
 msgctxt "labs.science_room"
 msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
 msgstr "Вы отправляете запросы слишком часто. Подождите минуту."
+
+msgctxt "accounts.student_results"
+msgid "25%% ilə təkrar imtahan verib"
+msgstr "Пересдача за 25%%"
+
+msgctxt "accounts.student_results"
+msgid "25%% ilə təkrar verib"
+msgstr "Пересдано за 25%%"
+
+msgctxt "accounts.student_results"
+msgid "25%% təkrar"
+msgstr "Пересдача 25%%"
+
+msgctxt "accounts.student_results"
+msgid "25%% təkrar imtahan"
+msgstr "Повторный экзамен 25%%"
+
+msgctxt "accounts.student_results"
+msgid "25% təkrar imtahan"
+msgstr "Повторный экзамен 25%"
+
+msgctxt "accounts.student_results"
+msgid "Akademik nəticələr"
+msgstr "Академические результаты"
+
+msgctxt "accounts.student_results"
+msgid "Akademik qeydlər"
+msgstr "Академические записи"
+
+msgctxt "accounts.student_results"
+msgid "Alt qrup: %(group)s"
+msgstr "Подгруппа: %(group)s"
+
+msgctxt "accounts.student_results"
+msgid "Apellyasiya"
+msgstr "Апелляция"
+
+msgctxt "accounts.student_results"
+msgid "Apellyasiya və ya güzəşt var — «İmtahan balının daxil edilməsi»ndən dəyişin"
+msgstr "Есть апелляция или льгота — измените в разделе «Ввод экзаменационных баллов»"
+
+msgctxt "accounts.student_results"
+msgid "Bal dəqiqləşdirildi, dəyişmədi."
+msgstr "Балл уточнён, изменений нет."
+
+msgctxt "accounts.student_results"
+msgid "Bal dəyişdirildi: %(old)s → %(new)s"
+msgstr "Балл изменён: %(old)s → %(new)s"
+
+msgctxt "accounts.student_results"
+msgid "Balın yığıldığı qrup"
+msgstr "Группа, где набран балл"
+
+msgctxt "accounts.student_results"
+msgid "Bağla"
+msgstr "Закрыть"
+
+msgctxt "accounts.student_results"
+msgid "Başlamayıb"
+msgstr "Не начался"
+
+msgctxt "accounts.student_results"
+msgid "Bu fayl üçün icazəniz yoxdur."
+msgstr "У вас нет доступа к этому файлу."
+
+msgctxt "accounts.student_results"
+msgid "Bu rejimdə bal dəyişmir."
+msgstr "В этом режиме баллы не меняются."
+
+msgctxt "accounts.student_results"
+msgid "Bu süzgəcdə nəticə yoxdur."
+msgstr "По этому фильтру результатов нет."
+
+msgctxt "accounts.student_results"
+msgid "Bu tələbənin hələ tədris qeydi yoxdur."
+msgstr "У этого студента пока нет учебных записей."
+
+msgctxt "accounts.student_results"
+msgid "Düzəlt"
+msgstr "Исправить"
+
+msgctxt "accounts.student_results"
+msgid "Dəyişiklik audit jurnalına yazılır; RİM-ə, tələbəyə, prorektorlara və rektora bildiriş gedir. Bal doğrudursa eyni balı yazıb səbəbi göstərin — yalnız «dəqiqləşdirilsin» yazısı götürüləcək."
+msgstr "Изменение записывается в журнал аудита; уведомления получают ЦЦР, студент, проректоры и ректор. Если балл верный, введите тот же балл и причину — будет убрана только пометка «уточнить»."
+
+msgctxt "accounts.student_results"
+msgid "Excel yüklə"
+msgstr "Скачать Excel"
+
+msgctxt "accounts.student_results"
+msgid "Fənn"
+msgstr "Предмет"
+
+msgctxt "accounts.student_results"
+msgid "Fənn kodu"
+msgstr "Код предмета"
+
+msgctxt "accounts.student_results"
+msgid "Fənni təkrar oxuyub: %(group)s"
+msgstr "Повторно изучал(а) предмет: %(group)s"
+
+msgctxt "accounts.student_results"
+msgid "Giriş balı"
+msgstr "Входной балл"
+
+msgctxt "accounts.student_results"
+msgid "Göndərilmədi — interneti yoxlayıb yenidən cəhd edin."
+msgstr "Не отправлено — проверьте интернет и повторите."
+
+msgctxt "accounts.student_results"
+msgid "Güzəşt"
+msgstr "Льгота"
+
+msgctxt "accounts.student_results"
+msgid "Hansı bal"
+msgstr "Какой балл"
+
+msgctxt "accounts.student_results"
+msgid "Hərf"
+msgstr "Буква"
+
+msgctxt "accounts.student_results"
+msgid "Keçib"
+msgstr "Сдано"
+
+msgctxt "accounts.student_results"
+msgid "Kredit"
+msgstr "Кредиты"
+
+msgctxt "accounts.student_results"
+msgid "Köhnə sistemdən"
+msgstr "Из старой системы"
+
+msgctxt "accounts.student_results"
+msgid "Kəsilib — imtahan"
+msgstr "Не сдано — экзамен"
+
+msgctxt "accounts.student_results"
+msgid "Kəsilib — q/b"
+msgstr "Не допущен(а) — пропуски"
+
+msgctxt "accounts.student_results"
+msgid "Kəsr"
+msgstr "Задолженность"
+
+msgctxt "accounts.student_results"
+msgid "Ləğv et"
+msgstr "Отмена"
+
+msgctxt "accounts.student_results"
+msgid "Məsələn: imtahan vərəqində 32-dir, köçürmədə 23 yazılıb"
+msgstr "Например: в экзаменационном листе 32, а перенесено 23"
+
+msgctxt "accounts.student_results"
+msgid "Naviqasiya"
+msgstr "Навигация"
+
+msgctxt "accounts.student_results"
+msgid "Nəticə"
+msgstr "Результат"
+
+msgctxt "accounts.student_results"
+msgid "Nəticə yoxdur"
+msgstr "Нет результата"
+
+msgctxt "accounts.student_results"
+msgid "Nəticə çoxdur (%(n)s sətirdən artıq) — semestr, qrup və ya fənn seçib daraldın."
+msgstr "Слишком много результатов (более %(n)s строк) — уточните семестр, группу или предмет."
+
+msgctxt "accounts.student_results"
+msgid "Nəticələr"
+msgstr "Результаты"
+
+msgctxt "accounts.student_results"
+msgid "Qeyd tapılmadı."
+msgstr "Запись не найдена."
+
+msgctxt "accounts.student_results"
+msgid "Qrup"
+msgstr "Группа"
+
+msgctxt "accounts.student_results"
+msgid "Qrup: %(group)s"
+msgstr "Группа: %(group)s"
+
+msgctxt "accounts.student_results"
+msgid "Semestr"
+msgstr "Семестр"
+
+msgctxt "accounts.student_results"
+msgid "Səbəb"
+msgstr "Причина"
+
+msgctxt "accounts.student_results"
+msgid "Səbəbi yazın — məcburidir."
+msgstr "Укажите причину — это обязательно."
+
+msgctxt "accounts.student_results"
+msgid "Toplanmış kredit"
+msgstr "Набранные кредиты"
+
+msgctxt "accounts.student_results"
+msgid "Tədris ili"
+msgstr "Учебный год"
+
+msgctxt "accounts.student_results"
+msgid "Tələbə"
+msgstr "Студент"
+
+msgctxt "accounts.student_results"
+msgid "Tələbə nəticələrinin yüklənməsi"
+msgstr "Выгрузка результатов студентов"
+
+msgctxt "accounts.student_results"
+msgid "Yadda saxla"
+msgstr "Сохранить"
+
+msgctxt "accounts.student_results"
+msgid "Yekun"
+msgstr "Итог"
+
+msgctxt "accounts.student_results"
+msgid "Yeni bal"
+msgstr "Новый балл"
+
+msgctxt "accounts.student_results"
+msgid "cəhd"
+msgstr "попытка"
+
+msgctxt "accounts.student_results"
+msgid "fənn"
+msgstr "предм."
+
+msgctxt "accounts.student_results"
+msgid "kredit"
+msgstr "кредитов"
+
+msgctxt "accounts.student_results"
+msgid "kəsr"
+msgstr "задолж."
+
+msgctxt "accounts.student_results"
+msgid "nəzarətçi çıxarıb"
+msgstr "удалён(а) наблюдателем"
+
+msgctxt "accounts.student_results"
+msgid "rəsmi"
+msgstr "официальный"
+
+msgctxt "accounts.student_results"
+msgid "ÜOMG"
+msgstr "Средний балл"
+
+msgctxt "accounts.student_results"
+msgid "Ümumi mənzərə"
+msgstr "Общая картина"
+
+msgctxt "accounts.student_results"
+msgid "İcazə yoxdur."
+msgstr "Нет доступа."
+
+msgctxt "accounts.student_results"
+msgid "İmtahan"
+msgstr "Экзамен"
+
+msgctxt "accounts.student_results"
+msgid "İmtahan cəhdləri və apellyasiyalar"
+msgstr "Попытки экзаменов и апелляции"
+
+msgctxt "accounts.student_results"
+msgid "İndiki bal"
+msgstr "Текущий балл"
+
+msgctxt "accounts.student_results"
+msgid "Əməliyyat"
+msgstr "Действие"
+
+msgctxt "accounts.student_results"
+msgid "Əvvəl süzgəcdən ən azı birini seçin: qrup, fənn, ixtisas, kafedra və ya fakültə."
+msgstr "Сначала выберите хотя бы один фильтр: группа, предмет, специальность, кафедра или факультет."
+
+msgctxt "registrar.records"
+msgid "Excel yüklə"
+msgstr "Скачать Excel"
+
+msgctxt "registrar.records"
+msgid "Fayl yüklənmədi — bir azdan yenidən cəhd edin."
+msgstr "Файл не загружен — повторите чуть позже."
+
+msgctxt "registrar.records"
+msgid "fənn axtar…"
+msgstr "поиск предмета…"
+
+msgctxt "core.runtime_settings"
+msgid "Akademik qeydlərdə imtahan balını düzəltmək"
+msgstr "Исправление экзаменационных баллов в академических записях"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «Akademik qeydlər»də tələbənin səhifəsində hər fənnin sağında «Düzəlt» düyməsi çıxır (yalnız RİM rəhbəri və superadmin). Səbəb məcburidir; köhnə və yeni bal audit jurnalına yazılır, RİM-ə, tələbəyə, prorektorlara və rektora bildiriş gedir. Söndürüləndə düymə heç kimdə görünmür; əvvəl edilmiş düzəlişlər qalır."
+msgstr "Если включено, на странице студента в «Академических записях» справа от каждого предмета появляется кнопка «Исправить» (только руководитель ЦЦР и суперадмин). Причина обязательна; старый и новый балл записываются в журнал аудита, уведомления получают ЦЦР, студент, проректоры и ректор. Если выключено, кнопку не видит никто; прежние исправления сохраняются."
+
+msgctxt "registrar.records_correction"
+msgid "%(cell)s: %(old)s → %(new)s. Dəyişdirən: %(actor)s. Səbəb: %(reason)s"
+msgstr "%(cell)s: %(old)s → %(new)s. Изменил(а): %(actor)s. Причина: %(reason)s"
+
+msgctxt "registrar.records_correction"
+msgid "%(subject)s — %(cell)s: %(old)s → %(new)s. Dəyişdirən: %(actor)s. Səbəb: %(reason)s"
+msgstr "%(subject)s — %(cell)s: %(old)s → %(new)s. Изменил(а): %(actor)s. Причина: %(reason)s"
+
+msgctxt "registrar.records_correction"
+msgid "25% təkrar imtahan balı"
+msgstr "Балл повторного экзамена 25%"
+
+msgctxt "registrar.records_correction"
+msgid "Balı yalnız RİM rəhbəri düzəldə bilər."
+msgstr "Исправить балл может только руководитель ЦЦР."
+
+msgctxt "registrar.records_correction"
+msgid "Balın düzəldilməsi «Sistem tənzimləmələri»ndə söndürülüb."
+msgstr "Исправление баллов отключено в «Системных настройках»."
+
+msgctxt "registrar.records_correction"
+msgid "Balınız dəyişdirildi: %(subject)s"
+msgstr "Ваш балл изменён: %(subject)s"
+
+msgctxt "registrar.records_correction"
+msgid "Naməlum bal xanası."
+msgstr "Неизвестное поле балла."
+
+msgctxt "registrar.records_correction"
+msgid "Qeyd tapılmadı."
+msgstr "Запись не найдена."
+
+msgctxt "registrar.records_correction"
+msgid "Səbəbi yazın — ən azı %(n)s simvol. Səbəbsiz bal dəyişmir."
+msgstr "Укажите причину — не менее %(n)s символов. Без причины балл не меняется."
+
+msgctxt "registrar.records_correction"
+msgid "Tələbənin balı dəyişdirildi: %(student)s"
+msgstr "Балл студента изменён: %(student)s"
+
+msgctxt "registrar.records_correction"
+msgid "Yeni bal indiki balla eynidir — heç nə dəyişmədi."
+msgstr "Новый балл совпадает с текущим — ничего не изменено."
+
+msgctxt "registrar.records_correction"
+msgid "Yeni balı yazın."
+msgstr "Введите новый балл."
+
+msgctxt "registrar.records_correction"
+msgid "İmtahan balı"
+msgstr "Экзаменационный балл"
+
+msgctxt "profile.sidebar"
+msgid "Cədvəl və təqvim"
+msgstr "Расписание и календарь"
+
+msgctxt "profile.sidebar"
+msgid "Jurnal və dərslər"
+msgstr "Журнал и занятия"
+
+msgctxt "profile.sidebar"
+msgid "Fənn, yük və laboratoriya"
+msgstr "Предметы, нагрузка и лаборатория"
+
+msgctxt "profile.sidebar"
+msgid "Struktur və ixtisaslar"
+msgstr "Структура и специальности"
+
+msgctxt "profile.sidebar"
+msgid "Tədris planı və semestr"
+msgstr "Учебный план и семестр"
+
+msgctxt "profile.sidebar"
+msgid "Qruplar və alt qruplar"
+msgstr "Группы и подгруппы"
+
+msgctxt "profile.sidebar"
+msgid "Tələbə müraciətləri və sənədlər"
+msgstr "Заявления студентов и документы"
+
+msgctxt "profile.sidebar"
+msgid "Bal və nəticələr"
+msgstr "Баллы и результаты"
+
+msgctxt "profile.sidebar"
+msgid "Zal və PIN"
+msgstr "Залы и PIN"
+
+msgctxt "profile.sidebar"
+msgid "Müddətlər və əlavə cəhd"
+msgstr "Сроки и дополнительные попытки"
+
+msgctxt "profile.sidebar"
+msgid "Tədris və imtahan"
+msgstr "Обучение и экзамены"
+
+msgctxt "profile.sidebar"
+msgid "Heyət, sorğu və müraciət"
+msgstr "Персонал, опросы и обращения"
+
+msgctxt "profile.sidebar"
+msgid "Sistemdən istifadə"
+msgstr "Использование системы"
+
+msgctxt "profile.sidebar"
+msgid "Rol və icazələr"
+msgstr "Роли и права"
+
+msgctxt "profile.sidebar"
+msgid "Heyətin əlavəsi və idarəsi"
+msgstr "Добавление и управление персоналом"
+
+msgctxt "profile.sidebar"
+msgid "Jurnal və dəyişiklik nəzarəti"
+msgstr "Контроль журнала и изменений"
+
+msgctxt "profile.sidebar"
+msgid "Təşkilatlar və otaqlar"
+msgstr "Организации и аудитории"
+
+msgctxt "profile.sidebar"
+msgid "İstifadəçilər və süni intellekt"
+msgstr "Пользователи и ИИ"
+
+msgctxt "profile.sidebar"
+msgid "Monitorinq və təhlükəsizlik"
+msgstr "Мониторинг и безопасность"
+
+msgctxt "accounts.runtime_settings"
+msgid "Tədris və jurnal"
+msgstr "Обучение и журнал"
+
+msgctxt "accounts.runtime_settings"
+msgid "İmtahan və təkrar imtahan"
+msgstr "Экзамены и пересдачи"
+
+msgctxt "accounts.runtime_settings"
+msgid "Giriş və təhlükəsizlik"
+msgstr "Вход и безопасность"
+
+msgctxt "accounts.runtime_settings"
+msgid "Heyət, dərs yükü və maliyyə"
+msgstr "Персонал, нагрузка и финансы"
+
+msgctxt "accounts.runtime_settings"
+msgid "Müraciət, sorğu və bildirişlər"
+msgstr "Обращения, опросы и уведомления"
+
+msgctxt "accounts.runtime_settings"
+msgid "Sayt və əlavə imkanlar"
+msgstr "Сайт и дополнительные возможности"
+
+msgctxt "accounts.runtime_settings"
+msgid "Digər"
+msgstr "Другое"
+
+msgctxt "registrar.records_correction"
+msgid "Bu fəndən 25% təkrar imtahan balı yoxdur."
+msgstr "По этому предмету нет балла повторного экзамена 25%."
+
+msgctxt "registrar.model.records_correction"
+msgid "İmtahan"
+msgstr "Экзамен"
+
+msgctxt "registrar.model.records_correction"
+msgid "25% təkrar imtahan"
+msgstr "Повторный экзамен 25%"
+
+msgctxt "registrar.model.records_correction"
+msgid "akademik qeyd düzəlişi"
+msgstr "исправление академической записи"
+
+msgctxt "registrar.model.records_correction"
+msgid "akademik qeyd düzəlişləri"
+msgstr "исправления академических записей"
+
+msgctxt "accounts.student_results"
+msgid "Sənəd (istəyə bağlı)"
+msgstr "Документ (необязательно)"
+
+msgctxt "accounts.student_results"
+msgid "PDF, Word və ya şəkil"
+msgstr "PDF, Word или изображение"
+
+msgctxt "accounts.student_results"
+msgid "Düzəldilib"
+msgstr "Исправлено"
+
+msgctxt "accounts.student_results"
+msgid "Sənəd"
+msgstr "Документ"
+
+msgctxt "registrar.model.records_correction"
+msgid "Giriş balı"
+msgstr "Входной балл"
+
+msgctxt "accounts.student_results"
+msgid "Balı düzəlt"
+msgstr "Исправить балл"
+
+msgctxt "accounts.student_results"
+msgid "Çıxış (imtahan)"
+msgstr "Экзамен"
+
+msgctxt "accounts.student_results"
+msgid "Balı seçin"
+msgstr "Выберите балл"
+
+msgctxt "accounts.student_results"
+msgid "Yeni balı siyahıdan seçin."
+msgstr "Выберите новый балл из списка."
+
+msgctxt "accounts.student_results"
+msgid "Giriş {a} + çıxış {b} = {c}"
+msgstr "Входной {a} + экзамен {b} = {c}"
+
+msgctxt "accounts.student_results"
+msgid "Cəm 100-dən çox ola bilməz."
+msgstr "Сумма не может превышать 100."
+
+msgctxt "accounts.student_results"
+msgid "Bu fənnin giriş balı jurnaldakı ballardan yığılır — onu jurnalda düzəldin."
+msgstr "Входной балл по этому предмету складывается из оценок журнала — исправьте его в журнале."
+
+msgctxt "registrar.records_correction"
+msgid "Giriş balı"
+msgstr "Входной балл"
+
+msgctxt "registrar.records_correction"
+msgid "Giriş balı 0 ilə %(max)s arasında tam ədəd olmalıdır."
+msgstr "Входной балл должен быть целым числом от 0 до %(max)s."
+
+msgctxt "registrar.records_correction"
+msgid "Kollokvium balları birlikdə %(points)s-dir — giriş balı ondan az ola bilməz."
+msgstr "Баллы коллоквиумов в сумме составляют %(points)s — входной балл не может быть меньше."
+
+msgctxt "registrar.records_correction"
+msgid "Giriş balı yazılmadı — səhifəni yeniləyib yenidən yoxlayın."
+msgstr "Входной балл не записан — обновите страницу и проверьте снова."
+
+msgctxt "registrar.records_correction"
+msgid "Bu fənnin giriş balı jurnaldakı ballardan yığılır — düzəlişi jurnalda edin."
+msgstr "Входной балл по этому предмету складывается из оценок журнала — внесите исправление в журнале."
+
+msgctxt "core.net_guard"
+msgid "İnternet kəsilib"
+msgstr "Нет интернета"
+
+msgctxt "core.net_guard"
+msgid "İnternet qayıtdı"
+msgstr "Интернет восстановлен"
+
+msgctxt "core.net_guard"
+msgid "Heç nə sistemə yazılmır. Səhifəni bağlamayın və yeniləməyin, internet qayıdanda davam edin."
+msgstr "Ничего не сохраняется. Не закрывайте и не обновляйте страницу, продолжите, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Qaldığınız yerdən davam edin."
+msgstr "Продолжайте с того же места."
+
+msgctxt "core.net_guard"
+msgid "Yazdıqlarınız yerindədir, amma hələ yadda saxlanılmayıb: düyməni yenidən basın."
+msgstr "Введённое на месте, но ещё не сохранено: нажмите кнопку ещё раз."
+
+msgctxt "core.net_guard"
+msgid "Bal hələ düzəldilməyib. Pəncərəni bağlamayın, internet qayıdanda «Yadda saxla» düyməsini basın."
+msgstr "Балл ещё не исправлен. Не закрывайте окно и нажмите «Сохранить», когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Verdiyiniz ballar və rəylər hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın."
+msgstr "Ваши баллы и отзывы ещё не сохранены. Не закрывайте страницу, сохраните, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Sual və cavablar hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın."
+msgstr "Вопросы и ответы ещё не сохранены. Не закрывайте страницу, сохраните, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Apellyasiya hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin."
+msgstr "Апелляция ещё не отправлена. Не закрывайте страницу, отправьте, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Müraciət və cavablar göndərilmir. Pəncərəni bağlamayın, internet qayıdanda göndərin."
+msgstr "Обращения и ответы не отправляются. Не закрывайте окно, отправьте, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Yük bölgüsü yazılmır. Səhifəni bağlamayın, internet qayıdanda dəyişikliyi yenidən yadda saxlayın."
+msgstr "Распределение нагрузки не сохраняется. Не закрывайте страницу, сохраните изменение снова, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Cədvəl dəyişikliyi yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın."
+msgstr "Изменения расписания не сохраняются. Не закрывайте страницу, сохраните снова, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Təkrar imtahan şansı və qərarlar yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən təsdiqləyin."
+msgstr "Шансы на пересдачу и решения не сохраняются. Не закрывайте страницу, подтвердите снова, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "İmtahan zalında gördüyünüz vəziyyət köhnələ bilər, əmrlər (vaxt, başlat, dayandır) göndərilmir. İnternet qayıdanda yoxlayın."
+msgstr "Данные экзаменационного зала могут устареть, команды (время, старт, стоп) не отправляются. Проверьте, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Tapşırıq hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin."
+msgstr "Задание ещё не отправлено. Не закрывайте страницу, отправьте, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Mətn hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin."
+msgstr "Текст ещё не отправлен. Не закрывайте страницу, отправьте, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Tələbə və qrup dəyişiklikləri yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın."
+msgstr "Изменения по студентам и группам не сохраняются. Не закрывайте страницу, сохраните снова, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Tənzimləmə dəyişmir. İnternet qayıdanda açarı yenidən seçin."
+msgstr "Настройка не меняется. Переключите снова, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Sorğu cavabları hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda davam edin."
+msgstr "Ответы на опрос ещё не отправлены. Не закрывайте страницу, продолжите, когда интернет вернётся."
+
+msgctxt "core.net_guard"
+msgid "Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin."
+msgstr "Файлы и документы не загружаются. Не закрывайте страницу, загрузите снова, когда интернет вернётся."
 
 msgctxt "labs.science_room"
 msgid "Mühəndislik"

@@ -137717,7 +137717,6 @@ msgctxt "exams.zero_result"
 msgid "İmtahandan çıxarılıb — 0 bal"
 msgstr "Sınavdan çıkarıldı — 0 puan"
 
-
 msgctxt "registrar.journal"
 msgid "tələbə axtar…"
 msgstr "öğrenci ara…"
@@ -137917,6 +137916,630 @@ msgstr "Bugünkü kod çalıştırma limiti doldu. Yarın devam edin."
 msgctxt "labs.science_room"
 msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
 msgstr "Çok sık istek gönderiyorsunuz. Bir dakika bekleyin."
+
+msgctxt "accounts.student_results"
+msgid "25%% ilə təkrar imtahan verib"
+msgstr "%%25 ile tekrar sınava girdi"
+
+msgctxt "accounts.student_results"
+msgid "25%% ilə təkrar verib"
+msgstr "%%25 ile tekrar verdi"
+
+msgctxt "accounts.student_results"
+msgid "25%% təkrar"
+msgstr "%%25 tekrar"
+
+msgctxt "accounts.student_results"
+msgid "25%% təkrar imtahan"
+msgstr "%%25 tekrar sınavı"
+
+msgctxt "accounts.student_results"
+msgid "25% təkrar imtahan"
+msgstr "%25 tekrar sınavı"
+
+msgctxt "accounts.student_results"
+msgid "Akademik nəticələr"
+msgstr "Akademik sonuçlar"
+
+msgctxt "accounts.student_results"
+msgid "Akademik qeydlər"
+msgstr "Akademik kayıtlar"
+
+msgctxt "accounts.student_results"
+msgid "Alt qrup: %(group)s"
+msgstr "Alt grup: %(group)s"
+
+msgctxt "accounts.student_results"
+msgid "Apellyasiya"
+msgstr "İtiraz"
+
+msgctxt "accounts.student_results"
+msgid "Apellyasiya və ya güzəşt var — «İmtahan balının daxil edilməsi»ndən dəyişin"
+msgstr "İtiraz veya ayrıcalık var — «Sınav puanı girişi» bölümünden değiştirin"
+
+msgctxt "accounts.student_results"
+msgid "Bal dəqiqləşdirildi, dəyişmədi."
+msgstr "Puan teyit edildi, değişmedi."
+
+msgctxt "accounts.student_results"
+msgid "Bal dəyişdirildi: %(old)s → %(new)s"
+msgstr "Puan değiştirildi: %(old)s → %(new)s"
+
+msgctxt "accounts.student_results"
+msgid "Balın yığıldığı qrup"
+msgstr "Puanın alındığı grup"
+
+msgctxt "accounts.student_results"
+msgid "Bağla"
+msgstr "Kapat"
+
+msgctxt "accounts.student_results"
+msgid "Başlamayıb"
+msgstr "Başlamadı"
+
+msgctxt "accounts.student_results"
+msgid "Bu fayl üçün icazəniz yoxdur."
+msgstr "Bu dosya için yetkiniz yok."
+
+msgctxt "accounts.student_results"
+msgid "Bu rejimdə bal dəyişmir."
+msgstr "Bu modda puan değiştirilemez."
+
+msgctxt "accounts.student_results"
+msgid "Bu süzgəcdə nəticə yoxdur."
+msgstr "Bu filtrede sonuç yok."
+
+msgctxt "accounts.student_results"
+msgid "Bu tələbənin hələ tədris qeydi yoxdur."
+msgstr "Bu öğrencinin henüz öğrenim kaydı yok."
+
+msgctxt "accounts.student_results"
+msgid "Düzəlt"
+msgstr "Düzelt"
+
+msgctxt "accounts.student_results"
+msgid "Dəyişiklik audit jurnalına yazılır; RİM-ə, tələbəyə, prorektorlara və rektora bildiriş gedir. Bal doğrudursa eyni balı yazıb səbəbi göstərin — yalnız «dəqiqləşdirilsin» yazısı götürüləcək."
+msgstr "Değişiklik denetim günlüğüne yazılır; RİM, öğrenci, rektör yardımcıları ve rektöre bildirim gider. Puan doğruysa aynı puanı yazıp nedeni belirtin — yalnızca «netleştirilsin» notu kaldırılır."
+
+msgctxt "accounts.student_results"
+msgid "Excel yüklə"
+msgstr "Excel indir"
+
+msgctxt "accounts.student_results"
+msgid "Fənn"
+msgstr "Ders"
+
+msgctxt "accounts.student_results"
+msgid "Fənn kodu"
+msgstr "Ders kodu"
+
+msgctxt "accounts.student_results"
+msgid "Fənni təkrar oxuyub: %(group)s"
+msgstr "Dersi tekrar aldı: %(group)s"
+
+msgctxt "accounts.student_results"
+msgid "Giriş balı"
+msgstr "Giriş puanı"
+
+msgctxt "accounts.student_results"
+msgid "Göndərilmədi — interneti yoxlayıb yenidən cəhd edin."
+msgstr "Gönderilmedi — interneti kontrol edip yeniden deneyin."
+
+msgctxt "accounts.student_results"
+msgid "Güzəşt"
+msgstr "Ayrıcalık"
+
+msgctxt "accounts.student_results"
+msgid "Hansı bal"
+msgstr "Hangi puan"
+
+msgctxt "accounts.student_results"
+msgid "Hərf"
+msgstr "Harf"
+
+msgctxt "accounts.student_results"
+msgid "Keçib"
+msgstr "Geçti"
+
+msgctxt "accounts.student_results"
+msgid "Kredit"
+msgstr "Kredi"
+
+msgctxt "accounts.student_results"
+msgid "Köhnə sistemdən"
+msgstr "Eski sistemden"
+
+msgctxt "accounts.student_results"
+msgid "Kəsilib — imtahan"
+msgstr "Kaldı — sınav"
+
+msgctxt "accounts.student_results"
+msgid "Kəsilib — q/b"
+msgstr "Kaldı — devamsızlık"
+
+msgctxt "accounts.student_results"
+msgid "Kəsr"
+msgstr "Kalan"
+
+msgctxt "accounts.student_results"
+msgid "Ləğv et"
+msgstr "İptal"
+
+msgctxt "accounts.student_results"
+msgid "Məsələn: imtahan vərəqində 32-dir, köçürmədə 23 yazılıb"
+msgstr "Örneğin: sınav kâğıdında 32, aktarımda 23 yazılmış"
+
+msgctxt "accounts.student_results"
+msgid "Naviqasiya"
+msgstr "Gezinme"
+
+msgctxt "accounts.student_results"
+msgid "Nəticə"
+msgstr "Sonuç"
+
+msgctxt "accounts.student_results"
+msgid "Nəticə yoxdur"
+msgstr "Sonuç yok"
+
+msgctxt "accounts.student_results"
+msgid "Nəticə çoxdur (%(n)s sətirdən artıq) — semestr, qrup və ya fənn seçib daraldın."
+msgstr "Çok fazla sonuç (%(n)s satırdan fazla) — dönem, grup veya ders seçerek daraltın."
+
+msgctxt "accounts.student_results"
+msgid "Nəticələr"
+msgstr "Sonuçlar"
+
+msgctxt "accounts.student_results"
+msgid "Qeyd tapılmadı."
+msgstr "Kayıt bulunamadı."
+
+msgctxt "accounts.student_results"
+msgid "Qrup"
+msgstr "Grup"
+
+msgctxt "accounts.student_results"
+msgid "Qrup: %(group)s"
+msgstr "Grup: %(group)s"
+
+msgctxt "accounts.student_results"
+msgid "Semestr"
+msgstr "Dönem"
+
+msgctxt "accounts.student_results"
+msgid "Səbəb"
+msgstr "Neden"
+
+msgctxt "accounts.student_results"
+msgid "Səbəbi yazın — məcburidir."
+msgstr "Nedeni yazın — zorunludur."
+
+msgctxt "accounts.student_results"
+msgid "Toplanmış kredit"
+msgstr "Kazanılan kredi"
+
+msgctxt "accounts.student_results"
+msgid "Tədris ili"
+msgstr "Öğretim yılı"
+
+msgctxt "accounts.student_results"
+msgid "Tələbə"
+msgstr "Öğrenci"
+
+msgctxt "accounts.student_results"
+msgid "Tələbə nəticələrinin yüklənməsi"
+msgstr "Öğrenci sonuçlarının indirilmesi"
+
+msgctxt "accounts.student_results"
+msgid "Yadda saxla"
+msgstr "Kaydet"
+
+msgctxt "accounts.student_results"
+msgid "Yekun"
+msgstr "Toplam"
+
+msgctxt "accounts.student_results"
+msgid "Yeni bal"
+msgstr "Yeni puan"
+
+msgctxt "accounts.student_results"
+msgid "cəhd"
+msgstr "deneme"
+
+msgctxt "accounts.student_results"
+msgid "fənn"
+msgstr "ders"
+
+msgctxt "accounts.student_results"
+msgid "kredit"
+msgstr "kredi"
+
+msgctxt "accounts.student_results"
+msgid "kəsr"
+msgstr "kalan"
+
+msgctxt "accounts.student_results"
+msgid "nəzarətçi çıxarıb"
+msgstr "gözetmen çıkardı"
+
+msgctxt "accounts.student_results"
+msgid "rəsmi"
+msgstr "resmi"
+
+msgctxt "accounts.student_results"
+msgid "ÜOMG"
+msgstr "GNO"
+
+msgctxt "accounts.student_results"
+msgid "Ümumi mənzərə"
+msgstr "Genel görünüm"
+
+msgctxt "accounts.student_results"
+msgid "İcazə yoxdur."
+msgstr "Yetki yok."
+
+msgctxt "accounts.student_results"
+msgid "İmtahan"
+msgstr "Sınav"
+
+msgctxt "accounts.student_results"
+msgid "İmtahan cəhdləri və apellyasiyalar"
+msgstr "Sınav denemeleri ve itirazlar"
+
+msgctxt "accounts.student_results"
+msgid "İndiki bal"
+msgstr "Şimdiki puan"
+
+msgctxt "accounts.student_results"
+msgid "Əməliyyat"
+msgstr "İşlem"
+
+msgctxt "accounts.student_results"
+msgid "Əvvəl süzgəcdən ən azı birini seçin: qrup, fənn, ixtisas, kafedra və ya fakültə."
+msgstr "Önce en az bir filtre seçin: grup, ders, bölüm, kürsü veya fakülte."
+
+msgctxt "registrar.records"
+msgid "Excel yüklə"
+msgstr "Excel indir"
+
+msgctxt "registrar.records"
+msgid "Fayl yüklənmədi — bir azdan yenidən cəhd edin."
+msgstr "Dosya indirilemedi — biraz sonra yeniden deneyin."
+
+msgctxt "registrar.records"
+msgid "fənn axtar…"
+msgstr "ders ara…"
+
+msgctxt "core.runtime_settings"
+msgid "Akademik qeydlərdə imtahan balını düzəltmək"
+msgstr "Akademik kayıtlarda sınav puanını düzeltme"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «Akademik qeydlər»də tələbənin səhifəsində hər fənnin sağında «Düzəlt» düyməsi çıxır (yalnız RİM rəhbəri və superadmin). Səbəb məcburidir; köhnə və yeni bal audit jurnalına yazılır, RİM-ə, tələbəyə, prorektorlara və rektora bildiriş gedir. Söndürüləndə düymə heç kimdə görünmür; əvvəl edilmiş düzəlişlər qalır."
+msgstr "Açıkken «Akademik kayıtlar»da öğrencinin sayfasında her dersin sağında «Düzelt» düğmesi çıkar (yalnızca RİM başkanı ve süper yönetici). Neden zorunludur; eski ve yeni puan denetim günlüğüne yazılır, RİM, öğrenci, rektör yardımcıları ve rektöre bildirim gider. Kapalıyken düğmeyi kimse görmez; önceki düzeltmeler korunur."
+
+msgctxt "registrar.records_correction"
+msgid "%(cell)s: %(old)s → %(new)s. Dəyişdirən: %(actor)s. Səbəb: %(reason)s"
+msgstr "%(cell)s: %(old)s → %(new)s. Değiştiren: %(actor)s. Neden: %(reason)s"
+
+msgctxt "registrar.records_correction"
+msgid "%(subject)s — %(cell)s: %(old)s → %(new)s. Dəyişdirən: %(actor)s. Səbəb: %(reason)s"
+msgstr "%(subject)s — %(cell)s: %(old)s → %(new)s. Değiştiren: %(actor)s. Neden: %(reason)s"
+
+msgctxt "registrar.records_correction"
+msgid "25% təkrar imtahan balı"
+msgstr "%25 tekrar sınavı puanı"
+
+msgctxt "registrar.records_correction"
+msgid "Balı yalnız RİM rəhbəri düzəldə bilər."
+msgstr "Puanı yalnızca RİM başkanı düzeltebilir."
+
+msgctxt "registrar.records_correction"
+msgid "Balın düzəldilməsi «Sistem tənzimləmələri»ndə söndürülüb."
+msgstr "Puan düzeltme «Sistem ayarları»nda kapatılmış."
+
+msgctxt "registrar.records_correction"
+msgid "Balınız dəyişdirildi: %(subject)s"
+msgstr "Puanınız değiştirildi: %(subject)s"
+
+msgctxt "registrar.records_correction"
+msgid "Naməlum bal xanası."
+msgstr "Bilinmeyen puan alanı."
+
+msgctxt "registrar.records_correction"
+msgid "Qeyd tapılmadı."
+msgstr "Kayıt bulunamadı."
+
+msgctxt "registrar.records_correction"
+msgid "Səbəbi yazın — ən azı %(n)s simvol. Səbəbsiz bal dəyişmir."
+msgstr "Nedeni yazın — en az %(n)s karakter. Nedensiz puan değişmez."
+
+msgctxt "registrar.records_correction"
+msgid "Tələbənin balı dəyişdirildi: %(student)s"
+msgstr "Öğrencinin puanı değiştirildi: %(student)s"
+
+msgctxt "registrar.records_correction"
+msgid "Yeni bal indiki balla eynidir — heç nə dəyişmədi."
+msgstr "Yeni puan mevcut puanla aynı — hiçbir şey değişmedi."
+
+msgctxt "registrar.records_correction"
+msgid "Yeni balı yazın."
+msgstr "Yeni puanı yazın."
+
+msgctxt "registrar.records_correction"
+msgid "İmtahan balı"
+msgstr "Sınav puanı"
+
+msgctxt "profile.sidebar"
+msgid "Cədvəl və təqvim"
+msgstr "Program ve takvim"
+
+msgctxt "profile.sidebar"
+msgid "Jurnal və dərslər"
+msgstr "Yoklama defteri ve dersler"
+
+msgctxt "profile.sidebar"
+msgid "Fənn, yük və laboratoriya"
+msgstr "Dersler, yük ve laboratuvar"
+
+msgctxt "profile.sidebar"
+msgid "Struktur və ixtisaslar"
+msgstr "Yapı ve bölümler"
+
+msgctxt "profile.sidebar"
+msgid "Tədris planı və semestr"
+msgstr "Müfredat ve dönem"
+
+msgctxt "profile.sidebar"
+msgid "Qruplar və alt qruplar"
+msgstr "Gruplar ve alt gruplar"
+
+msgctxt "profile.sidebar"
+msgid "Tələbə müraciətləri və sənədlər"
+msgstr "Öğrenci başvuruları ve belgeler"
+
+msgctxt "profile.sidebar"
+msgid "Bal və nəticələr"
+msgstr "Puanlar ve sonuçlar"
+
+msgctxt "profile.sidebar"
+msgid "Zal və PIN"
+msgstr "Salonlar ve PIN"
+
+msgctxt "profile.sidebar"
+msgid "Müddətlər və əlavə cəhd"
+msgstr "Süreler ve ek haklar"
+
+msgctxt "profile.sidebar"
+msgid "Tədris və imtahan"
+msgstr "Eğitim ve sınavlar"
+
+msgctxt "profile.sidebar"
+msgid "Heyət, sorğu və müraciət"
+msgstr "Personel, anketler ve başvurular"
+
+msgctxt "profile.sidebar"
+msgid "Sistemdən istifadə"
+msgstr "Sistem kullanımı"
+
+msgctxt "profile.sidebar"
+msgid "Rol və icazələr"
+msgstr "Roller ve yetkiler"
+
+msgctxt "profile.sidebar"
+msgid "Heyətin əlavəsi və idarəsi"
+msgstr "Personel ekleme ve yönetimi"
+
+msgctxt "profile.sidebar"
+msgid "Jurnal və dəyişiklik nəzarəti"
+msgstr "Defter ve değişiklik denetimi"
+
+msgctxt "profile.sidebar"
+msgid "Təşkilatlar və otaqlar"
+msgstr "Kurumlar ve odalar"
+
+msgctxt "profile.sidebar"
+msgid "İstifadəçilər və süni intellekt"
+msgstr "Kullanıcılar ve yapay zekâ"
+
+msgctxt "profile.sidebar"
+msgid "Monitorinq və təhlükəsizlik"
+msgstr "İzleme ve güvenlik"
+
+msgctxt "accounts.runtime_settings"
+msgid "Tədris və jurnal"
+msgstr "Eğitim ve yoklama defteri"
+
+msgctxt "accounts.runtime_settings"
+msgid "İmtahan və təkrar imtahan"
+msgstr "Sınavlar ve tekrar sınavları"
+
+msgctxt "accounts.runtime_settings"
+msgid "Giriş və təhlükəsizlik"
+msgstr "Giriş ve güvenlik"
+
+msgctxt "accounts.runtime_settings"
+msgid "Heyət, dərs yükü və maliyyə"
+msgstr "Personel, ders yükü ve finans"
+
+msgctxt "accounts.runtime_settings"
+msgid "Müraciət, sorğu və bildirişlər"
+msgstr "Başvurular, anketler ve bildirimler"
+
+msgctxt "accounts.runtime_settings"
+msgid "Sayt və əlavə imkanlar"
+msgstr "Site ve ek özellikler"
+
+msgctxt "accounts.runtime_settings"
+msgid "Digər"
+msgstr "Diğer"
+
+msgctxt "registrar.records_correction"
+msgid "Bu fəndən 25% təkrar imtahan balı yoxdur."
+msgstr "Bu dersten %25 tekrar sınavı puanı yok."
+
+msgctxt "registrar.model.records_correction"
+msgid "İmtahan"
+msgstr "Sınav"
+
+msgctxt "registrar.model.records_correction"
+msgid "25% təkrar imtahan"
+msgstr "%25 tekrar sınavı"
+
+msgctxt "registrar.model.records_correction"
+msgid "akademik qeyd düzəlişi"
+msgstr "akademik kayıt düzeltmesi"
+
+msgctxt "registrar.model.records_correction"
+msgid "akademik qeyd düzəlişləri"
+msgstr "akademik kayıt düzeltmeleri"
+
+msgctxt "accounts.student_results"
+msgid "Sənəd (istəyə bağlı)"
+msgstr "Belge (isteğe bağlı)"
+
+msgctxt "accounts.student_results"
+msgid "PDF, Word və ya şəkil"
+msgstr "PDF, Word veya resim"
+
+msgctxt "accounts.student_results"
+msgid "Düzəldilib"
+msgstr "Düzeltildi"
+
+msgctxt "accounts.student_results"
+msgid "Sənəd"
+msgstr "Belge"
+
+msgctxt "registrar.model.records_correction"
+msgid "Giriş balı"
+msgstr "Giriş puanı"
+
+msgctxt "accounts.student_results"
+msgid "Balı düzəlt"
+msgstr "Puanı düzelt"
+
+msgctxt "accounts.student_results"
+msgid "Çıxış (imtahan)"
+msgstr "Sınav"
+
+msgctxt "accounts.student_results"
+msgid "Balı seçin"
+msgstr "Puanı seçin"
+
+msgctxt "accounts.student_results"
+msgid "Yeni balı siyahıdan seçin."
+msgstr "Yeni puanı listeden seçin."
+
+msgctxt "accounts.student_results"
+msgid "Giriş {a} + çıxış {b} = {c}"
+msgstr "Giriş {a} + sınav {b} = {c}"
+
+msgctxt "accounts.student_results"
+msgid "Cəm 100-dən çox ola bilməz."
+msgstr "Toplam 100'ü geçemez."
+
+msgctxt "accounts.student_results"
+msgid "Bu fənnin giriş balı jurnaldakı ballardan yığılır — onu jurnalda düzəldin."
+msgstr "Bu dersin giriş puanı yoklama defterindeki puanlardan oluşur — defterde düzeltin."
+
+msgctxt "registrar.records_correction"
+msgid "Giriş balı"
+msgstr "Giriş puanı"
+
+msgctxt "registrar.records_correction"
+msgid "Giriş balı 0 ilə %(max)s arasında tam ədəd olmalıdır."
+msgstr "Giriş puanı 0 ile %(max)s arasında tam sayı olmalıdır."
+
+msgctxt "registrar.records_correction"
+msgid "Kollokvium balları birlikdə %(points)s-dir — giriş balı ondan az ola bilməz."
+msgstr "Kolokyum puanlarının toplamı %(points)s — giriş puanı bundan az olamaz."
+
+msgctxt "registrar.records_correction"
+msgid "Giriş balı yazılmadı — səhifəni yeniləyib yenidən yoxlayın."
+msgstr "Giriş puanı kaydedilmedi — sayfayı yenileyip tekrar kontrol edin."
+
+msgctxt "registrar.records_correction"
+msgid "Bu fənnin giriş balı jurnaldakı ballardan yığılır — düzəlişi jurnalda edin."
+msgstr "Bu dersin giriş puanı yoklama defterindeki puanlardan oluşur — düzeltmeyi defterde yapın."
+
+msgctxt "core.net_guard"
+msgid "İnternet kəsilib"
+msgstr "İnternet kesildi"
+
+msgctxt "core.net_guard"
+msgid "İnternet qayıtdı"
+msgstr "İnternet geri geldi"
+
+msgctxt "core.net_guard"
+msgid "Heç nə sistemə yazılmır. Səhifəni bağlamayın və yeniləməyin, internet qayıdanda davam edin."
+msgstr "Hiçbir şey kaydedilmiyor. Sayfayı kapatmayın ve yenilemeyin, internet gelince devam edin."
+
+msgctxt "core.net_guard"
+msgid "Qaldığınız yerdən davam edin."
+msgstr "Kaldığınız yerden devam edin."
+
+msgctxt "core.net_guard"
+msgid "Yazdıqlarınız yerindədir, amma hələ yadda saxlanılmayıb: düyməni yenidən basın."
+msgstr "Yazdıklarınız duruyor ama henüz kaydedilmedi: düğmeye yeniden basın."
+
+msgctxt "core.net_guard"
+msgid "Bal hələ düzəldilməyib. Pəncərəni bağlamayın, internet qayıdanda «Yadda saxla» düyməsini basın."
+msgstr "Puan henüz düzeltilmedi. Pencereyi kapatmayın, internet gelince «Kaydet» düğmesine basın."
+
+msgctxt "core.net_guard"
+msgid "Verdiyiniz ballar və rəylər hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın."
+msgstr "Verdiğiniz puanlar ve yorumlar henüz kaydedilmedi. Sayfayı kapatmayın, internet gelince kaydedin."
+
+msgctxt "core.net_guard"
+msgid "Sual və cavablar hələ yazılmayıb. Səhifəni bağlamayın, internet qayıdanda yadda saxlayın."
+msgstr "Soru ve cevaplar henüz kaydedilmedi. Sayfayı kapatmayın, internet gelince kaydedin."
+
+msgctxt "core.net_guard"
+msgid "Apellyasiya hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin."
+msgstr "İtiraz henüz gönderilmedi. Sayfayı kapatmayın, internet gelince gönderin."
+
+msgctxt "core.net_guard"
+msgid "Müraciət və cavablar göndərilmir. Pəncərəni bağlamayın, internet qayıdanda göndərin."
+msgstr "Başvurular ve yanıtlar gönderilmiyor. Pencereyi kapatmayın, internet gelince gönderin."
+
+msgctxt "core.net_guard"
+msgid "Yük bölgüsü yazılmır. Səhifəni bağlamayın, internet qayıdanda dəyişikliyi yenidən yadda saxlayın."
+msgstr "Ders yükü dağılımı kaydedilmiyor. Sayfayı kapatmayın, internet gelince değişikliği yeniden kaydedin."
+
+msgctxt "core.net_guard"
+msgid "Cədvəl dəyişikliyi yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın."
+msgstr "Program değişikliği kaydedilmiyor. Sayfayı kapatmayın, internet gelince yeniden kaydedin."
+
+msgctxt "core.net_guard"
+msgid "Təkrar imtahan şansı və qərarlar yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən təsdiqləyin."
+msgstr "Tekrar sınav hakkı ve kararlar kaydedilmiyor. Sayfayı kapatmayın, internet gelince yeniden onaylayın."
+
+msgctxt "core.net_guard"
+msgid "İmtahan zalında gördüyünüz vəziyyət köhnələ bilər, əmrlər (vaxt, başlat, dayandır) göndərilmir. İnternet qayıdanda yoxlayın."
+msgstr "Sınav salonu görünümü eski olabilir, komutlar (süre, başlat, durdur) gönderilmiyor. İnternet gelince kontrol edin."
+
+msgctxt "core.net_guard"
+msgid "Tapşırıq hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin."
+msgstr "Ödev henüz gönderilmedi. Sayfayı kapatmayın, internet gelince gönderin."
+
+msgctxt "core.net_guard"
+msgid "Mətn hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda göndərin."
+msgstr "Metin henüz gönderilmedi. Sayfayı kapatmayın, internet gelince gönderin."
+
+msgctxt "core.net_guard"
+msgid "Tələbə və qrup dəyişiklikləri yazılmır. Səhifəni bağlamayın, internet qayıdanda yenidən yadda saxlayın."
+msgstr "Öğrenci ve grup değişiklikleri kaydedilmiyor. Sayfayı kapatmayın, internet gelince yeniden kaydedin."
+
+msgctxt "core.net_guard"
+msgid "Tənzimləmə dəyişmir. İnternet qayıdanda açarı yenidən seçin."
+msgstr "Ayar değişmiyor. İnternet gelince anahtarı yeniden seçin."
+
+msgctxt "core.net_guard"
+msgid "Sorğu cavabları hələ göndərilməyib. Səhifəni bağlamayın, internet qayıdanda davam edin."
+msgstr "Anket cevapları henüz gönderilmedi. Sayfayı kapatmayın, internet gelince devam edin."
+
+msgctxt "core.net_guard"
+msgid "Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin."
+msgstr "Dosya ve belgeler yüklenmiyor. Sayfayı kapatmayın, internet gelince yeniden yükleyin."
 
 msgctxt "labs.science_room"
 msgid "Mühəndislik"

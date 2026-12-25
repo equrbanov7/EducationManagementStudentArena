@@ -13,6 +13,8 @@ aktiv təşkilata + istifadəçinin unit scope-una görə mühafizə olunur
 
 from __future__ import annotations
 
+import uuid
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
@@ -20,6 +22,7 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 
 from apps.accounts import academic_records
+from apps.accounts.academic_records_refresh import summary_for
 from apps.organizations.models import OrgUnit
 from apps.organizations.public import get_permission_scope, kafedra_unit_types, scope_org_units
 from apps.registrar.models import Program, StudentAcademicRecord
@@ -29,7 +32,7 @@ from core.person_names import person_label
 from core.program_codes import PROGRAM_CODE_SEARCH_FIELDS
 from core.search_text import tolerant_q
 
-_FILTER_KEYS = ("faculty", "department", "program", "group", "student", "year", "season")
+_FILTER_KEYS = ("faculty", "department", "program", "group", "student", "subject", "year", "season")
 _PAGE_DEFAULT = 10
 _PAGE_MAX = 50
 
@@ -121,7 +124,10 @@ def _num(value):
 
 
 def _filters(request) -> dict:
-    return {key: (request.GET.get(key) or "").strip() or None for key in _FILTER_KEYS}
+    filters = {key: (request.GET.get(key) or "").strip() or None for key in _FILTER_KEYS}
+    if filters["subject"]:  # pozuq id → boş nəticə (500 yox)
+        filters["subject"] = str(parse_uuid(filters["subject"]) or uuid.UUID(int=0))
+    return filters
 
 
 @login_required
@@ -162,8 +168,8 @@ def records_overview_summary(request):
     if organization is None or scope is None or not scope.has_structure_access:
         return JsonResponse({"has_access": False, "summary": None, "year_options": []})
 
-    payload = academic_records.build_records_summary(organization=organization, scope=scope, filters=_filters(request))
-    return JsonResponse(payload)
+    # Köhnə nüsxə varsa dərhal verilir, yenisi arxa fonda hesablanır (sahib 2026-12-25).
+    return JsonResponse(summary_for(organization=organization, scope=scope, filters=_filters(request)))
 
 
 def _serialize_semester(sem) -> dict:

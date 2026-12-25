@@ -104,6 +104,7 @@ ENROLLMENT_POLICY = {
     "registrar.ComponentScoreCorrection.enrollment": BLOCK,
     "registrar.AbsenceCredit.enrollment": BLOCK,
     "registrar.ExamScoreEntry.enrollment": BLOCK,
+    "registrar.RecordsCorrectionEntry.enrollment": BLOCK,
     "registrar.RetakeApplication.enrollment": BLOCK,
     "registrar.RetakeApplication.placement_enrollment": BLOCK,
     "registrar.ExternalCreditRecognition.enrollment": BLOCK,

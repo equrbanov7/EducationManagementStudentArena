@@ -17,8 +17,8 @@ nəticələrini fakültə → kafedra → ixtisas → qrup → tələbə süzgə
   * SIFIR rəqəmlər tire kimi soluq göstərilir → gözə yalnız ƏSL siqnal dəyir;
   * kəsri olan sətir bütünlüklə qırmızıya boyanmır (real universitetdə cədvəlin
     yarısı qırmızı olurdu) — sol kənarda 3 px relsi var, rəng yalnız xanadadır;
-  * tələbə detalı mərkəzi modal əvəzinə `ems_ui` ÇEKMƏCƏSİDİR: fokus tələsi,
-    Escape, fon kilidi və fokusun geri qayıtması `ems_ui/overlay.js`-dən gəlir.
+  * «Bax» tələbənin nəticələrini AYRICA TABDA açır (sahib 2026-12-25) —
+    `accounts/academic_records/student_page.html`.
 
 CSP: bu partial-da inline `<style>`/`<script>` GÖVDƏSİ yoxdur. CSS/JS xarici
 fayldadır və qabıqda yüklənir (`profile.html` + `profile/_section_assets.html`);
@@ -35,7 +35,9 @@ sorğu ilə dolur — qutular bütün süzgəc sahəsi üzrə aqreqatdır və ba
   <div class="acr"
        data-data-url="{% url 'accounts:records_overview_data' %}"
        data-summary-url="{% url 'accounts:records_overview_summary' %}"
-       data-detail-url="{% url 'accounts:records_student_detail' %}"
+       data-page-url="{% url 'accounts:records_student_page' 0 %}"
+       data-excel-url="{% url 'accounts:records_download' %}"
+       data-subject-url="{% url 'accounts:records_subject_search' %}"
        data-faculty-url="{% url 'accounts:records_faculty_search' %}"
        data-department-url="{% url 'accounts:records_department_search' %}"
        data-program-url="{% url 'accounts:records_program_search' %}"
@@ -80,6 +82,11 @@ sorğu ilə dolur — qutular bütün süzgəc sahəsi üzrə aqreqatdır və ba
         {% trans "tələbə axtar…" as acr_student_ph %}
         {% include "accounts/profile/sections/_searchable_picker.html" with prefix="acr" hook="acr-student" placeholder=acr_student_ph %}
       </div>
+      <div class="ems-field acr-field" role="group" aria-labelledby="acr-subject-label">
+        <span class="ems-field__label" id="acr-subject-label">{% trans "Fənn" context "registrar.records" %}</span>
+        {% trans "fənn axtar…" context "registrar.records" as acr_subject_ph %}
+        {% include "accounts/profile/sections/_searchable_picker.html" with prefix="acr" hook="acr-subject" placeholder=acr_subject_ph %}
+      </div>
       {% comment %}Native `<select>` işlədilmir — layihənin bootstrap-select
       komponenti (`js-bootstrap-select`) hər yerdə eyni görünüşü verir.{% endcomment %}
       <div class="ems-field acr-field">
@@ -118,6 +125,10 @@ sorğu ilə dolur — qutular bütün süzgəc sahəsi üzrə aqreqatdır və ba
         <button type="button" class="ems-btn js-acr-reset">
           <i class="fas fa-rotate-left" aria-hidden="true"></i> {% trans "Sıfırla" context "registrar.records" %}
         </button>
+        <button type="button" class="ems-btn ems-btn--primary js-acr-excel">
+          <i class="fas fa-file-excel" aria-hidden="true"></i> {% trans "Excel yüklə" context "registrar.records" %}
+        </button>
+        <p class="acr-filters__error js-acr-excel-error" role="alert" hidden></p>
       </div>
     </div>
 
@@ -151,33 +162,7 @@ sorğu ilə dolur — qutular bütün süzgəc sahəsi üzrə aqreqatdır və ba
       </div>
     </div>
 
-    {% comment %}Tələbə detalı — `ems_ui` ÇEKMƏCƏSİ (drill-down: semestr üzrə
-    fənn nəticələri). Davranış (fokus tələsi / Escape / fon klikı / fokusun
-    qayıtması) `static/js/ems_ui/overlay.js`-dədir; burada yalnız markup var.
-    `_drawer.html` daxil EDİLMİR, çünki gövdə server şablonu deyil — JSON-dan
-    JS ilə qurulur; sinif müqaviləsi isə eynidir.{% endcomment %}
-    <div class="ems-overlay ems-overlay--drawer" id="acrStudentDrawer" hidden>
-      <div class="ems-drawer ems-drawer--xl" role="dialog" aria-modal="true" aria-labelledby="acrStudentDrawer-title">
-        <div class="ems-drawer__head">
-          <div>
-            <h2 class="ems-drawer__title js-acr-drawer-title" id="acrStudentDrawer-title"></h2>
-            <p class="ems-drawer__sub js-acr-drawer-sub"></p>
-          </div>
-          <button type="button" class="ems-drawer__x" data-ems-overlay-close
-                  aria-label="{% trans 'Bağla' context 'registrar.records' %}">&times;</button>
-        </div>
-        <div class="ems-drawer__body js-acr-drawer-body"></div>
-      </div>
-    </div>
-
     <script type="application/json" class="js-acr-i18n">{
-      "legacy_source": "{% trans 'Mənbə sistem'|escapejs context 'registrar.legacy_grade' %}",
-      "legacy_ref": "{% trans 'Mənbə qeydi'|escapejs context 'registrar.legacy_grade' %}",
-      "legacy_date": "{% trans 'Mənbədə yazılma tarixi'|escapejs context 'registrar.legacy_grade' %}",
-      "legacy_raw_entry": "{% trans 'Mənbədəki giriş balı'|escapejs context 'registrar.legacy_grade' %}",
-      "legacy_raw_exam": "{% trans 'Mənbədəki imtahan balı'|escapejs context 'registrar.legacy_grade' %}",
-      "legacy_raw_resit": "{% trans 'Mənbədəki təkrar imtahan balı'|escapejs context 'registrar.legacy_grade' %}",
-      "legacy_raw_final": "{% trans 'Mənbədəki yekun bal'|escapejs context 'registrar.legacy_grade' %}",
       "students": "{% trans 'Tələbə'|escapejs context 'registrar.records' %}",
       "credits": "{% trans 'Toplanmış kredit'|escapejs context 'registrar.records' %}",
       "fails": "{% trans 'Ümumi kəsr'|escapejs context 'registrar.records' %}",
@@ -199,29 +184,7 @@ sorğu ilə dolur — qutular bütün süzgəc sahəsi üzrə aqreqatdır və ba
       "view": "{% trans 'Bax'|escapejs context 'registrar.records' %}",
       "view_full": "{% trans 'Tələbənin semestr üzrə nəticələrinə bax'|escapejs context 'registrar.records' %}",
       "zero": "{% trans 'Yoxdur'|escapejs context 'registrar.records' %}",
-      "credit": "{% trans 'Kredit'|escapejs context 'registrar.records' %}",
-      "subject": "{% trans 'Fənn'|escapejs context 'registrar.records' %}",
-      "teacher": "{% trans 'Müəllim'|escapejs context 'registrar.records' %}",
-      "entry": "{% trans 'Giriş balı'|escapejs context 'registrar.records' %}",
-      "exit": "{% trans 'Çıxış balı'|escapejs context 'registrar.records' %}",
-      "total": "{% trans 'Nəticə'|escapejs context 'registrar.records' %}",
-      "grade": "{% trans 'Dərəcə'|escapejs context 'registrar.records' %}",
-      "status": "{% trans 'Status'|escapejs context 'registrar.records' %}",
-      "passed": "{% trans 'Keçdi'|escapejs context 'registrar.records' %}",
-      "failed": "{% trans 'Kəsildi'|escapejs context 'registrar.records' %}",
-      "barred": "{% trans 'İmtahana buraxılmır'|escapejs context 'registrar.records' %}",
-      "progress": "{% trans 'Davam edir'|escapejs context 'registrar.records' %}",
-      "qb_badge": "{% trans 'Q/b-dan kəsilib — imtahana buraxılmayıb'|escapejs context 'registrar.records' %}",
-      "exam25_badge": "{% trans 'İmtahandan kəsilib (25% təkrar imtahan)'|escapejs context 'registrar.records' %}",
-      "ungraded_badge": "{% trans 'Qiymətləndirilməyib — imtahan çıxış balı yoxdur'|escapejs context 'registrar.records' %}",
-      "sem_credit": "{% trans 'kredit'|escapejs context 'registrar.records' %}",
-      "no_record": "{% trans 'Bu tələbənin hələ tədris qeydi yoxdur.'|escapejs context 'registrar.records' %}",
-      "detail_error": "{% trans 'Detal yüklənmədi.'|escapejs context 'registrar.records' %}",
-      "xh_title": "{% trans 'İmtahan cəhdləri və apellyasiyalar'|escapejs context 'registrar.records' %}",
-      "xh_attempt": "{% trans 'cəhd'|escapejs context 'registrar.records' %}",
-      "xh_official": "{% trans 'rəsmi'|escapejs context 'registrar.records' %}",
-      "xh_superseded": "{% trans 'ləğv olundu'|escapejs context 'registrar.records' %}",
-      "xh_expelled": "{% trans 'nəzarətçi tərəfindən çıxarılıb'|escapejs context 'registrar.records' %}"
+      "excel_error": "{% trans 'Fayl yüklənmədi — bir azdan yenidən cəhd edin.'|escapejs context 'registrar.records' %}"
     }</script>
   </div>
 </section>

@@ -134,6 +134,7 @@ JOURNAL_MARK_WRITE_URL_NAMES = frozenset(
 #: adından ``final_score.entry`` yazırdı (öz rolunda bu açar yoxdur). Bal yalnız öz hesabla dəyişir.
 EXAM_SCORE_WRITE_URL_NAMES = frozenset(
     {
+        "accounts:records_student_correct",  # «Akademik qeydlər» → «Düzəlt» (2026-12-25)
         "accounts:exam_score_entry",
         "accounts:exam_score_draft",
         "accounts:exam_score_chance",

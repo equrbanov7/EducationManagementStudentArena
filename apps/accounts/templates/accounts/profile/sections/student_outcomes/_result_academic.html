@@ -64,7 +64,7 @@ Köhnə sistem sübut paneli və qeydlər əvvəlki kimi (`my_results_academic.c
         <span>
             <i class="fas fa-box-archive" aria-hidden="true"></i>
             {% trans "Köhnə sistemdən köçürülmüş xam mənbə balları" context "profile.results.academic" %}
-            <strong class="result-legacy-grade__summary-warning">{{ a.legacy.warning }}</strong>
+            {% if a.legacy.warning %}<strong class="result-legacy-grade__summary-warning">{{ a.legacy.warning }}</strong>{% endif %}
         </span>
         <span class="result-legacy-grade__count" aria-label="{% trans 'Mənbə qeydlərinin sayı' context 'profile.results.academic' %}">{{ a.legacy_grade_facts|length }}</span>
     </summary>
@@ -81,19 +81,19 @@ Köhnə sistem sübut paneli və qeydlər əvvəlki kimi (`my_results_academic.c
                 </div>
                 <dl class="result-legacy-fact__scores">
                     {% if fact.entry_score %}
-                    <div><dt>{% trans "Giriş" context "profile.results.academic" %}</dt><dd>{{ fact.entry_score }}</dd><span class="result-legacy-fact__score-warning">{{ fact.warning }}</span></div>
+                    <div><dt>{% trans "Giriş" context "profile.results.academic" %}</dt><dd>{{ fact.entry_score }}</dd>{% if fact.warning %}<span class="result-legacy-fact__score-warning">{{ fact.warning }}</span>{% endif %}</div>
                     {% endif %}
                     {% if fact.exam_score %}
-                    <div><dt>{% trans "Çıxış (imtahan)" context "profile.results.academic" %}</dt><dd>{{ fact.exam_score }}</dd><span class="result-legacy-fact__score-warning">{{ fact.warning }}</span></div>
+                    <div><dt>{% trans "Çıxış (imtahan)" context "profile.results.academic" %}</dt><dd>{{ fact.exam_score }}</dd>{% if fact.warning %}<span class="result-legacy-fact__score-warning">{{ fact.warning }}</span>{% endif %}</div>
                     {% endif %}
                     {% if fact.final_score %}
-                    <div><dt>{% trans "Yekun" context "profile.results.academic" %}</dt><dd>{{ fact.final_score }}</dd><span class="result-legacy-fact__score-warning">{{ fact.warning }}</span></div>
+                    <div><dt>{% trans "Yekun" context "profile.results.academic" %}</dt><dd>{{ fact.final_score }}</dd>{% if fact.warning %}<span class="result-legacy-fact__score-warning">{{ fact.warning }}</span>{% endif %}</div>
                     {% endif %}
                     {% if fact.resit_score %}
-                    <div><dt>{% trans "Təkrar imtahan" context "profile.results.academic" %}</dt><dd>{{ fact.resit_score }}</dd><span class="result-legacy-fact__score-warning">{{ fact.warning }}</span></div>
+                    <div><dt>{% trans "Təkrar imtahan" context "profile.results.academic" %}</dt><dd>{{ fact.resit_score }}</dd>{% if fact.warning %}<span class="result-legacy-fact__score-warning">{{ fact.warning }}</span>{% endif %}</div>
                     {% endif %}
                     {% if fact.kind == "other" and fact.raw_score %}
-                    <div><dt>{{ fact.score_code }}</dt><dd>{{ fact.raw_score }}</dd><span class="result-legacy-fact__score-warning">{{ fact.warning }}</span></div>
+                    <div><dt>{{ fact.score_code }}</dt><dd>{{ fact.raw_score }}</dd>{% if fact.warning %}<span class="result-legacy-fact__score-warning">{{ fact.warning }}</span>{% endif %}</div>
                     {% endif %}
                 </dl>
                 {% if fact.kind == "exam_entry_exit" %}

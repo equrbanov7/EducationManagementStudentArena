@@ -53,6 +53,9 @@ _REVIEW_LABEL_FALLBACK = pgettext_lazy("registrar.legacy_grade", "İmtahan Mərk
 # tələbinə görə köhnə sistemdən köçürülmüş balın yanında qırmızı görünür
 # və VERIFIED qərarından sonra da itməz. VERIFIED ayrıca İmtahan Mərkəzinin
 # həmin fakt üzrə verdiyi statusdur; dəyərin legacy mənşəyini dəyişmir.
+#
+# 2026-12-25 (sahib: «bal düzəldilir və onda İmtahan Mərkəzi ilə dəqiqləşmə itməlidir»): bal DÜZƏLDİLİBSƏ və ya
+# «Akademik qeydlər»də ayrıca dəqiqləşdirilibsə (``RESOLVED_REASONS``) yazı itir. Adi / avtomatik VERIFIED onu saxlayır.
 LEGACY_EXAM_CENTER_WARNING = pgettext_lazy(
     "registrar.legacy_grade",
     "İmtahan Mərkəzi ilə dəqiqləşdirilsin",
@@ -80,6 +83,7 @@ def _latest_review(fact):
 
 def _fact_dict(fact) -> dict:
     from .legacy_grade_auto_confirm import REASON_AUTO_WITHDRAWN  # dövri import olmasın deyə gec
+    from .legacy_grade_review_actions import RESOLVED_REASONS
 
     latest = _latest_review(fact)
     # Geri alınmış avtomatik təsdiq → yenidən «baxılmayıb».
@@ -108,7 +112,7 @@ def _fact_dict(fact) -> dict:
         "review_status": decision,
         "review_label": _REVIEW_LABELS.get(decision, _REVIEW_LABEL_FALLBACK),
         "review_required": review_required,
-        "warning": LEGACY_EXAM_CENTER_WARNING,
+        "warning": "" if not review_required and latest.reason_code in RESOLVED_REASONS else LEGACY_EXAM_CENTER_WARNING,
     }
 
 
@@ -280,8 +284,8 @@ def _mark_from_facts(facts) -> dict:
         "review_required": review_required,
         "review_notice": LEGACY_REVIEW_PENDING_NOTICE if review_required else "",
         # Legacy-bal bildirişi workflow statusundan asılı deyil: mərkəzin
-        # qərarı ``review_required``/``review_notice`` ilə ayrı göstərilir.
-        "warning": LEGACY_EXAM_CENTER_WARNING,
+        # qərarı ``review_required``/``review_notice`` ilə ayrı göstərilir. Yalnız BÜTÜN faktlar düzəldilibsə itir.
+        "warning": LEGACY_EXAM_CENTER_WARNING if any(fact["warning"] for fact in facts) else "",
         # ``result_notice`` BURADA təyin OLUNMUR: hansı cümlənin doğru olduğu
         # sətrin nəticəsindən asılıdır (bax ``attach_legacy_provenance``).
         "fact_count": len(facts),

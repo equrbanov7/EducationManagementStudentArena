@@ -13,7 +13,8 @@ CONTEXT MÜQAVİLƏSİ (``system_settings_section``):
     active_group  dict  — açıq qrup (``groups``-un elementi) və ya None
     focus_key     str   — ``ss_key`` (açıq qrupdadırsa) — vurğulanan açar
     cards         list  — ümumi baxış kartları: açar sayı + dəyişdirilmiş açar sayı
-    nav           list  — qrup çipləri (mobil keçid): key, label, url, current
+    card_categories list — eyni kartlar kateqoriyalar üzrə (``system_settings_categories.categorize``)
+    nav_categories  list — qrup çipləri kateqoriyalar üzrə: items → key, label, url, current
     search_groups list  — səhifədaxili axtarışın indeksi (bütün qruplar)
     source_url    str   — panelin cari URL-i (saxlamadan sonra eyni alt səhifə yenilənir)
     overview_url  str
@@ -24,6 +25,7 @@ from django.urls import reverse
 from django.utils.translation import pgettext
 
 from apps.accounts.services import system_settings_pages as pages
+from apps.accounts.services.system_settings_categories import categorize
 
 SECTION = pages.SECTION
 
@@ -49,6 +51,7 @@ def build_system_settings_section(request, section, *, allowed_sections, active_
     if not active_group or focus_key not in {field["key"] for field in active_group["fields"]}:
         focus_key = ""
     overview_url = pages.page_url()
+    cards = pages.overview_cards(groups)
     section.update(
         has_access=True,
         groups=groups,
@@ -57,8 +60,9 @@ def build_system_settings_section(request, section, *, allowed_sections, active_
         active_key=active_key,
         active_group=active_group,
         focus_key=focus_key,
-        cards=pages.overview_cards(groups),
-        nav=[
+        cards=cards,
+        card_categories=categorize(cards),
+        nav_categories=categorize(
             {
                 "key": group["key"],
                 "label": group["label"],
@@ -66,7 +70,7 @@ def build_system_settings_section(request, section, *, allowed_sections, active_
                 "current": group is active_group,
             }
             for group in groups
-        ],
+        ),
         search_groups=pages.search_groups(groups),
         source_url=pages.page_url(active_key),
         overview_url=overview_url,

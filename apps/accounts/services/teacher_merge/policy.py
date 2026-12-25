@@ -153,6 +153,7 @@ _REPOINT = (
     "registrar.Enrollment.added_by",
     "registrar.ExamScoreEntry.decided_by",
     "registrar.ExamScoreEntry.entered_by",
+    "registrar.RecordsCorrectionEntry.corrected_by",
     "registrar.ExamScoreSheet.created_by",
     "registrar.ExamScoreSheet.examiner",
     "registrar.ExamScoreSheet.invigilator",

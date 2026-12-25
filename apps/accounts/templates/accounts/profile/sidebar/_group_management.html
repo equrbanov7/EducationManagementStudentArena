@@ -1,4 +1,4 @@
-{% load i18n nav_icons %}
+{% load i18n nav_icons sidebar_subgroups %}
 {% comment %}«İdarəetmə» qrupu — İSTİFADƏÇİ və İCAZƏ əməliyyatları: rol təyinatı,
 RİM mərkəzi, toplu müəllim idxalı, heyət/tələbə idarəetməsi, icazə redaktoru.
 
@@ -14,6 +14,7 @@ görünürlüyü dəyişməsin. Daxili bəndlərin öz açarları da toxunulmay�
         {% trans "group_management" context "profile.sidebar" as group_label %}
         {% include "accounts/profile/sidebar/_group_summary.html" with group_icon="shield-user" %}
         <ul class="sidebar-menu-group-items">
+            {% sidebar_subgroups "management" %}
             {% if 'role-assignment' in allowed_sections %}
             <li class="sidebar-menu-item">
                 <a href="{{ profile_base_url }}?section=role-assignment"
@@ -106,6 +107,7 @@ görünürlüyü dəyişməsin. Daxili bəndlərin öz açarları da toxunulmay�
                 </a>
             </li>
             {% endif %}
+            {% endsidebar_subgroups %}
         </ul>
     </details>
 </li>

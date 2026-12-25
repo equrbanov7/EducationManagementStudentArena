@@ -9,6 +9,8 @@
  *   axtarılır (bəndin və ya qrupun adında), az/ing hərfləri yumşaq tutuşdurulur
  *   («sagird» → «şagird», «imtahan» → «İmtahan», «shagird» → «şagird») —
  *   kanonik `EMSSearch` (static/js/search_fold.js, 2026-09-26).
+ * • Qrupun içindəki kateqoriyalar (iç-içə `<details>`, 2026-12-25) da qrup kimi
+ *   davranır: adı axtarılır, uyğun bəndi varsa açılır, yoxdursa gizlənir.
  * • Uyğun bəndi olan qrup AÇILIR, olmayan qrup gizlənir; süzgəc təmizlənəndə
  *   qrupların əvvəlki açıq/bağlı vəziyyəti bərpa olunur. İstifadəçinin
  *   yadda saxlanan seçimi (`profileSidebarGroups`, ui.js) DƏYİŞMİR — ui.js
@@ -72,20 +74,28 @@
         var entries = Array.prototype.map.call(nav.querySelectorAll(".sidebar-menu-item"), function (item) {
             var group = item.closest(".sidebar-menu-group, .sidebar-section");
             var groupLabel = group ? group.querySelector(".sidebar-menu-group-text, .sidebar-menu-group-title") : null;
+            var subgroup = item.closest(".sidebar-subgroup-item");
             return {
                 item: item,
                 link: item.querySelector(".sidebar-menu-link"),
                 label: textOf(item.querySelector(".sidebar-menu-text")),
                 groupLabel: textOf(groupLabel),
+                subgroupLabel: textOf(subgroup ? subgroup.querySelector(".sidebar-menu-group-text") : null),
             };
         });
-        var containers = Array.prototype.slice.call(nav.querySelectorAll(".sidebar-menu-group, .sidebar-section"));
+        var containers = Array.prototype.slice.call(nav.querySelectorAll(".sidebar-menu-group, .sidebar-section, .sidebar-subgroup-item"));
+
+        // Konteynerin ÖZ `<details>`-i (sənəd sırası ilə birinci; içəridəkilər sonra gəlir).
+        function detailsOf(container) {
+            return container.querySelector("details");
+        }
 
         function openActiveGroup() {
             var active = nav.querySelector(".sidebar-menu-link.active");
-            var details = active ? active.closest("details.sidebar-group") : null;
-            if (details) {
+            var details = active ? active.closest("details") : null;
+            while (details) {
                 details.open = true;
+                details = details.parentElement.closest("details");
             }
         }
 
@@ -96,7 +106,7 @@
             sidebar.classList.toggle("is-filtering", filtering);
 
             entries.forEach(function (entry) {
-                var hit = !filtering || hitTest(entry.label, entry.groupLabel);
+                var hit = !filtering || hitTest(entry.label, entry.groupLabel, entry.subgroupLabel);
                 entry.item.hidden = !hit;
                 if (hit && filtering) {
                     matches += 1;
@@ -106,7 +116,7 @@
             containers.forEach(function (container) {
                 var hasVisible = container.querySelector(".sidebar-menu-item:not([hidden])") !== null;
                 container.hidden = filtering && !hasVisible;
-                var details = container.querySelector("details.sidebar-group");
+                var details = detailsOf(container);
                 if (!details) {
                     return;
                 }
@@ -186,7 +196,7 @@
             input.value = "";
             containers.forEach(function (container) {
                 container.hidden = false;
-                var details = container.querySelector("details.sidebar-group");
+                var details = detailsOf(container);
                 if (details && details.hasAttribute("data-open-before-filter")) {
                     if (details.hasAttribute("data-open-before-collapse")) {
                         details.setAttribute("data-open-before-collapse", details.getAttribute("data-open-before-filter"));

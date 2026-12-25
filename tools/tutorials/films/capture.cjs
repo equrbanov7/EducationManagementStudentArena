@@ -204,7 +204,23 @@ class Director {
   }
 
   // Kursoru elementin üstünə aparır (hover görünüşü də real səhifədəndir).
+  // Bənd açıq qrupun içindəki BAĞLI kateqoriyadadırsa (2026-12-25), əvvəlcə həmin kateqoriya açılır.
+  async openSubgroupOf(selector) {
+    if (typeof selector !== "string" || !selector.includes("sidebar-menu-link")) return;
+    const at = await this.cam.page.evaluate((q) => {
+      let link = null;
+      try { link = document.querySelector(q); } catch { return -1; } // Playwright-a məxsus seçici
+      const box = link && link.closest("details.sidebar-subgroup:not([open])");
+      return box ? [...document.querySelectorAll("#profileSidebar details.sidebar-subgroup")].indexOf(box) : -1;
+    }, selector);
+    if (at < 0) return;
+    const summary = this.cam.page.locator("#profileSidebar details.sidebar-subgroup").nth(at).locator(":scope > summary");
+    if (!(await summary.isVisible())) return; // əsas qrup bağlıdır
+    const p = await this.aim(summary, { fx: 0.4, name: "kateqoriya", align: "edge" });
+    await this.press(p.x, p.y, "kateqoriya açıldı");
+  }
   async aim(selector, opts = {}) {
+    await this.openSubgroupOf(selector);
     const loc = typeof selector === "string" ? this.cam.locate(selector) : selector;
     await loc.waitFor({ state: "visible", timeout: opts.timeout || WAIT });
     await this.reveal(loc, opts.align);

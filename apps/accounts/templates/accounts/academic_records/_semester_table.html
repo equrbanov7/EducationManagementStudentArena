@@ -1,0 +1,66 @@
+{% load i18n %}
+<div class="ems-tablescroll">
+<table class="ems-table srp-table">
+    <thead>
+        <tr>
+            <th scope="col">{% trans "Fənn" context "accounts.student_results" %}</th>
+            <th scope="col" class="ems-table__num">{% trans "Kredit" context "accounts.student_results" %}</th>
+            <th scope="col" class="ems-table__num">{% trans "Giriş balı" context "accounts.student_results" %}</th>
+            <th scope="col" class="ems-table__num">{% trans "İmtahan" context "accounts.student_results" %}</th>
+            <th scope="col" class="ems-table__num">{% trans "25% təkrar" context "accounts.student_results" %}</th>
+            <th scope="col" class="ems-table__num">{% trans "Yekun" context "accounts.student_results" %}</th>
+            <th scope="col">{% trans "Nəticə" context "accounts.student_results" %}</th>
+            {% if page.can_correct %}<th scope="col"><span class="sr-only">{% trans "Əməliyyat" context "accounts.student_results" %}</span></th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr{% if row.enrollment_id %} id="fenn-{{ row.enrollment_id }}"{% endif %}{% if row.failed %} class="srp-row--fail"{% endif %}>
+            <th scope="row">
+                <span class="srp-subject">{{ row.subject }}</span>
+                {% if row.teacher %}<span class="srp-sub">{{ row.teacher }}</span>{% endif %}
+                <span class="srp-chips">
+                    {% if row.group_note %}<span class="ems-badge ems-badge--info">{{ row.group_note }}</span>{% endif %}
+                    {% if row.retake_taken %}<span class="ems-badge ems-badge--warning">{% trans "25% ilə təkrar imtahan verib" context "accounts.student_results" %}</span>{% endif %}
+                    {% if row.legacy %}<span class="ems-badge ems-badge--muted">{% trans "Köhnə sistemdən" context "accounts.student_results" %}</span>{% endif %}
+                </span>
+                {% for fix in row.corrections %}
+                <span class="srp-fix">{% trans "Düzəldilib" context "accounts.student_results" %} ({{ fix.cell }}): {{ fix.old }} → {{ fix.new }} · {{ fix.at|date:"d.m.Y" }} · {{ fix.reason }}{% if fix.document_url and can_open_documents %} · <a href="{{ fix.document_url }}" target="_blank" rel="noopener">{% trans "Sənəd" context "accounts.student_results" %}</a>{% endif %}</span>
+                {% endfor %}
+                {% if row.legacy.warning %}<span class="srp-warning">{{ row.legacy.warning }}</span>{% endif %}
+            </th>
+            <td class="ems-table__num" data-label="{% trans 'Kredit' context 'accounts.student_results' %}">{{ row.credit }}</td>
+            <td class="ems-table__num" data-label="{% trans 'Giriş balı' context 'accounts.student_results' %}">{{ row.entry|default:"—" }}</td>
+            <td class="ems-table__num" data-label="{% trans 'İmtahan' context 'accounts.student_results' %}">
+                <span class="{% if row.retake_taken %}srp-old{% endif %}">{{ row.exam|default:"—" }}</span>
+                {% if row.appeal %}<span class="srp-part">{% trans "Apellyasiya" context "accounts.student_results" %}: {{ row.appeal }}</span>{% endif %}
+                {% if row.concession %}<span class="srp-part">{% trans "Güzəşt" context "accounts.student_results" %}: +{{ row.concession }}</span>{% endif %}
+            </td>
+            <td class="ems-table__num" data-label="{% trans '25% təkrar' context 'accounts.student_results' %}">
+                {% if row.retake_taken %}<strong>{{ row.retake }}</strong>
+                {% if row.retake_appeal %}<span class="srp-part">{% trans "Apellyasiya" context "accounts.student_results" %}: {{ row.retake_appeal }}</span>{% endif %}
+                {% if row.retake_concession %}<span class="srp-part">{% trans "Güzəşt" context "accounts.student_results" %}: +{{ row.retake_concession }}</span>{% endif %}
+                {% else %}—{% endif %}
+            </td>
+            <td class="ems-table__num" data-label="{% trans 'Yekun' context 'accounts.student_results' %}"><strong class="srp-total">{{ row.total|default:"—" }}</strong>{% if row.letter %} <span class="srp-letter">{{ row.letter }}</span>{% endif %}</td>
+            <td data-label="{% trans 'Nəticə' context 'accounts.student_results' %}"><span class="ems-badge{% if row.tone %} ems-badge--{{ row.tone }}{% endif %}">{{ row.status }}</span></td>
+            {% if page.can_correct %}
+            <td class="srp-act">
+                {% if row.can_correct %}
+                <button type="button" class="ems-btn ems-btn--sm js-srp-correct"
+                        data-enrollment="{{ row.enrollment_id }}" data-subject="{{ row.subject }}" data-max="{{ row.max_score }}"
+                        data-entry="{{ row.entry }}" data-entry-open="{{ row.entry_open|yesno:'1,0' }}" data-entry-max="{{ row.entry_max }}"
+                        data-exam="{{ row.exam }}" data-exam-open="{{ row.exam_open|yesno:'1,0' }}"
+                        data-retake="{{ row.retake }}" data-retake-open="{{ row.retake_open|yesno:'1,0' }}">
+                    <i class="fas fa-pen" aria-hidden="true"></i> {% trans "Düzəlt" context "accounts.student_results" %}
+                </button>
+                {% elif row.correct_blocked %}
+                <span class="srp-sub">{% trans "Apellyasiya və ya güzəşt var — «İmtahan balının daxil edilməsi»ndən dəyişin" context "accounts.student_results" %}</span>
+                {% endif %}
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>

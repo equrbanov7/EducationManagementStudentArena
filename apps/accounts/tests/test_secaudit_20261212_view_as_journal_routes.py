@@ -37,6 +37,7 @@ REVIEWED_NOT_MARK_WRITES = frozenset(
         "accounts:review_results_export",
         "accounts:schedule_manage_check",
         "accounts:rim_archive_restore",
+        "accounts:science_code_check",  # laboratoriya tapşırığı — bal yazmır (2026-12-25)
         "accounts:science_save_delete",
         "accounts:science_save_detail",
         "accounts:science_saves",
