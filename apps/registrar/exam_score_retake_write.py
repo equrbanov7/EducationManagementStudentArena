@@ -37,7 +37,7 @@ from .exam_score_assessment import ChangeRules, cap_for, decide_after_window
 from .exam_score_justification import require_justification
 from .exam_score_justification import waived as justification_waived
 from .exam_score_period_lock import change_blocked_error, change_permissions, require_submission
-from .models import Enrollment, ExamAssessment, ExamScoreEntryKind, FinalGrade
+from .models import Enrollment, ExamAssessment, ExamScoreEntryKind, FinalGrade, RetakeApplication, RetakeKind
 
 _CTX = "registrar.exam_score_retake"
 
@@ -240,7 +240,30 @@ def _fresh(cell, state) -> tuple:
     return score_raw, appeal_raw
 
 
+def _locked_state(enrollment):
+    """Qeydiyyatın 25 % müraciətləri ``FOR UPDATE`` kilidlənir, vəziyyət kiliddən SONRA təzədən oxunur (2026-12-25).
+
+    ``save_cells`` vəziyyəti sətir yazısından ƏVVƏL, kilidsiz oxuyur. Onlayn təkrar imtahanın körpüsü
+    (``retake_results.record_attempt_result``) və ya başqa tab o oxu ilə yazı arasında balı dəyişə bilər — forma
+    isə təzə balın üstündən yazıb «yazıldı» deyirdi. Bütün yazıcılar EYNİ sətri kilidləyir
+    (``retake_services.lock``), ona görə buradan sonrakı oxu yazıya qədər dəyişmir — əsas imtahan xanasındakı
+    ``exam_score_stale.recheck_locked``-in 25 % güzgüsü."""
+    list(
+        RetakeApplication.objects.select_for_update(of=("self",))
+        .filter(enrollment_id=enrollment.pk, kind=RetakeKind.RETAKE_25)
+        .order_by("pk")
+        .values_list("pk", flat=True)
+    )
+    return reads.states_for([enrollment.pk])[str(enrollment.pk)]
+
+
 def _save_one(enrollment, state, cell, *, has_final, **ctx) -> int:
+    score_raw, appeal_raw = _fresh(cell, state)
+    if score_raw is None and appeal_raw is None:
+        return 0
+    # Köhnə səhifə yoxlaması KİLİD ALTINDA, təzə vəziyyətlə təkrarlanır: aradakı yazı üstələnmir — sətir rədd olunur
+    # («səhifəni yeniləyin»); göndərilən bal artıq bazadadırsa sakit keçir.
+    state = _locked_state(enrollment)
     score_raw, appeal_raw = _fresh(cell, state)
     if score_raw is None and appeal_raw is None:
         return 0
