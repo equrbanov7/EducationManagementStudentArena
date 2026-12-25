@@ -52,3 +52,11 @@
   </button>
 </article>
 {% endif %}
+<article class="sr-card" data-subject="history" data-experiment="hist_world" data-task-total="4">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/hist_world.js' %}" data-data="{% static 'labs/science_room/experiments/hist_world_data.json' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="96" cy="40" r="30" fill="#fff"/><path d="M66 40h60M96 10c-14 10-14 50 0 60M96 10c14 10 14 50 0 60M72 24h48M72 56h48" opacity=".45"/><path d="M84 30c8-4 18 0 20 8s-10 12-18 8-8-12-2-16z" fill="#cf954f" fill-opacity=".55"/><path d="M20 84h152"/><path d="M40 80v8m28-8v8m28-8v8m28-8v8m28-8v8"/><circle cx="110" cy="84" r="7" fill="#d4a72c" stroke="none"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Tarix" context "labs.science_room" %}</span><strong>{% translate "Dünya tarixi" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Qədim dünyadan bu günə səkkiz dövr: lenti çəkin, dövlətlər və hadisələr dəyişsin; eyni vaxtda Azərbaycanda nə baş verdiyini görün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

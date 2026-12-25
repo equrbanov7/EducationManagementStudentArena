@@ -141321,3 +141321,11 @@ msgstr "Не закрывайте страницу: отметка будет о
 msgctxt "registrar.journal_unwritten"
 msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
 msgstr "Если отметку нужно изменить, отправьте обращение в RİM."
+
+msgctxt "labs.science_room"
+msgid "Dünya tarixi"
+msgstr "Всемирная история"
+
+msgctxt "labs.science_room"
+msgid "Qədim dünyadan bu günə səkkiz dövr: lenti çəkin, dövlətlər və hadisələr dəyişsin; eyni vaxtda Azərbaycanda nə baş verdiyini görün."
+msgstr "Восемь эпох от древнего мира до наших дней: двигайте ленту — меняются государства и события; смотрите, что в это же время происходило в Азербайджане."

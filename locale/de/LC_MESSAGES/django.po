@@ -142992,3 +142992,11 @@ msgstr "Schließen Sie die Seite nicht: Der Eintrag wird automatisch erneut gese
 msgctxt "registrar.journal_unwritten"
 msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
 msgstr "Muss der Eintrag geändert werden, senden Sie eine Anfrage an RİM."
+
+msgctxt "labs.science_room"
+msgid "Dünya tarixi"
+msgstr "Weltgeschichte"
+
+msgctxt "labs.science_room"
+msgid "Qədim dünyadan bu günə səkkiz dövr: lenti çəkin, dövlətlər və hadisələr dəyişsin; eyni vaxtda Azərbaycanda nə baş verdiyini görün."
+msgstr "Acht Epochen von der Antike bis heute: Ziehen Sie die Zeitleiste, Staaten und Ereignisse wechseln; sehen Sie, was zur selben Zeit in Aserbaidschan geschah."

@@ -144,6 +144,7 @@ SCIENCE_EXPERIMENTS = (
     "hist_talks",
     "hist_votes",
     "hist_map",
+    "hist_world",
     # Turizm və coğrafiya otağı, 2026-12-25
     "tour_route",
     "tour_hotel",

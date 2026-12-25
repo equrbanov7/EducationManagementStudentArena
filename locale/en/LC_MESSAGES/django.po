@@ -141099,3 +141099,11 @@ msgstr "Do not close the page: the entry will be sent again automatically."
 msgctxt "registrar.journal_unwritten"
 msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
 msgstr "If the entry needs to be changed, send a request to RİM."
+
+msgctxt "labs.science_room"
+msgid "Dünya tarixi"
+msgstr "World history"
+
+msgctxt "labs.science_room"
+msgid "Qədim dünyadan bu günə səkkiz dövr: lenti çəkin, dövlətlər və hadisələr dəyişsin; eyni vaxtda Azərbaycanda nə baş verdiyini görün."
+msgstr "Eight eras from the ancient world to today: drag the timeline to see states and events change, and what was happening in Azerbaijan at the same time."

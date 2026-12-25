@@ -125,7 +125,7 @@ _TOTALS: dict[str, dict[str, int]] = {
         "det_alibi": 6,
         "det_escape": 6,
     },
-    "history": {"hist_dig": 6, "hist_talks": 6, "hist_votes": 6, "hist_map": 6},
+    "history": {"hist_dig": 6, "hist_talks": 6, "hist_votes": 6, "hist_map": 6, "hist_world": 4},
     "tourism": {"tour_route": 6, "tour_hotel": 6, "tour_map": 6, "geo_compass": 6, "geo_globe": 6},
 }
 #: Yalnız açıq təcrübələr: ``SCIENCE_EXPERIMENTS``-dən çıxarılan (gizlədilən) təcrübə yarışdan da özü çıxır.

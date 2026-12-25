@@ -140212,3 +140212,11 @@ msgstr "Səhifəni bağlamayın: qeyd avtomatik yenidən göndəriləcək."
 msgctxt "registrar.journal_unwritten"
 msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
 msgstr "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
+
+msgctxt "labs.science_room"
+msgid "Dünya tarixi"
+msgstr "Dünya tarixi"
+
+msgctxt "labs.science_room"
+msgid "Qədim dünyadan bu günə səkkiz dövr: lenti çəkin, dövlətlər və hadisələr dəyişsin; eyni vaxtda Azərbaycanda nə baş verdiyini görün."
+msgstr "Qədim dünyadan bu günə səkkiz dövr: lenti çəkin, dövlətlər və hadisələr dəyişsin; eyni vaxtda Azərbaycanda nə baş verdiyini görün."
