@@ -141457,7 +141457,7 @@ msgstr "Bauen Sie die Wand Schicht für Schicht; messen Sie Wärmeverlust, Oberf
 
 msgctxt "labs.science_room"
 msgid "Detektiv"
-msgstr "Detektiv"
+msgstr "Ermittlung"
 
 msgctxt "labs.science_room"
 msgid "Detektiv otağı"
