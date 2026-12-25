@@ -48,7 +48,9 @@ SCIENCE_EXPERIMENTS = (
     "it_cabling",
     "it_lan",
     "it_vlan",
+    "it_subnets",
     "it_routing",
+    "it_redundancy",
     "it_dhcp_dns",
     "it_internet",
     "it_firewall",
@@ -60,6 +62,8 @@ SCIENCE_EXPERIMENTS = (
     "it_tshoot_l1",
     "it_tshoot_net",
     "it_tshoot_server",
+    "it_backup",
+    "it_incident",
     "it_campus",
     "it_sandbox",
     # Kod otağı və CTF otağı, 2026-12-25

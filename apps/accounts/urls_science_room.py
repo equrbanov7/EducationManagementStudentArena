@@ -6,6 +6,7 @@ from .views import science_room_code as science_code_views
 from .views import science_room_ctf as science_ctf_views
 from .views import science_room_exhibition as exhibition_views
 from .views import science_room_page as science_room_page_views
+from .views import science_room_race as race_views
 from .views import science_room_saves as science_room_views
 
 science_room_urlpatterns = [
@@ -69,4 +70,21 @@ science_room_urlpatterns = [
         exhibition_views.work_image,
         name="science_work_image",
     ),
+    # Tələbə yarışı (2026-12-25) — xal, reytinq, günün viktorinası.
+    path("profile/api/science-room/race/", race_views.race_overview, name="science_race"),
+    path("profile/api/science-room/race/board/", race_views.race_board, name="science_race_board"),
+    path("profile/api/science-room/race/firsts/", race_views.race_firsts, name="science_race_firsts"),
+    path("profile/api/science-room/race/stats/", race_views.race_stats, name="science_race_stats"),
+    path("profile/api/science-room/race/staff/", race_views.race_staff, name="science_race_staff"),
+    path("profile/api/science-room/race/join/", race_views.race_join, name="science_race_join"),
+    path("profile/api/science-room/race/leave/", race_views.race_leave, name="science_race_leave"),
+    path(
+        "profile/api/science-room/race/players/<uuid:pk>/reset/",
+        race_views.race_reset_nickname,
+        name="science_race_reset",
+    ),
+    path("profile/api/science-room/race/quiz/", race_views.race_quiz, name="science_race_quiz"),
+    path("profile/api/science-room/race/quiz/start/", race_views.race_quiz_start, name="science_race_quiz_start"),
+    path("profile/api/science-room/race/quiz/answer/", race_views.race_quiz_answer, name="science_race_quiz_answer"),
+    path("profile/api/science-room/race/quiz/next/", race_views.race_quiz_next, name="science_race_quiz_next"),
 ]

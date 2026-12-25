@@ -17,7 +17,7 @@ from django.views.decorators.http import require_GET, require_POST
 from apps.labs.public import ctf
 from apps.labs.public import science_progress as progress
 
-from .science_room_saves import _CTX, _error, _payload, _section_denied, _write_blocked
+from .science_room_saves import _CTX, _error, _payload, _section_denied, _write_blocked, race_award
 
 #: Bir istifadəçinin dəqiqədə material / simulyator / cavab sorğusu.
 REQUESTS_PER_MINUTE = 120
@@ -96,7 +96,8 @@ def ctf_answer(request, pk):
         is_correct=lambda: challenge.is_correct(request.user.pk, answer),
         points_for=challenge.points_after_hints,
     )
-    return JsonResponse({"success": True, "result": result, "state": ctf.progress_state(challenge, row)})
+    earned = race_award(request, f"ctf_{challenge.category}") if result == "correct" else {}
+    return JsonResponse({"success": True, "result": result, "state": ctf.progress_state(challenge, row), **earned})
 
 
 @login_required

@@ -138842,3 +138842,583 @@ msgstr "Qlobus və dünya"
 msgctxt "labs.science_room"
 msgid "Qlobusu fırladın, koordinatla yer tapın, iki şəhər arasında ən qısa yolu çəkin və saat qurşaqlarını hesablayın."
 msgstr "Qlobusu fırladın, koordinatla yer tapın, iki şəhər arasında ən qısa yolu çəkin və saat qurşaqlarını hesablayın."
+
+msgctxt "labs.science_room"
+msgid "Ehtiyat xətlər: dövrə, STP və qəza sınağı"
+msgstr "Ehtiyat xətlər: dövrə, STP və qəza sınağı"
+
+msgctxt "labs.science_room"
+msgid "Yayım fırtınasını kabeli çıxarmadan dayandırın, filialın ehtiyat xəttini qurun, sonra əsas xətti kəsib şəbəkənin işlədiyini sübut edin."
+msgstr "Yayım fırtınasını kabeli çıxarmadan dayandırın, filialın ehtiyat xəttini qurun, sonra əsas xətti kəsib şəbəkənin işlədiyini sübut edin."
+
+msgctxt "labs.science_room"
+msgid "Təhlükəsizlik insidenti: jurnaldan hesabata"
+msgstr "Təhlükəsizlik insidenti: jurnaldan hesabata"
+
+msgctxt "labs.science_room"
+msgid "Gecə serverə kim girib? Jurnalda izi tapın, yolu bağlayın, yad hesabı silin, saytı təmiz nüsxədən bərpa edin və hesabat yazın."
+msgstr "Gecə serverə kim girib? Jurnalda izi tapın, yolu bağlayın, yad hesabı silin, saytı təmiz nüsxədən bərpa edin və hesabat yazın."
+
+msgctxt "labs.science_room"
+msgid "Ünvan planı: VLSM ilə bölgü"
+msgstr "Ünvan planı: VLSM ilə bölgü"
+
+msgctxt "labs.science_room"
+msgid "Bir ünvan blokunu şəbəkələrə ehtiyaca görə bölün, iki binada qurun və köhnə planı pozmadan yeni kabinetə yer tapın."
+msgstr "Bir ünvan blokunu şəbəkələrə ehtiyaca görə bölün, iki binada qurun və köhnə planı pozmadan yeni kabinetə yer tapın."
+
+msgctxt "labs.science_room"
+msgid "Adsız iştirakçı"
+msgstr "Adsız iştirakçı"
+
+msgctxt "labs.science_room"
+msgid "Ləqəb 3–20 işarə olmalıdır."
+msgstr "Ləqəb 3–20 işarə olmalıdır."
+
+msgctxt "labs.science_room"
+msgid "Ləqəbdə yalnız hərf, rəqəm, boşluq, nöqtə, defis və alt xətt ola bilər."
+msgstr "Ləqəbdə yalnız hərf, rəqəm, boşluq, nöqtə, defis və alt xətt ola bilər."
+
+msgctxt "labs.science_room"
+msgid "Bu ləqəb rəsmi şəxsi xatırladır. Başqasını seçin."
+msgstr "Bu ləqəb rəsmi şəxsi xatırladır. Başqasını seçin."
+
+msgctxt "labs.science_room"
+msgid "Yarışda yalnız tələbələr iştirak edir."
+msgstr "Yarışda yalnız tələbələr iştirak edir."
+
+msgctxt "labs.science_room"
+msgid "Reytinqdə necə görünmək istədiyinizi seçin."
+msgstr "Reytinqdə necə görünmək istədiyinizi seçin."
+
+msgctxt "labs.science_room"
+msgid "Ləqəbi sıfırlamaq icazəniz yoxdur."
+msgstr "Ləqəbi sıfırlamaq icazəniz yoxdur."
+
+msgctxt "labs.science_room"
+msgid "Bu ləqəb tutulub. Başqasını seçin."
+msgstr "Bu ləqəb tutulub. Başqasını seçin."
+
+msgctxt "labs.science_room"
+msgid "Belə ləqəb yoxdur."
+msgstr "Belə ləqəb yoxdur."
+
+msgctxt "labs.science_room"
+msgid "Yarışdakı ləqəbiniz silindi"
+msgstr "Yarışdakı ləqəbiniz silindi"
+
+msgctxt "labs.science_room"
+msgid "Laboratoriya yarışında seçdiyiniz ləqəb uyğun sayılmadı. Yeni ləqəb seçin."
+msgstr "Laboratoriya yarışında seçdiyiniz ləqəb uyğun sayılmadı. Yeni ləqəb seçin."
+
+msgctxt "labs.science_room"
+msgid "Viktorinada yalnız tələbələr iştirak edir."
+msgstr "Viktorinada yalnız tələbələr iştirak edir."
+
+msgctxt "labs.science_room"
+msgid "Viktorina başlanmayıb."
+msgstr "Viktorina başlanmayıb."
+
+msgctxt "labs.science_room"
+msgid "Bu suala artıq cavab vermisiniz."
+msgstr "Bu suala artıq cavab vermisiniz."
+
+msgctxt "labs.science_room"
+msgid "Variantlardan birini seçin."
+msgstr "Variantlardan birini seçin."
+
+msgctxt "labs.science_room"
+msgid "Laboratoriya yarışı"
+msgstr "Laboratoriya yarışı"
+
+msgctxt "labs.science_room"
+msgid "Bu, oyundur: xallar qiymətə və davamiyyətə təsir etmir."
+msgstr "Bu, oyundur: xallar qiymətə və davamiyyətə təsir etmir."
+
+msgctxt "labs.science_room"
+msgid "Bağla"
+msgstr "Bağla"
+
+msgctxt "labs.science_room"
+msgid "Məlumat yüklənmədi. Bir az sonra yenidən yoxlayın."
+msgstr "Məlumat yüklənmədi. Bir az sonra yenidən yoxlayın."
+
+msgctxt "labs.science_room"
+msgid "Yenidən yoxla"
+msgstr "Yenidən yoxla"
+
+msgctxt "labs.science_room"
+msgid "Yüklənir…"
+msgstr "Yüklənir…"
+
+msgctxt "labs.science_room"
+msgid "{n} xal"
+msgstr "{n} xal"
+
+msgctxt "labs.science_room"
+msgid "Reytinq"
+msgstr "Reytinq"
+
+msgctxt "labs.science_room"
+msgid "Viktorina"
+msgstr "Viktorina"
+
+msgctxt "labs.science_room"
+msgid "Statistikam"
+msgstr "Statistikam"
+
+msgctxt "labs.science_room"
+msgid "İlk tapanlar"
+msgstr "İlk tapanlar"
+
+msgctxt "labs.science_room"
+msgid "Yekunlar"
+msgstr "Yekunlar"
+
+msgctxt "labs.science_room"
+msgid "Xalım"
+msgstr "Xalım"
+
+msgctxt "labs.science_room"
+msgid "Bu həftə: {n} xal"
+msgstr "Bu həftə: {n} xal"
+
+msgctxt "labs.science_room"
+msgid "yeriniz: {n}"
+msgstr "yeriniz: {n}"
+
+msgctxt "labs.science_room"
+msgid "İlk tapşırığı bitirin — 10 xal sizindir."
+msgstr "İlk tapşırığı bitirin — 10 xal sizindir."
+
+msgctxt "labs.science_room"
+msgid "Günün viktorinası"
+msgstr "Günün viktorinası"
+
+msgctxt "labs.science_room"
+msgid "10 sual, 100 xala qədər"
+msgstr "10 sual, 100 xala qədər"
+
+msgctxt "labs.science_room"
+msgid "{done}/{total} suala cavab vermisiniz"
+msgstr "{done}/{total} suala cavab vermisiniz"
+
+msgctxt "labs.science_room"
+msgid "{correct}/{total} düzgün, {points} xal"
+msgstr "{correct}/{total} düzgün, {points} xal"
+
+msgctxt "labs.science_room"
+msgid "Başla"
+msgstr "Başla"
+
+msgctxt "labs.science_room"
+msgid "Cavablara bax"
+msgstr "Cavablara bax"
+
+msgctxt "labs.science_room"
+msgid "Həftənin liderləri"
+msgstr "Həftənin liderləri"
+
+msgctxt "labs.science_room"
+msgid "Bu həftə hələ heç kim yoxdur. Birinci siz olun."
+msgstr "Bu həftə hələ heç kim yoxdur. Birinci siz olun."
+
+msgctxt "labs.science_room"
+msgid "Dövr"
+msgstr "Dövr"
+
+msgctxt "labs.science_room"
+msgid "Bu həftə"
+msgstr "Bu həftə"
+
+msgctxt "labs.science_room"
+msgid "Bu ay"
+msgstr "Bu ay"
+
+msgctxt "labs.science_room"
+msgid "Bütün dövr"
+msgstr "Bütün dövr"
+
+msgctxt "labs.science_room"
+msgid "Kimlər arasında"
+msgstr "Kimlər arasında"
+
+msgctxt "labs.science_room"
+msgid "Universitet"
+msgstr "Universitet"
+
+msgctxt "labs.science_room"
+msgid "Fakültəm"
+msgstr "Fakültəm"
+
+msgctxt "labs.science_room"
+msgid "Qrupum"
+msgstr "Qrupum"
+
+msgctxt "labs.science_room"
+msgid "Otaq"
+msgstr "Otaq"
+
+msgctxt "labs.science_room"
+msgid "Bütün otaqlar"
+msgstr "Bütün otaqlar"
+
+msgctxt "labs.science_room"
+msgid "Yer"
+msgstr "Yer"
+
+msgctxt "labs.science_room"
+msgid "Tələbə"
+msgstr "Tələbə"
+
+msgctxt "labs.science_room"
+msgid "Xal"
+msgstr "Xal"
+
+msgctxt "labs.science_room"
+msgid "Siz"
+msgstr "Siz"
+
+msgctxt "labs.science_room"
+msgid "{n} yer irəli"
+msgstr "{n} yer irəli"
+
+msgctxt "labs.science_room"
+msgid "{n} yer geri"
+msgstr "{n} yer geri"
+
+msgctxt "labs.science_room"
+msgid "Burada hələ heç kim yoxdur."
+msgstr "Burada hələ heç kim yoxdur."
+
+msgctxt "labs.science_room"
+msgid "İştirakçı: {n}"
+msgstr "İştirakçı: {n}"
+
+msgctxt "labs.science_room"
+msgid "Növbəti yerə {n} xal qalıb"
+msgstr "Növbəti yerə {n} xal qalıb"
+
+msgctxt "labs.science_room"
+msgid "Hazırda birincisiniz"
+msgstr "Hazırda birincisiniz"
+
+msgctxt "labs.science_room"
+msgid "Bu bölmədə hələ xalınız yoxdur"
+msgstr "Bu bölmədə hələ xalınız yoxdur"
+
+msgctxt "labs.science_room"
+msgid "Siyahıda görünmürsünüz"
+msgstr "Siyahıda görünmürsünüz"
+
+msgctxt "labs.science_room"
+msgid "Qoşulsanız, yeriniz: {n}"
+msgstr "Qoşulsanız, yeriniz: {n}"
+
+msgctxt "labs.science_room"
+msgid "Ləqəbi sil"
+msgstr "Ləqəbi sil"
+
+msgctxt "labs.science_room"
+msgid "Silinsin?"
+msgstr "Silinsin?"
+
+msgctxt "labs.science_room"
+msgid "Yarışa qoşul"
+msgstr "Yarışa qoşul"
+
+msgctxt "labs.science_room"
+msgid "Qoşulsanız, seçdiyiniz ad, qrupunuz və xalınız universitetdə laboratoriyaya daxil olan hər kəsə görünür. İstədiyiniz vaxt çıxa bilərsiniz."
+msgstr "Qoşulsanız, seçdiyiniz ad, qrupunuz və xalınız universitetdə laboratoriyaya daxil olan hər kəsə görünür. İstədiyiniz vaxt çıxa bilərsiniz."
+
+msgctxt "labs.science_room"
+msgid "Necə görünmək istəyirsiniz?"
+msgstr "Necə görünmək istəyirsiniz?"
+
+msgctxt "labs.science_room"
+msgid "Adımla"
+msgstr "Adımla"
+
+msgctxt "labs.science_room"
+msgid "Ləqəblə"
+msgstr "Ləqəblə"
+
+msgctxt "labs.science_room"
+msgid "Ləqəb"
+msgstr "Ləqəb"
+
+msgctxt "labs.science_room"
+msgid "3–20 işarə: hərf, rəqəm, boşluq. Qrupunuz yenə görünür."
+msgstr "3–20 işarə: hərf, rəqəm, boşluq. Qrupunuz yenə görünür."
+
+msgctxt "labs.science_room"
+msgid "Yadda saxla"
+msgstr "Yadda saxla"
+
+msgctxt "labs.science_room"
+msgid "Görünüşü dəyiş"
+msgstr "Görünüşü dəyiş"
+
+msgctxt "labs.science_room"
+msgid "Yarışdan çıx"
+msgstr "Yarışdan çıx"
+
+msgctxt "labs.science_room"
+msgid "Adınız siyahılardan silinsin?"
+msgstr "Adınız siyahılardan silinsin?"
+
+msgctxt "labs.science_room"
+msgid "Yarışa qoşuldunuz"
+msgstr "Yarışa qoşuldunuz"
+
+msgctxt "labs.science_room"
+msgid "Yarışdan çıxdınız. Xallarınız qalır."
+msgstr "Yarışdan çıxdınız. Xallarınız qalır."
+
+msgctxt "labs.science_room"
+msgid "Ləğv et"
+msgstr "Ləğv et"
+
+msgctxt "labs.science_room"
+msgid "Hər suala bir cavab, gündə bir cəhd. Düzgün cavab 6 xaldır, tez cavab 10-a qədər artırır."
+msgstr "Hər suala bir cavab, gündə bir cəhd. Düzgün cavab 6 xaldır, tez cavab 10-a qədər artırır."
+
+msgctxt "labs.science_room"
+msgid "Sual {n}/{total}"
+msgstr "Sual {n}/{total}"
+
+msgctxt "labs.science_room"
+msgid "Tez cavab: +{n}"
+msgstr "Tez cavab: +{n}"
+
+msgctxt "labs.science_room"
+msgid "Tələsməyin, düzgün cavab yenə 6 xaldır"
+msgstr "Tələsməyin, düzgün cavab yenə 6 xaldır"
+
+msgctxt "labs.science_room"
+msgid "Düzgündür"
+msgstr "Düzgündür"
+
+msgctxt "labs.science_room"
+msgid "Düzgün deyil"
+msgstr "Düzgün deyil"
+
+msgctxt "labs.science_room"
+msgid "Düzgün cavab"
+msgstr "Düzgün cavab"
+
+msgctxt "labs.science_room"
+msgid "Sizin cavabınız"
+msgstr "Sizin cavabınız"
+
+msgctxt "labs.science_room"
+msgid "Növbəti sual"
+msgstr "Növbəti sual"
+
+msgctxt "labs.science_room"
+msgid "Nəticəyə bax"
+msgstr "Nəticəyə bax"
+
+msgctxt "labs.science_room"
+msgid "Yeni suallar sabah açılır."
+msgstr "Yeni suallar sabah açılır."
+
+msgctxt "labs.science_room"
+msgid "Klaviatura ilə: 1–4"
+msgstr "Klaviatura ilə: 1–4"
+
+msgctxt "labs.science_room"
+msgid "Son 28 günün xalları"
+msgstr "Son 28 günün xalları"
+
+msgctxt "labs.science_room"
+msgid "Ardıcıl gün"
+msgstr "Ardıcıl gün"
+
+msgctxt "labs.science_room"
+msgid "ən uzun: {n}"
+msgstr "ən uzun: {n}"
+
+msgctxt "labs.science_room"
+msgid "Bitmiş təcrübə"
+msgstr "Bitmiş təcrübə"
+
+msgctxt "labs.science_room"
+msgid "tapşırıq: {n}"
+msgstr "tapşırıq: {n}"
+
+msgctxt "labs.science_room"
+msgid "Viktorina dəqiqliyi"
+msgstr "Viktorina dəqiqliyi"
+
+msgctxt "labs.science_room"
+msgid "viktorina: {n}"
+msgstr "viktorina: {n}"
+
+msgctxt "labs.science_room"
+msgid "Ümumi xal"
+msgstr "Ümumi xal"
+
+msgctxt "labs.science_room"
+msgid "Otaqlar üzrə"
+msgstr "Otaqlar üzrə"
+
+msgctxt "labs.science_room"
+msgid "Nişanlar"
+msgstr "Nişanlar"
+
+msgctxt "labs.science_room"
+msgid "qazanılıb"
+msgstr "qazanılıb"
+
+msgctxt "labs.science_room"
+msgid "İlk addım: bir tapşırıq"
+msgstr "İlk addım: bir tapşırıq"
+
+msgctxt "labs.science_room"
+msgid "İlk təcrübə bitdi"
+msgstr "İlk təcrübə bitdi"
+
+msgctxt "labs.science_room"
+msgid "On təcrübə"
+msgstr "On təcrübə"
+
+msgctxt "labs.science_room"
+msgid "Beş otaqda tapşırıq"
+msgstr "Beş otaqda tapşırıq"
+
+msgctxt "labs.science_room"
+msgid "Bütöv bir otaq"
+msgstr "Bütöv bir otaq"
+
+msgctxt "labs.science_room"
+msgid "Birinci tapan"
+msgstr "Birinci tapan"
+
+msgctxt "labs.science_room"
+msgid "Beş dəfə ilk üçlükdə"
+msgstr "Beş dəfə ilk üçlükdə"
+
+msgctxt "labs.science_room"
+msgid "Yeddi gün ardıcıl"
+msgstr "Yeddi gün ardıcıl"
+
+msgctxt "labs.science_room"
+msgid "On viktorina"
+msgstr "On viktorina"
+
+msgctxt "labs.science_room"
+msgid "Səhvsiz viktorina"
+msgstr "Səhvsiz viktorina"
+
+msgctxt "labs.science_room"
+msgid "Üç CTF bölməsi"
+msgstr "Üç CTF bölməsi"
+
+msgctxt "labs.science_room"
+msgid "Min xal"
+msgstr "Min xal"
+
+msgctxt "labs.science_room"
+msgid "Təcrübəni ilk bitirən üç tələbəyə əlavə xal: +50, +30, +20. Həddən artıq tez bitirilən iş sayılmır."
+msgstr "Təcrübəni ilk bitirən üç tələbəyə əlavə xal: +50, +30, +20. Həddən artıq tez bitirilən iş sayılmır."
+
+msgctxt "labs.science_room"
+msgid "Hələ heç bir təcrübədə ilk tapan yoxdur."
+msgstr "Hələ heç bir təcrübədə ilk tapan yoxdur."
+
+msgctxt "labs.science_room"
+msgid "İlk üç yer hələ boşdur: birinciyə +50 xal"
+msgstr "İlk üç yer hələ boşdur: birinciyə +50 xal"
+
+msgctxt "labs.science_room"
+msgid "boş yer: {n}"
+msgstr "boş yer: {n}"
+
+msgctxt "labs.science_room"
+msgid "yerlər tutulub, adlar gizlidir"
+msgstr "yerlər tutulub, adlar gizlidir"
+
+msgctxt "labs.science_room"
+msgid "Xal toplayan"
+msgstr "Xal toplayan"
+
+msgctxt "labs.science_room"
+msgid "Reytinqə qoşulan"
+msgstr "Reytinqə qoşulan"
+
+msgctxt "labs.science_room"
+msgid "Son 7 gündə aktiv"
+msgstr "Son 7 gündə aktiv"
+
+msgctxt "labs.science_room"
+msgid "Son 7 gündə viktorina"
+msgstr "Son 7 gündə viktorina"
+
+msgctxt "labs.science_room"
+msgid "Ən çox işlənən təcrübələr"
+msgstr "Ən çox işlənən təcrübələr"
+
+msgctxt "labs.science_room"
+msgid "Təcrübə"
+msgstr "Təcrübə"
+
+msgctxt "labs.science_room"
+msgid "Bitirib"
+msgstr "Bitirib"
+
+msgctxt "labs.science_room"
+msgid "Yalnız saylar göstərilir, ad yoxdur."
+msgstr "Yalnız saylar göstərilir, ad yoxdur."
+
+msgctxt "labs.science_room"
+msgid "+{n} xal"
+msgstr "+{n} xal"
+
+msgctxt "labs.science_room"
+msgid "Təcrübə tam bitdi"
+msgstr "Təcrübə tam bitdi"
+
+msgctxt "labs.science_room"
+msgid "Bu təcrübəni universitetdə birinci siz bitirdiniz"
+msgstr "Bu təcrübəni universitetdə birinci siz bitirdiniz"
+
+msgctxt "labs.science_room"
+msgid "Bu təcrübəni ikinci bitirən sizsiniz"
+msgstr "Bu təcrübəni ikinci bitirən sizsiniz"
+
+msgctxt "labs.science_room"
+msgid "Bu təcrübəni üçüncü bitirən sizsiniz"
+msgstr "Bu təcrübəni üçüncü bitirən sizsiniz"
+
+msgctxt "labs.science_room"
+msgid "Şəxsi statistika yalnız tələbələrdədir."
+msgstr "Şəxsi statistika yalnız tələbələrdədir."
+
+msgctxt "labs.science_room"
+msgid "Bu yekunlara baxmaq icazəniz yoxdur."
+msgstr "Bu yekunlara baxmaq icazəniz yoxdur."
+
+msgctxt "labs.science_room"
+msgid "Yarış hazırda söndürülüb."
+msgstr "Yarış hazırda söndürülüb."
+
+msgctxt "labs.science_room"
+msgid "Yarış üçün universitet seçilməyib."
+msgstr "Yarış üçün universitet seçilməyib."
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriyada tələbə yarışı"
+msgstr "Laboratoriyada tələbə yarışı"
+
+msgctxt "core.runtime_settings"
+msgid "Tapşırıqlara xal, «Günün viktorinası» və reytinq. Bu, oyundur, qiymətə təsir etmir. Söndürüləndə yarış heç kimdə görünmür və xal yazılmır; təcrübələr əvvəlki kimi işləyir, yığılmış xallar qalır."
+msgstr "Tapşırıqlara xal, «Günün viktorinası» və reytinq. Bu, oyundur, qiymətə təsir etmir. Söndürüləndə yarış heç kimdə görünmür və xal yazılmır; təcrübələr əvvəlki kimi işləyir, yığılmış xallar qalır."
+
+msgctxt "labs.science_room"
+msgid "Ehtiyat nüsxə: 3-2-1 qaydası və bərpa təlimi"
+msgstr "Ehtiyat nüsxə: 3-2-1 qaydası və bərpa təlimi"
+
+msgctxt "labs.science_room"
+msgid "Xarab diski dəyişin, pozulmuş faylı qaytarın, arxivi iki ayrı yerə köçürün və bərpanı sınaqdan keçirin."
+msgstr "Xarab diski dəyişin, pozulmuş faylı qaytarın, arxivi iki ayrı yerə köçürün və bərpanı sınaqdan keçirin."

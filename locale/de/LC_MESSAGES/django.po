@@ -141622,3 +141622,583 @@ msgstr "Globus und Welt"
 msgctxt "labs.science_room"
 msgid "Qlobusu fırladın, koordinatla yer tapın, iki şəhər arasında ən qısa yolu çəkin və saat qurşaqlarını hesablayın."
 msgstr "Drehen Sie den Globus, finden Sie Orte über Koordinaten, zeichnen Sie den kürzesten Weg zwischen zwei Städten und berechnen Sie Zeitzonen."
+
+msgctxt "labs.science_room"
+msgid "Ehtiyat xətlər: dövrə, STP və qəza sınağı"
+msgstr "Redundante Verbindungen: Schleife, STP und Ausfalltest"
+
+msgctxt "labs.science_room"
+msgid "Yayım fırtınasını kabeli çıxarmadan dayandırın, filialın ehtiyat xəttini qurun, sonra əsas xətti kəsib şəbəkənin işlədiyini sübut edin."
+msgstr "Stoppen Sie einen Broadcast-Sturm, ohne das Kabel zu ziehen, richten Sie die Reserveleitung der Filiale ein, trennen Sie dann die Hauptleitung und weisen Sie nach, dass das Netz läuft."
+
+msgctxt "labs.science_room"
+msgid "Təhlükəsizlik insidenti: jurnaldan hesabata"
+msgstr "Sicherheitsvorfall: vom Protokoll zum Bericht"
+
+msgctxt "labs.science_room"
+msgid "Gecə serverə kim girib? Jurnalda izi tapın, yolu bağlayın, yad hesabı silin, saytı təmiz nüsxədən bərpa edin və hesabat yazın."
+msgstr "Wer war nachts auf dem Server? Finden Sie die Spur im Protokoll, schließen Sie den Zugang, löschen Sie das fremde Konto, stellen Sie die Website aus einer sauberen Sicherung wieder her und schreiben Sie einen Bericht."
+
+msgctxt "labs.science_room"
+msgid "Ünvan planı: VLSM ilə bölgü"
+msgstr "Adressplan: Aufteilung mit VLSM"
+
+msgctxt "labs.science_room"
+msgid "Bir ünvan blokunu şəbəkələrə ehtiyaca görə bölün, iki binada qurun və köhnə planı pozmadan yeni kabinetə yer tapın."
+msgstr "Teilen Sie einen Adressblock bedarfsgerecht in Netze auf, richten Sie diese in zwei Gebäuden ein und finden Sie Platz für ein neues Büro, ohne den alten Plan zu stören."
+
+msgctxt "labs.science_room"
+msgid "Adsız iştirakçı"
+msgstr "Teilnehmer ohne Namen"
+
+msgctxt "labs.science_room"
+msgid "Ləqəb 3–20 işarə olmalıdır."
+msgstr "Ein Spitzname muss 3–20 Zeichen lang sein."
+
+msgctxt "labs.science_room"
+msgid "Ləqəbdə yalnız hərf, rəqəm, boşluq, nöqtə, defis və alt xətt ola bilər."
+msgstr "Ein Spitzname darf nur Buchstaben, Ziffern, Leerzeichen, Punkte, Binde- und Unterstriche enthalten."
+
+msgctxt "labs.science_room"
+msgid "Bu ləqəb rəsmi şəxsi xatırladır. Başqasını seçin."
+msgstr "Dieser Spitzname klingt nach einer offiziellen Funktion. Wählen Sie einen anderen."
+
+msgctxt "labs.science_room"
+msgid "Yarışda yalnız tələbələr iştirak edir."
+msgstr "Am Wettbewerb nehmen nur Studierende teil."
+
+msgctxt "labs.science_room"
+msgid "Reytinqdə necə görünmək istədiyinizi seçin."
+msgstr "Wählen Sie, wie Sie in der Rangliste erscheinen möchten."
+
+msgctxt "labs.science_room"
+msgid "Ləqəbi sıfırlamaq icazəniz yoxdur."
+msgstr "Sie dürfen Spitznamen nicht zurücksetzen."
+
+msgctxt "labs.science_room"
+msgid "Bu ləqəb tutulub. Başqasını seçin."
+msgstr "Dieser Spitzname ist vergeben. Wählen Sie einen anderen."
+
+msgctxt "labs.science_room"
+msgid "Belə ləqəb yoxdur."
+msgstr "Diesen Spitznamen gibt es nicht."
+
+msgctxt "labs.science_room"
+msgid "Yarışdakı ləqəbiniz silindi"
+msgstr "Ihr Spitzname im Wettbewerb wurde entfernt"
+
+msgctxt "labs.science_room"
+msgid "Laboratoriya yarışında seçdiyiniz ləqəb uyğun sayılmadı. Yeni ləqəb seçin."
+msgstr "Ihr Spitzname im Laborwettbewerb wurde als unpassend eingestuft. Bitte wählen Sie einen neuen."
+
+msgctxt "labs.science_room"
+msgid "Viktorinada yalnız tələbələr iştirak edir."
+msgstr "Am Quiz nehmen nur Studierende teil."
+
+msgctxt "labs.science_room"
+msgid "Viktorina başlanmayıb."
+msgstr "Das Quiz wurde noch nicht gestartet."
+
+msgctxt "labs.science_room"
+msgid "Bu suala artıq cavab vermisiniz."
+msgstr "Sie haben diese Frage bereits beantwortet."
+
+msgctxt "labs.science_room"
+msgid "Variantlardan birini seçin."
+msgstr "Wählen Sie eine der Antworten."
+
+msgctxt "labs.science_room"
+msgid "Laboratoriya yarışı"
+msgstr "Laborwettbewerb"
+
+msgctxt "labs.science_room"
+msgid "Bu, oyundur: xallar qiymətə və davamiyyətə təsir etmir."
+msgstr "Das ist ein Spiel: Punkte beeinflussen weder Noten noch Anwesenheit."
+
+msgctxt "labs.science_room"
+msgid "Bağla"
+msgstr "Schließen"
+
+msgctxt "labs.science_room"
+msgid "Məlumat yüklənmədi. Bir az sonra yenidən yoxlayın."
+msgstr "Die Daten wurden nicht geladen. Versuchen Sie es gleich noch einmal."
+
+msgctxt "labs.science_room"
+msgid "Yenidən yoxla"
+msgstr "Erneut versuchen"
+
+msgctxt "labs.science_room"
+msgid "Yüklənir…"
+msgstr "Wird geladen…"
+
+msgctxt "labs.science_room"
+msgid "{n} xal"
+msgstr "{n} Punkte"
+
+msgctxt "labs.science_room"
+msgid "Reytinq"
+msgstr "Rangliste"
+
+msgctxt "labs.science_room"
+msgid "Viktorina"
+msgstr "Quiz"
+
+msgctxt "labs.science_room"
+msgid "Statistikam"
+msgstr "Meine Statistik"
+
+msgctxt "labs.science_room"
+msgid "İlk tapanlar"
+msgstr "Die Ersten"
+
+msgctxt "labs.science_room"
+msgid "Yekunlar"
+msgstr "Übersicht"
+
+msgctxt "labs.science_room"
+msgid "Xalım"
+msgstr "Meine Punkte"
+
+msgctxt "labs.science_room"
+msgid "Bu həftə: {n} xal"
+msgstr "Diese Woche: {n} Punkte"
+
+msgctxt "labs.science_room"
+msgid "yeriniz: {n}"
+msgstr "Ihr Platz: {n}"
+
+msgctxt "labs.science_room"
+msgid "İlk tapşırığı bitirin — 10 xal sizindir."
+msgstr "Lösen Sie die erste Aufgabe und erhalten Sie 10 Punkte."
+
+msgctxt "labs.science_room"
+msgid "Günün viktorinası"
+msgstr "Quiz des Tages"
+
+msgctxt "labs.science_room"
+msgid "10 sual, 100 xala qədər"
+msgstr "10 Fragen, bis zu 100 Punkte"
+
+msgctxt "labs.science_room"
+msgid "{done}/{total} suala cavab vermisiniz"
+msgstr "{done} von {total} beantwortet"
+
+msgctxt "labs.science_room"
+msgid "{correct}/{total} düzgün, {points} xal"
+msgstr "{correct}/{total} richtig, {points} Punkte"
+
+msgctxt "labs.science_room"
+msgid "Başla"
+msgstr "Starten"
+
+msgctxt "labs.science_room"
+msgid "Cavablara bax"
+msgstr "Antworten ansehen"
+
+msgctxt "labs.science_room"
+msgid "Həftənin liderləri"
+msgstr "Beste der Woche"
+
+msgctxt "labs.science_room"
+msgid "Bu həftə hələ heç kim yoxdur. Birinci siz olun."
+msgstr "Diese Woche ist noch niemand dabei. Machen Sie den Anfang."
+
+msgctxt "labs.science_room"
+msgid "Dövr"
+msgstr "Zeitraum"
+
+msgctxt "labs.science_room"
+msgid "Bu həftə"
+msgstr "Diese Woche"
+
+msgctxt "labs.science_room"
+msgid "Bu ay"
+msgstr "Dieser Monat"
+
+msgctxt "labs.science_room"
+msgid "Bütün dövr"
+msgstr "Gesamt"
+
+msgctxt "labs.science_room"
+msgid "Kimlər arasında"
+msgstr "Unter wem"
+
+msgctxt "labs.science_room"
+msgid "Universitet"
+msgstr "Universität"
+
+msgctxt "labs.science_room"
+msgid "Fakültəm"
+msgstr "Meine Fakultät"
+
+msgctxt "labs.science_room"
+msgid "Qrupum"
+msgstr "Meine Gruppe"
+
+msgctxt "labs.science_room"
+msgid "Otaq"
+msgstr "Raum"
+
+msgctxt "labs.science_room"
+msgid "Bütün otaqlar"
+msgstr "Alle Räume"
+
+msgctxt "labs.science_room"
+msgid "Yer"
+msgstr "Platz"
+
+msgctxt "labs.science_room"
+msgid "Tələbə"
+msgstr "Studierende"
+
+msgctxt "labs.science_room"
+msgid "Xal"
+msgstr "Punkte"
+
+msgctxt "labs.science_room"
+msgid "Siz"
+msgstr "Sie"
+
+msgctxt "labs.science_room"
+msgid "{n} yer irəli"
+msgstr "{n} Plätze vor"
+
+msgctxt "labs.science_room"
+msgid "{n} yer geri"
+msgstr "{n} Plätze zurück"
+
+msgctxt "labs.science_room"
+msgid "Burada hələ heç kim yoxdur."
+msgstr "Hier ist noch niemand."
+
+msgctxt "labs.science_room"
+msgid "İştirakçı: {n}"
+msgstr "Teilnehmende: {n}"
+
+msgctxt "labs.science_room"
+msgid "Növbəti yerə {n} xal qalıb"
+msgstr "Noch {n} Punkte bis zum nächsten Platz"
+
+msgctxt "labs.science_room"
+msgid "Hazırda birincisiniz"
+msgstr "Sie liegen derzeit vorn"
+
+msgctxt "labs.science_room"
+msgid "Bu bölmədə hələ xalınız yoxdur"
+msgstr "Hier haben Sie noch keine Punkte"
+
+msgctxt "labs.science_room"
+msgid "Siyahıda görünmürsünüz"
+msgstr "Sie erscheinen nicht in der Liste"
+
+msgctxt "labs.science_room"
+msgid "Qoşulsanız, yeriniz: {n}"
+msgstr "Wenn Sie mitmachen, Ihr Platz: {n}"
+
+msgctxt "labs.science_room"
+msgid "Ləqəbi sil"
+msgstr "Spitznamen entfernen"
+
+msgctxt "labs.science_room"
+msgid "Silinsin?"
+msgstr "Entfernen?"
+
+msgctxt "labs.science_room"
+msgid "Yarışa qoşul"
+msgstr "Mitmachen"
+
+msgctxt "labs.science_room"
+msgid "Qoşulsanız, seçdiyiniz ad, qrupunuz və xalınız universitetdə laboratoriyaya daxil olan hər kəsə görünür. İstədiyiniz vaxt çıxa bilərsiniz."
+msgstr "Wenn Sie mitmachen, sehen alle an der Universität, die das Labor öffnen, Ihren gewählten Namen, Ihre Gruppe und Ihre Punkte. Sie können jederzeit aussteigen."
+
+msgctxt "labs.science_room"
+msgid "Necə görünmək istəyirsiniz?"
+msgstr "Wie möchten Sie erscheinen?"
+
+msgctxt "labs.science_room"
+msgid "Adımla"
+msgstr "Mit Namen"
+
+msgctxt "labs.science_room"
+msgid "Ləqəblə"
+msgstr "Mit Spitznamen"
+
+msgctxt "labs.science_room"
+msgid "Ləqəb"
+msgstr "Spitzname"
+
+msgctxt "labs.science_room"
+msgid "3–20 işarə: hərf, rəqəm, boşluq. Qrupunuz yenə görünür."
+msgstr "3–20 Zeichen: Buchstaben, Ziffern, Leerzeichen. Ihre Gruppe bleibt sichtbar."
+
+msgctxt "labs.science_room"
+msgid "Yadda saxla"
+msgstr "Speichern"
+
+msgctxt "labs.science_room"
+msgid "Görünüşü dəyiş"
+msgstr "Anzeige ändern"
+
+msgctxt "labs.science_room"
+msgid "Yarışdan çıx"
+msgstr "Aussteigen"
+
+msgctxt "labs.science_room"
+msgid "Adınız siyahılardan silinsin?"
+msgstr "Ihren Namen aus den Listen entfernen?"
+
+msgctxt "labs.science_room"
+msgid "Yarışa qoşuldunuz"
+msgstr "Sie machen mit"
+
+msgctxt "labs.science_room"
+msgid "Yarışdan çıxdınız. Xallarınız qalır."
+msgstr "Sie sind ausgestiegen. Ihre Punkte bleiben erhalten."
+
+msgctxt "labs.science_room"
+msgid "Ləğv et"
+msgstr "Abbrechen"
+
+msgctxt "labs.science_room"
+msgid "Hər suala bir cavab, gündə bir cəhd. Düzgün cavab 6 xaldır, tez cavab 10-a qədər artırır."
+msgstr "Eine Antwort pro Frage, ein Versuch pro Tag. Richtig: 6 Punkte, schnell: bis zu 10."
+
+msgctxt "labs.science_room"
+msgid "Sual {n}/{total}"
+msgstr "Frage {n}/{total}"
+
+msgctxt "labs.science_room"
+msgid "Tez cavab: +{n}"
+msgstr "Schnelle Antwort: +{n}"
+
+msgctxt "labs.science_room"
+msgid "Tələsməyin, düzgün cavab yenə 6 xaldır"
+msgstr "Keine Eile, richtig bringt weiterhin 6 Punkte"
+
+msgctxt "labs.science_room"
+msgid "Düzgündür"
+msgstr "Richtig"
+
+msgctxt "labs.science_room"
+msgid "Düzgün deyil"
+msgstr "Falsch"
+
+msgctxt "labs.science_room"
+msgid "Düzgün cavab"
+msgstr "Richtige Antwort"
+
+msgctxt "labs.science_room"
+msgid "Sizin cavabınız"
+msgstr "Ihre Antwort"
+
+msgctxt "labs.science_room"
+msgid "Növbəti sual"
+msgstr "Nächste Frage"
+
+msgctxt "labs.science_room"
+msgid "Nəticəyə bax"
+msgstr "Ergebnis ansehen"
+
+msgctxt "labs.science_room"
+msgid "Yeni suallar sabah açılır."
+msgstr "Neue Fragen gibt es morgen."
+
+msgctxt "labs.science_room"
+msgid "Klaviatura ilə: 1–4"
+msgstr "Tastatur: 1–4"
+
+msgctxt "labs.science_room"
+msgid "Son 28 günün xalları"
+msgstr "Punkte der letzten 28 Tage"
+
+msgctxt "labs.science_room"
+msgid "Ardıcıl gün"
+msgstr "Tage in Folge"
+
+msgctxt "labs.science_room"
+msgid "ən uzun: {n}"
+msgstr "längste Serie: {n}"
+
+msgctxt "labs.science_room"
+msgid "Bitmiş təcrübə"
+msgstr "Fertige Versuche"
+
+msgctxt "labs.science_room"
+msgid "tapşırıq: {n}"
+msgstr "Aufgaben: {n}"
+
+msgctxt "labs.science_room"
+msgid "Viktorina dəqiqliyi"
+msgstr "Quiz-Trefferquote"
+
+msgctxt "labs.science_room"
+msgid "viktorina: {n}"
+msgstr "Quizze: {n}"
+
+msgctxt "labs.science_room"
+msgid "Ümumi xal"
+msgstr "Punkte gesamt"
+
+msgctxt "labs.science_room"
+msgid "Otaqlar üzrə"
+msgstr "Nach Räumen"
+
+msgctxt "labs.science_room"
+msgid "Nişanlar"
+msgstr "Abzeichen"
+
+msgctxt "labs.science_room"
+msgid "qazanılıb"
+msgstr "erhalten"
+
+msgctxt "labs.science_room"
+msgid "İlk addım: bir tapşırıq"
+msgstr "Erster Schritt: eine Aufgabe"
+
+msgctxt "labs.science_room"
+msgid "İlk təcrübə bitdi"
+msgstr "Erster Versuch fertig"
+
+msgctxt "labs.science_room"
+msgid "On təcrübə"
+msgstr "Zehn Versuche"
+
+msgctxt "labs.science_room"
+msgid "Beş otaqda tapşırıq"
+msgstr "Aufgaben in fünf Räumen"
+
+msgctxt "labs.science_room"
+msgid "Bütöv bir otaq"
+msgstr "Ein ganzer Raum"
+
+msgctxt "labs.science_room"
+msgid "Birinci tapan"
+msgstr "Als Erste fertig"
+
+msgctxt "labs.science_room"
+msgid "Beş dəfə ilk üçlükdə"
+msgstr "Fünfmal unter den ersten drei"
+
+msgctxt "labs.science_room"
+msgid "Yeddi gün ardıcıl"
+msgstr "Sieben Tage in Folge"
+
+msgctxt "labs.science_room"
+msgid "On viktorina"
+msgstr "Zehn Quizze"
+
+msgctxt "labs.science_room"
+msgid "Səhvsiz viktorina"
+msgstr "Fehlerfreies Quiz"
+
+msgctxt "labs.science_room"
+msgid "Üç CTF bölməsi"
+msgstr "Drei CTF-Bereiche"
+
+msgctxt "labs.science_room"
+msgid "Min xal"
+msgstr "Tausend Punkte"
+
+msgctxt "labs.science_room"
+msgid "Təcrübəni ilk bitirən üç tələbəyə əlavə xal: +50, +30, +20. Həddən artıq tez bitirilən iş sayılmır."
+msgstr "Die ersten drei, die einen Versuch abschließen, erhalten Zusatzpunkte: +50, +30, +20. Unglaubwürdig schnelle Abschlüsse zählen nicht."
+
+msgctxt "labs.science_room"
+msgid "Hələ heç bir təcrübədə ilk tapan yoxdur."
+msgstr "Noch hat kein Versuch einen Ersten."
+
+msgctxt "labs.science_room"
+msgid "İlk üç yer hələ boşdur: birinciyə +50 xal"
+msgstr "Die ersten drei Plätze sind noch frei: +50 Punkte für den ersten"
+
+msgctxt "labs.science_room"
+msgid "boş yer: {n}"
+msgstr "freie Plätze: {n}"
+
+msgctxt "labs.science_room"
+msgid "yerlər tutulub, adlar gizlidir"
+msgstr "Plätze vergeben, Namen verborgen"
+
+msgctxt "labs.science_room"
+msgid "Xal toplayan"
+msgstr "Sammeln Punkte"
+
+msgctxt "labs.science_room"
+msgid "Reytinqə qoşulan"
+msgstr "In der Rangliste"
+
+msgctxt "labs.science_room"
+msgid "Son 7 gündə aktiv"
+msgstr "Aktiv in den letzten 7 Tagen"
+
+msgctxt "labs.science_room"
+msgid "Son 7 gündə viktorina"
+msgstr "Quizze in den letzten 7 Tagen"
+
+msgctxt "labs.science_room"
+msgid "Ən çox işlənən təcrübələr"
+msgstr "Meistgenutzte Versuche"
+
+msgctxt "labs.science_room"
+msgid "Təcrübə"
+msgstr "Versuch"
+
+msgctxt "labs.science_room"
+msgid "Bitirib"
+msgstr "Abgeschlossen"
+
+msgctxt "labs.science_room"
+msgid "Yalnız saylar göstərilir, ad yoxdur."
+msgstr "Es werden nur Zahlen gezeigt, keine Namen."
+
+msgctxt "labs.science_room"
+msgid "+{n} xal"
+msgstr "+{n} Punkte"
+
+msgctxt "labs.science_room"
+msgid "Təcrübə tam bitdi"
+msgstr "Versuch vollständig abgeschlossen"
+
+msgctxt "labs.science_room"
+msgid "Bu təcrübəni universitetdə birinci siz bitirdiniz"
+msgstr "Sie haben diesen Versuch als Erste der Universität abgeschlossen"
+
+msgctxt "labs.science_room"
+msgid "Bu təcrübəni ikinci bitirən sizsiniz"
+msgstr "Sie haben diesen Versuch als Zweite abgeschlossen"
+
+msgctxt "labs.science_room"
+msgid "Bu təcrübəni üçüncü bitirən sizsiniz"
+msgstr "Sie haben diesen Versuch als Dritte abgeschlossen"
+
+msgctxt "labs.science_room"
+msgid "Şəxsi statistika yalnız tələbələrdədir."
+msgstr "Persönliche Statistik gibt es nur für Studierende."
+
+msgctxt "labs.science_room"
+msgid "Bu yekunlara baxmaq icazəniz yoxdur."
+msgstr "Sie dürfen diese Übersicht nicht ansehen."
+
+msgctxt "labs.science_room"
+msgid "Yarış hazırda söndürülüb."
+msgstr "Der Wettbewerb ist derzeit ausgeschaltet."
+
+msgctxt "labs.science_room"
+msgid "Yarış üçün universitet seçilməyib."
+msgstr "Für den Wettbewerb ist keine Universität ausgewählt."
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriyada tələbə yarışı"
+msgstr "Studierendenwettbewerb im Labor"
+
+msgctxt "core.runtime_settings"
+msgid "Tapşırıqlara xal, «Günün viktorinası» və reytinq. Bu, oyundur, qiymətə təsir etmir. Söndürüləndə yarış heç kimdə görünmür və xal yazılmır; təcrübələr əvvəlki kimi işləyir, yığılmış xallar qalır."
+msgstr "Punkte für Aufgaben, Quiz des Tages und Rangliste. Es ist ein Spiel und beeinflusst keine Noten. Ausgeschaltet ist der Wettbewerb für niemanden sichtbar und es werden keine Punkte vergeben; die Versuche laufen wie bisher, gesammelte Punkte bleiben."
+
+msgctxt "labs.science_room"
+msgid "Ehtiyat nüsxə: 3-2-1 qaydası və bərpa təlimi"
+msgstr "Datensicherung: 3-2-1-Regel und Wiederherstellungsübung"
+
+msgctxt "labs.science_room"
+msgid "Xarab diski dəyişin, pozulmuş faylı qaytarın, arxivi iki ayrı yerə köçürün və bərpanı sınaqdan keçirin."
+msgstr "Tauschen Sie die defekte Festplatte, holen Sie eine beschädigte Datei zurück, kopieren Sie das Archiv an zwei getrennte Orte und testen Sie die Wiederherstellung."

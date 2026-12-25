@@ -363,3 +363,8 @@ __all__ += ["result_analytics", "result_analytics_common"]
 from . import load_row_journal_retire  # noqa: E402,F401
 
 __all__.append("load_row_journal_retire")
+
+# Laboratoriya yarışı (2026-12-25): tələbənin aktiv akademik qrupu.
+from .student_group_read import active_student_group  # noqa: E402,F401
+
+__all__.append("active_student_group")

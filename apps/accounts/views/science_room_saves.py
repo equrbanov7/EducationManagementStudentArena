@@ -30,6 +30,7 @@ from django.utils.translation import pgettext
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.labs.models import SCIENCE_EXPERIMENTS, SCIENCE_SAVE_MAX_BYTES, SCIENCE_SAVE_MAX_PER_USER, ScienceRoomSave
+from apps.labs.public import race
 
 from ._helpers.rbac import _role_capabilities
 
@@ -101,6 +102,12 @@ def profile_section_allowed(user) -> bool:
     return "science-room" in capabilities.get("allowed_sections", ())
 
 
+def race_award(request, experiment: str, tasks=()) -> dict:
+    """Yarış xalı (``{"race": …}`` və ya boş) — iş artıq saxlanıb, yarışın xətası cavabı dəyişmir."""
+    earned = race.record(request.user, getattr(request, "organization", None), experiment, tasks)
+    return {"race": earned} if earned else {}
+
+
 def _section_denied(request) -> JsonResponse | None:
     """API bölmənin görünürlüyü ilə qapanır (sidebar qaydası); nəticə 5 dəq keşlənir,
     çünki avtomatik saxlama bir neçə saniyədən bir gəlir."""
@@ -144,6 +151,8 @@ def science_saves(request):
         )
         autosave = None
         if experiment:
+            if not getattr(request, "is_view_as", False):
+                race.mark_open(request.user, getattr(request, "organization", None), experiment)
             auto = next((s for s in saves if s.is_autosave), None)
             if auto is not None:
                 autosave = _detail(ScienceRoomSave.objects.get(pk=auto.pk))
@@ -180,7 +189,8 @@ def science_saves(request):
             if not _created:
                 save.state = state
                 save.save(update_fields=["state", "updated_at"])
-        return JsonResponse({"success": True, "save": _summary(save)})
+        earned = race_award(request, experiment, state.get("tasks"))
+        return JsonResponse({"success": True, "save": _summary(save), **earned})
 
     title = _clean_title(data.get("title"))
     if not title:

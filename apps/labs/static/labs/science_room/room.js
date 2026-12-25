@@ -24,6 +24,7 @@ async function api(url, {method = "GET", data, keepalive = false} = {}) {
     let payload = null;
     try { payload = await res.json(); } catch { payload = null; }
     if (!res.ok) { const err = new Error(payload?.message || res.statusText); err.status = res.status; err.payload = payload; throw err; }
+    if (payload?.race) document.dispatchEvent(new window.CustomEvent("lab:race", {detail: payload.race}));   // qazanılan xal → race/app.js
     return payload;
 }
 
@@ -121,6 +122,12 @@ export function setupRoom(root) {
         closeExport();
         cur = null;
         renderTasks();
+        announceLab("");
+    }
+    /** Açıq təcrübə (və ya boş) — yarış «ilk tapanlar» sətrini bununla yeniləyir. */
+    function announceLab(id) {
+        work.dataset.experiment = id;
+        root.dispatchEvent(new window.CustomEvent("lab:open", {detail: {experiment: id}}));
     }
 
     async function open(card, {saved, restoredFrom} = {}) {
@@ -185,9 +192,10 @@ export function setupRoom(root) {
             };
             const tasks = Array.isArray(meta.tasks) ? meta.tasks.filter(x => x && x.id && x.text) : [];
             const known = new Set(tasks.map(x => x.id));
-            cur = {id, meta, card, stage, ctx, inst: null, tasks, done: new Set((state?.tasks || []).filter(x => known.has(x)))};
+            cur = {id, meta, card, stage, ctx, inst: null, tasks, done: new Set((Array.isArray(state?.tasks) ? state.tasks : []).filter(x => known.has(x)))};
             ctx.complete = (taskId, options) => complete(taskId, options);
             renderTasks();
+            announceLab(id);
             cur.inst = meta.mount(ctx) || {};
             dirty = false;
             feedback.textContent = "";
