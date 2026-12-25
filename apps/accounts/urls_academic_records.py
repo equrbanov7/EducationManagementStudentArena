@@ -17,6 +17,11 @@ academic_records_urlpatterns = [
         name="records_student_download",
     ),
     path(
+        "profile/academic-records/student/<int:student_id>/cehdler/",
+        academic_records_page_views.student_exam_attempts,
+        name="records_student_history",
+    ),
+    path(
         "profile/academic-records/student/<int:student_id>/duzelt/",
         academic_records_page_views.student_result_correct,
         name="records_student_correct",

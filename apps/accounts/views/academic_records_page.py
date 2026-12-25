@@ -55,9 +55,6 @@ def student_results_page(request, student_id):
     organization, student = _student_or_404(request, student_id)
     can_correct = not _view_as(request) and records_correction.can_correct(request.user, organization)
     page = student_results.build_student_results(student=student, organization=organization, can_correct=can_correct)
-    from apps.appeals.public import student_exam_history
-
-    page["exam_history"] = student_exam_history(student=student, organization=organization)
     return render(
         request,
         "accounts/academic_records/student_page.html",
@@ -70,6 +67,18 @@ def student_results_page(request, student_id):
             "document_accept": records_correction.DOCUMENT_ACCEPT,
         },
     )
+
+
+@never_cache
+@login_required
+@require_GET
+def student_exam_attempts(request, student_id):
+    """Səhifənin «İmtahan cəhdləri və apellyasiyalar» hissəsi — əsas nəticələr onu gözləməsin deyə ayrıca."""
+    from apps.appeals.public import student_exam_history
+
+    organization, student = _student_or_404(request, student_id)
+    history = student_exam_history(student=student, organization=organization)
+    return render(request, "accounts/academic_records/_exam_history.html", {"exam_history": history})
 
 
 def _file(rows, name) -> HttpResponse:

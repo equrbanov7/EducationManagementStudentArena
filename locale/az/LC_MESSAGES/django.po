@@ -138642,3 +138642,7 @@ msgstr "Sorğu cavabları hələ göndərilməyib. Səhifəni bağlamayın, inte
 msgctxt "core.net_guard"
 msgid "Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin."
 msgstr "Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin."
+
+msgctxt "accounts.student_results"
+msgid "İmtahan cəhdləri yüklənmədi. Səhifəni yeniləyin."
+msgstr "İmtahan cəhdləri yüklənmədi. Səhifəni yeniləyin."

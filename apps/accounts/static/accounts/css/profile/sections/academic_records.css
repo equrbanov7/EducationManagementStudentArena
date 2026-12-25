@@ -90,6 +90,8 @@
 
 .acr-filters__actions {
     display: flex;
+    flex-wrap: wrap;
+    gap: var(--ems-sp-2);
     align-items: end;
     justify-content: flex-start;
 }

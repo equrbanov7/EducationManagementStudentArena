@@ -169,6 +169,12 @@ CONTEXTS = {
         ),
     },
     "accounts.student_results": {
+        "İmtahan cəhdləri yüklənmədi. Səhifəni yeniləyin.": (
+            "Exam attempts could not be loaded. Reload the page.",
+            "Не удалось загрузить попытки экзаменов. Обновите страницу.",
+            "Sınav denemeleri yüklenemedi. Sayfayı yenileyin.",
+            "Die Prüfungsversuche konnten nicht geladen werden. Laden Sie die Seite neu.",
+        ),
         "Balı düzəlt": ("Correct the score", "Исправить балл", "Puanı düzelt", "Punktzahl korrigieren"),
         "Çıxış (imtahan)": ("Exam", "Экзамен", "Sınav", "Prüfung"),
         "Balı seçin": ("Select the score", "Выберите балл", "Puanı seçin", "Punktzahl auswählen"),

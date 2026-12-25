@@ -139529,3 +139529,7 @@ msgstr "Survey answers have not been sent yet. Do not close the page; continue w
 msgctxt "core.net_guard"
 msgid "Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin."
 msgstr "Files and documents are not being uploaded. Do not close the page; upload again when the internet is back."
+
+msgctxt "accounts.student_results"
+msgid "İmtahan cəhdləri yüklənmədi. Səhifəni yeniləyin."
+msgstr "Exam attempts could not be loaded. Reload the page."

@@ -139751,3 +139751,7 @@ msgstr "Ответы на опрос ещё не отправлены. Не за
 msgctxt "core.net_guard"
 msgid "Fayl və sənədlər yüklənmir. Səhifəni bağlamayın, internet qayıdanda yenidən yükləyin."
 msgstr "Файлы и документы не загружаются. Не закрывайте страницу, загрузите снова, когда интернет вернётся."
+
+msgctxt "accounts.student_results"
+msgid "İmtahan cəhdləri yüklənmədi. Səhifəni yeniləyin."
+msgstr "Не удалось загрузить попытки экзаменов. Обновите страницу."
