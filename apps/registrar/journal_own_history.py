@@ -40,10 +40,30 @@ def recorded_lessons(user):
     )
 
 
-def offering_ids(user, organization):
+def offering_ids(user, organization) -> list:
+    """Journals holding :func:`recorded_lessons` of ``user`` — evaluated here, from the user's own rows outwards.
+
+    As a sub-query the planner could walk EVERY lesson of the organization and probe its marks one by one (live
+    2026-12-25: 4.5 s on the cabinet home page). Three index-driven reads (instructor / created_by / entered_by)
+    give the same set, and the caller gets plain ids. Keep the conditions in step with :func:`recorded_lessons`.
+    """
     if not eligible(user, organization):
-        return Lesson.objects.none().values("offering_id")
-    return recorded_lessons(user).filter(organization=organization).values("offering_id")
+        return []
+    today = timezone.localdate()
+    lessons = Lesson.objects.filter(organization=organization, date__lte=today)
+    marks = LessonMark.objects.filter(
+        organization=organization, entered_by=user, lesson__organization=organization, lesson__date__lte=today
+    )
+    found = (
+        lessons.filter(instructor=user, auto_passive=False)
+        .order_by()
+        .values_list("offering_id")
+        .union(
+            lessons.filter(created_by=user).order_by().values_list("offering_id"),
+            marks.order_by().values_list("lesson__offering_id"),
+        )
+    )
+    return [pk for (pk,) in found]
 
 
 def can_view_teacher_part(request, offering) -> bool:

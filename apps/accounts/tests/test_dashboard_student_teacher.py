@@ -52,9 +52,11 @@ from core.rls import bypass_rls
 
 User = get_user_model()
 
-#: Sabit büdcə: tələbə ≤14; müəllim ≤24 (ortaq cari-yük/tarixçə proyeksiyası +6).
+#: Sabit büdcə: tələbə ≤14; müəllim ≤25 (ortaq cari-yük/tarixçə proyeksiyası +6).
 STUDENT_QUERY_BUDGET = 14
-TEACHER_QUERY_BUDGET = 24
+# 2026-12-25: +1 — öz qeydi olan jurnalların id-ləri ayrıca, indekslə oxunur (journal_own_history.offering_ids;
+# əvvəl alt-sorğu canlıda bütün dərsləri gəzirdi, səhifə 6,6 s açılırdı). Say jurnal sayı ilə artmır.
+TEACHER_QUERY_BUDGET = 25
 
 #: `student_many`-nin fənləri: (qayıb saatı, dərs saatı) → 25% limitlə status.
 SUBJECT_PLAN = (
