@@ -237,9 +237,36 @@
                 C.refreshOrig(select, entry.v, entry.seen);
                 C.forgetSent(select);
                 auto.state(select.closest(FORM)).saved.set(select, select.value);
+            } else if (C.value(select) === C.orig(select).value && shown(select, entry, auto)) {
+                return; // xana bu səhifədə toxunulmayıb — seyfin çatdırdığı qeyd ekrana da gəldi
             } else C.rememberSent(select, entry.v);
         });
     });
+
+    // Seyf qeydi jurnala çatdırıb, ekranda isə hələ bazanın əvvəlki dəyəri durur (qeyd xanaya qoyula bilməmişdi).
+    // Ekran çatdırılan dəyərə çəkilir: köhnə dəyər «müəllimin yeni seçimi» kimi geri göndərilməsin (QA 2026-12-25).
+    function shown(select, entry, auto) {
+        var target = C.selectValue(select, entry.v);
+        var known = Array.prototype.some.call(select.options, function (option) {
+            return option.value === target;
+        });
+        if (!known) return false;
+        var st = auto.state(select.closest(FORM));
+        select.value = target;
+        st.saved.set(select, target);
+        placing = true;
+        try {
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+        } finally {
+            placing = false;
+        }
+        C.refreshOrig(select, entry.v, entry.seen);
+        C.forgetSent(select);
+        st.saved.set(select, select.value);
+        st.refused.delete(select);
+        C.cell(select).classList.remove("jd-cell--conflict");
+        return true;
+    }
 
     function age(form, select) {
         var store = safe();

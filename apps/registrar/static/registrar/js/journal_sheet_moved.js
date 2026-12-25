@@ -61,7 +61,6 @@
     // Göndərilməmiş forma və ya açıq pəncərə — avtomatik yenilənmə onu silməsin (müəllim düyməni özü basır).
     function busy() {
         if (dirty() || !kept()) return true; // seyf işləmirsə brauzer çıxışda soruşacaq — müəllim düyməni özü basır
-        if (document.documentElement.classList.contains("ems-modal-open")) return true;
         return Array.prototype.some.call(document.querySelectorAll(".jd-modal, [aria-modal='true'], dialog[open]"), function (el) {
             return !el.closest("[hidden]") && !el.closest("[data-jd-sheet-moved], .jd-idle");
         });
