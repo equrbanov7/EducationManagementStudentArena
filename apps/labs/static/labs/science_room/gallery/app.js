@@ -36,15 +36,22 @@ export function mountGallery(ctx) {
     const huntBtn = el("button.gx-btn", {onclick: () => { if (hunt.on) hunt.end(); else { stopTour(); hide(); help.hidden = true; hunt.begin(); } }, "aria-pressed": "false", title: "Gizli buta: ipucunu oxuyun, əsəri tanıyın, yanındakı butanı tapın"}, "Gizli buta");
     const moreBtn = el("button.gx-btn", {onclick: () => extras.openHall(), hidden: true});
     const openBtn = el("button.gx-btn.is-primary", {onclick: approveHall, hidden: true}, "Zalı təsdiqlə");
-    const bar = el("header.gx-bar", {}, hallBtn, mode.node, el("span.gx-gap"), huntBtn, moreBtn, linkBtn, copyBtn, checkBtn, editBtn, addBtn, openBtn);
+    const toolsBtn = el("button.gx-btn.gx-tools-toggle", {"aria-expanded": "false", onclick: () => toolsBtn.setAttribute("aria-expanded", String(root.classList.toggle("show-tools")))}, "Seçimlər");
+    const bar = el("header.gx-bar", {}, hallBtn, toolsBtn, mode.node, el("span.gx-gap"), huntBtn, moreBtn, linkBtn, copyBtn, checkBtn, editBtn, addBtn, openBtn);
     const tabs = TABS.map(id => el("button.gx-tab", {onclick: () => { if (hall.id !== id) openHall(id); }}, BUILTIN[id].hall.title));
     bar.append(el("nav.gx-tabs", {"aria-label": "Sərgi zalları"}, ...tabs, el("button.gx-tab", {onclick: openHalls}, "Bütün zallar")));
     const stage = el("div.gx-stage"), tip = el("span.gx-tip", {hidden: true, "aria-hidden": "true"}, "Yaxından bax");
     const track = el("input.gx-track", {type: "range", min: 0, max: 100, step: 0.5, value: 0, "aria-label": "Zalda yer", oninput: () => scene?.goTo(track.value / 100)});
     const prev = el("button.gx-round", {"aria-label": "Əvvəlki əsər", onclick: () => go(-1)}, "‹"), next = el("button.gx-round", {"aria-label": "Növbəti əsər", onclick: () => go(1)}, "›");
-    const help = el("p.gx-help", {}, window.matchMedia?.("(pointer: coarse)").matches ? "Gəzmək üçün sürüşdürün, yaxınlaşmaq üçün əsərə toxunun." : "Gəzmək üçün sürüşdürün və ya ↑ ↓ basılı saxlayın. Əsərə yaxınlaşmaq üçün üstünə basın.");
+    const help = el("p.gx-help", {}, window.matchMedia?.("(pointer: coarse)").matches ? "«İrəli» düyməsini basılı saxlayın. Ətrafa baxmaq üçün yana sürüşdürün, yaxınlaşmaq üçün əsərə toxunun." : "Gəzmək üçün sürüşdürün və ya ↑ ↓ basılı saxlayın. Əsərə yaxınlaşmaq üçün üstünə basın.");
     const tourBtn = el("button.gx-btn.gx-tour", {onclick: () => toggleTour(), "aria-pressed": "false", title: "Bələdçi gəzintisi: zalı özü gəzdirir"}, "▶ Tur");
-    const controls = el("div.gx-controls", {}, prev, track, next, tourBtn);
+    // Telefon: sürgü əvəzinə basılı saxlanan «İrəli» / «Geri».
+    const strideBtn = (label, sign, way) => {
+        const stop = () => scene?.stride(0);
+        return el("button.gx-btn.gx-stride", {onpointerdown: e => { help.hidden = true; e.currentTarget.setPointerCapture?.(e.pointerId); scene?.stride(way); }, onpointerup: stop, onpointercancel: stop, onlostpointercapture: stop,
+            onmousedown: e => e.preventDefault(), oncontextmenu: e => e.preventDefault(), onclick: e => { if (!e.detail) scene?.walk(way * 2.5); }}, el("i", {"aria-hidden": "true"}, sign), label);
+    };
+    const controls = el("div.gx-controls", {}, prev, strideBtn("Geri", "↓", -1), track, strideBtn("İrəli", "↑", 1), next, tourBtn);
     const list = el("div.gx-list"), card = el("aside.gx-card", {hidden: true, "aria-label": "Əsər haqqında"});
     const main = el("div.gx-main", {}, stage, list, tip, help, controls, hunt.panel, card);
     const root = el("div.gx-app", {}, bar, main);

@@ -1,18 +1,18 @@
 // Virtual sərgi zalının üçölçülü səhnəsi. Yalnız dəyişiklik olanda çəkir (boş duranda prosessoru yormur).
 // Şəkillər yaxınlaşdıqca kiçik ölçüdə yüklənir, uzaqda qalanlar yaddaşdan silinir.
-import {arrange, createPath, formOf, stand} from "./layout.js";
+import {arrange, createPath, formOf, leadFor, stand} from "./layout.js";
 import {createDecor} from "./decor.js";
 import {createWalker, turn} from "./motion.js";
 import {buildShell} from "./shell.js";
 import {butaTexture, introTexture, labelTexture, poolTexture, shadowTexture, themeOf} from "./themes.js";
 
-const FOV = 52, NEAR_LOAD = 24, FAR_DROP = 40, PARALLEL = 4, BAR = 64;   // BAR — aşağıdakı düymə zolağı, px
+const FOV = 52, PORTRAIT_FOV = 66, NEAR_LOAD = 24, FAR_DROP = 40, PARALLEL = 4, BAR = 64;   // BAR — aşağıdakı düymə zolağı, px
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 /** createHall(THREE, box, {hall, works, picture(work) → url | canvas, detail(work) → tam ölçülü url, onFocus, onMove, calm}) */
 export function createHall(THREE, box, {hall, works, picture, detail, onFocus, onMove, onHover, calm = false}) {
     const theme = themeOf(hall.theme), dark = Boolean(theme.dark), formId = theme.form || "wave", form = {...formOf(formId), id: formId};
-    const plan = arrange(works, formId), {spots, length, ribs, intro: introAt} = plan, path = createPath(length, formId), HALF = form.half;
+    const plan = arrange(works, formId, leadFor((box.clientWidth || 1) / (box.clientHeight || 1), PORTRAIT_FOV, form.half)), {spots, length, ribs, intro: introAt} = plan, path = createPath(length, formId), HALF = form.half;
     const renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: "low-power"});
     const canvas = renderer.domElement;
     canvas.className = "gx-canvas";
@@ -160,7 +160,7 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
     function size() {
         const w = Math.max(2, box.clientWidth), h = Math.max(2, box.clientHeight);
         renderer.setSize(w, h, false);
-        camera.aspect = w / h; camera.fov = w < h ? 66 : FOV;
+        camera.aspect = w / h; camera.fov = w < h ? PORTRAIT_FOV : FOV;
         const shiftX = w > 760 ? inset / 2 : 0, shiftY = w > 760 ? (inset ? BAR / 2 : 0) : inset / 2;
         if (inset) camera.setViewOffset(w, h, shiftX, shiftY, w, h); else camera.clearViewOffset();
         camera.updateProjectionMatrix();
@@ -201,7 +201,7 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
         return hit ? {index: hit.object.userData.index ?? -1, charm: hit.object.userData.charm ?? -1, floor: hit.object === floor ? hit.point : null} : {index: -1, charm: -1, floor: null};
     }
     let drag = null;
-    canvas.addEventListener("pointerdown", e => { if (e.button) return; drag = {x: e.clientX, y: e.clientY, moved: 0, t: e.timeStamp, vs: 0, vy: 0}; canvas.setPointerCapture(e.pointerId); canvas.focus({preventScroll: true}); });
+    canvas.addEventListener("pointerdown", e => { if (e.button) return; drag = {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, touch: e.pointerType === "touch", axis: "", moved: 0, t: e.timeStamp, vs: 0, vy: 0}; canvas.setPointerCapture(e.pointerId); canvas.focus({preventScroll: true}); });
     canvas.addEventListener("pointermove", e => {
         if (!drag) {
             const under = pick(e), over = under.index;
@@ -213,7 +213,9 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
         drag.x = e.clientX; drag.y = e.clientY; drag.t = e.timeStamp; drag.moved += Math.abs(dx) + Math.abs(dy);
         if (drag.moved < 7) return;
         onHover?.(-1, e); canvas.classList.add("is-dragging"); walker.grab(true);
-        const yaw = -dx * 0.0038, step = dy * 0.024;
+        // Barmaqla ya gedilir, ya baxılır: istiqamət hərəkətin əvvəlində seçilir, yeriyəndə baxış yana sürüşmür.
+        if (drag.touch && !drag.axis) drag.axis = Math.abs(e.clientX - drag.x0) > Math.abs(e.clientY - drag.y0) ? "look" : "walk";
+        const yaw = drag.axis === "walk" ? 0 : -dx * (drag.touch ? 0.0055 : 0.0038), step = drag.axis === "look" ? 0 : dy * 0.024;
         drag.vy += (yaw / dt - drag.vy) * 0.35; drag.vs += (step / dt - drag.vs) * 0.35;      // buraxanda qalan sürət
         look(yaw); walk(step);
     });
@@ -261,6 +263,8 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
     size();
 
     const api = {
+        /** Basılı saxlanan «İrəli» / «Geri» düyməsi: 1, −1, buraxanda 0. */
+        stride(way) { if (way) release(); walker.held.move = way; wake(); },
         focusOn, release, walk, look, goTo, ahead, canvas, charm, sideOf: i => (items[i]?.spot.side < 0 ? "sol" : "sağ"),
         onPick() {}, onStep() {}, onCharm() {},
         get focus() { return focus; }, get place() { return now.s / length; },

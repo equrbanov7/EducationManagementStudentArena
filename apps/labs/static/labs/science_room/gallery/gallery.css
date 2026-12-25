@@ -54,6 +54,14 @@
 .gx-app.has-card .gx-controls { left: calc((100% - 23rem) / 2); width: min(30rem, calc(100% - 25rem)); }
 
 .gx-app button.gx-tour { flex: none; min-height: 2.75rem; border-radius: 99px; }
+.gx-app button:is(.gx-stride, .gx-tools-toggle) { display: none; }
+.gx-app button.gx-stride { flex: 1; gap: .4rem; min-height: 3rem; padding: .3rem .4rem; border-radius: 99px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.gx-app button.gx-stride:active { background: var(--gx-ink); border-color: var(--gx-ink); color: #fff; }
+.gx-stride i { font-style: normal; font-size: 1.1rem; }
+@media (max-width: 760px), (pointer: coarse) {
+    .gx-app button.gx-stride { display: inline-flex; }
+    .gx-controls .gx-track { display: none; }
+}
 
 /* ── gizli buta: axtarış paneli ── */
 .gx-canvas.is-charm { cursor: pointer; }
@@ -181,7 +189,15 @@
 @media (max-width: 760px) {
     .gx-gap { display: none; }
     .gx-bar { padding: .45rem .6rem; }
-    .gx-app button.gx-title { flex: 1 1 100%; }
+    .gx-app button.gx-title { flex: 1 1 calc(100% - 8rem); padding-inline: .2rem; }
+    .gx-title strong { font-size: 1.02rem; }
+    .gx-app button.gx-tools-toggle { display: inline-flex; }
+    .gx-app .gx-bar > button.gx-btn.gx-tools-toggle { flex: none; padding-inline: .8rem; }
+    .gx-app button.gx-tools-toggle[aria-expanded="true"] { background: var(--gx-ink); border-color: var(--gx-ink); color: #fff; }
+    .gx-app:not(.show-tools) .gx-bar > :is(.gx-segs, button.gx-btn:not(.gx-tools-toggle)) { display: none; }
+    .gx-app .gx-bar > .gx-tabs { order: 9; }
+    .gx-controls { gap: .4rem; width: calc(100% - 1rem); bottom: .6rem; }
+    .gx-app button.gx-tour { padding-inline: .7rem; }
     .gx-app .gx-bar > button.gx-btn { flex: 1; padding: .4rem .5rem; font-size: .82rem; white-space: nowrap; }
     .gx-app button.gx-seg { padding: .25rem .6rem; }
     .gx-help { font-size: .8rem; }

@@ -223,6 +223,7 @@ export function setupRoom(root) {
         const card = cur?.card;
         teardown();
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        work.classList.remove("is-immersive");
         work.hidden = true; catalog.hidden = false;
         lobby.attach(card?.dataset.subject, null);
         refreshBadges();
@@ -488,10 +489,13 @@ export function setupRoom(root) {
         announce(sound.enabled ? t.soundOn : t.soundOff);
     });
     showSound();
+    // iPhone brauzerində element üçün tam ekran yoxdur: iş sahəsi pəncərəni CSS ilə tutur, eyni düymə geri qaytarır.
+    const immerse = () => { work.classList.toggle("is-immersive"); cur?.stage?.resize(); };
     $("[data-fullscreen]").addEventListener("click", () => {
         const lab = $("[data-lab]");
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        else lab.requestFullscreen?.().catch(() => {});
+        else if (lab.requestFullscreen) lab.requestFullscreen().catch(immerse);
+        else immerse();
     });
     document.addEventListener("fullscreenchange", () => cur?.stage?.resize());
     notes.addEventListener("input", markDirty);

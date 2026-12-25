@@ -177,10 +177,20 @@ export function createStage(canvas, {width = 1200, height = 720, onChange} = {})
         g.restore();
     }
 
+    /** Barmaq dəqiq deyil, telefonda səhnə də kiçikdir: yanından toxunanda ən yaxın əşya tutulur (≤ 20 px). */
+    function near(p) {
+        for (const reach of [5, 10, 15, 20]) for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4, dx = (Math.cos(a) * reach) / scale, dy = (Math.sin(a) * reach) / scale;
+            const obj = stage.objectAt({x: p.x + dx, y: p.y + dy}, interactive);
+            if (obj) return {obj, dx, dy};
+        }
+        return null;
+    }
+
     function down(e) {
         if (e.button > 0 || gesture) return;
-        const p = stage.toLocal(e);
-        const obj = stage.objectAt(p, interactive);
+        let p = stage.toLocal(e), obj = stage.objectAt(p, interactive), off = null;
+        if (!obj && e.pointerType === "touch" && (off = near(p))) { obj = off.obj; p = {x: p.x + off.dx, y: p.y + off.dy}; }
         if (!obj) return;
         let handler = obj.onPointerDown?.(p, e);
         if (!handler && obj.draggable) handler = dragGesture(obj, p);
@@ -188,7 +198,7 @@ export function createStage(canvas, {width = 1200, height = 720, onChange} = {})
         if (!handler) return;
         e.preventDefault();
         canvas.setPointerCapture(e.pointerId);
-        gesture = {id: e.pointerId, obj, handler, drag: handler.isDrag};
+        gesture = {id: e.pointerId, obj, handler, drag: handler.isDrag, dx: off?.dx || 0, dy: off?.dy || 0};
         canvas.dataset.grabbing = "";
     }
     function dragGesture(obj, p) {
@@ -226,7 +236,7 @@ export function createStage(canvas, {width = 1200, height = 720, onChange} = {})
         const p = stage.toLocal(e);
         stage.pointer = {x: p.x, y: p.y, inside: true};
         if (gesture && gesture.id === e.pointerId) {
-            gesture.handler.move?.(p, e);
+            gesture.handler.move?.({x: p.x + gesture.dx, y: p.y + gesture.dy}, e);
             return;
         }
         const obj = stage.objectAt(p, interactive);
@@ -238,7 +248,8 @@ export function createStage(canvas, {width = 1200, height = 720, onChange} = {})
         const g0 = gesture;
         gesture = null;
         delete canvas.dataset.grabbing;
-        g0.handler.up?.(stage.toLocal(e), e);
+        const p = stage.toLocal(e);
+        g0.handler.up?.({x: p.x + g0.dx, y: p.y + g0.dy}, e);
     }
     function leave() { stage.pointer = {...stage.pointer, inside: false}; hovered = null; }
     canvas.addEventListener("pointerdown", down);

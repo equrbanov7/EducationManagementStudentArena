@@ -1,0 +1,45 @@
+/* Telefon (2026-12-25, sahib: «telefonda idarəetmək çətindir»): yığcam başlıq, səhnə parametrlərə baxanda da ekranda qalır,
+   geniş təcrübələr (sərgi, İT, kod) ekranı doldurur. Bütün digər üslublardan SONRA yüklənir. */
+.sr-work.is-immersive { position: fixed; inset: 0; z-index: 1200; overflow: auto; overscroll-behavior: contain; padding: .5rem; background: #f3f6fa; }
+html:has(.sr-work.is-immersive) { overflow: hidden; }
+
+@media (max-width: 40rem) {
+    /* base-dəki `overflow-x: hidden` body-ni sürüşmə konteyneri edir və yapışan səhnə işləmir (bax static/css/main.css). */
+    body:has(.srp-main) { overflow-x: clip; }
+    .srp-bar { position: static; }
+    .srp-main { padding-top: .5rem; }
+    .srp-main > [data-science-room] { scroll-margin-top: 0; }
+
+    /* ── təcrübənin başlığı: geri · ad · tapşırıq bir sırada, alətlər altında ── */
+    .sr-topbar, .sr-work[data-layout="wide"] .sr-topbar {
+        grid-template: "back title pill" auto "goal goal goal" auto "tools tools tools" auto / auto minmax(0, 1fr) auto;
+        align-items: center; gap: .4rem .55rem; margin-bottom: .5rem; padding: .5rem .6rem 0 .75rem; border-radius: 1rem;
+    }
+    .sr-topbar-nav, .sr-heading { display: contents; }
+    .sr-topbar .sr-chip { display: none; }
+    .sr-topbar .sr-back { grid-area: back; justify-content: center; width: 2.6rem; min-height: 2.6rem; padding: 0; font-size: 0; gap: 0; }
+    .sr-topbar .sr-back .sr-svg { width: 1.25rem; height: 1.25rem; }
+    .sr-topbar .sr-heading h2 { grid-area: title; margin: 0; font-size: 1.08rem; line-height: 1.25; }
+    .sr-topbar .sr-heading p { grid-area: goal; margin: 0; font-size: .82rem; line-height: 1.35; }
+    .sr-topbar .sr-task-pill { grid-area: pill; margin: 0; }
+    .sr-topbar .sr-toolbar { grid-area: tools; justify-content: flex-start; gap: .25rem; margin: 0 -.6rem 0 -.75rem; padding: .4rem .4rem .4rem .7rem; }
+    .sr-topbar .sr-tool-group { display: contents; }
+    .sr-topbar :is(.sr-autosave, [data-newtab], [data-show-saves], [data-sound]) { display: none; }
+    .sr-topbar .sr-tool { min-width: 2.2rem; min-height: 2.6rem; padding-inline: .3rem; justify-content: center; }
+    .sr-topbar .sr-tool.is-primary { min-width: 2.2rem; font-size: 0; gap: 0; }
+    .sr-topbar .sr-speed button { min-width: 1.9rem; padding-inline: .25rem; }
+    .sr-topbar .sr-speed :is([data-rate="0.25"], [data-rate="2"]) { display: none; }
+
+    /* ── səhnə yuxarıda yapışır: sürgünü dəyişəndə nəticə göz qabağındadır ── */
+    .sr-work:not([data-layout="wide"]) .sr-lab:not(:fullscreen) { display: flex; flex-direction: column; gap: .6rem; }
+    .sr-work:not([data-layout="wide"]) .sr-lab:not(:fullscreen) > * { flex: none; min-width: 0; }
+    .sr-work:not([data-layout="wide"]) .sr-lab:not(:fullscreen) > .sr-stage { position: sticky; top: 0; z-index: 3; }
+
+    /* ── geniş təcrübə: alətlər başlıqla bir sırada, səhnə ekranın qalanını tutur ── */
+    .sr-work[data-layout="wide"] .sr-topbar { grid-template: "back title tools" auto / auto minmax(0, 1fr) auto; padding-bottom: .4rem; }
+    .sr-work[data-layout="wide"] .sr-heading h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.02rem; }
+    .sr-work[data-layout="wide"] .sr-toolbar { margin: 0; padding: 0; border: 0; background: none; }
+    .sr-work[data-layout="wide"] :is(.sr-task-pill, .sr-topbar [data-materials-tool]) { display: none; }
+    .sr-work[data-layout="wide"] .sr-stage, .srp-main .sr-work[data-layout="wide"] .sr-stage { min-height: calc(100vh - 5.5rem); min-height: max(calc(100dvh - 5.5rem), 24rem); }
+}
+@media (max-width: 40rem) and (max-height: 30rem) { .sr-work:not([data-layout="wide"]) .sr-lab:not(:fullscreen) > .sr-stage { position: relative; } }

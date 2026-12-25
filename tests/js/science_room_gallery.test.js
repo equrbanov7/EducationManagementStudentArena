@@ -231,3 +231,14 @@ test("zalın görünüşləri: hər mövzunun forması var, xatirə zalı tündd
     for (const list of [HERITAGE, TECH]) { assert.equal(new Set(list.map(i => i.name)).size, 5); assert.ok(list.every(i => typeof i.draw === "function")); }
     for (const file of ["decor.js", "decor_art.js", "decor_objects.js", "layout.js", "themes.js"]) assert.doesNotMatch(fs.readFileSync(path.join(DIR, file), "utf8"), /Math\.random|Date\.now|new Date/, file);
 });
+
+test("telefon: girişdəki ilk iki lövhə zal açılanda kadrdadır; geniş ekranda düzülüş dəyişmir", async () => {
+    const {arrange, leadFor, formOf} = await load("layout.js"), {BUILTIN} = await load("demo.js");
+    const {half} = formOf("vault"), works = BUILTIN.history.works;
+    assert.equal(leadFor(1.6, 66, half), 0);
+    for (const aspect of [0.5, 0.62, 0.8]) {
+        const {spots, length} = arrange(works, "vault", leadFor(aspect, 66, half)), reach = Math.tan((33 * Math.PI) / 180) * aspect;
+        for (const spot of spots.slice(0, 2)) assert.ok((spot.s - spot.w / 2 - 0.9) * reach > half, `${works[spot.index].title}, ${aspect}`);
+        assert.ok(length < 60);
+    }
+});

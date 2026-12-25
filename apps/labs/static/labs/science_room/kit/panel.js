@@ -261,7 +261,7 @@ export function createChart({title, x = {}, y = {}, series = [], height = 190}) 
     function nice(v) { return (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1).replace(/\.0$/, "") : Number(v.toFixed(2)).toString()).replace(".", ","); }
     function draw() {
         pending = false;
-        const w = box.clientWidth || 300, h = height;
+        const pad = window.getComputedStyle(box), w = (box.clientWidth - (parseFloat(pad.paddingLeft) || 0) - (parseFloat(pad.paddingRight) || 0)) || 300, h = height;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = w * dpr; canvas.height = h * dpr;
         canvas.style.width = w + "px"; canvas.style.height = h + "px";
