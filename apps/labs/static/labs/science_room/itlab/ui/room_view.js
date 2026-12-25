@@ -157,11 +157,11 @@ function renderRoom(ui, container) {
         scene.elevs.office = office;
         x += office.w + 90;
         const longest = Math.max(0, ...Object.values(w.devices).filter(dv => dv.place?.rack).map(dv => (dv.name || "").length));
-        size = {x: 0, y: 0, w: x, h: floorY + 170, labelPx: mode === "rear" ? 0 : Math.min(110, longest ? longest * 7 + 8 : 0), right: () => (hud.isOpen() ? 274 : 0)};
+        size = {x: 0, y: 0, w: x, h: floorY + 170, labelPx: Math.min(110, longest ? longest * 7 + 8 : 0), right: () => (hud.isOpen() ? 274 : 0)};
         for (const [key, it] of scene.devNodes) {                    // uzaqdan oxunan adlar (rəf yanında)
             const e = scene.elevs[it.elev];
-            if (!e?.rack || !it.flush || !it.box) continue;
-            const left = e.face === "front";
+            if (!e?.rack || !(it.flush || mode === "rear") || !it.box) continue;
+            const left = e.face === "front" || mode === "rear";  // «Arxa»da da kabelin hansı cihaza getdiyi bilinsin
             callouts.append(s("text", {class: "itl-rack-callout", "data-dev": it.dev.id, "data-y": it.box.y + it.box.h / 2, x: left ? e.x - 34 : e.x + e.w + 20, y: it.box.y + it.box.h / 2, "text-anchor": left ? "end" : "start", "dominant-baseline": "middle"}, it.dev.name));
             void key;
         }
@@ -239,6 +239,12 @@ function renderRoom(ui, container) {
         }
         return null;
     }
+    /** Əldə kabel/modul var, amma klik portun yanına düşüb (uzaqdan port 4–5 px-dir): topologiyadakı port seçicisi açılır. */
+    async function cableToDevice(devId, node, ev) {
+        const r = node.getBoundingClientRect();
+        const port = await ui.actions.choosePort(devId, (ev.clientX || r.right) + 12, (ev.clientY || r.top) + 8);
+        if (port && alive) ui.cable.click(devId, port);
+    }
     function activate(target, ev, viaKey) {
         const port = target.closest(".itl-rack-port") || (target.closest(".itl-rack-cable") && !viaKey ? portUnder(ev) : null);
         if (port) return onPort(port, ev);
@@ -255,6 +261,7 @@ function renderRoom(ui, container) {
         if (devNode) {
             const id = devNode.getAttribute("data-dev");
             ui.select?.(id);
+            if ((ui.cable?.type || ui.cable?.sfp) && ui.actions?.choosePort) return void cableToDevice(id, devNode, ev);
             if (viaKey && ev.key === "Enter") ui.openDevice?.(id, "physical");
             return;
         }

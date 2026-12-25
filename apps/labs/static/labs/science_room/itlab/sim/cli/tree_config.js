@@ -320,6 +320,16 @@ export function buildConfig(caps) {
             if (a.no) c.out("% Warning: with spanning tree disabled a redundant link will cause a broadcast storm");
             c.touch();
         });
+        const priority = value => (c, a) => {
+            if (!expandList(a.vlans)) { c.bad(a._at.vlans); return; }
+            const prio = value ?? a.prio;
+            if (!a.no && prio % 4096) { c.out("% Bridge Priority must be in increments of 4096.", "% Allowed values are: 0 4096 8192 12288 16384 20480 24576 28672 32768 …"); return; }
+            if (a.no) delete c.cfg.stpPriority; else c.cfg.stpPriority = prio;
+            if (a.vlans !== "1-4094") c.out("% NOS: the bridge priority applies to all VLANs of the device at once");
+            c.touch();
+        };
+        g.add("[no] spanning-tree vlan <vlans:word> priority <prio:0-61440>", "Set the bridge priority for the spanning tree", priority());
+        g.add("spanning-tree vlan <vlans:word> root primary", "Configure switch as root", priority(24576));
         g.add("[no] spanning-tree", "Spanning Tree Subsystem", (c, a) => { c.cfg.stp = !a.no; c.touch(); });
         g.add("spanning-tree mode <mode:pvst|rapid-pvst|mst>", "Spanning tree operating mode", () => {});
         g.add("ip default-gateway <gw:ip>", "Specify default gateway (if not routing IP)", (c, a) => { c.cfg.gateway = a.gw; c.touch(); });

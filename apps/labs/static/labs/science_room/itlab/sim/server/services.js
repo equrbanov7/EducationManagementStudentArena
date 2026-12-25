@@ -315,5 +315,7 @@ export function syncServices(lab, dev) {
             }
         }
         dev.cfg.hostFw = {enabled: !!fw.enabled, allow};
+        // mənbəyə görə «deny» varsa sıra vacibdir: real ufw kimi ilk uyğun gələn qayda həlledicidir
+        if (fw.rules.some(r => r.action === "deny" && r.from)) dev.cfg.hostFw.rules = fw.rules.map(r => ({...r}));
     } else if (dev.cfg.hostFw) dev.cfg.hostFw.enabled = false;
 }

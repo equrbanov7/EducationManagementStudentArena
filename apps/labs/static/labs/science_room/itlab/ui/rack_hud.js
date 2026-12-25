@@ -94,7 +94,7 @@ export function createHud(ui, container, opts = {}) {
                 h("span", {class: "itl-rack-hud__val"}, `${deg(r.inletC)} · ${kw(r.watts)} · ${Math.round(r.btu).toLocaleString("az").replace(/,/g, " ")} BTU/saat`)));
         }
         const warn = h("section", {class: "itl-rack-hud__sec"}, h("h5", null, `Xəbərdarlıqlar${data.warns.length ? ` (${data.warns.length})` : ""}`));
-        if (!data.warns.length) warn.append(h("p", {class: "itl-rack-hud__ok"}, "Hər şey qaydasındadır."));
+        if (!data.warns.length) warn.append(h("p", {class: "itl-rack-hud__ok"}, "Qida, soyutma və montaj qaydasındadır."));
         const list = h("ul", {class: "itl-rack-hud__warns"});
         for (const w of data.warns.slice(0, 12)) {
             list.append(h("li", null, h("button", {type: "button", class: ["itl-rack-hud__warn", `is-${w.level}`],

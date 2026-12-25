@@ -175,7 +175,8 @@ export function drawOffice(ctx, devs, x, floorY, scene) {
     wall.forEach((d, i) => put(d, i, 600, "office"));
     rows.forEach((row, r) => row.forEach((d, i) => put(d, i, deskY[r], "office")));
     if (!devs.length) {
-        g.append(s("text", {class: "itl-rack-txt itl-rack-caption itl-rack-caption--sub", x: x + W / 2, y: floorY - 660, "font-size": 40, "text-anchor": "middle"}, "kompüter, telefon, Wi-Fi nöqtəsi bura düşür"));
+        g.append(s("text", {class: "itl-rack-txt itl-rack-caption itl-rack-caption--sub", x: x + W / 2, y: floorY - 660, "font-size": 40, "text-anchor": "middle"},
+            "kompüter, telefon,", s("tspan", {x: x + W / 2, dy: "1.3em"}, "Wi-Fi nöqtəsi bura düşür")));
     }
     return {id: "office", node: g, x, w: W, top: 96, floorY, laneL: x + 16, laneR: x + W - 16};
 }

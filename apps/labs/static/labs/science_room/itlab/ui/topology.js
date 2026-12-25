@@ -31,7 +31,7 @@ function renderTopology(ui, container) {
     const svg = s("svg", {class: "itl-topo-svg", tabindex: "0", role: "application", "aria-label": "Şəbəkə topologiyası: cihazları sürükləyin, iki kliklə açın"}, gridDefs(gridId), viewport, marquee);
     const hint = h("div", {class: "itl-topo-hint", hidden: true, role: "status"});
     const empty = h("div", {class: "itl-topo-empty", hidden: true}, glyph("layout", {size: 34}),
-        h("strong", {}, "İş sahəsi boşdur"), h("span", {}, "Soldakı rəfdən cihazı bura sürükləyin və ya üzərinə klikləyin."));
+        h("strong", {}, "İş sahəsi boşdur"), h("span", {}, "Soldakı anbardan cihazı bura sürükləyin və ya üzərinə klikləyin."));
     const legend = h("div", {class: "itl-topo-legend"});
     const zoomLabel = h("span", {class: "itl-topo-zoom"}, "100%");
     const toolBtn = (name, icon, title, onClick, pressed) => h("button", {type: "button", class: "itl-iconbtn", title, "aria-label": title, "aria-pressed": pressed === undefined ? null : String(!!pressed), dataset: {tool: name}, onClick}, glyph(icon));
@@ -73,7 +73,7 @@ function renderTopology(ui, container) {
         // uzaqdan baxanda adlar böyüyür (ekranda oxunaqlı qalsın), port yazıları isə sıx sxemdə yalnız üstünə gələndə görünür
         const zoom = Math.max(1, Math.min(1.75, 0.86 / T.k));
         svg.style.setProperty("--itl-lbl", zoom.toFixed(2));
-        svg.dataset.far = T.k < 0.7 && Object.keys(lab.world.links).length > 9 ? "1" : "";
+        svg.dataset.far = T.k < 0.55 || (T.k < 0.7 && Object.keys(lab.world.links).length > 9) ? "1" : "";
         svg.dataset.tiny = T.k < 0.55 ? "1" : "";                    // IP yazıları bir-birinə dəyərdi: yalnız seçilən / üstünə gələn cihazda qalır
         if (save) { ui.state.positions.topo = {x: Math.round(T.x), y: Math.round(T.y), k: Number(T.k.toFixed(3))}; ui.touch(); }
     }
@@ -86,7 +86,7 @@ function renderTopology(ui, container) {
     function fit() {
         const r = size();
         const pts = visibleDevices(lab.world, opt).filter(dv => dv.pos).map(dv => dv.pos).concat(notes.points());
-        const b = boundsOf(pts, 70, 44, 74);
+        const b = boundsOf(pts, r.w < 520 ? 110 : 70, 44, 74);       // dar ekranda adlar böyük çəkilir — kənarda yer lazımdır
         const top = tools.offsetHeight + 14, foot = legend.offsetHeight + 12;     // alət zolağı və işarələr sxemi örtməsin
         T.k = Math.max(K_MIN, Math.min(1.15, Math.min(r.w / b.w, (r.h - top - foot) / b.h)));
         T.x = r.w / 2 - (b.x + b.w / 2) * T.k; T.y = top + (r.h - top - foot) / 2 - (b.y + b.h / 2) * T.k;

@@ -30,7 +30,8 @@
 .itl-srv-nosig b { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #6f8299; }
 .itl-srv-nosig span { max-width: 42ch; font-size: 12px; }
 .itl-srv-console { position: relative; min-height: 0; min-width: 0; display: grid; }
-.itl-srv-console > .itl-term { border: 0; border-radius: 0; min-height: 0; box-shadow: none; }
+/* mütləq yerləşmə: uzun çıxış terminalı böyütmür, içində sürüşür (əks halda əmr sətri pəncərədən kənarda qalır) */
+.itl-srv-console > .itl-term { position: absolute; inset: 0; border: 0; border-radius: 0; min-height: 0; box-shadow: none; }
 .itl-srv-keyhost:empty { display: none; }
 
 /* ── mətn ekranı (POST, kernel, panic, vHost konsolu) ── */

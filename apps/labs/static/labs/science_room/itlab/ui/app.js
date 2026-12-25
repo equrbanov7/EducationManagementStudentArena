@@ -37,7 +37,7 @@ function createApp(ctx, scenario, host, deps, saved, {skipBrief = false} = {}) {
 
     // ── DOM skeleti ──
     const barEl = h("header", {class: "itl-bar"});
-    const shelfEl = h("aside", {class: "itl-shelf", "aria-label": "Avadanlıq rəfi"});
+    const shelfEl = h("aside", {class: "itl-shelf", "aria-label": "Avadanlıq anbarı"});
     const tabsEl = h("div", {class: "itl-tabs", role: "tablist", "aria-label": "Görünüşlər"});
     const viewEl = h("div", {class: "itl-view", role: "tabpanel"});
     const sideEl = h("aside", {class: "itl-side", "aria-label": "Tapşırıqlar"});
@@ -49,7 +49,7 @@ function createApp(ctx, scenario, host, deps, saved, {skipBrief = false} = {}) {
         barEl,
         h("div", {class: "itl-main"}, shelfEl,
             h("section", {class: "itl-center"}, h("div", {class: "itl-center-head"}, tabsEl, stripEl), viewEl),
-            sideEl, edge("shelf", "Rəf", "grid"), edge("side", "Tapşırıqlar", "list")),
+            sideEl, edge("shelf", "Anbar", "grid"), edge("side", "Tapşırıqlar", "list")),
         dockEl, layerEl);
     host.append(root);
     const dialogs = createDialogs(root);
@@ -106,10 +106,10 @@ function createApp(ctx, scenario, host, deps, saved, {skipBrief = false} = {}) {
         endPick(devId) { const p = ui.picking; if (!p) return; ui.picking = null; p.resolve(devId || null); ui.emit("pick", null); },
         addDevice(model, opts = {}) {
             const row = R.inventory(lab, scenario, state.baseline).find(r => r.model === model);
-            if (!row) { ui.toast("Bu avadanlıq bu tapşırığın rəfində yoxdur.", "warn"); return null; }
-            if (row.left <= 0) { ui.toast(`${row.spec.line || row.spec.title}: rəfdə qalmayıb.`, "warn"); return null; }
+            if (!row) { ui.toast("Bu avadanlıq bu tapşırığın anbarında yoxdur.", "warn"); return null; }
+            if (row.left <= 0) { ui.toast(`${row.spec.line || row.spec.title}: anbarda qalmayıb.`, "warn"); return null; }
             const dev = lab.add(model, {name: R.autoName(lab, row.spec.kind), pos: opts.pos || (curView?.id === "topology" ? ui.topology?.spot?.() : null) || null});
-            lab.log(`${dev.name} (${row.spec.line || row.spec.title}) rəfdən götürüldü.`, {dev: dev.id});
+            lab.log(`${dev.name} (${row.spec.line || row.spec.title}) anbardan götürüldü.`, {dev: dev.id});
             ui.flag("device-add");
             return dev;
         },

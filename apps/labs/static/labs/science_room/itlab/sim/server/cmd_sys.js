@@ -146,6 +146,7 @@ function timedatectl(c, args) {
 }
 
 const HELP = ["Əsas əmrlər (Linux Server 24 LTS):", "  Fayllar:   ls cd pwd cat less head tail grep find du echo touch mkdir rm cp mv nano sed tee",
+    "  Köçürmə:   rsync -av <mənbə>/ istifadəçi@host:<yol>/ | scp -r | ssh-copy-id istifadəçi@host | diff -r <qovluq1> <qovluq2>",
     "  Şəbəkə:    ip a | ip r | ip link set <if> up|down | ping | traceroute | ss -tlnp | curl | dig | nslookup | nc -zv | ssh",
     "             netplan apply  (/etc/netplan/*.yaml — qalıcı konfiqurasiya)   hostnamectl set-hostname <ad>",
     "  Paketlər:  apt update | apt install <paket> | apt remove <paket> | apt list --installed | dpkg -l",

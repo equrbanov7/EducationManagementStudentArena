@@ -45,7 +45,8 @@
 }
 
 .itl-term-title {
-    flex: none;
+    flex: 0 1 auto;
+    min-width: 0;
     max-width: 45%;
     overflow: hidden;
     color: var(--itl-text, #e6edf5);
@@ -123,6 +124,8 @@
 }
 
 .itl-term-echo {
+    white-space: pre-wrap;     /* yazılmış uzun əmr tam görünsün */
+    overflow-wrap: anywhere;
     color: #ffffff;
 }
 
@@ -220,6 +223,7 @@
     align-items: center;
     gap: 8px;
     margin: 0;
+    padding: 8px 10px 0;
     color: var(--itl-muted, #93a4b8);
     font-size: 12px;
 }
@@ -283,6 +287,16 @@
 @media (max-width: 640px) {
     .itl-term-keys {
         display: none;
+    }
+
+    .itl-term-bar {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .itl-term-title {
+        flex: 1 1 calc(100% - 24px);
+        max-width: none;
     }
 
     .itl-term-screen {

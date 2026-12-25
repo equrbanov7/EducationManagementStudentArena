@@ -11,7 +11,7 @@ export function openNano(host, session, editor, onClose) {
     const mark = () => { mod.textContent = area.value !== saved ? "Modified" : ""; };
     function save() {
         if (editor.readonly) { status.textContent = `[ Error writing ${editor.path}: Permission denied ]  (sudo nano ilə açın)`; status.classList.add("is-err"); return false; }
-        const err = session.writeFile(editor.path, area.value);
+        const err = (editor.write || session.writeFile)(editor.path, area.value);
         status.classList.toggle("is-err", !!err);
         if (err) { status.textContent = `[ ${err} ]`; return false; }
         saved = area.value; mark();

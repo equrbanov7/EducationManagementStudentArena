@@ -29,7 +29,11 @@
 .itl-link { cursor: pointer; }
 .itl-link-hit { fill: none; stroke: transparent; stroke-width: 14; }
 .itl-link-line { fill: none; stroke-width: 2.4; stroke-linecap: round; transition: opacity .2s; }
-.itl-link.is-down .itl-link-line { opacity: .42; stroke-dasharray: 2 5; }
+.itl-link.is-down .itl-link-line { opacity: .7; stroke-dasharray: 3 6; }
+/* yayım fırtınası: halqadakı kabellərdə kadrlar dayanmadan axır */
+.itl-link.is-storm .itl-link-line { stroke: var(--itl-warn, #ffb020); stroke-dasharray: 5 7; animation: itl-storm .5s linear infinite; }
+@keyframes itl-storm { to { stroke-dashoffset: -24; } }
+@media (prefers-reduced-motion: reduce) { .itl-link.is-storm .itl-link-line { animation: none; } }
 .itl-link.is-console .itl-link-line { stroke-width: 1.6; stroke-dasharray: 7 3; }
 .itl-link.is-power .itl-link-line { stroke-width: 1.6; opacity: .7; }
 .itl-link.is-voice .itl-link-line { stroke-width: 1.6; }
@@ -40,10 +44,10 @@
 .itl-link-dot.is-ok { fill: var(--itl-ok); }
 .itl-link-dot.is-warn { fill: var(--itl-warn); }
 .itl-link-dot.is-err { fill: var(--itl-err); }
-.itl-link-port, .itl-link-label { fill: #9fb2c8; font: 9.5px var(--itl-mono); paint-order: stroke; stroke: var(--itl-bg); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
-.itl-link-label { fill: #ffd98c; font-size: 10px; }
+.itl-link-port, .itl-link-label { fill: #b4c5d9; font: calc(10.5px * var(--itl-lbl, 1)) var(--itl-mono); paint-order: stroke; stroke: var(--itl-bg); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.itl-link-label { fill: #ffd98c; font-size: calc(11px * var(--itl-lbl, 1)); }
 .itl-topo-svg[data-far="1"] .itl-link:not(:hover, .is-sel, .is-broken) :is(.itl-link-port, .itl-link-label) { display: none; }
-.itl-link:is(:hover, .is-sel) :is(.itl-link-port, .itl-link-label) { font-size: calc(10px * var(--itl-lbl, 1)); fill: #fff; }
+.itl-link:is(:hover, .is-sel) :is(.itl-link-port, .itl-link-label) { font-size: calc(11.5px * var(--itl-lbl, 1)); fill: #fff; }
 .itl-link-cut { stroke: var(--itl-err); stroke-width: 2.4; stroke-linecap: round; fill: none; }
 .itl-topo-tools { position: absolute; top: 10px; left: 10px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 20px); }
 .itl-toolgroup { display: flex; align-items: center; gap: 1px; padding: 3px; border-radius: 10px; border: 1px solid var(--itl-line); background: rgba(23, 33, 46, .92); box-shadow: 0 6px 18px -10px #000; }

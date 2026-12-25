@@ -56,7 +56,7 @@ const carries = (l2, ids) => l2?.mode === "trunk" && (l2.allowed === "all" || id
 
 // ── M6: running ↔ startup müqayisəsi (NOS-un write memory görüntüsü ilə eyni açarlar) ──
 const OWNED = ["hostname", "vlans", "svis", "subifs", "ipRouting", "routes", "gateway", "dns", "dhcp", "helpers", "nat",
-    "acls", "aclMeta", "aclBind", "zones", "policies", "enableSecret", "banner", "domain", "users", "lines", "stp", "ifx"];
+    "acls", "aclMeta", "aclBind", "zones", "policies", "enableSecret", "banner", "domain", "users", "lines", "stp", "stpPriority", "ifx"];
 const PORT_KEYS = ["admin", "desc", "l2", "l3"];
 const norm = (key, v) => JSON.stringify(key === "dhcp" && v ? {...v, leases: {}} : v ?? null);
 export function unsavedKeys(dev) {

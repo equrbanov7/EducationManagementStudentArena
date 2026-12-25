@@ -129,7 +129,7 @@ export default {
             label({type: "call", from: "tel3", to: `9${OUT_NUMBER}`}, `TEL-HEKIM1 → 9${OUT_NUMBER} (şəhər)`),
             label({type: "call", from: "tel2", to: `9${OUT_NUMBER}`}, `TEL-QEBUL2 → 9${OUT_NUMBER} (şəhər)`)]}, hints: [
             "Analoq şəhər xətti ATS-in FXO portuna RJ11 telefon kabeli ilə taxılır. ATS-ə «hansı prefiks bu xəttə aiddir» deyilməlidir — prefiks yığılanda kəsilir, qalan nömrə şəhərə gedir.",
-            "Rəfdən «Telefon kabeli RJ11» götürün: ATS-in fxo1 portu ↔ «Şəhər xətti» buludunun line1 portu. ATS → «Şəhər xətləri» → «Xəttin vəziyyəti» — «Xətt hazırdır» yazmalıdır.",
+            "Anbardan «Telefon kabeli RJ11» götürün: ATS-in fxo1 portu ↔ «Şəhər xətti» buludunun line1 portu. ATS → «Şəhər xətləri» → «Xəttin vəziyyəti» — «Xətt hazırdır» yazmalıdır.",
             "RJ11: ATS-KLINIKA fxo1 ↔ Şəhər xətti line1; ATS → «Yeni şəhər xətti»: port fxo1, prefiks 9.",
         ]},
         {id: "pc", text: "PC-QEBUL qəbul telefonunun (TEL-QEBUL1) arxasına qoşulsun və data VLAN-ından (192.168.10.0/24) ünvan alsın; telefon da işləsin", check: {type: "all", of: [

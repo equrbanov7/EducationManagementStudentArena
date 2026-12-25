@@ -155,7 +155,7 @@
 @media (max-width: 640px) { .itl-ep-net { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .itl-ep-net-side { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--ep-line); } }
 
 /* ── terminal / serial ── */
-.itl-ep-termwrap { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #0b0d10; }
+.itl-ep-termwrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #0b0d10; }
 .itl-ep-termwrap > * { flex: 1; min-height: 0; }
 .itl-ep-term { overflow: auto; padding: 8px 10px; background: #0b0d10; color: #d6dbe1; font: 13px/1.38 var(--itl-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace); cursor: text; }
 .itl-ep-term.is-serial { color: #b9f0c4; }

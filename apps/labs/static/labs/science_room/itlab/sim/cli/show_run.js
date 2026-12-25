@@ -200,7 +200,7 @@ export function configLines(view) {
     if (out[out.length - 1] !== "!") out.push("!");
     out.push(...dhcpLines(cfg));
     if (cfg.stp === false) out.push("no spanning-tree vlan 1-4094", "!");
-    else if (kind === "switch" || kind === "l3switch") out.push("spanning-tree mode rapid-pvst", "!");
+    else if (kind === "switch" || kind === "l3switch") out.push("spanning-tree mode rapid-pvst", ...(cfg.stpPriority !== undefined ? [`spanning-tree vlan 1-4094 priority ${cfg.stpPriority}`] : []), "!");
     for (const id of Object.keys(cfg.vlans || {}).map(Number).sort((a, b) => a - b)) {
         if (id === 1) continue;
         out.push(`vlan ${id}`);
