@@ -75,6 +75,9 @@ CELERY_TASK_ROUTES = {
     # «Yekun imtahan nəticələri» keş isitməsi (~30 s DB oxuması) — dəqiqəlik imtahan süpürgələrini saxlamasın.
     "exams.warm_final_results": {"queue": "heavy"},
     "exams.rebuild_final_results": {"queue": "heavy"},
+    # «Akademik qeydlər» qutuları (6–8 s DB oxuması) — sahib 2026-12-25.
+    "accounts.refresh_academic_records_summary": {"queue": "heavy"},
+    "accounts.warm_academic_records_summary": {"queue": "heavy"},
     # 2026-12-19: praktiki imtahan təhvilinin qiymətləndirilməsi (Piston-u gözləyir, imtahan sonunda sıçrayış).
     "exams.grade_coding_attempt": {"queue": "heavy"},
 }
@@ -211,6 +214,11 @@ CELERY_BEAT_SCHEDULE = {
     # saatlardan kənar, hissə-hissə silmə — core/batch_purge.py). Əvvəl heç biri işləmirdi:
     # django_session (cached_db) vaxtı keçmiş sətirləri, OTP-lər və istifadəçinin sildiyi
     # bildirişlər sonsuz qalırdı.
+    # Sahib 2026-12-25: «Akademik qeydlər» qutuları iş saatlarında həmişə hazır dursun.
+    "accounts-warm-academic-records-summary": {
+        "task": "accounts.warm_academic_records_summary",
+        "schedule": crontab(minute="10,40", hour="7-20"),
+    },
     "accounts-purge-expired-sessions": {
         "task": "accounts.purge_expired_sessions",
         "schedule": crontab(hour=3, minute=40),

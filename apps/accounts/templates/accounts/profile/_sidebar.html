@@ -28,6 +28,9 @@ NİYƏ BELƏDİR
      (`profileSidebarGroups`). HƏDD hər qrup faylında təkrarlanır.
      `sidebar_active_key` — `|bölmə|` formatlı açar; sərhəd simvolları qismən
      uyğunluğun qarşısını alır (`|posts|` ⊄ `|pending-post-approvals|`).
+   • 8+ bənd görünən qrupun içi açılan KATEQORİYALARA bölünür (sahib 2026-12-25; iç-içə
+     `<details>`, `services/sidebar_subgroups.py` / `system_settings_categories.py`) —
+     bağlı gəlir, yalnız aktiv bəndinki açıqdır;
    • > 20 bəndli menyuda başlığın altında «Menyuda axtar» süzgəci
      (`js/profile/sidebar_filter.js`; `/` fokuslayır, Esc təmizləyir) —
      yalnız brauzerdə süzür, sorğu yoxdur.
@@ -135,5 +138,5 @@ görünən sahəyə gətirilməsi — sidebar həm SPA qabığında, həm embed 
 süzgəc render olunanda gəlir.{% endcomment %}
 <script src="{% static 'accounts/js/profile/sidebar_nav.js' %}?v=20260926-1" defer></script>
 {% if sidebar_filter %}
-<script src="{% static 'accounts/js/profile/sidebar_filter.js' %}?v=20260926-1" defer></script>
+<script src="{% static 'accounts/js/profile/sidebar_filter.js' %}?v=20261225-cats" defer></script>
 {% endif %}

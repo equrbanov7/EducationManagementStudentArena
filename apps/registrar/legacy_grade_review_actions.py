@@ -50,6 +50,10 @@ from .models import LegacyGradeFact, LegacyGradeReview, LegacyGradeReviewDecisio
 REASON_VERIFIED = "exam_center_verified"
 REASON_CORRECTED = "exam_center_corrected"
 REASON_DISPUTED = "exam_center_disputed"
+#: «Akademik qeydlər»də «Düzəlt»: bal doğru çıxdı, dəyişmədi (sahib 2026-12-25).
+REASON_CLARIFIED = "exam_center_clarified"
+#: Bu qərarlardan sonra «İmtahan Mərkəzi ilə dəqiqləşdirilsin» yazısı göstərilmir.
+RESOLVED_REASONS = frozenset({REASON_CORRECTED, REASON_CLARIFIED})
 
 #: Səth əməli → (qərar, səbəb kodu).
 DECISION_BY_ACTION = {
@@ -225,9 +229,11 @@ __all__ = [
     "DECISION_BY_ACTION",
     "MAX_NOTE_LENGTH",
     "MIN_NOTE_LENGTH",
+    "REASON_CLARIFIED",
     "REASON_CORRECTED",
     "REASON_DISPUTED",
     "REASON_VERIFIED",
+    "RESOLVED_REASONS",
     "LegacyReviewError",
     "apply_correction",
     "record_decision",

@@ -15,6 +15,7 @@ from . import exam_score_appeals  # noqa: F401 — kağız apellyasiyaları: «A
 from . import exam_score_concession  # noqa: F401 — güzəşt: imtahan balının daxil edilməsi ekranı (2026-12-08)
 from . import exam_score_concession_retake  # noqa: F401 — 25 % balına güzəşt (2026-12-24)
 from . import exam_score_labels  # noqa: F401 — rədd olunan sətrin adı (QA 2026-12-19)
+from . import exam_score_ledger  # noqa: F401 — imtahan / apellyasiya / güzəşt / 25% bölgüsü (2026-12-25)
 from . import exam_score_oversight  # noqa: F401 — «Dəyişikliklərə nəzarət»: imtahan balı dəyişiklikləri (2026-12-12)
 from . import exam_score_retake  # noqa: F401 — 25% təkrar imtahan xanaları: oxu (2026-12-09)
 from . import exam_score_retake_write  # noqa: F401 — 25% təkrar imtahan xanaları: yazı (2026-12-09)
@@ -52,6 +53,7 @@ from . import movements  # noqa: F401
 from . import offering_chairs  # noqa: F401 — açılışın kafedrası (kafedra jurnal sağlamlığı hesabatı, 2026-10-27)
 from . import oversight_cells  # noqa: F401 — «Dəyişikliklərə nəzarət»: sətrin xanaları, əvvəl → sonra (2026-12-15)
 from . import part_time  # noqa: F401 — qiyabi əlaməti (fəallıqda 1 qiymət, sahib 2026-12-03)
+from . import records_correction  # noqa: F401 — «Akademik qeydlər»də «Düzəlt» (2026-12-25)
 from . import result_semesters  # noqa: F401 — nəticənin tədris ili / semestri + 25% əlaməti (2026-12-23)
 from . import retake_access  # noqa: F401 — 25% / alt qrup müraciəti: açar + əhatə (2026-10-18)
 from . import retake_chance  # noqa: F401 — «İmtahan şansı ver» rəsmi qeydi (2026-10-18)
@@ -80,6 +82,7 @@ from . import services  # noqa: F401
 from . import status  # noqa: F401
 from . import student_group_journals  # noqa: F401 — tələbəni öz qrupunun cari jurnallarına (2026-11-15 bərpa)
 from . import student_group_names  # noqa: F401 — tələbənin cari reyestr qrupunun adı (süzgəclər, 2026-10-25)
+from . import student_results_read  # noqa: F401 — tələbə nəticələri səhifəsi (2026-12-25)
 from . import subgroup_rollup  # noqa: F401
 from . import subgroup_students_journals  # noqa: F401 — «Alt qrup tələbələri» hədəf jurnal axtarışı (2026-11-05)
 from . import subgroup_students_read  # noqa: F401 — «Alt qrup tələbələri» reyestri (2026-11-05)
@@ -204,6 +207,9 @@ __all__ = [
     "exam_score_stale",
     "exam_score_labels",
     "exam_score_verify",
+    "exam_score_ledger",
+    "records_correction",
+    "student_results_read",
     "gradebook",
     "grading_scale",
     "handover",

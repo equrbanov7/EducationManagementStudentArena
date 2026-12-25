@@ -1,4 +1,4 @@
-{% load i18n nav_icons %}
+{% load i18n nav_icons sidebar_subgroups %}
 {% comment %}«Statistika» qrupu (sahib 2026-12-19: «bir hissə düzəlt statistika deyə, sidebarda statistikaları ora yığaq
 hamısını, daha səliqəli olar»). Bütün hesabat / statistika bəndləri bir yerdədir; hər bənd YALNIZ öz açarı
 `allowed_sections`-da olanda görünür (görünürlük qapısı rbac-dadır, burada yalnız təqdimat). Bəndlər əvvəl bu
@@ -11,6 +11,7 @@ qruplarda idi: ümumi blok (statistics), «Universitet idarəetməsi» (analytic
         {% trans "Statistika" context "profile.sidebar" as group_label %}
         {% include "accounts/profile/sidebar/_group_summary.html" with group_icon="chart-pie" %}
         <ul class="sidebar-menu-group-items">
+            {% sidebar_subgroups "statistics" %}
             {% include "accounts/profile/sidebar/items/_statistics.html" %}
             {% include "accounts/profile/sidebar/items/_analytics.html" %}
             {% include "accounts/profile/sidebar/items/_exam_center_stats.html" %}
@@ -20,6 +21,7 @@ qruplarda idi: ümumi blok (statistics), «Universitet idarəetməsi» (analytic
             {% include "accounts/profile/sidebar/items/_application_stats.html" %}
             {% include "accounts/profile/sidebar/items/_login_stats.html" %}
             {% include "accounts/profile/sidebar/items/_film_watch.html" %}
+            {% endsidebar_subgroups %}
         </ul>
     </details>
 </li>

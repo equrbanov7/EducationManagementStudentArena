@@ -158,7 +158,20 @@ class Actor {
     return Number(m[2]) < 0 ? loc.last() : loc.nth(Number(m[2]));
   }
 
+  // Menyu bəndi qrupun içindəki BAĞLI kateqoriyadadırsa (2026-12-25), əvvəlcə həmin kateqoriya açılır.
+  async openSubgroupOf(sel, timeout) {
+    if (!/sidebar|aside/.test(String(sel))) return;
+    const base = fill(String(sel).replace(/\s*>>\s*nth=-?\d+$/, ""), this);
+    const sum = this.page.locator(base).locator('xpath=ancestor::details[contains(@class,"sidebar-subgroup")][not(@open)]/summary').filter({ visible: true }).first();
+    if (!(await sum.count()) || (await this.page.locator(base).filter({ visible: true }).count())) return;
+    const b = await sum.boundingBox();
+    await this.moveTo(b.x + b.width / 2, b.y + b.height / 2);
+    await sum.click({ timeout });
+    await sleep(400);
+  }
+
   async box(sel, timeout) {
+    await this.openSubgroupOf(sel, timeout);
     const loc = this.locate(sel);
     await loc.waitFor({ state: "visible", timeout });
     await loc.scrollIntoViewIfNeeded({ timeout }).catch(() => {});

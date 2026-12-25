@@ -94,6 +94,10 @@
         animation: none;
     }
 
+    .profile-sidebar.collapsed .sidebar-subgroup-items {
+        padding: 0;
+    }
+
     /* Rəqəm sığmır — nişan nöqtəyə çevrilir (siqnal itmir). Selektor bəndlə
        gücləndirilib ki, aktiv bəndin ağ badge fonu (`sidebar.css`) nöqtəni silməsin. */
     .profile-sidebar.collapsed .sidebar-menu-link .sidebar-menu-badge {

@@ -254,6 +254,16 @@
             if (targetGroup) {
                 setSidebarMenuGroupState(targetGroup, true);
             }
+            openActiveSidebarSubgroup();
+        }
+
+        /* Qrupun içindəki kateqoriya (iç-içə `<details>`, 2026-12-25): aktiv bəndinki açılır. */
+        function openActiveSidebarSubgroup() {
+            ctx.sidebar.querySelectorAll("details.sidebar-subgroup").forEach(function (details) {
+                var isActive = details.querySelector(".sidebar-menu-link.active") !== null;
+                details.classList.toggle("has-active", isActive);
+                details.open = details.open || isActive;
+            });
         }
 
         /* Uzun menyuda (RİM/rektor: 59 bənd, yığcam rejimdə 59 nişan) aktiv bənd
@@ -284,11 +294,7 @@
                 return;
             }
 
-            ctx.sidebarMenuGroups.forEach(function (group) {
-                var details = sidebarGroupDetails(group);
-                if (!details) {
-                    return;
-                }
+            ctx.sidebar.querySelectorAll("details.sidebar-group, details.sidebar-subgroup").forEach(function (details) {
                 if (isCollapsed) {
                     if (details.getAttribute("data-open-before-collapse") === null) {
                         details.setAttribute("data-open-before-collapse", details.open ? "1" : "0");
@@ -302,6 +308,7 @@
                     details.removeAttribute("data-open-before-collapse");
                 }
             });
+            openActiveSidebarSubgroup(); // yığcam rejimdə bölmə dəyişibsə, bərpa onu bağlı qoymasın
             syncAllSidebarMenuGroupLayouts();
             scrollActiveSidebarLinkIntoView();
         }

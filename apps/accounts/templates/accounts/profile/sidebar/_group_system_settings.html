@@ -4,8 +4,9 @@ bir şeyi axtararkən rahatlıqla tapmaq üçün»). Əvvəl «İdarəetmə» qr
 
 • Görünürlük bölmənin özü ilə EYNİDİR: `'system-settings' in allowed_sections` (rbac_sections.py — RİM rəhbəri /
   superadmin). Tələbə/müəllimin düz menyusunda (compact) bu açar yoxdur → belə istifadəçi həmişə akkordeondadır.
-• Bəndlər DATA-dan gəlir: `core.runtime_settings.GROUPS` sırası (`system_settings_nav` teqi) — yeni qrup əlavə
-  olunanda bənd özü yaranır. Hamısı eyni `data-section="system-settings"`; alt səhifəni `data-section-sub`
+• 2026-12-25 (sahib): bəndlər açılan KATEQORİYALARDADIR (iç-içə `<details>`); xəritə bir yerdədir —
+  `services/system_settings_categories.py`. Yalnız aktiv bəndin kateqoriyası açıq gəlir, «Ümumi baxış» kənardadır.
+• Bəndlər DATA-dan gəlir (`system_settings_nav` teqi) — yeni qrup əlavə olunanda bənd özü yaranır. Hamısı eyni `data-section="system-settings"`; alt səhifəni `data-section-sub`
   ayırır — ui.js aktiv bəndi panelin `data-profile-section-sub`-u ilə tutuşdurur (AJAX, geri/irəli, tam GET).
 • «Ümumi baxış» birinci gəlir: QA süpürgəsi (`sidebar_sections`) eyni bölməni bir dəfə — ilk linklə — götürür.{% endcomment %}
 {% if 'system-settings' in allowed_sections %}
@@ -26,45 +27,54 @@ bir şeyi axtararkən rahatlıqla tapmaq üçün»). Əvvəl «İdarəetmə» qr
                     <span class="sidebar-menu-text">{% trans "Ümumi baxış" context "accounts.runtime_settings" %}</span>
                 </a>
             </li>
-            {% for group in ssnav.groups %}
-            <li class="sidebar-menu-item">
-                <a href="{{ group.url }}"
-                   data-section="system-settings"
-                   data-section-sub="{{ group.key }}"
-                   data-title="{% trans 'Sistem tənzimləmələri' context 'profile.section' %}"
-                   data-source-url="{{ group.url }}"
-                   class="sidebar-menu-link js-profile-section-link {% if active_section == 'system-settings' and ssnav.active == group.key %}active{% endif %}">
-                    {% nav_icon group.icon "sidebar-menu-icon" %}
-                    <span class="sidebar-menu-text">{{ group.label }}</span>
-                </a>
+            {% for category in ssnav.categories %}
+            <li class="sidebar-subgroup-item" data-sidebar-subgroup="{{ category.code }}">
+                <details class="sidebar-subgroup{% if category.is_active %} has-active{% endif %}"{% if category.is_active %} open{% endif %}>
+                    {% include "accounts/profile/sidebar/_subgroup_summary.html" %}
+                    <ul class="sidebar-subgroup-items">
+                        {% for group in category.items %}
+                        <li class="sidebar-menu-item">
+                            <a href="{{ group.url }}"
+                               data-section="system-settings"
+                               data-section-sub="{{ group.key }}"
+                               data-title="{% trans 'Sistem tənzimləmələri' context 'profile.section' %}"
+                               data-source-url="{{ group.url }}"
+                               class="sidebar-menu-link js-profile-section-link {% if active_section == 'system-settings' and ssnav.active == group.key %}active{% endif %}">
+                                {% nav_icon group.icon "sidebar-menu-icon" %}
+                                <span class="sidebar-menu-text">{{ group.label }}</span>
+                            </a>
+                        </li>
+                        {% endfor %}
+                        {% comment %}2026-11-20 (sahib): «Kənardan jurnal girişi» — kabinetdən verilən şəbəkə istisnası; qapı eyni.{% endcomment %}
+                        {% if 'remote-journal-access' in category.sections %}
+                        <li class="sidebar-menu-item">
+                            <a href="{{ profile_base_url }}?section=remote-journal-access"
+                               data-section="remote-journal-access"
+                               data-title="{% trans 'Kənardan jurnal girişi' context 'profile.section' %}"
+                               data-source-url="{{ profile_base_url }}?section=remote-journal-access"
+                               class="sidebar-menu-link js-profile-section-link {% if active_section == 'remote-journal-access' %}active{% endif %}">
+                                {% nav_icon "network" "sidebar-menu-icon" %}
+                                <span class="sidebar-menu-text">{% trans "Kənardan jurnal girişi" context "profile.section" %}</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% comment %}2026-12-04 (sahib): «Fərdi yaradıcılıq işi fənləri» — qaydanın fənn siyahısı; qapı eyni.{% endcomment %}
+                        {% if 'creative-work-subjects' in category.sections %}
+                        <li class="sidebar-menu-item">
+                            <a href="{{ profile_base_url }}?section=creative-work-subjects"
+                               data-section="creative-work-subjects"
+                               data-title="{% trans 'Fərdi yaradıcılıq işi fənləri' context 'profile.section' %}"
+                               data-source-url="{{ profile_base_url }}?section=creative-work-subjects"
+                               class="sidebar-menu-link js-profile-section-link {% if active_section == 'creative-work-subjects' %}active{% endif %}">
+                                {% nav_icon "pencil-line" "sidebar-menu-icon" %}
+                                <span class="sidebar-menu-text">{% trans "Fərdi yaradıcılıq işi fənləri" context "profile.section" %}</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </details>
             </li>
             {% endfor %}
-            {% comment %}2026-11-20 (sahib): «Kənardan jurnal girişi» — kabinetdən verilən şəbəkə istisnası; qapı eyni.{% endcomment %}
-            {% if 'remote-journal-access' in allowed_sections %}
-            <li class="sidebar-menu-item">
-                <a href="{{ profile_base_url }}?section=remote-journal-access"
-                   data-section="remote-journal-access"
-                   data-title="{% trans 'Kənardan jurnal girişi' context 'profile.section' %}"
-                   data-source-url="{{ profile_base_url }}?section=remote-journal-access"
-                   class="sidebar-menu-link js-profile-section-link {% if active_section == 'remote-journal-access' %}active{% endif %}">
-                    {% nav_icon "network" "sidebar-menu-icon" %}
-                    <span class="sidebar-menu-text">{% trans "Kənardan jurnal girişi" context "profile.section" %}</span>
-                </a>
-            </li>
-            {% endif %}
-            {% comment %}2026-12-04 (sahib): «Fərdi yaradıcılıq işi fənləri» — qaydanın fənn siyahısı; qapı eyni.{% endcomment %}
-            {% if 'creative-work-subjects' in allowed_sections %}
-            <li class="sidebar-menu-item">
-                <a href="{{ profile_base_url }}?section=creative-work-subjects"
-                   data-section="creative-work-subjects"
-                   data-title="{% trans 'Fərdi yaradıcılıq işi fənləri' context 'profile.section' %}"
-                   data-source-url="{{ profile_base_url }}?section=creative-work-subjects"
-                   class="sidebar-menu-link js-profile-section-link {% if active_section == 'creative-work-subjects' %}active{% endif %}">
-                    {% nav_icon "pencil-line" "sidebar-menu-icon" %}
-                    <span class="sidebar-menu-text">{% trans "Fərdi yaradıcılıq işi fənləri" context "profile.section" %}</span>
-                </a>
-            </li>
-            {% endif %}
         </ul>
     </details>
 </li>

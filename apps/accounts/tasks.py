@@ -11,6 +11,11 @@ from contextlib import contextmanager
 
 from celery import shared_task
 
+from .academic_records_refresh import (  # noqa: F401 — Celery «tasks» modulundan tapsın
+    refresh_records_summary_task,
+    warm_records_summary_task,
+)
+
 logger = logging.getLogger(__name__)
 
 

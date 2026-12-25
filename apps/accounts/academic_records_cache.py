@@ -22,6 +22,11 @@ ayrı-ayrı hesablamağın mənası yoxdur.
 
 TTL qəsdən qısadır: bal yazısı bir neçə dəqiqə gecikə bilər, amma «dünənki»
 rəqəm göstərilməməlidir.
+
+KÖHNƏ NÜSXƏ (sahib 2026-12-25, «səhifə çox yavaş açılır»): qutular hesablananda
+ikinci, uzunömürlü nüsxə də yazılır (:data:`STALE_TTL`). Təzə nüsxə bitibsə
+istifadəçi 6–8 saniyə gözləmir: köhnə nüsxə DƏRHAL verilir, arxa fonda yenisi
+hesablanır (``academic_records_refresh``) və brauzer rəqəmləri özü təzələyir.
 """
 
 from __future__ import annotations
@@ -33,6 +38,9 @@ from django.core.cache import cache
 
 #: Keş müddəti (saniyə) — box-lar və sayğac üçün eyni.
 TTL = 300
+
+#: Köhnə nüsxənin ömrü — yalnız yenisi hesablanana qədər göstərilir.
+STALE_TTL = 24 * 3600
 
 _PREFIX = "academic_records:"
 
@@ -70,6 +78,19 @@ def set_summary(organization, scope, filters, payload) -> None:
     key = scope_key(organization, scope, filters)
     if key:
         cache.set(f"{_PREFIX}summary:{key}", payload, TTL)
+        cache.set(f"{_PREFIX}summary-stale:{key}", payload, STALE_TTL)
+
+
+def get_stale_summary(organization, scope, filters):
+    """Son hesablanmış qutular (24 saata qədər köhnə ola bilər); yoxdursa ``None``."""
+    key = scope_key(organization, scope, filters)
+    return cache.get(f"{_PREFIX}summary-stale:{key}") if key else None
+
+
+def claim_refresh(organization, scope, filters, seconds: int) -> bool:
+    """Eyni əhatə + süzgəc üçün eyni anda yalnız BİR arxa fon hesablaması."""
+    key = scope_key(organization, scope, filters)
+    return bool(key) and bool(cache.add(f"{_PREFIX}summary-refresh:{key}", 1, seconds))
 
 
 def student_total(organization, scope, filters, compute) -> int:
@@ -89,4 +110,13 @@ def student_total(organization, scope, filters, compute) -> int:
     return total
 
 
-__all__ = ["TTL", "get_summary", "scope_key", "set_summary", "student_total"]
+__all__ = [
+    "STALE_TTL",
+    "TTL",
+    "claim_refresh",
+    "get_stale_summary",
+    "get_summary",
+    "scope_key",
+    "set_summary",
+    "student_total",
+]

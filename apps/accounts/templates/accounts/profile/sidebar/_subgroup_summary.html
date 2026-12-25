@@ -1,0 +1,10 @@
+{% load nav_icons %}
+{% comment %}Akkordeon qrupunun İÇİNDƏKİ kateqoriyanın başlığı (sahib 2026-12-25: «Sistem tənzimləmələri»
+və `services/sidebar_subgroups.py`-dakı uzun qruplar).
+Görünüş `_group_summary.html` ilə eyni ailədəndir, amma `sidebar-menu-group-label` sinfi QƏSDƏN yoxdur: QA
+süpürgəsi (`http_session._GROUP_RE`) qrup adını ondan oxuyur və bəndlər əsas qrupun adı altında qalmalıdır.
+Sayğac (`-meta`) da yoxdur — `ui.js` onu yalnız əsas qrupda doldurur.{% endcomment %}
+<summary class="sidebar-menu-group-toggle sidebar-subgroup-toggle">
+    <span class="sidebar-menu-group-title">{% nav_icon category.icon "sidebar-menu-group-icon" %}<span class="sidebar-menu-group-text">{{ category.label }}</span></span>
+    {% nav_icon "chevron-down" "sidebar-menu-group-caret" %}
+</summary>

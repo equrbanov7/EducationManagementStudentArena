@@ -1,4 +1,4 @@
-{% load i18n nav_icons %}
+{% load i18n nav_icons sidebar_subgroups %}
 {% comment %}«İmtahan mərkəzi» qrupu — final imtahan həyat dövrü: zal/oturum
 nəzarəti, PIN axtarışı, statistikalar, yenidən imtahan cəhdi, kağız bal daxil etməsi,
 köçürülmüş nəticələr və kollokvium pəncərələri.
@@ -13,6 +13,7 @@ akkordeon onları qonşu qrupa salırdı.{% endcomment %}
         {% trans "group_exam_center" context "profile.sidebar" as group_label %}
         {% include "accounts/profile/sidebar/_group_summary.html" with group_icon="shield-check" %}
         <ul class="sidebar-menu-group-items">
+            {% sidebar_subgroups "exam-center" %}
             {# İmtahan Nəzarət Sistemi — müəllim-nəzarətçinin düz menyusu da eyni bəndi işlədir. #}
             {% include "accounts/profile/sidebar/items/_final_center.html" %}
             {% if 'exam-center-pins' in allowed_sections %}
@@ -101,6 +102,7 @@ akkordeon onları qonşu qrupa salırdı.{% endcomment %}
                 </a>
             </li>
             {% endif %}
+            {% endsidebar_subgroups %}
         </ul>
     </details>
 </li>

@@ -5,7 +5,8 @@ hissələri, bir şeyi axtararkən rahatlıqla tapmaq üçün».
 
 Kilidlənən qaydalar:
 
-* sidebar-da ayrıca «Sistem tənzimləmələri» qrupu — «Ümumi baxış» + GROUPS sırası ilə hər qrupa bir bənd; yalnız
+* sidebar-da ayrıca «Sistem tənzimləmələri» qrupu — «Ümumi baxış» + hər qrupa bir bənd (kateqoriyalar üzrə,
+  2026-12-25: ``test_system_settings_categories_2026_12_25.py``); yalnız
   bölməni görən (RİM rəhbəri / superadmin) üçün; «İdarəetmə» qrupunda köhnə tək bənd yoxdur;
 * ``?ss_group=<qrup>`` yalnız o qrupun açarlarını render edir; qrupsuz / yanlış qrup → ümumi baxış (kartlar);
 * deep link (``ss_key``) həm tam GET, həm AJAX fraqmentində işləyir, sətir vurğulanır;
@@ -25,6 +26,7 @@ from django.urls import reverse
 
 from apps.accounts.models import RuntimeSetting
 from apps.accounts.services import system_settings_pages as pages
+from apps.accounts.services.system_settings_categories import categorize
 from apps.organizations.models import Membership, Organization, Role
 from core import runtime_settings as rs
 from core.constants import OrganizationType, RoleScopeType
@@ -45,8 +47,10 @@ def _aside(html):
 
 
 def _settings_group_html(aside):
+    # Qrupun içində kateqoriyaların öz `<details>`-ləri var (2026-12-25) — növbəti qrupa qədər götürülür.
     start = aside.index('data-sidebar-group="system-settings"')
-    return aside[start : aside.index("</details>", start)]
+    end = aside.find('data-sidebar-group="', start + 1)
+    return aside[start : end if end != -1 else len(aside)]
 
 
 class SystemSettingsPagesPureTest(SimpleTestCase):
@@ -180,7 +184,9 @@ class SystemSettingsSubpagesTest(TestCase):
         group = _settings_group_html(aside)
         self.assertIn("Sistem tənzimləmələri", group)
         subs = re.findall(r'data-section="system-settings"\s+data-section-sub="([a-z0-9_-]+)"', group)
-        self.assertEqual(subs, ["overview"] + [item["key"] for item in pages.nav_groups()])
+        ordered = [item["key"] for category in categorize(pages.nav_groups()) for item in category["items"]]
+        self.assertEqual(subs, ["overview"] + ordered)
+        self.assertEqual(sorted(ordered), sorted(item["key"] for item in pages.nav_groups()))
         for item in pages.nav_groups():
             with self.subTest(group=item["key"]):
                 self.assertIn(item["label"], group)
@@ -188,8 +194,7 @@ class SystemSettingsSubpagesTest(TestCase):
         # Köhnə tək bənd «İdarəetmə» qrupunda qalmayıb — bölmə linkləri yalnız yeni qrupdadır.
         self.assertEqual(aside.count('data-section="system-settings"'), len(subs))
         self.assertIn('data-sidebar-group="management"', aside)
-        management = aside[aside.index('data-sidebar-group="management"') :]
-        management = management[: management.index("</details>")]
+        management = aside[aside.index('data-sidebar-group="management"') : aside.index(group[:40])]
         self.assertNotIn('data-section="system-settings"', management)
         self.assertIn('data-section="journal-hygiene"', management)
 

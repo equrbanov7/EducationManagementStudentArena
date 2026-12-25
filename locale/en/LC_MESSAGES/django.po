@@ -138905,3 +138905,547 @@ msgstr "You have reached today's limit for running code. Continue tomorrow."
 msgctxt "labs.science_room"
 msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
 msgstr "You are sending requests too often. Wait a minute."
+
+msgctxt "accounts.student_results"
+msgid "25%% ilə təkrar imtahan verib"
+msgstr "Retook the exam with 25%%"
+
+msgctxt "accounts.student_results"
+msgid "25%% ilə təkrar verib"
+msgstr "Retaken with 25%%"
+
+msgctxt "accounts.student_results"
+msgid "25%% təkrar"
+msgstr "25%% retake"
+
+msgctxt "accounts.student_results"
+msgid "25%% təkrar imtahan"
+msgstr "25%% retake exam"
+
+msgctxt "accounts.student_results"
+msgid "25% təkrar imtahan"
+msgstr "25% retake exam"
+
+msgctxt "accounts.student_results"
+msgid "Akademik nəticələr"
+msgstr "Academic results"
+
+msgctxt "accounts.student_results"
+msgid "Akademik qeydlər"
+msgstr "Academic records"
+
+msgctxt "accounts.student_results"
+msgid "Alt qrup: %(group)s"
+msgstr "Subgroup: %(group)s"
+
+msgctxt "accounts.student_results"
+msgid "Apellyasiya"
+msgstr "Appeal"
+
+msgctxt "accounts.student_results"
+msgid "Apellyasiya və ya güzəşt var — «İmtahan balının daxil edilməsi»ndən dəyişin"
+msgstr "There is an appeal or a concession — change it in “Exam score entry”"
+
+msgctxt "accounts.student_results"
+msgid "Bal dəqiqləşdirildi, dəyişmədi."
+msgstr "The score was confirmed and not changed."
+
+msgctxt "accounts.student_results"
+msgid "Bal dəyişdirildi: %(old)s → %(new)s"
+msgstr "Score changed: %(old)s → %(new)s"
+
+msgctxt "accounts.student_results"
+msgid "Balın yığıldığı qrup"
+msgstr "Group where the score was earned"
+
+msgctxt "accounts.student_results"
+msgid "Bağla"
+msgstr "Close"
+
+msgctxt "accounts.student_results"
+msgid "Başlamayıb"
+msgstr "Not started"
+
+msgctxt "accounts.student_results"
+msgid "Bu fayl üçün icazəniz yoxdur."
+msgstr "You do not have permission for this file."
+
+msgctxt "accounts.student_results"
+msgid "Bu rejimdə bal dəyişmir."
+msgstr "Scores cannot be changed in this mode."
+
+msgctxt "accounts.student_results"
+msgid "Bu süzgəcdə nəticə yoxdur."
+msgstr "No results for this filter."
+
+msgctxt "accounts.student_results"
+msgid "Bu tələbənin hələ tədris qeydi yoxdur."
+msgstr "This student has no academic records yet."
+
+msgctxt "accounts.student_results"
+msgid "Düzəlt"
+msgstr "Correct"
+
+msgctxt "accounts.student_results"
+msgid "Dəyişiklik audit jurnalına yazılır; RİM-ə, tələbəyə, prorektorlara və rektora bildiriş gedir. Bal doğrudursa eyni balı yazıb səbəbi göstərin — yalnız «dəqiqləşdirilsin» yazısı götürüləcək."
+msgstr "The change is written to the audit log; the digital centre, the student, the vice-rectors and the rector are notified. If the score is correct, enter the same score with a reason — only the “to be clarified” note will be removed."
+
+msgctxt "accounts.student_results"
+msgid "Excel yüklə"
+msgstr "Download Excel"
+
+msgctxt "accounts.student_results"
+msgid "Fənn"
+msgstr "Subject"
+
+msgctxt "accounts.student_results"
+msgid "Fənn kodu"
+msgstr "Subject code"
+
+msgctxt "accounts.student_results"
+msgid "Fənni təkrar oxuyub: %(group)s"
+msgstr "Repeated the subject: %(group)s"
+
+msgctxt "accounts.student_results"
+msgid "Giriş balı"
+msgstr "Entry score"
+
+msgctxt "accounts.student_results"
+msgid "Göndərilmədi — interneti yoxlayıb yenidən cəhd edin."
+msgstr "Not sent — check the internet and try again."
+
+msgctxt "accounts.student_results"
+msgid "Güzəşt"
+msgstr "Concession"
+
+msgctxt "accounts.student_results"
+msgid "Hansı bal"
+msgstr "Which score"
+
+msgctxt "accounts.student_results"
+msgid "Hərf"
+msgstr "Letter"
+
+msgctxt "accounts.student_results"
+msgid "Keçib"
+msgstr "Passed"
+
+msgctxt "accounts.student_results"
+msgid "Kredit"
+msgstr "Credits"
+
+msgctxt "accounts.student_results"
+msgid "Köhnə sistemdən"
+msgstr "From the old system"
+
+msgctxt "accounts.student_results"
+msgid "Kəsilib — imtahan"
+msgstr "Failed — exam"
+
+msgctxt "accounts.student_results"
+msgid "Kəsilib — q/b"
+msgstr "Failed — absences"
+
+msgctxt "accounts.student_results"
+msgid "Kəsr"
+msgstr "Failed"
+
+msgctxt "accounts.student_results"
+msgid "Ləğv et"
+msgstr "Cancel"
+
+msgctxt "accounts.student_results"
+msgid "Məsələn: imtahan vərəqində 32-dir, köçürmədə 23 yazılıb"
+msgstr "For example: the exam sheet says 32, but 23 was imported"
+
+msgctxt "accounts.student_results"
+msgid "Naviqasiya"
+msgstr "Navigation"
+
+msgctxt "accounts.student_results"
+msgid "Nəticə"
+msgstr "Result"
+
+msgctxt "accounts.student_results"
+msgid "Nəticə yoxdur"
+msgstr "No result"
+
+msgctxt "accounts.student_results"
+msgid "Nəticə çoxdur (%(n)s sətirdən artıq) — semestr, qrup və ya fənn seçib daraldın."
+msgstr "Too many results (more than %(n)s rows) — narrow by semester, group or subject."
+
+msgctxt "accounts.student_results"
+msgid "Nəticələr"
+msgstr "Results"
+
+msgctxt "accounts.student_results"
+msgid "Qeyd tapılmadı."
+msgstr "Record not found."
+
+msgctxt "accounts.student_results"
+msgid "Qrup"
+msgstr "Group"
+
+msgctxt "accounts.student_results"
+msgid "Qrup: %(group)s"
+msgstr "Group: %(group)s"
+
+msgctxt "accounts.student_results"
+msgid "Semestr"
+msgstr "Semester"
+
+msgctxt "accounts.student_results"
+msgid "Səbəb"
+msgstr "Reason"
+
+msgctxt "accounts.student_results"
+msgid "Səbəbi yazın — məcburidir."
+msgstr "Enter the reason — it is required."
+
+msgctxt "accounts.student_results"
+msgid "Toplanmış kredit"
+msgstr "Credits earned"
+
+msgctxt "accounts.student_results"
+msgid "Tədris ili"
+msgstr "Academic year"
+
+msgctxt "accounts.student_results"
+msgid "Tələbə"
+msgstr "Student"
+
+msgctxt "accounts.student_results"
+msgid "Tələbə nəticələrinin yüklənməsi"
+msgstr "Download of student results"
+
+msgctxt "accounts.student_results"
+msgid "Yadda saxla"
+msgstr "Save"
+
+msgctxt "accounts.student_results"
+msgid "Yekun"
+msgstr "Total"
+
+msgctxt "accounts.student_results"
+msgid "Yeni bal"
+msgstr "New score"
+
+msgctxt "accounts.student_results"
+msgid "cəhd"
+msgstr "attempt"
+
+msgctxt "accounts.student_results"
+msgid "fənn"
+msgstr "subjects"
+
+msgctxt "accounts.student_results"
+msgid "kredit"
+msgstr "credits"
+
+msgctxt "accounts.student_results"
+msgid "kəsr"
+msgstr "failed"
+
+msgctxt "accounts.student_results"
+msgid "nəzarətçi çıxarıb"
+msgstr "removed by the proctor"
+
+msgctxt "accounts.student_results"
+msgid "rəsmi"
+msgstr "official"
+
+msgctxt "accounts.student_results"
+msgid "ÜOMG"
+msgstr "GPA"
+
+msgctxt "accounts.student_results"
+msgid "Ümumi mənzərə"
+msgstr "Overview"
+
+msgctxt "accounts.student_results"
+msgid "İcazə yoxdur."
+msgstr "No permission."
+
+msgctxt "accounts.student_results"
+msgid "İmtahan"
+msgstr "Exam"
+
+msgctxt "accounts.student_results"
+msgid "İmtahan cəhdləri və apellyasiyalar"
+msgstr "Exam attempts and appeals"
+
+msgctxt "accounts.student_results"
+msgid "İndiki bal"
+msgstr "Current score"
+
+msgctxt "accounts.student_results"
+msgid "Əməliyyat"
+msgstr "Action"
+
+msgctxt "accounts.student_results"
+msgid "Əvvəl süzgəcdən ən azı birini seçin: qrup, fənn, ixtisas, kafedra və ya fakültə."
+msgstr "First choose at least one filter: group, subject, programme, department or faculty."
+
+msgctxt "registrar.records"
+msgid "Excel yüklə"
+msgstr "Download Excel"
+
+msgctxt "registrar.records"
+msgid "Fayl yüklənmədi — bir azdan yenidən cəhd edin."
+msgstr "The file was not downloaded — try again shortly."
+
+msgctxt "registrar.records"
+msgid "fənn axtar…"
+msgstr "search subject…"
+
+msgctxt "core.runtime_settings"
+msgid "Akademik qeydlərdə imtahan balını düzəltmək"
+msgstr "Correcting exam scores in academic records"
+
+msgctxt "core.runtime_settings"
+msgid "Yandırılanda «Akademik qeydlər»də tələbənin səhifəsində hər fənnin sağında «Düzəlt» düyməsi çıxır (yalnız RİM rəhbəri və superadmin). Səbəb məcburidir; köhnə və yeni bal audit jurnalına yazılır, RİM-ə, tələbəyə, prorektorlara və rektora bildiriş gedir. Söndürüləndə düymə heç kimdə görünmür; əvvəl edilmiş düzəlişlər qalır."
+msgstr "When on, a “Correct” button appears to the right of each subject on the student's page in “Academic records” (head of the digital centre and superadmin only). A reason is required; the old and new scores are written to the audit log, and the digital centre, the student, the vice-rectors and the rector are notified. When off, nobody sees the button; earlier corrections are kept."
+
+msgctxt "registrar.records_correction"
+msgid "%(cell)s: %(old)s → %(new)s. Dəyişdirən: %(actor)s. Səbəb: %(reason)s"
+msgstr "%(cell)s: %(old)s → %(new)s. Changed by: %(actor)s. Reason: %(reason)s"
+
+msgctxt "registrar.records_correction"
+msgid "%(subject)s — %(cell)s: %(old)s → %(new)s. Dəyişdirən: %(actor)s. Səbəb: %(reason)s"
+msgstr "%(subject)s — %(cell)s: %(old)s → %(new)s. Changed by: %(actor)s. Reason: %(reason)s"
+
+msgctxt "registrar.records_correction"
+msgid "25% təkrar imtahan balı"
+msgstr "25% retake exam score"
+
+msgctxt "registrar.records_correction"
+msgid "Balı yalnız RİM rəhbəri düzəldə bilər."
+msgstr "Only the head of the digital centre can correct the score."
+
+msgctxt "registrar.records_correction"
+msgid "Balın düzəldilməsi «Sistem tənzimləmələri»ndə söndürülüb."
+msgstr "Score correction is switched off in “System settings”."
+
+msgctxt "registrar.records_correction"
+msgid "Balınız dəyişdirildi: %(subject)s"
+msgstr "Your score was changed: %(subject)s"
+
+msgctxt "registrar.records_correction"
+msgid "Naməlum bal xanası."
+msgstr "Unknown score cell."
+
+msgctxt "registrar.records_correction"
+msgid "Qeyd tapılmadı."
+msgstr "Record not found."
+
+msgctxt "registrar.records_correction"
+msgid "Səbəbi yazın — ən azı %(n)s simvol. Səbəbsiz bal dəyişmir."
+msgstr "Enter a reason of at least %(n)s characters. Scores do not change without a reason."
+
+msgctxt "registrar.records_correction"
+msgid "Tələbənin balı dəyişdirildi: %(student)s"
+msgstr "A student's score was changed: %(student)s"
+
+msgctxt "registrar.records_correction"
+msgid "Yeni bal indiki balla eynidir — heç nə dəyişmədi."
+msgstr "The new score equals the current one — nothing changed."
+
+msgctxt "registrar.records_correction"
+msgid "Yeni balı yazın."
+msgstr "Enter the new score."
+
+msgctxt "registrar.records_correction"
+msgid "İmtahan balı"
+msgstr "Exam score"
+
+msgctxt "profile.sidebar"
+msgid "Cədvəl və təqvim"
+msgstr "Timetable and calendar"
+
+msgctxt "profile.sidebar"
+msgid "Jurnal və dərslər"
+msgstr "Journal and lessons"
+
+msgctxt "profile.sidebar"
+msgid "Fənn, yük və laboratoriya"
+msgstr "Subjects, workload and lab"
+
+msgctxt "profile.sidebar"
+msgid "Struktur və ixtisaslar"
+msgstr "Structure and programmes"
+
+msgctxt "profile.sidebar"
+msgid "Tədris planı və semestr"
+msgstr "Curriculum and semester"
+
+msgctxt "profile.sidebar"
+msgid "Qruplar və alt qruplar"
+msgstr "Groups and subgroups"
+
+msgctxt "profile.sidebar"
+msgid "Tələbə müraciətləri və sənədlər"
+msgstr "Student requests and documents"
+
+msgctxt "profile.sidebar"
+msgid "Bal və nəticələr"
+msgstr "Scores and results"
+
+msgctxt "profile.sidebar"
+msgid "Zal və PIN"
+msgstr "Rooms and PIN"
+
+msgctxt "profile.sidebar"
+msgid "Müddətlər və əlavə cəhd"
+msgstr "Deadlines and extra attempts"
+
+msgctxt "profile.sidebar"
+msgid "Tədris və imtahan"
+msgstr "Teaching and exams"
+
+msgctxt "profile.sidebar"
+msgid "Heyət, sorğu və müraciət"
+msgstr "Staff, surveys and applications"
+
+msgctxt "profile.sidebar"
+msgid "Sistemdən istifadə"
+msgstr "System usage"
+
+msgctxt "profile.sidebar"
+msgid "Rol və icazələr"
+msgstr "Roles and permissions"
+
+msgctxt "profile.sidebar"
+msgid "Heyətin əlavəsi və idarəsi"
+msgstr "Adding and managing staff"
+
+msgctxt "profile.sidebar"
+msgid "Jurnal və dəyişiklik nəzarəti"
+msgstr "Journal and change oversight"
+
+msgctxt "profile.sidebar"
+msgid "Təşkilatlar və otaqlar"
+msgstr "Organisations and rooms"
+
+msgctxt "profile.sidebar"
+msgid "İstifadəçilər və süni intellekt"
+msgstr "Users and AI"
+
+msgctxt "profile.sidebar"
+msgid "Monitorinq və təhlükəsizlik"
+msgstr "Monitoring and security"
+
+msgctxt "accounts.runtime_settings"
+msgid "Tədris və jurnal"
+msgstr "Teaching and journal"
+
+msgctxt "accounts.runtime_settings"
+msgid "İmtahan və təkrar imtahan"
+msgstr "Exams and retakes"
+
+msgctxt "accounts.runtime_settings"
+msgid "Giriş və təhlükəsizlik"
+msgstr "Sign-in and security"
+
+msgctxt "accounts.runtime_settings"
+msgid "Heyət, dərs yükü və maliyyə"
+msgstr "Staff, workload and finance"
+
+msgctxt "accounts.runtime_settings"
+msgid "Müraciət, sorğu və bildirişlər"
+msgstr "Applications, surveys and notifications"
+
+msgctxt "accounts.runtime_settings"
+msgid "Sayt və əlavə imkanlar"
+msgstr "Site and extra features"
+
+msgctxt "accounts.runtime_settings"
+msgid "Digər"
+msgstr "Other"
+
+msgctxt "registrar.records_correction"
+msgid "Bu fəndən 25% təkrar imtahan balı yoxdur."
+msgstr "There is no 25% retake score for this subject."
+
+msgctxt "registrar.model.records_correction"
+msgid "İmtahan"
+msgstr "Exam"
+
+msgctxt "registrar.model.records_correction"
+msgid "25% təkrar imtahan"
+msgstr "25% retake exam"
+
+msgctxt "registrar.model.records_correction"
+msgid "akademik qeyd düzəlişi"
+msgstr "academic record correction"
+
+msgctxt "registrar.model.records_correction"
+msgid "akademik qeyd düzəlişləri"
+msgstr "academic record corrections"
+
+msgctxt "accounts.student_results"
+msgid "Sənəd (istəyə bağlı)"
+msgstr "Document (optional)"
+
+msgctxt "accounts.student_results"
+msgid "PDF, Word və ya şəkil"
+msgstr "PDF, Word or image"
+
+msgctxt "accounts.student_results"
+msgid "Düzəldilib"
+msgstr "Corrected"
+
+msgctxt "accounts.student_results"
+msgid "Sənəd"
+msgstr "Document"
+
+msgctxt "registrar.model.records_correction"
+msgid "Giriş balı"
+msgstr "Entry score"
+
+msgctxt "accounts.student_results"
+msgid "Balı düzəlt"
+msgstr "Correct the score"
+
+msgctxt "accounts.student_results"
+msgid "Çıxış (imtahan)"
+msgstr "Exam"
+
+msgctxt "accounts.student_results"
+msgid "Balı seçin"
+msgstr "Select the score"
+
+msgctxt "accounts.student_results"
+msgid "Yeni balı siyahıdan seçin."
+msgstr "Select the new score from the list."
+
+msgctxt "accounts.student_results"
+msgid "Giriş {a} + çıxış {b} = {c}"
+msgstr "Entry {a} + exam {b} = {c}"
+
+msgctxt "accounts.student_results"
+msgid "Cəm 100-dən çox ola bilməz."
+msgstr "The total cannot exceed 100."
+
+msgctxt "accounts.student_results"
+msgid "Bu fənnin giriş balı jurnaldakı ballardan yığılır — onu jurnalda düzəldin."
+msgstr "The entry score of this subject comes from the journal marks — correct it in the journal."
+
+msgctxt "registrar.records_correction"
+msgid "Giriş balı"
+msgstr "Entry score"
+
+msgctxt "registrar.records_correction"
+msgid "Giriş balı 0 ilə %(max)s arasında tam ədəd olmalıdır."
+msgstr "The entry score must be a whole number from 0 to %(max)s."
+
+msgctxt "registrar.records_correction"
+msgid "Kollokvium balları birlikdə %(points)s-dir — giriş balı ondan az ola bilməz."
+msgstr "The colloquium scores add up to %(points)s — the entry score cannot be lower."
+
+msgctxt "registrar.records_correction"
+msgid "Giriş balı yazılmadı — səhifəni yeniləyib yenidən yoxlayın."
+msgstr "The entry score was not saved — reload the page and check again."
+
+msgctxt "registrar.records_correction"
+msgid "Bu fənnin giriş balı jurnaldakı ballardan yığılır — düzəlişi jurnalda edin."
+msgstr "The entry score of this subject comes from the journal marks — make the correction in the journal."

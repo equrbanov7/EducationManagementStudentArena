@@ -1,0 +1,10 @@
+{% comment %}Uzun qrupun içindəki açılan kateqoriya — `sidebar_subgroups` teqi render edir (sahib 2026-12-25).
+Markup «Sistem tənzimləmələri»ndəki ilə eynidir: `ui.js` / `sidebar_filter.js` onu `.sidebar-subgroup*` ilə tanıyır.{% endcomment %}
+<li class="sidebar-subgroup-item" data-sidebar-subgroup="{{ category.code }}">
+    <details class="sidebar-subgroup{% if category.is_active %} has-active{% endif %}"{% if category.is_active %} open{% endif %}>
+        {% include "accounts/profile/sidebar/_subgroup_summary.html" %}
+        <ul class="sidebar-subgroup-items">
+{{ items_html }}
+        </ul>
+    </details>
+</li>

@@ -7,6 +7,7 @@ from django.urls import include, path
 
 from . import views
 from .journal_remote_access import journal_remote_auth
+from .urls_academic_records import academic_records_urlpatterns
 from .urls_science_room import science_room_urlpatterns
 from .views import academic_records as academic_records_views
 from .views import account_password_reset as password_reset_views
@@ -173,6 +174,7 @@ urlpatterns = [
         academic_records_views.records_student_detail,
         name="records_student_detail",
     ),
+    *academic_records_urlpatterns,
     path(
         "profile/academic-records/search/faculty/", academic_records_views.faculty_search, name="records_faculty_search"
     ),

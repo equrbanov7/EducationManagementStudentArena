@@ -57,6 +57,9 @@ GROUP_ICONS = {
     "courses": "award",
     "cabinet_film": "presentation",
     "outside_totp": "shield-check",
+    "notifications": "megaphone",
+    "surveys": "clipboard-pen-line",
+    "labs": "flask-conical",
 }
 DEFAULT_ICON = "sliders-horizontal"
 OVERVIEW_ICON = "layout-dashboard"

@@ -93,6 +93,14 @@
     overflow-wrap: anywhere;
 }
 
+/* 2026-12-25 (sahib): kartlar sidebar-dakı kateqoriya başlıqları altında. */
+.sysset-cats { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.sysset-cat__title {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
+    font-size: 14px; font-weight: 800; color: var(--ems-text, #0f172a);
+}
+.sysset-cat__glyph { width: 18px; height: 18px; color: var(--ems-text-muted, #64748b); }
+
 .sysset-cards {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;
     margin: 0; padding: 0; list-style: none;
@@ -126,6 +134,11 @@
 .sysset-nav {
     display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin;
     -webkit-overflow-scrolling: touch;
+}
+.sysset-nav__group { display: inline-flex; flex: none; align-items: center; gap: 6px; }
+.sysset-nav__label {
+    flex: none; margin-left: 6px; padding-left: 12px; border-left: 1px solid var(--ems-border, #e2e8f0);
+    font-size: 12px; font-weight: 700; color: var(--ems-text-muted, #64748b); white-space: nowrap;
 }
 .sysset-nav__chip {
     flex: none; padding: 6px 12px; border: 1px solid var(--ems-border, #e2e8f0); border-radius: 999px;

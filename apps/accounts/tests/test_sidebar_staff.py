@@ -73,6 +73,13 @@ def _css_block(css: str, selector: str) -> str:
     return match.group("body") if match else ""
 
 
+def _group(aside: str, key: str) -> str:
+    """Bir akkordeon qrupu — içindəki kateqoriyaların öz `<details>`-ləri ilə (2026-12-25)."""
+    start = aside.index(f'data-sidebar-group="{key}"')
+    end = aside.find('data-sidebar-group="', start + 1)
+    return aside[start : end if end != -1 else len(aside)]
+
+
 def _aside(html: str) -> str:
     start = html.index('<aside class="profile-sidebar"')
     return html[start : html.index("</aside>", start)]
@@ -317,8 +324,7 @@ class StaffSidebarRenderTest(TestCase):
         ]
         aside = self._render(base | set(keys), {})
         self.assertEqual(aside.count('data-sidebar-group="statistics"'), 1)
-        group = aside[aside.index('data-sidebar-group="statistics"') :]
-        group = group[: group.index("</details>")]
+        group = _group(aside, "statistics")
         for key in keys:
             self.assertIn(f'data-section="{key}"', group, key)
             self.assertEqual(aside.count(f'data-section="{key}"'), 1, key)

@@ -1,0 +1,63 @@
+/* Tələbənin nəticələri — «Akademik qeydlər» → «Bax» (sahib 2026-12-25). Rənglər və komponentlər ems_ui-dandır. */
+.srp { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+.srp-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: .8rem; color: var(--ems-neutral-600); }
+.srp-crumbs a { color: var(--ems-primary-700); }
+.srp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.srp-head__name { margin: 0 0 6px; font-size: 1.5rem; font-weight: 800; color: var(--ems-neutral-900); }
+.srp-head__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--ems-neutral-600); }
+.srp-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+.srp-year { border: 1px solid var(--ems-neutral-200); border-radius: 12px; background: var(--ems-bg); }
+.srp-year__head, .srp-sem__head { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+.srp-year__head::-webkit-details-marker, .srp-sem__head::-webkit-details-marker { display: none; }
+.srp-year__head::before, .srp-sem__head::before { content: ""; width: 8px; height: 8px; flex: 0 0 auto; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.srp-year[open] > .srp-year__head::before, .srp-sem[open] > .srp-sem__head::before { transform: rotate(45deg); }
+.srp-year__head { padding: 14px 18px; }
+.srp-year__title { font-size: 1.1rem; font-weight: 800; }
+.srp-year__meta, .srp-sem__meta { margin-left: auto; font-size: .82rem; color: var(--ems-neutral-600); }
+.srp-sem { margin: 0 12px 12px; border: 1px solid var(--ems-neutral-200); border-radius: 10px; overflow: hidden; }
+.srp-sem__head { padding: 10px 14px; background: var(--ems-neutral-50); }
+.srp-sem__title { font-weight: 700; }
+.srp-bad { color: var(--ems-danger-700); font-weight: 700; }
+
+.srp-table th[scope="row"] { min-width: 240px; text-align: left; font-weight: 400; }
+.srp-table td { vertical-align: top; }
+.srp-subject { display: block; font-weight: 700; color: var(--ems-neutral-900); }
+.srp-fix { display: block; margin-top: 4px; font-size: .78rem; font-weight: 400; color: var(--ems-neutral-700); overflow-wrap: anywhere; }
+.srp-fix a { text-decoration: underline; color: var(--ems-primary, #2f5bd3); }
+.srp-sub, .srp-part { display: block; font-size: .78rem; color: var(--ems-neutral-600); }
+.srp-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.srp-chips:empty { display: none; }
+.srp-warning { display: block; margin-top: 4px; font-size: .78rem; font-weight: 700; color: var(--ems-danger-700); }
+.srp-old { color: var(--ems-neutral-500); }
+.srp-total { font-size: 1.05rem; }
+.srp-letter { font-weight: 700; color: var(--ems-neutral-600); }
+.srp-act { text-align: right; min-width: 110px; }
+.srp-row--fail > th { box-shadow: inset 3px 0 0 var(--ems-danger-600); }
+.srp-row--target > * { background: var(--ems-primary-50); }
+
+.srp-attempts { list-style: none; margin: 0; padding: 0 18px 14px; }
+.srp-attempt { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 8px 0; border-top: 1px solid var(--ems-neutral-200); font-size: .88rem; }
+.srp-attempt__tags { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+
+.srp-form { display: flex; flex-direction: column; gap: 14px; }
+.srp-cells { display: flex; flex-wrap: wrap; gap: 8px 16px; border: 0; margin: 0; padding: 0; }
+.srp-cell { display: inline-flex; align-items: center; gap: 6px; }
+.srp-cell[hidden] { display: none; }
+.srp-change { display: flex; align-items: flex-end; gap: 14px; }
+.srp-change > i { padding-bottom: 12px; color: var(--ems-neutral-500); }
+.srp-change__old { font-size: 1.4rem; font-weight: 800; }
+.srp-sum { margin: 0; font-weight: 700; color: var(--ems-neutral-800); }
+.srp-note { margin: 0; font-size: .82rem; color: var(--ems-neutral-600); }
+.srp-error { margin: 0; color: var(--ems-danger-700); font-weight: 600; }
+
+@media (max-width: 720px) {
+    .srp-table thead { display: none; }
+    .srp-table, .srp-table tbody, .srp-table tr, .srp-table th[scope="row"], .srp-table td { display: block; width: 100%; }
+    .srp-table.ems-table { min-width: 0; }
+    .srp-table tr { padding: 10px 12px; border-bottom: 1px solid var(--ems-neutral-200); }
+    .srp-table th[scope="row"], .srp-table td { border: 0; padding: 4px 0; }
+    .srp-table td[data-label] { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; text-align: right; }
+    .srp-table td[data-label]::before { content: attr(data-label); color: var(--ems-neutral-600); }
+    .srp-act { text-align: left; }
+}

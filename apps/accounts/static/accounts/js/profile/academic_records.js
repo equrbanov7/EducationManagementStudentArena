@@ -15,14 +15,14 @@
  *     rəqəm ilk səhifədən saxlanılır (bax apps/accounts/academic_records.py);
  *   * sətir/pager düymələri `EMSDelegate` ilə DELEQASİYA olunur: hər render-də
  *     yenidən `addEventListener` edilmir (AJAX-safe, dinləyici yığılmır);
- *   * tələbə detalı artıq mərkəzi modal deyil, `ems_ui` ÇEKMƏCƏSİDİR və ayrıca
- *     modula çıxıb (`academic_records_detail.js`) — burada yalnız süzgəc,
- *     qutular, cədvəl və səhifələmə qalır.
+ *   * «Bax» tələbənin nəticələrini yeni tabda açır, «Excel yüklə» süzgəcin
+ *     nəticələrini fayla yazır (sahib 2026-12-25).
  */
 (function () {
     "use strict";
 
     var COLSPAN = 9;
+    var REFRESH_AFTER_MS = 12000;
 
     /* Cari bölmə vəziyyəti — deleqasiya olunmuş handler-lər bunu oxuyur.
      * Bölmə swap olunanda `boot()` yenidən qurur (köhnə obyekt atılır). */
@@ -142,11 +142,10 @@
             numCell(row.qb, "acr-n--warn", L[5]) +
             numCell(row.exam25, "acr-n--warn", L[6]) +
             numCell(row.ungraded, "acr-n--muted", L[7]) +
-            '<td class="acr-td-act"><button type="button" class="ems-btn ems-btn--sm js-acr-view"' +
-            ' data-sid="' + esc(row.student_id) + '" data-name="' + esc(row.name) + '"' +
-            ' data-meta="' + esc(row.group + " · " + row.program) + '"' +
+            '<td class="acr-td-act"><a class="ems-btn ems-btn--sm" target="_blank" rel="noopener"' +
+            ' href="' + esc(S.url.page.replace("/0/", "/" + encodeURIComponent(row.student_id) + "/")) + '"' +
             ' aria-label="' + esc(T.view_full + ": " + row.name) + '">' +
-            '<i class="fas fa-eye" aria-hidden="true"></i> ' + esc(T.view) + "</button></td></tr>"
+            '<i class="fas fa-eye" aria-hidden="true"></i> ' + esc(T.view) + "</a></td></tr>"
         );
     }
 
@@ -249,9 +248,11 @@
     /* Qutular süzgəc sahəsinin TAMI üzrə aqreqatdır (cədvəl isə yalnız görünən
      * səhifə). Ona görə İKİ AYRI sorğu gedir: cədvəl dərhal gəlir, qutular öz
      * skeleton-u ilə sonra dolur — cədvəl onları gözləmir. */
-    function loadSummary() {
+    function loadSummary(refresh) {
         var seq = (S.summarySeq += 1);
-        cardSkeleton();
+        if (!refresh) {
+            cardSkeleton();
+        }
         getJSON(S.url.summary + "?" + params().toString())
             .then(function (data) {
                 if (seq !== S.summarySeq) {
@@ -259,9 +260,17 @@
                 }
                 populateYears(data.year_options);
                 renderCards(data.summary);
+                // Server son hazır rəqəmləri dərhal verdi, yenisini arxa fonda hesablayır — bir dəfə təzələyirik.
+                if (data.refreshing && !refresh) {
+                    window.setTimeout(function () {
+                        if (S && seq === S.summarySeq && document.contains(S.cards)) {
+                            loadSummary(true);
+                        }
+                    }, REFRESH_AFTER_MS);
+                }
             })
             .catch(function () {
-                if (seq === S.summarySeq) {
+                if (seq === S.summarySeq && !refresh) {
                     S.cards.innerHTML = "";
                 }
             });
@@ -329,6 +338,46 @@
         reload();
     });
 
+    window.EMSDelegate.on("click", ".js-acr-excel", function (event, btn) {
+        if (!S || btn.disabled) {
+            return;
+        }
+        var box = btn.parentElement.querySelector(".js-acr-excel-error");
+        var name = "neticeler.xlsx";
+        box.hidden = true;
+        btn.disabled = true;
+        window
+            .fetch(S.url.excel + "?" + params().toString(), { headers: { "X-Requested-With": "XMLHttpRequest" } })
+            .then(function (response) {
+                if (!response.ok) {
+                    return response.json().then(function (data) {
+                        throw { shown: data.error };
+                    });
+                }
+                var match = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") || "");
+                name = match ? match[1] : name;
+                return response.blob();
+            })
+            .then(function (blob) {
+                var link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = name;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(function () {
+                    URL.revokeObjectURL(link.href);
+                }, 1000);
+            })
+            .catch(function (error) {
+                box.textContent = (error && error.shown) || S.T.excel_error;
+                box.hidden = false;
+            })
+            .then(function () {
+                btn.disabled = false;
+            });
+    });
+
     /* ── Qurulum ─────────────────────────────────────────────────────────── */
 
     function buildPickers(root) {
@@ -367,6 +416,14 @@
             },
             onChange: reload,
         });
+        var subject = SS.create(root.querySelector(".js-acr-subject"), {
+            url: url.subject,
+            dependParam: "group",
+            getDependValue: function () {
+                return group.value();
+            },
+            onChange: reload,
+        });
         // Kaskad — üst dəyişəndə alt seçimlər sıfırlanır (növbəti sorğu daralır).
         faculty.on("change", function () {
             [department, program, group, student].forEach(function (pick) {
@@ -381,7 +438,7 @@
         group.on("change", function () {
             student.reset();
         });
-        return { faculty: faculty, department: department, program: program, group: group, student: student };
+        return { faculty: faculty, department: department, program: program, group: group, student: student, subject: subject };
     }
 
     function boot() {
@@ -414,7 +471,9 @@
             url: {
                 data: root.dataset.dataUrl,
                 summary: root.dataset.summaryUrl,
-                detail: root.dataset.detailUrl,
+                page: root.dataset.pageUrl,
+                excel: root.dataset.excelUrl,
+                subject: root.dataset.subjectUrl,
                 faculty: root.dataset.facultyUrl,
                 department: root.dataset.departmentUrl,
                 program: root.dataset.programUrl,
