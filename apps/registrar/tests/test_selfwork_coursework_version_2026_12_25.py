@@ -14,8 +14,9 @@ from types import SimpleNamespace
 from django.test import SimpleTestCase
 from django.urls import reverse
 
-from apps.registrar import coursework_save, journal_extras, selfwork_version
+from apps.registrar import coursework_save, journal_extras
 from apps.registrar import selfwork_points as rules
+from apps.registrar import selfwork_version
 from apps.registrar.models import CourseWork, SelfWorkMark, SelfWorkTopic
 from apps.registrar.tests.test_component_tabs_no_loss_2026_12_23 import _levels, _seen
 from apps.registrar.tests.test_documented_change_gates import _JournalGateSetup
