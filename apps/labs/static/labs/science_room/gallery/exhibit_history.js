@@ -1,4 +1,5 @@
-// Hazır sərgi «Tariximizin simaları»: üz portreti yox, hər şəxsin işini göstərən simvolik lövhə (brauzerdə çəkilir).
+// Hazır sərgi «Tariximizin simaları»: portret (photos.js); şəkil yüklənməsə, şəxsin işini göstərən simvolik lövhə çəkilir.
+import {photoOf} from "./photos.js";
 import {wrapText} from "./themes.js";
 
 const TAU = Math.PI * 2, W = 900, H = 1200, SERIF = 'Georgia, "Times New Roman", serif';
@@ -9,10 +10,10 @@ const poly = (g, c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y]
 const star = (g, x, y, r, c, a0 = 0) => { g.fillStyle = c; for (const a of [0, Math.PI / 4]) { g.save(); g.translate(x, y); g.rotate(a + a0); g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); } };
 
 /** Lövhənin sahəsi: çərçivə, simvol (0…900 × 0…820), altda ad və illər. */
-function plaque(name, years, [bg, ink, accent], art) {
+function plaque(name, years, [bg, ink, accent], art, photo) {
     return g => {
         g.fillStyle = bg; g.fillRect(0, 0, W, H);
-        g.save(); g.beginPath(); g.rect(44, 44, W - 88, 800); g.clip(); art(g, ink, accent, bg); g.restore();
+        g.save(); g.beginPath(); g.rect(44, 44, W - 88, 800); g.clip(); const face = photoOf(photo); if (face) g.drawImage(face, 44, 44, W - 88, 800); else art(g, ink, accent, bg); g.restore();
         g.strokeStyle = accent; g.lineWidth = 5; g.strokeRect(24, 24, W - 48, H - 48); g.lineWidth = 1.5; g.strokeRect(38, 38, W - 76, H - 76);
         for (const [x, y] of [[24, 24], [W - 24, 24], [24, H - 24], [W - 24, H - 24]]) star(g, x, y, 12, accent);
         g.fillStyle = ink; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.font = `700 74px ${SERIF}`;
@@ -28,7 +29,7 @@ const people = [
         poly(g, ink, [380, 560], [520, 560], [500, 520], [486, 380], [520, 300], [380, 300], [414, 380], [400, 520]); dot(g, 450, 262, 50, ink);
         for (let i = 0; i < 5; i++) dot(g, 450 + (i - 2) * 34, 208 - (2 - Math.abs(i - 2)) * 14, 11, accent);
     }],
-    ["Nizami Gəncəvi", "1141–1209", "Şair və mütəfəkkir", "«Xəmsə»nin müəllifi: «Sirlər xəzinəsi», «Xosrov və Şirin», «Leyli və Məcnun», «Yeddi gözəl», «İsgəndərnamə». Lövhədə beş əsər beş tağla, «Yeddi gözəl» isə yeddi rəngli günbəzlə göstərilib.", ["#12304a", "#f4e7c4", "#e0a93b"], (g, ink, accent) => {
+    ["Nizami Gəncəvi", "1141–1209", "Şair və mütəfəkkir", "«Xəmsə»nin müəllifi: «Sirlər xəzinəsi», «Xosrov və Şirin», «Leyli və Məcnun», «Yeddi gözəl», «İsgəndərnamə».", ["#12304a", "#f4e7c4", "#e0a93b"], (g, ink, accent) => {
         ["#20242c", "#e3b341", "#2f8f5b", "#c0392b", "#2f7fc1", "#b5834a", "#f4f0e4"].forEach((c, i) => { const x = 120 + i * 110, y = 300 - Math.sin((i / 6) * Math.PI) * 110; g.fillStyle = c; g.beginPath(); g.moveTo(x - 46, y); g.bezierCurveTo(x - 62, y - 56, x - 18, y - 72, x, y - 112); g.bezierCurveTo(x + 18, y - 72, x + 62, y - 56, x + 46, y); g.fill(); line(g, accent, 4, [x, y - 112], [x, y - 138]); });
         for (let i = 0; i < 5; i++) { const x = 98 + i * 142; g.fillStyle = accent; g.fillRect(x, 420, 136, 390); g.fillStyle = "#0b2134"; g.beginPath(); g.moveTo(x + 16, 810); g.lineTo(x + 16, 560); g.quadraticCurveTo(x + 18, 490, x + 68, 450); g.quadraticCurveTo(x + 118, 490, x + 120, 560); g.lineTo(x + 120, 810); g.fill(); star(g, x + 68, 610, 21, ink); for (let k = 0; k < 4; k++) line(g, "rgba(244,231,196,.5)", 3, [x + 38, 690 + k * 24], [x + 98, 690 + k * 24]); }
     }],
@@ -43,11 +44,11 @@ const people = [
         dot(g, 450, 440, 205, accent); g.globalAlpha = 0.92; dot(g, 385, 440, 118, "#2a1238"); dot(g, 515, 440, 118, "#7b2f63"); g.globalAlpha = 1; ring(g, 385, 440, 118, ink, 4); ring(g, 515, 440, 118, ink, 4);
         poly(g, ink, [450, 342], [482, 440], [450, 538], [418, 440]);
     }],
-    ["Şah İsmayıl Xətai", "1487–1524", "Hökmdar və şair", "1501-ci ildə Səfəvi dövlətini qurub, paytaxtı Təbriz olub. «Xətai» təxəllüsü ilə ana dilində yazıb, «Dəhnamə» poemasının müəllifidir. Lövhədəki on iki dilim Səfəvi tacının on iki qatına işarədir.", ["#5a1420", "#f7e7c3", "#d9a441"], (g, ink, accent) => {
+    ["Şah İsmayıl Xətai", "1487–1524", "Hökmdar və şair", "1501-ci ildə Səfəvi dövlətini qurub, paytaxtı Təbriz olub. «Xətai» təxəllüsü ilə ana dilində yazıb, «Dəhnamə» poemasının müəllifidir.", ["#5a1420", "#f7e7c3", "#d9a441"], (g, ink, accent) => {
         for (let i = 0; i < 12; i++) { g.save(); g.translate(450, 440); g.rotate((i / 12) * TAU); g.fillStyle = i % 2 ? accent : "#8f2434"; g.beginPath(); g.moveTo(0, -90); g.bezierCurveTo(-95, -190, -60, -300, 0, -360); g.bezierCurveTo(60, -300, 95, -190, 0, -90); g.fill(); g.fillStyle = ink; g.beginPath(); g.ellipse(0, -215, 14, 44, 0, 0, TAU); g.fill(); g.restore(); }
         dot(g, 450, 440, 92, "#1f4e5f"); star(g, 450, 440, 44, ink); star(g, 450, 440, 26, accent);
     }],
-    ["Məhəmməd Füzuli", "1494–1556", "Şair", "Ana dilində, ərəb və fars dillərində divan yaradıb. «Leyli və Məcnun» poeması (1536) eşqi ruhun kamilləşmə yolu kimi göstərir. Lövhədə iki sərv səhrada yan-yana, amma ayrı dayanıb.", ["#e9d3a3", "#3a2612", "#9c3f24"], (g, ink, accent) => {
+    ["Məhəmməd Füzuli", "1494–1556", "Şair", "Ana dilində, ərəb və fars dillərində divan yaradıb. «Leyli və Məcnun» poeması (1536) eşqi ruhun kamilləşmə yolu kimi göstərir.", ["#e9d3a3", "#3a2612", "#9c3f24"], (g, ink, accent) => {
         dot(g, 450, 300, 150, accent); for (const [y, c] of [[560, "#d5a868"], [640, "#bd8648"], [730, "#94602f"]]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, 850); for (let x = 0; x <= 900; x += 30) g.lineTo(x, y + Math.sin(x / 130 + y) * 36); g.lineTo(900, 850); g.fill(); }
         for (const [x, lean] of [[290, 22], [610, -22]]) { g.fillStyle = "#1f4a3a"; g.beginPath(); g.moveTo(x + lean, 150); g.bezierCurveTo(x + 86, 380, x + 74, 620, x, 690); g.bezierCurveTo(x - 74, 620, x - 86, 380, x + lean, 150); g.fill(); g.fillStyle = ink; g.fillRect(x - 9, 680, 18, 80); }
     }],
@@ -98,5 +99,6 @@ const people = [
 ];
 
 export const historyHall = {id: "history", title: "Tariximizin simaları", theme: "heritage", unit_name: "Hazır sərgi",
-    description: "XII əsrdən XX əsrə on üç nəfər: şairlər, alimlər, maarifçilər, dövlət qurucuları. Hər lövhə bir insanın gördüyü işi simvolla göstərir. Lövhəyə yaxınlaşın və onun hekayəsini oxuyun."};
-export const historyWorks = people.map(([title, years, role, description, colors, art]) => ({title, years, role, description, width_cm: 135, size: [W, H], draw: plaque(title, years, colors, art)}));
+    description: "XII əsrdən XX əsrə on üç nəfər: şairlər, alimlər, maarifçilər, dövlət qurucuları. Orta əsr şəxslərinin üzü miniatür və ya təsəvvür əsasındadır, sonrakılar fotoşəkildir. Lövhəyə yaxınlaşın və onun hekayəsini oxuyun."};
+const FACES = ["mehseti", "nizami", "tusi", "nesimi", "xetai", "fuzuli", "natavan", "axundzade", "zerdabi", "tagiyev", "memmedquluzade", "hacibeyli", "resulzade"];
+export const historyWorks = people.map(([title, years, role, description, colors, art], i) => ({title, years, role, description, photo: FACES[i], width_cm: 135, size: [W, H], draw: plaque(title, years, colors, art, FACES[i])}));

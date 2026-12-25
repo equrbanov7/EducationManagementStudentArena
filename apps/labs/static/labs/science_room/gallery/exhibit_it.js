@@ -1,4 +1,5 @@
 // Hazır sərgi «Rəqəmsal əsr»: kompüter elminin on iki dönüş nöqtəsi (lövhələr brauzerdə çəkilir).
+import {photoOf} from "./photos.js";
 import {wrapText} from "./themes.js";
 
 const TAU = Math.PI * 2, W = 1200, H = 900, MONO = "ui-monospace, Menlo, Consolas, monospace", SANS = 'system-ui, "Segoe UI", Roboto, sans-serif';
@@ -8,11 +9,14 @@ const line = (g, c, lw, ...p) => { g.strokeStyle = c; g.lineWidth = lw; g.beginP
 const box = (g, x, y, w, h, stroke, fill, r = 12) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 4; g.stroke(); } };
 const say = (g, text, x, y, size, c, font = MONO, align = "center") => { g.fillStyle = c; g.font = `700 ${size}px ${font}`; g.textAlign = align; g.textBaseline = "middle"; g.fillText(text, x, y); };
 
-function panel(name, years, hue, art) {
+const FACES = {"Əl-Xarəzmi: alqoritm": "xarezmi", "Ada Lavleys": "ada", "Alan Türinq": "turing", "Klod Şennon": "shannon", "Qreys Hopper": "hopper", "Lütfi Zadə": "zadeh"};
+
+function panel(name, years, hue, art, photo) {
     return g => {
         const f = g.createLinearGradient(0, 0, W, H); f.addColorStop(0, `hsl(${hue} 55% 15%)`); f.addColorStop(1, `hsl(${hue + 34} 60% 8%)`); g.fillStyle = f; g.fillRect(0, 0, W, H);
         g.strokeStyle = "rgba(160,200,255,.07)"; g.lineWidth = 1; for (let i = 60; i < W; i += 60) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, H); g.moveTo(0, i); g.lineTo(W, i); g.stroke(); }
-        art(g);
+        const face = photoOf(photo);
+        if (face) { g.drawImage(face, 0, 0, 450, 706); g.save(); g.translate(470, 140); g.scale(0.59, 0.59); art(g); g.restore(); } else art(g);
         g.fillStyle = "rgba(5,10,24,.72)"; g.fillRect(0, 706, W, 194); g.fillStyle = `hsl(${hue + 10} 90% 68%)`; g.fillRect(0, 706, W, 5);
         g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = INK; g.font = `800 66px ${SANS}`; g.fillText(wrapText(g, name, W - 330, 1)[0], 48, 826);
         g.textAlign = "right"; g.fillStyle = `hsl(${hue + 10} 90% 74%)`; g.font = `700 58px ${MONO}`; g.fillText(years, W - 48, 826);
@@ -78,4 +82,4 @@ const stops = [
 
 export const itHall = {id: "it", title: "Rəqəmsal əsr", theme: "tech", unit_name: "Hazır sərgi",
     description: "Alqoritmdən süni intellektə qədər on iki dönüş nöqtəsi. Tuneldə irəlilədikcə hər ideya əvvəlkinin üstündə qurulur. Lövhəyə yaxınlaşın və hekayəsini oxuyun."};
-export const itWorks = stops.map(([title, years, role, description, hue, art]) => ({title, years, role, description, width_cm: 210, size: [W, H], draw: panel(title.split(":")[0], years, hue, art)}));
+export const itWorks = stops.map(([title, years, role, description, hue, art]) => ({title, years, role, description, photo: FACES[title], width_cm: 210, size: [W, H], draw: panel(title.split(":")[0], years, hue, art, FACES[title])}));

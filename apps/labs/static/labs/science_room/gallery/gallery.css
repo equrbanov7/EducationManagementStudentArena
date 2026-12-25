@@ -65,6 +65,8 @@
 .gx-card h3 { font: 700 1.55rem/1.2 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
 .gx-who { margin-top: -.45rem !important; color: var(--gx-muted); font-weight: 600; }
 .gx-text { white-space: pre-line; overflow-wrap: anywhere; }
+.gx-credit { color: var(--gx-muted); font-size: .82rem; }
+.gx-credit a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
 .gx-card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem .9rem; font-size: .9rem; }
 .gx-card dt { color: var(--gx-muted); }
 .gx-card dd { overflow-wrap: anywhere; }

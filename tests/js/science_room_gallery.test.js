@@ -147,7 +147,23 @@ test("gizli buta: yol zala və günə bağlıdır, ipucu adı açıqlamır, az �
 test("qayda: istifadəçi mətni HTML kimi yazılmır, native select və xarici ünvan yoxdur", () => {
     for (const file of FILES) {
         const code = fs.readFileSync(path.join(DIR, file), "utf8");
-        assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML|\beval\(|https?:\/\/|"select"/, file);
+        // Şəkillərin mənbə keçidləri (photos.js) istisnadır: onlar yalnız keçiddir, şəkil öz serverimizdən gəlir.
+        const own = file === "photos.js" ? code.replace(/https:\/\/(commons\.wikimedia|creativecommons)\.org\//g, "") : code;
+        assert.doesNotMatch(own, /innerHTML|insertAdjacentHTML|\beval\(|https?:\/\/|"select"/, file);
         assert.ok(code.split("\n").length <= 600, file);
     }
+});
+
+test("portretlər: hər açarın faylı, mənbəyi və lisenziyası var; artıq fayl yoxdur", async () => {
+    const {creditOf, photoKeys} = await load("photos.js"), {BUILTIN} = await load("demo.js");
+    const used = [...BUILTIN.history.works, ...BUILTIN.it.works].map(w => w.photo).filter(Boolean);
+    assert.equal(BUILTIN.history.works.every(w => w.photo), true);
+    assert.deepEqual([...used].sort(), [...photoKeys].sort());
+    assert.deepEqual(fs.readdirSync(path.join(DIR, "portraits")).sort(), photoKeys.map(k => `${k}.webp`).sort());
+    for (const key of photoKeys) {
+        const c = creditOf(key);
+        assert.ok(c.text && c.license && c.url.startsWith("https://commons.wikimedia.org/wiki/File:"), key);
+        if (c.license.startsWith("CC")) assert.ok(c.licenseUrl, key);
+    }
+    assert.equal(creditOf(undefined), null);
 });
