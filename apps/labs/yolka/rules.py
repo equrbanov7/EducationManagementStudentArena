@@ -93,6 +93,32 @@ def layer_paths() -> list[str]:
     return paths[::-1]
 
 
+def star_points(outer: int = 62, inner: int = 26) -> str:
+    """Beşguşəli ulduzun SVG ``points`` sətri (mərkəz — :data:`STAR_SPOT`)."""
+    from math import cos, pi, sin
+
+    cx, cy = STAR_SPOT
+    spots = []
+    for index in range(10):
+        radius, angle = (inner if index % 2 else outer), -pi / 2 + index * pi / 5
+        spots.append(f"{round(cx + cos(angle) * radius, 1)},{round(cy + sin(angle) * radius, 1)}")
+    return " ".join(spots)
+
+
+def geometry() -> dict:
+    """Brauzerin yer yoxlaması üçün — :func:`on_tree` ilə eyni rəqəmlər."""
+    return {"layers": LAYERS, "inset": {"tip": _TIP, "hem": _HEM, "edge": _EDGE}, "kinds": KINDS, "colors": COLORS}
+
+
+def tree_art() -> dict:
+    """Yolkanın SVG-si üçün rəqəmlər — böyük otaq və ana səhifədəki blok eyni rəsmi çəkir."""
+    return {
+        "layers": layer_paths(),
+        "lights": [{"x": x, "y": y, "tone": tone} for x, y, tone in lights()],
+        "star": star_points(),
+    }
+
+
 def lights() -> list[tuple[int, int, int]]:
     """Girlyandın lampaları: ``(x, y, rəng nömrəsi)`` — hər qatda sallanan bir sıra."""
     found = []
@@ -145,9 +171,7 @@ def allowed_kinds(*, student: bool, average=None) -> tuple[str, ...]:
 def leaders(scores: dict) -> frozenset:
     """Ulduza haqqı çatan tələbələr (``{tələbə_id: (ÜMG, kredit)}``-dən) — qayda modulun başındadır."""
     ranked = [
-        (value, credits, student_id)
-        for student_id, (value, credits) in scores.items()
-        if credits >= STAR_MIN_CREDITS
+        (value, credits, student_id) for student_id, (value, credits) in scores.items() if credits >= STAR_MIN_CREDITS
     ]
     if not ranked:
         return frozenset()

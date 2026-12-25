@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{# «Yeni il yolkası» — laboratoriyanın bayram otağı (accounts:yolka_page). Bütün CSS/JS xarici fayldadır (CSP). #}
+
+{% block title %}{% translate "Yeni il yolkası" context "labs.yolka" %} — {{ site_brand_name }}{% endblock %}
+
+{% block extraCss %}
+<link rel="stylesheet" href="{% static 'labs/science_room/room_page.css' %}">
+<link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}">
+<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}">
+{% endblock %}
+
+{% block navbar %}
+<header class="srp-bar">
+    <a class="srp-brand" href="{{ yolka_cabinet_url }}" aria-label="{{ site_brand_name }}">
+        <img src="{% static 'brand/wcu-official-mark.png' %}?v=20261001" alt="" width="28" height="28" decoding="async">
+        <span class="srp-title">{% translate "Yeni il yolkası" context "labs.yolka" %}</span>
+    </a>
+    <span class="srp-user" title="{{ request.user.get_full_name|default:request.user.username }}">{{ request.user.get_full_name|default:request.user.username }}</span>
+    {% if yolka_lab_url %}
+    <a class="srp-back" href="{{ yolka_lab_url }}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{% translate "Laboratoriyalara qayıt" context "labs.yolka" %}</span></a>
+    {% else %}
+    <a class="srp-back" href="{{ yolka_cabinet_url }}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{% translate "Kabinetə qayıt" context "labs.yolka" %}</span></a>
+    {% endif %}
+</header>
+{% endblock %}
+
+{% block content %}
+{% if not yolka_season %}
+<main class="yk-closed">
+    <h1>{% translate "Yeni il yolkası" context "labs.yolka" %}</h1>
+    <p>{% translate "Yolka hazırda yığışdırılıb. O, hər il dekabrın 1-dən yanvarın 31-dək qurulur." context "labs.yolka" %}</p>
+    <a class="ems-btn ems-btn--primary" href="{{ yolka_cabinet_url }}">{% translate "Kabinetə qayıt" context "labs.yolka" %}</a>
+</main>
+{% else %}
+<main class="yk-page" data-yolka
+      data-hang-url="{% url 'accounts:yolka_hang' %}" data-remove-url="{% url 'accounts:yolka_remove' %}"
+      data-star-url="{% url 'accounts:yolka_star' %}" data-wishes-url="{% url 'accounts:yolka_wishes' %}"
+      data-view-as="{% if yolka_view_as %}1{% endif %}">
+    {{ yolka_state|json_script:"yolka-state" }}
+    <script id="yolka-i18n" type="application/json">{
+      "pickSpot": "{% filter escapejs %}{% translate 'Əvvəlcə yolkada yer seçin: budağa toxunun.' context 'labs.yolka' %}{% endfilter %}",
+      "pickKind": "{% filter escapejs %}{% translate 'Oyuncağın növünü və rəngini seçin.' context 'labs.yolka' %}{% endfilter %}",
+      "offTree": "{% filter escapejs %}{% translate 'Oyuncağı yolkanın budaqlarından birinə asın.' context 'labs.yolka' %}{% endfilter %}",
+      "hung": "{% filter escapejs %}{% translate 'Oyuncağınız yolkadan asıldı.' context 'labs.yolka' %}{% endfilter %}",
+      "changed": "{% filter escapejs %}{% translate 'Dəyişiklik yadda saxlanıldı.' context 'labs.yolka' %}{% endfilter %}",
+      "removed": "{% filter escapejs %}{% translate 'Oyuncağınız yolkadan götürüldü.' context 'labs.yolka' %}{% endfilter %}",
+      "confirmRemove": "{% filter escapejs %}{% translate 'Oyuncağınız və içindəki arzu yolkadan götürülsün?' context 'labs.yolka' %}{% endfilter %}",
+      "starPlaced": "{% filter escapejs %}{% translate 'Ulduz yolkanın başına taxıldı. Təbrik edirik!' context 'labs.yolka' %}{% endfilter %}",
+      "failed": "{% filter escapejs %}{% translate 'Alınmadı. Bir az sonra yenidən cəhd edin.' context 'labs.yolka' %}{% endfilter %}",
+      "hang": "{% filter escapejs %}{% translate 'Oyuncağı as' context 'labs.yolka' %}{% endfilter %}",
+      "save": "{% filter escapejs %}{% translate 'Dəyişikliyi saxla' context 'labs.yolka' %}{% endfilter %}",
+      "total": "{% filter escapejs %}{% translate 'Yolkada {count} oyuncaq var' context 'labs.yolka' %}{% endfilter %}",
+      "mineYes": "{% filter escapejs %}{% translate 'Oyuncağınız yolkadadır: onu dəyişə və ya başqa budağa köçürə bilərsiniz.' context 'labs.yolka' %}{% endfilter %}",
+      "mineNo": "{% filter escapejs %}{% translate 'Hələ oyuncaq asmamısınız. Hər kəs yolkadan bir oyuncaq asa bilər.' context 'labs.yolka' %}{% endfilter %}",
+      "spot": "{% filter escapejs %}{% translate 'Yer seçildi. Ox düymələri ilə dəqiqləşdirə bilərsiniz.' context 'labs.yolka' %}{% endfilter %}",
+      "starBy": "{% filter escapejs %}{% translate 'Ulduzu taxdı: {name}' context 'labs.yolka' %}{% endfilter %}",
+      "starAverage": "{% filter escapejs %}{% translate 'ortalama {average}' context 'labs.yolka' %}{% endfilter %}",
+      "starMine": "{% filter escapejs %}{% translate 'Yolkanın ulduzunu siz taxmısınız.' context 'labs.yolka' %}{% endfilter %}",
+      "wishesEmpty": "{% filter escapejs %}{% translate 'Hələ heç kim arzu yazmayıb.' context 'labs.yolka' %}{% endfilter %}",
+      "wishesCount": "{% filter escapejs %}{% translate '{count} arzu' context 'labs.yolka' %}{% endfilter %}",
+      "pageOf": "{% filter escapejs %}{% translate 'Səhifə {page} / {pages}' context 'labs.yolka' %}{% endfilter %}"
+    }</script>
+
+    <section class="yk-stage" aria-label="{% translate 'Yolka' context 'labs.yolka' %}">
+        <canvas class="yk-snow yk-snow--back" data-snow-back aria-hidden="true"></canvas>
+        <div class="yk-tree" data-tree tabindex="0" role="application"
+             aria-label="{% translate 'Yolka. Yer seçmək üçün budağa toxunun və ya ox düymələrindən istifadə edin.' context 'labs.yolka' %}" aria-describedby="yolka-spot-help">
+            {% include "labs/yolka/_tree.html" with art=yolka_art star_lit=yolka_state.star %}
+            <canvas class="yk-ornaments" data-ornaments aria-hidden="true"></canvas>
+        </div>
+        <canvas class="yk-snow yk-snow--front" data-snow-front aria-hidden="true"></canvas>
+        <p class="yk-count" data-total role="status"></p>
+    </section>
+
+    <aside class="yk-panel">
+        <h1 class="yk-title">{% translate "Yeni il yolkası" context "labs.yolka" %} {{ yolka_season }}</h1>
+        <p class="yk-lead" data-mine-status></p>
+        {% if yolka_view_as %}
+        <p class="yk-note yk-note--warn">{% translate "Başqa istifadəçinin adından baxırsınız: yolkada heç nə dəyişmir və arzu göstərilmir." context "labs.yolka" %}</p>
+        {% endif %}
+        {% if yolka_person.student %}
+        <p class="yk-note">
+            {% if yolka_person.average is not None %}{% blocktranslate with average=yolka_state.me.average context "labs.yolka" %}Ortalamanız (ÜMG): <strong>{{ average }}</strong>. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır.{% endblocktranslate %}
+            {% else %}{% translate "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncağı açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır." context "labs.yolka" %}{% endif %}
+        </p>
+        {% endif %}
+
+        <form class="yk-form" data-form novalidate>
+            <fieldset class="yk-field">
+                <legend>{% translate "1. Oyuncaq" context "labs.yolka" %}</legend>
+                {% for tier in yolka_catalog %}
+                <div class="yk-tier{% if not tier.open %} is-locked{% endif %}">
+                    <span class="yk-tier-label">{{ tier.label }}{% if not tier.open %} <span class="yk-lock">{% translate "bağlıdır" context "labs.yolka" %}</span>{% endif %}</span>
+                    <div class="yk-options">
+                        {% for kind in tier.kinds %}
+                        <label class="yk-option">
+                            <input type="radio" name="kind" value="{{ kind.id }}" data-index="{{ kind.index }}"{% if not tier.open %} disabled{% endif %}>
+                            <canvas class="yk-option-art" data-kind-icon="{{ kind.index }}" width="44" height="44" aria-hidden="true"></canvas>
+                            <span>{{ kind.label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </fieldset>
+
+            <fieldset class="yk-field">
+                <legend>{% translate "2. Rəng" context "labs.yolka" %}</legend>
+                <div class="yk-colors">
+                    {% for color in yolka_colors %}
+                    <label class="yk-color yk-color--{{ color.id }}" title="{{ color.label }}">
+                        <input type="radio" name="color" value="{{ color.id }}" data-index="{{ color.index }}">
+                        <span class="yk-color-dot" aria-hidden="true"></span>
+                        <span class="yk-visually-hidden">{{ color.label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <div class="yk-field">
+                <span class="yk-legend">{% translate "3. Yer" context "labs.yolka" %}</span>
+                <p class="yk-help" id="yolka-spot-help">{% translate "Yolkada istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)." context "labs.yolka" %}</p>
+                <button type="button" class="ems-btn ems-btn--ghost ems-btn--sm" data-random>{% translate "Təsadüfi yer seç" context "labs.yolka" %}</button>
+                <span class="yk-spot" data-spot-status role="status"></span>
+            </div>
+
+            <div class="yk-field">
+                <label class="yk-legend" for="yolka-wish">{% translate "4. Arzu (istəyə görə)" context "labs.yolka" %}</label>
+                <textarea id="yolka-wish" name="wish" rows="3" maxlength="{{ yolka_wish_max }}" data-wish
+                          placeholder="{% translate 'Yeni ildən arzunuzu oyuncağın içinə yazın…' context 'labs.yolka' %}"></textarea>
+                <p class="yk-help"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 10V8a6 6 0 0 1 12 0v2m-13 0h14v10H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    {% translate "Arzunuzu yalnız siz və RİM rəhbəri görür; başqa heç kimə göstərilmir." context "labs.yolka" %}</p>
+            </div>
+
+            <p class="yk-feedback" data-feedback role="alert" hidden></p>
+            <div class="yk-actions">
+                <button type="submit" class="ems-btn ems-btn--primary" data-submit>{% translate "Oyuncağı as" context "labs.yolka" %}</button>
+                <button type="button" class="ems-btn ems-btn--ghost" data-remove hidden>{% translate "Oyuncağımı götür" context "labs.yolka" %}</button>
+            </div>
+        </form>
+
+        <section class="yk-starbox" aria-labelledby="yolka-star-title">
+            <h2 id="yolka-star-title">{% translate "Yolkanın ulduzu" context "labs.yolka" %}</h2>
+            <p data-star-status>{% blocktranslate with credits=yolka_min_credits context "labs.yolka" %}Ulduzu ən yüksək ortalamalı tələbə taxır (ən azı {{ credits }} kreditlik nəticəsi olan). Ortalamalar bərabərdirsə krediti çox olan, o da bərabərdirsə ilk taxan.{% endblocktranslate %}</p>
+            <button type="button" class="ems-btn ems-btn--primary" data-star-button hidden>{% translate "Ulduzu tax" context "labs.yolka" %}</button>
+        </section>
+
+        {% if yolka_reads_wishes %}
+        <section class="yk-wishes" data-wishes aria-labelledby="yolka-wishes-title">
+            <h2 id="yolka-wishes-title">{% translate "Arzular" context "labs.yolka" %}</h2>
+            <p class="yk-help">{% translate "Bu siyahını yalnız RİM rəhbəri görür." context "labs.yolka" %}</p>
+            <button type="button" class="ems-btn ems-btn--ghost" data-wishes-load>{% translate "Arzuları göstər" context "labs.yolka" %}</button>
+            <p class="yk-wishes-count" data-wishes-count role="status"></p>
+            <ol class="yk-wishes-list" data-wishes-list></ol>
+            <div class="yk-wishes-pager" data-wishes-pager hidden>
+                <button type="button" class="ems-btn ems-btn--ghost ems-btn--sm" data-wishes-prev>{% translate "Əvvəlki" context "labs.yolka" %}</button>
+                <span data-wishes-page></span>
+                <button type="button" class="ems-btn ems-btn--ghost ems-btn--sm" data-wishes-next>{% translate "Növbəti" context "labs.yolka" %}</button>
+            </div>
+        </section>
+        {% endif %}
+        <noscript><p>{% translate "Oyuncaq asmaq üçün brauzerdə JavaScript-i aktiv edin." context "labs.yolka" %}</p></noscript>
+    </aside>
+</main>
+{% endif %}
+{% endblock %}
+
+{% block extraJs %}
+{% if yolka_season %}
+<script src="{% static 'labs/yolka/draw.js' %}"></script>
+<script src="{% static 'labs/yolka/page.js' %}"></script>
+{% endif %}
+{% endblock %}
+
+{% block footer %}{% endblock %}
+{% block global_search %}{% endblock %}
+{% block global_search_js %}{% endblock %}
+{% block ai_assistant %}{% endblock %}
+{% block ai_assistant_js %}{% endblock %}

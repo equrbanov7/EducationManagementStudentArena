@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n yolka %}
 {# Dəhliz (sahib 2026-12-04: «otaqlar qapı kimi olsun — klikləyirsən, qapı açılır, içəri girirsən»). Hər qapı doors/_<fənn>.html-dədir. #}
 <div class="sr-lobby" data-lobby>
   {# Xatirə lövhəsi (sahib 2026-12-25): şəhidlər zalı həmişə ən üstdə, bir toxunuşla açılır. #}
@@ -26,6 +26,16 @@
       <span class="sr-count" data-count role="status"></span>
     </div>
   </header>
+  {# Bayram otağı (2026-12-25): «Yeni il yolkası» — ayrıca səhifədə açılır; mövsümdən kənar yazılmır. #}
+  {% yolka_open as yolka_is_open %}
+  {% if yolka_is_open %}
+  <a class="sr-yolka" href="{% url 'accounts:yolka_page' %}">
+    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 6 20 24h7L15 40h9L12 54h40L40 40h9L37 24h7z" fill="#2fa36b" stroke="#bff0d4" stroke-width="2" stroke-linejoin="round"/><rect x="28" y="54" width="8" height="7" fill="#8a5c38"/><circle cx="27" cy="32" r="3" fill="#ffd34d"/><circle cx="38" cy="44" r="3" fill="#ff6b6b"/><circle cx="24" cy="48" r="3" fill="#6fc3ff"/><path d="m32 2 1.6 3.4 3.7.4-2.8 2.5.8 3.7L32 10.1 28.7 12l.8-3.7-2.8-2.5 3.7-.4z" fill="#ffd84a"/></svg>
+    <span><strong>{% translate "Yeni il yolkası" context "labs.yolka" %}</strong>
+      <span>{% translate "Yolkadan öz oyuncağınızı asın və arzunuzu yazın" context "labs.yolka" %}</span></span>
+    <b>{% translate "Otağa daxil ol" context "labs.yolka" %}</b>
+  </a>
+  {% endif %}
   {% include "labs/science_room/_race.html" %}
   {% include "labs/science_room/_materials.html" %}
   <div class="sr-lobby-stage" data-lobby-stage>

@@ -1,0 +1,254 @@
+/* «Yeni il yolkası» — böyük otaq: yer seçimi (toxunuş / klaviatura), oyuncağı asmaq, götürmək, ulduz və RİM rəhbəri
+   üçün arzular. Vəziyyət serverdən gəlir (#yolka-state); başqalarının arzusu brauzerə ümumiyyətlə göndərilmir.
+   AJAX-safe: EMSReady + `data-yolka-bound` (idempotent). */
+(function (window, document) {
+    "use strict";
+
+    function readJSON(id) {
+        var node = document.getElementById(id);
+        try { return node ? JSON.parse(node.textContent) : null; } catch (err) { return null; }
+    }
+
+    function fill(text, values) {
+        return String(text || "").replace(/\{(\w+)\}/g, function (all, key) { return key in values ? values[key] : all; });
+    }
+
+    function init(root) {
+        var Y = window.EMSYolka, state = readJSON("yolka-state"), t = readJSON("yolka-i18n") || {};
+        if (!Y || !state) return;
+        var geo = state.geometry, GRID = Y.GRID;
+        var q = function (sel) { return root.querySelector(sel); };
+        var tree = q("[data-tree]"), canvas = q("[data-ornaments]"), form = q("[data-form]");
+        var feedback = q("[data-feedback]"), submit = q("[data-submit]"), removeBtn = q("[data-remove]");
+        var wish = q("[data-wish]"), spotStatus = q("[data-spot-status]"), starBtn = q("[data-star-button]");
+        var readOnly = root.dataset.viewAs === "1";
+        // Qaralama: formada seçilən, hələ saxlanmamış oyuncaq. Yer seçilməyibsə x/y boşdur.
+        var draft = {kind: null, color: null, x: null, y: null}, busy = false;
+
+        function checked(name) { return form.querySelector('input[name="' + name + '"]:checked'); }
+        function toast(text, kind) {
+            if (window.EMSToast && window.EMSToast.show) window.EMSToast.show(text, kind || "success");
+        }
+        function fail(text) {
+            feedback.textContent = text || "";
+            feedback.hidden = !text;
+        }
+
+        function syncDraft() {
+            var kind = checked("kind"), color = checked("color");
+            draft.kind = kind ? Number(kind.dataset.index) : null;
+            draft.color = color ? Number(color.dataset.index) : null;
+        }
+
+        function paint() {
+            var mine = state.mine, own = null, skip = null;
+            if (mine) skip = {x: mine.x, y: mine.y, kind: geo.kinds.indexOf(mine.kind), color: geo.colors.indexOf(mine.color)};
+            if (draft.x !== null && draft.kind !== null && draft.color !== null) own = draft;
+            else if (skip) { own = skip; }
+            Y.paint(canvas, state, own, skip);
+        }
+
+        function icons() {
+            var color = draft.color === null ? 0 : draft.color;
+            root.querySelectorAll("[data-kind-icon]").forEach(function (node) {
+                var ctx = node.getContext && node.getContext("2d");
+                if (!ctx) return;
+                ctx.clearRect(0, 0, node.width, node.height);
+                Y.draw(ctx, Number(node.dataset.kindIcon), color, node.width / 2, node.height / 2 + 3, node.width * 0.3);
+            });
+        }
+
+        function render() {
+            var mine = state.mine;
+            q("[data-total]").textContent = fill(t.total, {count: state.total});
+            q("[data-mine-status]").textContent = mine ? t.mineYes : t.mineNo;
+            submit.textContent = mine ? t.save : t.hang;
+            removeBtn.hidden = !mine || readOnly;
+            submit.disabled = readOnly;
+            var starNode = root.querySelector("[data-yolka-star]"), starText = q("[data-star-status]");
+            if (state.star) {
+                if (starNode) starNode.classList.add("is-lit");
+                var who = state.star.name + (state.star.group ? " (" + state.star.group + ")" : "");
+                starText.textContent = state.star.mine
+                    ? t.starMine
+                    : fill(t.starBy, {name: who}) + ", " + fill(t.starAverage, {average: state.star.average});
+            }
+            starBtn.hidden = !(state.me && state.me.can_star) || readOnly;
+            paint();
+        }
+
+        function loadMine() {
+            var mine = state.mine;
+            if (!mine) return;
+            form.querySelectorAll('input[name="kind"]').forEach(function (input) {
+                if (input.value === mine.kind && !input.disabled) input.checked = true;
+            });
+            form.querySelectorAll('input[name="color"]').forEach(function (input) { input.checked = input.value === mine.color; });
+            if (typeof mine.wish === "string") wish.value = mine.wish;
+            draft.x = mine.x;
+            draft.y = mine.y;
+        }
+
+        function place(x, y, quiet) {
+            x = Math.round(Math.max(0, Math.min(GRID, x)));
+            y = Math.round(Math.max(0, Math.min(GRID, y)));
+            if (!Y.onTree(geo, x, y)) {
+                if (!quiet) fail(t.offTree);
+                return false;
+            }
+            draft.x = x;
+            draft.y = y;
+            fail("");
+            spotStatus.textContent = t.spot;
+            paint();
+            return true;
+        }
+
+        function randomSpot() {
+            for (var i = 0; i < 400; i++) {
+                if (place(Math.random() * GRID, 120 + Math.random() * 780, true)) return;
+            }
+        }
+
+        tree.addEventListener("click", function (event) {
+            if (readOnly) return;
+            var box = tree.getBoundingClientRect();
+            place(((event.clientX - box.left) / box.width) * GRID, ((event.clientY - box.top) / box.height) * GRID);
+        });
+        tree.addEventListener("keydown", function (event) {
+            var moves = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+            var move = moves[event.key];
+            if (readOnly || !move) return;
+            event.preventDefault();
+            if (draft.x === null) return randomSpot();
+            var step = event.shiftKey ? 40 : 10;
+            place(draft.x + move[0] * step, draft.y + move[1] * step, true);
+        });
+        q("[data-random]").addEventListener("click", function () { if (!readOnly) randomSpot(); });
+        form.addEventListener("change", function () {
+            syncDraft();
+            icons();
+            paint();
+        });
+
+        function send(url, data, done) {
+            if (busy || readOnly) return;
+            busy = true;
+            submit.disabled = true;
+            window.EMSCore.fetchJSON(url, {method: "POST", data: data || {}})
+                .then(function (payload) {
+                    var keep = state.geometry;
+                    state = payload.state;
+                    state.geometry = keep;
+                    fail("");
+                    done();
+                    render();
+                })
+                .catch(function (err) {
+                    fail((err && err.payload && err.payload.message) || t.failed);
+                })
+                .then(function () {
+                    busy = false;
+                    submit.disabled = readOnly;
+                });
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            syncDraft();
+            var kind = checked("kind"), color = checked("color");
+            if (!kind || !color) return fail(t.pickKind);
+            if (draft.x === null) return fail(t.pickSpot);
+            var had = !!state.mine;
+            send(root.dataset.hangUrl, {kind: kind.value, color: color.value, x: draft.x, y: draft.y, wish: wish.value}, function () {
+                toast(had ? t.changed : t.hung);
+            });
+        });
+
+        removeBtn.addEventListener("click", function () {
+            var ask = window.EMSConfirm
+                ? window.EMSConfirm.open({body: t.confirmRemove, danger: true})
+                : Promise.resolve(window.confirm(t.confirmRemove));
+            ask.then(function (ok) {
+                if (!ok) return;
+                send(root.dataset.removeUrl, {}, function () {
+                    draft.x = draft.y = null;
+                    wish.value = "";
+                    spotStatus.textContent = "";
+                    toast(t.removed);
+                });
+            });
+        });
+
+        starBtn.addEventListener("click", function () {
+            send(root.dataset.starUrl, {}, function () { toast(t.starPlaced); });
+        });
+
+        wishes(root, t);
+
+        // İlk vəziyyət: öz oyuncağım formaya; yoxdursa birinci açıq oyuncaq və birinci rəng seçilir.
+        loadMine();
+        if (!checked("kind")) {
+            var first = form.querySelector('input[name="kind"]:not(:disabled)');
+            if (first) first.checked = true;
+        }
+        if (!checked("color")) form.querySelector('input[name="color"]').checked = true;
+        syncDraft();
+        icons();
+        render();
+
+        if (window.ResizeObserver) new window.ResizeObserver(paint).observe(tree);
+        var small = window.matchMedia && window.matchMedia("(max-width: 900px)").matches;
+        Y.snow(q("[data-snow-back]"), {count: small ? 70 : 150, alpha: 0.85, size: 3.2});
+        Y.snow(q("[data-snow-front]"), {count: small ? 8 : 16, alpha: 0.4, size: 2});
+    }
+
+    /* Arzular — blok yalnız RİM rəhbərinin səhifəsində var; server hər sorğuda icazəni yenidən yoxlayır. */
+    function wishes(root, t) {
+        var box = root.querySelector("[data-wishes]");
+        if (!box) return;
+        var list = box.querySelector("[data-wishes-list]"), pager = box.querySelector("[data-wishes-pager]");
+        var count = box.querySelector("[data-wishes-count]"), page = 1, pages = 1;
+        function load(next) {
+            window.EMSCore.fetchJSON(root.dataset.wishesUrl + "?page=" + next)
+                .then(function (data) {
+                    page = data.page;
+                    pages = data.pages;
+                    list.textContent = "";
+                    data.items.forEach(function (item) {
+                        var li = document.createElement("li"), who = document.createElement("span"), text = document.createElement("span");
+                        li.className = "yk-wish";
+                        who.className = "yk-wish-who";
+                        who.textContent = item.name + " · " + item.username;
+                        text.className = "yk-wish-text";
+                        text.textContent = item.wish;
+                        li.appendChild(who);
+                        li.appendChild(text);
+                        list.appendChild(li);
+                    });
+                    count.textContent = data.total ? fill(t.wishesCount, {count: data.total}) : t.wishesEmpty;
+                    pager.hidden = pages < 2;
+                    box.querySelector("[data-wishes-page]").textContent = fill(t.pageOf, {page: page, pages: pages});
+                    box.querySelector("[data-wishes-prev]").disabled = page <= 1;
+                    box.querySelector("[data-wishes-next]").disabled = page >= pages;
+                })
+                .catch(function (err) {
+                    count.textContent = (err && err.payload && err.payload.message) || t.failed;
+                });
+        }
+        box.querySelector("[data-wishes-load]").addEventListener("click", function () { load(1); });
+        box.querySelector("[data-wishes-prev]").addEventListener("click", function () { if (page > 1) load(page - 1); });
+        box.querySelector("[data-wishes-next]").addEventListener("click", function () { if (page < pages) load(page + 1); });
+    }
+
+    function boot() {
+        var root = document.querySelector("[data-yolka]");
+        if (!root || root.dataset.yolkaBound === "1") return;
+        root.dataset.yolkaBound = "1";
+        init(root);
+    }
+
+    if (window.EMSReady) window.EMSReady(boot);
+    else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+    else boot();
+})(window, document);

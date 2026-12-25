@@ -24,6 +24,7 @@ from apps.labs.public import yolka_rules as rules
 from apps.organizations.public import create_audit_log
 from core.constants import AuditAction
 
+from . import science_room_saves
 from .science_room_saves import _error, _payload
 
 _CTX = rules.CTX
@@ -150,24 +151,13 @@ def _catalog(person) -> list[dict]:
     if not person["student"]:
         return [{"label": rules.STAFF_LABEL, "open": True, "kinds": _kinds(rules.STAFF_KINDS)}]
     allowed = set(person["kinds"])
-    return [{"label": label, "open": kinds[0] in allowed, "kinds": _kinds(kinds)} for _floor, label, kinds in rules.TIERS]
+    return [
+        {"label": label, "open": kinds[0] in allowed, "kinds": _kinds(kinds)} for _floor, label, kinds in rules.TIERS
+    ]
 
 
 def _kinds(names) -> list[dict]:
     return [{"id": name, "label": rules.KIND_LABELS[name], "index": rules.KINDS.index(name)} for name in names]
-
-
-def tree_art() -> dict:
-    """Yolkanın SVG-si üçün rəqəmlər (qaydalarla eyni mənbə) — böyük səhifə və ana səhifədəki blok üçün."""
-    return {
-        "layers": rules.layer_paths(),
-        "lights": [{"x": x, "y": y, "tone": tone} for x, y, tone in rules.lights()],
-        "star": {"x": rules.STAR_SPOT[0], "y": rules.STAR_SPOT[1]},
-    }
-
-
-def geometry() -> dict:
-    return {"layers": rules.LAYERS, "star": rules.STAR_SPOT, "kinds": rules.KINDS, "colors": rules.COLORS}
 
 
 @login_required
@@ -177,15 +167,18 @@ def yolka_page(request):
     season = rules.current_season() if organization is not None else None
     context = {
         "yolka_season": season,
-        "yolka_lab_url": reverse("accounts:science_room_page"),
+        # Laboratoriya bölməsi hər kəsdə yoxdur — onda geri keçid kabinetə aparır.
+        "yolka_lab_url": (
+            reverse("accounts:science_room_page") if science_room_saves.profile_section_allowed(request.user) else ""
+        ),
         "yolka_cabinet_url": reverse("accounts:profile"),
     }
     if season is not None:
         person = service.profile(request.user, organization)
         context.update(
             {
-                "yolka_state": state(request, organization, season) | {"geometry": geometry()},
-                "yolka_art": tree_art(),
+                "yolka_state": state(request, organization, season) | {"geometry": rules.geometry()},
+                "yolka_art": rules.tree_art(),
                 "yolka_catalog": _catalog(person),
                 "yolka_colors": [
                     {"id": name, "label": rules.COLOR_LABELS[name], "index": index}

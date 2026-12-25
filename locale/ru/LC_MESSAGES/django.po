@@ -141321,3 +141321,347 @@ msgstr "Не закрывайте страницу: отметка будет о
 msgctxt "registrar.journal_unwritten"
 msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
 msgstr "Если отметку нужно изменить, отправьте обращение в RİM."
+
+msgctxt "core.runtime_settings"
+msgid "Yeni il yolkası"
+msgstr "Новогодняя ёлка"
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriyadakı yolka otağı və ana səhifədəki kiçik yolka (1 dekabr – 31 yanvar). Hər kəs bir oyuncaq asır; içindəki arzunu yalnız RİM rəhbəri oxuyur. Söndürüləndə yolka heç kimdə görünmür, asılmış oyuncaqlar və arzular qalır."
+msgstr "Комната с ёлкой в лаборатории и маленькая ёлка на главной странице (1 декабря – 31 января). Каждый вешает одну игрушку; желание внутри читает только руководитель ЦЦР. При отключении ёлку никто не видит, игрушки и желания сохраняются."
+
+msgctxt "labs.yolka"
+msgid "Yeni il yolkası"
+msgstr "Новогодняя ёлка"
+
+msgctxt "labs.yolka"
+msgid "Yeni il yolkası %(year)s"
+msgstr "Новогодняя ёлка %(year)s"
+
+msgctxt "labs.yolka"
+msgid "Yolka"
+msgstr "Ёлка"
+
+msgctxt "labs.yolka"
+msgid "1. Oyuncaq"
+msgstr "1. Игрушка"
+
+msgctxt "labs.yolka"
+msgid "2. Rəng"
+msgstr "2. Цвет"
+
+msgctxt "labs.yolka"
+msgid "3. Yer"
+msgstr "3. Место"
+
+msgctxt "labs.yolka"
+msgid "4. Arzu (istəyə görə)"
+msgstr "4. Желание (по желанию)"
+
+msgctxt "labs.yolka"
+msgid "Alınmadı. Bir az sonra yenidən cəhd edin."
+msgstr "Не получилось. Попробуйте ещё раз чуть позже."
+
+msgctxt "labs.yolka"
+msgid "Arzular"
+msgstr "Желания"
+
+msgctxt "labs.yolka"
+msgid "Arzuları göstər"
+msgstr "Показать желания"
+
+msgctxt "labs.yolka"
+msgid "Arzunuzu yalnız siz və RİM rəhbəri görür; başqa heç kimə göstərilmir."
+msgstr "Ваше желание видите только вы и руководитель ЦЦР; больше оно никому не показывается."
+
+msgctxt "labs.yolka"
+msgid "Başqa istifadəçinin adından baxırsınız: yolkada heç nə dəyişmir və arzu göstərilmir."
+msgstr "Вы смотрите от имени другого пользователя: на ёлке ничего не меняется, желание не показывается."
+
+msgctxt "labs.yolka"
+msgid "Başqa istifadəçinin adından baxarkən yolkada heç nə dəyişmir."
+msgstr "При просмотре от имени другого пользователя на ёлке ничего не меняется."
+
+msgctxt "labs.yolka"
+msgid "Bu siyahını yalnız RİM rəhbəri görür."
+msgstr "Этот список видит только руководитель ЦЦР."
+
+msgctxt "labs.yolka"
+msgid "Arzuları yalnız RİM rəhbəri oxuya bilər."
+msgstr "Желания может читать только руководитель ЦЦР."
+
+msgctxt "labs.yolka"
+msgid "Kürə"
+msgstr "Шар"
+
+msgctxt "labs.yolka"
+msgid "Zınqırov"
+msgstr "Колокольчик"
+
+msgctxt "labs.yolka"
+msgid "Şirniyyat çubuğu"
+msgstr "Карамельная трость"
+
+msgctxt "labs.yolka"
+msgid "Qar dənəciyi"
+msgstr "Снежинка"
+
+msgctxt "labs.yolka"
+msgid "Hədiyyə qutusu"
+msgstr "Подарочная коробка"
+
+msgctxt "labs.yolka"
+msgid "Fənər"
+msgstr "Фонарик"
+
+msgctxt "labs.yolka"
+msgid "Nar"
+msgstr "Гранат"
+
+msgctxt "labs.yolka"
+msgid "Büllur ulduz"
+msgstr "Хрустальная звезда"
+
+msgctxt "labs.yolka"
+msgid "Qırmızı"
+msgstr "Красный"
+
+msgctxt "labs.yolka"
+msgid "Qızılı"
+msgstr "Золотой"
+
+msgctxt "labs.yolka"
+msgid "Mavi"
+msgstr "Синий"
+
+msgctxt "labs.yolka"
+msgid "Yaşıl"
+msgstr "Зелёный"
+
+msgctxt "labs.yolka"
+msgid "Bənövşəyi"
+msgstr "Фиолетовый"
+
+msgctxt "labs.yolka"
+msgid "Gümüşü"
+msgstr "Серебряный"
+
+msgctxt "labs.yolka"
+msgid "Hamı üçün"
+msgstr "Для всех"
+
+msgctxt "labs.yolka"
+msgid "Əməkdaşlar üçün"
+msgstr "Для сотрудников"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 51 və yuxarı"
+msgstr "Средний балл 51 и выше"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 71 və yuxarı"
+msgstr "Средний балл 71 и выше"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 81 və yuxarı"
+msgstr "Средний балл 81 и выше"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 91 və yuxarı"
+msgstr "Средний балл 91 и выше"
+
+msgctxt "labs.yolka"
+msgid "bağlıdır"
+msgstr "закрыто"
+
+msgctxt "labs.yolka"
+msgid "Dəyişiklik yadda saxlanıldı."
+msgstr "Изменение сохранено."
+
+msgctxt "labs.yolka"
+msgid "Dəyişikliyi saxla"
+msgstr "Сохранить изменение"
+
+msgctxt "labs.yolka"
+msgid "Hələ heç kim arzu yazmayıb."
+msgstr "Пока никто не написал желание."
+
+msgctxt "labs.yolka"
+msgid "Hələ oyuncaq asmamısınız. Hər kəs yolkadan bir oyuncaq asa bilər."
+msgstr "Вы ещё не повесили игрушку. Каждый может повесить на ёлку одну игрушку."
+
+msgctxt "labs.yolka"
+msgid "Kabinetə qayıt"
+msgstr "Вернуться в кабинет"
+
+msgctxt "labs.yolka"
+msgid "Laboratoriyalara qayıt"
+msgstr "Вернуться к лабораториям"
+
+msgctxt "labs.yolka"
+msgid "Növbəti"
+msgstr "Далее"
+
+msgctxt "labs.yolka"
+msgid "Əvvəlki"
+msgstr "Назад"
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız (ÜMG): <strong>%(average)s</strong>. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Ваш средний балл: <strong>%(average)s</strong>. Чем выше средний балл, тем красивее открываются игрушки."
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncağı açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Ваш средний балл ещё не рассчитан: открыта игрушка первой ступени. Чем выше средний балл, тем красивее открываются игрушки."
+
+msgctxt "labs.yolka"
+msgid "Otağa daxil ol"
+msgstr "Войти в комнату"
+
+msgctxt "labs.yolka"
+msgid "Oyuncaq asmaq üçün brauzerdə JavaScript-i aktiv edin."
+msgstr "Чтобы повесить игрушку, включите JavaScript в браузере."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağı as"
+msgstr "Повесить игрушку"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağı yolkanın budaqlarından birinə asın."
+msgstr "Повесьте игрушку на одну из веток ёлки."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağımı götür"
+msgstr "Снять мою игрушку"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağın növünü və rəngini seçin."
+msgstr "Выберите вид и цвет игрушки."
+
+msgctxt "labs.yolka"
+msgid "Bu oyuncaq sizin üçün hələ açıq deyil."
+msgstr "Эта игрушка для вас пока не открыта."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız və içindəki arzu yolkadan götürülsün?"
+msgstr "Снять с ёлки вашу игрушку и желание внутри неё?"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadadır. Yolkada %(total)s oyuncaq var."
+msgstr "Ваша игрушка на ёлке. Игрушек на ёлке: %(total)s."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadadır: onu dəyişə və ya başqa budağa köçürə bilərsiniz."
+msgstr "Ваша игрушка на ёлке: её можно изменить или перевесить на другую ветку."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadan asıldı."
+msgstr "Ваша игрушка повешена на ёлку."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadan götürüldü."
+msgstr "Ваша игрушка снята с ёлки."
+
+msgctxt "labs.yolka"
+msgid "Səhifə {page} / {pages}"
+msgstr "Страница {page} / {pages}"
+
+msgctxt "labs.yolka"
+msgid "Təsadüfi yer seç"
+msgstr "Выбрать случайное место"
+
+msgctxt "labs.yolka"
+msgid "Ulduz yolkanın başına taxıldı. Təbrik edirik!"
+msgstr "Звезда установлена на верхушку ёлки. Поздравляем!"
+
+msgctxt "labs.yolka"
+msgid "Ulduz artıq taxılıb."
+msgstr "Звезда уже установлена."
+
+msgctxt "labs.yolka"
+msgid "Ulduzu tax"
+msgstr "Установить звезду"
+
+msgctxt "labs.yolka"
+msgid "Ulduzu taxdı: {name}"
+msgstr "Звезду установил(а): {name}"
+
+msgctxt "labs.yolka"
+msgid "Ulduzu yalnız ən yüksək ortalamalı tələbə taxa bilər."
+msgstr "Звезду может установить только студент с самым высоким средним баллом."
+
+msgctxt "labs.yolka"
+msgid "Ulduzu ən yüksək ortalamalı tələbə taxır (ən azı %(credits)s kreditlik nəticəsi olan). Ortalamalar bərabərdirsə krediti çox olan, o da bərabərdirsə ilk taxan."
+msgstr "Звезду устанавливает студент с самым высоким средним баллом (с результатами не менее чем на %(credits)s кредитов). При равных баллах — у кого больше кредитов, а если и они равны — кто установит первым."
+
+msgctxt "labs.yolka"
+msgid "Yeni ildən arzunuzu oyuncağın içinə yazın…"
+msgstr "Напишите своё новогоднее желание внутри игрушки…"
+
+msgctxt "labs.yolka"
+msgid "Arzu çox uzundur: ən çoxu %(max)s işarə yazın."
+msgstr "Желание слишком длинное: не более %(max)s знаков."
+
+msgctxt "labs.yolka"
+msgid "Yer seçildi. Ox düymələri ilə dəqiqləşdirə bilərsiniz."
+msgstr "Место выбрано. Его можно уточнить клавишами со стрелками."
+
+msgctxt "labs.yolka"
+msgid "Yolka hazırda yığışdırılıb. O, hər il dekabrın 1-dən yanvarın 31-dək qurulur."
+msgstr "Сейчас ёлка убрана. Её ставят каждый год с 1 декабря по 31 января."
+
+msgctxt "labs.yolka"
+msgid "Yolka hazırda bağlıdır."
+msgstr "Сейчас ёлка закрыта."
+
+msgctxt "labs.yolka"
+msgid "Yolka. Yer seçmək üçün budağa toxunun və ya ox düymələrindən istifadə edin."
+msgstr "Ёлка. Чтобы выбрать место, коснитесь ветки или используйте клавиши со стрелками."
+
+msgctxt "labs.yolka"
+msgid "Yolkada %(total)s oyuncaq var. Siz də öz oyuncağınızı asın və arzunuzu yazın."
+msgstr "Игрушек на ёлке: %(total)s. Повесьте и свою и напишите желание."
+
+msgctxt "labs.yolka"
+msgid "Yolkada istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+msgstr "Коснитесь любой ветки ёлки. С клавиатуры: выберите ёлку и перемещайте место стрелками (с Shift — шаг крупнее)."
+
+msgctxt "labs.yolka"
+msgid "Yolkada {count} oyuncaq var"
+msgstr "Игрушек на ёлке: {count}"
+
+msgctxt "labs.yolka"
+msgid "Yolkadan ilk oyuncağı siz asın və arzunuzu yazın."
+msgstr "Повесьте первую игрушку на ёлку и напишите желание."
+
+msgctxt "labs.yolka"
+msgid "Yolkadan öz oyuncağınızı asın və arzunuzu yazın"
+msgstr "Повесьте на ёлку свою игрушку и напишите желание"
+
+msgctxt "labs.yolka"
+msgid "Yolkanın ulduzu"
+msgstr "Звезда ёлки"
+
+msgctxt "labs.yolka"
+msgid "Yolkanın ulduzunu siz taxmısınız."
+msgstr "Звезду ёлки установили вы."
+
+msgctxt "labs.yolka"
+msgid "Yolkaya get"
+msgstr "Перейти к ёлке"
+
+msgctxt "labs.yolka"
+msgid "ortalama {average}"
+msgstr "средний балл {average}"
+
+msgctxt "labs.yolka"
+msgid "{count} arzu"
+msgstr "Желаний: {count}"
+
+msgctxt "labs.yolka"
+msgid "Əvvəlcə yolkada yer seçin: budağa toxunun."
+msgstr "Сначала выберите место на ёлке: коснитесь ветки."
+
+msgctxt "labs.yolka"
+msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
+msgstr "Вы отправляете запросы слишком часто. Подождите минуту."

@@ -121,6 +121,14 @@ class FinalResultsDatasetTests(_AnalyticsBase):
         # Fənn / status süzgəci tələbə ortalamasını dəyişmir.
         self.assertEqual(query.top_uomg([self.data], query.Filters(status="failed")), top)
 
+    def test_uomg_scores_use_the_same_numbers_as_the_ranking(self):
+        """«Yeni il yolkası» ortalamanı buradan götürür — reytinqlə eyni toplayıcı, ayrıca düstur yoxdur."""
+        top = query.top_uomg([self.data], query.Filters())
+        scores = query.uomg_scores([self.data])
+        by_name = {self.data["students"][student_id][1]: value for student_id, value in scores.items()}
+        self.assertEqual(by_name, {item["username"]: (item["uomg"], item["credits"]) for item in top})
+        self.assertEqual(query.uomg_scores([]), {})
+
     def test_options_cascade(self):
         opts = query.options(self.data, query.Filters())
         self.assertIn({"id": str(self.group.pk), "text": "KE-101"}, opts["group"])

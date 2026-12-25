@@ -1,0 +1,70 @@
+/* «Yeni il yolkası» — böyük otaq (labs/yolka/page.html). Qar iki qatdadır: sıx qat yolkanın ARXASINDA, seyrək və
+   şəffaf qat qabaqda — yolka hər tərəfdən görünür. */
+.yk-page { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr); min-height: calc(100vh - 52px); background: #0b1b33; color: #eaf2fb; }
+.yk-stage { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: radial-gradient(120% 80% at 50% 0%, #1d3f73 0%, #10264a 46%, #08152b 100%); }
+.yk-snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.yk-snow--back { z-index: 0; }
+.yk-snow--front { z-index: 3; }
+.yk-tree { position: relative; z-index: 1; width: min(100%, calc(100vh - 110px)); aspect-ratio: 1; cursor: crosshair; border-radius: 16px; touch-action: manipulation; }
+.yk-tree:focus-visible { outline: 3px solid #ffd84a; outline-offset: 4px; }
+.yk-ornaments { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.yk-count { position: absolute; z-index: 4; left: 16px; bottom: 12px; margin: 0; padding: 6px 12px; border-radius: 999px; font-size: .86rem;
+    background: rgba(8, 21, 43, .72); color: #eaf2fb; }
+
+.yk-panel { padding: 22px 24px 32px; background: #f7f9fc; color: #1c2a3d; overflow-y: auto; max-height: calc(100vh - 52px); }
+.yk-title { margin: 0 0 6px; font-size: 1.45rem; font-weight: 700; color: #12233b; }
+.yk-lead { margin: 0 0 12px; color: #43556d; }
+.yk-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #e9f3ff; color: #1d3d66; font-size: .92rem; }
+.yk-note--warn { background: #fff3d6; color: #6a4a00; }
+.yk-form { display: grid; gap: 16px; }
+.yk-field { margin: 0; padding: 0; border: 0; min-width: 0; }
+.yk-field legend, .yk-legend { display: block; margin: 0 0 8px; padding: 0; font-size: 1rem; font-weight: 700; color: #12233b; }
+.yk-tier { margin-bottom: 10px; }
+.yk-tier-label { display: block; margin-bottom: 6px; font-size: .82rem; font-weight: 600; color: #5a6b82; }
+.yk-lock { margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #e3e8ef; color: #5a6b82; font-weight: 600; }
+.yk-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.yk-option { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 92px; padding: 8px 6px; border: 2px solid #d5dde8;
+    border-radius: 12px; background: #fff; font-size: .78rem; text-align: center; cursor: pointer; }
+.yk-option input, .yk-color input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.yk-option-art { width: 44px; height: 44px; }
+.yk-option:has(input:checked) { border-color: #1f6fd6; background: #eef5ff; box-shadow: 0 0 0 3px rgba(31, 111, 214, .18); }
+.yk-option:has(input:focus-visible), .yk-color:has(input:focus-visible) .yk-color-dot { outline: 3px solid #ffb300; outline-offset: 2px; }
+.yk-tier.is-locked .yk-option { cursor: not-allowed; opacity: .5; background: #f0f2f5; }
+.yk-colors { display: flex; flex-wrap: wrap; gap: 10px; }
+.yk-color { position: relative; cursor: pointer; }
+.yk-color-dot { display: block; width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #cfd8e3; }
+.yk-color:has(input:checked) .yk-color-dot { box-shadow: 0 0 0 3px #1f6fd6; }
+.yk-color--red .yk-color-dot { background: #d8343f; }
+.yk-color--gold .yk-color-dot { background: #e8a91c; }
+.yk-color--blue .yk-color-dot { background: #2f7fe0; }
+.yk-color--green .yk-color-dot { background: #27a35d; }
+.yk-color--violet .yk-color-dot { background: #8a55d6; }
+.yk-color--silver .yk-color-dot { background: #b9c4d0; }
+.yk-help { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 8px; font-size: .86rem; color: #55667d; }
+.yk-help svg { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 2px; }
+.yk-spot { margin-left: 8px; font-size: .86rem; color: #1c6b3c; }
+.yk-form textarea { width: 100%; padding: 10px 12px; border: 1px solid #c6d0dd; border-radius: 10px; font: inherit; resize: vertical; background: #fff; color: inherit; }
+.yk-form textarea:focus-visible { outline: 3px solid rgba(31, 111, 214, .35); border-color: #1f6fd6; }
+.yk-feedback { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fde8e8; color: #8a1c1c; font-size: .92rem; }
+.yk-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.yk-starbox, .yk-wishes { margin-top: 22px; padding-top: 18px; border-top: 1px solid #dde4ed; }
+.yk-starbox h2, .yk-wishes h2 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; color: #12233b; }
+.yk-starbox p { margin: 0 0 10px; font-size: .92rem; color: #43556d; }
+.yk-wishes-count { margin: 10px 0 6px; font-weight: 600; }
+.yk-wishes-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.yk-wish { padding: 10px 12px; border: 1px solid #dde4ed; border-radius: 10px; background: #fff; }
+.yk-wish-who { display: block; font-size: .82rem; font-weight: 600; color: #43556d; }
+.yk-wish-text { display: block; margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.yk-wishes-pager { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: .88rem; }
+.yk-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.yk-closed { max-width: 560px; margin: 12vh auto; padding: 0 20px; text-align: center; }
+
+@media (max-width: 900px) {
+    .yk-page { grid-template-columns: 1fr; }
+    .yk-stage { position: sticky; top: 0; z-index: 5; padding: 8px; }
+    .yk-tree { width: min(100%, 52vh); }
+    .yk-panel { max-height: none; padding: 16px 14px 28px; }
+    .yk-option { width: calc(33.333% - 6px); }
+    .yk-count { left: 8px; bottom: 6px; font-size: .78rem; }
+}
