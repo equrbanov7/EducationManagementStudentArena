@@ -267,7 +267,7 @@
         C.forgetSent(select);
         st.saved.set(select, select.value);
         st.refused.delete(select);
-        C.cell(select).classList.remove("jd-cell--conflict");
+        C.cell(select).classList.remove("jd-cell--conflict", "jd-cell--unwritten"); // qeyd jurnaldadır — qırmızı çərçivə qalmasın
         return true;
     }
 

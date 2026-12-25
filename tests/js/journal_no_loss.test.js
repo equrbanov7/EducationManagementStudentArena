@@ -362,7 +362,8 @@ test("«Yadda saxla» also delivers cells that are not on this page, then says s
     const a = open({ body: grid(cell("E1")) });
     a.choose(0, "qb");
     const b = open({ body: grid(cell("E9")), store: a.dump() });
-    assert.equal(b.summary(), "unsaved 1");
+    // QA 2026-12-25: əvvəlki səhifədən qalan, bu vərəqdə olmayan qeydi seyf ilk göndərişdə aparır — zolaq «yazılır» deyir.
+    assert.equal(b.summary(), "pending 1");
     press(b);
     assert.equal(b.calls.length, 1, "at once, without the one-minute wait");
     b.calls[0].resolve(ok());

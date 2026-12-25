@@ -57,6 +57,7 @@ test("a midterm zero is an existing mark: clearing it is announced", () => {
     const select = p.w.document.querySelector("select");
     select.value = "";
     select.dispatchEvent(new p.w.Event("change", { bubbles: true }));
+    p.tick(700); // bildiriş son dəyər üçün, qısa sakitlikdən sonra çıxır (QA 2026-12-25)
     assert.match(p.toasts[0], /0 → —/);
 });
 test("empty cell navigation ignores zero, disabled and filled cells without making a mark", () => {
@@ -89,4 +90,67 @@ test("a value put back by the lock or the vault is not announced", () => {
     const p = setup(grid(cell("E1", "present|7")));
     p.w.EMSJournalCellLock.revert(p.selects[0], "absent|");
     assert.deepEqual(p.toasts, []);
+});
+
+/* QA 2026-12-25: bildiriş doğru və sakit — «→ —» deyilmir (server müəllimə boşaltmanı yazmır), ardıcıl seçimlər bir
+   bildiriş verir, «nədən» tərəfi jurnaldakı dəyərdir. */
+test("a teacher's «—» on a filled cell is not announced: the server refuses it and the cell goes back", () => {
+    const p = setup(grid(cell("E1", "present|0")));
+    p.choose(0, "");
+    p.tick(900);
+    assert.deepEqual(p.toasts, []);
+});
+test("in «Data bərpası» (full edit) clearing a cell is a real change and is announced", () => {
+    const p = setup(grid(cell("E1", "present|7"), "data-jd-full-edit"));
+    p.choose(0, "");
+    p.tick(900);
+    assert.equal(p.toasts.length, 1);
+    assert.match(p.toasts[0], /7 → —/);
+});
+test("quick choices on one cell give ONE notice — for the final value, from the value the journal holds", () => {
+    const p = setup(grid(cell("E1", "present|7")));
+    p.choose(0, "qb");
+    p.tick(300);
+    p.choose(0, "ie");
+    p.tick(300);
+    p.choose(0, "8");
+    assert.deepEqual(p.toasts, [], "nothing while the teacher is still choosing");
+    p.tick(900);
+    assert.equal(p.toasts.length, 1);
+    assert.match(p.toasts[0], /7 → 8$/, "not «q/b → i/e» or «i/e → 8» — those were never saved");
+});
+test("coming back to the value the journal holds is not announced at all", () => {
+    const p = setup(grid(cell("E1", "present|7")));
+    p.choose(0, "qb");
+    p.tick(200);
+    p.choose(0, "7");
+    p.tick(900);
+    assert.deepEqual(p.toasts, []);
+});
+test("after a save the next notice starts from the SAVED value", async () => {
+    const p = setup(grid(cell("E1", "present|7")));
+    p.choose(0, "qb");
+    p.tick(900);
+    assert.match(p.toasts[0], /7 → q\/b$/);
+    p.calls[0].resolve(ok());
+    await p.settle();
+    p.choose(0, "8");
+    p.tick(900);
+    assert.equal(p.toasts.length, 2);
+    assert.match(p.toasts[1], /q\/b → 8$/);
+});
+test("a pick the lock puts back before the notice is due is not announced", () => {
+    const p = setup(grid(cell("E1", "present|7")));
+    p.choose(0, "qb");
+    p.tick(200);
+    p.w.EMSJournalCellLock.revert(p.selects[0], "present|7");
+    p.tick(900);
+    assert.deepEqual(p.toasts, []);
+});
+test("two cells changed one after another are both announced", () => {
+    const p = setup(grid(cell("E1", "present|7") + cell("E2", "absent|")));
+    p.choose(0, "8");
+    p.choose(1, "ie");
+    p.tick(900);
+    assert.equal(p.toasts.length, 2);
 });

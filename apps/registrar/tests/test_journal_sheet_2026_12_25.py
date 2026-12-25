@@ -124,6 +124,22 @@ class JournalSheetTests(TestCase):
             self.assertEqual(self._mark(score, seen, sheet=T, now=T + 10 * (step + 1)).status_code, 200)
         self.assertEqual(self._score(), 7)
 
+    def test_refreshed_page_does_not_repeat_the_old_page_advice(self):
+        """QA 2026-12-25: «bu səhifə köhnədir — yeniləyin» yalnız KÖHNƏ səhifəyə deyilir; yenilənmiş səhifədə sətrin izahı
+        səbəbi saxlayır, amma yeniləməyi tələb etmir (səhifə artıq təzədir)."""
+        from apps.registrar.journal_unwritten import open_cells
+
+        self.assertEqual(self._mark("8", "", sheet=T, now=T + 10).status_code, 200)
+        self.assertEqual(self._mark("9", "present|8", sheet=T + 20, now=T + 30).status_code, 200)
+        body = self.assertMoved(self._mark("7", "present|9", sheet=T, now=T + 40))
+        self.assertIn("yeniləyin", body["unwritten_notes"][body["unwritten_cells"][0]])  # köhnə səhifəyə cavab
+        with bypass_rls():
+            rows = open_cells(self.teacher, self.offering)
+        self.assertEqual([row["value"] for row in rows], ["present|7"])
+        self.assertIn("Jurnal başqa yerdə açılıb", rows[0]["note"])
+        self.assertNotIn("yeniləyin", rows[0]["note"])
+        self.assertNotIn("köhnədir", rows[0]["note"])
+
     def test_newer_page_takes_over_and_old_page_is_refused(self):
         self.assertEqual(self._mark("8", "", sheet=T, now=T + 10).status_code, 200)  # A yazır
         # B səhifəsi A-nın son yazısından SONRA açılıb — hamısını görüb, yazır.

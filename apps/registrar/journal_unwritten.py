@@ -492,7 +492,7 @@ def open_cells(user, offering) -> list[dict]:
             "text": value_text(row.kind, row.value),
             "author": (row.author.get_full_name() or row.author.username) if row.author else "",
             "reason": reason_label(row),
-            "note": notes.note(row.reason, row.reason_text),
+            "note": notes.listed_note(row.reason, row.reason_text),
             "at": timezone.localtime(row.last_at).strftime("%d.%m.%Y %H:%M"),
             "label": row.target_label,
             "student": journal_student_name(row.enrollment.student),

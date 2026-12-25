@@ -1,13 +1,23 @@
 /* Müəllimin seçimi GÖZLƏMƏDƏN yazılır (sahib 2026-12-25: «müəllimin diqqətinə güvənmə»). Əvvəlki təsdiq pəncərəsi
    özü itki yaradırdı: «İmtina» susmaya görə seçili idi, pəncərə açıq ikən gələn cavab təsdiqlənmiş seçimi səssiz
    atırdı. İndi mövcud bal / q/b başqa dəyərlə əvəz olunanda yalnız GÖRÜNƏN bildiriş çıxır (kim, nədən nəyə) —
-   müəllim səhv tələbəyə yazdığını dərhal görür və xananı yenidən seçir; köhnə dəyər jurnal tarixçəsində qalır. */
+   müəllim səhv tələbəyə yazdığını dərhal görür və xananı yenidən seçir; köhnə dəyər jurnal tarixçəsində qalır.
+
+   Bildiriş doğru və sakit olmalıdır (QA 2026-12-25):
+     * «nədən» — JURNALDAKI dəyərdir (xananın `orig`-i; avtomatik yazısı olmayan səhifədə açılışdakı dəyər), ekrandakı
+       yazılmamış ara seçim yox;
+     * eyni xanada ardıcıl seçimlər BİR bildiriş verir — son dəyər üçün (`WAIT_MS` sakitlikdən sonra); müəllim jurnaldakı
+       dəyərə qayıdıbsa və ya proqram xananı geri qaytarıbsa (kilid, rədd, seyf) bildiriş çıxmır;
+     * dərs xanasında «→ —» deyilmir: dolu xananı boşaltmağı server müəllimə yazmır, xana geri qayıdır. İstisna —
+       «Data bərpası» (`form[data-jd-full-edit]`) və Midterm (orada bal həqiqətən silinir). */
 (function () {
     "use strict";
     if (window.EMSJournalReview) return;
     window.EMSJournalReview = true;
     const selector = "select[data-jd-semselect],select[data-jd-kscore],select[data-joint-attendance]";
-    const previous = new WeakMap();
+    const WAIT_MS = 700;
+    const loaded = new WeakMap(); // xana → səhifə açılanda dəyəri
+    const waiting = new WeakMap(); // xana → { timer, from }
     const label = value => {
         if (value === "present" || value === "ie") return "i/e";
         if (value === "absent" || value === "qb") return "q/b";
@@ -30,17 +40,41 @@
         const link = window.EMSJournalVaultLink;
         return (locks && locks.reverting && locks.reverting()) || (link && link.placing && link.placing());
     }
-    document.querySelectorAll(selector).forEach(el => previous.set(el, el.value));
+    // Jurnaldakı dəyər, seçimin öz dilində («status|bal» → q/b · i/e · bal).
+    function stored(el) {
+        const td = el.closest("td");
+        const orig = td && td.querySelector("input[data-jd-orig]");
+        if (!orig) return loaded.get(el) || "";
+        if (el.matches("[data-jd-kscore]")) return orig.value;
+        const bits = orig.value.split("|");
+        if (el.matches("[data-joint-attendance]")) return bits[0];
+        return bits[0] === "absent" ? "qb" : bits[1] || (bits[0] === "present" ? "ie" : "");
+    }
+    function clearable(el) {
+        return !el.matches("[data-jd-semselect]") || !!el.closest("form[data-jd-full-edit]");
+    }
+    function announce(el) {
+        const from = waiting.get(el).from;
+        waiting.delete(el);
+        const now = el.value;
+        // Yalnız mövcud bal və ya q/b əvəz olunanda (i/e → bal adi axındır).
+        if (!el.isConnected || !from || from === now || from === "ie" || from === "present") return;
+        if (now === "" && !clearable(el)) return;
+        if (window.EMSToast && typeof window.EMSToast.show === "function") {
+            window.EMSToast.show([context(el), label(from) + " → " + label(now)].filter(Boolean).join(": "), "info", 6000);
+        }
+    }
+    document.querySelectorAll(selector).forEach(el => loaded.set(el, el.value));
     window.addEventListener("change", event => {
         const el = event.target;
         if (!el.matches?.(selector)) return;
-        const before = previous.has(el) ? previous.get(el) : "";
-        previous.set(el, el.value);
-        // Yalnız mövcud bal və ya q/b əvəz olunanda (i/e → bal adi axındır); proqramın qaytardığı dəyər seçim deyil.
-        if (!before || before === el.value || before === "ie" || before === "present" || quiet()) return;
-        if (window.EMSToast && typeof window.EMSToast.show === "function") {
-            window.EMSToast.show([context(el), label(before) + " → " + label(el.value)].filter(Boolean).join(": "), "info", 6000);
-        }
+        const pending = waiting.get(el);
+        if (pending) window.clearTimeout(pending.timer);
+        waiting.delete(el);
+        if (quiet()) return; // proqramın qaytardığı dəyər seçim deyil — gözləyən bildiriş də ləğv olunur
+        // Ardıcıl seçimlərdə «nədən» ilk seçimdən ƏVVƏL jurnalda olandır: arada gələn cavab `orig`-i dəyişə bilər.
+        const from = pending ? pending.from : stored(el);
+        waiting.set(el, { from, timer: window.setTimeout(() => announce(el), WAIT_MS) });
     }, true);
 })();
 

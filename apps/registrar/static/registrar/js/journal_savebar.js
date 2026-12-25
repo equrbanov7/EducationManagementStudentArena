@@ -15,6 +15,7 @@
     var asked = new WeakSet(); // «Yadda saxla» basılıb, nəticə gözlənilir
     var listed = new Set(); // səhifə açılanda «Yazılmamış qeydlər»də olan xanalar (müəllim yenidən yazanadək sayılır)
     var before = new WeakMap(); // form → əvvəlki anda yazılmamış xanalar («indicə yazıldı» işarəsi üçün)
+    var listedValue = new WeakMap(); // siyahıdakı xana → sətirdəki dəyər
 
     function auto() {
         return window.EMSJournalAutosave || null;
@@ -38,15 +39,19 @@
         }
     }
 
+    function cellOf(kind, key) {
+        var field = document.querySelector('input[data-jd-orig][name="' + (kind === "midterm" ? "korig__" : "orig__") + key + '"]');
+        return field ? field.closest("td") : document.querySelector('[data-jd-cell="' + key + '"]');
+    }
+
     function markStored() {
         var root = document.querySelector("[data-jd-unwritten]");
         if (!root) return;
         stored().forEach(function (item) {
-            var prefix = item.kind === "midterm" ? "korig__" : "orig__";
-            var field = document.querySelector('input[data-jd-orig][name="' + prefix + item.key + '"]');
-            var cell = field ? field.closest("td") : document.querySelector('[data-jd-cell="' + item.key + '"]');
+            var cell = cellOf(item.kind, item.key);
             if (!cell) return;
             listed.add(cell);
+            listedValue.set(cell, item.value);
             cell.classList.add("jd-cell--unwritten");
             cell.setAttribute("data-jd-why", item.note || "");
             cell.title = (root.getAttribute("data-cell-tpl") || "")
@@ -61,12 +66,26 @@
     function unlist(event) {
         var detail = event.detail || {};
         (detail.cells || []).forEach(function (key) {
-            var field = document.querySelector('input[data-jd-orig][name="' + (detail.kind === "midterm" ? "korig__" : "orig__") + key + '"]');
-            var cell = field ? field.closest("td") : document.querySelector('[data-jd-cell="' + key + '"]');
+            var cell = cellOf(detail.kind, key);
             if (!cell || !listed.delete(cell)) return;
             cell.classList.remove("jd-cell--unwritten");
             cell.removeAttribute("title");
             cell.removeAttribute("data-jd-why");
+        });
+        updateAll();
+    }
+
+    // Seyf qeydi özü aparıb (QA 2026-12-25): jurnala düşən qeydin siyahı sətrini server bağlayır — qırmızı çərçivə və
+    // köhnə izah («bu səhifə köhnədir — yeniləyin») qalmır; yazılmayanın izahı serverin YENİ cavabındakıdır.
+    function vaultDone(event) {
+        var detail = event.detail || {};
+        (detail.delivered || []).forEach(function (entry) {
+            var cell = cellOf(entry.kind, entry.cell);
+            if (cell && listedValue.get(cell) === entry.v) unlist({ detail: { kind: entry.kind, cells: [entry.cell] } });
+        });
+        (detail.told || []).forEach(function (item) {
+            var cell = cellOf(item.kind, item.cell);
+            if (cell && listed.has(cell)) cell.setAttribute("data-jd-why", item.note);
         });
         updateAll();
     }
@@ -98,12 +117,12 @@
     }
 
     // Qırmızı xanaların izahı ekranda (sahib 2026-12-25: «müəllim başa düşmür niyə belə olur») — hər səbəb bir dəfə, sayla.
-    function explain(form, cells) {
+    function explain(form, cells, going) {
         var box = form.querySelector("[data-jd-save-why]");
         if (!box) return;
         var counts = {};
         cells.forEach(function (cell) {
-            var note = cell.getAttribute("data-jd-why");
+            var note = going.indexOf(cell) < 0 && cell.getAttribute("data-jd-why"); // yolda olan qeydin köhnə izahı deyilmir
             if (note) counts[note] = (counts[note] || 0) + 1;
         });
         var lines = Object.keys(counts).map(function (note) {
@@ -131,13 +150,21 @@
             if (form.contains(cell)) red.push(cell);
         });
         var kept = red.length;
-        explain(form, red);
         var vault = window.EMSJournalUnsent;
         var link = window.EMSJournalVaultLink;
-        var alone = link ? link.waiting(form).length : 0; // yalnız brauzer seyfində (kilidlənib / vərəqdə görünmür)
+        var waiting = link ? link.waiting(form) : []; // yalnız brauzer seyfində (kilidlənib / vərəqdə görünmür)
+        var alone = waiting.length;
+        // Seyfin elə indi apardığı qeydlər (əvvəlki səhifədən qalıb, QA 2026-12-25): «yazılır», «hələ yazılmayıb» yox.
+        var soon = vault && typeof vault.soon === "function" ? vault.soon() : {};
+        var going = waiting.filter(function (entry) {
+            return soon[entry.key];
+        });
+        explain(form, red, going.map(function (entry) {
+            return cellOf(entry.kind, entry.cell);
+        }));
         var missing = open.length + alone;
         var parked = api.parkedCells(form).length;
-        var trouble = alone > 0 || st.stopped || st.attempts > 0 || parked > 0;
+        var trouble = alone > going.length || st.stopped || st.attempts > 0 || parked > 0;
         var kind = missing ? (trouble ? "unsaved" : "pending") : kept ? "held" : "clean";
         paint(form, open, held);
         // Yalnız səbəb gözləyir («Data bərpası», journal_full_edit.js) — müəllim nə etməli olduğunu görsün.
@@ -186,7 +213,7 @@
                 if (form) window.setTimeout(function () { update(form); }, 0); // cavabın bütün xanaları emal olunsun
             });
         });
-        document.addEventListener("jd:vault-changed", updateAll);
+        document.addEventListener("jd:vault-changed", vaultDone);
         document.addEventListener("jd:unwritten-closed", unlist);
         window.addEventListener("offline", updateAll);
         window.addEventListener("online", updateAll);

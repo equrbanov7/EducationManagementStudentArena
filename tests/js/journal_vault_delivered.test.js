@@ -321,3 +321,27 @@ test("7. showing a delivered value does not delete a newer undelivered vault ent
     assert.equal(pending(b), 0);
     leaveQuietly(b, fetched, 2);
 });
+
+// Seyfdəki KÖHNƏ nüsxə (jurnalda artıq daha yeni qeyd var): server onu yazmır və `outdated_cells`-də qaytarır
+// (journal_unsent.js `settle`). Belə xana «çatdırılmış» sayılmır — əks halda köhnə i/e ekrandakı 7-nin yerinə gələrdi.
+test("8. a stale vault copy the server reports as outdated is not shown: the journal's newer value stays on the screen", async () => {
+    const { b, fetched } = await stalePage("ie", "present|7");
+    assert.equal(b.selects[0].value, "7", "the page shows the journal's value");
+    assert.deepEqual(b.kept(), ["L1__E1=present|"], "the vault holds the older i/e copy");
+
+    const call = vaultSends(b);
+    assert.deepEqual([call.f.att__L1__E1, call.f.score__L1__E1], ["present", ""]);
+    call.resolve(ok({ written: 0, server_now_ms: NOW_MS, outdated_cells: ["L1__E1"], unkept_cells: [], uncleared_cells: [] }));
+    await b.settle();
+
+    assert.equal(b.selects[0].value, "7", "the screen keeps the newer value");
+    assert.deepEqual([field(b, 0, "att__").value, field(b, 0, "score__").value], ["present", "7"]);
+    assert.equal(orig(b, 0).value, "present|7");
+    assert.equal(trace(b, 0), null);
+    assert.equal(orig(b, 0).hasAttribute("data-picked"), false);
+    assert.deepEqual(b.kept(), [], "the stale copy is dropped from the vault");
+    assert.equal(pending(b), 0);
+    assert.equal(b.summary(), "clean");
+    leaveQuietly(b, fetched, 1);
+    assert.equal(b.selects[0].value, "7");
+});

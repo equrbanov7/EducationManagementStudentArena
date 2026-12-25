@@ -49,6 +49,18 @@ def note(code, text="") -> str:
     return f"{reason_text(code, text).rstrip(' .')}. {advice}"
 
 
+def listed_note(code, text="") -> str:
+    """Siyahıdakı sətrin izahı TƏZƏ açılan səhifədə (QA 2026-12-25).
+
+    ``moved`` sətrinin saxlanmış mətni köhnə səhifəyə deyilib («bu səhifə köhnədir — yeniləyin»); yenilənmiş səhifədə
+    bu artıq doğru deyil. Burada səbəb qalır, məsləhət isə xananın indiki vəziyyətinə uyğundur (yeni mətn yoxdur —
+    toqquşmanın məsləhəti). Qeyd bu brauzerin seyfindədirsə özü göndərilir və zolaq «yazılır» deyir (journal_savebar.js).
+    """
+    if code == "moved":
+        return f"{reason_text(code).rstrip(' .')}. {_ADVICE['conflict']}"
+    return note(code, text)
+
+
 def outdated(offering, kind, lost, typed, reasons, user) -> set:
     """``lost``-dan (``{xana: göndərilən dəyər}``) köhnəlmiş nüsxələr — jurnaldakı qeyd düzgündür, xana qırmızı olmur.
 
@@ -77,4 +89,4 @@ def outdated(offering, kind, lost, typed, reasons, user) -> set:
     return old
 
 
-__all__ = ["note", "outdated", "reason_text"]
+__all__ = ["listed_note", "note", "outdated", "reason_text"]
