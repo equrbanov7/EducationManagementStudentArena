@@ -56,9 +56,9 @@ log "pəncərə AÇILIR → CI GitHub-hosted (pulsuz), repo public"
 gh variable delete CI_RUNS_ON -R "$REPO" 2>/dev/null || true
 gh repo edit "$REPO" --visibility public --accept-visibility-change-consequences
 
-# 2) Deploy tətiyi: main-i push et (əvvəlki run id-sini yadda saxla)
-OLD=$(gh run list -R "$REPO" --workflow ci.yml --branch main --event push -L 1 --json databaseId -q '.[0].databaseId' 2>/dev/null || echo "")
+# 2) Deploy tətiyi: main-i push et
 PUSH_SRC="${EMS_PUSH_SRC:-main}"   # məs. EMS_PUSH_SRC=HEAD (worktree-dən)
+SHA=$(git rev-parse "$PUSH_SRC") || { log "$PUSH_SRC tapılmadı"; exit 1; }
 log "$PUSH_SRC → main push olunur..."
 # Görünürlük dəyişəndən dərhal sonra GitHub repo-nu qısa müddət «disabled» göstərir (push 403 alır) —
 # repo yenidən əlçatan olana qədər gözlə və push-u bir neçə dəfə təkrarla (2026-12-22 hadisəsi).
@@ -74,14 +74,15 @@ for i in 1 2 3 4 5 6; do
 done
 [ -n "$PUSHED" ] || { log "push alınmadı — pəncərə bağlanır"; exit 1; }
 
-# 3) Yeni run-u tap
+# 3) Yeni run-u tap — YALNIZ öz commit-imizin run-u. «Ən son run» sorğusu bəzən köhnə run qaytarır:
+#    2026-12-25-də 6 günlük run «success» sayıldı, pəncərə 20 saniyəyə bağlandı, deploy isə olmadı.
 RUN=""
-for i in $(seq 1 30); do
-  RUN=$(gh run list -R "$REPO" --workflow ci.yml --branch main --event push -L 1 --json databaseId -q '.[0].databaseId' 2>/dev/null || echo "")
-  [ -n "$RUN" ] && [ "$RUN" != "$OLD" ] && break
+for i in $(seq 1 45); do
+  RUN=$(gh run list -R "$REPO" --workflow ci.yml --branch main --event push --commit "$SHA" -L 1 --json databaseId -q '.[0].databaseId' 2>/dev/null || echo "")
+  [ -n "$RUN" ] && break
   sleep 4
 done
-[ -n "$RUN" ] && [ "$RUN" != "$OLD" ] || { log "yeni CI run tapılmadı — pəncərə bağlanır"; exit 1; }
+[ -n "$RUN" ] || { log "$SHA üçün CI run tapılmadı — pəncərə bağlanır (run sonradan başlasa, ƏL İLƏ dayandır)"; exit 1; }
 log "CI run $RUN izlənir: https://github.com/$REPO/actions/runs/$RUN"
 
 # 4) CI + deploy bitənə qədər gözlə (maks MAX_WAIT)
