@@ -259,7 +259,7 @@ def _interim_notice(spec, data_rows) -> str:
 
     if not getattr(spec, "is_midterm", False):
         return spec.description
-    from core.language_business_rule import graded_level_name  # səviyyəsiz işgüzar kommunikasiya da (2026-11-22)
+    from core.language_business_rule import graded_level_name
 
     # Qiyabi jurnalda bu fənlər standartdadır (sahib 2026-12-18) — sətrin öz giriş tavanı (30 = profil) həlledicidir.
     level = [graded_level_name(row.get("subject_name")) and _profile_cap(row.get("entry_max")) for row in data_rows]

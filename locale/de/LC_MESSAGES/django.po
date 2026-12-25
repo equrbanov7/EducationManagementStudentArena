@@ -142960,3 +142960,19 @@ msgstr "Gedenksaal für unsere Märtyrer und Nationalhelden"
 msgctxt "labs.science_room"
 msgid "Zala daxil ol"
 msgstr "Saal betreten"
+
+msgctxt "core.runtime_settings"
+msgid "«Xarici dildə işgüzar kommunikasiya» (səviyyəli): davamiyyət 10 + praktiki məşğələ 10 + midterm 10"
+msgstr "„Geschäftskommunikation in einer Fremdsprache“ (mit Niveau): Anwesenheit 10 + praktischer Unterricht 10 + Midterm 10"
+
+msgctxt "core.runtime_settings"
+msgid "Adında səviyyə (Beginner, Elementary, Pre-intermediate, Intermediate) yazılan «Xarici dildə işgüzar (və akademik) kommunikasiya -1, -2, -3» fənlərinə aiddir: imtahana qədər 30 bal (davamiyyət 10 + praktiki məşğələ 10 + midterm 10), yekun imtahan 70. Yandırılıbsa müəllim midterm balını (0–10) jurnalda özü yaza bilər. Səviyyəsi yazılmayan fənn həmişə universitet standartı ilə hesablanır: imtahana qədər 50, imtahan 50."
+msgstr "Gilt für „Geschäftliche (und akademische) Kommunikation in einer Fremdsprache -1, -2, -3“, wenn der Name ein Niveau enthält (Beginner, Elementary, Pre-intermediate, Intermediate): 30 Punkte vor der Prüfung (Anwesenheit 10 + praktischer Unterricht 10 + Midterm 10) und 70 für die Abschlussprüfung. Ist es eingeschaltet, trägt die Lehrkraft die Midterm-Punkte (0–10) selbst ins Journal ein. Ein Fach ohne Niveau folgt immer dem Universitätsstandard: 50 vor der Prüfung, 50 für die Prüfung."
+
+msgctxt "labs.science_room"
+msgid "Şəhidlərimizin xatirəsini ziyarət edin"
+msgstr "Besuchen Sie die Gedenkstätte für unsere Märtyrer"
+
+msgctxt "labs.science_room"
+msgid "Ziyarət et"
+msgstr "Besuchen"

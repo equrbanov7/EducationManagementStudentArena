@@ -177,7 +177,7 @@ def level_assessment_weights_view(rows) -> dict | None:
         for row in rows or ()
         if not part_time_offering(getattr(row.get("enrollment"), "offering", None))
     ]
-    names = [name for name in names if business.graded_level_name(name)]  # səviyyəsiz işgüzar kommunikasiya da
+    names = [name for name in names if business.graded_level_name(name)]
     if not names:
         return None
     # «Xarici dildə işgüzar kommunikasiya» (sahib 2026-11-22): davamiyyət 10 + praktiki / sərbəst iş 10 + midterm 10, 70.

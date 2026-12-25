@@ -141289,3 +141289,19 @@ msgstr "Мемориальный зал наших шехидов и Нацио�
 msgctxt "labs.science_room"
 msgid "Zala daxil ol"
 msgstr "Войти в зал"
+
+msgctxt "core.runtime_settings"
+msgid "«Xarici dildə işgüzar kommunikasiya» (səviyyəli): davamiyyət 10 + praktiki məşğələ 10 + midterm 10"
+msgstr "«Деловая коммуникация на иностранном языке» (с уровнем): посещаемость 10 + практическое занятие 10 + мидтерм 10"
+
+msgctxt "core.runtime_settings"
+msgid "Adında səviyyə (Beginner, Elementary, Pre-intermediate, Intermediate) yazılan «Xarici dildə işgüzar (və akademik) kommunikasiya -1, -2, -3» fənlərinə aiddir: imtahana qədər 30 bal (davamiyyət 10 + praktiki məşğələ 10 + midterm 10), yekun imtahan 70. Yandırılıbsa müəllim midterm balını (0–10) jurnalda özü yaza bilər. Səviyyəsi yazılmayan fənn həmişə universitet standartı ilə hesablanır: imtahana qədər 50, imtahan 50."
+msgstr "Относится к предметам «Деловая (и академическая) коммуникация на иностранном языке -1, -2, -3», в названии которых указан уровень (Beginner, Elementary, Pre-intermediate, Intermediate): до экзамена 30 баллов (посещаемость 10 + практическое занятие 10 + мидтерм 10), итоговый экзамен 70. Если включено, преподаватель сам вносит балл мидтерма (0–10) в журнал. Предмет без уровня всегда считается по стандарту университета: до экзамена 50, экзамен 50."
+
+msgctxt "labs.science_room"
+msgid "Şəhidlərimizin xatirəsini ziyarət edin"
+msgstr "Почтите память наших шехидов"
+
+msgctxt "labs.science_room"
+msgid "Ziyarət et"
+msgstr "Посетить"

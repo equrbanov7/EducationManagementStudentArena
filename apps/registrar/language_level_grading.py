@@ -30,8 +30,8 @@ def is_level_name(subject_name):
 
 
 def is_graded_name(subject_name):
-    """QİYMƏTLƏNDİRMƏ yolu: səviyyəli ad VƏ ya «Xarici dildə işgüzar kommunikasiya» adı (səviyyəsiz «…-2» də, RİM
-    açarı ilə — sahib 2026-11-22, :func:`core.language_business_rule.graded_level_name`). Kohort qruplaşması bunu
+    """QİYMƏTLƏNDİRMƏ yolu: adında səviyyə olan fənn (:func:`core.language_business_rule.graded_level_name`).
+    Səviyyəsiz «Xarici dildə işgüzar … kommunikasiya-2» 50 / 50-dir (sahib 2026-12-25). Kohort qruplaşması bunu
     işlətmir (``level_of``)."""
     from core.language_business_rule import graded_level_name
 
@@ -44,7 +44,7 @@ def is_level(offering):
     Cari semestrdə həmişə qüvvədədir. Köçürülmüş (keçmiş, cari olmayan) semestrlərdə səviyyə adlı fənlər köhnə sistemdə universitet standartı ilə
     (giriş 0–50) aparılıb və imtahansız qalıb — sahib 2026-11-09: onlar adi fənn kimi oxunur, yekun = giriş balı
     (bax :func:`apps.registrar.finals.compute_final_result`). Ad yoxlaması üçün :func:`is_level_name` qalır.
-    Sahib 2026-11-22: səviyyəsiz «Xarici dildə işgüzar … kommunikasiya-1/2/3» də (:func:`is_graded_name`).
+    Sahib 2026-12-25: səviyyəsiz «Xarici dildə işgüzar … kommunikasiya-1/2/3» bura düşmür — 50 / 50.
     Sahib 2026-12-18: qiyabi qrupun jurnalı istisnadır (:func:`part_time_offering`) — standart qayda, Midterm 30.
     """
     subject = getattr(offering, "subject", None)
@@ -67,15 +67,12 @@ def part_time_offering(offering) -> bool:
 
 
 def uses_qb_count_limit(offering) -> bool:
-    """11-ci q/b (SAY) qaydası — yalnız adında SƏVİYYƏ olan dil fənləri (``is_level`` + ``is_level_name``).
+    """11-ci q/b (SAY) qaydası — yalnız adında SƏVİYYƏ olan dil fənləri (:func:`is_level`).
 
-    Sahib 2026-11-23 (MR-000698, 335F2): səviyyəsiz «Xarici dildə işgüzar və akademik kommunikasiya-2» ixtisas
-    fənnidir (60 saat) — qiymətləndirmə profili (10 + 10 + 10 / 70) qalır, qayıb həddi isə adi fənlər kimi dərs
-    saatının faizi ilə (25%: 60 saat → 7 q/b) hesablanır.
+    Sahib 2026-11-23 (MR-000698, 335F2) və 2026-12-25: səviyyəsiz «Xarici dildə işgüzar və akademik kommunikasiya-2»
+    adi fənndir — qayıb həddi dərs saatının faizi ilə (25%: 60 saat → 7 q/b), qiymətləndirməsi 50 / 50.
     """
-    if not is_level(offering):
-        return False
-    return is_level_name(getattr(getattr(offering, "subject", None), "name", ""))
+    return is_level(offering)
 
 
 def journal_limit_qb(count_policy, allowed_absence, lesson_hours):
@@ -140,7 +137,7 @@ def entry_cap(subject_name, configured):
 
 
 def offering_entry_cap(offering, configured):
-    """Açılışın giriş tavanı: :func:`entry_cap` + dövrü qüvvədə olan səviyyəsiz işgüzar kommunikasiya fənni (30)."""
+    """Açılışın giriş tavanı: :func:`entry_cap` + səviyyəsi mötərizəsiz yazılmış işgüzar kommunikasiya fənni (30)."""
     subject = getattr(offering, "subject", None)
     name = getattr(subject, "name", "")
     if is_graded_name(name) and part_time_offering(offering):

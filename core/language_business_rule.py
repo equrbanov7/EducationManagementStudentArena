@@ -5,9 +5,12 @@ yazılması üçün xana da olmalıdır. Midterm balı köçürüləndə 10, fin
 əlavə: «səviyyəsiz adlar da (…-1, …-2, …-3)» və «Praktiki məşğələ balını hesabla seminar kimi».
 
 Profil xarici dil SƏVİYYƏ fənlərinin (:mod:`core.language_level_rule`, 10 + 10 + 10 / 70) QİYMƏTLƏNDİRMƏ qaydasını
-alır — midterm tavanı 10, imtahan 70, 11-ci q/b qaydası, imtahan körpüləri. Mötərizədə səviyyəsi OLMAYAN ad
-(«…kommunikasiya-2») da profildədir: o, yalnız QİYMƏTLƏNDİRMƏ yoluna əlavə olunur (:func:`graded_level_name`,
-``apps.registrar.language_level_grading.is_level``) — səviyyə qrupları / kohortlar ``level_of`` ilə qalır. Fərq:
+alır — midterm tavanı 10, imtahan 70, 11-ci q/b qaydası, imtahan körpüləri.
+
+**Səviyyəsi yazılmayan ad («…kommunikasiya-2») profildə DEYİL** — sahib 2026-12-25: «yanında level yoxdursa 50-50,
+level yazılıbsa giriş 30, çıxış 70» (2026-11-22-nin «səviyyəsiz adlar da» qərarını əvəz edir). Belə fənn universitet
+standartı ilə hesablanır: davamiyyət 10 + fəallıq 10 + midterm 30 = 50, imtahan 50. Səviyyə mötərizəsiz də yazıla
+bilər («…-1 Beginner») — :func:`business_level`. Səviyyə qrupları / kohortlar ``level_of`` ilə qalır. Fərq:
 
 * **Üçüncü 10 bal = praktiki məşğələ + sərbəst iş** — praktiki (seminar) dərs ballarının ortası (səviyyə qaydası
   kimi, /10) ÜSTƏGƏL sərbəst iş balı (varsa), cəmi 10-la kəsilir. Sərbəst iş tabı / fənn qovluğu bu fənlərdə RİM-in
@@ -21,7 +24,7 @@ Səviyyə ya yoxdur, ya da dördündən biridir (Beginner / Elementary / Pre-int
 adı olan fənn («upper-intermediate», «A1» …) əvvəlki səviyyə qaydasında qalır.
 
 RİM «Sistem tənzimləmələri»: ``academic.language_business_profile`` (defolt yanılı) — söndürüləndə səviyyəli adlar
-adi səviyyə qaydasına (davamiyyət + praktiki məşğələ + midterm / 70), səviyyəsiz adlar universitet standartına qayıdır.
+adi səviyyə qaydasına (davamiyyət + praktiki məşğələ + midterm / 70) qayıdır.
 Bu modul ``apps``-dan heç nə import etmir — registrar, fənn qovluğu və ``core.academic_rules`` buradan oxuyur.
 """
 
@@ -68,7 +71,7 @@ _FOLD = str.maketrans(
 #: Normallaşdırılmış (ASCII, kiçik hərf, tək boşluq) ad üzərində işləyir — :func:`fold`.
 BUSINESS_RE = re.compile(
     r"^xarici dilde isguzar (?:ve )?(?:akademik )?kom{1,2}unikasiya ?-? ?[123](?!\d) ?"
-    r"(?:\( ?(?:beginner|elementary|pre ?-? ?interm[ae]diate|interm[ae]diate) ?\))?$"
+    r"(?:-? ?\(? ?(?P<level>beginner|elementary|pre ?-? ?interm[ae]diate|interm[ae]diate) ?\)?)?$"
 )
 
 
@@ -83,9 +86,21 @@ def _matches(folded: str) -> bool:
     return bool(BUSINESS_RE.match(folded))
 
 
+@lru_cache(maxsize=4096)
+def _level(folded: str) -> str:
+    match = BUSINESS_RE.match(folded)
+    return (match.group("level") or "") if match else ""
+
+
 def is_business_name(name) -> bool:
-    """Fənn adı «Xarici dildə işgüzar (və akademik) kommunikasiya -1/-2/-3 (dörd səviyyədən biri)»-dirmi."""
+    """Fənn adı «Xarici dildə işgüzar (və akademik) kommunikasiya -1/-2/-3»-dirmi (səviyyə yazılıb-yazılmamasından
+    asılı olmayaraq — qiymətləndirmə qərarı :func:`applies_to_name`-dədir)."""
     return _matches(fold(name))
+
+
+def business_level(name) -> str:
+    """Adda yazılan səviyyə («beginner» …, mötərizəli və ya mötərizəsiz) və ya boş sətir."""
+    return _level(fold(name))
 
 
 def profile_enabled() -> bool:
@@ -96,20 +111,20 @@ def profile_enabled() -> bool:
 
 
 def applies_to_name(name) -> bool:
-    """Ad + RİM açarı (dövr qapısı registrar-dadır — ``apps.registrar.language_business_grading.is_business``)."""
-    return is_business_name(name) and profile_enabled()
+    """SƏVİYYƏLİ ad + RİM açarı (dövr qapısı registrar-dadır — ``apps.registrar.language_business_grading.is_business``)."""
+    return bool(business_level(name)) and profile_enabled()
 
 
 def is_nolevel_business_name(name) -> bool:
-    """Profil adı, amma mötərizədə səviyyə YOXDUR («…kommunikasiya-2») — səviyyə qrupuna düşmür, qiymətləndirməsi profildir."""
-    from core.language_level_rule import level_of
-
-    return is_business_name(name) and not level_of(name)
+    """Profil adı, amma səviyyə YAZILMAYIB («…kommunikasiya-2») — universitet standartı: 50 / 50 (sahib 2026-12-25)."""
+    return is_business_name(name) and not business_level(name)
 
 
 def graded_level_name(name) -> bool:
-    """QİYMƏTLƏNDİRMƏ üçün səviyyə qaydası (10 + 10 + 10 / 70) bu ada aiddirmi: səviyyəli ad və ya profil adı (RİM
-    açarı ilə). Kohort / səviyyə qrupu məntiqi bunu İŞLƏTMİR — orada ``core.language_level_rule.level_of``."""
+    """QİYMƏTLƏNDİRMƏ üçün səviyyə qaydası (10 + 10 + 10 / 70) bu ada aiddirmi: mötərizədə səviyyəsi olan hər ad və
+    ya səviyyəsi mötərizəsiz yazılmış profil adı (RİM açarı ilə). Kohort / səviyyə qrupu məntiqi bunu İŞLƏTMİR —
+    orada ``core.language_level_rule.level_of``.
+    """
     from core.language_level_rule import is_level_name
 
     return is_level_name(name) or applies_to_name(name)
@@ -130,6 +145,7 @@ __all__ = [
     "SELFWORK_MAX",
     "SETTING_KEY",
     "applies_to_name",
+    "business_level",
     "fold",
     "graded_level_name",
     "is_business_name",

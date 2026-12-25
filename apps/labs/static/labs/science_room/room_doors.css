@@ -275,3 +275,7 @@
     .sr-memorial strong { font-size: 1.1rem; }
     .sr-memorial b { flex: 1 1 100%; text-align: center; }
 }
+/* Otağın içindəki nazik forması. */
+.sr-room button.sr-memorial.is-slim { grid-column: 1 / -1; flex-wrap: nowrap; gap: .7rem; margin: 0 0 .6rem; padding: .4rem .6rem; border-radius: .75rem; }
+.sr-memorial.is-slim svg { width: 1.25rem; }
+.sr-memorial.is-slim b { flex: none; padding: .4rem .8rem; font-size: .85rem; }

@@ -79,15 +79,17 @@ class BusinessNameRuleTests(SimpleTestCase):
                 self.assertTrue(rule.is_business_name(name))
                 self.assertTrue(levels.is_level_name(name))  # profil səviyyə fənlərinin alt dəstidir
 
-    def test_nolevel_names_match_grading_but_not_cohort_grouping(self):
+    def test_nolevel_names_are_university_standard(self):
+        """Sahib 2026-12-25: «yanında level yoxdursa 50-50, level yazılıbsa giriş 30, çıxış 70»."""
         from apps.registrar import language_level_grading, language_levels
 
         for name in NOLEVEL_NAMES:
             with self.subTest(name=name):
                 self.assertTrue(rule.is_business_name(name))
                 self.assertTrue(rule.is_nolevel_business_name(name))
-                self.assertTrue(rule.graded_level_name(name))
-                self.assertTrue(language_level_grading.is_graded_name(name))
+                self.assertFalse(rule.applies_to_name(name))
+                self.assertFalse(rule.graded_level_name(name))
+                self.assertFalse(language_level_grading.is_graded_name(name))
                 self.assertTrue(levels.is_practical_name(name))  # «Praktiki məşğələ» etiketi
                 # Kohort / səviyyə qrupu məntiqi dəyişmir.
                 self.assertEqual(levels.level_of(name), "")
@@ -97,6 +99,17 @@ class BusinessNameRuleTests(SimpleTestCase):
         with override_settings(ACADEMIC_LANGUAGE_BUSINESS_PROFILE=False):
             self.assertFalse(rule.graded_level_name(NOLEVEL_NAME))
             self.assertTrue(rule.graded_level_name(BUSINESS_NAME))  # səviyyəli ad səviyyə qaydasında qalır
+
+    def test_level_without_parentheses_is_a_level(self):
+        for name in (
+            "Xarici dildə işgüzar və akademik kommunikasiya-1 Beginner",
+            "Xarici dildə işgüzar və akademik kommunikasiya -2 - elementary",
+            "Xarici dildə işgüzar və akademik kommunikasiya-3 pre-intermediate",
+        ):
+            with self.subTest(name=name):
+                self.assertTrue(rule.business_level(name))
+                self.assertFalse(rule.is_nolevel_business_name(name))
+                self.assertTrue(rule.graded_level_name(name))
 
     def test_negatives(self):
         for name in NEGATIVES:
@@ -221,7 +234,7 @@ class BusinessProfileTests(TestCase):
             parts = self.parts()
         self.assertEqual(parts.activity, Decimal(3))
 
-    def test_nolevel_offering_gets_full_profile(self):
+    def test_nolevel_offering_is_fifty_fifty(self):
         from apps.registrar import (
             exam_score_assessment,
             interim_components,
@@ -233,21 +246,20 @@ class BusinessProfileTests(TestCase):
         self.prepare(NOLEVEL_NAME, midterm=None)
         with bypass_rls():
             offering = self.offering_fresh()
-            self.assertTrue(language_level_grading.is_level(offering))
-            self.assertTrue(language_business_grading.is_business(offering))
-            self.assertEqual(exam_score_assessment.cap_for(offering, exam_score_assessment.FINAL), 70)
-            self.assertEqual(exam_score_assessment.cap_for(offering, exam_score_assessment.MIDTERM), 10)
-            self.assertEqual(student_display_policy.entry_cap(offering, None), 30)
+            self.assertFalse(language_level_grading.is_level(offering))
+            self.assertFalse(language_business_grading.is_business(offering))
+            self.assertEqual(exam_score_assessment.cap_for(offering, exam_score_assessment.FINAL), 50)
+            self.assertEqual(exam_score_assessment.cap_for(offering, exam_score_assessment.MIDTERM), 30)
+            self.assertEqual(student_display_policy.entry_cap(offering, None), 50)
             grid = interim_components.get_kollokvium_grid(offering)
-            self.assertTrue(grid["teacher_write"])
-            self.assertEqual(grid["components"][0].max_score, 10)
+            self.assertFalse(grid["teacher_write"])  # adi fənn kimi: İmtahan Mərkəzinin pəncərəsi ilə
+            self.assertEqual(grid["components"][0].max_score, 30)
             parts = self.parts()
-        self.assertEqual(parts.activity, Decimal(9))  # yalnız praktiki ortası (sərbəst iş yoxdur, 2026-12-07)
-        self.assertEqual(parts.midterm_max, Decimal(10))
-        self.post_midterm(9)
-        self.assertEqual(self.cell(), Decimal(9))
-        self.post_midterm(11)
-        self.assertEqual(self.cell(), Decimal(9))
+        self.assertEqual(parts.activity, Decimal(9))  # praktiki məşğələ seminar kimi sayılır
+        self.assertEqual(parts.midterm_max, Decimal(30))
+        final = self.get(self.teacher, self.journal_url("yekun"))
+        self.assertIn('MIDTERM<div class="jd2-th-sub">/30</div>', final)
+        self.assertIn("İMTAHANA QƏDƏR BAL<div>/50</div>", final)
 
     @override_settings(ACADEMIC_LANGUAGE_BUSINESS_PROFILE=False)
     def test_nolevel_switch_off_is_university_standard(self):

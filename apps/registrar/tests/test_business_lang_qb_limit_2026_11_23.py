@@ -52,7 +52,7 @@ class BusinessQbLimitTests(TestCase):
     def test_nolevel_business_uses_hour_percent_limit(self):
         self.prepare(NOLEVEL_NAME, absences=7)
         enrollment, eligibility = self.result()
-        self.assertTrue(language_level_grading.is_level(enrollment.offering))
+        self.assertFalse(language_level_grading.is_level(enrollment.offering))  # 50 / 50 (sahib 2026-12-25)
         self.assertFalse(language_level_grading.uses_qb_count_limit(enrollment.offering))
         self.assertNotEqual(eligibility.get("limit_unit"), "qb_count")
         self.assertEqual(int(eligibility["allowed_hours"]), 15)

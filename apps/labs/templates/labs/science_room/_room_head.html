@@ -1,6 +1,12 @@
 {% load i18n %}
 {# Otağın başlığı: dəhlizə qayıt, otağın adı, otaq daxili axtarış, «Yeni tabda aç». Mətnləri room_lobby.js qapının data-atributlarından doldurur. #}
 <header class="sr-roomhead" data-room-head hidden>
+  {# Hər otağın üstündə də xatirə işarəsi (sahib 2026-12-25): şəhidlər zalını açır. #}
+  <button type="button" class="sr-memorial is-slim" data-hall-link="heroes">
+    <svg viewBox="0 0 40 64" aria-hidden="true" focusable="false"><g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 60V30m0 16-8-6m8 13 8-6" stroke="#5aa777"/><path d="M20 30c-9 0-12-6-11-13 3 1 5 2 6 4 0-4 2-7 5-9 3 2 5 5 5 9 1-2 3-3 6-4 1 7-2 13-11 13z" fill="#c2182c" stroke="#e0566a"/></g></svg>
+    <span><span>{% translate "Şəhidlərimizin xatirəsini ziyarət edin" context "labs.science_room" %}</span></span>
+    <b>{% translate "Ziyarət et" context "labs.science_room" %}</b>
+  </button>
   <div class="sr-roomhead-nav">
     <button type="button" class="sr-back" data-leave><svg class="sr-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{% translate "Dəhlizə qayıt" context "labs.science_room" %}</span></button>
     <span class="sr-chip" data-room-number></span>

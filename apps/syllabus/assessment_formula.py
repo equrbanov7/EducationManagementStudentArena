@@ -159,7 +159,7 @@ def activity_kinds_for_offering(offering) -> tuple[str, ...]:
 
 
 def _is_level_subject(subject) -> bool:
-    # Sahib 2026-11-22: səviyyəsiz «Xarici dildə işgüzar … kommunikasiya-1/2/3» də səviyyə düsturu ilə (10/10/10/70).
+    # Sahib 2026-12-25: səviyyəsiz «Xarici dildə işgüzar … kommunikasiya-1/2/3» standart düsturdadır (50 / 50).
     return graded_level_name(getattr(subject, "name", ""))
 
 

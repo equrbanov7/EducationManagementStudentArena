@@ -38,13 +38,14 @@ class QiyabiLanguageBusinessTests(TestCase):
             return CourseOffering.objects.select_related("subject", "period").get(pk=self.offering.pk)
 
     def test_full_time_keeps_profile(self):
-        for name in (BUSINESS_NAME, NOLEVEL_NAME):
+        # Sahib 2026-12-25: səviyyəsiz ad əyanidə də 50 / 50-dir — profil yalnız səviyyəli addadır.
+        for name, level, midterm, entry in ((BUSINESS_NAME, True, 10, levels.ENTRY_MAX), (NOLEVEL_NAME, False, 30, 50)):
             with self.subTest(name=name):
                 part_time._group_form_cache.clear()
                 offering = self.prepare(name, form="full_time")
-                self.assertTrue(language_level_grading.is_level(offering))
-                self.assertEqual(exam_score_assessment.cap_for(offering, exam_score_assessment.MIDTERM), 10)
-                self.assertEqual(language_level_grading.offering_entry_cap(offering, 50), levels.ENTRY_MAX)
+                self.assertEqual(language_level_grading.is_level(offering), level)
+                self.assertEqual(exam_score_assessment.cap_for(offering, exam_score_assessment.MIDTERM), midterm)
+                self.assertEqual(language_level_grading.offering_entry_cap(offering, 50), entry)
 
     def test_part_time_uses_standard_midterm_thirty(self):
         for name in (BUSINESS_NAME, NOLEVEL_NAME):
@@ -68,7 +69,7 @@ class QiyabiLanguageBusinessTests(TestCase):
         offering = self.prepare(NOLEVEL_NAME, form="part_time")
         self.assertNotEqual(assessment_formula.activity_kinds_for_offering(offering), (assessment_formula.LEVEL,))
         part_time._group_form_cache.clear()
-        offering = self.prepare(NOLEVEL_NAME, form="full_time")
+        offering = self.prepare(BUSINESS_NAME, form="full_time")
         self.assertEqual(assessment_formula.activity_kinds_for_offering(offering), (assessment_formula.LEVEL,))
 
     def test_cabinet_strip_skips_part_time_rows(self):
@@ -92,4 +93,4 @@ class QiyabiDashboardNoticeTests(TestCase):
         spec = SimpleNamespace(is_midterm=True, description="Midterm — aralıq imtahan (0–30 bal)")
         with translation.override("az"):
             self.assertEqual(_interim_notice(spec, [{"subject_name": NOLEVEL_NAME, "entry_max": 50}]), spec.description)
-            self.assertIn("0–10", _interim_notice(spec, [{"subject_name": NOLEVEL_NAME, "entry_max": 30}]))
+            self.assertIn("0–10", _interim_notice(spec, [{"subject_name": BUSINESS_NAME, "entry_max": 30}]))
