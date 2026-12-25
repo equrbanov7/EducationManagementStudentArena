@@ -155,7 +155,7 @@ export function drawOffice(ctx, devs, x, floorY, scene) {
     const W = cols * SLOT + 80;
     const g = s("g", {class: "itl-rack-office"});
     g.append(s("rect", {x, y: 96, width: W, height: floorY - 101, rx: 6, fill: "#ffffff", "fill-opacity": 0.05, stroke: "#ffffff", "stroke-opacity": 0.16, "stroke-width": 2, "stroke-dasharray": "14 10"}),
-        s("text", {class: "itl-rack-txt itl-rack-caption", x: x + 28, y: 140, "font-size": 30, "text-anchor": "start"}, "İş yerləri / ofis"));
+        s("text", {class: "itl-rack-txt itl-rack-caption", x: x + W / 2, y: floorY + 92, "font-size": 60, "text-anchor": "middle"}, "İş yerləri / ofis"));
     const deskY = [floorY - 560, floorY - 1210];
     rows.forEach((row, r) => {
         if (!row.length && r > 0) return;
@@ -175,7 +175,8 @@ export function drawOffice(ctx, devs, x, floorY, scene) {
     wall.forEach((d, i) => put(d, i, 600, "office"));
     rows.forEach((row, r) => row.forEach((d, i) => put(d, i, deskY[r], "office")));
     if (!devs.length) {
-        g.append(s("text", {class: "itl-rack-txt itl-rack-caption itl-rack-caption--sub", x: x + W / 2, y: floorY - 640, "font-size": 20, "text-anchor": "middle"}, "kompüter, telefon, Wi-Fi nöqtəsi bura düşür"));
+        g.append(s("text", {class: "itl-rack-txt itl-rack-caption itl-rack-caption--sub", x: x + W / 2, y: floorY - 660, "font-size": 40, "text-anchor": "middle"},
+            "kompüter, telefon,", s("tspan", {x: x + W / 2, dy: "1.3em"}, "Wi-Fi nöqtəsi bura düşür")));
     }
     return {id: "office", node: g, x, w: W, top: 96, floorY, laneL: x + 16, laneR: x + W - 16};
 }

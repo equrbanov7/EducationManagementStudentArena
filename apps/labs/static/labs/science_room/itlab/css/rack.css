@@ -36,8 +36,9 @@
 .itl-rack-txt--mono { font-family: var(--itl-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace); }
 .itl-rack-txt--lcd { font-family: var(--itl-mono, ui-monospace, Menlo, Consolas, monospace); font-weight: 600; letter-spacing: .02em; }
 .itl-rack-txt--seg { font-family: var(--itl-mono, ui-monospace, Menlo, Consolas, monospace); font-weight: 700; }
-.itl-rack-caption { fill: var(--itl-muted, #93a4b8); font-weight: 700; letter-spacing: .02em; }
-.itl-rack-caption--sub { font-weight: 500; opacity: .75; }
+/* Otağın yazıları dünya ölçüsündədir, amma uzaqdan da oxunmalıdır: ekranda ən azı 11 / 9,5 px (--itl-rack-inv = 1/miqyas). */
+.itl-rack-caption { fill: #b6c4d4; font-size: max(60px, calc(11px * var(--itl-rack-inv, 1))); font-weight: 700; letter-spacing: .02em; }
+.itl-rack-caption--sub { font-size: max(34px, calc(9.5px * var(--itl-rack-inv, 1))); font-weight: 500; }
 .itl-rack-unums text { font-family: var(--itl-mono, ui-monospace, Menlo, Consolas, monospace); fill: #8f9aa6; pointer-events: none; }
 .itl-rack-callout { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: calc(11px * var(--itl-rack-inv, 1)); font-weight: 600; fill: var(--itl-text, #e6edf5); paint-order: stroke; stroke: #0b1118; stroke-width: calc(3px * var(--itl-rack-inv, 1)); pointer-events: none; }
 .itl-rack-callout.is-sel { fill: var(--itl-accent, #3ea6ff); }

@@ -162,7 +162,7 @@ export const USER_CMDS = {
     },
     who: c => [`${(c.sess.loginName || c.user).padEnd(8)} ${c.sess.remote ? "pts/0" : "tty1 "}        ${fmtDate(nowMs(c.lab, c.dev), "iso").slice(0, 16)}${c.sess.remote ? ` (${c.sess.remote})` : ""}`],
     w: c => [` ${fmtDate(nowMs(c.lab, c.dev), "time")} up ${Math.floor((c.lab.world.clock - (c.os.upSince || 0)) / 60)} min,  1 user,  load average: 0.08, 0.03, 0.01`, "USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT", `${(c.sess.loginName || c.user).padEnd(8)} ${c.sess.remote ? "pts/0   " : "tty1    "} ${(c.sess.remote || "-").padEnd(16)} 09:00    0.00s  0.02s  0.00s w`],
-    last: c => (c.os.authlog || []).filter(r => /session opened|Accepted password/.test(r.text)).slice(-8).reverse().map(r => `${(/for (?:user )?(\S+)/.exec(r.text) || [])[1] || "?"}`.padEnd(9) + `${/sshd/.test(r.tag) ? "pts/0" : "tty1 "}   ${fmtDate(nowMs(c.lab, c.dev) - (c.lab.world.clock - r.t) * 1000, "log")}`),
+    last: c => (c.os.authlog || []).filter(r => /session opened|Accepted password/.test(r.text)).slice(-8).reverse().map(r => `${(/for (?:user )?(\S+)/.exec(r.text) || [])[1] || "?"}`.padEnd(12) + `${/sshd/.test(r.tag) ? "pts/0" : "tty1 "}   ${fmtDate(nowMs(c.lab, c.dev) - (c.lab.world.clock - r.t) * 1000, "log")}`),
     getent(c, args) {
         if (args[0] !== "passwd" && args[0] !== "group") return fail("Usage: getent passwd|group [key]", 2);
         const rows = virtualFile(c.lab, c.dev, `/etc/${args[0]}`).trim().split("\n");

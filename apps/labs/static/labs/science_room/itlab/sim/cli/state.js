@@ -30,7 +30,7 @@ export function capsOf(dev) {
 
 // NOS-un sahib olduğu cfg açarları (startup görüntüsünə düşür; başqa agentlərin açarlarına toxunulmur).
 const OWNED = ["hostname", "vlans", "svis", "subifs", "ipRouting", "routes", "gateway", "dns", "dhcp", "helpers", "nat",
-    "acls", "aclMeta", "aclBind", "zones", "policies", "enableSecret", "banner", "domain", "users", "lines", "stp", "ifx"];
+    "acls", "aclMeta", "aclBind", "zones", "policies", "enableSecret", "banner", "domain", "users", "lines", "stp", "stpPriority", "ifx"];
 const PORT_KEYS = ["admin", "desc", "l2", "l3"];
 
 const DATA_MEDIA = new Set(["rj45", "sfp", "sfp+"]);

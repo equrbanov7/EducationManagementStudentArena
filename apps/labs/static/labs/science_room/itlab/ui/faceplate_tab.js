@@ -8,6 +8,7 @@ import {applyState, describePort} from "./faceplate_state.js";
 import {drawOffice} from "./rack_office.js";
 import {chip, SFP_SHORT} from "./room_view_kit.js";
 import {cablePanel} from "./cabling_draw.js";
+import {nth} from "../sim/nth.js";
 
 let uidSeq = 0;
 const num = (n, d = 0) => Number(n).toFixed(d).replace(".", ",");
@@ -175,7 +176,7 @@ export function renderPhysicalTab(ui, container, dev0) {
             if (fn) { const r = fn(devId, slot); lab.changed("disk", {dev: devId, slot}); return r; }
             const bay = bays.find(b => b.slot === slot);
             bay.disk = null;
-            lab.log(`${dv.name}: ${slot}-ci yuvadan disk çıxarıldı.`, {level: "warn", dev: devId});
+            lab.log(`${dv.name}: ${nth(slot)} yuvadan disk çıxarıldı.`, {level: "warn", dev: devId});
             lab.changed("disk", {dev: devId, slot});
             return {ok: true};
         };
@@ -184,7 +185,7 @@ export function renderPhysicalTab(ui, container, dev0) {
             if (fn) { const r = fn(devId, slot, {sizeGB: spec.sizeGB, type: spec.type}); lab.changed("disk", {dev: devId, slot}); return r; }
             const bay = bays.find(b => b.slot === slot);
             bay.disk = {id: `disk${lab.world.seq++}`, sizeGB: spec.sizeGB, type: spec.type, ok: true};
-            lab.log(`${dv.name}: ${slot}-ci yuvaya ${spec.label} taxıldı.`, {dev: devId});
+            lab.log(`${dv.name}: ${nth(slot)} yuvaya ${spec.label} taxıldı.`, {dev: devId});
             lab.changed("disk", {dev: devId, slot});
             return {ok: true};
         };

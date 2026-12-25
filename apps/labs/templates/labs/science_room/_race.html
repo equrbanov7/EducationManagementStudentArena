@@ -1,0 +1,11 @@
+{% load static i18n science_room %}
+{# Tələbə yarışı (2026-12-25): dəhlizdəki zolaq, pəncərə və bildirişlər. Hamısını race/app.js qurur; açar bağlıdırsa heç nə yazılmır. #}
+{% science_race as race_strings %}
+{% if race_strings %}
+<section class="rc-strip" data-race data-race-url="{% url 'accounts:science_race' %}" data-view-as="{{ request.is_view_as|yesno:'1,,' }}" aria-label="{{ race_strings.title }}" aria-busy="true">
+  <link rel="stylesheet" href="{% static 'labs/science_room/race/race.css' %}">
+  {{ race_strings|json_script:"sr-race-strings" }}
+  <div class="rc-cell"></div><div class="rc-cell"></div><div class="rc-cell"></div>
+</section>
+<script type="module" src="{% static 'labs/science_room/race/app.js' %}" nonce="{{ request.csp_nonce }}"></script>
+{% endif %}

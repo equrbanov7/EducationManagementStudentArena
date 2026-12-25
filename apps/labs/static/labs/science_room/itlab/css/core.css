@@ -265,6 +265,7 @@ textarea.itl-input { height: auto; padding: 8px 9px; resize: vertical; line-heig
 .itl-code-head { display: flex; align-items: center; justify-content: space-between; padding: 3px 4px 3px 10px; background: #152030; color: var(--itl-muted); font-size: 11px; font-weight: 700; }
 .itl-code pre, .itl-cfg-cli pre { margin: 0; padding: 9px 12px; font: 12px/1.55 var(--itl-mono); color: #b8f3c9; white-space: pre-wrap; overflow-x: auto; }
 
+@media (max-height: 920px) { .itl-app { --itl-dock-h: 150px; } }
 @media (max-height: 760px) { .itl-app { --itl-dock-h: 140px; } }
 @media (min-width: 2000px) { .itl-app { --itl-shelf-w: 290px; --itl-side-w: 400px; --itl-dock-h: 220px; font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .itl-app *, .itl-app *::before, .itl-app *::after { transition: none !important; animation: none !important; } }

@@ -83,7 +83,7 @@ export default {
         "«Zəka» özəl məktəbi (Gəncə) yeni binaya köçüb. İki mərtəbədə bir kommutator, server otağında marşrutlaşdırıcı var; kabellər çəkilib, kompüterlərin ünvanları keçən həftə yazılıb. Amma hamı bir şəbəkədədir: valideyn görüşündə qonaq kompüterindən mühasibatlığın paylaşılan qovluğu görünüb.",
         "Direktor Nərmin xanımın tələbi: mühasibat (Səbinə xanım və köməkçisi), müəllimlər və qonaqlar ayrı şəbəkələrdə olsun; müəllimlər mühasibatlıqla işləyə bilsin; qonaqlar yalnız müəllimlər otağındakı printerə çap edə bilsin — nə mühasibatlığa, nə də avadanlığın idarəetmə şəbəkəsinə çatmasın.",
         "Ünvan planı (kompüterlərdə artıq yazılıb): VLAN 10 MUHASIBAT — 192.168.10.0/24, VLAN 20 MUELLIMLER — 192.168.20.0/24 (printer 192.168.20.50), VLAN 30 QONAQ — 192.168.30.0/24, VLAN 99 IDARE — 192.168.99.0/24. Hər şəbəkənin şlüzü .1-dir; kommutatorların idarəetmə ünvanları SW-MERTEBE-1 üçün 192.168.99.2, SW-MERTEBE-2 üçün 192.168.99.3.",
-        "Mərtəbələr arası kabel hər iki kommutatorun Gi0/23 portundadır, marşrutlaşdırıcı SW-MERTEBE-1-in Gi0/24 portuna qoşulub. Rəfdə ehtiyat L3 kommutator da var — VLAN-ları onunla marşrutlaşdırmaq da olar.",
+        "Mərtəbələr arası kabel hər iki kommutatorun Gi0/23 portundadır, marşrutlaşdırıcı SW-MERTEBE-1-in Gi0/24 portuna qoşulub. Anbarda ehtiyat L3 kommutator da var — VLAN-ları onunla marşrutlaşdırmaq da olar.",
     ],
     inventory: [{model: "sw-l3-24x", count: 1}, {model: "sw-8", count: 1}, {model: "pc", count: 1}, {model: "ap-ac", count: 1}],
     build(lab) {
@@ -210,7 +210,7 @@ export default {
             {text: "RT-MEKTEB: qonaq şəbəkəsi üçün ACL yazın və onu qonaq alt-interfeysinə giriş istiqamətində bağlayın.", dev: "rt1", cli: ["configure terminal", ...ACL_LINES]},
             {text: "Yoxlama: MUH-PC1-dən müəllim kompüterinə, QONAQ-PC1-dən printerə (çatmalıdır) və mühasibatlığa (çatmamalıdır) ping.", dev: "qonaq1", cli: ["ping 192.168.20.50", "ping 192.168.10.11", "tracert 192.168.20.50"]},
             {text: "Kommutatorda və marşrutlaşdırıcıda nəticəyə baxın.", dev: "rt1", cli: ["show ip interface brief", "show access-lists", "show running-config"],
-                note: "Alternativ: rəfdəki L3 kommutatoru SW-MERTEBE-1-ə trunkla qoşub «ip routing» və «interface vlan 10/20/30/99» (SVI) ilə də marşrutlaşdırmaq olar; ACL onda «interface vlan 30»-a bağlanır."},
+                note: "Alternativ: anbardakı L3 kommutatoru SW-MERTEBE-1-ə trunkla qoşub «ip routing» və «interface vlan 10/20/30/99» (SVI) ilə də marşrutlaşdırmaq olar; ACL onda «interface vlan 30»-a bağlanır."},
         ],
         why: "VLAN yayım domenlərini ayırır: fərqli VLAN-dakı cihazlar bir-birini yalnız 3-cü qat cihazı vasitəsilə görür, ona görə nəzarət nöqtəsi (ACL) də orada qoyulur. Trunk bir kabeldə bir neçə VLAN-ı 802.1Q etiketi ilə daşıyır — icazəli siyahını məhdudlaşdırmaq lazımsız VLAN-ların binaya yayılmasının qarşısını alır. Avadanlığın idarəetməsini ayrıca VLAN-a çıxarmaq istifadəçilərin kommutatorlara çatmasını çətinləşdirir.",
     },

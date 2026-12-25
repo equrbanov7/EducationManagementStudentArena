@@ -38,9 +38,15 @@ export function cableColor(lab, link) {
     return c?.color && c.color !== "#111827" ? c.color : FALLBACK_CABLE[c?.kind || "data"];
 }
 
+/** Yayım fırtınasında olan kommutatorlar (STP-siz dövrə). Mühərrik nəticəni yaddaşda saxlayır — hər çəkilişdə ucuzdur. */
+export function stormDevices(lab) {
+    try { return new Set((lab.engine?.loops?.() || []).flatMap(l => l.devices)); } catch { return new Set(); }
+}
+
 export function drawNode(ui, dev, {selected = false, dim = false} = {}) {
     const lab = ui.lab;
-    const st = powerState(lab, dev);
+    let st = powerState(lab, dev);
+    if (st.cls === "ok" && stormDevices(lab).has(dev.id)) st = {cls: "warn", text: "yayım fırtınası"};
     const ip = primaryIp(lab, dev);
     const ico = icon(dev.kind, {size: 60});
     ico.setAttribute("x", "-30"); ico.setAttribute("y", "-34");
@@ -76,7 +82,8 @@ export function drawLink(ui, link, a, b, index, total, opts = {}) {
     const d = `M${a.x} ${a.y} Q${c.x.toFixed(1)} ${c.y.toFixed(1)} ${b.x} ${b.y}`;
     const ledA = opts.virtual ? "ok" : portLed(lab, link.a.dev, link.a.port), ledB = opts.virtual ? "ok" : portLed(lab, link.b.dev, link.b.port);
     const up = ledA !== "off" && ledB !== "off" && ledA !== "err" && ledB !== "err";
-    const g = s("g", {class: ["itl-link", `is-${kind}`, up ? "is-up" : "is-down", opts.selected && "is-sel", opts.virtual && "is-virtual", link.ok === false && "is-broken"],
+    const storming = up && !opts.virtual && kind === "data" && [link.a.dev, link.b.dev].every(id => stormDevices(lab).has(id));
+    const g = s("g", {class: ["itl-link", storming && "is-storm", `is-${kind}`, up ? "is-up" : "is-down", opts.selected && "is-sel", opts.virtual && "is-virtual", link.ok === false && "is-broken"],
         dataset: opts.virtual ? {} : {link: link.id}});
     g.append(s("path", {class: "itl-link-hit", d}));
     g.append(s("path", {class: "itl-link-line", d, stroke: opts.virtual ? "#4fc3e8" : cableColor(lab, link)}));

@@ -22,6 +22,7 @@ export function createDialogs(root) {
             close(value = null) {
                 if (!open.has(api)) return;
                 open.delete(api);
+                document.removeEventListener("keydown", onEscape, true);
                 overlay.remove();
                 try { onClose?.(value); } catch (err) { console.error(err); }
                 settle(value);
@@ -49,8 +50,17 @@ export function createDialogs(root) {
                 else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
             }
         });
+        // Otaq qabığı təcrübə açılanda fokusu öz başlığına aparır: Esc dialoqdan kənarda basılsa da üstdəki dialoqu bağlamalıdır.
+        const onEscape = ev => {
+            if (ev.key !== "Escape" || !dismissable || overlay.contains(ev.target) || [...open].pop() !== api) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            api.close(null);
+        };
+        document.addEventListener("keydown", onEscape, true);
         root.append(overlay);
         open.add(api);
+        const focusFirst = () => (box.querySelector("[data-autofocus]") || box.querySelector(".itl-modal-body input, .itl-modal-body textarea") || box.querySelector(FOCUSABLE))?.focus({preventScroll: true});
         // Səhnə ekrandan uzundursa (kabinet) dialoqun aşağısı görünmürdü — görünən sahəyə gətir.
         // Gecikmə: təcrübə açılanda qabıq (room.js) özü səhnəyə yumşaq sürüşür; ondan sonra yoxlanılır.
         const reveal = () => {
@@ -60,8 +70,11 @@ export function createDialogs(root) {
         };
         // requestAnimationFrame yox: jsdom-da (tests/js) yoxdur; iki gecikmə — dərhal və qabığın sürüşməsindən sonra.
         window.setTimeout(reveal, 0);
-        window.setTimeout(reveal, 650);
-        (box.querySelector("[data-autofocus]") || box.querySelector(".itl-modal-body input, .itl-modal-body textarea") || box.querySelector(FOCUSABLE))?.focus({preventScroll: true});
+        window.setTimeout(() => {
+            reveal();
+            if (box.isConnected && !overlay.contains(document.activeElement) && [...open].pop() === api) focusFirst();
+        }, 650);
+        focusFirst();
         return api;
     }
 

@@ -1,0 +1,30 @@
+{% load i18n %}
+<li class="sr-door" data-subject="medicine" data-door-number="116"
+    data-door-title="{% translate 'Tibb və genetika otağı' context 'labs.science_room' %}"
+    data-door-tagline="{% translate 'Ürəyin işi, irsiyyət və bakteriyalar' context 'labs.science_room' %}"
+    data-door-announce="{% translate 'Tibb və genetika otağına daxil oldunuz' context 'labs.science_room' %}">
+  <button type="button" class="sr-door-btn" data-door="medicine" title="{% translate 'Ürəyin işi, irsiyyət və bakteriyalar' context 'labs.science_room' %}">
+    <span class="sr-door-scene" aria-hidden="true">
+      <span class="sr-door-way">
+        <span class="sr-door-sign"><b>116</b>{% translate "Tibb" context "labs.science_room" %}</span>
+        <span class="sr-door-frame">
+          <span class="sr-door-inside"></span>
+          <span class="sr-door-leaf"><svg class="sr-door-art" viewBox="0 0 120 252" preserveAspectRatio="none" focusable="false">
+            <rect class="sr-d-slab" width="120" height="252"/><rect class="sr-d-bevel" x="3" y="3" width="114" height="246" rx="1"/>
+            <rect class="sr-d-trim" x="16" y="20" width="88" height="82" rx="4"/><rect x="20" y="24" width="80" height="74" rx="2" fill="#fdf3f1"/><path d="M60 82C42 68 36 60 36 50c0-8 6-13 12-13 6 0 10 3 12 8 2-5 6-8 12-8 6 0 12 5 12 13 0 10-6 18-24 32z" fill="#d25a50"/><path class="sr-anim-blink" d="M26 60h18l5-8 6 18 6-26 6 22 4-6h23" fill="none" stroke="#5e1712" stroke-width="2.6" stroke-linejoin="round"/>
+            <g class="sr-d-inlay"><path d="M50 154c0 14 20 14 20 25s-20 11-20 24M70 154c0 14-20 14-20 25s20 11 20 24M53 162h14m-12 27h10m-9-12h8"/></g><rect class="sr-d-panel" x="16" y="214" width="88" height="22" rx="2"/>
+            <g class="sr-d-handle"><rect x="100" y="118" width="7" height="34" rx="3.5"/></g><rect class="sr-d-hinge" x="0" y="30" width="3.5" height="12" rx="1"/><rect class="sr-d-hinge" x="0" y="120" width="3.5" height="12" rx="1"/><rect class="sr-d-hinge" x="0" y="210" width="3.5" height="12" rx="1"/>
+          </svg></span>
+        </span>
+        <span class="sr-door-spill"></span>
+        <span class="sr-door-reader"><i class="sr-door-led"></i><i class="sr-door-keys"></i></span>
+        <span class="sr-door-access">{% translate "Giriş icazəsi verildi" context "labs.science_room" %}</span>
+      </span>
+    </span>
+    <span class="sr-door-cap">
+      <strong>{% translate "Tibb" context "labs.science_room" %}</strong>
+      <span class="sr-door-count" data-door-count></span>
+      <span class="sr-door-progress" data-door-progress hidden><span><i></i></span><b></b></span>
+    </span>
+  </button>
+</li>

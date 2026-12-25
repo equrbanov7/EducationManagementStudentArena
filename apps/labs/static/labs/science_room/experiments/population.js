@@ -12,6 +12,7 @@ import * as M from "./population_model.js";
 import * as D from "./population_draw.js";
 import {drawModel, RESTART_BTN} from "./population_view.js";
 import {TASKS, detectCycle, lagEstimate, extinctionText, conclusion} from "./population_tasks.js";
+import {nth} from "../shared/nth.js";
 
 const {MEADOW} = M;
 const TOKENS = [
@@ -260,7 +261,7 @@ export default {
             if (!st.started) { st.started = true; st.d0 = w.day; st.nextAuto = Math.floor(w.day) + AUTO_EVERY; st.ode = []; st.odeKey = ""; }
             ctx.hint("");
         }
-        function eventDone(name) { st.lastEvent = `${name} (${Math.floor(w.day)}-cü gün)`; st.tr.eventDay = w.day; }
+        function eventDone(name) { st.lastEvent = `${name} (${nth(Math.floor(w.day))} gün)`; st.tr.eventDay = w.day; }
         function floater(x, y, text, color) { if (floaters.length < 40) floaters.push({x, y, text, color, age: 0}); }
         function uiAction(ui) {
             if (ui === "view") setView(st.view === "model" ? "meadow" : "model");

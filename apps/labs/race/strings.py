@@ -1,0 +1,151 @@
+"""Yarış interfeysinin mətnləri — brauzerə ``json_script`` ilə bir dəfə gedir (``{n}`` kimi yerləri JS doldurur)."""
+
+from __future__ import annotations
+
+from django.utils.translation import pgettext
+
+from .catalog import CTX
+
+
+def interface() -> dict[str, str]:
+    return {
+        "title": pgettext(CTX, "Laboratoriya yarışı"),
+        "game": pgettext(CTX, "Bu, oyundur: xallar qiymətə və davamiyyətə təsir etmir."),
+        "close": pgettext(CTX, "Bağla"),
+        "error": pgettext(CTX, "Məlumat yüklənmədi. Bir az sonra yenidən yoxlayın."),
+        "retry": pgettext(CTX, "Yenidən yoxla"),
+        "loading": pgettext(CTX, "Yüklənir…"),
+        "points": pgettext(CTX, "{n} xal"),
+        "tabBoard": pgettext(CTX, "Reytinq"),
+        "tabQuiz": pgettext(CTX, "Viktorina"),
+        "tabStats": pgettext(CTX, "Statistikam"),
+        "tabFirsts": pgettext(CTX, "İlk tapanlar"),
+        "tabStaff": pgettext(CTX, "Yekunlar"),
+        # zolaq
+        "myPoints": pgettext(CTX, "Xalım"),
+        "weekLine": pgettext(CTX, "Bu həftə: {n} xal"),
+        "placeLine": pgettext(CTX, "yeriniz: {n}"),
+        "startHint": pgettext(CTX, "İlk tapşırığı bitirin — 10 xal sizindir."),
+        "quizTitle": pgettext(CTX, "Günün viktorinası"),
+        "quizReady": pgettext(CTX, "10 sual, 100 xala qədər"),
+        "quizActive": pgettext(CTX, "{done}/{total} suala cavab vermisiniz"),
+        "quizDone": pgettext(CTX, "{correct}/{total} düzgün, {points} xal"),
+        "start": pgettext(CTX, "Başla"),
+        "continue": pgettext(CTX, "Davam et"),
+        "review": pgettext(CTX, "Cavablara bax"),
+        "leaders": pgettext(CTX, "Həftənin liderləri"),
+        "noLeaders": pgettext(CTX, "Bu həftə hələ heç kim yoxdur. Birinci siz olun."),
+        "staffNote": pgettext(CTX, "Yarışda yalnız tələbələr iştirak edir."),
+        # reytinq
+        "period": pgettext(CTX, "Dövr"),
+        "week": pgettext(CTX, "Bu həftə"),
+        "month": pgettext(CTX, "Bu ay"),
+        "all": pgettext(CTX, "Bütün dövr"),
+        "scope": pgettext(CTX, "Kimlər arasında"),
+        "scopeAll": pgettext(CTX, "Universitet"),
+        "scopeFaculty": pgettext(CTX, "Fakültəm"),
+        "scopeGroup": pgettext(CTX, "Qrupum"),
+        "room": pgettext(CTX, "Otaq"),
+        "allRooms": pgettext(CTX, "Bütün otaqlar"),
+        "rank": pgettext(CTX, "Yer"),
+        "student": pgettext(CTX, "Tələbə"),
+        "score": pgettext(CTX, "Xal"),
+        "you": pgettext(CTX, "Siz"),
+        "up": pgettext(CTX, "{n} yer irəli"),
+        "down": pgettext(CTX, "{n} yer geri"),
+        "empty": pgettext(CTX, "Burada hələ heç kim yoxdur."),
+        "joinedCount": pgettext(CTX, "İştirakçı: {n}"),
+        "gap": pgettext(CTX, "Növbəti yerə {n} xal qalıb"),
+        "leading": pgettext(CTX, "Hazırda birincisiniz"),
+        "noPoints": pgettext(CTX, "Bu bölmədə hələ xalınız yoxdur"),
+        "hidden": pgettext(CTX, "Siyahıda görünmürsünüz"),
+        "wouldBe": pgettext(CTX, "Qoşulsanız, yeriniz: {n}"),
+        "resetNick": pgettext(CTX, "Ləqəbi sil"),
+        "resetConfirm": pgettext(CTX, "Silinsin?"),
+        # qoşulma
+        "join": pgettext(CTX, "Yarışa qoşul"),
+        "joinText": pgettext(
+            CTX,
+            "Qoşulsanız, seçdiyiniz ad, qrupunuz və xalınız universitetdə laboratoriyaya daxil olan hər kəsə görünür. "
+            "İstədiyiniz vaxt çıxa bilərsiniz.",
+        ),
+        "showAs": pgettext(CTX, "Necə görünmək istəyirsiniz?"),
+        "asName": pgettext(CTX, "Adımla"),
+        "asNick": pgettext(CTX, "Ləqəblə"),
+        "nickname": pgettext(CTX, "Ləqəb"),
+        "nickHint": pgettext(CTX, "3–20 işarə: hərf, rəqəm, boşluq. Qrupunuz yenə görünür."),
+        "saveLook": pgettext(CTX, "Yadda saxla"),
+        "change": pgettext(CTX, "Görünüşü dəyiş"),
+        "leave": pgettext(CTX, "Yarışdan çıx"),
+        "leaveConfirm": pgettext(CTX, "Adınız siyahılardan silinsin?"),
+        "joined": pgettext(CTX, "Yarışa qoşuldunuz"),
+        "left": pgettext(CTX, "Yarışdan çıxdınız. Xallarınız qalır."),
+        "cancel": pgettext(CTX, "Ləğv et"),
+        # viktorina
+        "quizRules": pgettext(
+            CTX, "Hər suala bir cavab, gündə bir cəhd. Düzgün cavab 6 xaldır, tez cavab 10-a qədər artırır."
+        ),
+        "questionNo": pgettext(CTX, "Sual {n}/{total}"),
+        "bonus": pgettext(CTX, "Tez cavab: +{n}"),
+        "noBonus": pgettext(CTX, "Tələsməyin, düzgün cavab yenə 6 xaldır"),
+        "right": pgettext(CTX, "Düzgündür"),
+        "wrong": pgettext(CTX, "Düzgün deyil"),
+        "rightAnswer": pgettext(CTX, "Düzgün cavab"),
+        "yourAnswer": pgettext(CTX, "Sizin cavabınız"),
+        "next": pgettext(CTX, "Növbəti sual"),
+        "result": pgettext(CTX, "Nəticəyə bax"),
+        "tomorrow": pgettext(CTX, "Yeni suallar sabah açılır."),
+        "keys": pgettext(CTX, "Klaviatura ilə: 1–4"),
+        # statistika
+        "last28": pgettext(CTX, "Son 28 günün xalları"),
+        "streak": pgettext(CTX, "Ardıcıl gün"),
+        "bestStreak": pgettext(CTX, "ən uzun: {n}"),
+        "labsDone": pgettext(CTX, "Bitmiş təcrübə"),
+        "tasksDone": pgettext(CTX, "tapşırıq: {n}"),
+        "accuracy": pgettext(CTX, "Viktorina dəqiqliyi"),
+        "quizCount": pgettext(CTX, "viktorina: {n}"),
+        "total": pgettext(CTX, "Ümumi xal"),
+        "byRoom": pgettext(CTX, "Otaqlar üzrə"),
+        "badges": pgettext(CTX, "Nişanlar"),
+        "badgeGot": pgettext(CTX, "qazanılıb"),
+        "b_first_task": pgettext(CTX, "İlk addım: bir tapşırıq"),
+        "b_first_lab": pgettext(CTX, "İlk təcrübə bitdi"),
+        "b_ten_labs": pgettext(CTX, "On təcrübə"),
+        "b_explorer": pgettext(CTX, "Beş otaqda tapşırıq"),
+        "b_whole_room": pgettext(CTX, "Bütöv bir otaq"),
+        "b_finder": pgettext(CTX, "Birinci tapan"),
+        "b_podium": pgettext(CTX, "Beş dəfə ilk üçlükdə"),
+        "b_streak": pgettext(CTX, "Yeddi gün ardıcıl"),
+        "b_quiz_ten": pgettext(CTX, "On viktorina"),
+        "b_quiz_perfect": pgettext(CTX, "Səhvsiz viktorina"),
+        "b_flags": pgettext(CTX, "Üç CTF bölməsi"),
+        "b_thousand": pgettext(CTX, "Min xal"),
+        # ilk tapanlar
+        "firstsText": pgettext(
+            CTX, "Təcrübəni ilk bitirən üç tələbəyə əlavə xal: +50, +30, +20. Həddən artıq tez bitirilən iş sayılmır."
+        ),
+        "firstsNone": pgettext(CTX, "Hələ heç bir təcrübədə ilk tapan yoxdur."),
+        "firstsLine": pgettext(CTX, "İlk tapanlar"),
+        "firstsOpen": pgettext(CTX, "İlk üç yer hələ boşdur: birinciyə +50 xal"),
+        "firstsFree": pgettext(CTX, "boş yer: {n}"),
+        "firstsHidden": pgettext(CTX, "yerlər tutulub, adlar gizlidir"),
+        # heyət
+        "players": pgettext(CTX, "Xal toplayan"),
+        "joinedPeople": pgettext(CTX, "Reytinqə qoşulan"),
+        "activeWeek": pgettext(CTX, "Son 7 gündə aktiv"),
+        "quizWeek": pgettext(CTX, "Son 7 gündə viktorina"),
+        "popular": pgettext(CTX, "Ən çox işlənən təcrübələr"),
+        "lab": pgettext(CTX, "Təcrübə"),
+        "students": pgettext(CTX, "Tələbə"),
+        "finished": pgettext(CTX, "Bitirib"),
+        "staffText": pgettext(CTX, "Yalnız saylar göstərilir, ad yoxdur."),
+        # bildirişlər
+        "earned": pgettext(CTX, "+{n} xal"),
+        "toastDone": pgettext(CTX, "Təcrübə tam bitdi"),
+        "toast1": pgettext(CTX, "Bu təcrübəni universitetdə birinci siz bitirdiniz"),
+        "toast2": pgettext(CTX, "Bu təcrübəni ikinci bitirən sizsiniz"),
+        "toast3": pgettext(CTX, "Bu təcrübəni üçüncü bitirən sizsiniz"),
+    }
+
+
+__all__ = ["interface"]

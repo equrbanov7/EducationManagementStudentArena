@@ -96,7 +96,7 @@ function top(c) {
     const rows = procList(c).sort((a, b) => b.mem - a.mem || b.cpu - a.cpu);
     const total = c.dev.hw.ramGB * 1024 * 0.97, used = memUsedGB(c.dev) * 1024;
     return [`top -${upLine(c)}`, `Tasks: ${rows.length + 96} total,   1 running, ${rows.length + 95} sleeping,   0 stopped,   0 zombie`,
-        `%Cpu(s): ${rows.reduce((s, r) => s + r.cpu, 0).toFixed(1)} us,  0.3 sy,  0.0 ni, 96.0 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st`,
+        `%Cpu(s): ${rows.reduce((s, r) => s + r.cpu, 0).toFixed(1)} us,  0.3 sy,  0.0 ni, ${Math.max(0, 99.7 - rows.reduce((s, r) => s + r.cpu, 0)).toFixed(1)} id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st`,
         {text: `MiB Mem : ${total.toFixed(1).padStart(9)} total, ${Math.max(0, total - used - 400).toFixed(1).padStart(9)} free, ${used.toFixed(1).padStart(9)} used,     400.0 buff/cache`, cls: used / total > 0.9 ? "err" : ""},
         "", "    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND",
         ...rows.slice(0, 12).map(r => `${String(r.pid).padStart(7)} ${r.user.padEnd(9)} 20   0 ${String(Math.round(r.memGB * 1400000)).padStart(7)} ${String(Math.round(r.memGB * 1048576)).padStart(6)}   4096 S ${r.cpu.toFixed(1).padStart(5)} ${r.mem.toFixed(1).padStart(5)}   0:0${r.pid % 9}.${r.pid % 60} ${r.cmd.split("/").pop()}`)];

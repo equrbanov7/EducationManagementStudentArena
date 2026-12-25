@@ -58,7 +58,7 @@ export function showStp(c, a) {
     const info = stpInfo(c);
     const mac = macDots(dataPorts(dev)[0]?.mac);
     const [rootPrio, rootMac] = String(info?.rootBridgeId || "").split(".");
-    const isRoot = !info || info.isRoot !== false;
+    const isRoot = !info || info.isRoot !== false, ownPrio = Number(dev.cfg.stpPriority ?? 32768);
     const out = [];
     for (const id of vlanIds(dev.cfg)) {
         if (a.vlan && a.vlan !== id) continue;
@@ -69,7 +69,7 @@ export function showStp(c, a) {
         out.push(`  Root ID    Priority    ${prio}`, `             Address     ${isRoot ? mac : macDots(rootMac)}`);
         if (isRoot) out.push("             This bridge is the root");
         out.push("             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec", "");
-        out.push(`  Bridge ID  Priority    ${32768 + id}  (priority 32768 sys-id-ext ${id})`, `             Address     ${mac}`, "");
+        out.push(`  Bridge ID  Priority    ${ownPrio + id}  (priority ${ownPrio} sys-id-ext ${id})`, `             Address     ${mac}`, "");
         out.push(`${pad("Interface", 20)}${pad("Role", 5)}${pad("Sts", 4)}${pad("Cost", 10)}${pad("Prio.Nbr", 9)}Type`,
             `${"-".repeat(19)} ---- --- --------- -------- ----`);
         for (const p of ports) {

@@ -15,6 +15,18 @@
 .sr-room [data-subject="it"] { --subject: #3d5a73; --tint: #edf2f6; }
 .sr-room [data-subject="code"] { --subject: #1d6f5c; --tint: #ebf5f2; }
 .sr-room [data-subject="ctf"] { --subject: #8a3b12; --tint: #fbf1ea; }
+.sr-room [data-subject="engineering"] { --subject: #8a5a00; --tint: #fcf5e3; }
+.sr-room [data-subject="economics"] { --subject: #0f6b4a; --tint: #e8f6ef; }
+.sr-room [data-subject="psychology"] { --subject: #a02c5e; --tint: #fceef4; }
+.sr-room [data-subject="linguistics"] { --subject: #6b5e10; --tint: #f8f5e4; }
+.sr-room [data-subject="design"] { --subject: #9c2f4a; --tint: #fdeef1; }
+.sr-room [data-subject="ecology"] { --subject: #2f6b2f; --tint: #edf6e9; }
+.sr-room [data-subject="robotics"] { --subject: #4b4fa8; --tint: #eef0fc; }
+.sr-room [data-subject="medicine"] { --subject: #a8322b; --tint: #fdefed; }
+.sr-room [data-subject="architecture"] { --subject: #7a5230; --tint: #f8f1e8; }
+.sr-room [data-subject="detective"] { --subject: #3f4a5c; --tint: #f3f0e8; }
+.sr-room [data-subject="history"] { --subject: #6e4a7e; --tint: #f6f0f8; }
+.sr-room [data-subject="tourism"] { --subject: #0f6a72; --tint: #e6f5f5; }
 .sr-door { --door: #2f8fa8; --door-deep: #0f6278; --door-lite: #8fd0e0; --glow: #ffe9a8; --glow-deep: #f2c25f; --spill: 255, 222, 140; }
 .sr-door[data-subject="chemistry"] { --door: #c9772a; --door-deep: #9a5512; --door-lite: #f3c48f; }
 .sr-door[data-subject="mathematics"] { --door: #7d4fd6; --door-deep: #5a2fb0; --door-lite: #c9b3f5; }
@@ -23,13 +35,25 @@
 .sr-door[data-subject="it"] { --door: #8494a6; --door-deep: #556577; --door-lite: #dbe3ec; --glow: #d9f1ff; --glow-deep: #8cc9f2; --spill: 170, 222, 255; }
 .sr-door[data-subject="code"] { --door: #2f7f6b; --door-deep: #15483b; --door-lite: #a6dccd; }
 .sr-door[data-subject="ctf"] { --door: #a34a1c; --door-deep: #6b2a0b; --door-lite: #f2bd97; }
+.sr-door[data-subject="engineering"] { --door: #d99a1e; --door-deep: #a16c05; --door-lite: #f8dc9a; }
+.sr-door[data-subject="economics"] { --door: #1f8a61; --door-deep: #0d5a3d; --door-lite: #a5e0c6; }
+.sr-door[data-subject="psychology"] { --door: #c2507f; --door-deep: #8b2a54; --door-lite: #f3bcd2; }
+.sr-door[data-subject="linguistics"] { --door: #9a8a2c; --door-deep: #6a5e14; --door-lite: #e4dba0; }
+.sr-door[data-subject="design"] { --door: #c8475f; --door-deep: #8a2039; --door-lite: #f6b9c4; }
+.sr-door[data-subject="ecology"] { --door: #4f9150; --door-deep: #2f6331; --door-lite: #bfe0b8; }
+.sr-door[data-subject="robotics"] { --door: #5f66c4; --door-deep: #383d8f; --door-lite: #c0c5f5; }
+.sr-door[data-subject="medicine"] { --door: #d25a50; --door-deep: #97322a; --door-lite: #f7c2bb; }
+.sr-door[data-subject="architecture"] { --door: #b98452; --door-deep: #7a5230; --door-lite: #ecd2b3; }
+.sr-door[data-subject="detective"] { --door: #4a566b; --door-deep: #262f3e; --door-lite: #e0c98f; }
+.sr-door[data-subject="history"] { --door: #8d64a0; --door-deep: #5a3a6b; --door-lite: #dcc6e6; }
+.sr-door[data-subject="tourism"] { --door: #1f93a0; --door-deep: #0c5b66; --door-lite: #a4e0e4; }
 
 /* ── dəhliz ── */
 .sr-lobby-stage {
     position: relative; overflow: hidden; isolation: isolate; border-radius: 1.25rem;
     border: 1px solid #d3deeb; background: #e6edf5; box-shadow: 0 18px 40px -30px rgba(15,23,42,.55);
 }
-/* səkkiz qapı: geniş ekranda iki sıra × 4, dar ekranda 2 sütun — heç vaxt yarımçıq sıra qalmır */
+/* qapılar: geniş ekranda 4, dar ekranda 2 sütun — heç vaxt yarımçıq sıra qalmır */
 .sr-corridor {
     list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     transform-origin: var(--ox, 50%) var(--oy, 50%);
@@ -37,6 +61,10 @@
 }
 .sr-door { display: grid; min-width: 0; }
 .sr-door:nth-child(n + 5) .sr-door-scene { border-top: 1px solid #d3deeb; }
+/* yarımçıq qalan son sıra: tək qapı bütün eni, iki qapı yarı-yarı tutur (yalnız 4 sütunlu dəhliz) */
+.sr-door:last-child:nth-child(4n + 1) { grid-column: 1 / -1; }
+.sr-door:nth-last-child(2):nth-child(4n + 1), .sr-door:last-child:nth-child(4n + 2) { grid-column: span 2; }
+:is(.sr-door:last-child:nth-child(4n + 1), .sr-door:nth-last-child(2):nth-child(4n + 1), .sr-door:last-child:nth-child(4n + 2)) .sr-door-scene { aspect-ratio: auto; height: 21rem; }
 .sr-room .sr-door-btn {
     display: grid; grid-template-rows: auto 1fr; width: 100%; padding: 0; border: 0; background: var(--sr-paper);
     text-align: center; color: var(--sr-ink); -webkit-tap-highlight-color: transparent;
@@ -216,6 +244,8 @@
 }
 @container science-room (max-width: 36rem) {
     .sr-corridor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sr-door:nth-last-child(2):nth-child(4n + 1), .sr-door:last-child:nth-child(4n + 2) { grid-column: auto; }
+    .sr-door .sr-door-scene { height: auto; }
     .sr-door:nth-child(n + 3) .sr-door-scene { border-top: 1px solid #d3deeb; }
     .sr-door-scene { aspect-ratio: 4 / 5.6; min-height: 12.5rem; }
     .sr-intro-actions { justify-content: flex-start; }

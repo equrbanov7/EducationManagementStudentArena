@@ -15,7 +15,7 @@ export default {
     goal: "Bütün avadanlıqla sərbəst işləyin: öz şəbəkənizi qurun, kabelləyin, sazlayın və alətləri sınayın.",
     level: 1, minutes: 30, track: "network", mode: "sandbox", startView: "topology",
     brief: [
-        "Bu, boş laboratoriyadır: rəfdə marşrutlaşdırıcılar, kommutatorlar, şəbəkə ekranı, serverlər, IP-ATS, Wi-Fi nöqtəsi, kompüterlər və hər növ kabel var. Limit yoxdur — nə istəsəniz qurun.",
+        "Bu, boş laboratoriyadır: anbarda marşrutlaşdırıcılar, kommutatorlar, şəbəkə ekranı, serverlər, IP-ATS, Wi-Fi nöqtəsi, kompüterlər və hər növ kabel var. Limit yoxdur — nə istəsəniz qurun.",
         "Otaqda bir rəf (PDU ilə) və provayderin «İnternet» buludu hazırdır. Buludun Gi0/0 portu DHCP ilə ictimai ünvan paylayır, www.example.az kimi sınaq saytları da oradadır.",
         "Aşağıdakı beş kiçik tapşırıq sizi əsas alətlərlə tanış edir. Onları bitirəndən sonra da iş sahəsi sizindir: işinizi yuxarıdakı «Yadda saxla» ilə adlandırıb saxlaya bilərsiniz.",
     ],
@@ -31,11 +31,11 @@ export default {
     fns: {
         placed(lab) {
             const n = added(lab).length;
-            return n >= 2 ? {ok: true} : {ok: false, detail: `İş sahəsində ${n} cihazınız var — rəfdən ən azı iki cihaz götürün (kliklə və ya sürükləyin).`};
+            return n >= 2 ? {ok: true} : {ok: false, detail: `İş sahəsində ${n} cihazınız var — anbardan ən azı iki cihaz götürün (kliklə və ya sürükləyin).`};
         },
         linkUp(lab) {
             const data = Object.values(lab.world.links).filter(l => (lab.cables[l.cable]?.kind || "data") === "data");
-            if (!data.length) return {ok: false, detail: "Hələ məlumat kabeli çəkilməyib: rəfdən kabel seçin, sonra iki cihazın portunu klikləyin."};
+            if (!data.length) return {ok: false, detail: "Hələ məlumat kabeli çəkilməyib: anbardan kabel seçin, sonra iki cihazın portunu klikləyin."};
             for (const link of data) if (lab.engine.linkState(link.id).up) return {ok: true};
             const st = lab.engine.linkState(data[0].id);
             return {ok: false, detail: `Kabel taxılıb, amma link qalxmayıb: ${st.detail || "hər iki cihazı yandırın, kabel və port növünün uyğunluğunu yoxlayın"}.`};
@@ -60,8 +60,8 @@ export default {
         },
     },
     tasks: [
-        {id: "place", text: "Rəfdən ən azı iki cihaz götürüb iş sahəsinə yerləşdirin", check: {type: "fn", id: "placed"}, hints: [
-            "Sol tərəfdəki «Avadanlıq rəfi» kateqoriyalara bölünüb; axtarış sahəsi də var.",
+        {id: "place", text: "Anbardan ən azı iki cihaz götürüb iş sahəsinə yerləşdirin", check: {type: "fn", id: "placed"}, hints: [
+            "Sol tərəfdəki «Avadanlıq anbarı» kateqoriyalara bölünüb; axtarış sahəsi də var.",
             "Cihazın üzərinə klikləyin və ya onu «Topologiya» sahəsinə sürükləyin. Rəf avadanlığını sonra «Server otağı»nda rəfə də qoya bilərsiniz.",
             "Məsələn: «SW-8» masaüstü kommutatoru və iki «Kompüter» əlavə edin.",
         ]},
@@ -89,7 +89,7 @@ export default {
     solution: {
         summary: "Ən kiçik işləyən şəbəkə: bir kommutator, iki kompüter, iki kabel və iki ünvan.",
         steps: [
-            {text: "Rəfdən «SW-8» və iki «Kompüter» götürün; hər üçünü yandırın (sağ klik → «Yandır»)."},
+            {text: "Anbardan «SW-8» və iki «Kompüter» götürün; hər üçünü yandırın (sağ klik → «Yandır»)."},
             {text: "«Cat6» kabeli ilə PC1 eth0 ↔ SW Gi0/1 və PC2 eth0 ↔ SW Gi0/2 birləşdirin."},
             {text: "Kompüterlərə ünvan verin («Konfiq → IP ayarları»): 192.168.1.10/24 və 192.168.1.11/24."},
             {text: "Kommutatorun CLI-sində vəziyyətə baxın və ad verin.", cli: ["enable", "show interfaces status", "configure terminal", "hostname OFIS-SW", "end", "write memory"]},

@@ -1,5 +1,6 @@
 // İT laboratoriyası — səbəb kodları və onların Azərbaycan dilində izahı (iz paneli, ipucu, CLI mesajları üçün).
 // Hər nəticə `reason` (kod) + `detail` (HARADA və NİYƏ alınmadığını deyən cümlə) daşıyır.
+import {nth} from "./nth.js";
 
 export const REASONS = {
     "ok": "Uğurlu",
@@ -128,12 +129,12 @@ export function explain(reason, info = {}) {
         case "vlan-mismatch": return `${node} → ${i.ip}: ${vlanText(i)}.`;
         case "acl-deny":
             return `${node}: «${i.acl}» ACL-i paketi rədd etdi (${i.if} interfeysi, ${i.dir === "in" ? "giriş" : "çıxış"} istiqaməti; ` +
-                `${i.implicit ? "siyahının sonundakı gizli «deny any» qaydası" : `${i.index + 1}-ci sətir`}).`;
+                `${i.implicit ? "siyahının sonundakı gizli «deny any» qaydası" : `${nth(i.index + 1)} sətir`}).`;
         case "fw-deny":
             if (i.why === "no-zone") return `${node}: ${i.iface} interfeysi heç bir zonaya aid deyil — firewall bu trafiki buraxmır.`;
             if (i.self) return `${node}: «${i.from || "?"}» zonasından firewall-un özünə gələn trafik qayda ilə qadağandır.`;
             if (i.why === "default-deny") return `${node}: «${i.from}» → «${i.to}» zonaları arasında icazə verən qayda yoxdur (standart: hər şey qadağan).`;
-            return `${node}: ${i.index + 1}-ci qayda («${i.from}» → «${i.to}») bu trafiki qadağan edir.`;
+            return `${node}: ${nth(i.index + 1)} qayda («${i.from}» → «${i.to}») bu trafiki qadağan edir.`;
         case "host-fw": return `${i.dev || node}: hostun öz firewall-u ${i.proto}${i.port ? `/${i.port}` : ""} ilə gələn bağlantını bloklayır.`;
         case "nat-missing": {
             const gap = i.gap && NAT_GAP[i.gap.gap] ? ` ${NAT_GAP[i.gap.gap](i.gap)}` : " Sərhəd marşrutlaşdırıcısında NAT (PAT) qurun.";

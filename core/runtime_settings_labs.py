@@ -3,6 +3,7 @@
 Laboratoriyanın kod redaktoru imtahanın icra serverindən istifadə edir (ayrıca aşağı limitlə). Açar söndürüləndə
 «İşlət» / «Yoxla» dayanır, yazılmış kod və irəliləyiş SİLİNMİR. Oxu nöqtəsi YALNIZ
 ``apps.exams.services.lab_runner.lab_code_enabled``. Defolt ``settings.LAB_CODE_RUNNER_ENABLED`` (yoxdursa yanılı).
+Tələbə yarışının açarı da buradadır; oxu nöqtəsi YALNIZ ``apps.labs.race.catalog.enabled``.
 ``Spec`` sinfi IMPORT EDİLMİR (dövri import olmasın) — ``runtime_settings`` onu :func:`register`-ə ötürür.
 """
 
@@ -16,10 +17,15 @@ _CTX = "core.runtime_settings"
 GROUP = ("labs", pgettext_lazy(_CTX, "Laboratoriya otağı"))
 
 KEY_CODE_RUNNER_ENABLED = "labs.code_runner_enabled"
+KEY_RACE_ENABLED = "labs.race_enabled"
 
 
 def default_code_runner_enabled() -> bool:
     return bool(getattr(settings, "LAB_CODE_RUNNER_ENABLED", True))
+
+
+def default_race_enabled() -> bool:
+    return bool(getattr(settings, "LAB_RACE_ENABLED", True))
 
 
 def build_specs(spec_cls) -> tuple:
@@ -34,6 +40,15 @@ def build_specs(spec_cls) -> tuple:
                 "irəliləyiş qalır.",
             ),
         ),
+        spec_cls(
+            KEY_RACE_ENABLED, GROUP[0], "bool", default_race_enabled,
+            pgettext_lazy(_CTX, "Laboratoriyada tələbə yarışı"),
+            pgettext_lazy(
+                _CTX,
+                "Tapşırıqlara xal, «Günün viktorinası» və reytinq. Bu, oyundur, qiymətə təsir etmir. Söndürüləndə yarış "
+                "heç kimdə görünmür və xal yazılmır; təcrübələr əvvəlki kimi işləyir, yığılmış xallar qalır.",
+            ),
+        ),
     )  # fmt: skip
 
 
@@ -45,4 +60,11 @@ def register(groups: tuple, specs: dict, spec_cls) -> tuple:
     return groups + (GROUP,)
 
 
-__all__ = ["GROUP", "KEY_CODE_RUNNER_ENABLED", "build_specs", "default_code_runner_enabled", "register"]
+__all__ = [
+    "GROUP",
+    "KEY_CODE_RUNNER_ENABLED",
+    "KEY_RACE_ENABLED",
+    "build_specs",
+    "default_code_runner_enabled",
+    "register",
+]

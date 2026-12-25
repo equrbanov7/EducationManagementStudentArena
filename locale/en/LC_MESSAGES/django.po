@@ -138705,7 +138705,6 @@ msgctxt "exams.zero_result"
 msgid "İmtahandan çıxarılıb — 0 bal"
 msgstr "Removed from the exam — 0 points"
 
-
 msgctxt "registrar.journal"
 msgid "tələbə axtar…"
 msgstr "search student…"
@@ -139533,3 +139532,1407 @@ msgstr "Files and documents are not being uploaded. Do not close the page; uploa
 msgctxt "accounts.student_results"
 msgid "İmtahan cəhdləri yüklənmədi. Səhifəni yeniləyin."
 msgstr "Exam attempts could not be loaded. Reload the page."
+
+msgctxt "labs.science_room"
+msgid "Mühəndislik"
+msgstr "Engineering"
+
+msgctxt "labs.science_room"
+msgid "İqtisadiyyat"
+msgstr "Economics"
+
+msgctxt "labs.science_room"
+msgid "Psixologiya"
+msgstr "Psychology"
+
+msgctxt "labs.science_room"
+msgid "Dilçilik"
+msgstr "Linguistics"
+
+msgctxt "labs.science_room"
+msgid "Mühəndislik otağı"
+msgstr "Engineering room"
+
+msgctxt "labs.science_room"
+msgid "İqtisadiyyat otağı"
+msgstr "Economics room"
+
+msgctxt "labs.science_room"
+msgid "Psixologiya otağı"
+msgstr "Psychology room"
+
+msgctxt "labs.science_room"
+msgid "Dilçilik otağı"
+msgstr "Linguistics room"
+
+msgctxt "labs.science_room"
+msgid "Mühəndislik otağına daxil oldunuz"
+msgstr "You have entered the engineering room"
+
+msgctxt "labs.science_room"
+msgid "İqtisadiyyat otağına daxil oldunuz"
+msgstr "You have entered the economics room"
+
+msgctxt "labs.science_room"
+msgid "Psixologiya otağına daxil oldunuz"
+msgstr "You have entered the psychology room"
+
+msgctxt "labs.science_room"
+msgid "Dilçilik otağına daxil oldunuz"
+msgstr "You have entered the linguistics room"
+
+msgctxt "labs.science_room"
+msgid "Körpülər, rəqəmsal sxemlər, avtomatik idarəetmə və aerodinamika"
+msgstr "Bridges, digital circuits, automatic control and aerodynamics"
+
+msgctxt "labs.science_room"
+msgid "Bazar, Mərkəzi Bank siyasəti və investisiya portfeli"
+msgstr "Markets, central bank policy and investment portfolios"
+
+msgctxt "labs.science_room"
+msgid "Özünüz üzərində təcrübə: diqqət, reaksiya vaxtı və yaddaş"
+msgstr "Experiment on yourself: attention, reaction time and memory"
+
+msgctxt "labs.science_room"
+msgid "Danışıq səsləri, formantlar və mətnlərin statistikası"
+msgstr "Speech sounds, formants and text statistics"
+
+msgctxt "labs.science_room"
+msgid "Dalğa optikası"
+msgstr "Wave optics"
+
+msgctxt "labs.science_room"
+msgid "İşığı iki yarıqdan keçirin, interferensiya zolaqlarını ölçün və fotonları tək-tək sayın."
+msgstr "Send light through two slits, measure the interference fringes and count photons one by one."
+
+msgctxt "labs.science_room"
+msgid "Yüklü zərrəcik maqnit sahəsində"
+msgstr "Charged particle in a magnetic field"
+
+msgctxt "labs.science_room"
+msgid "Zərrəciyi maqnit sahəsinə atın, kütlə spektrometrində izotopları ayırın, siklotronda sürətləndirin."
+msgstr "Fire a particle into a magnetic field, separate isotopes in a mass spectrometer and accelerate it in a cyclotron."
+
+msgctxt "labs.science_room"
+msgid "İstilik mühərriki və PV diaqramı"
+msgstr "Heat engine and PV diagram"
+
+msgctxt "labs.science_room"
+msgid "Porşeni isidin və sıxın, dövrü PV diaqramında qapayın, faydalı iş əmsalını Karno ilə müqayisə edin."
+msgstr "Heat and compress the piston, close the cycle on the PV diagram and compare the efficiency with Carnot."
+
+msgctxt "labs.science_room"
+msgid "Ekzoplanet ovu"
+msgstr "Exoplanet hunt"
+
+msgctxt "labs.science_room"
+msgid "Teleskopla ulduzun parlaqlığını izləyin, tranziti tutun, planetin ölçüsünü və orbitini tapın."
+msgstr "Track a star's brightness with a telescope, catch the transit and find the planet's size and orbit."
+
+msgctxt "labs.science_room"
+msgid "Spektrofotometr"
+msgstr "Spectrophotometer"
+
+msgctxt "labs.science_room"
+msgid "Məhlulları küvetə töküb işığın udulmasını ölçün, kalibrləmə qrafiki ilə naməlum qatılığı tapın."
+msgstr "Pour solutions into a cuvette, measure light absorption and find an unknown concentration from the calibration line."
+
+msgctxt "labs.science_room"
+msgid "Neftin distilləsi"
+msgstr "Oil distillation"
+
+msgctxt "labs.science_room"
+msgid "Xam nefti sobada qızdırın, kolonda benzin, kerosin və dizeli ayırın, məhsulun keyfiyyətini tənzimləyin."
+msgstr "Heat crude oil in the furnace, separate petrol, kerosene and diesel in the column and control product quality."
+
+msgctxt "labs.science_room"
+msgid "Furye sirləri"
+msgstr "Secrets of Fourier"
+
+msgctxt "labs.science_room"
+msgid "Öz şəklinizi çəkin, fırlanan çevrələr onu təkrar çəksin; siqnalı harmoniklərə ayırıb eşidin."
+msgstr "Draw your own shape and let rotating circles redraw it; split a signal into harmonics and hear it."
+
+msgctxt "labs.science_room"
+msgid "Qradiyent enişi"
+msgstr "Gradient descent"
+
+msgctxt "labs.science_room"
+msgid "Topu itki səthindən aşağı buraxın, addımı və momentumu seçin, reqressiyanı özünüz öyrədin."
+msgstr "Roll a ball down the loss surface, choose the step size and momentum, and train a regression yourself."
+
+msgctxt "labs.science_room"
+msgid "DNT ekspertizası: PZR və gel"
+msgstr "DNA forensics: PCR and gel"
+
+msgctxt "labs.science_room"
+msgid "DNT-ni PZR ilə çoxaldın, gel elektroforezində fraqmentləri ayırın və cinayətin izini tapın."
+msgstr "Amplify DNA with PCR, separate the fragments by gel electrophoresis and solve the case."
+
+msgctxt "labs.science_room"
+msgid "Neyronun impulsu"
+msgstr "Nerve impulse"
+
+msgctxt "labs.science_room"
+msgid "Aksona cərəyan verin, hədd potensialını tapın, natrium və kalium kanallarının işini izləyin."
+msgstr "Stimulate the axon, find the threshold potential and watch the sodium and potassium channels at work."
+
+msgctxt "labs.science_room"
+msgid "Körpü qur və sına"
+msgstr "Build and test a bridge"
+
+msgctxt "labs.science_room"
+msgid "Dirəklərdən körpü yığın, üstündən yük maşını keçirin, hansı elementin qırılacağını görün."
+msgstr "Assemble a truss bridge, drive a lorry across it and see which member breaks."
+
+msgctxt "labs.science_room"
+msgid "Rəqəmsal sxemlər"
+msgstr "Digital circuits"
+
+msgctxt "labs.science_room"
+msgid "Məntiq elementlərini naqillə birləşdirin, cəmləyici və yaddaş yığın, doğruluq cədvəlini qurun."
+msgstr "Wire logic gates together, build an adder and a memory cell, and fill in the truth table."
+
+msgctxt "labs.science_room"
+msgid "PID tənzimləyici: dron"
+msgstr "PID controller: drone"
+
+msgctxt "labs.science_room"
+msgid "Dronu küləkdə hündürlükdə saxlayın, P, I və D əmsallarını tənzimləyib titrəməni söndürün."
+msgstr "Hold a drone at altitude in the wind and tune P, I and D to damp the oscillation."
+
+msgctxt "labs.science_room"
+msgid "Aerodinamik boru"
+msgstr "Wind tunnel"
+
+msgctxt "labs.science_room"
+msgid "Qanadın hücum bucağını dəyişin, axını tüstü ilə görün, qaldırıcı qüvvəni və axın qopmasını ölçün."
+msgstr "Change the wing's angle of attack, see the flow with smoke, and measure lift and stall."
+
+msgctxt "labs.science_room"
+msgid "Canlı bazar"
+msgstr "Live market"
+
+msgctxt "labs.science_room"
+msgid "Alıcı və satıcıların sövdələşdiyi bazarda tarazlığı tapın, vergi və qiymət tavanı qoyun, itkini ölçün."
+msgstr "Find the equilibrium in a market of bargaining buyers and sellers, set a tax and a price ceiling, and measure the loss."
+
+msgctxt "labs.science_room"
+msgid "Mərkəzi Bank kreslosu"
+msgstr "The central banker's chair"
+
+msgctxt "labs.science_room"
+msgid "Uçot dərəcəsini rüb-rüb təyin edin, neft şokunda inflyasiyanı və işsizliyi sabit saxlayın."
+msgstr "Set the policy rate quarter by quarter and keep inflation and unemployment stable through an oil shock."
+
+msgctxt "labs.science_room"
+msgid "İnvestisiya portfeli"
+msgstr "Investment portfolio"
+
+msgctxt "labs.science_room"
+msgid "Səhm, istiqraz və qızılı qarışdırın, riski diversifikasiya ilə azaldın, səmərəli sərhədi tapın."
+msgstr "Mix shares, bonds and gold, reduce risk through diversification and find the efficient frontier."
+
+msgctxt "labs.science_room"
+msgid "Stroop effekti"
+msgstr "Stroop effect"
+
+msgctxt "labs.science_room"
+msgid "Sözün mənası ilə rəngi toqquşanda beyniniz nə qədər yavaşlayır? Özünüzü sınayın, nəticəni statistika ilə yoxlayın."
+msgstr "How much does your brain slow down when a word's meaning and colour clash? Test yourself and check the result with statistics."
+
+msgctxt "labs.science_room"
+msgid "Yaddaş laboratoriyası"
+msgstr "Memory laboratory"
+
+msgctxt "labs.science_room"
+msgid "Söz siyahısını yadda saxlayın, unutma əyrisini və birinci–sonuncu effektini öz nəticənizdə görün."
+msgstr "Memorise a word list and see the forgetting curve and the primacy–recency effect in your own results."
+
+msgctxt "labs.science_room"
+msgid "Saitlərin səsi"
+msgstr "The sound of vowels"
+
+msgctxt "labs.science_room"
+msgid "Dilin və dodağın yerini dəyişib danışan ağız modelində saitləri səsləndirin, formantları xəritədə tapın."
+msgstr "Move the tongue and lips of a talking mouth model to produce vowels, and find their formants on the map."
+
+msgctxt "labs.science_room"
+msgid "Korpus və Zipf qanunu"
+msgstr "Corpus and Zipf's law"
+
+msgctxt "labs.science_room"
+msgid "İstənilən mətni analiz edin: söz tezliyi, Zipf əyrisi, leksik zənginlik və müəllifin üslub izi."
+msgstr "Analyse any text: word frequency, the Zipf curve, lexical richness and the author's style fingerprint."
+
+msgctxt "labs.science_room"
+msgid "Bacadan çıxan tüstü"
+msgstr "Smoke from a chimney"
+
+msgctxt "labs.science_room"
+msgid "Bakteriyalar və antibiotik"
+msgstr "Bacteria and antibiotics"
+
+msgctxt "labs.science_room"
+msgid "Bazis vektorlarını sürüşdürün, tor necə əyilir görün, determinantı və məxsusi vektorları tapın."
+msgstr "Drag the basis vectors, watch the grid bend, and find the determinant and the eigenvectors."
+
+msgctxt "labs.science_room"
+msgid "Belə sərgi və ya əsər yoxdur."
+msgstr "There is no such exhibition or work."
+
+msgctxt "labs.science_room"
+msgid "Belə zal görünüşü yoxdur."
+msgstr "There is no such hall style."
+
+msgctxt "labs.science_room"
+msgid "Boru kəmərini qurun, sürəti və təzyiqi ölçün, laminar axının turbulent olduğu anı tutun."
+msgstr "Build a pipeline, measure speed and pressure, and catch the moment laminar flow turns turbulent."
+
+msgctxt "labs.science_room"
+msgid "Boruda axın və Bernulli"
+msgstr "Pipe flow and Bernoulli"
+
+msgctxt "labs.science_room"
+msgid "Bu bölmə sizin əhatənizdə deyil."
+msgstr "This unit is outside your scope."
+
+msgctxt "labs.science_room"
+msgid "Bu zal hazırda əsər qəbul etmir."
+msgstr "This hall is not accepting works right now."
+
+msgctxt "labs.science_room"
+msgid "Bu zalı idarə etmək icazəniz yoxdur."
+msgstr "You do not have permission to manage this hall."
+
+msgctxt "labs.science_room"
+msgid "Buta, güzgü və dönmə simmetriyası ilə xalça və şəbəkə naxışı toxuyun."
+msgstr "Weave carpet and lattice patterns with the buta motif, mirror and rotational symmetry."
+
+msgctxt "labs.science_room"
+msgid "Bəndlərin uzunluğunu seçin, dirsəyi fırladın və nöqtənin cızdığı əyridən maşın düzəldin."
+msgstr "Choose the link lengths, turn the crank and build a machine from the curve the point traces."
+
+msgctxt "labs.science_room"
+msgid "Dartılma sınağı"
+msgstr "Tensile test"
+
+msgctxt "labs.science_room"
+msgid "Diferensial tənliyin axınına nöqtə atın, tarazlıqları tapın, yırtıcı–şikar dövrünü qapayın."
+msgstr "Drop points into the flow of a differential equation, find the equilibria and close the predator–prey cycle."
+
+msgctxt "labs.science_room"
+msgid "Dizayn otağı"
+msgstr "Design room"
+
+msgctxt "labs.science_room"
+msgid "Dizayn otağına daxil oldunuz"
+msgstr "You entered the design room"
+
+msgctxt "labs.science_room"
+msgid "Dizayn"
+msgstr "Design"
+
+msgctxt "labs.science_room"
+msgid "Dördbəndli mexanizm"
+msgstr "Four-bar linkage"
+
+msgctxt "labs.science_room"
+msgid "Düymə, sensor və işıqfor qoşun, bloklarla proqram yığın və siqnalı addım-addım izləyin."
+msgstr "Connect a button, a sensor and a traffic light, assemble a program from blocks and follow the signal step by step."
+
+msgctxt "labs.science_room"
+msgid "Ekologiya otağı"
+msgstr "Ecology room"
+
+msgctxt "labs.science_room"
+msgid "Ekologiya otağına daxil oldunuz"
+msgstr "You entered the ecology room"
+
+msgctxt "labs.science_room"
+msgid "Ekologiya"
+msgstr "Ecology"
+
+msgctxt "labs.science_room"
+msgid "Elektronika, robot əl və mikrokontroller"
+msgstr "Electronics, a robot arm and a microcontroller"
+
+msgctxt "labs.science_room"
+msgid "Fayl şəkil kimi oxunmadı."
+msgstr "The file could not be read as an image."
+
+msgctxt "labs.science_room"
+msgid "Faza portreti"
+msgstr "Phase portrait"
+
+msgctxt "labs.science_room"
+msgid "Günəş işığı, buludlar və karbon qazı ilə planetin temperaturunu hesablayın və yüz ili irəli gedin."
+msgstr "Compute the planet's temperature from sunlight, clouds and carbon dioxide, and move a hundred years ahead."
+
+msgctxt "labs.science_room"
+msgid "Havanın, çayın və iqlimin taleyi"
+msgstr "The fate of air, rivers and climate"
+
+msgctxt "labs.science_room"
+msgid "Küləyi, havanın dayanıqlığını və bacanın hündürlüyünü dəyişin, şəhərdə çirklənməni normaya salın."
+msgstr "Change the wind, air stability and chimney height, and bring the city's pollution within the limit."
+
+msgctxt "labs.science_room"
+msgid "Matris və xətti çevrilmə"
+msgstr "Matrix and linear transformation"
+
+msgctxt "labs.science_room"
+msgid "Metalları məhlullara salın, duz körpüsünü qoyun, gərginliyi ölçün və Nernst tənliyini yoxlayın."
+msgstr "Dip metals into solutions, place the salt bridge, measure the voltage and test the Nernst equation."
+
+msgctxt "labs.science_room"
+msgid "Mikrokontroller"
+msgstr "Microcontroller"
+
+msgctxt "labs.science_room"
+msgid "Mikroskopa baxın, koloniyanı böyüdün, antibioqram qurun və davamlılığın necə yarandığını görün."
+msgstr "Look through the microscope, grow a colony, make an antibiogram and see how resistance arises."
+
+msgctxt "labs.science_room"
+msgid "Müəllifin adını yazın."
+msgstr "Enter the author's name."
+
+msgctxt "labs.science_room"
+msgid "Mərkəzi limit teoremi"
+msgstr "Central limit theorem"
+
+msgctxt "labs.science_room"
+msgid "Naxış emalatxanası"
+msgstr "Pattern workshop"
+
+msgctxt "labs.science_room"
+msgid "Noxudları çarpazlaşdırın, nəsli sayın, xi-kvadratla yoxlayın və genin populyasiyada taleyini görün."
+msgstr "Cross peas, count the offspring, check with chi-squared and see a gene's fate in a population."
+
+msgctxt "labs.science_room"
+msgid "Nümunəni qırılana qədər dartın, gərginlik əyrisindən axma həddini və möhkəmliyi oxuyun."
+msgstr "Pull a specimen until it breaks and read the yield point and strength from the stress curve."
+
+msgctxt "labs.science_room"
+msgid "Otağın planını qurun, mebeli yerləşdirin, keçidləri və işığı ölçün, nəticəyə üçölçülü baxın."
+msgstr "Draw the room plan, place furniture, measure passages and light, and view the result in 3D."
+
+msgctxt "labs.science_room"
+msgid "Oynaqların bucağını idarə edin, düz və tərs kinematika ilə detalı götürüb yerinə qoyun."
+msgstr "Control the joint angles and use forward and inverse kinematics to pick up a part and put it in place."
+
+msgctxt "labs.science_room"
+msgid "Perspektiva masası"
+msgstr "Perspective table"
+
+msgctxt "labs.science_room"
+msgid "Plakat və tipoqrafika"
+msgstr "Poster and typography"
+
+msgctxt "labs.science_room"
+msgid "Qalvanik element"
+msgstr "Galvanic cell"
+
+msgctxt "labs.science_room"
+msgid "Qərarı seçin."
+msgstr "Choose a decision."
+
+msgctxt "labs.science_room"
+msgid "RLC dövrə və ossiloqraf"
+msgstr "RLC circuit and oscilloscope"
+
+msgctxt "labs.science_room"
+msgid "Reaksiyanın sürəti"
+msgstr "Reaction rate"
+
+msgctxt "labs.science_room"
+msgid "Robot əl"
+msgstr "Robot arm"
+
+msgctxt "labs.science_room"
+msgid "Robototexnika otağı"
+msgstr "Robotics room"
+
+msgctxt "labs.science_room"
+msgid "Robototexnika otağına daxil oldunuz"
+msgstr "You entered the robotics room"
+
+msgctxt "labs.science_room"
+msgid "Robototexnika"
+msgstr "Robotics"
+
+msgctxt "labs.science_room"
+msgid "Rəng laboratoriyası"
+msgstr "Colour laboratory"
+
+msgctxt "labs.science_room"
+msgid "Rəngləri işıqla və boya ilə qarışdırın, harmoniya qurun, mətnin fonda oxunmasını ölçün."
+msgstr "Mix colours with light and with paint, build a harmony and measure how readable text is on its background."
+
+msgctxt "labs.science_room"
+msgid "Sarğacı, kondensatoru və rezistoru qoşun, rezonansı ossiloqrafda tutun və süzgəc qurun."
+msgstr "Connect a coil, a capacitor and a resistor, catch the resonance on the oscilloscope and build a filter."
+
+msgctxt "labs.science_room"
+msgid "Sərgi zallarında gəzin, əsərlərə yaxından baxın, öz işinizi sərgiyə göndərin və ya öz zalınızı qurun."
+msgstr "Walk through exhibition halls, look at works up close, submit your own work or build your own hall."
+
+msgctxt "labs.science_room"
+msgid "Sərgi zalı yaratmaq icazəniz yoxdur."
+msgstr "You do not have permission to create an exhibition hall."
+
+msgctxt "labs.science_room"
+msgid "Sərginin adını yazın."
+msgstr "Enter the exhibition title."
+
+msgctxt "labs.science_room"
+msgid "Sərgiyə yeni əsər göndərildi"
+msgstr "A new work was submitted to the exhibition"
+
+msgctxt "labs.science_room"
+msgid "Temperaturu, qatılığı və katalizatoru dəyişin, zərrəciklərin toqquşmasını sayın, aktivləşmə enerjisini tapın."
+msgstr "Change temperature, concentration and catalyst, count particle collisions and find the activation energy."
+
+msgctxt "labs.science_room"
+msgid "Tibb və genetika otağı"
+msgstr "Medicine and genetics room"
+
+msgctxt "labs.science_room"
+msgid "Tibb və genetika otağına daxil oldunuz"
+msgstr "You entered the medicine and genetics room"
+
+msgctxt "labs.science_room"
+msgid "Tibb"
+msgstr "Medicine"
+
+msgctxt "labs.science_room"
+msgid "Tirin əyilməsi"
+msgstr "Beam bending"
+
+msgctxt "labs.science_room"
+msgid "Virtual sərgi zalı, rəng, perspektiva, interyer və naxış"
+msgstr "Virtual exhibition hall, colour, perspective, interior and pattern"
+
+msgctxt "labs.science_room"
+msgid "Virtual sərgi"
+msgstr "Virtual exhibition"
+
+msgctxt "labs.science_room"
+msgid "Video üçün YouTube və ya Vimeo keçidi yazın."
+msgstr "Enter a YouTube or Vimeo link for the video."
+
+msgctxt "labs.science_room"
+msgid "Yerin iqlim balansı"
+msgstr "Earth's climate balance"
+
+msgctxt "labs.science_room"
+msgid "Yoxlanılmamış əsəriniz çoxdur. Əvvəlkilərin cavabını gözləyin."
+msgstr "You have too many works awaiting review. Wait for a reply to the earlier ones."
+
+msgctxt "labs.science_room"
+msgid "Yükü tirin üstündə gəzdirin, əyici moment diaqramını oxuyun və düzgün en kəsiyi seçin."
+msgstr "Move the load along the beam, read the bending moment diagram and choose the right cross-section."
+
+msgctxt "labs.science_room"
+msgid "Zalda yer yoxdur: bir zala ən çox 80 əsər yerləşir."
+msgstr "The hall is full: one hall holds at most 80 works."
+
+msgctxt "labs.science_room"
+msgid "Çayın özünü təmizləməsi"
+msgstr "A river cleans itself"
+
+msgctxt "labs.science_room"
+msgid "Çirkab suyu çaya axıdın, oksigenin düşdüyü yeri tapın və balıqları xilas edin."
+msgstr "Release wastewater into the river, find where oxygen drops and save the fish."
+
+msgctxt "labs.science_room"
+msgid "Çox zal yaratmısınız. Əvvəl lazım olmayanı arxivləyin."
+msgstr "You have created too many halls. Archive the ones you do not need first."
+
+msgctxt "labs.science_room"
+msgid "Üfüqü və birləşmə nöqtələrini sürüşdürün, küçəni və otağı düzgün dərinliklə qurun."
+msgstr "Drag the horizon and the vanishing points, and build a street and a room with correct depth."
+
+msgctxt "labs.science_room"
+msgid "Ürək və EKQ"
+msgstr "Heart and ECG"
+
+msgctxt "labs.science_room"
+msgid "Ürəyin işi, irsiyyət və bakteriyalar"
+msgstr "The working heart, heredity and bacteria"
+
+msgctxt "labs.science_room"
+msgid "Ürəyin işini EKQ və təzyiqlə birgə izləyin, ritm pozuntusunu tanıyın, klapanın səsini dinləyin."
+msgstr "Follow the heart together with ECG and pressure, recognise arrhythmia and listen to the valves."
+
+msgctxt "labs.science_room"
+msgid "İli düzgün yazın."
+msgstr "Enter a valid year."
+
+msgctxt "labs.science_room"
+msgid "İnteryer planlayıcı"
+msgstr "Interior planner"
+
+msgctxt "labs.science_room"
+msgid "İrsiyyət: Mendeldən populyasiyaya"
+msgstr "Heredity: from Mendel to populations"
+
+msgctxt "labs.science_room"
+msgid "İstənilən paylanmadan seçmə götürün, ortalamaların zəng əyrisinə yığılmasını və etibarlılıq intervalını görün."
+msgstr "Sample from any distribution, and watch the means gather into a bell curve and form a confidence interval."
+
+msgctxt "labs.science_room"
+msgid "Şrift, tor və boşluqla plakat yığın, oxunaqlığı yoxlayın və hazır işi şəkil kimi saxlayın."
+msgstr "Compose a poster with type, grid and white space, check readability and save the finished work as an image."
+
+msgctxt "labs.science_room"
+msgid "Şəkil JPG, PNG və ya WEBP formatında olmalıdır."
+msgstr "The image must be in JPG, PNG or WEBP format."
+
+msgctxt "labs.science_room"
+msgid "Şəkil seçin."
+msgstr "Choose an image."
+
+msgctxt "labs.science_room"
+msgid "Şəkil çox kiçikdir: hər tərəfi ən azı 200 piksel olmalıdır."
+msgstr "The image is too small: each side must be at least 200 pixels."
+
+msgctxt "labs.science_room"
+msgid "Şəklin həcmi %(mb)s MB-dan çox olmamalıdır."
+msgstr "The image must not be larger than %(mb)s MB."
+
+msgctxt "labs.science_room"
+msgid "Şəklin ölçüsü çox böyükdür."
+msgstr "The image dimensions are too large."
+
+msgctxt "labs.science_room"
+msgid "Əsərin adını yazın."
+msgstr "Enter the title of the work."
+
+msgctxt "labs.science_room"
+msgid "Əsərin eni 10–400 sm arasında olmalıdır."
+msgstr "The width of the work must be between 10 and 400 cm."
+
+msgctxt "labs.science_room"
+msgid "Əsəriniz sərgidədir"
+msgstr "Your work is on display"
+
+msgctxt "labs.science_room"
+msgid "Əsəriniz sərgiyə qəbul olunmadı"
+msgstr "Your work was not accepted for the exhibition"
+
+msgctxt "organizations.permission.label"
+msgid "Virtual sərgi zalı yaratmaq və əsərləri təsdiqləmək (öz əhatəsində)"
+msgstr "Create virtual exhibition halls and approve works (within own scope)"
+
+msgctxt "labs.science_room"
+msgid "Memarlıq"
+msgstr "Architecture"
+
+msgctxt "labs.science_room"
+msgid "Memarlıq otağı"
+msgstr "Architecture room"
+
+msgctxt "labs.science_room"
+msgid "Memarlıq otağına daxil oldunuz"
+msgstr "You entered the architecture room"
+
+msgctxt "labs.science_room"
+msgid "Günəş, tağ, plan, zəlzələ və zalın səsi"
+msgstr "Sun, arch, plan, earthquake and hall sound"
+
+msgctxt "labs.science_room"
+msgid "Günəş və kölgə"
+msgstr "Sun and shadow"
+
+msgctxt "labs.science_room"
+msgid "Tağ və günbəz"
+msgstr "Arch and dome"
+
+msgctxt "labs.science_room"
+msgid "Mənzil planı"
+msgstr "Apartment plan"
+
+msgctxt "labs.science_room"
+msgid "Zəlzələ və bina"
+msgstr "Earthquake and building"
+
+msgctxt "labs.science_room"
+msgid "Zalın akustikası"
+msgstr "Hall acoustics"
+
+msgctxt "labs.science_room"
+msgid "Divarın istiliyi"
+msgstr "Heat through a wall"
+
+msgctxt "labs.science_room"
+msgid "Binanı döndərin, ili və saatı dəyişin; kölgənin həyətə nə vaxt düşdüyünü və otağa neçə saat günəş girdiyini tapın."
+msgstr "Turn the building, change the date and the hour; find when the shadow falls on the courtyard and how many hours of sun a room gets."
+
+msgctxt "labs.science_room"
+msgid "Zənciri asın, tərsinə çevirib tağa çevirin; daş hörgünün niyə dayandığını və nə vaxt uçduğunu görün."
+msgstr "Hang a chain and flip it into an arch; see why masonry stands and when it falls."
+
+msgctxt "labs.science_room"
+msgid "Divarları çəkin, qapı və pəncərə qoyun; sahə, işıq, keçid və təhlükəsizlik normalarını eyni planda ödəyin."
+msgstr "Draw walls, place doors and windows; meet the area, light, passage and safety norms in one plan."
+
+msgctxt "labs.science_room"
+msgid "Bina yığın, yeri silkələyin, rezonansı tutun; dayaq, sönümləyici və kütlə ilə onu xilas edin."
+msgstr "Build a tower, shake the ground and catch the resonance; save it with bracing, dampers and a tuned mass."
+
+msgctxt "labs.science_room"
+msgid "Səsi buraxın, əksləri izləyin; divar materialını seçib zalı konsertə və mühazirəyə uyğunlaşdırın."
+msgstr "Release a sound and follow the reflections; choose wall materials to suit the hall for concerts and lectures."
+
+msgctxt "labs.science_room"
+msgid "Divarı qat-qat yığın; istilik itkisini, səthin temperaturunu və şehin harada düşdüyünü ölçün."
+msgstr "Build the wall layer by layer; measure heat loss, surface temperature and where dew forms."
+
+msgctxt "labs.science_room"
+msgid "Detektiv"
+msgstr "Detective"
+
+msgctxt "labs.science_room"
+msgid "Detektiv otağı"
+msgstr "Detective room"
+
+msgctxt "labs.science_room"
+msgid "Detektiv otağına daxil oldunuz"
+msgstr "You entered the detective room"
+
+msgctxt "labs.science_room"
+msgid "Gizli izlər, dəlillər, saxta sənəd və kilidli otaq"
+msgstr "Hidden traces, evidence, a forged document and a locked room"
+
+msgctxt "labs.science_room"
+msgid "Muzeydə oğurluq"
+msgstr "Theft at the museum"
+
+msgctxt "labs.science_room"
+msgid "Barmaq izi"
+msgstr "Fingerprint"
+
+msgctxt "labs.science_room"
+msgid "Saxta sənəd"
+msgstr "Forged document"
+
+msgctxt "labs.science_room"
+msgid "İzlər danışır"
+msgstr "Tracks tell the story"
+
+msgctxt "labs.science_room"
+msgid "Alibi və vaxt xətti"
+msgstr "Alibi and timeline"
+
+msgctxt "labs.science_room"
+msgid "Kilidli otaq"
+msgstr "Locked room"
+
+msgctxt "labs.science_room"
+msgid "Qaranlıq zalda fənər və UB lampa ilə gizli izləri tapın, dəlilləri birləşdirib əsərin kim tərəfindən götürüldüyünü sübut edin."
+msgstr "Find hidden traces in a dark hall with a torch and a UV lamp, link the evidence and prove who took the work."
+
+msgctxt "labs.science_room"
+msgid "İzi toz ilə üzə çıxarın, xətlərin naxışını və ayrılma nöqtələrini işarələyin, şübhəlilərin izləri ilə müqayisə edin."
+msgstr "Bring out a print with powder, mark the ridge pattern and branching points, and compare it with the suspects' prints."
+
+msgctxt "labs.science_room"
+msgid "Mürəkkəbi rənglərə ayırın, kağıza UB və yandan işıq salın, silinmiş yazını oxuyub saxtanı tapın."
+msgstr "Separate ink into colours, light the paper with UV and from the side, read the erased text and find the forgery."
+
+msgctxt "labs.science_room"
+msgid "Ayaq və təkər izlərini ölçün; boyu, sürəti və əyləc yolunu hesablayıb hadisənin ardıcıllığını qurun."
+msgstr "Measure shoe and tyre tracks; work out height, speed and braking distance and rebuild the order of events."
+
+msgctxt "labs.science_room"
+msgid "Kamera, bilet və telefon qeydlərini vaxt xəttinə düzün; ifadələrdəki ziddiyyəti tapıb kimin yalan dediyini göstərin."
+msgstr "Place camera, ticket and phone records on a timeline; find the contradiction and show who is lying."
+
+msgctxt "labs.science_room"
+msgid "Otaqdakı əşyaları araşdırın; işıq, ağırlıq, su və maqnit tapmacalarını həll edib qapının şifrəsini tapın."
+msgstr "Explore the objects in the room; solve puzzles with light, weight, water and a magnet to find the door code."
+
+msgctxt "labs.science_room"
+msgid "Tarix"
+msgstr "History"
+
+msgctxt "labs.science_room"
+msgid "Tarix və siyasət otağı"
+msgstr "History and politics room"
+
+msgctxt "labs.science_room"
+msgid "Tarix və siyasət otağına daxil oldunuz"
+msgstr "You entered the history and politics room"
+
+msgctxt "labs.science_room"
+msgid "Qazıntı, danışıqlar masası və seçki sistemləri"
+msgstr "Excavation, negotiation table and electoral systems"
+
+msgctxt "labs.science_room"
+msgid "Qazıntı və yaş"
+msgstr "Excavation and age"
+
+msgctxt "labs.science_room"
+msgid "Təbəqələri fırça ilə açın, tapıntıları xəritəyə yazın və karbon-14 ilə yaşını hesablayıb hadisələri sıraya düzün."
+msgstr "Open the layers with a brush, map the finds, compute their age with carbon-14 and put events in order."
+
+msgctxt "labs.science_room"
+msgid "Danışıqlar masası"
+msgstr "Negotiation table"
+
+msgctxt "labs.science_room"
+msgid "İki ölkənin maraqlarını öyrənin, güzəştləri tərəziyə qoyun və hər iki tərəfin imzalayacağı sazişi tapın."
+msgstr "Learn what two countries want, weigh concessions and find an agreement both sides will sign."
+
+msgctxt "labs.science_room"
+msgid "Seçki sistemləri"
+msgstr "Electoral systems"
+
+msgctxt "labs.science_room"
+msgid "Eyni səsləri müxtəlif qaydalarla sayın, dairələrin sərhədini çəkin və qalibin niyə dəyişdiyini görün."
+msgstr "Count the same votes under different rules, draw district borders and see why the winner changes."
+
+msgctxt "labs.science_room"
+msgid "Turizm"
+msgstr "Tourism"
+
+msgctxt "labs.science_room"
+msgid "Turizm və coğrafiya otağı"
+msgstr "Tourism and geography room"
+
+msgctxt "labs.science_room"
+msgid "Turizm və coğrafiya otağına daxil oldunuz"
+msgstr "You entered the tourism and geography room"
+
+msgctxt "labs.science_room"
+msgid "İpək Yolu marşrutu, otel idarəsi və xəritə"
+msgstr "Silk Road route, hotel management and maps"
+
+msgctxt "labs.science_room"
+msgid "İpək Yolu marşrutu"
+msgstr "Silk Road route"
+
+msgctxt "labs.science_room"
+msgid "Azərbaycan xəritəsində turun yolunu qurun; vaxtı, xərci və yorğunluğu tarazlayıb ən yaxşı marşrutu tapın."
+msgstr "Build a tour on the map of Azerbaijan; balance time, cost and fatigue to find the best route."
+
+msgctxt "labs.science_room"
+msgid "Otel müdiri"
+msgstr "Hotel manager"
+
+msgctxt "labs.science_room"
+msgid "Otağın qiymətini gündən-günə idarə edin, ləğvləri nəzərə alın və mövsümü ən yaxşı gəlirlə bağlayın."
+msgstr "Manage the room price day by day, allow for cancellations and close the season with the best revenue."
+
+msgctxt "labs.science_room"
+msgid "Xəritə və relyef"
+msgstr "Map and relief"
+
+msgctxt "labs.science_room"
+msgid "Relyefi əllə yoğurun, horizontalları oxuyun, yolun mailliyini ölçün və yastı xəritənin nəyi təhrif etdiyini görün."
+msgstr "Shape the relief by hand, read contour lines, measure a road's slope and see what a flat map distorts."
+
+msgctxt "labs.science_room"
+msgid "Zaman xəritəsi"
+msgstr "Map of time"
+
+msgctxt "labs.science_room"
+msgid "İlləri sürüşdürün, dövlətlərin sərhədi necə dəyişir görün; ərazinin üstünə basıb hökmdarı, paytaxtı və hadisələri oxuyun."
+msgstr "Move through the years and watch state borders change; click a territory to read about its ruler, capital and events."
+
+msgctxt "labs.science_room"
+msgid "Kompas və azimut"
+msgstr "Compass and bearing"
+
+msgctxt "labs.science_room"
+msgid "Kompası tutub istiqaməti ölçün, iki azimutla yerinizi tapın və maqnit meylini nəzərə alıb gizli nöqtəyə çatın."
+msgstr "Take bearings with a compass, find your position from two of them, allow for magnetic declination and reach a hidden point."
+
+msgctxt "labs.science_room"
+msgid "Qlobus və dünya"
+msgstr "Globe and world"
+
+msgctxt "labs.science_room"
+msgid "Qlobusu fırladın, koordinatla yer tapın, iki şəhər arasında ən qısa yolu çəkin və saat qurşaqlarını hesablayın."
+msgstr "Spin the globe, find places by coordinates, draw the shortest path between two cities and work out time zones."
+
+msgctxt "labs.science_room"
+msgid "Ehtiyat xətlər: dövrə, STP və qəza sınağı"
+msgstr "Redundant links: loop, STP and failover drill"
+
+msgctxt "labs.science_room"
+msgid "Yayım fırtınasını kabeli çıxarmadan dayandırın, filialın ehtiyat xəttini qurun, sonra əsas xətti kəsib şəbəkənin işlədiyini sübut edin."
+msgstr "Stop a broadcast storm without unplugging the cable, set up the branch backup link, then cut the main one and prove the network still works."
+
+msgctxt "labs.science_room"
+msgid "Təhlükəsizlik insidenti: jurnaldan hesabata"
+msgstr "Security incident: from log to report"
+
+msgctxt "labs.science_room"
+msgid "Gecə serverə kim girib? Jurnalda izi tapın, yolu bağlayın, yad hesabı silin, saytı təmiz nüsxədən bərpa edin və hesabat yazın."
+msgstr "Who got into the server overnight? Find the trace in the log, close the way in, remove the rogue account, restore the site from a clean backup and write a report."
+
+msgctxt "labs.science_room"
+msgid "Ünvan planı: VLSM ilə bölgü"
+msgstr "Address plan: splitting with VLSM"
+
+msgctxt "labs.science_room"
+msgid "Bir ünvan blokunu şəbəkələrə ehtiyaca görə bölün, iki binada qurun və köhnə planı pozmadan yeni kabinetə yer tapın."
+msgstr "Split one address block into networks by need, set them up in two buildings and find room for a new office without disturbing the old plan."
+
+msgctxt "labs.science_room"
+msgid "Adsız iştirakçı"
+msgstr "Unnamed participant"
+
+msgctxt "labs.science_room"
+msgid "Ləqəb 3–20 işarə olmalıdır."
+msgstr "A nickname must be 3–20 characters long."
+
+msgctxt "labs.science_room"
+msgid "Ləqəbdə yalnız hərf, rəqəm, boşluq, nöqtə, defis və alt xətt ola bilər."
+msgstr "A nickname may contain only letters, digits, spaces, dots, hyphens and underscores."
+
+msgctxt "labs.science_room"
+msgid "Bu ləqəb rəsmi şəxsi xatırladır. Başqasını seçin."
+msgstr "This nickname looks like an official role. Choose another one."
+
+msgctxt "labs.science_room"
+msgid "Yarışda yalnız tələbələr iştirak edir."
+msgstr "Only students take part in the competition."
+
+msgctxt "labs.science_room"
+msgid "Reytinqdə necə görünmək istədiyinizi seçin."
+msgstr "Choose how you want to appear in the ranking."
+
+msgctxt "labs.science_room"
+msgid "Ləqəbi sıfırlamaq icazəniz yoxdur."
+msgstr "You do not have permission to reset a nickname."
+
+msgctxt "labs.science_room"
+msgid "Bu ləqəb tutulub. Başqasını seçin."
+msgstr "This nickname is taken. Choose another one."
+
+msgctxt "labs.science_room"
+msgid "Belə ləqəb yoxdur."
+msgstr "There is no such nickname."
+
+msgctxt "labs.science_room"
+msgid "Yarışdakı ləqəbiniz silindi"
+msgstr "Your competition nickname was removed"
+
+msgctxt "labs.science_room"
+msgid "Laboratoriya yarışında seçdiyiniz ləqəb uyğun sayılmadı. Yeni ləqəb seçin."
+msgstr "The nickname you chose for the lab competition was found unsuitable. Please choose a new one."
+
+msgctxt "labs.science_room"
+msgid "Viktorinada yalnız tələbələr iştirak edir."
+msgstr "Only students take part in the quiz."
+
+msgctxt "labs.science_room"
+msgid "Viktorina başlanmayıb."
+msgstr "The quiz has not been started."
+
+msgctxt "labs.science_room"
+msgid "Bu suala artıq cavab vermisiniz."
+msgstr "You have already answered this question."
+
+msgctxt "labs.science_room"
+msgid "Variantlardan birini seçin."
+msgstr "Choose one of the options."
+
+msgctxt "labs.science_room"
+msgid "Laboratoriya yarışı"
+msgstr "Lab competition"
+
+msgctxt "labs.science_room"
+msgid "Bu, oyundur: xallar qiymətə və davamiyyətə təsir etmir."
+msgstr "This is a game: points do not affect grades or attendance."
+
+msgctxt "labs.science_room"
+msgid "Bağla"
+msgstr "Close"
+
+msgctxt "labs.science_room"
+msgid "Məlumat yüklənmədi. Bir az sonra yenidən yoxlayın."
+msgstr "The data did not load. Try again in a moment."
+
+msgctxt "labs.science_room"
+msgid "Yenidən yoxla"
+msgstr "Try again"
+
+msgctxt "labs.science_room"
+msgid "Yüklənir…"
+msgstr "Loading…"
+
+msgctxt "labs.science_room"
+msgid "{n} xal"
+msgstr "{n} points"
+
+msgctxt "labs.science_room"
+msgid "Reytinq"
+msgstr "Ranking"
+
+msgctxt "labs.science_room"
+msgid "Viktorina"
+msgstr "Quiz"
+
+msgctxt "labs.science_room"
+msgid "Statistikam"
+msgstr "My statistics"
+
+msgctxt "labs.science_room"
+msgid "İlk tapanlar"
+msgstr "First finders"
+
+msgctxt "labs.science_room"
+msgid "Yekunlar"
+msgstr "Totals"
+
+msgctxt "labs.science_room"
+msgid "Xalım"
+msgstr "My points"
+
+msgctxt "labs.science_room"
+msgid "Bu həftə: {n} xal"
+msgstr "This week: {n} points"
+
+msgctxt "labs.science_room"
+msgid "yeriniz: {n}"
+msgstr "your place: {n}"
+
+msgctxt "labs.science_room"
+msgid "İlk tapşırığı bitirin — 10 xal sizindir."
+msgstr "Finish your first task and get 10 points."
+
+msgctxt "labs.science_room"
+msgid "Günün viktorinası"
+msgstr "Quiz of the day"
+
+msgctxt "labs.science_room"
+msgid "10 sual, 100 xala qədər"
+msgstr "10 questions, up to 100 points"
+
+msgctxt "labs.science_room"
+msgid "{done}/{total} suala cavab vermisiniz"
+msgstr "You answered {done} of {total}"
+
+msgctxt "labs.science_room"
+msgid "{correct}/{total} düzgün, {points} xal"
+msgstr "{correct}/{total} correct, {points} points"
+
+msgctxt "labs.science_room"
+msgid "Başla"
+msgstr "Start"
+
+msgctxt "labs.science_room"
+msgid "Cavablara bax"
+msgstr "View answers"
+
+msgctxt "labs.science_room"
+msgid "Həftənin liderləri"
+msgstr "Leaders of the week"
+
+msgctxt "labs.science_room"
+msgid "Bu həftə hələ heç kim yoxdur. Birinci siz olun."
+msgstr "No one is here yet this week. Be the first."
+
+msgctxt "labs.science_room"
+msgid "Dövr"
+msgstr "Period"
+
+msgctxt "labs.science_room"
+msgid "Bu həftə"
+msgstr "This week"
+
+msgctxt "labs.science_room"
+msgid "Bu ay"
+msgstr "This month"
+
+msgctxt "labs.science_room"
+msgid "Bütün dövr"
+msgstr "All time"
+
+msgctxt "labs.science_room"
+msgid "Kimlər arasında"
+msgstr "Among whom"
+
+msgctxt "labs.science_room"
+msgid "Universitet"
+msgstr "University"
+
+msgctxt "labs.science_room"
+msgid "Fakültəm"
+msgstr "My faculty"
+
+msgctxt "labs.science_room"
+msgid "Qrupum"
+msgstr "My group"
+
+msgctxt "labs.science_room"
+msgid "Otaq"
+msgstr "Room"
+
+msgctxt "labs.science_room"
+msgid "Bütün otaqlar"
+msgstr "All rooms"
+
+msgctxt "labs.science_room"
+msgid "Yer"
+msgstr "Place"
+
+msgctxt "labs.science_room"
+msgid "Tələbə"
+msgstr "Student"
+
+msgctxt "labs.science_room"
+msgid "Xal"
+msgstr "Points"
+
+msgctxt "labs.science_room"
+msgid "Siz"
+msgstr "You"
+
+msgctxt "labs.science_room"
+msgid "{n} yer irəli"
+msgstr "Up {n}"
+
+msgctxt "labs.science_room"
+msgid "{n} yer geri"
+msgstr "Down {n}"
+
+msgctxt "labs.science_room"
+msgid "Burada hələ heç kim yoxdur."
+msgstr "No one is here yet."
+
+msgctxt "labs.science_room"
+msgid "İştirakçı: {n}"
+msgstr "Participants: {n}"
+
+msgctxt "labs.science_room"
+msgid "Növbəti yerə {n} xal qalıb"
+msgstr "{n} points to the next place"
+
+msgctxt "labs.science_room"
+msgid "Hazırda birincisiniz"
+msgstr "You are currently first"
+
+msgctxt "labs.science_room"
+msgid "Bu bölmədə hələ xalınız yoxdur"
+msgstr "You have no points here yet"
+
+msgctxt "labs.science_room"
+msgid "Siyahıda görünmürsünüz"
+msgstr "You are not shown in the list"
+
+msgctxt "labs.science_room"
+msgid "Qoşulsanız, yeriniz: {n}"
+msgstr "If you join, your place: {n}"
+
+msgctxt "labs.science_room"
+msgid "Ləqəbi sil"
+msgstr "Remove nickname"
+
+msgctxt "labs.science_room"
+msgid "Silinsin?"
+msgstr "Remove it?"
+
+msgctxt "labs.science_room"
+msgid "Yarışa qoşul"
+msgstr "Join the competition"
+
+msgctxt "labs.science_room"
+msgid "Qoşulsanız, seçdiyiniz ad, qrupunuz və xalınız universitetdə laboratoriyaya daxil olan hər kəsə görünür. İstədiyiniz vaxt çıxa bilərsiniz."
+msgstr "If you join, the name you choose, your group and your points are visible to everyone at the university who opens the lab. You can leave at any time."
+
+msgctxt "labs.science_room"
+msgid "Necə görünmək istəyirsiniz?"
+msgstr "How do you want to appear?"
+
+msgctxt "labs.science_room"
+msgid "Adımla"
+msgstr "By name"
+
+msgctxt "labs.science_room"
+msgid "Ləqəblə"
+msgstr "By nickname"
+
+msgctxt "labs.science_room"
+msgid "Ləqəb"
+msgstr "Nickname"
+
+msgctxt "labs.science_room"
+msgid "3–20 işarə: hərf, rəqəm, boşluq. Qrupunuz yenə görünür."
+msgstr "3–20 characters: letters, digits, spaces. Your group is still shown."
+
+msgctxt "labs.science_room"
+msgid "Yadda saxla"
+msgstr "Save"
+
+msgctxt "labs.science_room"
+msgid "Görünüşü dəyiş"
+msgstr "Change appearance"
+
+msgctxt "labs.science_room"
+msgid "Yarışdan çıx"
+msgstr "Leave the competition"
+
+msgctxt "labs.science_room"
+msgid "Adınız siyahılardan silinsin?"
+msgstr "Remove your name from the lists?"
+
+msgctxt "labs.science_room"
+msgid "Yarışa qoşuldunuz"
+msgstr "You joined the competition"
+
+msgctxt "labs.science_room"
+msgid "Yarışdan çıxdınız. Xallarınız qalır."
+msgstr "You left the competition. Your points are kept."
+
+msgctxt "labs.science_room"
+msgid "Ləğv et"
+msgstr "Cancel"
+
+msgctxt "labs.science_room"
+msgid "Hər suala bir cavab, gündə bir cəhd. Düzgün cavab 6 xaldır, tez cavab 10-a qədər artırır."
+msgstr "One answer per question, one attempt a day. A correct answer is 6 points, a quick one up to 10."
+
+msgctxt "labs.science_room"
+msgid "Sual {n}/{total}"
+msgstr "Question {n}/{total}"
+
+msgctxt "labs.science_room"
+msgid "Tez cavab: +{n}"
+msgstr "Quick answer: +{n}"
+
+msgctxt "labs.science_room"
+msgid "Tələsməyin, düzgün cavab yenə 6 xaldır"
+msgstr "Take your time, a correct answer is still 6 points"
+
+msgctxt "labs.science_room"
+msgid "Düzgündür"
+msgstr "Correct"
+
+msgctxt "labs.science_room"
+msgid "Düzgün deyil"
+msgstr "Incorrect"
+
+msgctxt "labs.science_room"
+msgid "Düzgün cavab"
+msgstr "Correct answer"
+
+msgctxt "labs.science_room"
+msgid "Sizin cavabınız"
+msgstr "Your answer"
+
+msgctxt "labs.science_room"
+msgid "Növbəti sual"
+msgstr "Next question"
+
+msgctxt "labs.science_room"
+msgid "Nəticəyə bax"
+msgstr "See the result"
+
+msgctxt "labs.science_room"
+msgid "Yeni suallar sabah açılır."
+msgstr "New questions open tomorrow."
+
+msgctxt "labs.science_room"
+msgid "Klaviatura ilə: 1–4"
+msgstr "Keyboard: 1–4"
+
+msgctxt "labs.science_room"
+msgid "Son 28 günün xalları"
+msgstr "Points over the last 28 days"
+
+msgctxt "labs.science_room"
+msgid "Ardıcıl gün"
+msgstr "Days in a row"
+
+msgctxt "labs.science_room"
+msgid "ən uzun: {n}"
+msgstr "longest: {n}"
+
+msgctxt "labs.science_room"
+msgid "Bitmiş təcrübə"
+msgstr "Finished labs"
+
+msgctxt "labs.science_room"
+msgid "tapşırıq: {n}"
+msgstr "tasks: {n}"
+
+msgctxt "labs.science_room"
+msgid "Viktorina dəqiqliyi"
+msgstr "Quiz accuracy"
+
+msgctxt "labs.science_room"
+msgid "viktorina: {n}"
+msgstr "quizzes: {n}"
+
+msgctxt "labs.science_room"
+msgid "Ümumi xal"
+msgstr "Total points"
+
+msgctxt "labs.science_room"
+msgid "Otaqlar üzrə"
+msgstr "By room"
+
+msgctxt "labs.science_room"
+msgid "Nişanlar"
+msgstr "Badges"
+
+msgctxt "labs.science_room"
+msgid "qazanılıb"
+msgstr "earned"
+
+msgctxt "labs.science_room"
+msgid "İlk addım: bir tapşırıq"
+msgstr "First step: one task"
+
+msgctxt "labs.science_room"
+msgid "İlk təcrübə bitdi"
+msgstr "First lab finished"
+
+msgctxt "labs.science_room"
+msgid "On təcrübə"
+msgstr "Ten labs"
+
+msgctxt "labs.science_room"
+msgid "Beş otaqda tapşırıq"
+msgstr "Tasks in five rooms"
+
+msgctxt "labs.science_room"
+msgid "Bütöv bir otaq"
+msgstr "A whole room"
+
+msgctxt "labs.science_room"
+msgid "Birinci tapan"
+msgstr "First finder"
+
+msgctxt "labs.science_room"
+msgid "Beş dəfə ilk üçlükdə"
+msgstr "Five times in the top three"
+
+msgctxt "labs.science_room"
+msgid "Yeddi gün ardıcıl"
+msgstr "Seven days in a row"
+
+msgctxt "labs.science_room"
+msgid "On viktorina"
+msgstr "Ten quizzes"
+
+msgctxt "labs.science_room"
+msgid "Səhvsiz viktorina"
+msgstr "Perfect quiz"
+
+msgctxt "labs.science_room"
+msgid "Üç CTF bölməsi"
+msgstr "Three CTF sections"
+
+msgctxt "labs.science_room"
+msgid "Min xal"
+msgstr "A thousand points"
+
+msgctxt "labs.science_room"
+msgid "Təcrübəni ilk bitirən üç tələbəyə əlavə xal: +50, +30, +20. Həddən artıq tez bitirilən iş sayılmır."
+msgstr "The first three students to finish a lab get extra points: +50, +30, +20. Work finished implausibly fast does not count."
+
+msgctxt "labs.science_room"
+msgid "Hələ heç bir təcrübədə ilk tapan yoxdur."
+msgstr "No lab has a first finder yet."
+
+msgctxt "labs.science_room"
+msgid "İlk üç yer hələ boşdur: birinciyə +50 xal"
+msgstr "The top three places are still free: +50 points for the first"
+
+msgctxt "labs.science_room"
+msgid "boş yer: {n}"
+msgstr "places left: {n}"
+
+msgctxt "labs.science_room"
+msgid "yerlər tutulub, adlar gizlidir"
+msgstr "places are taken, names are hidden"
+
+msgctxt "labs.science_room"
+msgid "Xal toplayan"
+msgstr "Collecting points"
+
+msgctxt "labs.science_room"
+msgid "Reytinqə qoşulan"
+msgstr "Joined the ranking"
+
+msgctxt "labs.science_room"
+msgid "Son 7 gündə aktiv"
+msgstr "Active in the last 7 days"
+
+msgctxt "labs.science_room"
+msgid "Son 7 gündə viktorina"
+msgstr "Quizzes in the last 7 days"
+
+msgctxt "labs.science_room"
+msgid "Ən çox işlənən təcrübələr"
+msgstr "Most used labs"
+
+msgctxt "labs.science_room"
+msgid "Təcrübə"
+msgstr "Lab"
+
+msgctxt "labs.science_room"
+msgid "Bitirib"
+msgstr "Finished"
+
+msgctxt "labs.science_room"
+msgid "Yalnız saylar göstərilir, ad yoxdur."
+msgstr "Only counts are shown, no names."
+
+msgctxt "labs.science_room"
+msgid "+{n} xal"
+msgstr "+{n} points"
+
+msgctxt "labs.science_room"
+msgid "Təcrübə tam bitdi"
+msgstr "Lab fully completed"
+
+msgctxt "labs.science_room"
+msgid "Bu təcrübəni universitetdə birinci siz bitirdiniz"
+msgstr "You are the first at the university to finish this lab"
+
+msgctxt "labs.science_room"
+msgid "Bu təcrübəni ikinci bitirən sizsiniz"
+msgstr "You are the second to finish this lab"
+
+msgctxt "labs.science_room"
+msgid "Bu təcrübəni üçüncü bitirən sizsiniz"
+msgstr "You are the third to finish this lab"
+
+msgctxt "labs.science_room"
+msgid "Şəxsi statistika yalnız tələbələrdədir."
+msgstr "Personal statistics are only for students."
+
+msgctxt "labs.science_room"
+msgid "Bu yekunlara baxmaq icazəniz yoxdur."
+msgstr "You do not have permission to view these totals."
+
+msgctxt "labs.science_room"
+msgid "Yarış hazırda söndürülüb."
+msgstr "The competition is currently switched off."
+
+msgctxt "labs.science_room"
+msgid "Yarış üçün universitet seçilməyib."
+msgstr "No university is selected for the competition."
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriyada tələbə yarışı"
+msgstr "Student competition in the lab"
+
+msgctxt "core.runtime_settings"
+msgid "Tapşırıqlara xal, «Günün viktorinası» və reytinq. Bu, oyundur, qiymətə təsir etmir. Söndürüləndə yarış heç kimdə görünmür və xal yazılmır; təcrübələr əvvəlki kimi işləyir, yığılmış xallar qalır."
+msgstr "Points for tasks, the quiz of the day and a ranking. It is a game and does not affect grades. When switched off, nobody sees the competition and no points are recorded; the labs work as before and collected points are kept."
+
+msgctxt "labs.science_room"
+msgid "Ehtiyat nüsxə: 3-2-1 qaydası və bərpa təlimi"
+msgstr "Backup: the 3-2-1 rule and a restore drill"
+
+msgctxt "labs.science_room"
+msgid "Xarab diski dəyişin, pozulmuş faylı qaytarın, arxivi iki ayrı yerə köçürün və bərpanı sınaqdan keçirin."
+msgstr "Replace the failed disk, bring back a damaged file, copy the archive to two separate places and test the restore."

@@ -37,7 +37,7 @@ export function createShelf(ui, container) {
     const search = h("input", {class: "itl-input", type: "search", placeholder: "Avadanlıq axtar…", "aria-label": "Avadanlıq axtar", autocomplete: "off",
         onInput: ev => { query = ev.target.value.trim().toLocaleLowerCase("az"); renderList(); }});
     container.append(
-        h("header", {class: "itl-pane-head"}, glyph("grid"), h("h4", {}, "Avadanlıq rəfi"),
+        h("header", {class: "itl-pane-head"}, glyph("grid"), h("h4", {}, "Avadanlıq anbarı"),
             h("button", {type: "button", class: "itl-iconbtn", "aria-label": "Rəfi gizlət", title: "Rəfi gizlət", onClick: () => ui.togglePanel("shelf")}, glyph("prev"))),
         h("div", {class: "itl-shelf-search"}, glyph("search", {size: 14}), search),
         h("div", {class: "itl-shelf-scroll"}, listEl, extraEl),
@@ -46,7 +46,7 @@ export function createShelf(ui, container) {
     function item(row) {
         const {spec, left, model} = row;
         const out = left === 0;
-        const badge = left === Infinity ? null : h("span", {class: ["itl-shelf-count", out && "is-out"], title: "Rəfdə qalan say"}, `×${left}`);
+        const badge = left === Infinity ? null : h("span", {class: ["itl-shelf-count", out && "is-out"], title: "Anbarda qalan say"}, `×${left}`);
         const el = h("button", {type: "button", class: ["itl-shelf-item", out && "is-out"], draggable: out ? null : "true", disabled: out ? true : null,
             title: `${spec.title}\n${spec.summary || ""}\n${portSummary(spec)}`, dataset: {model},
             "aria-label": `${spec.title}${left === Infinity ? "" : `, qalıb ${left}`}. Əlavə etmək üçün klikləyin və ya sürükləyin.`,
@@ -86,7 +86,7 @@ export function createShelf(ui, container) {
         }
         const other = rows.filter(r => !CATEGORIES.some(c => c.kinds.includes(r.spec.kind)) && (!query || r.spec.title.toLocaleLowerCase("az").includes(query)));
         if (other.length) { shown += other.length; listEl.append(h("section", {class: "itl-shelf-cat"}, h("h5", {}, "Digər"), h("div", {class: "itl-shelf-grid"}, other.map(item)))); }
-        if (!shown) listEl.append(h("p", {class: "itl-empty"}, rows.length ? "Axtarışa uyğun avadanlıq yoxdur." : "Bu tapşırıqda rəf boşdur — bütün avadanlıq artıq otaqdadır."));
+        if (!shown) listEl.append(h("p", {class: "itl-empty"}, rows.length ? "Axtarışa uyğun avadanlıq yoxdur." : "Bu tapşırıqda anbar boşdur — bütün avadanlıq artıq otaqdadır."));
     }
 
     function renderExtra() {

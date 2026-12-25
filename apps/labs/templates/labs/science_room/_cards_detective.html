@@ -1,0 +1,50 @@
+{% load static i18n %}
+{# «detective» otağının təcrübə kartları (2026-12-25). Yeni kart: <article> blokunu köçürün, data-experiment / data-src dəyişin. #}
+<article class="sr-card" data-subject="detective" data-experiment="det_museum" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/det_museum.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10h52v44H10z"/><path d="M16 16h40v32H16z" stroke-dasharray="4 4"/><path d="M182 10 96 40l-6 12 8 12 90 26z" fill="#f6d77a" fill-opacity=".5" stroke="none"/><path d="M70 50l20-8 6 14-20 8zM70 50 40 62l4 10 32-8" fill="#fff"/><circle cx="142" cy="48" r="12" stroke="#d4573e"/><path d="M137 48c0-8 10-8 10 0m-13 5c0-14 16-14 16 0" stroke="#d4573e"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Detektiv" context "labs.science_room" %}</span><strong>{% translate "Muzeydə oğurluq" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Qaranlıq zalda fənər və UB lampa ilə gizli izləri tapın, dəlilləri birləşdirib əsərin kim tərəfindən götürüldüyünü sübut edin." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="detective" data-experiment="det_prints" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/det_prints.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M64 80c-10-12-14-24-14-36a30 30 0 0 1 60 0c0 14 4 22 8 30M74 80c-10-14-14-24-14-36a20 20 0 0 1 40 0c0 16 4 28 8 36M86 82c-10-14-16-26-16-38a10 10 0 0 1 20 0c0 16 4 28 10 38"/><circle cx="128" cy="44" r="26" stroke="#cf954f" stroke-width="4"/><path d="m148 62 24 24" stroke="#cf954f" stroke-width="7"/><circle cx="100" cy="44" r="4" fill="#d4573e" stroke="none"/><circle cx="80" cy="20" r="4" fill="#d4573e" stroke="none"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Detektiv" context "labs.science_room" %}</span><strong>{% translate "Barmaq izi" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "İzi toz ilə üzə çıxarın, xətlərin naxışını və ayrılma nöqtələrini işarələyin, şübhəlilərin izləri ilə müqayisə edin." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="detective" data-experiment="det_document" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/det_document.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8h66v80H20z" fill="#fff"/><path d="M30 22h44M30 34h36M30 46h42M30 58h22"/><path d="M54 70c8-12 10 8 16-2s8 4 12 0" stroke="#3f6fb5"/><path d="M112 10h22v76h-22zM146 10h22v76h-22z" fill="#fff"/><g stroke="none"><ellipse cx="123" cy="26" rx="7" ry="4" fill="#3f6fb5"/><ellipse cx="123" cy="44" rx="7" ry="4" fill="#d4573e"/><ellipse cx="123" cy="60" rx="7" ry="4" fill="#e3b13c"/><ellipse cx="157" cy="34" rx="7" ry="4" fill="#3f6fb5"/><ellipse cx="157" cy="60" rx="7" ry="4" fill="#e3b13c"/></g></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Detektiv" context "labs.science_room" %}</span><strong>{% translate "Saxta sənəd" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Mürəkkəbi rənglərə ayırın, kağıza UB və yandan işıq salın, silinmiş yazını oxuyub saxtanı tapın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="detective" data-experiment="det_tracks" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/det_tracks.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 74c-8-10-4-24 6-24s12 12 8 24zM22 80h12v8H22zM58 44c-8-10-4-24 6-24s12 12 8 24zM60 50h12v8H60z" fill="currentColor" fill-opacity=".25"/><path d="M92 88 184 28M104 92l84-54" stroke-width="5" stroke-dasharray="7 5"/><path d="M28 94h44m-44-3v6m44-6v6" stroke="#d4573e"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Detektiv" context "labs.science_room" %}</span><strong>{% translate "İzlər danışır" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Ayaq və təkər izlərini ölçün; boyu, sürəti və əyləc yolunu hesablayıb hadisənin ardıcıllığını qurun." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="detective" data-experiment="det_alibi" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/det_alibi.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 58h168M30 52v12m32-12v12m32-12v12m32-12v12m32-12v12"/><path d="M24 14h30v22H24zM78 10h30v22H78zM138 16h30v22h-30z" fill="#fff"/><path d="M39 36 62 56M93 32l1 22M153 38l-26 18" stroke="#d4573e"/><circle cx="96" cy="80" r="10"/><path d="M96 74v6l5 3"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Detektiv" context "labs.science_room" %}</span><strong>{% translate "Alibi və vaxt xətti" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Kamera, bilet və telefon qeydlərini vaxt xəttinə düzün; ifadələrdəki ziddiyyəti tapıb kimin yalan dediyini göstərin." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="detective" data-experiment="det_escape" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/det_escape.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8h56v80H20z" fill="#fff"/><circle cx="64" cy="50" r="4" fill="#cf954f"/><path d="M104 34h64v48h-64z" fill="#fff"/><path d="M118 34V24a18 18 0 0 1 36 0v10"/><path d="M112 50h12v18h-12zm18 0h12v18h-12zm18 0h12v18h-12z"/><path d="M116 56h4m14 6h4m14-6h4" stroke="#d4573e" stroke-width="3"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Detektiv" context "labs.science_room" %}</span><strong>{% translate "Kilidli otaq" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Otaqdakı əşyaları araşdırın; işıq, ağırlıq, su və maqnit tapmacalarını həll edib qapının şifrəsini tapın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

@@ -1,0 +1,153 @@
+// Virtual sərgi zalı: zal formaları (layout.js), gəzinti hərəkəti (motion.js), hazır sərgilər və mətn qaydaları — brauzersiz.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+const {pathToFileURL} = require("node:url");
+
+const DIR = path.join(__dirname, "../../apps/labs/static/labs/science_room/gallery");
+const FILES = fs.readdirSync(DIR).filter(f => f.endsWith(".js"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "gallery-"));
+fs.writeFileSync(path.join(tmp, "package.json"), '{"type":"module"}');
+fs.mkdirSync(path.join(tmp, "gallery"));
+FILES.forEach(f => fs.copyFileSync(path.join(DIR, f), path.join(tmp, "gallery", f)));
+fs.cpSync(path.join(DIR, "../shared"), path.join(tmp, "shared"), {recursive: true});
+const load = file => import(pathToFileURL(path.join(tmp, "gallery", file)).href);
+test.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
+
+const FORM_IDS = ["wave", "vault", "hex"];
+const works = n => Array.from({length: n}, (_, i) => ({width_cm: [90, 30, 400, 160][i % 4], ratio: [0.7, 1.4, 1, 2.6][i % 4]}));
+
+test("yol: uzunluq düzgündür, yan nöqtə orta xəttdən düz lat qədər aralıdır, zal öz üstünə qayıtmır", async () => {
+    const {createPath} = await load("layout.js");
+    for (const form of FORM_IDS) {
+        const p = createPath(160, form);
+        let sum = 0, prev = p.at(0);
+        for (let s = 0.5; s <= 160; s += 0.5) { const q = p.at(s); sum += Math.hypot(q.x - prev.x, q.z - prev.z); assert.ok(q.z < prev.z, form); prev = q; }
+        assert.ok(Math.abs(sum - 160) < 0.2, form);
+        for (const s of [3, 21.7, 58]) {
+            const c = p.at(s), side = p.point(s, 2);
+            assert.ok(Math.abs(Math.hypot(side.x - c.x, side.z - c.z) - 2) < 1e-9);
+            assert.ok(Math.abs(p.nearest(c.x, c.z) - s) <= 0.25);
+        }
+    }
+});
+
+test("əsərlər üst-üstə düşmür, hamısı divardadır, tağ əsərin və etiketin üstünə çıxmır", async () => {
+    const {arrange, formOf} = await load("layout.js");
+    for (const form of FORM_IDS) for (const n of [0, 1, 2, 7, 13, 80]) {
+        const {spots, ribs, length, intro} = arrange(works(n), form);
+        assert.deepEqual(spots.map(s => s.index), [...Array(n).keys()]);
+        for (const side of [-1, 1]) {
+            const row = spots.filter(s => s.side === side);
+            row.slice(1).forEach((s, i) => assert.ok(s.s - s.w / 2 - (row[i].s + row[i].w / 2) > 1, form));
+            row.forEach(s => {
+                assert.ok(s.s + s.w / 2 < length - 3 && s.y - s.h / 2 > 0.4 && s.y + s.h / 2 < formOf(form).wall - 0.2, form);
+                if (side < 0) assert.ok(s.s - s.w / 2 > intro + 1.2, form + ": giriş lövhəsi");
+                for (const r of ribs) assert.ok(r < s.s - s.w / 2 - 0.25 || r > s.s + s.w / 2 + 0.7, `${form}: tağ ${r}`);
+            });
+        }
+        assert.ok(length >= 22);
+    }
+});
+
+test("ölçü: nisbət dəyişmir, pozuq dəyər zalı sındırmır", async () => {
+    const {wallSize} = await load("layout.js");
+    for (const [w, r] of [[10, 1], [400, 5], [120, 0.66], ["x", null], [undefined, NaN]]) {
+        const s = wallSize(w, r);
+        assert.ok(Number.isFinite(s.w) && s.w > 0.15 && s.w <= 3.4 && s.h <= 2.31);
+        if (Number(r)) assert.ok(Math.abs(s.h / s.w - r) < 1e-9);
+    }
+});
+
+test("əsərin qarşısında: baxış divara dikdir və əks divardan keçmir", async () => {
+    const {arrange, formOf, stand, step} = await load("layout.js");
+    for (const form of FORM_IDS) for (const spot of arrange(works(8), form).spots) {
+        const half = formOf(form).half, at = stand(spot, 52, 1.2, half);
+        assert.equal(Math.sign(at.yaw), spot.side);
+        assert.ok(Math.abs(at.lat) < half && at.distance >= 1.3);
+    }
+    assert.deepEqual([step(0, -1, 5), step(4, 1, 5), step(0, 1, 0)], [4, 0, -1]);
+});
+
+const walk = async (options = {}) => {
+    const {createPath} = await load("layout.js"), {createWalker} = await load("motion.js");
+    return createWalker(createPath(80, "hex"), {min: 1, max: 75, ...options});
+};
+const run = (w, seconds, fps = 60) => { const out = []; for (let i = 0; i < seconds * fps; i++) { w.update(1 / fps); out.push({s: w.now.s, v: w.speed, ...w.view()}); } return out; };
+
+test("gəzinti: addım yumşaq başlayır, sabit gedir, yumşaq dayanır; kadr tezliyi nəticəni dəyişmir", async () => {
+    const w = await walk();
+    w.held.move = 1;
+    const go = run(w, 2);
+    assert.ok(go[2].v < 0.4, "ani sıçrayış yoxdur");
+    assert.ok(Math.abs(go.at(-1).v - 2.5) < 0.05, "gəzinti sürəti ≈ 2,5 m/s");
+    go.slice(1).forEach((f, i) => assert.ok(f.s >= go[i].s && Math.abs(f.v - go[i].v) < 0.35, "sürət hamar dəyişir"));
+    w.held.move = 0;
+    const stop = run(w, 2);
+    stop.slice(1).forEach((f, i) => assert.ok(f.s >= stop[i].s - 1e-9, "dayananda geri tullanmır"));
+    assert.ok(stop[0].v > 1.5 && w.speed === 0 && w.update(1 / 60) === false, "sonda tam dayanır, boş kadr çəkilmir");
+    const slow = await walk(); slow.held.move = 1; run(slow, 2, 24);
+    assert.ok(Math.abs(slow.now.s - go.at(-1).s) < 0.25);
+});
+
+test("uzaqdakı əsərə gedəndə əvvəl yola, çatanda divara baxılır; hədəf ötülmür", async () => {
+    const w = await walk();
+    w.visit({s: 40, lat: 1, yaw: Math.PI / 2, y: 1.7});
+    const trip = run(w, 9), half = trip.findIndex(f => f.s > 20);
+    assert.ok(half > 0 && Math.abs(w.now.s - 40) < 0.02 && Math.max(...trip.map(f => f.s)) < 40.05);
+    const away = await walk(); away.visit({s: 40, lat: 1, yaw: Math.PI / 2, y: 1.7}); run(away, (half + 1) / 60);
+    assert.ok(Math.abs(away.now.yaw) < 0.2, "yolda yana baxmır");
+    assert.ok(Math.abs(w.now.yaw - Math.PI / 2) < 0.01 && Math.abs(w.now.lat - 1) < 0.01);
+    trip.slice(1).forEach((f, i) => assert.ok(Math.abs(f.yaw - trip[i].yaw) < 0.09, "baxış kəskin dönmür"));
+});
+
+test("hərəkəti azalt rejimi: yırğalanma və sürüşmə yoxdur, zalın ucundan kənara çıxmaq olmur", async () => {
+    const w = await walk({calm: true});
+    w.walk(500); w.update(1 / 60);
+    assert.equal(w.now.s, 75);
+    assert.equal(w.view().roll, 0);
+    const x = await walk(); x.walk(-500); run(x, 1); assert.equal(x.now.s, 1);
+});
+
+test("hazır sərgilər: id-lər fərqlidir, hər lövhənin adı, izahı, ölçüsü və çəkilişi var", async () => {
+    const {BUILTIN} = await load("demo.js"), {THEMES} = await load("themes.js");
+    assert.deepEqual(Object.keys(BUILTIN), ["demo", "history", "it"]);
+    const all = Object.values(BUILTIN).flatMap(b => b.works);
+    assert.equal(new Set(all.map(w => w.id)).size, all.length);
+    for (const {hall, works: list} of Object.values(BUILTIN)) {
+        assert.ok(THEMES[hall.theme] && hall.description.length > 60 && list.length >= 10 && hall.works === list.length);
+        for (const w of list) assert.ok(w.title && w.author && w.description.length > 40 && w.ratio > 0.4 && typeof w.draw === "function", w.title);
+    }
+    assert.notEqual(BUILTIN.history.hall.theme, BUILTIN.it.hall.theme);
+});
+
+test("gizli buta: yol zala və günə bağlıdır, ipucu adı açıqlamır, az əsərli zalda oyun yoxdur", async () => {
+    const {planHunt, clueOf, areaOf, clock, STEPS} = await load("hunt.js"), {BUILTIN} = await load("demo.js");
+    for (const {hall, works: list} of Object.values(BUILTIN)) {
+        const plan = planHunt(list, hall.id + "|2026-12-25");
+        assert.equal(plan.length, STEPS, hall.id);
+        assert.deepEqual(plan, planHunt(list, hall.id + "|2026-12-25"), "eyni gün eyni yol");
+        assert.notDeepEqual(plan.map(p => p.index), planHunt(list, hall.id + "|2026-12-26").map(p => p.index));
+        assert.equal(new Set(plan.map(p => p.index)).size, STEPS);
+        for (const work of list) {
+            const clue = clueOf(work);
+            assert.ok(clue.length <= 230, work.title);
+            for (const w of work.title.match(/\p{L}{4,}/gu) || []) assert.ok(!clue.toLocaleLowerCase("az").includes(w.toLocaleLowerCase("az")), `${work.title}: ${clue}`);
+        }
+        assert.ok(plan.every(p => p.clue && p.spot >= 0 && p.spot < 4));
+    }
+    const plain = Array.from({length: 6}, (_, i) => ({title: "Bağ " + i, author: "Aysel", description: "Səhər işığında köhnə bağın divarı və nar ağacı görünür."}));
+    assert.equal(planHunt(plain.slice(0, 3), "a").length, 0);
+    assert.equal(planHunt(plain.map(w => ({...w, description: ""})), "a").length, 0);
+    assert.equal(planHunt(plain.map((w, i) => ({...w, status: i ? "pending" : "approved"})), "a").length, 0, "yoxlanılmamış əsər ipucu olmur");
+    assert.deepEqual([areaOf(0, 12).third, areaOf(6, 12).third, areaOf(11, 12).third], ["əvvəlində", "ortasında", "sonunda"]);
+    assert.equal(clock(125000), "2:05");
+});
+
+test("qayda: istifadəçi mətni HTML kimi yazılmır, native select və xarici ünvan yoxdur", () => {
+    for (const file of FILES) {
+        const code = fs.readFileSync(path.join(DIR, file), "utf8");
+        assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML|\beval\(|https?:\/\/|"select"/, file);
+        assert.ok(code.split("\n").length <= 600, file);
+    }
+});

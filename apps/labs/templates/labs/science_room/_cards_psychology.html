@@ -1,0 +1,18 @@
+{% load static i18n %}
+{# «Psixologiya» otağının təcrübə kartları (2026-12-25). Yeni kart: <article> blokunu köçürün, data-experiment / data-src dəyişin. #}
+<article class="sr-card" data-subject="psychology" data-experiment="stroop" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/stroop.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="14" width="66" height="28" rx="6" fill="#fff"/><path d="M34 34V22h8m-8 6h6m8 6V22m0 0 9 12V22m9 12V22h9m-9 6h7" stroke="#d4573e"/><rect x="22" y="52" width="66" height="28" rx="6" fill="#fff"/><path d="M34 72V60h8m-8 6h6m8 6V60m0 0 9 12V60m9 12V60h9m-9 6h7" stroke="#5aa9e6"/><circle cx="140" cy="50" r="28" fill="#fff"/><path d="M132 14h16m-8 0v8m0 28 10-14" /><path d="M140 50l10-14" stroke="#cf954f" stroke-width="3"/><path d="M140 28v4m22 18h-4m-18 22v-4m-22-18h4"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Psixologiya" context "labs.science_room" %}</span><strong>{% translate "Stroop effekti" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Sözün mənası ilə rəngi toqquşanda beyniniz nə qədər yavaşlayır? Özünüzü sınayın, nəticəni statistika ilə yoxlayın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="psychology" data-experiment="memspan" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/memspan.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M58 84V70c-14-4-18-14-18-26 0-18 12-32 32-32s32 12 32 30l8 12h-8v10c0 6-4 8-14 7v13" fill="#fff"/><path d="M72 24c-8 0-12 6-10 12-6 4-4 14 4 14 2 6 12 6 14 0 8 0 10-10 4-14 2-8-4-12-12-12zM72 24v30" stroke="#cf954f"/><path d="M126 78V20m0 58h54" opacity=".56"/><path d="M130 28c6 26 10 32 22 32s18-6 24-30" stroke="#d4573e"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Psixologiya" context "labs.science_room" %}</span><strong>{% translate "Yaddaş laboratoriyası" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Söz siyahısını yadda saxlayın, unutma əyrisini və birinci–sonuncu effektini öz nəticənizdə görün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

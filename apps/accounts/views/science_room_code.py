@@ -23,7 +23,7 @@ from apps.exams.public import (
 from apps.labs.public import code_tasks
 from apps.labs.public import science_progress as progress
 
-from .science_room_saves import _CTX, _error, _payload, _section_denied, _write_blocked
+from .science_room_saves import _CTX, _error, _payload, _section_denied, _write_blocked, race_award
 
 
 def _refused(exc: LabRunRefused) -> JsonResponse:
@@ -109,5 +109,6 @@ def code_check(request):
             # Gizli testin çıxışı yox, yalnız proqramın öz xətası (sintaksis, istisna) göstərilir.
             "error": "" if last["ok"] else last["error"],
             "task": code_tasks.public_task(task, row),
+            **(race_award(request, f"code_{task.set}") if solved else {}),
         }
     )

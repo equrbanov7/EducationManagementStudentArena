@@ -109,6 +109,7 @@ export function hostFwAllows(dev, pkt) {
     const fw = dev.cfg?.hostFw;
     if (!fw || !fw.enabled || pkt.reply) return true;
     if (pkt.proto === "icmp") return !fw.blockIcmp;
-    return (fw.allow || []).some(rule =>
-        protoMatch(rule.proto, pkt.proto) && portMatches(pkt.dport, rule.port) && ipMatches(pkt.src, rule.from));
+    const hit = rule => protoMatch(rule.proto, pkt.proto) && portMatches(pkt.dport, rule.port) && ipMatches(pkt.src, rule.from);
+    if (fw.rules) return fw.rules.find(hit)?.action === "allow";
+    return (fw.allow || []).some(hit);
 }

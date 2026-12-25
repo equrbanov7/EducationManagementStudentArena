@@ -1,0 +1,26 @@
+{% load static i18n %}
+{# «İqtisadiyyat» otağının təcrübə kartları (2026-12-25). Yeni kart: <article> blokunu köçürün, data-experiment / data-src dəyişin. #}
+<article class="sr-card" data-subject="economics" data-experiment="market" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/market.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 38h60l-6-22H30z" fill="#f6d77a" stroke="#cf954f"/><path d="M39 16l-3 22m18-22v22m15-22 3 22"/><path d="M28 38v46m52-46v46M24 62h60v8H24z"/><circle cx="40" cy="57" r="4" fill="#d4573e" stroke="none"/><circle cx="50" cy="57" r="4" fill="#cf954f" stroke="none"/><circle cx="62" cy="57" r="4" fill="#d4573e" stroke="none"/><path d="M110 12v70h70" opacity=".56"/><path d="m118 20 52 52" stroke="#5aa9e6"/><path d="m118 74 52-54" stroke="#d4573e"/><circle cx="144.500" cy="46.500" r="4" fill="currentColor"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "İqtisadiyyat" context "labs.science_room" %}</span><strong>{% translate "Canlı bazar" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Alıcı və satıcıların sövdələşdiyi bazarda tarazlığı tapın, vergi və qiymət tavanı qoyun, itkini ölçün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="economics" data-experiment="macro" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/macro.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 36 52 14l36 22z" fill="#fff"/><path d="M20 80h64M16 87h72M24 42v32m14-32v32m28-32v32m14-32v32"/><circle cx="52" cy="28" r="3.500" fill="currentColor"/><path d="M108 70a32 32 0 0 1 64 0" /><path d="M116 70a24 24 0 0 1 8-17" stroke="#5aa9e6" stroke-width="5"/><path d="M156 53a24 24 0 0 1 8 17" stroke="#d4573e" stroke-width="5"/><path d="m140 70 11-23" stroke="#cf954f" stroke-width="3"/><circle cx="140" cy="70" r="4" fill="currentColor"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "İqtisadiyyat" context "labs.science_room" %}</span><strong>{% translate "Mərkəzi Bank kreslosu" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Uçot dərəcəsini rüb-rüb təyin edin, neft şokunda inflyasiyanı və işsizliyi sabit saxlayın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="economics" data-experiment="portfolio" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/portfolio.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M50 48V16a32 32 0 1 1-28 47z" fill="#e3f2f7"/><path d="M44 44V12a32 32 0 0 0-27 47z" fill="#f6d77a" stroke="#cf954f"/><path d="M50 48l28 16"/><path d="M106 12v70h72" opacity=".56"/><path d="M170 20c-36 4-54 16-50 34 2 10 16 16 34 20" stroke="#d4573e"/><g fill="currentColor" stroke="none"><circle cx="146" cy="46" r="2.500"/><circle cx="158" cy="38" r="2.500"/><circle cx="152" cy="58" r="2.500"/><circle cx="166" cy="50" r="2.500"/><circle cx="138" cy="54" r="2.500"/></g></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "İqtisadiyyat" context "labs.science_room" %}</span><strong>{% translate "İnvestisiya portfeli" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Səhm, istiqraz və qızılı qarışdırın, riski diversifikasiya ilə azaldın, səmərəli sərhədi tapın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

@@ -4,7 +4,9 @@ from django.urls import path
 
 from .views import science_room_code as science_code_views
 from .views import science_room_ctf as science_ctf_views
+from .views import science_room_exhibition as exhibition_views
 from .views import science_room_page as science_room_page_views
+from .views import science_room_race as race_views
 from .views import science_room_saves as science_room_views
 
 science_room_urlpatterns = [
@@ -32,4 +34,57 @@ science_room_urlpatterns = [
     path("profile/api/science-room/ctf/<slug:pk>/hint/", science_ctf_views.ctf_hint, name="science_ctf_hint"),
     path("profile/api/science-room/ctf/<slug:pk>/file/", science_ctf_views.ctf_file, name="science_ctf_file"),
     path("profile/api/science-room/ctf/<slug:pk>/sim/", science_ctf_views.ctf_sim, name="science_ctf_sim"),
+    # Virtual sərgi zalı (2026-12-25) — «Dizayn» otağı.
+    path("profile/api/science-room/exhibitions/", exhibition_views.exhibitions, name="science_exhibitions"),
+    path(
+        "profile/api/science-room/exhibitions/<uuid:pk>/", exhibition_views.exhibition_detail, name="science_exhibition"
+    ),
+    path(
+        "profile/api/science-room/exhibitions/<uuid:pk>/archive/",
+        exhibition_views.exhibition_archive,
+        name="science_exhibition_archive",
+    ),
+    path(
+        "profile/api/science-room/exhibitions/<uuid:pk>/works/",
+        exhibition_views.work_add,
+        name="science_exhibition_add",
+    ),
+    path("profile/api/science-room/exhibitions/works/<uuid:pk>/", exhibition_views.work_update, name="science_work"),
+    path(
+        "profile/api/science-room/exhibitions/works/<uuid:pk>/review/",
+        exhibition_views.work_review,
+        name="science_work_review",
+    ),
+    path(
+        "profile/api/science-room/exhibitions/works/<uuid:pk>/move/",
+        exhibition_views.work_move,
+        name="science_work_move",
+    ),
+    path(
+        "profile/api/science-room/exhibitions/works/<uuid:pk>/delete/",
+        exhibition_views.work_delete,
+        name="science_work_delete",
+    ),
+    path(
+        "profile/api/science-room/exhibitions/works/<uuid:pk>/image/",
+        exhibition_views.work_image,
+        name="science_work_image",
+    ),
+    # Tələbə yarışı (2026-12-25) — xal, reytinq, günün viktorinası.
+    path("profile/api/science-room/race/", race_views.race_overview, name="science_race"),
+    path("profile/api/science-room/race/board/", race_views.race_board, name="science_race_board"),
+    path("profile/api/science-room/race/firsts/", race_views.race_firsts, name="science_race_firsts"),
+    path("profile/api/science-room/race/stats/", race_views.race_stats, name="science_race_stats"),
+    path("profile/api/science-room/race/staff/", race_views.race_staff, name="science_race_staff"),
+    path("profile/api/science-room/race/join/", race_views.race_join, name="science_race_join"),
+    path("profile/api/science-room/race/leave/", race_views.race_leave, name="science_race_leave"),
+    path(
+        "profile/api/science-room/race/players/<uuid:pk>/reset/",
+        race_views.race_reset_nickname,
+        name="science_race_reset",
+    ),
+    path("profile/api/science-room/race/quiz/", race_views.race_quiz, name="science_race_quiz"),
+    path("profile/api/science-room/race/quiz/start/", race_views.race_quiz_start, name="science_race_quiz_start"),
+    path("profile/api/science-room/race/quiz/answer/", race_views.race_quiz_answer, name="science_race_quiz_answer"),
+    path("profile/api/science-room/race/quiz/next/", race_views.race_quiz_next, name="science_race_quiz_next"),
 ]

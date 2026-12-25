@@ -20,6 +20,7 @@ from .permissions_announcements import apply_announcement_grants
 from .permissions_appeal_subject import apply_subject_appeal_grants
 from .permissions_course_certificate import apply_course_certificate_grants
 from .permissions_document_seal import apply_document_seal_grants
+from .permissions_exhibition import apply_exhibition_grants
 from .permissions_hr import apply_hr_grants
 from .permissions_hr_contracts import apply_hr_contract_grants
 from .permissions_lab_workload import apply_lab_workload_grants
@@ -572,8 +573,7 @@ apply_quality_control_grants(UNIVERSITY_ROLES)
 # «Elanlar» (2026-10-06): `announcement.manage` — dekanlıq, kafedra, tədris şöbəsi, TXM. Mövcud: announcements/0003.
 apply_announcement_grants(UNIVERSITY_ROLES)
 
-# «Kadr analitikası» (sahib 2026-10-11): `people.hr_analytics` — `hr`. Mövcud: organizations/0058.
-apply_hr_grants(UNIVERSITY_ROLES)
+apply_hr_grants(UNIVERSITY_ROLES)  # 2026-10-11 «Kadr analitikası»: `hr`. Mövcud: organizations/0058.
 
 # «Mühasibatlıq» + 25% təkrar imtahan (sahib 2026-10-18): yeni `accountant` rolu + `accounting.view` /
 # `retake.manage` verilişləri. Mövcud tenantlar: organizations/0067.
@@ -585,8 +585,7 @@ _grant_application_permissions(UNIVERSITY_ROLES)
 apply_document_seal_grants(UNIVERSITY_ROLES)
 # «Dərs yükü faylı» (2026-10-23): `workload.load_import`. Mövcud: workload miqrasiyası.
 apply_workload_load_grants(UNIVERSITY_ROLES)
-# «Əmək müqavilələri» (2026-10-19): `hr.contracts_*` — hr, ikt_rehber; qəyyum yalnız oxu. Mövcud: organizations/0069.
-apply_hr_contract_grants(UNIVERSITY_ROLES)
+apply_hr_contract_grants(UNIVERSITY_ROLES)  # 2026-10-19 `hr.contracts_*`: hr, ikt_rehber; qəyyum oxu. Mövcud: org/0069.
 # «Transkript və arayış vermək» (2026-10-19): `transcript.issue`. Mövcud: verification/0004.
 apply_transcript_grants(UNIVERSITY_ROLES)
 # Tyutor + laborant (2026-10-27): kafedranın sillabus / dərs materialına OXU. Mövcud: organizations/0074.
@@ -594,6 +593,7 @@ apply_unit_view_grants(UNIVERSITY_ROLES)
 apply_lab_workload_grants(UNIVERSITY_ROLES)  # 2026-10-29 laborant «Yük bölgüsü». Mövcud: organizations/0077.
 apply_subject_appeal_grants(UNIVERSITY_ROLES)
 apply_course_certificate_grants(UNIVERSITY_ROLES)  # 2026-12-03 sertifikatlı kurs (RİM). Mövcud: courses/0007.
+apply_exhibition_grants(UNIVERSITY_ROLES)  # 2026-12-25 virtual sərgi zalı. Mövcud: labs/0009.
 
 # Rol auditi (2026-10-13, sahib «tövsiyə olunan variantlarla»): açar verilişi/alınması + ölü açarlar.
 # Mövcud tenantlar: organizations/0061. SONUNCU olmalıdır — əvvəlki addımların əlavələrini də süzür.

@@ -155,7 +155,8 @@
     grid-template-areas: "stage side" "journal journal";
     background: var(--sr-paper);
 }
-.sr-lab:fullscreen { padding: 1rem; overflow: auto; grid-template-rows: minmax(0, 1fr) auto; }
+/* Tam ekran: səhnə ekranı doldurur, qrafik və tapşırıqlar altda qalır (uc hissəsi görünür — sürüşdürmək olar). */
+.sr-lab:fullscreen { padding: 1rem; overflow: auto; grid-template-rows: calc(100vh - 5rem) auto; }
 .sr-stage {
     grid-area: stage; position: relative; aspect-ratio: 5 / 3; width: 100%; min-width: 0;
     border-radius: var(--sr-radius); overflow: hidden; background: #dfe8ee;
@@ -166,12 +167,13 @@
 .sr-canvas { position: absolute; inset: 0; display: block; touch-action: none; user-select: none; }
 .sr-canvas[data-grabbing] { cursor: grabbing !important; }
 .sr-stage-hint {
-    position: absolute; left: 50%; top: .75rem; transform: translateX(-50%); max-width: min(90%, 40rem);
+    grid-area: stage; align-self: start; justify-self: center; margin-top: .75rem; max-width: min(90%, 40rem);   /* səhnənin üstündə, eyni xanada */
     padding: .45rem .9rem; border-radius: 999px; background: rgba(15,23,42,.82); color: #f8fafc;
     font-size: .85rem; font-weight: 600; text-align: center; pointer-events: none; z-index: 2;
     box-shadow: 0 8px 20px -10px rgba(0,0,0,.5);
 }
-.sr-toasts { position: absolute; left: .75rem; bottom: .75rem; display: grid; gap: .4rem; z-index: 3; max-width: min(90%, 28rem); }
+.sr-toasts { position: absolute; left: .75rem; bottom: .75rem; display: grid; gap: .4rem; z-index: 3; max-width: min(90%, 28rem); pointer-events: none; }
+.sr-toasts button { pointer-events: auto; }
 .sr-toast {
     display: flex; align-items: center; gap: .7rem; padding: .55rem .8rem; border-radius: .7rem;
     background: rgba(255,255,255,.96); color: var(--sr-ink); font-size: .86rem; font-weight: 600;
@@ -359,15 +361,22 @@
 
 @container science-room (max-width: 62rem) {
     .sr-lab { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "side" "journal"; }
-    .sr-inspector { contain: none; overflow: visible; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+    /* Dar ekranda (planşet, telefon) göstəriş səhnəni örtmür: üstündə öz sırası var, hündürlüyü sabitdir ki, səhnə tullanmasın. */
+    .sr-work:not([data-layout="wide"]) .sr-lab { grid-template-areas: "hint" "stage" "side" "journal"; grid-template-rows: minmax(2.6rem, auto); row-gap: .6rem; }
+    .sr-work:not([data-layout="wide"]) .sr-lab:fullscreen { grid-template-rows: minmax(2.6rem, auto) calc((100vw - 2rem) * .6) auto auto; }
+    .sr-work:not([data-layout="wide"]) .sr-stage-hint { grid-area: hint; align-self: center; margin: 0; width: 100%; max-width: none; padding: .35rem .7rem; border-radius: .6rem; font-size: .78rem; line-height: 1.3; box-shadow: none; }
+    .sr-inspector { contain: none; overflow: visible; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); align-items: start; }
     .sr-journal { grid-template-columns: minmax(0, 1fr); }
 }
 @container science-room (max-width: 36rem) {
     .sr-intro { grid-template-columns: 1fr; }
     .sr-tool-group-end { margin-left: 0; }
     .sr-autosave { width: 100%; margin: 0; }
-    /* Telefonda ipucu səhnəni örtmür: dar, tam enli zolaq. */
-    .sr-stage-hint { width: calc(100% - 1rem); max-width: none; top: .4rem; padding: .3rem .7rem; border-radius: .6rem; font-size: .72rem; line-height: 1.3; }
+    .sr-tool, .sr-speed button { min-height: 2.5rem; }
+    .sr-speed button { min-height: calc(2.5rem - 6px); }
+    .sr-tool.is-primary { min-width: 6.2rem; }
+    /* Telefonda ikinci dərəcəli düymələr yalnız işarədir (ad ekran oxuyucusunda və title-da qalır): alətlər iki sıraya sığır. */
+    .sr-tool[data-reset], .sr-tool-group-end .sr-tool { font-size: 0; gap: 0; min-width: 2.5rem; justify-content: center; padding-inline: .6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
     .sr-card-open, .sr-toast, .sr-back, .sr-back .sr-svg, .sr-tool, .sr-tasks, .sr-tasks-bar span, .sr-task-mark { transition: none; animation: none; }

@@ -16,3 +16,11 @@ def science_deep_link(context) -> dict[str, str]:
     """
     request = context.get("request")
     return _deep_link(getattr(request, "GET", None))
+
+
+@register.simple_tag
+def science_race() -> dict | None:
+    """Tələbə yarışının mətnləri; söndürmə açarı bağlıdırsa ``None`` — zolaq, CSS və JS ümumiyyətlə yazılmır."""
+    from apps.labs.race import catalog, strings
+
+    return strings.interface() if catalog.enabled() else None

@@ -1,0 +1,26 @@
+{% load static i18n %}
+{# «medicine» otağının təcrübə kartları (2026-12-25). Yeni kart: <article> blokunu köçürün, data-experiment / data-src dəyişin. #}
+<article class="sr-card" data-subject="medicine" data-experiment="med_heart" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/med_heart.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M56 84C28 64 16 50 16 34c0-12 9-20 20-20 9 0 16 5 20 13 4-8 11-13 20-13 11 0 20 8 20 20 0 16-12 30-40 50z" fill="#fbe6e2" stroke="#d4573e"/><path d="M56 27v34M36 42h40" opacity=".5"/><path d="M104 54h16l5-8 5 8h6l5-34 7 52 6-18h8c4-10 10-10 14 0h10" stroke="#d4573e"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Tibb" context "labs.science_room" %}</span><strong>{% translate "Ürək və EKQ" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Ürəyin işini EKQ və təzyiqlə birgə izləyin, ritm pozuntusunu tanıyın, klapanın səsini dinləyin." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="medicine" data-experiment="med_genetics" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/med_genetics.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 40q40-34 80 0-40 34-80 0z" fill="#d8edc9" stroke="#3f9a6b"/><circle cx="34" cy="40" r="9" fill="#8fc46a" stroke="#3f9a6b"/><circle cx="54" cy="40" r="10" fill="#f6d77a" stroke="#cf954f"/><circle cx="75" cy="40" r="9" fill="#8fc46a" stroke="#3f9a6b"/><path d="M112 14h64v64h-64zM144 14v64m-32-32h64"/><path d="M122 36l5-12 5 12m22 0 5-12 5 12M122 68l5-12 5 12" /><circle cx="160" cy="63" r="6" stroke="#d4573e"/><path d="M20 86c16-10 30 6 46-2s26-10 34-4" opacity=".6"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Tibb" context "labs.science_room" %}</span><strong>{% translate "İrsiyyət: Mendeldən populyasiyaya" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Noxudları çarpazlaşdırın, nəsli sayın, xi-kvadratla yoxlayın və genin populyasiyada taleyini görün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="medicine" data-experiment="med_microbe" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/med_microbe.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="54" cy="48" r="38" fill="#fbeed0"/><circle cx="54" cy="48" r="33" opacity=".4"/><circle cx="42" cy="38" r="12" fill="#fff" stroke-dasharray="3 4"/><circle cx="42" cy="38" r="3" fill="currentColor"/><circle cx="68" cy="60" r="9" fill="#fff" stroke-dasharray="3 4"/><circle cx="68" cy="60" r="3" fill="currentColor"/><path d="M66 30h.01m10 10h.01M34 64h.01m12 10h.01M26 50h.01" stroke-width="5" stroke="#cf954f"/><path d="M114 80V14m0 66h66" opacity=".56"/><path d="M116 76c26 0 22-50 40-54h22" stroke="#3f9a6b"/><path d="M156 22c6 10 10 26 22 30" stroke="#d4573e"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Tibb" context "labs.science_room" %}</span><strong>{% translate "Bakteriyalar və antibiotik" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Mikroskopa baxın, koloniyanı böyüdün, antibioqram qurun və davamlılığın necə yarandığını görün." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

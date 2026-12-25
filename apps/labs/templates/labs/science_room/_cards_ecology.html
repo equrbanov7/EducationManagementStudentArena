@@ -1,0 +1,26 @@
+{% load static i18n %}
+{# «ecology» otağının təcrübə kartları (2026-12-25). Yeni kart: <article> blokunu köçürün, data-experiment / data-src dəyişin. #}
+<article class="sr-card" data-subject="ecology" data-experiment="eco_plume" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/eco_plume.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 88l4-52h12l4 52zM8 88h176"/><path d="M34 32c12-14 26 0 40-8s34-8 48-2 34-6 56-2v24c-24 6-40-2-58 4s-34-2-48-4-28 2-38-12z" fill="#b8c2cc" fill-opacity=".45" opacity=".8"/><path d="M116 88V72h14v16m0-24h14v24m0-10h14v10" stroke="#cf954f"/><path d="M58 60h34m-6-5 6 5-6 5" stroke="#5aa9e6"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Ekologiya" context "labs.science_room" %}</span><strong>{% translate "Bacadan çıxan tüstü" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Küləyi, havanın dayanıqlığını və bacanın hündürlüyünü dəyişin, şəhərdə çirklənməni normaya salın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="ecology" data-experiment="eco_river" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/eco_river.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 34c30-12 50 12 84 0s60 10 96-2v40c-36 12-62-10-96 2S36 62 6 74z" fill="#5aa9e6" fill-opacity=".25" stroke="#5aa9e6"/><path d="M52 8v22m-8-22h16"/><path d="M52 34c-4 8 4 12 0 20" stroke="#cf954f" stroke-width="4"/><path d="M116 54c8-8 18-8 26 0-8 8-18 8-26 0zm26 0 8-6v12z" fill="#fff"/><path d="M20 84c40 0 30 8 60 8s50-14 96-14" stroke="#d4573e" opacity=".8"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Ekologiya" context "labs.science_room" %}</span><strong>{% translate "Çayın özünü təmizləməsi" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Çirkab suyu çaya axıdın, oksigenin düşdüyü yeri tapın və balıqları xilas edin." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="ecology" data-experiment="eco_climate" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/eco_climate.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="104" cy="54" r="28" fill="#cfe6f8" stroke="#5aa9e6"/><path d="M88 44c8-6 14 2 20-2s8 6 4 10-12 2-14 8-12-4-10-16z" fill="#3f9a6b" fill-opacity=".5" stroke="#3f9a6b"/><circle cx="104" cy="54" r="37" stroke-dasharray="4 5" opacity=".5"/><circle cx="24" cy="24" r="12" fill="#f6d77a" stroke="#cf954f"/><path d="M38 30l32 13m-36-5 32 18" stroke="#cf954f"/><path d="M140 44l22-12m-20 24h26m-28 12 22 12" stroke="#d4573e"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Ekologiya" context "labs.science_room" %}</span><strong>{% translate "Yerin iqlim balansı" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Günəş işığı, buludlar və karbon qazı ilə planetin temperaturunu hesablayın və yüz ili irəli gedin." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

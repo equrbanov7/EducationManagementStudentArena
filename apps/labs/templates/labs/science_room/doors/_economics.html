@@ -1,0 +1,30 @@
+{% load i18n %}
+<li class="sr-door" data-subject="economics" data-door-number="110"
+    data-door-title="{% translate 'İqtisadiyyat otağı' context 'labs.science_room' %}"
+    data-door-tagline="{% translate 'Bazar, Mərkəzi Bank siyasəti və investisiya portfeli' context 'labs.science_room' %}"
+    data-door-announce="{% translate 'İqtisadiyyat otağına daxil oldunuz' context 'labs.science_room' %}">
+  <button type="button" class="sr-door-btn" data-door="economics" title="{% translate 'Bazar, Mərkəzi Bank siyasəti və investisiya portfeli' context 'labs.science_room' %}">
+    <span class="sr-door-scene" aria-hidden="true">
+      <span class="sr-door-way">
+        <span class="sr-door-sign"><b>110</b>{% translate "İqtisadiyyat" context "labs.science_room" %}</span>
+        <span class="sr-door-frame">
+          <span class="sr-door-inside"></span>
+          <span class="sr-door-leaf"><svg class="sr-door-art" viewBox="0 0 120 252" preserveAspectRatio="none" focusable="false">
+            <rect class="sr-d-slab" width="120" height="252"/><rect class="sr-d-bevel" x="3" y="3" width="114" height="246" rx="1"/>
+            <rect class="sr-d-trim" x="16" y="20" width="88" height="82" rx="4"/><rect x="20" y="24" width="80" height="74" rx="2" fill="#10261f"/><g stroke="#1f4538" stroke-width="1"><path d="M20 42h80M20 60h80M20 78h80M40 24v74M60 24v74M80 24v74"/></g><path d="m24 82 14-12 10 6 14-24 12 8 22-28" fill="none" stroke="#7be0ae" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><circle class="sr-anim-blink" cx="96" cy="32" r="4" fill="#ffd97a"/>
+            <g class="sr-d-inlay"><path d="M36 160h48M60 150v50M44 200h32M36 160l-9 20h18zM84 160l-9 20h18z"/></g><rect class="sr-d-panel" x="16" y="214" width="88" height="22" rx="2"/>
+            <g class="sr-d-handle"><rect x="100" y="118" width="7" height="34" rx="3.5"/></g><rect class="sr-d-hinge" x="0" y="30" width="3.5" height="12" rx="1"/><rect class="sr-d-hinge" x="0" y="120" width="3.5" height="12" rx="1"/><rect class="sr-d-hinge" x="0" y="210" width="3.5" height="12" rx="1"/>
+          </svg></span>
+        </span>
+        <span class="sr-door-spill"></span>
+        <span class="sr-door-reader"><i class="sr-door-led"></i><i class="sr-door-keys"></i></span>
+        <span class="sr-door-access">{% translate "Giriş icazəsi verildi" context "labs.science_room" %}</span>
+      </span>
+    </span>
+    <span class="sr-door-cap">
+      <strong>{% translate "İqtisadiyyat" context "labs.science_room" %}</strong>
+      <span class="sr-door-count" data-door-count></span>
+      <span class="sr-door-progress" data-door-progress hidden><span><i></i></span><b></b></span>
+    </span>
+  </button>
+</li>

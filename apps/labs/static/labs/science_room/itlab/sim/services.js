@@ -271,6 +271,21 @@ export function dhcpRenew(lab, devId, portId, opts = {}) {
         detail: `${node.name} DHCP ilə ${ip}/${mask} ünvanını aldı (server: ${offer.server.name}${offer.via ? `, ${offer.via.relay.name} relay vasitəsilə` : ""}).`};
 }
 
+/**
+ * Yarımçıq icarə: cihaz ünvanı hovuza «default-router» və ya «dns-server» yazılmamış alıb, hovuz isə sonra tamamlanıb.
+ * CLI-də hovuz sətir-sətir yazıldığı üçün gözləyən cihaz ünvanı məhz «network» sətrindən sonra tuta bilər.
+ */
+export function leaseIncomplete(lab, dev, port) {
+    if (!port.l3?.dhcp || !port.l3.ip || (dev.cfg.gateway && dev.cfg.dns?.length)) return false;
+    for (const server of Object.values(lab.world.devices)) {
+        const lease = server.cfg?.dhcp?.leases?.[port.mac];
+        if (lease?.ip !== port.l3.ip) continue;
+        const pool = (server.cfg.dhcp.pools || []).find(p => p.name === lease.pool);
+        return !!pool && ((!dev.cfg.gateway && isIp(pool.gateway)) || (!dev.cfg.dns?.length && [].concat(pool.dns || []).some(isIp)));
+    }
+    return false;
+}
+
 /** İcarəni buraxır: serverdəki qeyd silinir, portun ünvanı təmizlənir. */
 export function dhcpRelease(lab, devId, portId) {
     const dev = lab.world.devices[devId];

@@ -9,10 +9,10 @@ import {createLobby} from "./room_lobby.js";
 
 const mounted = new WeakSet();
 
+/** CSRF: EMSCore → kuki → səhifənin öz tokeni (ayrıca səhifədə kuki hələ olmaya bilər). */
 function csrf() {
-    if (window.EMSCore?.getCsrfToken) return window.EMSCore.getCsrfToken() || "";
     const m = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
-    return m ? decodeURIComponent(m[1]) : "";
+    return window.EMSCore?.getCsrfToken?.() || (m ? decodeURIComponent(m[1]) : "") || document.querySelector("[data-science-room]")?.dataset.csrf || "";
 }
 
 async function api(url, {method = "GET", data, keepalive = false} = {}) {
@@ -24,6 +24,7 @@ async function api(url, {method = "GET", data, keepalive = false} = {}) {
     let payload = null;
     try { payload = await res.json(); } catch { payload = null; }
     if (!res.ok) { const err = new Error(payload?.message || res.statusText); err.status = res.status; err.payload = payload; throw err; }
+    if (payload?.race) document.dispatchEvent(new window.CustomEvent("lab:race", {detail: payload.race}));   // qazanılan xal → race/app.js
     return payload;
 }
 
@@ -38,7 +39,7 @@ export function setupRoom(root) {
     const playBtn = $("[data-play]"), saveDialog = $("[data-save-dialog]"), savesDialog = $("[data-saves-dialog]");
     const savesUrl = root.dataset.savesUrl;
     // Kod və CTF otaqları (2026-12-25): server API-si və redaktorun faylları.
-    const urls = {code: root.dataset.codeUrl, ctf: root.dataset.ctfUrl};
+    const urls = {code: root.dataset.codeUrl, ctf: root.dataset.ctfUrl, exhibitions: root.dataset.exhibitionsUrl};
     const assets = JSON.parse($("[data-assets]")?.textContent || "{}");
     const cards = Array.from(root.querySelectorAll(".sr-card"));
     const time = {paused: false, scale: 1};
@@ -48,6 +49,8 @@ export function setupRoom(root) {
     let dirty = false, timer = 0, writeBlocked = root.dataset.viewAs === "1", pending = 0;
 
     const loadKit = async () => (kit ??= (await import(root.dataset.kitUrl)).kit);
+    // Ünvandakı əlavə parametrlər dəhliz ünvanı yeniləməzdən əvvəl götürülür (məsələn, sərgi zalının keçidi: &hall=…).
+    const startQuery = new URLSearchParams(window.location.search);
     const loadThree = async () => (three ??= await import(root.dataset.threeUrl));
     const cardTitle = id => cards.find(c => c.dataset.experiment === id)?.querySelector("strong")?.textContent || id;
     const pad = n => String(n).padStart(2, "0");
@@ -67,7 +70,7 @@ export function setupRoom(root) {
             box.append(b);
         }
         toastsEl.append(box);
-        while (toastsEl.children.length > 3) toastsEl.firstElementChild.remove();
+        while (toastsEl.children.length > 2) toastsEl.firstElementChild.remove();
         window.setTimeout(() => box.classList.add("is-out"), duration);
         window.setTimeout(() => box.remove(), duration + 400);
     }
@@ -119,6 +122,12 @@ export function setupRoom(root) {
         closeExport();
         cur = null;
         renderTasks();
+        announceLab("");
+    }
+    /** Açıq təcrübə (və ya boş) — yarış «ilk tapanlar» sətrini bununla yeniləyir. */
+    function announceLab(id) {
+        work.dataset.experiment = id;
+        root.dispatchEvent(new window.CustomEvent("lab:open", {detail: {experiment: id}}));
     }
 
     async function open(card, {saved, restoredFrom} = {}) {
@@ -178,14 +187,15 @@ export function setupRoom(root) {
                 side: k.createPanel(sideEl), bottom: k.createPanel(bottomEl),
                 saved: state?.data ?? null,
                 changed: markDirty, toast, hint, announce,
-                api, urls, assets, readOnly: root.dataset.viewAs === "1",
+                api, urls, assets, csrf, loadThree, startQuery, readOnly: root.dataset.viewAs === "1",
                 sound: (sound ??= k.createSound()),
             };
             const tasks = Array.isArray(meta.tasks) ? meta.tasks.filter(x => x && x.id && x.text) : [];
             const known = new Set(tasks.map(x => x.id));
-            cur = {id, meta, card, stage, ctx, inst: null, tasks, done: new Set((state?.tasks || []).filter(x => known.has(x)))};
+            cur = {id, meta, card, stage, ctx, inst: null, tasks, done: new Set((Array.isArray(state?.tasks) ? state.tasks : []).filter(x => known.has(x)))};
             ctx.complete = (taskId, options) => complete(taskId, options);
             renderTasks();
+            announceLab(id);
             cur.inst = meta.mount(ctx) || {};
             dirty = false;
             feedback.textContent = "";
@@ -262,7 +272,7 @@ export function setupRoom(root) {
         const row = $(`[data-tasks-list] [data-task="${CSS.escape(taskId)}"]`);
         row?.classList.add("is-new");
         const all = cur.done.size === cur.tasks.length;
-        toast(all ? t.allTasks : `${t.taskDone}: ${task.text}`, {kind: "ok"});
+        toast(all ? t.allTasks : `${t.taskDone} (${cur.done.size}/${cur.tasks.length})`, {kind: "ok"});   // qısa: uzun mətn səhnəni örtməsin, siyahıda onsuz da var
         announce(all ? t.allTasks : `${t.taskDone}: ${task.text}`);
         markDirty();
     }

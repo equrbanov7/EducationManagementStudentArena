@@ -16,8 +16,9 @@ import {SYS_CMDS} from "./cmd_sys.js";
 import {INFO_CMDS} from "./cmd_info.js";
 import {USER_CMDS} from "./cmd_users.js";
 import {FW_CMDS} from "./cmd_fw.js";
+import {COPY_CMDS, keyOk} from "./cmd_copy.js";
 
-export const COMMANDS = {...FILE_CMDS, ...NET_CMDS, ...PKG_CMDS, ...SYS_CMDS, ...INFO_CMDS, ...USER_CMDS, ...FW_CMDS};
+export const COMMANDS = {...FILE_CMDS, ...NET_CMDS, ...PKG_CMDS, ...SYS_CMDS, ...INFO_CMDS, ...USER_CMDS, ...FW_CMDS, ...COPY_CMDS};
 const LIVE_OK = new Set(["dig", "nslookup", "host", "traceroute", "curl", "wget", "nano", "ping", "ip", "ss"]);
 const OPS = ["&&", "||", ">>", "<<", "|", ";", ">"];
 
@@ -81,7 +82,11 @@ export function createShell(lab, dev, opts = {}) {
             needRoot: what => (isRoot ? null : fail(what)),
             run: (line, asRoot) => runLine(line, asRoot ?? isRoot),
             login: name => { sess.stack.push({user: sess.user, cwd: sess.cwd}); sess.user = name; sess.cwd = homeOf(name); if (!fs.isDir(sess.cwd)) sess.cwd = "/"; },
-            spawn: (target, o) => createShell(lab, target, o),
+            spawn(target, o) {
+                const s = createShell(lab, target, o);
+                if (o?.user && keyOk(c, target, o.user)) s.loginAs(o.user);          // açar tanınır — parol soruşulmur
+                return s;
+            },
             fail,
         };
         return c;
@@ -258,7 +263,7 @@ export function createShell(lab, dev, opts = {}) {
         const out = {lines: res.out};
         if (res.clear) out.clear = true;
         if (res.ask?.secret || (sess.nested && res.secret)) out.secret = true;
-        if (res.editor) out.editor = res.editor;
+        if (res.editor) out.editor = {...res.editor, write: (path, text) => api.writeFile(path, text)};   // iç-içə ssh-da fayl məhz bu serverdə yazılır
         if (sess.closed) out.closed = true;
         return out;
     }

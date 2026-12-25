@@ -4,6 +4,7 @@ import {h, clear} from "../dom.js";
 import {btn, ico, dot} from "./widgets.js";
 import {createPcSession} from "../../sim/pc_shell.js";
 import {deviceUp} from "../../sim/world.js";
+import {openNano} from "../server/nano.js";
 
 let shared = null;          // createTerminal (CLI agentinin vidceti) — installUi zamanı yüklənməyə çalışılır
 
@@ -106,8 +107,13 @@ export function cmdApp(ui, dev) {
             const session = ui.lab.cli(dev.id) || createPcSession(ui.lab, dev);
             const wrap = h("div", {class: "itl-ep-termwrap"});
             body.append(wrap);
-            const term = mountTerminal(wrap, session, {title: "Əmr sətri", onExec: (line, res) => { if (res?.exit) win.close(); else ui.flag?.("pc:cmd"); }});
-            return {focus: () => term.focus?.(), dispose: () => term.dispose?.()};
+            let nano = null;
+            const term = mountTerminal(wrap, session, {title: "Əmr sətri", onExec: (line, res) => {
+                if (res?.exit) { win.close(); return; }
+                ui.flag?.("pc:cmd");
+                if (res?.editor) nano = openNano(wrap, session, res.editor, () => { nano = null; term.focus?.(); });       // ssh ilə açılan serverdə «nano»
+            }});
+            return {focus: () => (nano ? wrap.querySelector("textarea")?.focus() : term.focus?.()), dispose: () => term.dispose?.()};
         },
     };
 }
@@ -133,7 +139,7 @@ export function serialApp(ui, dev) {
                         h("div", {class: "itl-ep-rowmain"}, h("strong", {}, `${l.com} — ${l.peer.dev.cfg?.hostname || l.peer.dev.name}`),
                             h("small", {}, `9600 bod · 8 bit · paritet yox · 1 stop bit${deviceUp(l.peer.dev) ? "" : " · cihaz sönülüdür"}`)),
                         btn("Qoşul", () => open(l), {kind: "primary", icon: "term", small: true}))))
-                        : h("p", {class: "itl-ep-empty"}, ico("serial", {size: 22}), "Konsol kabeli taxılmayıb. Rəfdən «Konsol kabeli» götürüb bu kompüterin USB portu ilə cihazın CONSOLE portunu birləşdirin.")));
+                        : h("p", {class: "itl-ep-empty"}, ico("serial", {size: 22}), "Konsol kabeli taxılmayıb. Anbardan «Konsol kabeli» götürüb bu kompüterin USB portu ilə cihazın CONSOLE portunu birləşdirin.")));
             }
             function open(link) {
                 clear(root);

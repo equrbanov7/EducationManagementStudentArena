@@ -158,7 +158,7 @@ export default {
         steps: [
             {text: "RT-SERHED: WAN portu, NAT interfeysləri, default route, PAT, veb server üçün port yönləndirmə və DHCP hovuzuna DNS.", dev: "rt1", cli: RT_CLI,
                 note: "«interface gi0/0» yazılışı WAN ünvanı dəyişsə də qaydaların işləməsini təmin edir (məs. ünvan provayderdən DHCP ilə gələndə)."},
-            {text: "Kompüterlər köhnə icarədə DNS almayıb — yeniləyin və yoxlayın.", dev: "pc1", cli: ["ipconfig /renew", "ipconfig /all", "ping 198.51.100.80", "nslookup www.example.az"]},
+            {text: "Kompüterlər köhnə icarədə DNS almayıb — HƏR kompüterdə icarəni yeniləyin və yoxlayın.", dev: "pc1", cli: ["ipconfig /renew", "ipconfig /all", "ping 198.51.100.80", "nslookup www.example.az"]},
             {text: "Evdəki noutbukdan saytı və SSH-ın bağlı olduğunu yoxlayın.", dev: "nb1", cli: [`nslookup ${SITE}`, `curl ${SITE}`, `telnet ${PUB} 22`]},
             {text: "Tərcümələrə baxın: içəridən çıxanlar (PAT) və xaricdən gələn (port yönləndirmə).", dev: "rt1", cli: ["show ip nat translations", "show ip route", "show ip interface brief"]},
         ],

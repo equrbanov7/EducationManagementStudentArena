@@ -9,6 +9,7 @@ import {
     ensureL3, eng, isIp, isApipa, portOf,
 } from "./pc_net.js";
 import {createPcSession, consoleLinks} from "./pc_shell.js";
+import {leaseIncomplete} from "./services.js";
 import {fetchPage, httpCheck} from "./pc_http.js";
 import * as Wifi from "./pc_wifi.js";
 
@@ -48,7 +49,7 @@ export function refreshHosts(lab, {force = false, only = null, retry = true} = {
             const cameUp = up && seen[a.port.id] === false;
             seen[a.port.id] = up;
             if (!up) continue;
-            if (force || cameUp || (retry && (!l3.ip || isApipa(l3.ip)))) {
+            if (force || cameUp || (retry && (!l3.ip || isApipa(l3.ip) || leaseIncomplete(lab, dev, a.port)))) {
                 dhcpAcquire(lab, dev, a.port, {apipa: APIPA_KINDS.has(dev.kind)});
                 done++;
             }

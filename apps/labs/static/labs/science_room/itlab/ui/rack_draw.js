@@ -143,8 +143,8 @@ export function drawBench(ctx, devs, face, x, floorY, scene) {
     g.append(s("rect", {x: 0, y: tableY, width: W, height: 26, rx: 4, fill: K.paint(uid, "wood"), stroke: "#221a14", "stroke-width": 1}),
         s("rect", {x: 26, y: tableY + 26, width: 22, height: 594, fill: "#2a3038"}), s("rect", {x: W - 48, y: tableY + 26, width: 22, height: 594, fill: "#2a3038"}),
         s("rect", {x: 26, y: tableY + 300, width: W - 52, height: 14, fill: "#222830"}),
-        s("text", {class: "itl-rack-txt itl-rack-caption", x: W / 2, y: tableY + 78, "font-size": 26, "text-anchor": "middle"}, "Stend"),
-        s("text", {class: "itl-rack-txt itl-rack-caption itl-rack-caption--sub", x: W / 2, y: tableY + 108, "font-size": 15, "text-anchor": "middle"}, "quraşdırılmamış avadanlıq"));
+        s("text", {class: "itl-rack-txt itl-rack-caption", x: W / 2, y: tableY + 110, "font-size": 60, "text-anchor": "middle"}, "Stend",
+            ["quraşdırılmamış", "avadanlıq"].map(t => s("tspan", {class: "itl-rack-caption--sub", x: W / 2, dy: "1.3em"}, t))));
     let cy = tableY - 3;
     for (const dev of devs) {
         const h = heightOf(lab, dev);
@@ -156,7 +156,7 @@ export function drawBench(ctx, devs, face, x, floorY, scene) {
         scene.devNodes.set(`${dev.id}@bench`, {node, dev, elev: "bench", box: {x: x + 45, y: cy, w: fp.w, h: fp.h}});
         register(scene, dev, fp.anchors, x + 45, cy, cy + fp.h, "bench", "bench");
     }
-    if (!devs.length) g.append(s("text", {class: "itl-rack-txt itl-rack-caption itl-rack-caption--sub", x: W / 2, y: tableY - 22, "font-size": 15, "text-anchor": "middle"}, "boşdur"));
+    if (!devs.length) g.append(s("text", {class: "itl-rack-txt itl-rack-caption itl-rack-caption--sub", x: W / 2, y: tableY - 30, "font-size": 34, "text-anchor": "middle"}, "boşdur"));
     return {id: "bench", node: g, x, y: cy, w: W, h: floorY - cy, top: cy, tableY, floorY, laneL: x + 20, laneR: x + W - 20};
 }
 
