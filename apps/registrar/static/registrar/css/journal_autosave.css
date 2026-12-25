@@ -73,6 +73,13 @@ body:has(.ai-bot-btn) .jd2-savebar:has([data-jd-save-summary]) { padding-right: 
 }
 .jd2-savesum[data-state="unsaved"]::before, .jd2-savesum[data-state="held"]::before { background: var(--ems-danger-600, #dc2626); }
 
+/* Qırmızı xanaların izahı: niyə yazılmayıb, nə etməli (sahib 2026-12-25). */
+.jd2-savewhy {
+    order: 4; flex: 1 1 100%; max-height: 7.2em; overflow: auto; white-space: pre-line;
+    font-size: 0.8rem; font-weight: 600; line-height: 1.4; color: var(--ems-danger-700, #b91c1c);
+}
+.jd2-savewhy[hidden] { display: none; }
+
 .jd-cell--pending { box-shadow: inset 0 0 0 2px var(--ems-primary-300); }
 .jd-cell--written { box-shadow: inset 0 0 0 2px var(--ems-success-600); }
 .jd-cell--unwritten { box-shadow: inset 0 0 0 2px var(--ems-danger-600, #dc2626); background: var(--ems-danger-bg, #fef2f2); }
@@ -90,6 +97,7 @@ body:has(.ai-bot-btn) .jd2-savebar:has([data-jd-save-summary]) { padding-right: 
 }
 .jd-unwritten__save:hover { background: var(--ems-danger-700, #b91c1c); }
 .jd-unwritten__save:focus-visible { outline: 2px solid var(--ems-primary-300); outline-offset: 2px; }
+.jd-unwritten__why { flex: 1 1 100%; margin: 0; font-weight: 500; }
 .jd-unwritten__details { flex: 1 1 100%; font-weight: 500; }
 .jd-unwritten__details summary { width: fit-content; cursor: pointer; font-weight: 600; }
 .jd-unwritten__details[open] { max-height: 220px; overflow: auto; }

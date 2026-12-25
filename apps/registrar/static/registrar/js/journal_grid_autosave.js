@@ -245,10 +245,10 @@
         V.refused(st, sentValues, data);
         C.applyLocks(form, sentValues, refused.keys, conflicts, data.cell_locks, data.server_now_ms);
         var lost = Math.max((data.skipped || 0) + (data.rejected || 0), heldNow);
-        st.denied += Math.max(lost, Object.keys(refused.keys).length) + (data.conflict_cells || []).length;
+        st.denied += Math.max(lost, Object.keys(refused.keys).length) + V.conflicts(data);
         if (data.ok !== true) status(form, "error", data.message || message(form, "failed"));
         else if (refused.message) status(form, "partial", refused.message);
-        else if (data.conflict > 0) status(form, "partial", message(form, "conflict").replace("{n}", String(data.conflict)));
+        else if (V.conflicts(data) > 0) status(form, "partial", message(form, "conflict").replace("{n}", String(V.conflicts(data))));
         else if (lost > 0) status(form, "partial", message(form, "partial").replace("{n}", String(lost)));
         else status(form, "saved");
         // Eyni jurnalın digər vərəqləri təzə məlumatla yenilənsin (journal_tab_sync.js, sahib 2026-12-08).

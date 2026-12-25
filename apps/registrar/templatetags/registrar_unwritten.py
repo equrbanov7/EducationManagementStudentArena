@@ -33,3 +33,9 @@ def journal_unwritten_cells(context, offering):
     if not getattr(user, "is_authenticated", False):
         return []
     return journal_unwritten.open_cells(user, offering)
+
+
+@register.filter
+def unwritten_notes(cells):
+    """Zolaqdakı təkrarsız izahlar («niyə» + «nə etməli»)."""
+    return list(dict.fromkeys(cell["note"] for cell in cells))

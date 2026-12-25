@@ -140095,3 +140095,19 @@ msgstr "Şehitlerimizin anısını ziyaret edin"
 msgctxt "labs.science_room"
 msgid "Ziyarət et"
 msgstr "Ziyaret et"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Səbəbi yazıb yenidən yadda saxlayın."
+msgstr "Gerekçeyi yazıp yeniden kaydedin."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Xanada görünən qeyd düzgündürsə, heç nə etmək lazım deyil. Düzgün deyilsə, qeydi yenidən yazın; xana bağlıdırsa, RİM-ə müraciət göndərin."
+msgstr "Hücrede görünen kayıt doğruysa bir şey yapmanız gerekmez. Doğru değilse yeniden yazın; hücre kilitliyse RİM'e başvuru gönderin."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Səhifəni bağlamayın: qeyd avtomatik yenidən göndəriləcək."
+msgstr "Sayfayı kapatmayın: kayıt otomatik olarak yeniden gönderilecek."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
+msgstr "Kaydın değiştirilmesi gerekiyorsa RİM'e başvuru gönderin."

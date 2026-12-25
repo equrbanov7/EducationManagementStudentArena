@@ -78,10 +78,29 @@
 
     var listedAt = new WeakMap(); // xana → server onu siyahıya saldığını deyən an
 
+    // «Niyə yazılmayıb, nə etməli» — vəziyyət zolağında göstərilir (journal_savebar.js, sahib 2026-12-25).
+    function why(select, text) {
+        if (text) C.cell(select).setAttribute("data-jd-why", text);
+        else C.cell(select).removeAttribute("data-jd-why");
+    }
+
+    // Başqa yerdə dəyişdirilmiş xanaların sayı — müəllimin öz köhnə nüsxəsi sayılmır.
+    function conflicts(data) {
+        var old = data.outdated_cells || [];
+        return (data.conflict_cells || []).filter(function (key) {
+            return old.indexOf(key) < 0;
+        }).length;
+    }
+
     // Server yazmayıb, siyahıya salıb və xana bazadakı dəyərə qayıdıb — zolaq «hamısı yazılıb» deməsin.
     function refused(st, sentValues, data) {
         var kept = (data && data.unwritten_cells) || [];
+        var notes = (data && data.unwritten_notes) || {};
+        var old = (data && data.outdated_cells) || [];
         sentValues.forEach(function (pair) {
+            why(pair[0], notes[C.key(pair[0])]);
+            // Müəllim bu xanaya sonra başqa qeyd yazıb: gələn köhnə nüsxədir, jurnaldakı düzgündür — xəbərdarlıq yoxdur.
+            if (old.indexOf(C.key(pair[0])) >= 0) C.cell(pair[0]).classList.remove("jd-cell--conflict");
             if (kept.indexOf(C.key(pair[0])) >= 0) {
                 st.refused.add(pair[0]);
                 listedAt.set(pair[0], Date.now());
@@ -226,5 +245,5 @@
         return store ? store.now() : Date.now();
     }
 
-    window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, refused: refused, age: age, kept: kept, stampAge: stampAge, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
+    window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, conflicts: conflicts, refused: refused, age: age, kept: kept, stampAge: stampAge, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
 })();

@@ -141305,3 +141305,19 @@ msgstr "Почтите память наших шехидов"
 msgctxt "labs.science_room"
 msgid "Ziyarət et"
 msgstr "Посетить"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Səbəbi yazıb yenidən yadda saxlayın."
+msgstr "Укажите причину и сохраните ещё раз."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Xanada görünən qeyd düzgündürsə, heç nə etmək lazım deyil. Düzgün deyilsə, qeydi yenidən yazın; xana bağlıdırsa, RİM-ə müraciət göndərin."
+msgstr "Если отметка в ячейке верна, ничего делать не нужно. Если нет, внесите её заново; если ячейка закрыта, отправьте обращение в RİM."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Səhifəni bağlamayın: qeyd avtomatik yenidən göndəriləcək."
+msgstr "Не закрывайте страницу: отметка будет отправлена повторно автоматически."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
+msgstr "Если отметку нужно изменить, отправьте обращение в RİM."

@@ -25,11 +25,12 @@ from datetime import timedelta
 
 from django.db import transaction
 from django.utils import timezone
-from django.utils.translation import pgettext, pgettext_lazy
+from django.utils.translation import pgettext
 
 from apps.organizations.public import own_scope
 
 from . import journal_mark_version as mark_version
+from . import journal_unwritten_notes as notes
 from . import kollokvium_version
 
 logger = logging.getLogger(__name__)
@@ -280,9 +281,9 @@ def _store(rows, kind) -> None:
 def _settle(user, offering, kind, cells, cleared, typed, response, autosave=False) -> None:
     from core.rls import bypass_rls
 
-    from .models import CourseOffering, Enrollment, JournalUnwrittenCell
+    from .models import CourseOffering, Enrollment, JournalUnwrittenCell, UnwrittenResolution
 
-    gone = []
+    gone, stale = [], set()
     body, each, code, text = _reasons(response)
     # Tranzaksiya rejimli RLS-də (pgbouncer) view-dan sonra kontekst yoxdur — sorğular bu açılışla məhdudlaşır.
     with transaction.atomic(), bypass_rls():
@@ -309,6 +310,7 @@ def _settle(user, offering, kind, cells, cleared, typed, response, autosave=Fals
                     {cells[ids][0]: cells[ids][1] for ids in gone[:50]},
                 )
             labels = _labels(offering, kind, {ids[0] for ids in lost})
+            stale = notes.outdated(offering, kind, lost, typed, lambda ids: each.get(cells[ids][0], (code,))[0], user)
             rows = []
             for ids in lost:
                 if ids[1] not in known:
@@ -333,7 +335,11 @@ def _settle(user, offering, kind, cells, cleared, typed, response, autosave=Fals
                         dedupe=_dedupe(kind, ids, user.pk),
                     )
                 )
-            _store(rows, kind)
+                if ids in stale:  # müəllim sonra başqa qeyd yazıb — nüsxə qalır, amma «yazılmayıb» sayılmır
+                    rows[-1].dedupe, rows[-1].resolved_at = None, timezone.now()
+                    rows[-1].resolution = UnwrittenResolution.REPLACED
+            JournalUnwrittenCell.objects.bulk_create([row for row in rows if not row.dedupe], batch_size=500)
+            _store([row for row in rows if row.dedupe], kind)
     if body is None and autosave and response is not None:
         # HTML cavab (404 / 403 / 500 səhifəsi, yönləndirmə): brauzer də bilsin ki, qeyd serverdə saxlanıb.
         body = {"ok": not lost and response.status_code < 400, "code": code, "message": ""}
@@ -344,7 +350,10 @@ def _settle(user, offering, kind, cells, cleared, typed, response, autosave=Fals
     if body is not None:
         # Server xətası (5xx) keçicidir: nüsxə siyahıdadır, amma brauzer də xananı saxlayıb təkrar göndərsin (2026-12-24).
         body["safe"] = getattr(response, "status_code", 500) < 500
-        body["unwritten_cells"] = [cells[ids][0] for ids in lost]
+        shown = [cells[ids][0] for ids in lost if ids not in stale]
+        body["unwritten_cells"] = shown
+        body["unwritten_notes"] = {key: notes.note(*each.get(key, (code, text))) for key in shown}
+        body["outdated_cells"] = [cells[ids][0] for ids in stale]
         body["unkept_cells"] = [cells[ids][0] for ids in gone]
         body["uncleared_cells"] = uncleared
         response.content = json.dumps(body)
@@ -469,6 +478,7 @@ def open_cells(user, offering) -> list[dict]:
             "text": value_text(row.kind, row.value),
             "author": (row.author.get_full_name() or row.author.username) if row.author else "",
             "reason": reason_label(row),
+            "note": notes.note(row.reason, row.reason_text),
             "at": timezone.localtime(row.last_at).strftime("%d.%m.%Y %H:%M"),
             "label": row.target_label,
             "student": journal_student_name(row.enrollment.student),
@@ -494,20 +504,8 @@ def value_text(kind, value) -> str:
     return score or "i/e"
 
 
-_REASONS = {
-    "reason_required": pgettext_lazy(_CTX, "Köhnə dərs üçün səbəb yazılmayıb"),
-    "conflict": pgettext_lazy(_CTX, "Xana başqa vərəqdə və ya kompüterdə dəyişdirilib"),
-    "locked": pgettext_lazy(_CTX, "Jurnal bağlıdır"),
-    "http_403": pgettext_lazy(_CTX, "Bu jurnala yazmaq icazəsi yoxdur"),
-    "http_404": pgettext_lazy(_CTX, "Bu jurnala yazmaq icazəsi yoxdur"),
-    "http_500": pgettext_lazy(_CTX, "Server xətası"),
-}
-
-
 def reason_label(row) -> str:
-    if row.reason in _REASONS and (row.reason != "locked" or not row.reason_text):
-        return str(_REASONS[row.reason])
-    return row.reason_text or pgettext(_CTX, "Qayda ilə yazılmayıb")
+    return notes.reason_text(row.reason, row.reason_text)
 
 
 # ── RİM bərpası ───────────────────────────────────────────────────────────────

@@ -11,6 +11,7 @@ səbəblə yazır (journal_unwritten_banner.js) — başqa cihazda cavabsız qal
     <span data-jd-unwritten-text>{% blocktrans trimmed with n=unwritten|length context "registrar.journal_unwritten" %}Bu jurnalda yazılmamış qeyd var: {{ n }}. Qeydlər itməyib — siyahıda saxlanılıb, xanalar qırmızı çərçivə ilə göstərilib.{% endblocktrans %}</span>
     {% if full_edit_active and not request.is_view_as %}<button type="button" class="jd-unwritten__save" data-jd-unwritten-save data-label="{% trans 'Səbəb yazıb yadda saxla ({n})' context 'registrar.journal_unwritten' %}" hidden></button>{% endif %}
     <a href="{% url 'registrar:journal_unwritten' %}?q={{ offering.group.name|urlencode }}">{% trans "Siyahıya bax" context "registrar.journal_unwritten" %}</a>
+    {% for note in unwritten|unwritten_notes %}<p class="jd-unwritten__why">{{ note }}</p>{% endfor %}
     <details class="jd-unwritten__details"{% if unwritten|length <= 6 %} open{% endif %}>
         <summary>{% trans "Dərslər və tələbələr" context "registrar.journal_unwritten" %}</summary>
         {% regroup unwritten by label as lessons %}{% for lesson in lessons %}

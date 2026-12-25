@@ -169,8 +169,13 @@ class UnwrittenCellTests(TestCase):
         self.assertEqual(body["conflict"], 1)
         with bypass_rls():
             self.assertEqual(LessonMark.objects.get(lesson=self.today).status, "present")
-        self.assertEqual(self._open(), ["absent|"])
+        # Müəllim xananı özü sonra düzəldib: köhnə nüsxə bağlı siyahıdadır, qırmızı xana yoxdur (sahib 2026-12-25).
+        self.assertEqual((self._open(), body["unwritten_cells"]), ([], []))
+        self.assertEqual(body["outdated_cells"], [f"{self.today.pk}__{self.enrollment.pk}"])
+        (late,) = self._rows(value="absent|", resolution="replaced")
         # RİM «Jurnala yaz» desə də müəllimin sonrakı düzəlişi (i/e) yerində qalır.
+        with bypass_rls():
+            JournalUnwrittenCell.objects.filter(pk=late.pk).update(resolved_at=None, resolution="")
         (row,) = self._rows(resolved_at__isnull=True)
         self._client(self.owner).post(
             reverse("registrar:journal_unwritten_action"), {"action": "restore", "row": str(row.pk)}
@@ -178,6 +183,34 @@ class UnwrittenCellTests(TestCase):
         with bypass_rls():
             self.assertEqual(LessonMark.objects.get(lesson=self.today).status, "present")
         self.assertEqual(self._open(), ["absent|"])
+
+    def test_own_older_copy_after_scores_is_not_shown_as_unwritten(self):
+        """034 «Ümumi psixologiya-5» (25.12): i/e-dən sonra 10 yazılıb, köhnə «i/e» başqa vərəqdən yenə gəlir."""
+        self._post([(self.today, "present", "", "")])
+        self._post([(self.today, "present", "10", "present|")])
+        body = self._post([(self.today, "present", "", "")], **self._age(self.today, 600)).json()
+        key = f"{self.today.pk}__{self.enrollment.pk}"
+        self.assertEqual((body["safe"], body["unwritten_cells"], body["unwritten_notes"]), (True, [], {}))
+        self.assertEqual((body["outdated_cells"], body["conflict_values"][key]), ([key], "present|10"))
+        with bypass_rls():
+            self.assertEqual(LessonMark.objects.get(lesson=self.today).score, 10)
+        self.assertEqual([(row.value, row.resolution) for row in self._rows()], [("present|", "replaced")])
+
+    def test_older_copy_over_another_persons_mark_stays_visible(self):
+        self._post([(self.today, "present", "10", "")])
+        with bypass_rls():
+            LessonMark.objects.filter(lesson=self.today).update(entered_by=self.owner)
+        body = self._post([(self.today, "present", "7", "")], **self._age(self.today, 600)).json()
+        self.assertEqual((body["outdated_cells"], self._open()), ([], ["present|7"]))
+
+    def test_red_cell_says_why_and_what_to_do(self):
+        self._post([(self.today, "present", "8", "")])
+        body = self._post([(self.today, "present", "5", "")]).json()
+        note = body["unwritten_notes"][f"{self.today.pk}__{self.enrollment.pk}"]
+        self.assertIn("heç nə etmək lazım deyil", note)
+        page = self._client(self.teacher).get(reverse("registrar:journal_detail", args=[self.offering.pk]))
+        self.assertContains(page, f'<p class="jd-unwritten__why">{note}</p>', html=True)
+        self.assertContains(page, "data-jd-save-why")
 
     def test_change_back_after_a_lost_answer_is_written(self):
         """q/b yazılıb, cavab itib; müəllim i/e-yə qaytarır — jurnalda q/b qalmır."""

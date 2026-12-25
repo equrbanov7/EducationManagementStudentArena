@@ -142976,3 +142976,19 @@ msgstr "Besuchen Sie die Gedenkstätte für unsere Märtyrer"
 msgctxt "labs.science_room"
 msgid "Ziyarət et"
 msgstr "Besuchen"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Səbəbi yazıb yenidən yadda saxlayın."
+msgstr "Geben Sie die Begründung ein und speichern Sie erneut."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Xanada görünən qeyd düzgündürsə, heç nə etmək lazım deyil. Düzgün deyilsə, qeydi yenidən yazın; xana bağlıdırsa, RİM-ə müraciət göndərin."
+msgstr "Ist der angezeigte Eintrag richtig, müssen Sie nichts tun. Andernfalls tragen Sie ihn erneut ein; ist die Zelle gesperrt, senden Sie eine Anfrage an RİM."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Səhifəni bağlamayın: qeyd avtomatik yenidən göndəriləcək."
+msgstr "Schließen Sie die Seite nicht: Der Eintrag wird automatisch erneut gesendet."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
+msgstr "Muss der Eintrag geändert werden, senden Sie eine Anfrage an RİM."

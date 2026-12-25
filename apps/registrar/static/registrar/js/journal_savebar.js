@@ -48,6 +48,7 @@
             if (!cell) return;
             listed.add(cell);
             cell.classList.add("jd-cell--unwritten");
+            cell.setAttribute("data-jd-why", item.note || "");
             cell.title = (root.getAttribute("data-cell-tpl") || "")
                 .replace("{value}", item.text)
                 .replace("{author}", item.author)
@@ -65,6 +66,7 @@
             if (!cell || !listed.delete(cell)) return;
             cell.classList.remove("jd-cell--unwritten");
             cell.removeAttribute("title");
+            cell.removeAttribute("data-jd-why");
         });
         updateAll();
     }
@@ -95,6 +97,22 @@
         before.set(form, open.concat(held));
     }
 
+    // Qırmızı xanaların izahı ekranda (sahib 2026-12-25: «müəllim başa düşmür niyə belə olur») — hər səbəb bir dəfə, sayla.
+    function explain(form, cells) {
+        var box = form.querySelector("[data-jd-save-why]");
+        if (!box) return;
+        var counts = {};
+        cells.forEach(function (cell) {
+            var note = cell.getAttribute("data-jd-why");
+            if (note) counts[note] = (counts[note] || 0) + 1;
+        });
+        var lines = Object.keys(counts).map(function (note) {
+            return counts[note] + " × " + note;
+        });
+        if (box.textContent !== lines.join("\n")) box.textContent = lines.join("\n");
+        box.hidden = !lines.length;
+    }
+
     function update(form) {
         var api = auto();
         var bar = form.querySelector("[data-jd-save-summary]");
@@ -108,10 +126,12 @@
         open.concat(held).forEach(function (select) {
             listed.delete(window.EMSJournalCell.cell(select));
         });
-        var kept = held.length;
+        var red = held.map(window.EMSJournalCell.cell);
         listed.forEach(function (cell) {
-            if (form.contains(cell)) kept += 1;
+            if (form.contains(cell)) red.push(cell);
         });
+        var kept = red.length;
+        explain(form, red);
         var vault = window.EMSJournalUnsent;
         var link = window.EMSJournalVaultLink;
         var alone = link ? link.waiting(form).length : 0; // yalnız brauzer seyfində (kilidlənib / vərəqdə görünmür)
