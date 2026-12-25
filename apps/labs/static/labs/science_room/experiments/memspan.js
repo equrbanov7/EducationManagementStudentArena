@@ -86,7 +86,7 @@ export default {
             if (run.kind === "span" && run.ph === "answer") {
                 if (!/\d/.test(text)) return; const ok = M.digitsRight(run.seq, text, run.back), want = run.back ? run.seq.slice().reverse() : run.seq, got = text.replace(/\D/g, "");
                 want.forEach((v, i) => { D[i].label = String(v); D[i].tone = got[i] === String(v) ? "ok" : "bad"; D[i].glow = got[i] === String(v) ? 0.8 : 0; });
-                run.s = M.spanStep(run.s, ok); run.ok = ok; ctx.sound?.play(ok ? "ding" : "error", {volume: 0.4}); phase("shown"); sync();
+                run.s = M.spanStep(run.s, ok); run.ok = ok; ans.set(""); ctx.sound?.play(ok ? "ding" : "error", {volume: 0.4}); phase("shown"); sync();
             }
         }
         function endList() {

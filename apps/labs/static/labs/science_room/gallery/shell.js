@@ -88,8 +88,8 @@ export function buildShell(THREE, {hall, theme, form, path, length, ribs, room, 
         const p = path.at(s), end = flat(2 * half, 2 * top, basic({map: wallMap, color: dark ? "#c9c9c9" : "#ffffff", side: side2}));
         end.position.set(p.x, 0, p.z); end.rotation.y = -p.a + Math.PI + flip;
     }
-    if (id !== "wave") {
-        const p = path.at(length - 0.05), sign = flat(3.4, 3.4, basic({map: tex(endTexture(id)), transparent: true, fog: false}));
+    {
+        const p = path.at(length - 0.05), sign = flat(3.4, 3.4, basic({map: tex(endTexture(id, theme.dark ? "#f6f1e6" : theme.ink)), transparent: true, fog: false}));
         sign.position.set(p.x, 2.25, p.z); sign.rotation.y = -p.a;
     }
     return {solids, floor};

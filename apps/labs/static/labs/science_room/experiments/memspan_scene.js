@@ -55,7 +55,7 @@ export function createScene(kit) {
         g.drawImage(face, 0, 0, 256, 256 - o * 40, x, y, w, 128 * s - o * 20);
         if (glow > 0.01) { g.fillStyle = `rgba(255,214,120,${glow * 0.34})`; g.beginPath(); g.roundRect(x, y, w, 128 * s - o * 20, 5); g.fill(); g.strokeStyle = `rgba(255,232,160,${glow})`; g.lineWidth = 3; g.stroke(); }
         const label = d.label ?? String(k + 1); g.textAlign = "center"; g.fillStyle = d.tone === "bad" ? "#9b2c1c" : "#40280f"; g.font = draw.font(label.length > 5 ? 14 : 20, 800); g.fillText(label, c.x + 64, y + (label.length > 5 ? 48 : 50) * s);
-        if (d.level != null) { g.fillStyle = "rgba(20,10,4,.6)"; g.fillRect(x + 14, y + 114, w - 28, 6); g.fillStyle = "#ffd98a"; g.fillRect(x + 14, y + 114, (w - 28) * d.level, 6); }
+        if (d.level != null && o < 0.05) { g.fillStyle = "rgba(20,10,4,.6)"; g.fillRect(x + 14, y + 114, w - 28, 6); g.fillStyle = "#ffd98a"; g.fillRect(x + 14, y + 114, (w - 28) * d.level, 6); }
     }
     function note(g, h) { if (h !== sheetH) { sheet(h); sheetH = h; } g.drawImage(paper, PAPER.x - 2, PAPER.y - 2, 392, 440); }
     const mid = PAPER.x + PAPER.w / 2;

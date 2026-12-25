@@ -20,9 +20,10 @@ export function mountGallery(ctx) {
     const mode = segmented("gx", "Görünüş", [["walk", "Gəzinti"], ["list", "Siyahı"]], view, setView);
     const addBtn = el("button.gx-btn.is-primary", {onclick: () => addWork(), hidden: true});
     const editBtn = el("button.gx-btn", {onclick: editHall, hidden: true}, "Zalı idarə et");
+    const checkBtn = el("button.gx-btn", {onclick: () => nextPending(), hidden: true}, "Yoxla");
     const linkBtn = el("button.gx-btn", {onclick: shareHall}, "Keçid");
     const copyBtn = el("button.gx-btn", {onclick: copyHall, hidden: true, title: "Redaktə olunan nüsxə yaradır: mətn, video və lövhə dəyişmək olur"}, "Öz zalım kimi köçür");
-    const bar = el("header.gx-bar", {}, hallBtn, mode.node, el("span.gx-gap"), linkBtn, copyBtn, editBtn, addBtn);
+    const bar = el("header.gx-bar", {}, hallBtn, mode.node, el("span.gx-gap"), linkBtn, copyBtn, checkBtn, editBtn, addBtn);
     const stage = el("div.gx-stage"), tip = el("span.gx-tip", {hidden: true, "aria-hidden": "true"}, "Yaxından bax");
     const track = el("input.gx-track", {type: "range", min: 0, max: 100, step: 0.5, value: 0, "aria-label": "Zalda yer", oninput: () => scene?.goTo(track.value / 100)});
     const prev = el("button.gx-round", {"aria-label": "Əvvəlki əsər", onclick: () => go(-1)}, "‹"), next = el("button.gx-round", {"aria-label": "Növbəti əsər", onclick: () => go(1)}, "›");
@@ -86,7 +87,7 @@ export function mountGallery(ctx) {
         name.textContent = hall.title;
         under.textContent = [hall.unit_name, `${works.length} əsər`, hall.is_open ? "" : "bağlı zal", waiting ? `${waiting} yoxlanılmalı` : ""].filter(Boolean).join(" · ");
         addBtn.hidden = !canSubmit; addBtn.textContent = managed ? "+ Əsər əlavə et" : "+ Əsər göndər";
-        editBtn.hidden = !managed; copyBtn.hidden = !(hall.builtin && canCreate);
+        checkBtn.hidden = !waiting; checkBtn.textContent = `Yoxla (${waiting})`; editBtn.hidden = !managed; copyBtn.hidden = !(hall.builtin && canCreate);
         root.dataset.theme = hall.theme;
         hide();
         scene?.destroy(); scene = null;
@@ -172,6 +173,11 @@ export function mountGallery(ctx) {
         if (card.hidden) return;
         card.hidden = true; at = -1; root.classList.remove("has-card");
         scene?.release();
+    }
+    /** Kurator üçün: açıq əsərdən sonrakı yoxlanılmamış işə aparır. */
+    function nextPending() {
+        const waits = works.map((w, i) => (w.status === "pending" ? i : -1)).filter(i => i >= 0);
+        if (waits.length) show(waits.find(i => i > at) ?? waits[0]);
     }
     function go(delta) {
         if (!works.length) return;

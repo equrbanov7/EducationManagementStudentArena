@@ -69,7 +69,7 @@ export function setupRoom(root) {
             box.append(b);
         }
         toastsEl.append(box);
-        while (toastsEl.children.length > 3) toastsEl.firstElementChild.remove();
+        while (toastsEl.children.length > 2) toastsEl.firstElementChild.remove();
         window.setTimeout(() => box.classList.add("is-out"), duration);
         window.setTimeout(() => box.remove(), duration + 400);
     }
@@ -264,7 +264,7 @@ export function setupRoom(root) {
         const row = $(`[data-tasks-list] [data-task="${CSS.escape(taskId)}"]`);
         row?.classList.add("is-new");
         const all = cur.done.size === cur.tasks.length;
-        toast(all ? t.allTasks : `${t.taskDone}: ${task.text}`, {kind: "ok"});
+        toast(all ? t.allTasks : `${t.taskDone} (${cur.done.size}/${cur.mod.tasks.length})`, {kind: "ok"});   // qısa: uzun mətn səhnəni örtməsin, siyahıda onsuz da var
         announce(all ? t.allTasks : `${t.taskDone}: ${task.text}`);
         markDirty();
     }

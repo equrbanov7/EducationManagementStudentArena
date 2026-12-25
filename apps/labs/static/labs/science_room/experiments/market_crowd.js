@@ -56,7 +56,7 @@ export function createCrowd({D, stage, kit, sound}) {
         b.x += dx / d * s; b.y += dy / d * s;
         return false;
     }
-    function float(x, y, text, color) { floats.push({x, y, text, color, age: 0}); if (floats.length > 30) floats.shift(); }
+    function float(x, y, text, color) { for (let k = 0; k < 4 && floats.some(f => Math.abs(f.x - x) < 72 && Math.abs(f.y - f.age * 20 - y) < 24); k++) y -= 26; floats.push({x, y, text, color, age: 0}); if (floats.length > 30) floats.shift(); }
 
     function update(dt, m, onTrade) {
         for (const s of sellers) s.joy = Math.max(0, s.joy - dt * 1.6);

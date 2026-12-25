@@ -130,9 +130,15 @@ export function floorTexture(id) {
 }
 
 /** Zalın sonundakı nişan: tarix zalında səkkizguşəli ulduz pəncərə, İT tunelində işıqlı halqa. */
-export function endTexture(form) {
+export function endTexture(form, ink = "#1d1a16") {
     return canvasOf(1024, 1024, (g, w) => {
         g.translate(w / 2, w / 2);
+        if (form === "wave") {                                    // sadə zal: vida yazısı
+            g.fillStyle = ink; g.textAlign = "center"; g.textBaseline = "middle";
+            g.font = `700 104px ${SERIF}`; g.fillText("Təşəkkürlər", 0, -60); g.fillRect(-65, 28, 130, 6);
+            g.font = `400 42px ${SANS}`; g.globalAlpha = 0.85; g.fillText("Sərgi burada bitir. Geri qayıdıb", 0, 96); g.fillText("əsərlərə bir də baxa bilərsiniz.", 0, 152);
+            return;
+        }
         if (form === "vault") {
             const star = (r, color) => { g.fillStyle = color; for (const a of [0, Math.PI / 4]) { g.save(); g.rotate(a); g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); } };
             star(330, "#8a5a2a"); star(300, "#fff0c0");
