@@ -95,6 +95,11 @@ const ticket = (id, items) => lab => {
 };
 
 /** «Növbə hesabatı» — saf hesablamadır (testdə DOM-suz yoxlanılır). ui = {hintsUsed: {biletId: n}}. */
+/** Balın hara getdiyi: əvvəl ipucu, sonra artıq addım; cəmi alt həddi keçmir. */
+function lostOf(hints, steps) {
+    const byHints = Math.min(hints, MAX - FLOOR), bySteps = Math.min(steps, MAX - FLOOR - byHints);
+    return [{why: "ipucu", n: byHints}, {why: "artıq addım", n: bySteps}].filter(x => x.n);
+}
 function score(lab, ui = {}) {
     const flags = lab.flags || {}, hints = ui.hintsUsed || {};
     const closed = TICKETS.filter(([id]) => flags[KEY(id)]).map(([id]) => ({id, ...flags[KEY(id)]})).sort((a, b) => a.at - b.at);
@@ -104,11 +109,12 @@ function score(lab, ui = {}) {
     let total = 0;
     const rows = TICKETS.map(([id, label, par]) => {
         const rec = flags[KEY(id)], used = Math.min(3, Number(hints[id]) || 0);
-        if (!rec) return {id, label, cells: [used, "—", "—"], state: "open", points: 0};
+        if (!rec) return {id, label, cells: [used, "—", "—"], state: "open", points: 0, max: MAX, lost: []};
         const extra = Math.max(0, steps[id] - par);
         const points = rec.sol ? FLOOR : Math.max(FLOOR, MAX - HINT_COST * used - STEP_COST * extra);
         total += points;
-        return {id, label, cells: [used, steps[id], points], state: points >= 80 ? "ok" : "low", points, steps: steps[id], hints: used, solution: !!rec.sol};
+        return {id, label, cells: [used, steps[id], points], state: points >= 80 ? "ok" : "low", points, steps: steps[id], hints: used, solution: !!rec.sol, max: MAX,
+            lost: rec.sol ? [{why: "hazır həll", n: MAX - FLOOR}] : lostOf(HINT_COST * used, STEP_COST * extra)};
     });
     const max = MAX * TICKETS.length, done = closed.length === TICKETS.length;
     const verdictText = !done ? `Növbə davam edir: ${closed.length}/${TICKETS.length} bilet bağlanıb.`

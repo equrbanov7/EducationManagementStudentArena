@@ -47,6 +47,7 @@ before(async () => {
     fs.writeFileSync(path.join(tmp, "package.json"), '{"type":"module"}');
     copyTree(path.join(ROOM, "kit"), path.join(tmp, "kit"));
     for (const file of fs.readdirSync(ROOM).filter(f => /^room.*\.js$/.test(f))) fs.copyFileSync(path.join(ROOM, file), path.join(tmp, file));
+    fs.cpSync(path.join(ROOM, "shared"), path.join(tmp, "shared"), {recursive: true});
     fs.mkdirSync(path.join(tmp, "stubs"));
     fs.writeFileSync(path.join(tmp, "stubs/dom_lab.js"), DOM_STUB);
     fs.writeFileSync(path.join(tmp, "stubs/three_lab.js"), THREE_STUB);

@@ -145,6 +145,7 @@ def interface() -> dict[str, str]:
         "seasonLeft": pgettext(CTX, "Semestrin bitməsinə {n} gün qalıb: yerlər hələ dəyişə bilər."),
         "seasonLast": pgettext(CTX, "Bu gün semestrin son günüdür."),
         "seasonOver": pgettext(CTX, "Semestr bitib: bunlar yekun nəticələrdir."),
+        "seasonBravo": pgettext(CTX, "Təbriklər! Semestrin qalibi: {name}"),
         "seasonPodium": pgettext(CTX, "Semestrin qalibləri"),
         "seasonNobody": pgettext(CTX, "Bu semestrdə hələ qalib yoxdur. Yarışa qoşulun və birinci olun."),
         "seasonRooms": pgettext(CTX, "Otaqların çempionları"),

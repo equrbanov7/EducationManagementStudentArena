@@ -6,6 +6,7 @@
 // meta.renderer === "dom" → kətan yoxdur, ctx.stage = null, ctx.viewport = səhnədəki boş .sr-dom qutusu;
 // meta.layout === "wide" → [data-work][data-layout="wide"]; meta.exports === false → «İxrac» gizlənir.
 import {createLobby} from "./room_lobby.js";
+import {canShow, createShow} from "./room_show.js";
 
 const mounted = new WeakSet();
 
@@ -165,6 +166,8 @@ export function setupRoom(root) {
             if (meta.layout === "wide") work.dataset.layout = "wide";
             $("[data-speed]").hidden = dom;
             $("[data-export]").hidden = meta.exports === false;
+            $("[data-export-show]").hidden = !urls.exhibitions || !canShow(card.dataset.subject, meta, root.dataset.viewAs === "1");
+            openGoal(false);
             playBtn.hidden = meta.pausable === false;
             work.hidden = false; catalog.hidden = true;
             lobby.attach(card.dataset.subject, id);
@@ -314,6 +317,10 @@ export function setupRoom(root) {
             } catch (e) { console.error(e); toast(t.noImage, {kind: "warn"}); }
         });
     }
+    function openGoal(on) {
+        $("[data-goal]").classList.toggle("is-open", on);
+        $("[data-goal-toggle]").setAttribute("aria-expanded", String(on));
+    }
     function closeExport() {
         const menu = $("[data-export-menu]");
         if (!menu || menu.hidden) return;
@@ -407,6 +414,11 @@ export function setupRoom(root) {
     });
     $("[data-export-csv]").addEventListener("click", () => { closeExport(); exportCsv(); });
     $("[data-export-png]").addEventListener("click", () => { closeExport(); exportPng(); });
+    const show = createShow({root, api, url: urls.exhibitions, csrf, toast, openHall: id => { startQuery.set("hall", id); open(cards.find(c => c.dataset.experiment === "design_gallery")); }});
+    $("[data-export-show]").addEventListener("click", () => { closeExport(); show.send({canvas: cur?.inst?.picture ? cur.inst.picture() : stageEl.querySelector("canvas"), title: $("[data-title]").textContent}); });
+    root.querySelectorAll("[data-show-works]").forEach(b => b.addEventListener("click", show.mine));
+    // Telefonda təsvir bir sətirdir: düymə onu açıb-bağlayır (room_phone.css).
+    $("[data-goal-toggle]").addEventListener("click", e => openGoal(e.currentTarget.getAttribute("aria-expanded") !== "true"));
     document.addEventListener("click", e => { if (!e.target.closest?.("[data-export]")) closeExport(); });
     $("[data-export]").addEventListener("keydown", e => { if (e.key === "Escape") { closeExport(); $("[data-export-toggle]").focus(); } });
     $("[data-task-pill]").addEventListener("click", () => {
@@ -498,7 +510,8 @@ export function setupRoom(root) {
     $("[data-fullscreen]").addEventListener("click", () => {
         const lab = $("[data-lab]");
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        else if (lab.requestFullscreen) lab.requestFullscreen().catch(immerse);
+        // Telefonda səhnə enlidir: tam ekranda ekran üfüqi çevrilir (dəstəkləyən brauzerdə).
+        else if (lab.requestFullscreen) lab.requestFullscreen().then(() => window.screen.orientation?.lock?.("landscape")?.catch?.(() => {}), immerse);
         else immerse();
     });
     document.addEventListener("fullscreenchange", () => cur?.stage?.resize());

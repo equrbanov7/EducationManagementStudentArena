@@ -77,6 +77,12 @@ def exhibitions(request, viewer):
     return _ok(**service.list_halls(viewer))
 
 
+@require_GET
+@_endpoint
+def my_works(request, viewer):
+    return _ok(works=service.my_works(viewer))
+
+
 @require_http_methods(["GET", "POST"])
 @_endpoint
 def exhibition_detail(request, viewer, pk):

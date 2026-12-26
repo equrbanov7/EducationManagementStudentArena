@@ -3,6 +3,7 @@
 .sr-work.is-immersive { position: fixed; inset: 0; z-index: 1200; overflow: auto; overscroll-behavior: contain; padding: .5rem; background: #f3f6fa; }
 html:has(.sr-work.is-immersive) { overflow: hidden; }
 
+.sr-goal-toggle { display: none; }
 @media (max-width: 40rem) {
     /* base-dəki `overflow-x: hidden` body-ni sürüşmə konteyneri edir və yapışan səhnə işləmir (bax static/css/main.css). */
     body:has(.srp-main) { overflow-x: clip; }
@@ -12,7 +13,7 @@ html:has(.sr-work.is-immersive) { overflow: hidden; }
 
     /* ── təcrübənin başlığı: geri · ad · tapşırıq bir sırada, alətlər altında ── */
     .sr-topbar, .sr-work[data-layout="wide"] .sr-topbar {
-        grid-template: "back title pill" auto "goal goal goal" auto "tools tools tools" auto / auto minmax(0, 1fr) auto;
+        grid-template: "back title pill" auto "goal goal more" auto "tools tools tools" auto / auto minmax(0, 1fr) auto;
         align-items: center; gap: .4rem .55rem; margin-bottom: .5rem; padding: .5rem .6rem 0 .75rem; border-radius: 1rem;
     }
     .sr-topbar-nav, .sr-heading { display: contents; }
@@ -21,6 +22,11 @@ html:has(.sr-work.is-immersive) { overflow: hidden; }
     .sr-topbar .sr-back .sr-svg { width: 1.25rem; height: 1.25rem; }
     .sr-topbar .sr-heading h2 { grid-area: title; margin: 0; font-size: 1.08rem; line-height: 1.25; }
     .sr-topbar .sr-heading p { grid-area: goal; margin: 0; font-size: .82rem; line-height: 1.35; }
+    .sr-topbar .sr-heading p:not(.is-open) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sr-goal-toggle { grid-area: more; display: grid; place-items: center; justify-self: end; align-self: start; width: 2.6rem; height: 1.6rem; padding: 0; border: 0; background: none; color: var(--sr-muted); }
+    .sr-goal-toggle .sr-svg { width: 1.2rem; height: 1.2rem; }
+    .sr-goal-toggle[aria-expanded="true"] .sr-svg { transform: rotate(180deg); }
+    .sr-work[data-layout="wide"] .sr-goal-toggle { display: none; }
     .sr-topbar .sr-task-pill { grid-area: pill; margin: 0; }
     .sr-topbar .sr-toolbar { grid-area: tools; justify-content: flex-start; gap: .25rem; margin: 0 -.6rem 0 -.75rem; padding: .4rem .4rem .4rem .7rem; }
     .sr-topbar .sr-tool-group { display: contents; }
@@ -33,7 +39,8 @@ html:has(.sr-work.is-immersive) { overflow: hidden; }
     /* ── səhnə yuxarıda yapışır: sürgünü dəyişəndə nəticə göz qabağındadır ── */
     .sr-work:not([data-layout="wide"]) .sr-lab:not(:fullscreen) { display: flex; flex-direction: column; gap: .6rem; }
     .sr-work:not([data-layout="wide"]) .sr-lab:not(:fullscreen) > * { flex: none; min-width: 0; }
-    .sr-work:not([data-layout="wide"]) .sr-lab:not(:fullscreen) > .sr-stage { position: sticky; top: 0; z-index: 3; }
+    .sr-work:not([data-layout="wide"]) .sr-lab:not(:fullscreen) > .sr-stage { position: sticky; top: 0; z-index: 3; width: auto; margin-inline: calc(-1 * var(--sr-bleed, 0rem)); border-radius: 0; }
+    .srp-main .sr-work { --sr-bleed: .75rem; }
 
     /* ── geniş təcrübə: alətlər başlıqla bir sırada, səhnə ekranın qalanını tutur ── */
     .sr-work[data-layout="wide"] .sr-topbar { grid-template: "back title tools" auto / auto minmax(0, 1fr) auto; padding-bottom: .4rem; }

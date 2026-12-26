@@ -72,9 +72,11 @@ export default {
         function removeSel() { if (st.sel < 0 || st.sel >= st.palette.length) return ctx.toast("Əvvəl palitrada bir rəngə toxunun.", {kind: "warn"}); st.palette.splice(st.sel, 1); st.sel = Math.min(st.sel, st.palette.length - 1); syncSel(); donePal(); touch(); }
         function guess() { st.guess = st.gray; stage.tween(st, {bridge: 1}, 0.9); const d = st.gray - M.EYE_L; table.add(["Göz aldanışı", M.grayHex(st.gray), `fərq ${fmt(d, 1)} L*`]); ctx.toast(Math.abs(d) <= 1 ? "Gözünüz çox dəqiqdir: fərq 1 L*-dan azdır." : `Göz aldandı: sizin boz ${fmt(Math.abs(d), 1)} L* ${d > 0 ? "açıqdır" : "tünddür"}. Körpüyə baxıb düzəldin.`, {}); sound?.play("ding", {volume: 0.5}); doneEye(); touch(); }
         function log() { const m = st.mode, name = MODES.find(x => x.value === m).label, one = {light: () => [sample(), at().map((p, i) => `${"RGB"[i]} ${Math.round(p * 100)} %`).join(", ")], paint: () => [mix() || "—", st.parts.map((p, i) => (p ? `${p} ${M.PIGMENTS[i].name.toLowerCase()}` : "")).filter(Boolean).join(" + ") || "—"], wheel: () => [colors().join(" "), M.SCHEMES[st.scheme].name], text: () => [`${fg()} / ${bg()}`, `${fmt(M.contrast(fg(), bg()), 2)} : 1`], eye: () => [M.grayHex(st.gray), `fərq ${fmt(st.gray - M.EYE_L, 1)} L*`], palette: () => [st.palette.join(" ") || "—", st.palette.length > 1 ? `ən kiçik ΔE ${fmt(Math.min(...M.paletteReport(st.palette).rows.map(r => r.d)), 1)}` : "—"]}[m](); table.add([name, ...one]); sound?.play("tick"); ctx.changed(); }
-        function exportPalette() {
-            if (!st.palette.length) return ctx.toast("Palitra hələ boşdur.", {kind: "warn"}); const n = st.palette.length, c2 = offscreen(220 * n + 60, 380), g = c2.getContext("2d"); g.fillStyle = "#fbf8f1"; g.fillRect(0, 0, c2.width, c2.height);
-            st.palette.forEach((h, i) => { g.fillStyle = h; g.fillRect(30 + i * 220, 30, 220, 260); g.fillStyle = INK; g.font = "700 24px system-ui, sans-serif"; g.fillText(h.toUpperCase(), 40 + i * 220, 330); }); savePng(c2, "palitra.png", ctx);
+        const exportPalette = () => { const c2 = picture(); if (c2) savePng(c2, "palitra.png", ctx); else ctx.toast("Palitra hələ boşdur.", {kind: "warn"}); };
+        /** Yığılmış palitra; boşdursa null. */
+        function picture() {
+            if (!st.palette.length) return null; const n = st.palette.length, c2 = offscreen(220 * n + 60, 380), g = c2.getContext("2d"); g.fillStyle = "#fbf8f1"; g.fillRect(0, 0, c2.width, c2.height);
+            st.palette.forEach((h, i) => { g.fillStyle = h; g.fillRect(30 + i * 220, 30, 220, 260); g.fillStyle = INK; g.font = "700 24px system-ui, sans-serif"; g.fillText(h.toUpperCase(), 40 + i * 220, 330); }); return c2;
         }
 
         // ── səhnə ──
@@ -147,7 +149,7 @@ export default {
         return {
             save: () => { const {swirl, potSize, lastTube, bridge, sel, fg: _f, bg: _b, ...keep} = st; return {...keep, rows: table.rows().slice(-30)}; },
             reset() { Object.assign(st, START(), {bridge: 0, swirl: 0, potSize: 0.6}); history.length = 0; table.clear(); syncWheel(); syncText(); c.light.set(55); c.gray.set(40); c.scheme.set(st.scheme); c.painter.set(false); setMode("light"); },
-            destroy() { unfit(); },
+            picture, destroy() { unfit(); },
         };
     },
 };

@@ -72,6 +72,7 @@ export function createLobby(root, {t, cards, fill, getSound}) {
         head.hidden = false;
         head.dataset.subject = subject;
         $("[data-room-title]").textContent = li.dataset.doorTitle || "";
+        $("[data-show-works]")?.toggleAttribute("hidden", room !== "design");
         $("[data-room-tagline]").textContent = li.dataset.doorTagline || "";
         $("[data-room-number]").textContent = fill(t.roomNo || "{n}", {n: li.dataset.doorNumber || ""});
         roomSearch.value = "";

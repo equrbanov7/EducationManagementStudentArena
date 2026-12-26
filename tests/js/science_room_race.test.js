@@ -155,7 +155,11 @@ test("qaliblər vərəqi: semestrin üçlüyü, fakültələr cədvəli, otaq ç
     const page = await mount({"": overview(), "season/": call => (call.target.includes("which=previous") ? season("previous", {podium: [], rooms: [], faculties: []}) : season("current"))}, lab());
     page.$$(".rc-strip .rc-btn").find(b => b.textContent.startsWith("tabSeason")).click();
     await pause(20);
+    page.$('.rc-seg[data-value="current"]').click();      // semestrin ilk iki həftəsi keçən semestrlə açılır
+    await pause(20);
     assert.equal(page.$$(".rc-season .rc-podium li").length, 3);
+    assert.equal(page.$$(".rc-season .rc-cup").length, 1, "kubok yalnız birincidədir");
+    assert.match(page.$(".rc-faculties tbody tr").getAttribute("style"), /--hue/);
     assert.equal(page.$(".rc-season .rc-step.is-1 strong").textContent, "<i>A</i>", "ad mətn kimi yazılır");
     assert.ok(page.$(".rc-season .rc-step.is-2.is-me"));
     assert.ok(page.$(".rc-season-head").textContent.includes("36"));
