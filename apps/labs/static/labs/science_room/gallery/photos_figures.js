@@ -20,4 +20,12 @@ export const FIGURE_PHOTOS = {
     landau: ["Fotoşəkil, Nobel Fondu, 1962", PD, "Landau.jpg"],
     aslanov: ["Fotoşəkil, 1944–1945", PD, "Aslanov_AA.jpg"],
     zerife: ["Azərbaycan poçt markası, 2013 (fraqment)", PD, "Zərifə_Əliyeva.jpg"],
+    babek: ["Bələminin «Tarixnamə»sindən miniatür: Afşin və Babək Samirədə, XVI əsr (fraqment)", PD, "Illustrated_leaf_from_the_Tarikhnama_of_Abu_'Ali_Muhammad_ibn_Muhammad_al-Bal'ami;_Afshin_and_Babak_arriving_at_Samarra._Persia,_Safavid_dynasty,_16th_century.jpg"],
+    vaqif: ["Azərbaycan poçt markası, 2014 (fraqment)", PD, "Stamp_of_Azerbaijan_-_2014_-_Colnect_945382_-_Molla_Panah_Vagif.jpeg"],
+    kazimbey: ["Qravüra, 1830–1850-ci illər (kəsilib)", PD, "Kazembek,_Alexander_Kasimovich,_about_1830-1850s.jpg"],
+    shixlinski: ["Portret, 1910", PD, "Shikhlinski.jpg"],
+    bulbul: ["Fotoşəkil, 1945-ci ilədək (kəsilib)", PD, "Bulbul_Mammadov.jpg"],
+    memmedeliyev: ["Azərbaycan poçt markası, 1996 (fraqment)", PD, "Stamps_of_Azerbaijan,_1996-393.jpg"],
+    vurgun: ["Fotoşəkil, 1935-ci ilədək (kəsilib)", PD, "Semed_Vurgun.jpg"],
+    qarayev: ["Azərbaycan poçt markası, 2018 (fraqment)", PD, "Stamp_of_Azerbaijan_-_2018_-_Colnect_779114_-_Qara_Qarayev_Azeri_Musician.jpeg"],
 };
