@@ -5,7 +5,7 @@
 * ``esd.view_confidential`` — icmalda məxfi sənədlər; ``esd.manage`` — reyestrin idarəsi və bütövlük yoxlaması.
   Son ikisi heç bir rola açıq verilmir (yalnız ``*`` daşıyanlar və rol redaktorundan verilənlər).
 
-Tələbə rolları heç bir açar almır. Mövcud tenantlar: ``esd/0003``. Birləşmə ``permissions_role_audit`` və
+Tələbə rolları və yalnız-oxu monitorinq rolları heç bir açar almır. Mövcud tenantlar: ``esd/0003``. Birləşmə ``permissions_role_audit`` və
 ``default_roles_role_audit``-dən gedir (``permissions.py`` və ``default_roles_university.py`` 600 sətir sərhədindədir).
 """
 
@@ -40,8 +40,6 @@ ESD_GRANTS = {
         "foreign_students_head",
         "foreign_students_staff",
         "foreign_level_staff",
-        "monitoring_head",
-        "monitoring_staff",
         "admin_unit_head",
         "quality_control_head",
         "quality_control_staff",

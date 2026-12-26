@@ -78,7 +78,9 @@ class RoleTemplateTest(ForeignOfficeBase):
         catalog = set(get_all_permissions())
         for name in (FOREIGN_STUDENTS_HEAD_ROLE, FOREIGN_STUDENTS_STAFF_ROLE):
             permissions = set(templates[name]["permissions"])
-            self.assertEqual(permissions, set(MIGRATION._PERMISSIONS), name)
+            # 2026-12-26: elektron sənəd yaratmaq — öz miqrasiyası ilə (esd 0003, ``permissions_esd``).
+            self.assertIn("esd.create", permissions, name)
+            self.assertEqual(permissions - {"esd.create"}, set(MIGRATION._PERMISSIONS), name)
             self.assertEqual(templates[name]["scope_type"], "unit")
             self.assertLess(templates[name]["level"], 80)
             for key in permissions:
@@ -88,7 +90,8 @@ class RoleTemplateTest(ForeignOfficeBase):
             for key in ("workload.view", "workload.review", "workload.distribute", "role.assign", "*"):
                 self.assertNotIn(key, permissions)
         coordinator = set(templates["program_coordinator"]["permissions"])
-        missing = coordinator - set(FOREIGN_STUDENTS_PERMISSIONS) - {"application.create"}
+        self.assertIn("esd.create", coordinator)
+        missing = coordinator - set(FOREIGN_STUDENTS_PERMISSIONS) - {"application.create"} - {"esd.create"}
         # 2026-12-08: koordinator / tyutor fakültəsinin «Yük bölgüsü»nü də alır (``permissions_faculty_workload``).
         self.assertEqual(
             missing,

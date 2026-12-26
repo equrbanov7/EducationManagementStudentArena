@@ -95,9 +95,11 @@ class RoleTemplateTest(DeanOfficeBase):
         # 2026-12-08: fakültənin «Yük bölgüsü» — öz miqrasiyası ilə (organizations 0097, ``permissions_faculty_workload``).
         # 2026-12-20: fənn təhvili — öz miqrasiyası ilə (organizations 0103, ``permissions_chair_desk``).
         # 2026-12-25: virtual sərgi zalı — öz miqrasiyası ilə (labs 0009).
-        later = {"course.oversee", "journal.reassign", "exhibition.manage"}
+        # 2026-12-26: elektron sənəd yaratmaq — öz miqrasiyası ilə (esd 0003, ``permissions_esd``).
+        later = {"course.oversee", "journal.reassign", "exhibition.manage", "esd.create"}
         frozen = set(doa["permissions"]) - later - set(FACULTY_WORKLOAD_KEYS)
         self.assertIn("course.oversee", doa["permissions"])
+        self.assertIn("esd.create", doa["permissions"])
         self.assertEqual(frozen, set(MIGRATION._PERMISSIONS))
         self.assertEqual(frozen, set(DEAN_OFFICE_ASSISTANT_PERMISSIONS))
         self.assertEqual(doa["display_name"], "Dekanlıq laborantı")

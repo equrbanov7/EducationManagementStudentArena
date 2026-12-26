@@ -42,9 +42,11 @@ class AccountingCatalogTest(SimpleTestCase):
         self.assertNotIn(role["name"], ProfileRole.ADMIN_EQUIVALENT_ROLE_NAMES)
         for key in ("accounting.view", "retake.payment_verify"):
             self.assertIn(key, role["permissions"])
+        # 2026-12-26: elektron sənəd yaratmaq — öz miqrasiyası ilə (esd 0003, ``permissions_esd``).
+        self.assertIn("esd.create", role["permissions"])
         self.assertFalse(holds_student_key(role["permissions"]))  # tələbə şəxsi məlumatı açarı yoxdur
         self.assertEqual(
-            set(role["permissions"]) - {"application.create"},
+            set(role["permissions"]) - {"application.create"} - {"esd.create"},
             {"accounting.view", "retake.payment_verify", "accounting.manage_fees"},
         )
         for key in ("retake.manage", "unit.view", "people.view_teachers", "member.view", "grade.view", "role.assign"):
@@ -69,7 +71,8 @@ class AccountingCatalogTest(SimpleTestCase):
         fees = importlib.import_module("apps.organizations.migrations.0068_accounting_manage_fees")
         # 0067 + 0068 birlikdə şablonu verir (0068 yalnız `accounting.manage_fees` əlavə edir).
         with_fees = set(migration._ROLE_SPEC["permissions"]) | {fees._KEY}
-        self.assertEqual(with_fees, set(_template("accountant")["permissions"]))
+        # 2026-12-26: elektron sənəd yaratmaq — öz miqrasiyası ilə (esd 0003, ``permissions_esd``).
+        self.assertEqual(with_fees, set(_template("accountant")["permissions"]) - {"esd.create"})
         self.assertEqual(migration._ROLE_SPEC["level"], _template("accountant")["level"])
         grants = {name: set(keys) for name, keys in migration._GRANTS.items()}
         for name in fees._ROLES:

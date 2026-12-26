@@ -35,7 +35,9 @@ class TemplateTest(SimpleTestCase):
         self.assertEqual(by_name["student_support_head"]["display_name"], "Tələbə dəstək mərkəzinin rəhbəri")
         for name in STUDENT_SUPPORT_ROLE_NAMES:
             self.assertEqual(by_name[name]["scope_type"], RoleScopeType.ORGANIZATION)
-            self.assertEqual(set(by_name[name]["permissions"]), set(STUDENT_SUPPORT_PERMISSIONS))
+            # 2026-12-26: elektron sənəd yaratmaq — öz miqrasiyası ilə (esd 0003, ``permissions_esd``).
+            self.assertIn("esd.create", by_name[name]["permissions"])
+            self.assertEqual(set(by_name[name]["permissions"]) - {"esd.create"}, set(STUDENT_SUPPORT_PERMISSIONS))
 
     def test_every_key_is_known(self):
         for key in STUDENT_SUPPORT_PERMISSIONS:
@@ -44,7 +46,8 @@ class TemplateTest(SimpleTestCase):
     def test_migration_spec_is_frozen_in_line_with_the_template(self):
         for spec in _MIGRATION.ROLE_SPECS:
             template = next(role for role in STUDENT_SUPPORT_ROLES if role["name"] == spec["name"])
-            self.assertEqual(set(spec["permissions"]), set(template["permissions"]))
+            # 2026-12-26: elektron sənəd yaratmaq — öz miqrasiyası ilə (esd 0003, ``permissions_esd``).
+            self.assertEqual(set(spec["permissions"]), set(template["permissions"]) - {"esd.create"})
             self.assertEqual(spec["level"], template["level"])
             self.assertEqual(spec["display_name"], template["display_name"])
 

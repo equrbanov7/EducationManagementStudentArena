@@ -27,8 +27,6 @@ _CREATE_ROLES = (
     "foreign_students_head",
     "foreign_students_staff",
     "foreign_level_staff",
-    "monitoring_head",
-    "monitoring_staff",
     "admin_unit_head",
     "quality_control_head",
     "quality_control_staff",
