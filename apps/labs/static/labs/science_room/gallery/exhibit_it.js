@@ -20,7 +20,8 @@ export function panel(name, years, hue, art, photo) {
         const face = photoOf(photo);
         if (face) { drawCover(g, face, 0, 0, 450, 706); g.save(); g.translate(470, 140); g.scale(0.59, 0.59); art(g); g.restore(); } else art(g);
         g.fillStyle = "rgba(5,10,24,.72)"; g.fillRect(0, 706, W, 194); g.fillStyle = `hsl(${hue + 10} 90% 68%)`; g.fillRect(0, 706, W, 5);
-        g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = INK; g.font = `800 66px ${SANS}`; g.fillText(wrapText(g, name, W - 330, 1)[0], 48, 826);
+        g.textAlign = "left"; g.textBaseline = "alphabetic"; g.font = `700 58px ${MONO}`; const room = years ? Math.max(234, g.measureText(years).width) : 0;
+        g.fillStyle = INK; g.font = `800 66px ${SANS}`; g.fillText(wrapText(g, name, W - 96 - room, 1)[0], 48, 826);
         g.textAlign = "right"; g.fillStyle = `hsl(${hue + 10} 90% 74%)`; g.font = `700 58px ${MONO}`; g.fillText(years, W - 48, 826);
     };
 }
@@ -84,4 +85,4 @@ const stops = [
 
 export const itHall = {id: "it", title: "Rəqəmsal əsr", theme: "tech", unit_name: "Hazır sərgi",
     description: "Alqoritmdən süni intellektə qədər on iki dönüş nöqtəsi. Tuneldə irəlilədikcə hər ideya əvvəlkinin üstündə qurulur. Lövhəyə yaxınlaşın və hekayəsini oxuyun."};
-export const itWorks = stops.map(([title, years, role, description, hue, art], i) => ({key: KEYS[i][0], wiki: KEYS[i][1], title, years, role, description, photo: KEYS[i][0], width_cm: 210, size: [W, H], draw: panel(title.split(":")[0], years, hue, art, KEYS[i][0])}));
+export const itWorks = stops.map(([title, years, role, description, hue, art], i) => ({key: KEYS[i][0], wiki: KEYS[i][1], title, years, role, description, photo: KEYS[i][0], width_cm: 210, size: [W, H], draw: panel(title.split(":")[0], years, hue, art, KEYS[i][0]), remake: (t, y) => panel(t.split(":")[0], y, hue, art, KEYS[i][0])}));

@@ -25,6 +25,7 @@ export function mountGallery(ctx) {
     const hallBtn = el("button.gx-title", {onclick: openHalls, title: "Zalı dəyiş"}, el("span", {}, name, under), el("i", {"aria-hidden": "true"}, "▾"));
     const mode = segmented("gx", "Görünüş", [["walk", "Gəzinti"], ["list", "Siyahı"]], view, setView);
     const addBtn = el("button.gx-btn.is-primary", {onclick: () => addWork(), hidden: true});
+    const plaqueBtn = el("button.gx-btn.is-primary", {onclick: () => extras.addPlaque(works), hidden: true}, "+ Yeni lövhə");
     const editBtn = el("button.gx-btn", {onclick: editHall, hidden: true}, "Zalı idarə et");
     const checkBtn = el("button.gx-btn", {onclick: () => nextPending(), hidden: true}, "Yoxla");
     const linkBtn = el("button.gx-btn", {onclick: shareHall}, "Keçid");
@@ -39,7 +40,7 @@ export function mountGallery(ctx) {
     const openBtn = el("button.gx-btn.is-primary", {onclick: approveHall, hidden: true}, "Zalı təsdiqlə");
     const toolsBtn = el("button.gx-btn.gx-tools-toggle", {"aria-expanded": "false", onclick: () => toolsBtn.setAttribute("aria-expanded", String(root.classList.toggle("show-tools")))}, "Seçimlər");
     const music = createAmbience({el, calm, sound: ctx.sound});     // fon musiqisi: yalnız düymə basılandan sonra səslənir
-    const bar = el("header.gx-bar", {}, hallBtn, toolsBtn, mode.node, el("span.gx-gap"), music.button, huntBtn, moreBtn, linkBtn, copyBtn, checkBtn, editBtn, addBtn, openBtn);
+    const bar = el("header.gx-bar", {}, hallBtn, toolsBtn, mode.node, el("span.gx-gap"), music.button, huntBtn, moreBtn, linkBtn, copyBtn, checkBtn, editBtn, addBtn, plaqueBtn, openBtn);
     const tabs = TABS.map(id => el("button.gx-tab", {onclick: () => { if (hall.id !== id) openHall(id); }}, BUILTIN[id].hall.title));
     bar.append(el("nav.gx-tabs", {"aria-label": "Sərgi zalları"}, ...tabs, el("button.gx-tab", {onclick: openHalls}, "Bütün zallar")));
     const stage = el("div.gx-stage"), tip = el("span.gx-tip", {hidden: true, "aria-hidden": "true"}, "Yaxından bax");
@@ -58,7 +59,7 @@ export function mountGallery(ctx) {
     const main = el("div.gx-main", {}, stage, list, tip, help, controls, hunt.panel, card);
     const root = el("div.gx-app", {}, bar, main);
     ctx.viewport.append(root); music.watch(root);
-    const extras = createExtras({ctx, root, reload: () => openHall(hall.id, {place: scene?.place ?? lastPlace, focus: works[at]?.id})});
+    const extras = createExtras({ctx, root, reload: focus => openHall(hall.id, {place: scene?.place ?? lastPlace, focus: focus || works[at]?.id})});
 
     // ── server ────────────────────────────────────────────────────────────
     const send = (path, data) => ctx.api(base + path, {method: "POST", data});
@@ -119,7 +120,7 @@ export function mountGallery(ctx) {
         name.textContent = hall.title;
         tabs.forEach((tab, i) => { if (TABS[i] === hall.id) { tab.setAttribute("aria-current", "true"); tab.scrollIntoView?.({block: "nearest", inline: "nearest"}); } else tab.removeAttribute("aria-current"); });
         under.textContent = [hall.unit_name, `${works.length} ${hall.solemn ? "lövhə" : "əsər"}`, hall.is_open ? (hall.is_approved === false ? "təsdiq gözləyir" : "") : "bağlı zal", waiting ? `${waiting} yoxlanılmalı` : ""].filter(Boolean).join(" · ");
-        addBtn.hidden = !canSubmit; openBtn.hidden = !(managed && hall.can_approve && hall.is_open && !hall.is_approved); moreBtn.hidden = !extras.hallButton; moreBtn.textContent = extras.hallButton;
+        addBtn.hidden = !canSubmit; plaqueBtn.hidden = !extras.canPlaque; openBtn.hidden = !(managed && hall.can_approve && hall.is_open && !hall.is_approved); moreBtn.hidden = !extras.hallButton; moreBtn.textContent = extras.hallButton;
         addBtn.textContent = managed ? "+ Əsər əlavə et" : "+ Əsər göndər";
         checkBtn.hidden = !waiting; checkBtn.textContent = `Yoxla (${waiting})`; editBtn.hidden = !managed; copyBtn.hidden = !(hall.builtin && canCreate);
         root.dataset.theme = hall.theme; music.setHall(hall); huntBtn.hidden = !!hall.solemn || !hunt.ready();
@@ -182,7 +183,7 @@ export function mountGallery(ctx) {
         at = index; help.hidden = true;
         const managed = hall.can_manage && !ctx.readOnly, mineWaiting = work.own && work.status !== "approved" && !ctx.readOnly;
         const act = (label, run, cls = "") => el(`button.gx-btn${cls}`, {onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await run(); } catch (err) { ctx.toast(err.message, {kind: "warn"}); b.disabled = false; } }}, label);
-        const facts = work.material ? [["Mənbə", work.author]] : [["Müəllif", work.role ? "" : work.author], ["Texnika", work.technique], ["İl", work.role ? "" : work.year], ["Ölçü", work.role ? "" : `${work.width_cm} × ${Math.round(work.width_cm * work.ratio)} sm`], ["Göndərən", work.submitted_by]].filter(f => f[1]);
+        const facts = work.plaque ? [] : work.material ? [["Mənbə", work.author]] : [["Müəllif", work.role ? "" : work.author], ["Texnika", work.technique], ["İl", work.role ? "" : work.year], ["Ölçü", work.role ? "" : `${work.width_cm} × ${Math.round(work.width_cm * work.ratio)} sm`], ["Göndərən", work.submitted_by]].filter(f => f[1]);
         const credit = creditOf(work.photo), link = (href, label) => el("a", {href, target: "_blank", rel: "noopener noreferrer"}, label);
         const note = el("input", {maxLength: 300, placeholder: "Rəy (istəyə bağlı)", "aria-label": "Rəy", value: work.review_note || "", onkeydown: e => e.stopPropagation()});
         const judge = status => async () => { await send(`works/${work.id}/review/`, {status, note: note.value}); ctx.toast(status === "approved" ? "Əsər divara asıldı" : "Göndərənə bildiriş getdi", {kind: "ok"}); await refresh(work.id); };
@@ -191,12 +192,12 @@ export function mountGallery(ctx) {
             el("div.gx-card-top", {}, el("small", {}, `${index + 1} / ${works.length}`), el("button.gx-x", {"aria-label": "Kartı bağla", onclick: hide}, "×")),
             el("button.gx-photo", {"aria-label": `${work.title}: böyüt`, onclick: () => zoom(work)}, thumb(work)),
             STATUS[work.status] ? el(`p.gx-state.is-${work.status}`, {}, STATUS[work.status], work.review_note ? `: ${work.review_note}` : "") : "",
-            el("h3", {}, work.title), work.role ? el("p.gx-who", {}, [work.role, work.years].join(" · ")) : "", work.embed ? el("button.gx-btn.is-primary", {onclick: () => play(work)}, "▶ Videoya bax") : "", work.description ? el("p.gx-text", {}, work.description) : "",
-            work.wiki ? el("p.gx-credit", {}, "Mənbə: ", link(wikiUrl(work.wiki), "Vikipediya")) : "",
+            el("h3", {}, work.title), work.role || work.plaque ? el("p.gx-who", {}, [work.role, work.years].filter(Boolean).join(" · ")) : "", work.embed ? el("button.gx-btn.is-primary", {onclick: () => play(work)}, "▶ Videoya bax") : "", work.description ? el("p.gx-text", {}, work.description) : "",
+            work.wiki ? el("p.gx-credit", {}, "Mənbə: ", link(wikiUrl(work.wiki), "Vikipediya")) : "", work.source ? el("p.gx-credit", {}, `Mənbə: ${work.source}`) : "",
             credit ? el("p.gx-credit", {}, `Şəkil: ${credit.text}`, ...(credit.url ? [". Lisenziya: ", credit.licenseUrl ? link(credit.licenseUrl, credit.license) : credit.license, ". ", link(credit.url, credit.label || "Wikimedia Commons")] : [])) : "",
             el("dl", {}, facts.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))])),
             hunt.active() ? el("button.gx-btn.is-primary", {onclick: () => hunt.search(index)}, "Butanı burada axtar") : "",
-            el("button.gx-btn", {onclick: () => zoom(work)}, "Böyüt və detallara bax"), extras.section(work, managed),
+            el("button.gx-btn", {onclick: () => zoom(work)}, "Böyüt və detallara bax"), extras.plaqueTools(work, works), extras.section(work, managed),
             managed && work.status !== "approved" ? el("div.gx-review", {}, note, el("div.gx-actions", {}, work.status === "pending" ? act("Qəbul etmə", judge("rejected")) : null, hall.can_approve ? act("Divara as", judge("approved"), ".is-primary") : null),
                 hall.can_approve ? null : el("p.gx-note", {}, "Divara asılması üçün kafedra müdiri, dekan və ya RİM təsdiqləməlidir.")) : "",
             managed || (mineWaiting && work.status === "pending") ? el("div.gx-tools", {},

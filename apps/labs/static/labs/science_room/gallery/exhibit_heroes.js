@@ -25,7 +25,7 @@ function remembrance(g) {
     const f = g.createRadialGradient(450, 380, 30, 450, 420, 560); f.addColorStop(0, "#343841"); f.addColorStop(1, "#15171b"); g.fillStyle = f; g.fillRect(0, 0, PW, 860);
     carnation(g, 450, 330, 1.05);
 }
-const person = (name, years, photo) => plaque(name, years, STONE, remembrance, photo);
+export const person = (name, years, photo) => plaque(name, years, STONE, remembrance, photo);
 
 /** Hadisə lövhəsi: foto (112…812), altda ad və tarix. */
 function event(name, date, photo) {
@@ -103,5 +103,5 @@ const rows = [
 export const heroesHall = {id: "heroes", title: "Şəhidlər və Milli Qəhrəmanlar", theme: "memorial", unit_name: "Xatirə zalı", solemn: true,
     description: "Allah bütün şəhidlərimizə rəhmət eləsin. Zalın ən önündə Qərbi Kaspi Universitetinin Vətən müharibəsində şəhid olmuş tələbələri və məzunu yer alır. Sonra Qara Yanvardan Zəfərə qədər olan yol və bu yolda canını vermiş insanların bir qismi var. Milli Qəhrəmanların və şəhidlərin tam siyahısı daha böyükdür; zal materiallarla tamamlanır."};
 export const heroesWorks = rows.map(([key, kind, title, years, role, description, wiki]) => ({
-    key, title, years, role, description, wiki, photo: key, width_cm: kind === person ? 135 : 210, size: kind === person ? [PW, PH] : [W, H], draw: kind(title, years, key),
+    key, title, years, role, description, wiki, photo: key, width_cm: kind === person ? 135 : 210, size: kind === person ? [PW, PH] : [W, H], draw: kind(title, years, key), remake: (t, y) => kind(t, y, key),
 }));

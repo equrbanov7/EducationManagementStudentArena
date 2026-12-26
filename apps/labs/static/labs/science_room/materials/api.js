@@ -27,10 +27,16 @@ export function createApi({base, csrf, readOnly}) {
         hall: key => call(`?hall=${encodeURIComponent(key)}`),
         queue: () => call("?view=queue"),
         mine: () => call("?view=mine"),
-        update: (id, data) => post(`${id}/`, data),
+        /** Şəkil də dəyişirsə, fayl göndərilir (boş sahələr də getməlidir: onlar silinmiş mətndir). */
+        async update(id, data, file) {
+            if (!file) return post(`${id}/`, data);
+            const form = new FormData(), ready = (await shrink(file)).file;
+            Object.entries(data).forEach(([key, value]) => form.append(key, value)); form.append("file", ready, ready.name);
+            return call(`${id}/`, {method: "POST", body: form});
+        },
         review: (id, status, note) => post(`${id}/review/`, {status, note}),
         remove: id => post(`${id}/delete/`),
-        fileUrl: (id, thumb) => `${base}${id}/file/${thumb ? "?size=thumb" : ""}`,
+        fileUrl: (id, thumb, version) => { const query = [thumb && "size=thumb", version && `v=${version}`].filter(Boolean).join("&"); return `${base}${id}/file/${query && `?${query}`}`; },
         async add(data, file) {
             const form = new FormData();
             Object.entries(data).forEach(([key, value]) => { if (value !== undefined && value !== "") form.append(key, value); });

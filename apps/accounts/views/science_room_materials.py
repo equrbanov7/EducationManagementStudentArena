@@ -39,7 +39,14 @@ def materials(request, viewer):
 @require_POST
 @_endpoint
 def material_update(request, viewer, pk):
-    return _ok(material=rules.material_data(viewer, rules.update_material(viewer, pk, _body(request))))
+    upload = request.FILES.get("file")
+    if upload is None:
+        row = rules.update_material(viewer, pk, _body(request))
+    elif (limited := _limited(request, "upload", UPLOADS_PER_MINUTE)) is not None:
+        return limited
+    else:
+        row = rules.update_material(viewer, pk, request.POST.dict(), upload)
+    return _ok(material=rules.material_data(viewer, row))
 
 
 @require_POST

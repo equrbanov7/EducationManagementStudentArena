@@ -192,10 +192,39 @@ test("materiallar: lövhəyə yalnız təsdiqlənmiş əsas şəkil qoyulur, zal
     const {mainImages, wallImages} = await load("extras.js");
     const row = (id, place, more) => ({id, place, kind: "image", status: "approved", is_main: true, ratio: 1.4, title: id, body: "", source: "", ...more});
     const works = [{id: "heroes-elif", photo: "elif"}, {id: "heroes-riad", photo: "riad"}];
-    const rows = [row("a", "exhibit:heroes-elif", {status: "pending"}), row("b", "exhibit:heroes-elif"), row("c", "exhibit:heroes-riad", {is_main: false}), row("d", "hall:heroes"), row("e", "hall:heroes", {status: "pending"}), row("f", "hall:heroes", {kind: "file"})];
+    const rows = [row("a", "exhibit:heroes-elif", {status: "pending"}), row("b", "exhibit:heroes-elif"), row("c", "exhibit:heroes-riad", {is_main: false}), row("d", "hall:heroes", {is_main: false}), row("e", "hall:heroes", {status: "pending", is_main: false}), row("f", "hall:heroes", {kind: "file"})];
     assert.deepEqual(mainImages(works, rows).map(m => [m.key, m.row.id]), [["elif", "b"]]);
     const wall = wallImages({id: "heroes"}, rows, (id, thumb) => `/f/${id}${thumb ? "?t" : ""}`);
     assert.deepEqual(wall.map(w => [w.id, w.src, w.thumb]), [["m-d", "/f/d", "/f/d?t"]]);
+});
+
+test("lövhə səhifədən: düzəliş yalnız təsdiqdən sonra görünür, ən son olanı götürülür; ilkin lövhə dəyişmir", async () => {
+    const {withEdits, editOf} = await load("plaques.js"), {BUILTIN} = await load("demo.js");
+    const row = (id, more) => ({id, place: "exhibit:history-nizami", kind: "text", status: "approved", is_main: true, title: id, years: "1141", role: "Şair", body: "Mətn", source: "Kitab", version: 1, ...more});
+    const {works} = BUILTIN.history, at = works.findIndex(w => w.id === "history-nizami"), before = works[at].title;
+    const rows = [row("a"), row("b", {years: ""}), row("c", {status: "pending"}), row("d", {is_main: false}), row("e", {kind: "image"})];
+    const out = withEdits(works, rows);
+    assert.deepEqual([out[at].title, out[at].years, out[at].description, out[at].source, out[at].wiki], ["b", "", "Mətn", "Kitab", works[at].wiki]);
+    assert.equal(editOf(works[at], rows, "image").id, "e");
+    assert.equal(works[at].title, before); assert.equal(out.length, works.length);
+    assert.ok(out.every((w, i) => i === at || w === works[i]), "qalan lövhələr eynidir");
+    assert.ok(out[at].edited && out[at].draw !== works[at].draw, "köhnə kətan göstərilmir");
+    for (const id of ["history", "heroes", "it", "ai"]) for (const w of BUILTIN[id].works) { assert.ok(w.photo, w.id); assert.equal(typeof w.remake(w.title, w.years || ""), "function", w.id); }
+});
+
+test("lövhə səhifədən: yeni lövhə seçilən yerdə və zalın ölçüsündə asılır; girişdəki iki lövhə yerində qalır", async () => {
+    const {newPlaques, hang, spots} = await load("plaques.js"), {BUILTIN} = await load("demo.js"), {wallImages} = await load("extras.js");
+    const row = (id, after, more) => ({id, after, place: "hall:history", kind: "text", status: "approved", is_main: true, title: id, years: "", role: "", body: "Mətn", source: "", version: 1, ...more});
+    const {hall, works} = BUILTIN.history;
+    const rows = [row("son", ""), row("lider", "history-heydar"), row("x", "history-nizami", {kind: "image"}), row("y", "history-nizami"), row("itib", "history-yoxdur"), row("gözləyir", "", {status: "pending"}), row("başqa", "", {place: "hall:it"})];
+    const fresh = newPlaques(hall, rows), ids = hang(hall, works, fresh).map(w => w.id), n = ids.indexOf("history-nizami");
+    assert.deepEqual(ids.slice(0, 3), ["history-heydar", "history-ilham", "m-lider"]);
+    assert.deepEqual(ids.slice(n + 1, n + 3), ["m-x", "m-y"]); assert.deepEqual(ids.slice(-2), ["m-son", "m-itib"]);
+    assert.equal(ids.length, works.length + 5);
+    assert.ok(fresh.every(w => w.ratio === works[0].ratio && w.width_cm === 135 && typeof w.draw === "function"));
+    assert.deepEqual(wallImages(hall, rows, String), [], "lövhə iki dəfə asılmır");
+    assert.deepEqual(spots(hall, works).slice(0, 2).map(s => s.id), ["end", "history-ilham"]);
+    assert.deepEqual(newPlaques(BUILTIN.demo.hall, [row("z", "", {place: "hall:demo"})]), []);
 });
 
 test("materiallar: fayl növü və ad fayldan düzgün götürülür", async () => {

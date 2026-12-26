@@ -19,6 +19,8 @@ from .exhibition import VIDEO_MAX
 NAME_MAX = 160
 BODY_MAX = 4000
 SOURCE_MAX = 300
+YEARS_MAX = 40
+ROLE_MAX = 120
 
 
 def material_path(instance, filename: str) -> str:
@@ -55,8 +57,14 @@ class LabMaterial(UUIDModel, TimeStampedModel):
     file_size = models.PositiveIntegerField(default=0)
     image_width = models.PositiveIntegerField(default=0)
     image_height = models.PositiveIntegerField(default=0)
-    #: Hazır lövhənin portretini / şəklini əvəz edir (yalnız ``exhibit:`` və şəkil).
+    #: ``exhibit:`` — hazır lövhənin şəklini (şəkil) və ya yazısını (mətn) əvəz edir;
+    #: ``hall:`` — zalın öz üslubunda yeni lövhə (şəkilli və ya şəkilsiz).
     is_main = models.BooleanField(default=False)
+    #: Lövhənin alt yazısı: illər və kim olub (yalnız ``is_main``).
+    years = models.CharField(max_length=YEARS_MAX, blank=True, default="", db_default="")
+    role = models.CharField(max_length=ROLE_MAX, blank=True, default="", db_default="")
+    #: Yeni lövhə hansı hazır lövhədən sonra asılır (``<zal>-<açar>``); boş — zalın sonunda.
+    after = models.CharField(max_length=60, blank=True, default="", db_default="")
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     review_note = models.CharField(max_length=300, blank=True, default="")
     #: Göndərənin bölməsi — hansı kafedra müdiri / dekan təsdiqləyir.
@@ -85,4 +93,4 @@ class LabMaterial(UUIDModel, TimeStampedModel):
         return self.title
 
 
-__all__ = ["BODY_MAX", "LabMaterial", "NAME_MAX", "SOURCE_MAX"]
+__all__ = ["BODY_MAX", "LabMaterial", "NAME_MAX", "ROLE_MAX", "SOURCE_MAX", "YEARS_MAX"]

@@ -140513,3 +140513,11 @@ msgstr "Yapay zekânın yolu"
 msgctxt "labs.science_room"
 msgid "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
 msgstr "Sergi salonu: 1956'dan bugüne yapay zekânın yolu — ilk sohbet programı, Siri, ChatGPT ve her yeni modelin neyi değiştirdiği."
+
+msgctxt "labs.science_room"
+msgid "Lövhənin yerini seçin."
+msgstr "Levhanın yerini seçin."
+
+msgctxt "labs.science_room"
+msgid "Bu materialın şəkli yoxdur."
+msgstr "Bu materyalin görseli yok."

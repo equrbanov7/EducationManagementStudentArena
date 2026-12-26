@@ -131,7 +131,7 @@ export const BUILTIN = {demo: ready(demo, demoList), history: ready(historyHall,
 const cache = new Map();
 /** Hazır əsərin kətanı (bir dəfə çəkilir). */
 export function demoCanvas(work) {
-    const key = `${work.id}+${photoVersion(work.photo)}`;
+    const key = `${work.id}+${work.edited || ""}+${photoVersion(work.photo)}`;
     if (!cache.has(key)) cache.set(key, canvasOf(work.size[0], work.size[1], (g, w, h) => work.draw(g, w, h)));
     return cache.get(key);
 }

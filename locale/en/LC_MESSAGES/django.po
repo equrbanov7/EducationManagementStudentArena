@@ -141501,3 +141501,11 @@ msgstr "The path of artificial intelligence"
 msgctxt "labs.science_room"
 msgid "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
 msgstr "Exhibition hall: the path of AI from 1956 to today — the first chat program, Siri, ChatGPT and what each new model changed."
+
+msgctxt "labs.science_room"
+msgid "Lövhənin yerini seçin."
+msgstr "Choose where the panel hangs."
+
+msgctxt "labs.science_room"
+msgid "Bu materialın şəkli yoxdur."
+msgstr "This material has no picture."

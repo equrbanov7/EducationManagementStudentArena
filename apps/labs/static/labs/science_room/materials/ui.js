@@ -34,6 +34,8 @@ function lightbox(host, row, api) {
     host.append(box); box.showModal();
 }
 
+const mainLabel = row => (row.place.startsWith("hall:") ? "Zalda yeni lövhə" : row.kind === "text" ? "Lövhənin yeni mətni" : "Lövhənin əsas şəkli");
+
 /** Bir material. `where` — növbədə və «Mənimkilər»də yerin adı; `onChange` — siyahını yeniləyir. */
 export function materialCard(host, api, row, {where = "", onChange, toast}) {
     const note = el("input", {maxLength: 300, placeholder: "Rəy (istəyə bağlı)", "aria-label": "Rəy"});
@@ -57,13 +59,13 @@ export function materialCard(host, api, row, {where = "", onChange, toast}) {
         STATUS[row.status] ? el(`p.mt-state.is-${row.status}`, {}, STATUS[row.status], row.review_note ? `: ${row.review_note}` : "") : "",
         row.kind === "image" ? open() : "", el("h4", {}, row.title), where || row.submitted_by ? el("p.mt-meta", {}, meta) : "",
         row.body ? el("p.mt-text", {}, row.body) : "", open && row.kind !== "image" ? open() : "",
-        row.source ? el("p.mt-meta", {}, `Mənbə: ${row.source}`) : "", row.is_main ? el("p.mt-meta", {}, "Lövhənin əsas şəkli") : "",
+        row.source ? el("p.mt-meta", {}, `Mənbə: ${row.source}`) : "", row.is_main ? el("p.mt-meta", {}, [mainLabel(row), row.role, row.years].filter(Boolean).join(" · ")) : "",
         row.can_approve && row.status === "pending" ? note : "", actions.length ? el("div.mt-actions", {}, actions) : "");
 }
 
 export const materialList = (host, api, rows, options) => el("div.mt-list", {}, rows.map(row => materialCard(host, api, row, {...options, where: options.placeName?.(row.place) || ""})));
 
-const field = (label, input, hint) => el("label.mt-field", {}, el("span", {}, label), input, hint ? el("small", {}, hint) : "");
+export const field = (label, input, hint) => el("label.mt-field", {}, el("span", {}, label), input, hint ? el("small", {}, hint) : "");
 const mainCheck = checked => { const input = el("input", {type: "checkbox", checked}); return {input, node: el("label.mt-check", {}, input, el("span", {}, "Bu şəkil lövhənin əsas şəkli olsun"))}; };
 
 function editSheet(host, api, row, {onChange, toast}) {
@@ -83,10 +85,10 @@ function editSheet(host, api, row, {onChange, toast}) {
 }
 
 /** Yer seçimi: axtarışlı siyahı. `places`: [{id, name, group}] */
-export function placePicker(places, value = "") {
+export function placePicker(places, value = "", label = "Hara əlavə olunsun?", hint = "Məsələn: Nizami, sarkaç, şəhidlər") {
     let picked = value;
     const fold = s => s.toLocaleLowerCase("az"), list = el("div.mt-places", {role: "radiogroup", "aria-label": "Yer"});
-    const find = el("input", {type: "search", placeholder: "Məsələn: Nizami, sarkaç, şəhidlər", "aria-label": "Yer axtar", oninput: draw});
+    const find = el("input", {type: "search", placeholder: hint, "aria-label": "Yer axtar", oninput: draw});
     function draw() {
         const q = fold(find.value.trim()), rows = places.filter(p => !q || p.id === picked || fold(`${p.name} ${p.group}`).includes(q)).slice(0, 80);
         let group = "";
@@ -96,7 +98,7 @@ export function placePicker(places, value = "") {
         }));
         if (!rows.length) list.replaceChildren(el("p.mt-hint", {}, "Uyğun yer tapılmadı."));
     }
-    const node = el("div.mt-field", {}, el("span", {}, "Hara əlavə olunsun?"), find, list);
+    const node = el("div.mt-field", {}, el("span", {}, label), find, list);
     draw();
     return {node, get value() { return picked; }};
 }

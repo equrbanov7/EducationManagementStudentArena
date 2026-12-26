@@ -141723,3 +141723,11 @@ msgstr "Путь искусственного интеллекта"
 msgctxt "labs.science_room"
 msgid "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
 msgstr "Выставочный зал: путь искусственного интеллекта с 1956 года до наших дней — первая программа-собеседник, Siri, ChatGPT и что меняла каждая новая модель."
+
+msgctxt "labs.science_room"
+msgid "Lövhənin yerini seçin."
+msgstr "Выберите место для панели."
+
+msgctxt "labs.science_room"
+msgid "Bu materialın şəkli yoxdur."
+msgstr "У этого материала нет изображения."

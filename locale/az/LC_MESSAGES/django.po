@@ -140614,3 +140614,11 @@ msgstr "Süni intellektin yolu"
 msgctxt "labs.science_room"
 msgid "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
 msgstr "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
+
+msgctxt "labs.science_room"
+msgid "Lövhənin yerini seçin."
+msgstr "Lövhənin yerini seçin."
+
+msgctxt "labs.science_room"
+msgid "Bu materialın şəkli yoxdur."
+msgstr "Bu materialın şəkli yoxdur."

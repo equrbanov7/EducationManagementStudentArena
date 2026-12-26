@@ -139,6 +139,50 @@ class MaterialApiTests(TestCase):
         self.assertTrue(video["embed"].startswith("https://www.youtube-nocookie.com/embed/"))
         self.assertEqual(self.added(self.head, kind="link", url="https://az.wikipedia.org/wiki/Şuşa")["kind"], "link")
 
+    # ── səhifədən lövhə ──
+    def test_new_plaque_and_edit_of_ready_plaque(self):
+        plaque = {"is_main": "1", "years": "1885–1948", "role": "Bəstəkar"}
+        row = self.added(self.head, place="hall:history", after="history-nizami", **plaque)
+        self.assertEqual((row["is_main"], row["after"], row["role"]), (True, "history-nizami", "Bəstəkar"))
+        self.assertEqual(self.added(self.head, place="hall:ai", after="", **plaque)["after"], "")
+        edit = self.added(self.head, place="exhibit:ai-siri", after="ai-eliza", **plaque)
+        self.assertEqual((edit["is_main"], edit["years"], edit["after"]), (True, "1885–1948", ""))
+        for after in ("heroes-elif", "history-../x", "yoxdur"):
+            self.assertEqual(self.add(self.head, place="hall:history", after=after, **plaque).status_code, 400, after)
+        plain = self.added(self.head, place="hall:history", years="1900", role="X")
+        self.assertEqual((plain["is_main"], plain["years"], plain["role"]), (False, "", ""))
+        self.assertFalse(self.added(self.head, kind="link", url="https://wcu.edu.az", is_main="1")["is_main"])
+        self.assertTrue(self.get(self.head, hall="history").json()["is_approver"])
+        for user in (self.teacher, self.student):
+            self.assertFalse(self.get(user, hall="history").json()["is_approver"])
+
+    def test_teacher_plaque_waits_for_approval(self):
+        row = self.added(self.teacher, place="hall:history", is_main="1", years="1900")
+        self.assertEqual((row["status"], self.titles(self.student, hall="history")), ("pending", []))
+        self.post(self.head, "material_review", row["id"], status="approved")
+        self.assertEqual(self.titles(self.student, hall="history"), ["Xatirə"])
+
+    def test_plaque_picture_is_added_and_replaced(self):
+        row = self.added(self.head, place="hall:history", is_main="1", body="Mətn")
+        url = self.url("material", row["id"])
+        first = self.client.post(url, {"title": "Yeni", "years": "", "file": picture()}).json()["material"]
+        self.assertEqual((first["kind"], first["title"], first["body"]), ("image", "Yeni", "Mətn"))
+        with bypass_rls():
+            old = LabMaterial.objects.get(pk=row["id"])
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertEqual(self.client.post(url, {"file": picture()}).status_code, 200)
+        with bypass_rls():
+            new = LabMaterial.objects.get(pk=row["id"])
+        exists = new.file.storage.exists
+        self.assertEqual((exists(old.file.name), exists(old.thumb.name), exists(new.file.name)), (False, False, True))
+        with self.captureOnCommitCallbacks(execute=True):
+            bad = self.client.post(url, {"file": SimpleUploadedFile("x.jpg", b"<svg/>")})
+        self.assertEqual((bad.status_code, exists(new.file.name)), (400, True))
+        self.client.force_login(self.teacher2)
+        self.assertEqual(self.client.post(url, {"file": picture()}).status_code, 404)
+        text = self.added(self.head)
+        self.assertEqual(self.client.post(self.url("material", text["id"]), {"file": picture()}).status_code, 400)
+
     def test_busy_server_asks_to_retry(self):
         with mock.patch.object(images, "BUSY_WAIT", 0.01), images._one_at_a_time:
             self.assertEqual(self.add(self.head, kind="image", file=picture()).status_code, 429)
