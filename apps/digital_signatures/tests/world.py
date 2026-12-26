@@ -1,0 +1,64 @@
+"""İmza mərkəzi testlərinin ortaq qurucuları."""
+
+from __future__ import annotations
+
+import datetime as dt
+from io import BytesIO
+
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+
+from apps.digital_signatures.services import authority
+from apps.organizations.models import Organization
+from core.constants import OrganizationType
+from core.rls import bypass_rls
+
+BASE_URL = "https://ems.example.org"
+REASON = "Açar daşıyıcısı itirilib, ehtiyat üçün ləğv edilir."
+
+
+def make_organization(slug: str, name: str = "Qərbi Kaspi Universiteti"):
+    owner = get_user_model().objects.create_user(f"{slug}_owner", f"{slug}@example.org", "x")
+    with bypass_rls():
+        return Organization.objects.create(
+            name=name,
+            slug=slug,
+            org_type=OrganizationType.UNIVERSITY,
+            owner=owner,
+            status="active",
+            is_active=True,
+        )
+
+
+def make_centre(organization, *, days_ago: int = 0):
+    """→ ``(AuthoritySet, kök açar)``; ``days_ago`` — mərkəz neçə gün əvvəl qurulub."""
+    keys = []
+    result = authority.bootstrap(
+        organization=organization,
+        store_root_key=keys.append,
+        base_url=BASE_URL,
+        now=timezone.now() - dt.timedelta(days=days_ago),
+    )
+    return result, keys[0]
+
+
+def make_pdf(text: str = "Rəsmi sənəd", pages: int = 1) -> bytes:
+    import fitz
+
+    document = fitz.open()
+    for number in range(pages):
+        document.new_page().insert_text((72, 72), f"{text} {number + 1}")
+    return document.tobytes(no_new_id=True)
+
+
+def edit_pdf(data: bytes) -> bytes:
+    """Sənədə sonradan (artımlı əlavə ilə) mətn yazır — əvvəlki baytlar toxunulmaz qalır."""
+    from pyhanko.pdf_utils import generic
+    from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
+
+    writer = IncrementalPdfFileWriter(BytesIO(data), strict=False)
+    stream = generic.StreamObject(stream_data=b"BT /helv 24 Tf 72 300 Td (GPA 100) Tj ET")
+    writer.add_stream_to_page(0, writer.add_object(stream))
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()

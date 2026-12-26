@@ -73,6 +73,7 @@ _COMPONENTS = [
     "csp",
     "licensing",
     "esd",
+    "digital_signatures",
 ]
 _COMPONENT_DIR = Path(__file__).resolve().parent / "components"
 for _component_name in _COMPONENTS:

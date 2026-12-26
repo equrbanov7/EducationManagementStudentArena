@@ -11,7 +11,7 @@ CSP: stil/skript YOXDUR — hamısı xarici CSS; ikonlar inline SVG (skript deyi
 
 {% block extraCss %}
 <link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20261018-pkga">
-<link rel="stylesheet" href="{% static 'verification/css/verify.css' %}?v=20261205-cert">
+<link rel="stylesheet" href="{% static 'verification/css/verify.css' %}?v=20261226-seal">
 {% endblock %}
 
 {% block content %}
@@ -128,6 +128,19 @@ CSP: stil/skript YOXDUR — hamısı xarici CSS; ikonlar inline SVG (skript deyi
                                         {% trans "Fayl çox böyükdür." context "verification.public" %}
                                     {% else %}
                                         {% trans "Fayl seçilməyib." context "verification.public" %}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                            {% if seal_check %}
+                                <div class="dv-seal dv-seal--{{ seal_check.tone }}" role="status">
+                                    <b class="dv-seal__title">{{ seal_check.title }}</b>
+                                    {% if seal_check.other_document %}
+                                        <span>{% trans "Lakin bu fayl yuxarıdakı kodla verilmiş sənəd deyil — faylın üzərindəki kodu yoxlayın." context "verification.public" %}</span>
+                                    {% else %}
+                                        <span>{{ seal_check.detail }}</span>
+                                    {% endif %}
+                                    {% if seal_check.sealed_at %}
+                                        <span class="dv-seal__time">{% trans "Möhür vurulub:" context "verification.public" %} {{ seal_check.sealed_at|date:"d.m.Y H:i" }}</span>
                                     {% endif %}
                                 </div>
                             {% endif %}

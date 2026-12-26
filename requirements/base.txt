@@ -105,6 +105,11 @@ python-docx==1.2.0
 lxml==6.1.0
 pypdf==7.2.0            # PDF mətn çıxarışı (imtahan suallarının PDF-dən import edilməsi) — 6.21.2: CVE-2026-115572/115580/115585, 7.2.0: CVE-2026-150312 (PDF DoS) qapanır
 PyMuPDF==1.24.14       # PDF layout/anchor analizi, annotation cavabları, OCR geometry və source-faithful render
+# Daxili imza mərkəzi (apps/digital_signatures): PDF-in içində rəqəmsal imza (PAdES) və onun yoxlanması.
+# Hamısı MIT; asn1crypto və certvalidator birbaşa import olunduğu üçün ayrıca pin-lənir.
+pyHanko==0.38.2
+pyhanko-certvalidator==0.33.2
+asn1crypto==1.5.1
 
 # ═══════════════════════════════════════════════════════════════════════════
 # QR CODE GENERATION (Live Exam Lobby)

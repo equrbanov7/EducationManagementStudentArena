@@ -12,6 +12,12 @@ servis:
    yükləmə = bir sətir). Baytlar fərqlidirsə (məzmun və ya şablon dəyişib) YENİ möhür verilir;
 3. yeni möhür: 80 bitlik kod → ``render`` → faylın DƏQİQ baytlarının həşi → sətir (append-only).
 
+**Rəqəmsal möhür** (``ESD_PDF_SEAL_ENABLED``, defolt sönülü): açıqdırsa və təşkilatın işlək möhür sertifikatı
+varsa, qurulmuş baytlar ``digital_signatures.seal_pdf``-dən keçir və ``file_sha256`` MÖHÜRLƏNMİŞ faylın həşidir.
+İmza eyni giriş + eyni verilmə anı üçün eyni baytları verir (imza vaxtı = ``mark.issued_at``), ona görə 2-ci
+addımdakı müqayisə və ``DocumentSeal`` sxemi dəyişmir. Möhürləmə alınmasa sənəd möhürsüz verilir (kodla yoxlama
+işləyir) və xəta log-a düşür. Kurs sertifikatı istisnadır — bax ``_UNSEALED_TYPES``.
+
 Renderer DETERMİNİSTİK olmalıdır (eyni ``mark`` → eyni baytlar): transkriptdə ``no_new_id=True`` və sabit
 verilmə anı bunu təmin edir.
 
@@ -35,8 +41,10 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import get_language, pgettext
 
+from apps.digital_signatures.public import NoActiveSealError, has_active_seal, seal_pdf
+
 from . import codes
-from .models import DocumentSeal
+from .models import DocType, DocumentSeal
 
 logger = logging.getLogger("verification")
 
@@ -44,6 +52,9 @@ logger = logging.getLogger("verification")
 MIN_REVOKE_REASON = 20
 MAX_REVOKE_REASON = 1000
 AUDIT_SEAL = "verification.seal"
+#: Kurs sertifikatı hər yükləmədə ``courses`` tərəfindən yenidən qurulur (bu servisdən keçmir) və illərlə
+#: yüklənir; möhür açarı isə yenilənəndə silinir. Möhürlənsəydi, yüklənən fayl saxlanmış həşlə uyğun gəlməzdi.
+_UNSEALED_TYPES = frozenset({DocType.COURSE_CERTIFICATE.value})
 
 
 class SealError(ValueError):
@@ -151,6 +162,25 @@ def _audit(action, *, seal, user, request, reason, new_values=None, old_values=N
         logger.exception("verification: audit yazılmadı (%s)", seal.code)
 
 
+def _with_digital_seal(data: bytes, *, organization, doc_type, title, issued_by, issued_at) -> bytes | None:
+    """Qurumun rəqəmsal möhürü vurulmuş baytlar; möhür lazım deyilsə / alınmırsa baytlar olduğu kimi.
+
+    ``None`` — təşkilatın möhürü var, amma ``issued_at`` anına aid deyil (sənəd möhür qurulmamışdan əvvəl
+    verilib): təkrar istifadə olunmur, yeni sənəd verilir.
+    """
+    if not getattr(settings, "ESD_PDF_SEAL_ENABLED", False) or str(doc_type) in _UNSEALED_TYPES:
+        return data
+    try:
+        if not has_active_seal(organization):
+            return data
+        return seal_pdf(data, organization=organization, reason=str(title), actor=issued_by, signing_time=issued_at)
+    except NoActiveSealError:
+        return None
+    except Exception:  # noqa: BLE001 — möhür alınmasa sənəd verilişi dayanmır: kod + həş yoxlaması işləyir
+        logger.exception("verification: rəqəmsal möhür vurulmadı")
+        return data
+
+
 def issue_sealed_document(
     *, organization, doc_type, subject_user, title, payload, issued_by, render, scope_path="", request=None
 ):
@@ -168,14 +198,17 @@ def issue_sealed_document(
         language=language,
         payload_hash=payload_hash,
     )
+    sealing = {"organization": organization, "doc_type": doc_type, "title": title, "issued_by": issued_by}
     if candidate is not None:
         data = render(mark_for(candidate.code, timezone.localtime(candidate.issued_at)))
-        if sha256_hex(data) == candidate.file_sha256:
+        data = _with_digital_seal(data, issued_at=candidate.issued_at, **sealing)
+        if data is not None and sha256_hex(data) == candidate.file_sha256:
             return data, candidate
 
     issued_at = timezone.now()
     code = codes.generate(getattr(organization, "slug", ""))
-    data = render(mark_for(code, timezone.localtime(issued_at)))
+    rendered = render(mark_for(code, timezone.localtime(issued_at)))
+    data = _with_digital_seal(rendered, issued_at=issued_at, **sealing) or rendered
     seal = DocumentSeal(
         organization=organization,
         code=code,
