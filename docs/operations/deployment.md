@@ -943,6 +943,9 @@ and swap names while the writers are stopped — full commands in §12
       Actions secrets, not hardcoded in workflow files.
 - [ ] Gitleaks is enabled in CI to catch future accidental secret commits.
 - [ ] Sentry DSN (if used) is treated as a secret and injected at runtime only.
+- [ ] `ESD_FILE_KEYS` / `ESD_CA_KEYS` are in the server `.env` **before** the ESD code is merged (otherwise
+      `check --deploy` stops every deploy), were never passed through `env-update.yml`, and have a copy kept apart
+      from the backups — see [ESD_IMZA_MERKEZI.md](ESD_IMZA_MERKEZI.md).
 
 ---
 
