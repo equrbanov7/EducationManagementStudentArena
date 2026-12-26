@@ -83,7 +83,7 @@ def write_endpoint(view):
 def visible_or_404(request, organization, document_id):
     """Görünməyən və mövcud olmayan sənəd eyni 404 cavabını verir."""
     document = (
-        access.visible_documents(request.user, organization, request)
+        access.visible_documents(request.user, organization, request, shown=True)
         .select_related("kind", "current_version", "author_unit", "organization")
         .filter(pk=document_id)
         .first()

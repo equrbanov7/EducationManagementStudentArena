@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from django.urls import reverse
 
-from ... import access
-from ...constants import EDITABLE_STATUSES, DocumentStatus, StepStatus
+from ... import access, viewpoint
+from ...constants import EDITABLE_STATUSES, Confidentiality, DocumentStatus, StepStatus
 
 
 def _stamp(value):
@@ -27,17 +27,21 @@ def kind_row(kind) -> dict:
 
 
 def document_row(document) -> dict:
+    shown = viewpoint.fields(document)
     return {
         "id": str(document.pk),
         "number": document.registration_number,
         "kind": document.kind.name,
         "direction": _choice(document, "direction"),
-        "subject": document.subject,
+        "subject": shown["subject"],
         "status": _choice(document, "status"),
-        "confidentiality": _choice(document, "confidentiality"),
+        "confidentiality": {
+            "value": shown["confidentiality"],
+            "label": str(dict(Confidentiality.choices).get(shown["confidentiality"], "")),
+        },
         "author": document.author_name,
         "unit": document.author_unit.name if document.author_unit else "",
-        "due_date": _stamp(document.due_date),
+        "due_date": _stamp(shown["due_date"]),
         "created_at": _stamp(document.created_at),
         "registered_at": _stamp(document.registered_at),
     }
@@ -110,16 +114,18 @@ def document_detail(document, request) -> dict:
     registrar = access.can_register(user, document)
     own = document.author_id == user.pk
     editable = own and document.status in EDITABLE_STATUSES
+    shown = viewpoint.fields(document)
+    versions = list(viewpoint.versions(document, user).prefetch_related("attachments"))
     return {
         **document_row(document),
-        "summary": document.summary,
-        "correspondent": document.correspondent,
-        "external_number": document.external_number,
-        "external_date": _stamp(document.external_date),
-        "current_version": str(document.current_version_id) if document.current_version_id else None,
-        "versions": [version_row(row) for row in document.versions.prefetch_related("attachments")],
-        "steps": [step_row(row, user) for row in document.steps.order_by("version__number", "order", "created_at")],
-        "events": [event_row(row) for row in document.events.all()],
+        "summary": shown["summary"],
+        "correspondent": shown["correspondent"],
+        "external_number": shown["external_number"],
+        "external_date": _stamp(shown["external_date"]),
+        "current_version": str(versions[-1].pk) if versions else None,
+        "versions": [version_row(row) for row in versions],
+        "steps": [step_row(row, user) for row in viewpoint.steps(document, user)],
+        "events": [event_row(row) for row in viewpoint.events(document, user)],
         "can": {
             "edit": editable and not read_only,
             "register": registrar

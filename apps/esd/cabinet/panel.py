@@ -11,7 +11,7 @@ from django.core.paginator import Paginator
 from django.utils import timezone
 from django.utils.translation import pgettext
 
-from .. import access
+from .. import access, viewpoint
 from ..constants import FINAL_STATUSES, PAGE_SIZE, Direction, DocumentStatus
 from ..models import DocumentKind
 from ..services import listing
@@ -111,10 +111,20 @@ def _search_text(request) -> str:
     return str(request.session.get(SEARCH_SESSION_KEY, "")) if request.GET.get(f"{PREFIX}s") == "1" else ""
 
 
-def is_overdue(document) -> bool:
-    return bool(
-        document.due_date and document.due_date < timezone.localdate() and document.status not in FINAL_STATUSES
-    )
+def is_overdue(due_date, status) -> bool:
+    return bool(due_date and due_date < timezone.localdate() and status not in FINAL_STATUSES)
+
+
+def _row(document, tab, action) -> dict:
+    shown = viewpoint.fields(document)
+    return {
+        "document": document,
+        "shown": shown,
+        "url": links.cabinet_url(doc=str(document.pk), tab=tab),
+        "tone": STATUS_TONES[document.status],
+        "action": action,
+        "overdue": is_overdue(shown["due_date"], document.status),
+    }
 
 
 def list_panel(request, organization) -> dict:
@@ -142,16 +152,7 @@ def list_panel(request, organization) -> dict:
             }
             for key in counts
         ],
-        "rows": [
-            {
-                "document": row,
-                "url": links.cabinet_url(doc=str(row.pk), tab=tab),
-                "tone": STATUS_TONES[row.status],
-                "action": actions.get(row.pk, ""),
-                "overdue": is_overdue(row),
-            }
-            for row in page
-        ],
+        "rows": [_row(document, tab, actions.get(document.pk, "")) for document in page],
         "page": page,
         "page_param": f"{PREFIX}page",
         "pager_query": links.query(tab=tab, **applied),

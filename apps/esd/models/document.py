@@ -84,6 +84,8 @@ class DocumentVersion(UUIDModel):
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
     frozen_at = models.DateTimeField(null=True, blank=True)
+    #: Göndərilən andakı rekvizitlər (``constants.CONTENT_FIELDS``) — müəllifdən başqa hamı sənədi bununla görür.
+    submitted_fields = models.JSONField(default=dict, blank=True, editable=False)
 
     class Meta:
         ordering = ["document", "number"]

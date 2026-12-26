@@ -75,6 +75,17 @@ class DocumentStatus(models.TextChoices):
     CANCELLED = "cancelled", pgettext_lazy("esd.status", "Ləğv edilib")
 
 
+#: Müəllifin yazdığı rekvizitlər: göndəriləndə versiyaya köçürülür, sonra dəyişmir.
+CONTENT_FIELDS = (
+    "subject",
+    "summary",
+    "confidentiality",
+    "correspondent",
+    "external_number",
+    "external_date",
+    "due_date",
+)
+
 #: Müəllifin məzmunu dəyişə bildiyi statuslar.
 EDITABLE_STATUSES = frozenset({DocumentStatus.DRAFT.value, DocumentStatus.RETURNED.value})
 
@@ -130,6 +141,19 @@ class EventKind(models.TextChoices):
     CANCELLED = "cancelled", pgettext_lazy("esd.event", "Ləğv edildi")
     CLOSED = "closed", pgettext_lazy("esd.event", "Bağlandı")
 
+
+#: Müəllifin hazırlıq hadisələri — sənəd (yenidən) göndərilənə qədər yalnız ona görünür.
+DRAFTING_EVENTS = frozenset(
+    {
+        EventKind.CREATED.value,
+        EventKind.UPDATED.value,
+        EventKind.VERSION_ADDED.value,
+        EventKind.ATTACHMENT_ADDED.value,
+        EventKind.ATTACHMENT_REMOVED.value,
+        EventKind.ROUTE_SET.value,
+    }
+)
+SUBMISSION_EVENTS = frozenset({EventKind.SUBMITTED.value, EventKind.RESUBMITTED.value})
 
 #: Uğurlu qərar → tarixçə hadisəsi.
 DONE_EVENT = {

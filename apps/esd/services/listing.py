@@ -66,9 +66,21 @@ def _day_start(day: datetime.date) -> datetime.datetime:
     return timezone.make_aware(datetime.datetime.combine(day, datetime.time.min))
 
 
+def _search(text) -> Q | None:
+    """Müəllif sətrin özündə, qalanlar yalnız gördükləri göndərilmiş surətdə axtarır."""
+
+    def _found(prefix) -> Q | None:
+        fields = [f"{prefix}subject", f"{prefix}correspondent", "registration_number"]
+        return tolerant_q(text, fields, compact_fields=["registration_number"])
+
+    if not text or _found("") is None:
+        return None
+    return (Q(esd_own=True) & _found("")) | (Q(esd_own=False) & _found("esd_shown__"))
+
+
 def documents(user, organization, *, tab=ALL, filters: Filters | None = None, request=None):
     """Sənədlər ``registry_date`` (qeydiyyat, yoxdursa yaradılma vaxtı) üzrə, yenidən köhnəyə."""
-    rows = access.visible_documents(user, organization, request)
+    rows = access.visible_documents(user, organization, request, shown=True)
     if tab == REGISTRY and not has_registry(user, organization, request):
         return rows.none()
     if tab in TABS:
@@ -85,12 +97,9 @@ def documents(user, organization, *, tab=ALL, filters: Filters | None = None, re
         rows = rows.filter(registry_date__gte=_day_start(filters.date_from))
     if filters.date_to and filters.date_to < datetime.date.max:
         rows = rows.filter(registry_date__lt=_day_start(filters.date_to + datetime.timedelta(days=1)))
-    text = filters.q.strip()[:_MAX_QUERY]
-    if text:
-        found = tolerant_q(
-            text, ["subject", "correspondent", "registration_number"], compact_fields=["registration_number"]
-        )
-        rows = rows.filter(found) if found is not None else rows
+    found = _search(filters.q.strip()[:_MAX_QUERY])
+    if found is not None:
+        rows = rows.filter(found)
     return rows.select_related("kind", "author_unit").order_by("-registry_date", "-id")
 
 

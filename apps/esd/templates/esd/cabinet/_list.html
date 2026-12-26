@@ -40,14 +40,14 @@
             {% for row in esd.rows %}{% with doc=row.document %}
             <tr>
                 <td class="esd-table__main">
-                    <a class="esd-table__link" href="{{ row.url }}" data-esd-link>{{ doc.subject }}</a>
+                    <a class="esd-table__link" href="{{ row.url }}" data-esd-link>{{ row.shown.subject }}</a>
                     <span class="esd-sub">{% if doc.registration_number %}<b class="ems-mono">{{ doc.registration_number }}</b> · {% endif %}{{ doc.kind.name }} · {{ doc.get_direction_display }}{% if doc.correspondent %} · {{ doc.correspondent }}{% endif %}</span>
                     {% if row.action %}<span class="ems-badge ems-badge--warning">{% blocktrans with action=row.action context "esd.ui" %}Sizdən: {{ action }}{% endblocktrans %}</span>{% endif %}
                     {% if doc.confidentiality != "normal" %}<span class="ems-badge ems-badge--danger">{{ doc.get_confidentiality_display }}</span>{% endif %}
                 </td>
                 <td data-label="{% trans 'Müəllif' context 'esd.ui' %}">{{ doc.author_name }}{% if doc.author_unit %}<span class="esd-sub">{{ doc.author_unit.name }}</span>{% endif %}</td>
                 <td data-label="{% trans 'Tarix' context 'esd.ui' %}">{{ doc.registry_date|date:"d.m.Y" }}</td>
-                <td data-label="{% trans 'Son tarix' context 'esd.ui' %}">{% if doc.due_date %}<span{% if row.overdue %} class="esd-late"{% endif %}>{{ doc.due_date|date:"d.m.Y" }}</span>{% if row.overdue %}<span class="esd-sub esd-late">{% trans "Vaxtı keçib" context "esd.ui" %}</span>{% endif %}{% else %}—{% endif %}</td>
+                <td data-label="{% trans 'Son tarix' context 'esd.ui' %}">{% if row.shown.due_date %}<span{% if row.overdue %} class="esd-late"{% endif %}>{{ row.shown.due_date|date:"d.m.Y" }}</span>{% if row.overdue %}<span class="esd-sub esd-late">{% trans "Vaxtı keçib" context "esd.ui" %}</span>{% endif %}{% else %}—{% endif %}</td>
                 <td data-label="{% trans 'Status' context 'esd.ui' %}"><span class="ems-badge ems-badge--{{ row.tone }}">{{ doc.get_status_display }}</span></td>
             </tr>
             {% endwith %}{% endfor %}

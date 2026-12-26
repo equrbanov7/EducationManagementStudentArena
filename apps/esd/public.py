@@ -17,24 +17,23 @@ from .constants import (
 
 
 def document_for_user(user, organization, document_id, request=None) -> dict | None:
+    from . import viewpoint
     from .access import visible_documents
 
     row = (
-        visible_documents(user, organization, request)
-        .select_related("kind", "current_version")
-        .filter(pk=document_id)
-        .first()
+        visible_documents(user, organization, request, shown=True).select_related("kind").filter(pk=document_id).first()
     )
     if row is None:
         return None
+    version = viewpoint.current_version(row, user)
     return {
         "id": str(row.pk),
         "number": row.registration_number,
-        "subject": row.subject,
+        "subject": viewpoint.fields(row)["subject"],
         "kind": row.kind.name,
         "status": row.status,
         "registered_at": row.registered_at,
-        "sha256": row.current_version.sha256 if row.current_version_id else None,
+        "sha256": version.sha256 if version else None,
     }
 
 

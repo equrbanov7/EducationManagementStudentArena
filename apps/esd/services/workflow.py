@@ -16,7 +16,7 @@ from ..errors import EsdError
 from ..models import Document, RouteStep
 from ..state_machine import ensure_transition, transition
 from . import notify, signers, vault
-from ._base import clean_comment, clean_key, denied, lock_document, lock_for_author
+from ._base import clean_comment, clean_key, content_fields, denied, lock_document, lock_for_author
 from .drafts import StepPlan, editable_version, route_payload, validate_route
 from .files import is_pdf
 from .history import record_event
@@ -41,7 +41,8 @@ def submit(*, document_id, organization, actor) -> Document:
     if any(step.action == StepAction.SIGN for step in steps) and not is_pdf(version):
         raise EsdError("file.not_pdf", pgettext("esd.error", "İmzaya gedən sənədin əsas faylı PDF olmalıdır."))
     version.frozen_at = timezone.now()
-    version.save(update_fields=["frozen_at"])
+    version.submitted_fields = content_fields(document)
+    version.save(update_fields=["frozen_at", "submitted_fields"])
     transition(document, DocumentStatus.IN_ROUTE)
     document.save(update_fields=["status", "updated_at"])
     record_event(
@@ -52,9 +53,7 @@ def submit(*, document_id, organization, actor) -> Document:
             "version": version.number,
             "sha256": version.sha256,
             "attachments": sorted(version.attachments.values_list("sha256", flat=True)),
-            "subject": document.subject,
-            "summary": document.summary,
-            "confidentiality": document.confidentiality,
+            "fields": version.submitted_fields,
             "steps": route_payload(steps),
         },
     )

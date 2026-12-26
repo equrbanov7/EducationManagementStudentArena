@@ -52,7 +52,7 @@ class CabinetTestCase(EsdTestCase):
         return panel.build(request)
 
     def subjects(self, user, **params):
-        return [row["document"].subject for row in self.panel(user, **params)["rows"]]
+        return [row["shown"]["subject"] for row in self.panel(user, **params)["rows"]]
 
 
 def aside(html):

@@ -5,6 +5,7 @@ from __future__ import annotations
 from django.utils.translation import pgettext
 
 from ..constants import (
+    CONTENT_FIELDS,
     EDITABLE_STATUSES,
     MAX_COMMENT_LENGTH,
     MAX_IDEMPOTENCY_KEY,
@@ -40,6 +41,12 @@ def lock_for_author(document_id, organization, actor) -> Document:
     if document.status not in EDITABLE_STATUSES:
         raise EsdError("conflict.locked", pgettext("esd.error", "Marşrutda olan sənəd dəyişdirilə bilməz."))
     return document
+
+
+def content_fields(document) -> dict:
+    """Müəllifin yazdığı rekvizitlər JSON üçün (tarix — ISO mətn, boş tarix — ``None``)."""
+    values = {name: getattr(document, name) for name in CONTENT_FIELDS}
+    return {name: value.isoformat() if hasattr(value, "isoformat") else value for name, value in values.items()}
 
 
 def clean_comment(text, *, required: bool) -> str:

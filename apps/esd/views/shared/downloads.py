@@ -12,7 +12,8 @@ from core.audit import log_action
 from core.constants import AuditAction
 from core.download_types import content_type_for_name
 
-from ...models import DocumentAttachment, DocumentVersion
+from ... import viewpoint
+from ...models import DocumentAttachment
 from ...services import vault
 from ._base import error, read_endpoint, visible_or_404
 
@@ -47,7 +48,7 @@ def _send(request, organization, document, row, part):
 @read_endpoint
 def version_download(request, document_id, version_id, *, organization):
     document = visible_or_404(request, organization, document_id)
-    version = DocumentVersion.objects.filter(pk=version_id, document=document, organization=organization).first()
+    version = viewpoint.versions(document, request.user).filter(pk=version_id).first()
     if version is None:
         raise Http404
     return _send(request, organization, document, version, "version")
@@ -57,7 +58,7 @@ def version_download(request, document_id, version_id, *, organization):
 def attachment_download(request, document_id, attachment_id, *, organization):
     document = visible_or_404(request, organization, document_id)
     attachment = DocumentAttachment.objects.filter(
-        pk=attachment_id, version__document=document, organization=organization
+        pk=attachment_id, version__in=viewpoint.versions(document, request.user), organization=organization
     ).first()
     if attachment is None:
         raise Http404
