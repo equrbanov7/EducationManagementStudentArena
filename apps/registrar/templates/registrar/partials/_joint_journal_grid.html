@@ -30,7 +30,7 @@
                         </th>
                         {% for cell in row.cells %}<td class="joint-cell{% if cell.mark.status == 'absent' %} is-absent{% endif %}"{% if not cell %} aria-label="Bu qrup üçün həmin tarixdə ayrıca dərs qeydi yoxdur"{% endif %}>
                             {% if cell %}{% if cell.writable %}
-                            <div class="joint-cell-editor" data-joint-cell{% if cell.lock_at %} data-joint-lock-at="{{ cell.lock_at }}"{% endif %}>
+                            <div class="joint-cell-editor" data-joint-cell data-ems-draft-label="{{ row.student|journal_name }} — {{ cell.lesson.date|date:'d.m.Y' }}"{% if cell.lock_at %} data-joint-lock-at="{{ cell.lock_at }}"{% endif %}>
                                 {# Audit 2026-12-09: «gördüyüm dəyər» (apps/registrar/journal_mark_version.py) — köhnə vərəq yeni dəyəri silmir. #}
                                 <input type="hidden" name="orig__{{ cell.lesson.pk }}__{{ row.enrollment.pk }}" value="{% if cell.mark %}{{ cell.mark.status }}|{% if cell.mark.score is not None %}{{ cell.mark.score|floatformat:'-2u' }}{% endif %}{% endif %}">
                                 <div class="bootstrap-single-select bootstrap-single-select--ems">
@@ -42,7 +42,7 @@
                                 </div>
                                 {% if cell.allows_score %}<input data-joint-score aria-label="Bal: {{ row.student|journal_name }} — {{ cell.lesson.date|date:'d.m.Y' }}" type="number" min="0" max="10" step="1" name="score__{{ cell.lesson.pk }}__{{ row.enrollment.pk }}" value="{% if cell.mark.score is not None %}{{ cell.mark.score|floatformat:'-2u' }}{% endif %}">{% endif %}
                             </div>
-                            {% else %}<span class="joint-locked-mark" title="{% trans 'Xana kilidlidir' context 'registrar.journal_timing' %}">{% if cell.mark %}{{ cell.mark.get_status_display }}{% if cell.mark.score != None %} · <b>{{ cell.mark.score }}</b>{% endif %}{% else %}—{% endif %}<i class="fas fa-lock" aria-hidden="true"></i></span>{% endif %}
+                            {% else %}<span class="joint-locked-mark"{% if cell.mark %} data-ems-draft-now="{{ cell.lesson.pk }}__{{ row.enrollment.pk }}" data-att="{{ cell.mark.status }}" data-score="{% if cell.mark.score is not None %}{{ cell.mark.score|floatformat:'-2u' }}{% endif %}"{% endif %} title="{% trans 'Xana kilidlidir' context 'registrar.journal_timing' %}">{% if cell.mark %}{{ cell.mark.get_status_display }}{% if cell.mark.score != None %} · <b>{{ cell.mark.score }}</b>{% endif %}{% else %}—{% endif %}<i class="fas fa-lock" aria-hidden="true"></i></span>{% endif %}
                             {% else %}<span class="joint-unavailable" title="Bu qrup üçün həmin tarixdə ayrıca dərs qeydi yoxdur">—</span>{% endif %}
                         </td>{% endfor %}
                     </tr>{% empty %}<tr><td class="joint-empty">Aktiv tələbə yoxdur.</td></tr>{% endfor %}</tbody>

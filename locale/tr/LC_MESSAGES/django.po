@@ -140123,3 +140123,11 @@ msgstr "Jurnal başka bir yerde (başka bilgisayar, telefon veya tarayıcıda) a
 msgctxt "registrar.journal_sheet"
 msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb, ona görə bu göndəriş yazılmadı. Səhifə yeniləndi: yazdığınız qeydlər formaya qaytarılır — yoxlayın və «Yadda saxla» düyməsini basın."
 msgstr "Jurnal başka bir yerde (başka bilgisayar, telefon veya tarayıcıda) açıldı ve orada yazıldı; bu nedenle bu gönderim kaydedilmedi. Sayfa yenilendi: yazdığınız kayıtlar forma geri getirilir — kontrol edip «Kaydet» düğmesine basın."
+
+msgctxt "core.offline"
+msgid "Bu xanalar artıq bağlıdır, yazdığınız jurnala düşməyib. Dəyərlər itməsin deyə burada saxlanılıb:"
+msgstr "Bu hücreler artık kapalı, yazdıklarınız jurnala geçmedi. Değerler kaybolmasın diye burada saklandı:"
+
+msgctxt "core.offline"
+msgid "Oxudum, bağla"
+msgstr "Okudum, kapat"

@@ -562,11 +562,9 @@ def restore(rows, *, by_user, request) -> dict:
             for row in sorted(group, key=lambda item: item.last_at):  # eyni xana: ən son yazılan qalib gəlir
                 ids = (row.target_id, row.enrollment_id)
                 mark = marks.get(ids)
-                newer = mark is not None and mark.updated_at > row.last_at
-                if not mark_version.matches(mark, row.value) and (
-                    newer or not mark_version.matches(mark, row.seen_value)
-                ):
-                    # Başqa qeyd yazılıb, müəllimin gördüyü qeyd təmizlənib və ya sonradan yenidən ona qaytarılıb.
+                # Boş xana dolu sayılmır: RİM siyahıda «Jurnalda indi: —» görür və sətri özü seçir (sahib 2026-12-26).
+                differs = mark is not None and not mark_version.matches(mark, row.value)
+                if differs and (mark.updated_at > row.last_at or not mark_version.matches(mark, row.seen_value)):
                     result["occupied"] += 1
                     continue
                 status, _sep, score = row.value.partition("|")

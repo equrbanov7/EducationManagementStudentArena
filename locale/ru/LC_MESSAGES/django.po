@@ -141333,3 +141333,11 @@ msgstr "Журнал открыт в другом месте (на другом 
 msgctxt "registrar.journal_sheet"
 msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb, ona görə bu göndəriş yazılmadı. Səhifə yeniləndi: yazdığınız qeydlər formaya qaytarılır — yoxlayın və «Yadda saxla» düyməsini basın."
 msgstr "Журнал открыт в другом месте (на другом компьютере, телефоне или в другом браузере), и там внесены записи, поэтому эта отправка не сохранена. Страница обновлена: ваши отметки возвращаются в форму — проверьте их и нажмите «Сохранить»."
+
+msgctxt "core.offline"
+msgid "Bu xanalar artıq bağlıdır, yazdığınız jurnala düşməyib. Dəyərlər itməsin deyə burada saxlanılıb:"
+msgstr "Эти ячейки уже закрыты, введённое вами не попало в журнал. Значения сохранены здесь, чтобы не потеряться:"
+
+msgctxt "core.offline"
+msgid "Oxudum, bağla"
+msgstr "Прочитано, закрыть"

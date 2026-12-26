@@ -141111,3 +141111,11 @@ msgstr "The journal was opened elsewhere (another computer, phone or browser) an
 msgctxt "registrar.journal_sheet"
 msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb, ona görə bu göndəriş yazılmadı. Səhifə yeniləndi: yazdığınız qeydlər formaya qaytarılır — yoxlayın və «Yadda saxla» düyməsini basın."
 msgstr "The journal was opened elsewhere (another computer, phone or browser) and written there, so this submission was not saved. The page has been reloaded: the entries you made are put back into the form — check them and press “Save”."
+
+msgctxt "core.offline"
+msgid "Bu xanalar artıq bağlıdır, yazdığınız jurnala düşməyib. Dəyərlər itməsin deyə burada saxlanılıb:"
+msgstr "These cells are now closed, so what you typed was not saved to the journal. The values are kept here so they are not lost:"
+
+msgctxt "core.offline"
+msgid "Oxudum, bağla"
+msgstr "Got it, close"

@@ -10,6 +10,8 @@ Mətnlər data-atributlardadır (xarici JS şablondan keçmir; CSP — inline yo
      data-saved="{{ request.session.ems_drafts_saved|default:''|join:' ' }}"
      data-msg-restored="{% trans 'Saxlanılmamış qaralama bərpa olundu' context 'core.offline' %}"
      data-msg-skipped="{% trans '{n} xananın dəyəri bu müddətdə başqa yerdə dəyişdirilib — həmin xanalara yazdığınız bərpa olunmadı, yoxlayın' context 'core.offline' %}"
+     data-msg-lost="{% trans 'Bu xanalar artıq bağlıdır, yazdığınız jurnala düşməyib. Dəyərlər itməsin deyə burada saxlanılıb:' context 'core.offline' %}"
+     data-msg-lost-close="{% trans 'Oxudum, bağla' context 'core.offline' %}"
      data-msg-discard="{% trans 'Ləğv et' context 'core.offline' %}"
      data-msg-offline-request="{% trans 'İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin.' context 'core.offline' %}"></div>
-<script src="{% static 'js/core/form_draft.js' %}?v=20261223-3"></script>
+<script src="{% static 'js/core/form_draft.js' %}?v=20261226-1"></script>

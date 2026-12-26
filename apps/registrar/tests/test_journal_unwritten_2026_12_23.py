@@ -150,15 +150,18 @@ class UnwrittenCellTests(TestCase):
             self.assertEqual(LessonMark.objects.get(lesson=self.today).status, "absent")
         self.assertEqual(self._open(), ["present|7"])
 
-    def test_restore_does_not_fill_a_cell_cleared_later(self):
+    def test_restore_fills_a_cell_cleared_later_when_rim_selects_the_row(self):
+        """Boş xana «başqa qeyd var» deyil: RİM sətri seçirsə müəllimin balı yazılır (sahib 2026-12-26)."""
         self._post([(self.old, "present", "7", "absent|")])  # müəllim q/b görürdü, RİM sonra təmizləyib
         (row,) = self._rows()
         self._client(self.owner).post(
             reverse("registrar:journal_unwritten_action"), {"action": "restore", "row": str(row.pk)}
         )
         with bypass_rls():
-            self.assertFalse(LessonMark.objects.filter(lesson=self.old).exists())
-        self.assertEqual(self._open(), ["present|7"])
+            mark = LessonMark.objects.get(lesson=self.old)
+        self.assertEqual((mark.status, int(mark.score)), ("present", 7))
+        self.assertEqual(self._open(), [])
+        self.assertEqual(self._rows()[0].resolution, "restored")
 
     def test_old_vault_value_does_not_overwrite_a_correction_made_later(self):
         """Kompüterdə q/b (çatıb), telefonda i/e-yə qaytarılıb; kompüter açılanda köhnə q/b yenidən gəlir."""
