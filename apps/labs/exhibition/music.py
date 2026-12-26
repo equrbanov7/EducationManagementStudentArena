@@ -37,6 +37,7 @@ BUILTIN = (
     "nature",
     "ancient",
     "inventions",
+    "cultures",
 )
 TYPES = {".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg"}
 MAX_MB = 15

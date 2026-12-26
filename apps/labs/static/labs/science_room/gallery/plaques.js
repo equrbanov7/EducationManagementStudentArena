@@ -27,6 +27,7 @@ const STYLE = {
     nature: MUSEUM,
     ancient: MUSEUM,
     inventions: MUSEUM,
+    cultures: MUSEUM,
 };
 /** Sahibin qaydası: «Tariximizin simaları»nın girişində həmişə ilk iki lövhə durur, araya heç nə girmir. */
 const LEAD = {history: 2};
