@@ -1,6 +1,7 @@
 """Laboratoriya yarışı (2026-12-26): semestrin qalibləri, fakültələrarası cədvəl, məxfilik və söndürmə açarı."""
 
 from datetime import date, timedelta
+from unittest import mock
 
 from django.core.cache import cache
 from django.utils import timezone
@@ -124,12 +125,25 @@ class SeasonWinnersTests(RaceBase):
 
 
 class WeeklyRouteTests(RaceBase):
+    def setUp(self):
+        super().setUp()
+        # Sınaq təqvimdən asılı olmasın: marşrutunda serverin özü yoxladığı (kod / CTF) otaq olmayan ən yaxın keçmiş həftə.
+        week = weekly.week_start()
+        while any(name.startswith(("code_", "ctf_")) for name in weekly.route(week, set())):
+            week -= timedelta(days=7)
+        patcher = mock.patch.object(weekly, "week_start", return_value=week)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def plain_route(self, user):
-        """Marşrutun adları; içində serverin özü yoxladığı (kod / CTF) otaq varsa sınaq keçilir."""
-        names = [item["experiment"] for item in self.call(user, "race").json()["route"]["items"]]
-        if any(name.startswith(("code_", "ctf_")) for name in names):
-            self.skipTest("bu həftənin marşrutunda kod və ya CTF otağı var")
-        return names
+        return [item["experiment"] for item in self.call(user, "race").json()["route"]["items"]]
+
+    def test_a_new_experiment_does_not_reshuffle_the_week(self):
+        week = weekly.week_start()
+        before = weekly.order(week)
+        with mock.patch.dict(catalog.EXPERIMENTS, {"zz_new_experiment": ("physics", 6)}):
+            after = weekly.order(week)
+        self.assertEqual([name for name in after if name != "zz_new_experiment"], before)
 
     def test_route_is_seeded_three_rooms_and_skips_old_work(self):
         week = weekly.week_start()

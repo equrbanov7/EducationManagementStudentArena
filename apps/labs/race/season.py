@@ -12,7 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from django.db.models import Count, Max, Sum
+from django.db.models import Count, F, Max, Sum, Window
+from django.db.models.functions import RowNumber
 from django.utils import timezone
 
 from ..models.race import RaceAward, RacePlayer
@@ -63,10 +64,11 @@ def _build(organization, season: Season) -> dict:
     totals = {"score": Sum("points"), "last": Max("created_at")}
     ranked = list(joined.order_by().values("player_id").annotate(**totals).order_by("-score", "last")[:PODIUM])
     champions: dict[str, dict] = {}
-    per_room = joined.exclude(room="").order_by().values("room", "player_id").annotate(**totals)
-    for row in per_room.order_by("room", "-score", "last"):
-        if row["room"] in catalog.ROOM_SIZES:
-            champions.setdefault(row["room"], row)
+    per_room = joined.filter(room__in=catalog.ROOM_SIZES).order_by().values("room", "player_id").annotate(**totals)
+    # Hər otaqdan yalnız birinci sətir bazadan gəlir (otaq × oyunçu cədvəlinin hamısı yox).
+    place = Window(RowNumber(), partition_by=F("room"), order_by=[F("score").desc(), F("last").asc()])
+    for row in per_room.annotate(place=place).filter(place=1):
+        champions.setdefault(row["room"], row)
     wanted = {r["player_id"] for r in ranked} | {r["player_id"] for r in champions.values()}
     people = {p.pk: p for p in RacePlayer.objects.filter(pk__in=wanted).select_related("user", "group")}
 

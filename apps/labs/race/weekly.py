@@ -6,7 +6,7 @@ köhnə iştirakçıya da təzə iş düşür. Bu da oyundur: xal yalnız yarı�
 
 from __future__ import annotations
 
-import random
+import hashlib
 from datetime import date, timedelta
 
 from django.utils import timezone
@@ -24,10 +24,12 @@ def week_start(day: date | None = None) -> date:
 
 
 def order(week: date) -> list[str]:
-    """Həftənin qarışdırılmış sırası — hamı üçün eynidir."""
-    names = sorted(catalog.EXPERIMENTS)
-    random.Random(f"lab-route:{week.isoformat()}").shuffle(names)
-    return names
+    """Həftənin qarışdırılmış sırası — hamı üçün eynidir.
+
+    Hər adın öz sabit açarı var: kataloqa yeni təcrübə düşəndə qalanların sırası (və başlanmış marşrut) pozulmur.
+    """
+    stamp = week.isoformat()
+    return sorted(catalog.EXPERIMENTS, key=lambda name: hashlib.sha256(f"lab-route:{stamp}:{name}".encode()).digest())
 
 
 def route(week: date, finished_before: set[str]) -> list[str]:
