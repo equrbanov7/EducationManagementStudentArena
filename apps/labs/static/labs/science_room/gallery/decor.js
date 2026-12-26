@@ -3,6 +3,7 @@
 // Yer yalnız layout.js-in verdiyi boş yerlərdən (plan.niches), tağlardan və zalın sonundan götürülür; təsadüfilik yoxdur.
 import {archPath, captionTexture, carpetTexture, circuitTexture, friezeTexture, shebekeTexture, spillTexture, stoneTexture} from "./decor_art.js";
 import {HERITAGE, TECH, bench, lantern, plant, rack, vitrine} from "./decor_objects.js";
+import {MARBLES, museumDecor, muralTexture} from "./decor_museum.js";
 import {profile} from "./layout.js";
 import {poolTexture, shadowTexture} from "./themes.js";
 
@@ -94,13 +95,13 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
         m.geometry.computeBoundingBox();
         if (m !== floor && !solids.includes(m) && m.geometry.boundingBox.min.y > -0.01) mirror.add(new THREE.Mesh(m.geometry, m.material));
     }
-    polish(floor.material, {heritage: 0.5, tech: 0.55, memorial: 0.6, night: 0.55}[look] || 0.45);
+    polish(floor.material, {heritage: 0.5, tech: 0.55, memorial: 0.6, night: 0.55, marble: 0.5, museum: 0.5}[look] || 0.45);
 
     const turned = (s, lat, ry) => { const p = path.point(s, lat); return kit.frame(new THREE.Matrix4().makeRotationY(ry - p.a).setPosition(p.x, 0, p.z), Math.floor(s / CHUNK)); };
     /** Divar qarşısı: x — divar boyu (baxana görə sağa), z — zalın içinə. */
     const atWall = (s, side, x = 0) => { const p = path.onWall(s, side, 0, x); return kit.frame(new THREE.Matrix4().makeRotationY(p.ry).setPosition(p.x, 0, p.z), Math.floor(s / CHUNK)); };
     const atEnd = () => turned(length, 0, 0);
-    const straight = id === "vault" || id === "memorial";
+    const straight = !["wave", "hex"].includes(id);
     /** Zal boyu xətt (rels, karniz, işıq xətti): əyri yerdə qısa parçalarla. lat — ədəd (salonda divarla genişlənir) və ya s → yana məsafə. */
     function run(lat, y, w, h, tint, mat, from = 0.05, to = length - 0.05) {
         const spot = s => (typeof lat === "function" ? path.point(s, lat(s)) : path.wide(s, lat)), cuts = [from, ...path.samples(straight ? 6 : 0.9).filter(s => s > from + 0.05 && s < to - 0.05), to];
@@ -114,7 +115,7 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
     const shadow = (o, w, d, z = 0) => o.quad(w * 1.45, d * 1.45, 0, 0.018, z, "#000000", {rx: -Math.PI / 2, mat: "blob"});
     /** Üz-üzə iki boş yerdən biri vitrindir, o biri pəncərə (şkaf); növbəti aralıqda tərəflər dəyişir. Tək boş yer həmişə vitrindir. */
     const rows = [...new Set(niches.map(n => n.s))], showy = n => niches.filter(m => m.s === n.s).length < 2 || (rows.indexOf(n.s) + (n.side > 0 ? 1 : 0)) % 2 === 0;
-    const items = id === "hex" ? TECH : HERITAGE;
+    const items = {hex: TECH, rotunda: MARBLES}[id] || HERITAGE;
     let shown = 0;
     /** Vitrin və onun ad lövhəsi. */
     function showcase(o) {
@@ -169,6 +170,8 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
             for (const side of [-1, 1]) for (const way of [-1, 1]) { const p = atWall(f.c + way * f.r * Math.sin(t), side).shift(0, 0, 0.5); plant(p, 40 + way + side * 3, {plaster: "#f3efe6", wood: "#f6f1e8", brick: "#3b3732", night: "#b08d4f"}[look]); shadow(p, 0.55, 0.55); }
         },
     };
+    const museum = museumDecor({id, form, path, niches, length, showy, atWall, atEnd, turned, shadow, halo});
+    Object.assign(salon, museum.salon);
     for (const f of path.features) if (f.kind === "round") {
         const o = turned(f.c, 0, 0); salon[id](o, f);
         if (id !== "memorial") for (const x of [-2.15, 2.15]) { const b = o.shift(x, 0, 0, Math.PI / 2); bench(b, look); shadow(b, 1.75, 0.55); }
@@ -317,7 +320,7 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
         if (id === "wave") for (let s = 9; s < length - 4; s += 13) if (!path.features.some(f => s > f.from - 1 && s < f.to + 1)) seats.push(s);
         seats.forEach((s, k) => { const o = turned(s, k % 2 ? 1.4 : -1.4, Math.PI / 2); bench(o, look); shadow(o, 1.75, 0.55); });
     }
-    decorate[id]();
+    Object.assign(decorate, museum.decorate); decorate[id]();
 
     // ── materiallar yalnız lazım olanda yaranır ───────────────────────────
     const additive = {fog: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}, painted = o => basic({vertexColors: true, ...o});
@@ -326,6 +329,7 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
         rail: once(() => keep(new THREE.MeshLambertMaterial({vertexColors: true}))),
         frieze: once(() => painted({map: tex(friezeTexture(), true)})),
         rim: once(() => keep(new THREE.MeshLambertMaterial({vertexColors: true, ...double}))),
+        marble: once(() => keep(new THREE.MeshLambertMaterial({vertexColors: true, emissive: "#4a463d", ...double}))),
         metal: once(() => keep(new THREE.MeshPhongMaterial({vertexColors: true, specular: dark ? "#8fa6c8" : "#ffe2a8", shininess: 60}))),
         glow: once(() => painted({})), flat: once(() => painted({})),
         glass: once(() => keep(new THREE.MeshPhongMaterial({vertexColors: true, transparent: true, opacity: 0.13, depthWrite: false, specular: "#ffffff", shininess: 120}))),
@@ -334,6 +338,7 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
         glassSmall: once(() => painted({map: tex(windows().small), transparent: true, alphaTest: 0.4})),
         glassBig: once(() => painted({map: tex(windows().big), transparent: true, alphaTest: 0.4, fog: false})),
         circuit: once(() => painted({map: tex(circuitTexture()), fog: false})),
+        mural: once(() => painted({map: tex(muralTexture())})),
         stone: once(() => painted({map: tex(stoneTexture(), true)})),
         spill: once(() => painted({map: tex(spillTexture(windows().small)), opacity: 0.42, ...additive})),
         pool: once(() => painted({map: glowMap(), color: theme.glow, opacity: dark ? 0.17 : 0.24, ...additive})),

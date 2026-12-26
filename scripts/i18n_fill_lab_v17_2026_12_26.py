@@ -129,6 +129,20 @@ CONTEXTS = {
             "Harf aralarını gözle eşitleyin, metin bloğunu okunaklı yapın, karışık duyuruyu düzenleyin, ə, ğ, ı, İ harflerini doğru dizin.",
             "Gleichen Sie Buchstabenabstände nach Augenmaß aus, machen Sie einen Textblock lesbar, ordnen Sie einen unübersichtlichen Aushang und setzen Sie die Buchstaben ə, ğ, ı, İ richtig.",
         ),
+        "Heykəllər muzeyi": ("Sculpture museum", "Музей скульптуры", "Heykel müzesi", "Skulpturenmuseum"),
+        "Bakının abidələrindən və qədim daş qoçlardan Nike, Davud və «Mütəfəkkir»ə qədər otuz əsər: necə yonulub, nəyə baxmaq lazımdır.": (
+            "Thirty works, from Baku's monuments and ancient stone rams to Nike, David and The Thinker: how they were carved and what to look at.",
+            "Тридцать работ: от памятников Баку и древних каменных баранов до Ники, Давида и «Мыслителя». Как они созданы и на что смотреть.",
+            "Bakü anıtlarından ve eski taş koçlardan Nike, Davut ve «Düşünen Adam»a kadar otuz eser: nasıl yontuldu, nelere bakmalı.",
+            "Dreißig Werke von Bakus Denkmälern und alten Steinwiddern bis zu Nike, David und dem «Denker»: wie sie entstanden und worauf man achten sollte.",
+        ),
+        "Məşhur tablolar": ("Famous paintings", "Знаменитые картины", "Ünlü tablolar", "Berühmte Gemälde"),
+        "Təbriz miniatürlərindən Van Qoq və Klimtə qədər otuz iki tablo. Yaxınlaşın, böyüdün, hər əsərin sirrini oxuyun.": (
+            "Thirty-two paintings, from Tabriz miniatures to Van Gogh and Klimt. Step closer, zoom in and read the secret of each work.",
+            "Тридцать две картины: от тебризских миниатюр до Ван Гога и Климта. Подойдите ближе, увеличьте и прочитайте секрет каждой работы.",
+            "Tebriz minyatürlerinden Van Gogh ve Klimt'e kadar otuz iki tablo. Yaklaşın, büyütün, her eserin sırrını okuyun.",
+            "Zweiunddreißig Gemälde von Täbris-Miniaturen bis zu van Gogh und Klimt. Treten Sie näher, vergrößern Sie und lesen Sie das Geheimnis jedes Werks.",
+        ),
     }
 }
 

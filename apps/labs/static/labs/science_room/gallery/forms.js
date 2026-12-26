@@ -72,7 +72,7 @@ export function hallForm(root, {hall, units, musicUrl = "", onSave}) {
         const title = el("input", {value: hall?.title || "", maxLength: 120, required: true, placeholder: "Məsələn: Buraxılış işləri 2026"});
         const about = el("textarea", {rows: 4, maxLength: 1500, value: hall?.description || "", placeholder: "Sərgi nə haqqındadır? Bu mətn girişdəki divarda görünür."});
         let theme = hall?.theme || "plaster";
-        const looks = Object.entries(THEMES).map(([id, t]) => el(`button.gx-look.is-${id}`, {role: "radio", "aria-checked": String(id === theme), onclick: e => { theme = id; looks.forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); }}, el("i", {"aria-hidden": "true"}, el("b", {})), t.name));
+        const looks = Object.entries(THEMES).filter(([, t]) => !t.builtin).map(([id, t]) => el(`button.gx-look.is-${id}`, {role: "radio", "aria-checked": String(id === theme), onclick: e => { theme = id; looks.forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); }}, el("i", {"aria-hidden": "true"}, el("b", {})), t.name));
         const unit = unitPicker(units, hall?.unit ?? units[0]?.id);
         const open = check("Zal açıqdır", hall && !hall.can_approve && !hall.is_approved ? "Zal kafedra müdiri, dekan və ya RİM təsdiqləyəndən sonra hamıya açılır." : "Söndürsəniz, zalı yalnız onu idarə edənlər görür.", hall ? hall.is_open : true);
         const accept = check("Hamı əsər göndərə bilər", "Göndərilən əsər təsdiqdən sonra divarda görünür.", hall ? hall.accepts_works : true);

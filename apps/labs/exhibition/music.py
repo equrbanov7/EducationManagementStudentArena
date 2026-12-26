@@ -21,7 +21,7 @@ from ..models.exhibition import SHORT_MAX, TITLE_MAX, Exhibition, ExhibitionMusi
 from . import images, service
 from .service import CTX, Refused, Viewer
 
-BUILTIN = ("heroes", "history", "it", "ai", "demo")
+BUILTIN = ("heroes", "history", "sculpture", "painting", "it", "ai", "demo")
 TYPES = {".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg"}
 MAX_MB = 15
 

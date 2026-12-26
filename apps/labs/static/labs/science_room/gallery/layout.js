@@ -14,6 +14,8 @@ export const FORMS = {
     wave: {half: 3.3, wall: 4.3, top: 4.3, bays: false, turn: [1.3, 7], heading: s => 0.42 * Math.sin((TAU * s) / 46)},
     vault: {half: 3.7, wall: 3.75, top: 6.5, bays: true, rest: 2, turn: [Math.PI / 2, 6.6], heading: () => 0},
     hex: {half: 3.5, wall: 3.45, top: 4.6, bays: true, rest: 2, turn: [Math.PI / 3, 7.2], heading: s => 0.92 * Math.sin((TAU * s) / 74)},
+    rotunda: {half: 3.7, wall: 3.95, top: 5.7, bays: true, rest: 2, turn: [Math.PI / 2, 6.8], heading: () => 0},
+    museum: {half: 3.7, wall: 4.4, top: 5.9, bays: true, rest: 2, turn: [Math.PI / 2, 6.7], heading: () => 0},
     memorial: {half: 3.6, wall: 4.3, top: 6.2, bays: true, rest: 0, turn: [Math.PI / 2, 6.6], heading: () => 0},
 };
 export const formOf = id => FORMS[id] || FORMS.wave;
@@ -23,6 +25,11 @@ export function profile(form) {
     const {half, wall, top} = formOf(form);
     if (form === "hex") return [[half - 0.75, 0], [half, 0.62], [half, 1.4], [half, 2.6], [half, wall], [1.9, top], [0, top]];
     if (form === "memorial") return [[half, 0], [half, 0.4], [half, 1.4], [half, 2.9], [half, wall], [1.7, top], [0, top]];
+    if (form === "rotunda" || form === "museum") {              // divardan tavana yumşaq keçid, ortada düz işıqlıq
+        const bend = form === "museum" ? 1.2 : 1.8, out = [[half, 0], [half, 0.4], [half, 1.4], [half, 2.7]];
+        for (let i = 0; i <= 8; i++) { const a = (i / 16) * Math.PI; out.push([half - bend * (1 - Math.cos(a)), wall + (top - wall) * Math.sin(a)]); }
+        return [...out, [0, top]];
+    }
     if (form === "vault") {                                     // iki mərkəzli çatma tağ
         const c = 1.1, R = half + c, end = Math.acos(c / R), k = (top - wall) / (R * Math.sin(end)), out = [[half, 0], [half, 0.4], [half, 1.4], [half, 2.7]];
         for (let i = 0; i <= 12; i++) { const a = (i / 12) * end; out.push([R * Math.cos(a) - c, wall + R * Math.sin(a) * k]); }

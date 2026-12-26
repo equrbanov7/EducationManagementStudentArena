@@ -7,6 +7,9 @@ export const THEMES = {
     heritage: {name: "Tarix zalı", form: "vault", wall: "#dcc496", floor: "#a88a5c", ceiling: "#f2e3c2", glow: "#fff3cf", fog: "#dcc79c", frame: "#5a3416", label: "#fdf6e4", ink: "#2d1d0c", pool: 0.5, shine: 0.86},
     tech: {name: "İT tuneli", form: "hex", dark: true, wall: "#141d33", floor: "#0c1322", ceiling: "#0d1528", glow: "#bfeaff", fog: "#0a1122", frame: "#0a0f1c", label: "#e9f3ff", ink: "#0d1830", pool: 0.34, shine: 0.62},
     memorial: {name: "Xatirə", form: "memorial", dark: true, wall: "#2b2d31", floor: "#17181b", ceiling: "#1b1c1f", glow: "#ffdca8", fog: "#131416", frame: "#8a6d40", label: "#efe9dd", ink: "#1f1d1a", pool: 0.3, shine: 0.66},
+    // Yalnız hazır zallar üçün (serverdəki seçimdə yoxdur): zal köçürüləndə `copyAs` mövzusu göndərilir.
+    marble: {name: "Mərmər zal", builtin: true, copyAs: "plaster", form: "rotunda", wall: "#e9e4da", floor: "#d8d0c2", ceiling: "#fbf9f4", glow: "#fffdf3", fog: "#ebe6dc", frame: "#8a6d40", label: "#fffdf8", ink: "#2a2620", pool: 0.42, shine: 0.8},
+    museum: {name: "Rəsm qalereyası", builtin: true, copyAs: "night", form: "museum", dark: true, wall: "#1f4438", floor: "#7a4b28", ceiling: "#d9cba9", glow: "#ffe4b0", fog: "#152a23", frame: "#a87c30", gilt: "#dcb25e", band: 0.1, label: "#f7f0df", ink: "#2a1f12", pool: 0.3, shine: 0.8},
 };
 THEMES.brick.dark = THEMES.night.dark = true;
 export const themeOf = id => THEMES[id] || THEMES.plaster;
@@ -79,6 +82,24 @@ export function wallTexture(id) {
                 });
             }
             for (let i = 0; i < 1500; i++) { g.fillStyle = rand() > 0.5 ? "rgba(255,248,225,.16)" : "rgba(110,75,30,.12)"; g.fillRect(rand() * w, rand() * h, 1 + rand() * 5, 1 + rand() * 2); }
+        } else if (id === "marble") {                           // iri mərmər lövhələr, damarlar
+            for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
+                const x = (c * w) / 2 + (r % 2 ? w / 4 : 0), y = (r * h) / 3, k = rand(), seeds = Array.from({length: 7}, () => [rand(), rand(), rand()]);
+                for (const dx of [0, -w]) {
+                    g.save(); g.beginPath(); g.rect(x + dx, y, w / 2, h / 3); g.clip(); g.fillStyle = `hsl(${38 + k * 5} ${20 + k * 7}% ${87 + k * 3}%)`; g.fillRect(x + dx, y, w / 2, h / 3);
+                    for (const [a, b, d] of seeds) { g.strokeStyle = `rgba(${d > 0.6 ? "150,120,80" : "120,122,130"},${(0.08 + d * 0.13).toFixed(2)})`; g.lineWidth = 1 + d * 5; const y0 = y + a * (h / 3), y1 = y0 + (b - 0.35) * 260; g.beginPath(); g.moveTo(x + dx, y0); g.bezierCurveTo(x + dx + 170, y0 + 70 * (d - 0.4), x + dx + 300, y1 - 90 * (b - 0.5), x + dx + w / 2, y1); g.stroke(); }
+                    g.restore(); g.fillStyle = "rgba(110,95,70,.3)"; g.fillRect(x + dx, y, 2, h / 3); g.fillStyle = "rgba(255,255,255,.6)"; g.fillRect(x + dx + 2, y, 2, h / 3);
+                }
+                g.fillStyle = "rgba(110,95,70,.3)"; g.fillRect(0, y, w, 2); g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(0, y + 2, w, 2);
+            }
+        } else if (id === "museum") {                           // yaşıl parça üzlük: növbəli buta və ulduz naxışı
+            for (let x = 0; x < w; x += 4) { g.fillStyle = x % 8 ? "rgba(255,255,255,.018)" : "rgba(0,0,0,.05)"; g.fillRect(x, 0, 2, h); }
+            const n = 4, c = w / n, leaf = (x, y, k, color) => { g.fillStyle = color; g.beginPath(); g.moveTo(x, y - 62 * k); g.bezierCurveTo(x + 52 * k, y - 18 * k, x + 34 * k, y + 44 * k, x, y + 58 * k); g.bezierCurveTo(x - 34 * k, y + 44 * k, x - 52 * k, y - 18 * k, x, y - 62 * k); g.fill(); };
+            for (let r = 0; r <= n; r++) for (let q = 0; q <= n; q++) for (const [dx, dy] of [[0, 0], [c / 2, c / 2]]) {
+                const x = q * c + dx, y = r * c + dy;
+                leaf(x, y, 1, "#2a5747"); leaf(x, y, 0.72, "#1f4438"); leaf(x, y, 0.46, "#2e5f4d");
+                g.strokeStyle = "#285343"; g.lineWidth = 5; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x, y + 58); g.bezierCurveTo(x + s * 70, y + 52, x + s * 82, y - 10, x + s * 52, y - 40); g.stroke(); g.fillStyle = "#2a5747"; g.beginPath(); g.arc(x + s * 50, y - 44, 9, 0, 7); g.fill(); }
+            }
         } else if (id === "memorial") {                         // cilalanmış tünd qranit lövhələr
             for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) { const k = rand(); g.fillStyle = `hsl(220 5% ${17 + k * 3.5}%)`; g.fillRect((c * w) / 2, (r * h) / 4, w / 2, h / 4); }
             speckle(g, w, h, rand, 9000);
@@ -128,6 +149,22 @@ export function floorTexture(id) {
                 g.fillStyle = (q + r) % 2 ? "#8d5a35" : "#46645f";
                 for (const turn of [0, Math.PI / 4]) { g.save(); g.translate(x, y); g.rotate(turn); g.fillRect(-c * 0.2, -c * 0.2, c * 0.4, c * 0.4); g.restore(); }
                 g.fillStyle = "#e3cb96"; g.beginPath(); g.arc(x, y, c * 0.11, 0, 7); g.fill();
+            }
+        } else if (id === "marble") {                            // açıq mərmər, küncləri tünd kiçik daşlı
+            const n = 4, c = w / n;
+            for (let r = 0; r < n; r++) for (let q = 0; q < n; q++) {
+                const k = rand(); g.save(); g.beginPath(); g.rect(q * c, r * c, c, c); g.clip(); g.fillStyle = (q + r) % 2 ? `hsl(36 ${20 + k * 6}% ${79 + k * 4}%)` : `hsl(40 ${22 + k * 6}% ${89 + k * 3}%)`; g.fillRect(q * c, r * c, c, c);
+                for (let i = 0; i < 4; i++) { const y = (r + rand()) * c, e = (r + rand()) * c; g.strokeStyle = `rgba(125,112,95,${(0.07 + rand() * 0.1).toFixed(2)})`; g.lineWidth = 1 + rand() * 4; g.beginPath(); g.moveTo(q * c, y); g.bezierCurveTo((q + 0.35) * c, y + 34, (q + 0.6) * c, e - 34, (q + 1) * c, e); g.stroke(); }
+                g.restore(); g.strokeStyle = "rgba(95,80,60,.28)"; g.lineWidth = 2; g.strokeRect(q * c, r * c, c, c);
+            }
+            for (let r = 0; r <= n; r++) for (let q = 0; q <= n; q++) { g.save(); g.translate(q * c, r * c); g.rotate(Math.PI / 4); g.fillStyle = "#6e6558"; g.fillRect(-26, -26, 52, 52); g.fillStyle = "#b08d4f"; g.fillRect(-9, -9, 18, 18); g.restore(); }
+        } else if (id === "museum") {                            // parket: növbəli düzülmüş taxta kvadratlar
+            const n = 6, c = w / n;
+            for (let r = 0; r < n; r++) for (let q = 0; q < n; q++) for (let i = 0; i < 4; i++) {
+                const flat = (r + q) % 2, x = q * c + (flat ? 0 : (i * c) / 4), y = r * c + (flat ? (i * c) / 4 : 0), bw = flat ? c : c / 4, bh = flat ? c / 4 : c, k = rand();
+                g.fillStyle = `hsl(${24 + k * 6} ${46 + k * 8}% ${30 + k * 9 + (flat ? 3 : 0)}%)`; g.fillRect(x, y, bw, bh); g.strokeStyle = "rgba(40,18,4,.16)"; g.lineWidth = 1;
+                for (let j = 0; j < 3; j++) { const t = 4 + rand() * (c / 4 - 8); g.beginPath(); if (flat) { g.moveTo(x, y + t); g.lineTo(x + bw, y + t); } else { g.moveTo(x + t, y); g.lineTo(x + t, y + bh); } g.stroke(); }
+                g.strokeStyle = "rgba(30,14,4,.5)"; g.lineWidth = 1.6; g.strokeRect(x, y, bw, bh);
             }
         } else if (id === "memorial") {
             for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { g.fillStyle = `hsl(220 6% ${9 + rand() * 3}%)`; g.fillRect((c * w) / 4, (r * h) / 4, w / 4, h / 4); }

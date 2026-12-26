@@ -336,7 +336,7 @@ test("view-as: nothing is written even after changes in a DOM experiment", async
 test("Tarix otağının sərgi kartları: zalı birbaşa açır, geri qayıdanda Tarix otağı qalır; keçid zalı da saxlayır", async () => {
     const page = await mount({attrs: {standalone: "1"}});
     const cards = [...page.root.querySelectorAll('.sr-card[data-hall]')];
-    assert.deepEqual(cards.map(c => `${c.dataset.subject}:${c.dataset.hall}`).sort(), ["history:heroes", "history:history", "it:ai"]);
+    assert.deepEqual(cards.map(c => `${c.dataset.subject}:${c.dataset.hall}`).sort(), ["design:painting", "design:sculpture", "history:heroes", "history:history", "it:ai"]);
     const button = cards.find(c => c.dataset.hall === "heroes").querySelector("[data-open]");
     button.dataset.src = page.root.querySelector('[data-experiment="it_lan"] [data-open]').dataset.src;
     button.click();

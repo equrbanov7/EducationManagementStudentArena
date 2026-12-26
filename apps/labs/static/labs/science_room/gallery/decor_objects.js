@@ -96,7 +96,13 @@ export function plant(o, seed, pot = "#e6e1d6") {
 
 /** Skamya: `x` boyunca 1,7 m. */
 export function bench(o, look) {
-    if (look === "heritage") {
+    if (look === "marble") {                                     // daş skamya
+        for (const s of [-1, 1]) { o.box(0.2, 0.36, 0.4, s * 0.56, 0.18, 0, "#ded6c6"); o.box(0.28, 0.05, 0.46, s * 0.56, 0.025, 0, "#cfc6b4"); }
+        o.box(1.7, 0.1, 0.5, 0, 0.41, 0, "#f1ece1"); o.box(1.72, 0.018, 0.52, 0, 0.36, 0, "#b08d4f", {mat: "metal"});
+    } else if (look === "museum") {                              // bordo dəri oturacaq
+        for (const x of [-0.75, 0.75]) for (const z of [-0.19, 0.19]) o.cyl(0.03, 0.018, 0.26, x, 0.13, z, "#3b2110", {seg: 10, mat: "matte"});
+        o.box(1.7, 0.07, 0.52, 0, 0.29, 0, "#4b2a15"); o.box(1.66, 0.15, 0.48, 0, 0.4, 0, "#6f1a24"); for (let i = 0; i < 6; i++) for (const z of [-0.12, 0.12]) o.ball(0.014, -0.69 + i * 0.276, 0.476, z, "#d2a551", {seg: 8}); o.box(1.67, 0.012, 0.49, 0, 0.333, 0, "#d2a551", {mat: "metal"});
+    } else if (look === "heritage") {
         for (const s of [-1, 1]) { o.box(0.09, 0.4, 0.44, s * 0.72, 0.2, 0, WOOD); o.box(0.12, 0.05, 0.48, s * 0.72, 0.025, 0, "#4a2913"); }
         o.box(1.7, 0.06, 0.48, 0, 0.42, 0, WOOD); o.box(1.3, 0.05, 0.03, 0, 0.18, 0, "#4a2913"); o.box(1.62, 0.06, 0.43, 0, 0.475, 0, "#7c1d20"); for (const x of [-0.7, -0.62, 0.62, 0.7]) o.box(0.025, 0.004, 0.43, x, 0.507, 0, "#d9ad55"); for (const x of [-0.3, 0, 0.3]) o.box(0.1, 0.004, 0.1, x, 0.507, 0, "#ead9b0", {ry: Math.PI / 4});
     } else if (look === "tech") {

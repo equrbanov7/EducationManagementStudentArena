@@ -144385,3 +144385,19 @@ msgstr "Bildhauerei"
 msgctxt "labs.science_room"
 msgid "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."
 msgstr "Bearbeiten Sie einen Tonkern, formen Sie ihn auf der Töpferscheibe, wählen Sie Material und Licht und messen Sie Masse und Standfestigkeit der Skulptur."
+
+msgctxt "labs.science_room"
+msgid "Heykəllər muzeyi"
+msgstr "Skulpturenmuseum"
+
+msgctxt "labs.science_room"
+msgid "Bakının abidələrindən və qədim daş qoçlardan Nike, Davud və «Mütəfəkkir»ə qədər otuz əsər: necə yonulub, nəyə baxmaq lazımdır."
+msgstr "Dreißig Werke von Bakus Denkmälern und alten Steinwiddern bis zu Nike, David und dem «Denker»: wie sie entstanden und worauf man achten sollte."
+
+msgctxt "labs.science_room"
+msgid "Məşhur tablolar"
+msgstr "Berühmte Gemälde"
+
+msgctxt "labs.science_room"
+msgid "Təbriz miniatürlərindən Van Qoq və Klimtə qədər otuz iki tablo. Yaxınlaşın, böyüdün, hər əsərin sirrini oxuyun."
+msgstr "Zweiunddreißig Gemälde von Täbris-Miniaturen bis zu van Gogh und Klimt. Treten Sie näher, vergrößern Sie und lesen Sie das Geheimnis jedes Werks."

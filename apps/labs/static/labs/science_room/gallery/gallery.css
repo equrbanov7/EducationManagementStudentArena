@@ -169,6 +169,8 @@
 .is-wood { --w: #c9a57a; --f: #7d5533; --r: #f6f1e8; }
 .is-heritage { --w: #dcc496; --f: #a07f4e; --r: #5a3416; }
 .is-memorial { --w: #33363c; --f: #141518; --r: #c9a24b; }
+.is-marble { --w: #ece7de; --f: #cfc6b6; --r: #a8874a; }
+.is-museum { --w: #1f3f35; --f: #7a4b28; --r: #c79a45; }
 .is-tech { --w: #16233f; --f: #0a101d; --r: #5fe6ff; }
 .is-heritage > i { border-radius: 2.4rem 2.4rem .4rem .4rem !important; }
 .is-tech > i { clip-path: polygon(14% 0, 86% 0, 100% 24%, 100% 80%, 90% 100%, 10% 100%, 0 80%, 0 24%); }

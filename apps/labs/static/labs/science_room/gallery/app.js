@@ -7,13 +7,14 @@ import {createExtras} from "./extras.js";
 import {createHall} from "./hall3d.js";
 import {createHunt} from "./hunt.js";
 import {step} from "./layout.js";
-import {creditOf, loadPhotos, wikiUrl} from "./photos.js";
+import {creditOf, drawn, loadPhotos, photoOf, wikiUrl} from "./photos.js";
+import {themeOf} from "./themes.js";
 import {createTracks} from "./track.js";
 import {openWall} from "./wall.js";
 
 const STATUS = {pending: "Yoxlanılır", rejected: "Qəbul olunmayıb"};
 /** Hazır zalların zolaqdakı sırası: hər biri bir toxunuşla açılır (siyahı pəncərəsi olmadan). */
-const TABS = ["heroes", "history", "it", "ai", "demo"];
+const TABS = ["heroes", "history", "sculpture", "painting", "it", "ai", "demo"];
 const fold = s => String(s || "").toLocaleLowerCase("az");
 
 export function mountGallery(ctx) {
@@ -82,7 +83,7 @@ export function mountGallery(ctx) {
     const musicOf = h => (h.builtin ? hallMusic[h.id] : h.music) || null;
     const musicUrl = h => (musicOf(h) ? `${base}music/${h.id}/file/?v=${musicOf(h).version}` : "");
     const saveMusic = (id, {file, remove, ...data}) => (remove ? send(`music/${id}/delete/`, {}) : sendForm(`music/${id}/`, data, "file", file, "Musiqi göndərilmədi."));
-    const imageUrl = (work, thumb) => (work.draw ? "" : work.src ? (thumb ? work.thumb : work.src) : `${base}works/${work.id}/image/?${thumb ? "size=thumb&" : ""}v=${work.version || 0}`);
+    const imageUrl = (work, thumb) => (drawn(work) ? "" : work.src ? (thumb ? work.thumb : work.src) : `${base}works/${work.id}/image/?${thumb ? "size=thumb&" : ""}v=${work.version || 0}`);
 
     async function loadHalls() {
         const res = await ctx.api(base);
@@ -92,7 +93,7 @@ export function mountGallery(ctx) {
         const mine = ++turnNo;
         stopTour();
         if (BUILTIN[id]) {
-            await loadPhotos(BUILTIN[id].works);
+            await loadPhotos(BUILTIN[id].works.filter(w => !w.src));
             if (dead || mine !== turnNo) return;
             const ready = await extras.load(BUILTIN[id].hall, BUILTIN[id].works);
             if (dead || mine !== turnNo) return;
@@ -146,7 +147,7 @@ export function mountGallery(ctx) {
             THREE ??= await ctx.loadThree();
             if (dead || mine !== turnNo || scene) return;
             scene = createHall(THREE, stage, {
-                hall, works, calm, picture: w => (w.draw ? demoCanvas(w) : imageUrl(w, true)), detail: w => (w.draw ? "" : imageUrl(w)),
+                hall, works, calm, picture: w => (drawn(w) ? demoCanvas(w) : imageUrl(w, true)), detail: w => (drawn(w) ? "" : imageUrl(w)),
                 onMove: v => { lastPlace = v; if (document.activeElement !== track) track.value = v * 100; },
                 onHover: (index, e) => { tip.hidden = index < 0; if (index >= 0) { const r = main.getBoundingClientRect(); tip.style.transform = `translate(${Math.round(e.clientX - r.left + 14)}px, ${Math.round(e.clientY - r.top + 16)}px)`; } },
             });
@@ -167,7 +168,7 @@ export function mountGallery(ctx) {
     }
 
     function thumb(work, big) {
-        if (work.draw) { const c = el("canvas", {width: big ? work.size[0] : Math.round(work.size[0] / 2), height: big ? work.size[1] : Math.round(work.size[1] / 2), role: "img", "aria-label": work.title}); c.getContext("2d").drawImage(demoCanvas(work), 0, 0, c.width, c.height); return c; }
+        if (drawn(work)) { const c = el("canvas", {width: big ? work.size[0] : Math.round(work.size[0] / 2), height: big ? work.size[1] : Math.round(work.size[1] / 2), role: "img", "aria-label": work.title}); c.getContext("2d").drawImage(demoCanvas(work), 0, 0, c.width, c.height); return c; }
         const img = el("img", {alt: work.title, loading: big ? "eager" : "lazy", decoding: "async", src: imageUrl(work, !big)});
         img.width = 400; img.height = Math.round(400 * work.ratio);
         return img;
@@ -193,8 +194,8 @@ export function mountGallery(ctx) {
         at = index; help.hidden = true;
         const managed = hall.can_manage && !ctx.readOnly, mineWaiting = work.own && work.status !== "approved" && !ctx.readOnly;
         const act = (label, run, cls = "") => el(`button.gx-btn${cls}`, {onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await run(); } catch (err) { ctx.toast(err.message, {kind: "warn"}); b.disabled = false; } }}, label);
-        const facts = work.plaque ? [] : work.material ? [["Mənbə", work.author]] : [["Müəllif", work.role ? "" : work.author], ["Texnika", work.technique], ["İl", work.role ? "" : work.year], ["Ölçü", work.role ? "" : `${work.width_cm} × ${Math.round(work.width_cm * work.ratio)} sm`], ["Göndərən", work.submitted_by]].filter(f => f[1]);
-        const credit = creditOf(work.photo), link = (href, label) => el("a", {href, target: "_blank", rel: "noopener noreferrer"}, label);
+        const facts = work.plaque ? [] : work.material ? [["Mənbə", work.author]] : [["Müəllif", work.role ? "" : work.author], ["Texnika", work.technique], ["İl", work.role ? "" : work.year], ["Ölçü", work.role ? "" : work.dims ?? `${work.width_cm} × ${Math.round(work.width_cm * work.ratio)} sm`], ["Harada", work.place], ["Göndərən", work.submitted_by]].filter(f => f[1]);
+        const credit = creditOf(work.photo) || (work.sign ? {text: work.sign} : null), link = (href, label) => el("a", {href, target: "_blank", rel: "noopener noreferrer"}, label);
         const note = el("input", {maxLength: 300, placeholder: "Rəy (istəyə bağlı)", "aria-label": "Rəy", value: work.review_note || "", onkeydown: e => e.stopPropagation()});
         const judge = status => async () => { await send(`works/${work.id}/review/`, {status, note: note.value}); ctx.toast(status === "approved" ? "Əsər divara asıldı" : "Göndərənə bildiriş getdi", {kind: "ok"}); await refresh(work.id); };
         const move = delta => async () => { await send(`works/${work.id}/move/`, {step: delta}); await refresh(work.id); };
@@ -316,13 +317,15 @@ export function mountGallery(ctx) {
     function copyHall() {
         const from = hall, list = works.filter(w => w.draw);
         confirmSheet(root, "Öz zalım kimi köçür", `«${from.title}» sərgisinin nüsxəsi yaranacaq (${list.length} lövhə). Nüsxə siz açana qədər bağlı qalır; mətni, videonu və lövhələri dəyişə bilərsiniz.`, "Köçür", async () => {
-            const res = await send("", {title: from.title, description: from.description, theme: from.theme, unit: units[0]?.id || "", is_open: false, accepts_works: false});
+            await loadPhotos(list.filter(w => w.src), 60000);          // muzey şəkilləri zalda ayrıca faylla gedir, nüsxə üçün hamısı lazımdır
+            if (list.some(w => w.src && !photoOf(w.photo))) throw new Error("Şəkillərin hamısı yüklənmədi. İnterneti yoxlayıb yenidən cəhd edin.");
+            const res = await send("", {title: from.title, description: from.description, theme: themeOf(from.theme).copyAs || from.theme, unit: units[0]?.id || "", is_open: false, accepts_works: false});
             let done = 0;
             try {
                 for (const work of list) {
                     const blob = await new Promise(ok => demoCanvas(work).toBlob(ok, "image/jpeg", 0.92));
-                    const who = [work.role, work.years].filter(Boolean).join(", "), credit = creditOf(work.photo), source = credit && `Şəkil: ${credit.text}. ${credit.license ? `Lisenziya: ${credit.license}. ${credit.url}` : ""}`.trim();
-                    await upload(res.hall.id, {title: work.title, author: "WCU E-Universitet", technique: work.technique || "Qrafik lövhə", width_cm: work.width_cm, description: [who, work.description, work.wiki && `Mənbə: ${wikiUrl(work.wiki)}`, source].filter(Boolean).join("\n")}, new File([blob], "lovhe.jpg", {type: "image/jpeg"}));
+                    const museum = "place" in work, who = (museum ? [work.year, work.dims, work.place] : [work.role, work.years]).filter(Boolean).join(", "), credit = creditOf(work.photo), source = credit && `Şəkil: ${credit.text}. ${credit.license ? `Lisenziya: ${credit.license}. ${credit.url}` : ""}`.trim();
+                    await upload(res.hall.id, {title: work.title, author: museum ? work.author : "WCU E-Universitet", technique: work.technique || "Qrafik lövhə", width_cm: work.width_cm, description: [who, work.description, work.wiki && `Mənbə: ${wikiUrl(work.wiki)}`, source].filter(Boolean).join("\n")}, new File([blob], "lovhe.jpg", {type: "image/jpeg"}));
                     done += 1;
                 }
                 ctx.toast("Nüsxə hazırdır. «Zalı redaktə et» ilə aça bilərsiniz.", {kind: "ok"});

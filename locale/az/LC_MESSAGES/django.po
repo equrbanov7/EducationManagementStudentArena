@@ -141605,3 +141605,19 @@ msgstr "Heykəl düzəltmə"
 msgctxt "labs.science_room"
 msgid "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."
 msgstr "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."
+
+msgctxt "labs.science_room"
+msgid "Heykəllər muzeyi"
+msgstr "Heykəllər muzeyi"
+
+msgctxt "labs.science_room"
+msgid "Bakının abidələrindən və qədim daş qoçlardan Nike, Davud və «Mütəfəkkir»ə qədər otuz əsər: necə yonulub, nəyə baxmaq lazımdır."
+msgstr "Bakının abidələrindən və qədim daş qoçlardan Nike, Davud və «Mütəfəkkir»ə qədər otuz əsər: necə yonulub, nəyə baxmaq lazımdır."
+
+msgctxt "labs.science_room"
+msgid "Məşhur tablolar"
+msgstr "Məşhur tablolar"
+
+msgctxt "labs.science_room"
+msgid "Təbriz miniatürlərindən Van Qoq və Klimtə qədər otuz iki tablo. Yaxınlaşın, böyüdün, hər əsərin sirrini oxuyun."
+msgstr "Təbriz miniatürlərindən Van Qoq və Klimtə qədər otuz iki tablo. Yaxınlaşın, böyüdün, hər əsərin sirrini oxuyun."

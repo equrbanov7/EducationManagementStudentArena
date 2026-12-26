@@ -142492,3 +142492,19 @@ msgstr "Sculpting"
 msgctxt "labs.science_room"
 msgid "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."
 msgstr "Carve and build up a clay core, shape it on the potter's wheel, choose the material and light, and measure the sculpture's mass and stability."
+
+msgctxt "labs.science_room"
+msgid "Heykəllər muzeyi"
+msgstr "Sculpture museum"
+
+msgctxt "labs.science_room"
+msgid "Bakının abidələrindən və qədim daş qoçlardan Nike, Davud və «Mütəfəkkir»ə qədər otuz əsər: necə yonulub, nəyə baxmaq lazımdır."
+msgstr "Thirty works, from Baku's monuments and ancient stone rams to Nike, David and The Thinker: how they were carved and what to look at."
+
+msgctxt "labs.science_room"
+msgid "Məşhur tablolar"
+msgstr "Famous paintings"
+
+msgctxt "labs.science_room"
+msgid "Təbriz miniatürlərindən Van Qoq və Klimtə qədər otuz iki tablo. Yaxınlaşın, böyüdün, hər əsərin sirrini oxuyun."
+msgstr "Thirty-two paintings, from Tabriz miniatures to Van Gogh and Klimt. Step closer, zoom in and read the secret of each work."

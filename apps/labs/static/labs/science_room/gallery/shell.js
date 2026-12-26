@@ -27,6 +27,7 @@ export function buildShell(THREE, {hall, theme, form, path, length, ribs, room, 
         }
         return mesh(pos, uv, col, idx, material);
     }
+    const cove = id === "rotunda" || id === "museum";      // yumşaq keçidli tavan, ortada işıqlıq
     const {half, wall, top} = form, line = profile(id), low = dark ? 0.62 : 0.84, mid = dark ? 0.88 : 1;
     const lightAt = y => (y < 0.05 ? low * 0.86 : y < 0.7 ? low : y <= 3 ? mid : mid - (mid - (dark ? 0.5 : 0.9)) * Math.min(1, (y - 3) / Math.max(0.5, wall - 3 || 1)));
     const wallMap = tex(wallTexture(hall.theme), true), wallMat = basic({map: wallMap, vertexColors: true, side: side2});
@@ -49,7 +50,7 @@ export function buildShell(THREE, {hall, theme, form, path, length, ribs, room, 
         for (const side of [-1, 1]) strip([[side * (half - 0.025), 0, 0, 0.75], [side * (half - 0.025), 0.12, 0, 1], [side * half, 0.12, 0, 0.9]], skirting, 1);
     } else {
         const n = roof.length - 1;
-        for (const side of [-1, 1]) strip(roof.map(([lat, y], i) => [side * lat, y, 0, id === "vault" ? 1 - 0.34 * Math.sin((i / n) * Math.PI * 0.5) : 0.9 - 0.35 * (i / n)]), ceil, 1);
+        for (const side of [-1, 1]) strip(roof.map(([lat, y], i) => [side * lat, y, 0, cove ? 0.86 + 0.14 * (i / n) : id === "vault" ? 1 - 0.34 * Math.sin((i / n) * Math.PI * 0.5) : 0.9 - 0.35 * (i / n)]), ceil, 1);
     }
 
     // ── tağlar ────────────────────────────────────────────────────────────
@@ -73,6 +74,17 @@ export function buildShell(THREE, {hall, theme, form, path, length, ribs, room, 
             strip([[side * half, 0.02, 0, 0.7], [side * (half - 0.05), 0.02, 0, 0.8], [side * (half - 0.05), 0.34, 0, 1], [side * half, 0.34, 0, 0.9]], stone, 1);
             strip([[side * half, wall - 0.14, 0, 0.8], [side * (half - 0.1), wall - 0.06, 0, 1], [side * (half - 0.1), wall + 0.05, 0, 1], [side * half, wall + 0.1, 0, 0.9]], gold, 1);
         }
+    }
+    if (cove) {
+        const green = id === "museum", stone = basic({color: green ? "#5b341a" : "#f6f1e7", vertexColors: true, side: side2}), gold = basic({color: "#c79a45", vertexColors: true, side: side2}), open = green ? 1.55 : 1.25;
+        for (const s of ribs) { rib(s, 0.42, 0.12, stone); rib(s, 0.09, 0.14, gold); }
+        for (const side of [-1, 1]) {
+            const edge = (y0, y1, out, material) => strip([[side * half, y0, 0, 0.72], [side * (half - out), y0, 0, 0.84], [side * (half - out), y1, 0, 1], [side * half, y1, 0, 0.92]], material, 1);
+            if (green) { strip([[side * (half - 0.03), 0.02, 0, 0.7], [side * (half - 0.03), 0.62, 0, 1]], basic({color: "#4b2a15", vertexColors: true, side: side2}), 1); edge(0.62, 0.68, 0.06, gold); edge(0.02, 0.16, 0.07, stone); } else edge(0.02, 0.26, 0.06, stone);
+            edge(wall - 0.2, wall - 0.02, 0.09, stone); edge(wall - 0.02, wall + 0.04, 0.13, gold);
+            strip([[side * open, top - 0.03, 0, 1], [side * (open + 0.12), top - 0.03, 0, 0.85]], gold, 1);
+        }
+        strip([[-open, top - 0.02, 0, 1], [open, top - 0.02, 0, 1]], basic({color: green ? "#fff1cf" : "#f3fbff", vertexColors: true, side: side2, fog: false}), 1);
     }
     if (id === "hex") {
         const cyan = basic({color: "#5fe6ff", vertexColors: true, side: side2}), violet = basic({color: "#a78bff", vertexColors: true, side: side2}), metal = basic({color: "#1b2740", vertexColors: true, side: side2});

@@ -53,7 +53,7 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
     // ── əsərlər ───────────────────────────────────────────────────────────
     const poolMat = basic({map: tex(poolTexture()), color: theme.glow, transparent: true, opacity: theme.pool, depthWrite: false, side: THREE.DoubleSide, blending: dark ? THREE.AdditiveBlending : THREE.NormalBlending});
     const shadowMat = basic({map: tex(shadowTexture()), color: "#000000", transparent: true, opacity: 0.55, depthWrite: false});
-    const frameMat = lambert({color: theme.frame}), lampMat = lambert({color: dark ? "#d8c08a" : "#3b3732"});
+    const band = theme.band || 0.045, giltMat = lambert({color: theme.gilt || theme.frame}), linerMat = lambert({color: "#4a2f12"}), frameMat = lambert({color: theme.frame}), lampMat = lambert({color: dark ? "#d8c08a" : "#3b3732"});
     const unit = keep(new THREE.BoxGeometry(1, 1, 1)), can = keep(new THREE.CylinderGeometry(0.045, 0.06, 0.2, 16));
     /** İşıq ləkəsi divarın əyrisini təkrarlayır (düz lövhə qonşu etiketin üstünə çıxardı). */
     function glow(s, side, w, h, y) {
@@ -70,7 +70,8 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
         const holder = new THREE.Group();
         hang(holder, s, side, y, 0.02 + sag);
         const shadow = plane((w + 0.12) * 1.36, (h + 0.12) * 1.36, shadowMat, holder); shadow.position.set(0.015, -0.06, 0.004);
-        const frame = new THREE.Mesh(unit, frameMat); frame.scale.set(w + 0.09, h + 0.09, 0.055); frame.position.z = 0.03; holder.add(frame);
+        const frame = new THREE.Mesh(unit, frameMat); frame.scale.set(w + 2 * band, h + 2 * band, 0.055); frame.position.z = 0.03; holder.add(frame);
+        if (theme.band) for (const [edge, front, material] of [[theme.band * 1.3, 0.0585, giltMat], [0.045, 0.0595, linerMat]]) { const m = new THREE.Mesh(unit, material); m.scale.set(w + edge, h + edge, 0.02); m.position.z = front - 0.01; holder.add(m); }
         const face = basic({color: dark ? "#8b8f96" : "#d9d3c8", transparent: work.status === "pending", opacity: work.status === "pending" ? 0.72 : 1});
         const pic = plane(w, h, face, holder); pic.position.z = 0.0605; pic.userData.index = spot.index;
         const label = plane(0.5, 0.281, basic({map: tex(labelTexture(work, theme)), transparent: true}), holder);
@@ -97,7 +98,7 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
         if (item) {
             charmPic ??= plane(0.17, 0.2125, basic({map: tex(butaTexture()), transparent: true, alphaTest: 0.2}), item.holder);
             const {w, h} = item.spot, right = corner % 2 ? 1 : -1, up = corner > 1 ? 1 : -1;
-            charmPic.position.set(right * (w / 2 + 0.09), up * (h / 2 - 0.13), 0.02); charmPic.rotation.z = right * -0.35;
+            charmPic.position.set(right * (w / 2 + band + 0.045), up * (h / 2 - 0.13), 0.02); charmPic.rotation.z = right * -0.35;
             charmPic.renderOrder = 2; charmPic.userData.charm = index; item.holder.add(charmPic);
         }
         wake();

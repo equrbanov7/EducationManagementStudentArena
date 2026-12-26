@@ -14,7 +14,7 @@ for (const dir of ["shared", "materials"]) fs.cpSync(path.join(DIR, "..", dir), 
 const load = file => import(pathToFileURL(path.join(tmp, "gallery", file)).href);
 test.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
 
-const FORM_IDS = ["wave", "vault", "hex"];
+const FORM_IDS = ["wave", "vault", "hex", "rotunda", "museum"];
 const works = n => Array.from({length: n}, (_, i) => ({width_cm: [90, 30, 400, 160][i % 4], ratio: [0.7, 1.4, 1, 2.6][i % 4]}));
 
 test("yol: uzunluq düzgündür, yan nöqtə orta xəttdən düz lat qədər aralıdır, zal öz üstünə qayıtmır", async () => {
@@ -135,7 +135,7 @@ test("hərəkəti azalt rejimi: yırğalanma və sürüşmə yoxdur, zalın ucun
 
 test("hazır sərgilər: id-lər fərqlidir, hər lövhənin adı, izahı, ölçüsü və çəkilişi var", async () => {
     const {BUILTIN} = await load("demo.js"), {THEMES} = await load("themes.js");
-    assert.deepEqual(Object.keys(BUILTIN), ["demo", "history", "heroes", "it", "ai"]);
+    assert.deepEqual(Object.keys(BUILTIN), ["demo", "history", "heroes", "sculpture", "painting", "it", "ai"]);
     const all = Object.values(BUILTIN).flatMap(b => b.works);
     assert.equal(new Set(all.map(w => w.id)).size, all.length);
     for (const {hall, works: list} of Object.values(BUILTIN)) {

@@ -29,6 +29,16 @@ export const PROFILES = {
         drone: [{cents: -1200, gain: 0.38, type: "sine"}, {cents: 0, gain: 0.3, type: "triangle"}, {cents: 700, gain: 0.18, type: "sine"}], swell: 0.07,
         note: {type: "triangle", octave: 1, attack: 0.02, hold: 0.05, release: 3.2, peak: 0.4, vibrato: 0, partial: [2, 0.14]},
         gap: [2.4, 4.6], rest: 4, echo: {time: 0.38, feedback: 0.36, mix: 0.3}},
+    // Heykəl zalı: geniş, daş kimi soyuq əks-səda, uzun təmiz səslər.
+    sculpture: {id: "sculpture", label: "aydın, geniş", level: 0.21, root: 207.65, scale: RAST, span: [-2, 7], fall: 0.52, phrase: 5, bright: 1700,
+        drone: [{cents: -1200, gain: 0.36, type: "sine"}, {cents: 0, gain: 0.24, type: "sine"}, {cents: 500, gain: 0.12, type: "sine"}], swell: 0.05,
+        note: {type: "sine", octave: 1, attack: 0.25, hold: 0.4, release: 5, peak: 0.36, vibrato: 4, partial: [2, 0.1]},
+        gap: [3.6, 6.8], rest: 5, echo: {time: 0.56, feedback: 0.5, mix: 0.46}},
+    // Tablo zalı: qədim musiqi qutusu kimi isti, yumşaq səslər.
+    painting: {id: "painting", label: "isti, nəfis", level: 0.23, root: 233.08, scale: [0, 200, 400, 500, 700, 900, 1100], span: [-3, 7], fall: 0.5, phrase: 7, bright: 2400,
+        drone: [{cents: -1200, gain: 0.34, type: "sine"}, {cents: 0, gain: 0.2, type: "triangle"}, {cents: 700, gain: 0.14, type: "sine"}], swell: 0.08,
+        note: {type: "triangle", octave: 1, attack: 0.015, hold: 0.05, release: 2.6, peak: 0.36, vibrato: 0, partial: [3, 0.07]},
+        gap: [1.8, 3.8], rest: 4, echo: {time: 0.33, feedback: 0.34, mix: 0.28}},
     // İT tuneli: yüngül, bərabər addımlı zəngcik səsləri və nazik dəm.
     it: {id: "it", label: "yüngül, müasir", level: 0.22, root: 261.63, scale: PENTA, span: [-2, 6], fall: 0.48, phrase: 8, bright: 3200,
         drone: [{cents: -1200, gain: 0.3, type: "sine"}, {cents: -500, gain: 0.2, type: "sine"}, {cents: 400, gain: 0.1, type: "triangle"}], swell: 0.11,
@@ -45,7 +55,7 @@ export const PROFILES = {
         note: {type: "sine", octave: 1, attack: 0.7, hold: 0.4, release: 4.5, peak: 0.3, vibrato: 0, partial: null},
         gap: [6.5, 11], rest: 5, echo: {time: 0.45, feedback: 0.4, mix: 0.35}},
 };
-const BY_THEME = {memorial: "heroes", heritage: "history", brick: "history", wood: "history", tech: "it", night: "it"};
+const BY_THEME = {memorial: "heroes", heritage: "history", marble: "sculpture", museum: "painting", brick: "history", wood: "history", tech: "it", night: "it"};
 
 /** Zalın ab-havası: hazır zal öz adı ilə, başqaları mövzusuna görə; tanınmayan zal neytral qalır. */
 export function profileFor(hall) {

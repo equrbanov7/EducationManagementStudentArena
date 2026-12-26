@@ -57,7 +57,7 @@ export function createExtras({ctx, root, reload}) {
             // Təsdiqləyən göstərilən düzəlişin özünü dəyişir; müəllim yeni nüsxə göndərir ki, təsdiqə qədər lövhə olduğu kimi qalsın.
             const target = kind => { const now = editOf(work, rows, kind); return now?.can_approve ? now : mine(kind); };
             const text = target("text"), image = target("image"), changes = rows.filter(r => r.place === place && r.is_main && r.can_edit && r.status !== "rejected");
-            const value = text || {title: work.title, years: work.years, role: work.role, body: work.description, source: work.source || ""};
+            const value = text || {title: work.title, years: work.years ?? work.year ?? "", role: work.role ?? work.author, body: work.description, source: work.source || ""};
             return plaqueForm(root, {
                 heading: `Lövhəni redaktə et: ${work.title}`, value, photo: image ? api.fileUrl(image.id, true, image.version) : "", hall, approver, note: text?.status === "pending" || image?.status === "pending" ? "Əvvəlki dəyişikliyiniz təsdiq gözləyir." : "",
                 onSave: async (data, file) => {

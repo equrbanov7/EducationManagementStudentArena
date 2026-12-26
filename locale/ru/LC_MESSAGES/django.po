@@ -142714,3 +142714,19 @@ msgstr "Лепка скульптуры"
 msgctxt "labs.science_room"
 msgid "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."
 msgstr "Срезайте и наращивайте глиняную заготовку, формуйте её на гончарном круге, выбирайте материал и свет, измеряйте массу и устойчивость скульптуры."
+
+msgctxt "labs.science_room"
+msgid "Heykəllər muzeyi"
+msgstr "Музей скульптуры"
+
+msgctxt "labs.science_room"
+msgid "Bakının abidələrindən və qədim daş qoçlardan Nike, Davud və «Mütəfəkkir»ə qədər otuz əsər: necə yonulub, nəyə baxmaq lazımdır."
+msgstr "Тридцать работ: от памятников Баку и древних каменных баранов до Ники, Давида и «Мыслителя». Как они созданы и на что смотреть."
+
+msgctxt "labs.science_room"
+msgid "Məşhur tablolar"
+msgstr "Знаменитые картины"
+
+msgctxt "labs.science_room"
+msgid "Təbriz miniatürlərindən Van Qoq və Klimtə qədər otuz iki tablo. Yaxınlaşın, böyüdün, hər əsərin sirrini oxuyun."
+msgstr "Тридцать две картины: от тебризских миниатюр до Ван Гога и Климта. Подойдите ближе, увеличьте и прочитайте секрет каждой работы."

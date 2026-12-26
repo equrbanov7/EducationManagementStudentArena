@@ -141504,3 +141504,19 @@ msgstr "Heykel yapımı"
 msgctxt "labs.science_room"
 msgid "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."
 msgstr "Kil çekirdeği yontun, ekleyin, çömlekçi çarkında döndürün; malzeme ve ışık seçin, heykelin kütlesini ve dengesini ölçün."
+
+msgctxt "labs.science_room"
+msgid "Heykəllər muzeyi"
+msgstr "Heykel müzesi"
+
+msgctxt "labs.science_room"
+msgid "Bakının abidələrindən və qədim daş qoçlardan Nike, Davud və «Mütəfəkkir»ə qədər otuz əsər: necə yonulub, nəyə baxmaq lazımdır."
+msgstr "Bakü anıtlarından ve eski taş koçlardan Nike, Davut ve «Düşünen Adam»a kadar otuz eser: nasıl yontuldu, nelere bakmalı."
+
+msgctxt "labs.science_room"
+msgid "Məşhur tablolar"
+msgstr "Ünlü tablolar"
+
+msgctxt "labs.science_room"
+msgid "Təbriz miniatürlərindən Van Qoq və Klimtə qədər otuz iki tablo. Yaxınlaşın, böyüdün, hər əsərin sirrini oxuyun."
+msgstr "Tebriz minyatürlerinden Van Gogh ve Klimt'e kadar otuz iki tablo. Yaklaşın, büyütün, her eserin sırrını okuyun."
