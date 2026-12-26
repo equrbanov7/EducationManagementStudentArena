@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import time
 from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -11,9 +12,15 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.audit.models import AuditLog
-from apps.digital_signatures.public import SealingError, Verdict, inspect_pdf, seal_pdf
+from apps.digital_signatures.public import (
+    SealingError,
+    Verdict,
+    inspect_pdf,
+    seal_pdf,
+)
 from apps.digital_signatures.services import authority
-from apps.digital_signatures.tests.world import BASE_URL, REASON, edit_pdf, make_centre, make_pdf
+from apps.digital_signatures.services.pdf_sandbox import SandboxBusy
+from apps.digital_signatures.tests.world import BASE_URL, REASON, edit_pdf, endless_pdf, make_centre, make_pdf
 from apps.verification import services
 from apps.verification.models import DocType, DocumentSeal
 from core.rate_limit import _rate_limit_cache
@@ -115,6 +122,7 @@ class IssueTest(TestCase):
         self.assertEqual(data, make_pdf(seal.code))
 
 
+@override_settings(ESD_PDF_SEAL_ENABLED=True)
 class PublicSealCheckTest(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -173,6 +181,27 @@ class PublicSealCheckTest(TestCase):
 
     def test_broken_pdf(self):
         self._check(b"%PDF-1.7 garbage", "mismatch", "unreadable", "yoxlamaq mümkün olmadı")
+
+    def test_no_parsing_when_the_flag_is_off_or_there_is_no_centre(self):
+        with patch("apps.digital_signatures.services.inspection.run") as parser:
+            with override_settings(ESD_PDF_SEAL_ENABLED=False):
+                self.assertIsNone(self._upload(self.pdf).context["seal_check"])
+            with patch("apps.verification.seal_check.has_certificate_centre", return_value=False):
+                response = self._upload(self.pdf)
+            self.assertIsNone(response.context["seal_check"])
+        self.assertEqual(response.context["compare_result"], "match")
+        parser.assert_not_called()
+
+    def test_hostile_file_is_cut_off(self):
+        started = time.monotonic()
+        self._check(endless_pdf(50_000_000), "mismatch", "unreadable", "yoxlamaq mümkün olmadı")
+        self.assertLess(time.monotonic() - started, 15)
+
+    def test_full_house_asks_to_come_back_later(self):
+        with patch("apps.digital_signatures.services.inspection.run", side_effect=SandboxBusy):
+            response = self._check(self.pdf, "match", "busy", "hazırda yoxlanılmadı")
+        self.assertContains(response, "Bir az sonra yenidən")
+        self.assertNotContains(response, "yoxlamaq mümkün olmadı")
 
     def test_other_inputs_are_not_inspected(self):
         with patch("apps.verification.seal_check.inspect_pdf") as inspector:

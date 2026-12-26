@@ -7,7 +7,6 @@ Server gizli açarı və imza parolunu GÖRMÜR; burada yalnız parametrlərin k
 from __future__ import annotations
 
 import base64
-import binascii
 import datetime as dt
 import hashlib
 import secrets
@@ -44,7 +43,7 @@ def unb64(value) -> bytes:
         raise _invalid_key()
     try:
         return base64.b64decode(value, validate=True)
-    except (binascii.Error, ValueError) as exc:
+    except ValueError as exc:
         raise _invalid_key() from exc
 
 
@@ -105,7 +104,7 @@ def verified_signature(public_key, signature_text, message: bytes) -> bytes:
     try:
         der = der_signature(base64.b64decode(signature_text, validate=True))
         public_key.verify(der, message, ec.ECDSA(hashes.SHA256()))
-    except (binascii.Error, ValueError, InvalidSignature) as exc:
+    except (ValueError, InvalidSignature) as exc:
         raise _bad_signature() from exc
     return der
 

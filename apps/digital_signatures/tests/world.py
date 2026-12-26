@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import zlib
 from io import BytesIO
 
 from django.contrib.auth import get_user_model
@@ -87,3 +88,15 @@ def make_approved_request(organization, applicant, *, fingerprint: str = "0" * 6
         row.approved_by, row.approved_by_name, row.approved_at = second, "İkinci", now
         row.save()
     return row
+
+
+def endless_pdf(entries: int, widths: bytes = b"[0 0 0]", raw: bytes = b"") -> bytes:
+    """Bir neçə yüz baytlıq fayl: obyekt cədvəli ``entries`` sətir elan edir, sətirlərin uzunluğu isə sıfırdır."""
+    body = (
+        b"%PDF-1.5\n1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n"
+        b"2 0 obj\n<</Type/Pages/Kids[]/Count 0>>\nendobj\n"
+    )
+    packed, offset = zlib.compress(raw, 9), len(body)
+    head = b"3 0 obj\n<</Type/XRef/Root 1 0 R/W%s/Size %d/Filter/FlateDecode/Length %d>>\nstream\n"
+    tail = b"\nendstream\nendobj\nstartxref\n%d\n%%%%EOF\n"
+    return body + head % (widths, entries, len(packed)) + packed + tail % offset

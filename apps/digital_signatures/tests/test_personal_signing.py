@@ -6,7 +6,6 @@ import datetime as dt
 import shutil
 import subprocess
 import tempfile
-from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -15,7 +14,6 @@ from django.db import transaction
 from django.utils import timezone
 
 from pyhanko.pdf_utils import generic
-from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
 
 from apps.audit.models import AuditLog
 from apps.digital_signatures.models import PersonSignature, SigningTransaction
@@ -261,7 +259,7 @@ class SeveralSignaturesTest(SigningCase):
         ):
             with self.subTest(rect=rect, extra=list(extra)):
                 with patch(
-                    "apps.digital_signatures.services.sealing._DeterministicWriter", _field_injector(rect, extra)
+                    "apps.digital_signatures.pdf_worker.signing._DeterministicWriter", _field_injector(rect, extra)
                 ):
                     drawn = seal_pdf(signed, organization=self.organization, reason="r")
                 result = self.inspect(drawn)
@@ -271,7 +269,7 @@ class SeveralSignaturesTest(SigningCase):
 
 def _field_injector(rect, extra):
     """Hücum: möhür vurulan reviziyaya görünən (və ya hərəkətli) boş imza sahəsi də əlavə olunur."""
-    from apps.digital_signatures.services.sealing import _DeterministicWriter
+    from apps.digital_signatures.pdf_worker.signing import _DeterministicWriter
 
     class Injecting(_DeterministicWriter):
         def write(self, stream):

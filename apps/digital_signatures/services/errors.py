@@ -28,5 +28,9 @@ class PersonalSignatureError(DigitalSignatureError):
     """
 
     def __init__(self, code: str, message: str):
-        super().__init__(message)
+        super().__init__(code, message)
         self.code = code
+        self.message = message
+
+    def __str__(self) -> str:
+        return str(self.message)

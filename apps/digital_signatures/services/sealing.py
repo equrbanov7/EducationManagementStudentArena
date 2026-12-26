@@ -7,7 +7,8 @@
   və baytları saxlanmış həşlə tutuşdurulur, möhürlənmiş faylı saxlamağa ehtiyac qalmır.
 * Açarın hər istifadəsi audit-ə yazılır; audit alınmasa imza çağırana qaytarılmır.
 
-Şəxsi imza (``services.personal_pdf``) eyni ``open_session`` addımını işlədir.
+Fayl BU prosesdə oxunur: ``seal_pdf``-ə yalnız sistemin özünün qurduğu və ya ``inspect_pdf``-dən keçmiş baytlar verilir.
+Şəxsi imza (``services.personal_pdf``) eyni ``open_session`` addımını ayrıca prosesdə işlədir.
 """
 
 from __future__ import annotations
@@ -16,7 +17,6 @@ import asyncio
 import datetime as dt
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
-from io import BytesIO
 
 from django.utils import timezone
 
@@ -24,27 +24,20 @@ from asn1crypto import pem
 from asn1crypto import x509 as asn1_x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
-from pyhanko.pdf_utils import generic
-from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
-from pyhanko.sign import signers
-from pyhanko.sign.fields import SigSeedSubFilter, enumerate_sig_fields
 from pyhanko.sign.signers.pdf_cms import PdfCMSSignedAttributes, Signer
 from pyhanko_certvalidator.registry import SimpleCertificateStore
 
 from core.audit import log_action
 from core.constants import AuditAction
 
-from ..models import CertificateKind, CertificateStatus, KeyWrap, SigningCertificate
+from ..models import CertificateAuthority, CertificateKind, CertificateStatus, KeyWrap, SigningCertificate
+from ..pdf_worker.signing import DIGEST, MAX_ECDSA_P256, open_session
 from . import keyvault
 from .errors import DigitalSignatureError, NoActiveSealError, SealingError
 from .tenant import organization_context, organization_id
 
 AUDIT_SEAL_USE = "digital_signatures.seal_use"
-DIGEST = "sha256"
-_FIELD_PREFIX = "ElektronMohur"
 _SERVER_CLOCK_NOTE = "imza vaxtı serverin saatına görədir"
-#: P-256 ECDSA imzasının (DER) ən böyük uzunluğu — imza sahəsinin ölçüsü bununla hesablanır.
-MAX_ECDSA_P256 = 72
 
 
 class _SealSigner(Signer):
@@ -103,43 +96,16 @@ def has_active_seal(organization) -> bool:
         return active_seal(organization) is not None
 
 
-def _free_field_name(writer, prefix: str) -> str:
-    taken = {name for name, _value, _field in enumerate_sig_fields(writer)}
-    number = 1
-    while f"{prefix}{number}" in taken:
-        number += 1
-    return f"{prefix}{number}"
+def has_certificate_centre(organization) -> bool:
+    """Təşkilat elektron imza mərkəzini ümumiyyətlə qurubmu (möhürün işlək olub-olmadığını DEMİR)."""
+    with organization_context(organization):
+        return CertificateAuthority.objects.filter(organization_id=organization_id(organization)).exists()
 
 
 def reason_text(reason) -> str:
     """İmzanın xüsusiyyətlərindəki «Reason»: çağıranın mətni + vaxtın mənbəyi."""
     note = " ".join(str(reason or "").split())[:200]
     return f"{note} ({_SERVER_CLOCK_NOTE})" if note else _SERVER_CLOCK_NOTE
-
-
-class _DeterministicWriter(IncrementalPdfFileWriter):
-    """Sənədin metadata-sına toxunmur: kitabxana ora «indi»ki vaxtı yazardı və baytlar hər dəfə fərqlənərdi."""
-
-    def _update_meta(self):
-        return None
-
-
-def open_session(data: bytes, *, signer: Signer, reason: str, signing_time: dt.datetime, prefix: str = _FIELD_PREFIX):
-    # MuPDF-in yazdığı xref cədvəlində boş obyektin nömrəsi 65536 ola bilir — «strict» oxucu bunu rədd edir.
-    writer = _DeterministicWriter(BytesIO(data), strict=False)
-    # Kitabxana fayl identifikatorunun ikinci hissəsini təsadüfi verir; burada məzmundan törəyir (determinizm).
-    seed = hashlib.sha256(data + signing_time.isoformat().encode()).digest()
-    first = writer._document_id[0] if "/ID" in writer.prev.trailer else generic.ByteStringObject(seed[16:])
-    writer._document_id = generic.ArrayObject([first, generic.ByteStringObject(seed[:16])])
-    metadata = signers.PdfSignatureMetadata(
-        field_name=_free_field_name(writer, prefix),
-        md_algorithm=DIGEST,
-        subfilter=SigSeedSubFilter.PADES,
-        reason=reason,
-    )
-    session = signers.PdfSigner(metadata, signer=signer).init_signing_session(writer)
-    session.system_time = signing_time
-    return session
 
 
 async def _sign(data: bytes, *, signer: Signer, reason: str, signing_time: dt.datetime) -> bytes:
@@ -195,11 +161,9 @@ def seal_pdf(pdf_bytes: bytes, *, organization, reason: str, actor=None, signing
 
 
 __all__ = [
-    "DIGEST",
-    "MAX_ECDSA_P256",
     "active_seal",
     "has_active_seal",
-    "open_session",
+    "has_certificate_centre",
     "reason_text",
     "run_coroutine",
     "seal_pdf",

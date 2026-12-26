@@ -27,6 +27,7 @@ from .enrolment import usable_certificate
 from .errors import PersonalSignatureError, SealingError
 from .identity import SigningProof
 from .inspection import Verdict, inspect_pdf, max_bytes
+from .pdf_sandbox import SandboxBusy
 from .tenant import organization_context
 
 TRANSACTION_LIFETIME = dt.timedelta(minutes=5)
@@ -75,6 +76,10 @@ def _refuse(code, message):
     raise PersonalSignatureError(code, message)
 
 
+def _refuse_busy():
+    _refuse("limit.busy", pgettext("esign.error", "Hazırda çox sayda fayl yoxlanılır. Bir az sonra yenidən cəhd edin."))
+
+
 def _require_signer(user, organization):
     active = get_user_model().objects.filter(pk=user.pk, is_active=True).exists()
     if not active or not access.is_staff_member(user, organization):
@@ -99,6 +104,8 @@ def _require_signable(data: bytes, organization):
     if not data.startswith(b"%PDF-") or len(data) > max_bytes():
         _refuse("field.file", pgettext("esign.error", "Fayl PDF deyil və ya həddindən böyükdür."))
     verdict = inspect_pdf(data, organization=organization).verdict
+    if verdict is Verdict.BUSY:
+        _refuse_busy()
     if verdict not in {Verdict.NO_SIGNATURE, Verdict.VALID}:
         _refuse(
             "field.file",
@@ -134,6 +141,8 @@ def prepare_person_signature(
         note = " ".join(str(reason or "").split())[:200]
         try:
             to_sign = personal_pdf.to_be_signed(data, row, reason=note, signing_time=signing_time)
+        except SandboxBusy:
+            _refuse_busy()
         except SealingError as exc:
             raise PersonalSignatureError(
                 "field.file", pgettext("esign.error", "Bu PDF faylını imzalamaq mümkün olmadı.")
@@ -214,6 +223,8 @@ def complete_person_signature(
                 to_sign=to_sign,
                 signature=der,
             )
+        except SandboxBusy:
+            _refuse_busy()
         except SealingError as exc:
             raise PersonalSignatureError(
                 "conflict.file", pgettext("esign.error", "Bu PDF faylını imzalamaq mümkün olmadı.")
@@ -233,6 +244,8 @@ def complete_person_signature(
             signed_at=now,
         )
         inspection = inspect_pdf(signed, organization=organization)
+        if inspection.verdict is Verdict.BUSY:
+            _refuse_busy()
         recorded = [report.recorded_time for report in inspection.signatures if report.covers_whole_file]
         if not inspection.is_valid or recorded != [now]:
             _refuse("conflict.file", pgettext("esign.error", "Bu PDF faylını imzalamaq mümkün olmadı."))

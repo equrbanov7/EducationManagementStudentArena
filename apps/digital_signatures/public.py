@@ -1,8 +1,11 @@
 """digital_signatures modulunun PUBLIC API fasadı — başqa app-lar YALNIZ buradan import edir.
 
-* ``seal_pdf(pdf_bytes, *, organization, reason, actor=None, signing_time=None) -> bytes`` — qurumun möhürü;
+* ``seal_pdf(pdf_bytes, *, organization, reason, actor=None, signing_time=None) -> bytes`` — qurumun möhürü; istifadəçinin
+  yüklədiyi fayl əvvəlcə ``inspect_pdf``-dən keçməlidir (``seal_pdf`` faylı bu prosesdə oxuyur);
 * ``has_active_seal(organization) -> bool`` — möhür vurmaq mümkündürmü;
-* ``inspect_pdf(pdf_bytes, *, organization) -> PdfInspection`` — fayldakı imzaların yoxlanması (istisna atmır);
+* ``has_certificate_centre(organization) -> bool`` — imza mərkəzi ümumiyyətlə qurulubmu;
+* ``inspect_pdf(pdf_bytes, *, organization, pool=Pool.STAFF) -> PdfInspection`` — fayldakı imzaların yoxlanması (istisna
+  atmır; ayrıca limitli prosesdə). Girişsiz səhifələr ``Pool.PUBLIC`` verir. ``Verdict.BUSY`` — «sonra yoxlayın»;
 * ``Verdict`` — yekun nəticənin açarları; ``SealingError`` / ``NoActiveSealError`` / ``DigitalSignatureError``.
 
 Bu daxili imza universitetin öz qaydaları ilə qüvvədədir, dövlət tərəfindən tanınan gücləndirilmiş imza DEYİL —
@@ -30,6 +33,7 @@ Asılılıq istiqaməti: verification → digital_signatures → organizations (
 from .services.errors import DigitalSignatureError, NoActiveSealError, PersonalSignatureError, SealingError
 from .services.identity import IdentityChecks, SigningProof, confirm_identity, register_identity_checks
 from .services.inspection import PdfInspection, SignatureReport, Verdict, inspect_pdf
+from .services.pdf_sandbox import Pool
 from .services.personal_signing import (
     CompletedSignature,
     PreparedSignature,
@@ -37,7 +41,7 @@ from .services.personal_signing import (
     complete_person_signature,
     prepare_person_signature,
 )
-from .services.sealing import has_active_seal, seal_pdf
+from .services.sealing import has_active_seal, has_certificate_centre, seal_pdf
 
 __all__ = [
     "CompletedSignature",
@@ -46,6 +50,7 @@ __all__ = [
     "NoActiveSealError",
     "PdfInspection",
     "PersonalSignatureError",
+    "Pool",
     "PreparedSignature",
     "SealingError",
     "SignatureReport",
@@ -55,6 +60,7 @@ __all__ = [
     "complete_person_signature",
     "confirm_identity",
     "has_active_seal",
+    "has_certificate_centre",
     "inspect_pdf",
     "prepare_person_signature",
     "register_identity_checks",

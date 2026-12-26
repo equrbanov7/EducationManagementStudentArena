@@ -1,6 +1,7 @@
 """Yüklənmiş PDF-dəki elektron möhürün publik nəticəsi (``digital_signatures.inspect_pdf`` üzərində).
 
 Fayl yaddaşdadır və yalnız ``upload.compare`` onu PDF kimi qəbul edəndən sonra oxunur (ölçü həddi, magic bytes).
+Möhürləmə söndürülübsə və ya təşkilatın imza mərkəzi yoxdursa fayl ÜMUMİYYƏTLƏ açılmır.
 Səhifəyə yad faylın mətni ÇIXARILMIR: imzalayanın adı yalnız BİZİM bazadakı sertifikatdan gəlir.
 """
 
@@ -9,9 +10,10 @@ from __future__ import annotations
 import datetime as dt
 from dataclasses import dataclass
 
+from django.conf import settings
 from django.utils.translation import pgettext_lazy
 
-from apps.digital_signatures.public import Verdict, inspect_pdf
+from apps.digital_signatures.public import Pool, Verdict, has_certificate_centre, inspect_pdf
 
 from . import upload
 
@@ -55,6 +57,11 @@ _TEXTS = {
         pgettext_lazy(_CTX, "Fayldakı elektron möhürü yoxlamaq mümkün olmadı"),
         pgettext_lazy(_CTX, "Fayl zədələnmiş və ya parolla qorunmuş ola bilər."),
     ),
+    Verdict.BUSY: (
+        "neutral",
+        pgettext_lazy(_CTX, "Elektron möhür hazırda yoxlanılmadı"),
+        pgettext_lazy(_CTX, "Eyni anda çox sayda fayl yoxlanılır. Bir az sonra yenidən cəhd edin."),
+    ),
 }
 
 
@@ -71,11 +78,14 @@ class SealCheck:
 
 
 def check(uploaded, *, organization, compare_result: str) -> SealCheck | None:
-    """``None`` — fayl yoxdur / PDF deyil / çox böyükdür (yoxlanacaq bir şey yoxdur)."""
+    """``None`` — fayl yoxdur / PDF deyil / çox böyükdür (yoxlanacaq bir şey yoxdur) və ya
+    universitet möhür işlətmir (yad fayl səbəbsiz açılmasın)."""
     if uploaded is None or compare_result not in _INSPECTED:
         return None
+    if not getattr(settings, "ESD_PDF_SEAL_ENABLED", False) or not has_certificate_centre(organization):
+        return None
     uploaded.seek(0)
-    inspection = inspect_pdf(uploaded.read(), organization=organization)
+    inspection = inspect_pdf(uploaded.read(), organization=organization, pool=Pool.PUBLIC)
     tone, title, detail = _TEXTS[inspection.verdict]
     other_document = inspection.is_valid and compare_result == upload.RESULT_MISMATCH
     return SealCheck(
