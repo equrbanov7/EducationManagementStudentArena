@@ -12,7 +12,7 @@ function strip(rows) {
     const gone = [...new Set(lost.map(x => x.why))].map(why => `${why} −${sum(why)}`).join(", ");
     return h("div", {class: "itl-score-strip"},
         h("div", {class: "itl-score-bar", role: "img", "aria-label": rows.map(row => `${row.label}: ${row.state === "open" ? "açıqdır" : `${row.points} / ${row.max}`}`).join("; ")},
-            rows.map(row => { const part = h("i", {class: `is-${row.state}`, title: `${row.label}: ${row.state === "open" ? "açıqdır" : `${row.points} / ${row.max}`}`}); part.style.setProperty("--p", `${Math.round((row.points / row.max) * 100)}%`); return part; })),
+            rows.map(row => h("progress", {class: `is-${row.state}`, max: String(row.max), value: String(row.points || 0), title: `${row.label}: ${row.state === "open" ? "açıqdır" : `${row.points} / ${row.max}`}`}))),
         gone ? h("small", {}, `İtirilən bal: ${gone}`) : null);
 }
 

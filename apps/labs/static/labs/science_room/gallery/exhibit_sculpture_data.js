@@ -1,4 +1,4 @@
-// «Heykəllər muzeyi» zalının məlumatı: yalnız mətn. Mənbə hər sətirdəki Vikipediya məqaləsidir, ölçü və tarixlər muzeylərin öz səhifələri ilə tutuşdurulub.
+// «Heykəllər muzeyi» zalının məlumatı: yalnız mətn. Mənbə hər sətirdəki Vikipediya məqaləsidir, ölçü və tarixlər səhifəsi açılan muzeylərdə tutuşdurulub (Met, MoMA, Prado, Reyksmuzeum, Belveder və Ağa Xan açılmayıb — yalnız Vikipediya).
 // Sıra zaldakı sıradır: əvvəl Azərbaycan, sonra zaman ardıcıllığı ilə dünya. Müəllif hüququ qorunan heykəllərin fotosu qoyulmur, onlar exhibit_sculpture_art.js-də çəkilir.
 // [açar, Vikipediya məqaləsi, ad, müəllif, il, material, ölçü, divardakı eni (sm), harada, izah]
 export const SCULPTURES = [

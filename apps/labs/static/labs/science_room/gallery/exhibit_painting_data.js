@@ -1,4 +1,4 @@
-// «Məşhur tablolar» zalının məlumatı: yalnız mətn. Mənbə hər sətirdəki Vikipediya məqaləsidir, ölçü və tarixlər muzeylərin öz səhifələri ilə tutuşdurulub.
+// «Məşhur tablolar» zalının məlumatı: yalnız mətn. Mənbə hər sətirdəki Vikipediya məqaləsidir, ölçü və tarixlər səhifəsi açılan muzeylərdə tutuşdurulub (Met, MoMA, Prado, Reyksmuzeum, Belveder və Ağa Xan açılmayıb — yalnız Vikipediya).
 // Sıra zaldakı sıradır: əvvəl Təbriz və Azərbaycan, sonra zaman ardıcıllığı ilə dünya. Dəqiq ölçüsü və ili tapılmayan əsərdə həmin sətir yazılmır.
 // [açar, Vikipediya məqaləsi, ad, müəllif, il, texnika, ölçü, divardakı eni (sm), harada, izah]
 export const PAINTINGS = [
