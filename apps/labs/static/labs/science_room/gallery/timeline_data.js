@@ -25,7 +25,8 @@ const numeral = s => (/^\d+$/.test(s) ? Number(s) : [...s].reduce((sum, c, i) =>
  */
 export function yearOf(value) {
     const text = String(value ?? "").replace(/[—−]/g, "–").replace(/hicri\p{L}*\s*\d+(\s*[–/-]\s*\d+)?/giu, " ")
-        .replace(/\d+\s+il\s+(əvvəl|qabaq)/giu, " ").replace(/(?<!\d)\d{1,2}\.\d{1,2}\.(\d{4})(?!\d)/g, "$1").replace(new RegExp(`(?<!\\d)\\d{1,2}\\s+(?=${MONTHS})`, "giu"), "");
+        .replace(/(\d[\d.,]*\s*[–-]\s*)?\d[\d.,]*\s+((min|milyon|milyard)\s+il\p{L}*|il\s+(əvvəl|qabaq))/giu, " ")   // «567–550 milyon il əvvəl» təqvim ili deyil
+        .replace(/(?<!\d)\d{1,2}\.\d{1,2}\.(\d{4})(?!\d)/g, "$1").replace(new RegExp(`(?<!\\d)\\d{1,2}\\s+(?=${MONTHS})`, "giu"), "");
     const before = (at, end) => ERA.test(text.slice(0, at)) || ERA_AFTER.test(text.slice(end));
     const century = CENTURY.exec(text);
     let year = null;

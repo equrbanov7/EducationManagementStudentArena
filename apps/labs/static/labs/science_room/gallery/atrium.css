@@ -1,0 +1,74 @@
+/* Virtual sərgi: içində gəzilən ikimərtəbəli muzey (atrium.js). Rəng dəyişənləri gallery.css-dədir. */
+.gx-atrium { position: absolute; z-index: 4; inset: 0; overflow: hidden; background: #e8e2d6; outline: 0; }
+.gx-atrium-view { position: absolute; inset: 0; transition: opacity .2s ease; }
+.gx-atrium.is-lifting .gx-atrium-view { opacity: 0; }
+.gx-atrium-canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.gx-app .gx-atrium-canvas:focus-visible { outline: 3px solid #2f7fd8; outline-offset: -3px; }
+.gx-atrium-canvas.is-floor { cursor: crosshair; }
+.gx-atrium-canvas.is-door { cursor: pointer; }
+.gx-atrium-canvas.is-dragging { cursor: grabbing; }
+.gx-atrium-veil { position: absolute; inset: 0; display: grid; place-items: center; background: #e8e2d6; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+.gx-atrium-veil.is-on { opacity: 1; pointer-events: auto; }
+.gx-atrium-veil span { font: 700 clamp(1.2rem, 3cqi, 1.7rem)/1.3 Georgia, "Times New Roman", serif; padding: 1rem; text-align: center; }
+
+/* ── üst sıra ── */
+.gx-atrium-top { position: absolute; inset: .7rem .8rem auto; display: flex; align-items: center; gap: .55rem; pointer-events: none; }
+.gx-atrium-top > * { pointer-events: auto; }
+.gx-atrium-top .gx-segs { background: rgba(235, 228, 215, .95); }
+.gx-app .gx-atrium-top button.gx-seg[aria-pressed="true"] { background: #fff; color: var(--gx-ink); box-shadow: 0 1px 3px rgba(50, 35, 15, .22); }
+.gx-atrium.has-plan .gx-atrium-top { right: calc(min(25rem, 100%) + .8rem); }
+
+/* ── qapının adı və gəzinti düymələri ── */
+.gx-atrium-low { position: absolute; inset: auto .8rem .9rem; display: flex; align-items: flex-end; justify-content: center; gap: .8rem; pointer-events: none; }
+.gx-atrium-low > * { pointer-events: auto; }
+.gx-atrium.has-plan .gx-atrium-low { right: calc(min(25rem, 100%) + .8rem); }
+.gx-atrium-door { display: flex; align-items: center; gap: 1.2rem; max-width: min(100%, 38rem); padding: .7rem .8rem .7rem 1.2rem; border: 1px solid var(--gx-line); border-radius: .8rem; background: var(--gx-paper); box-shadow: 0 14px 30px -16px rgba(40, 25, 5, .6); }
+.gx-atrium-door > span { display: grid; min-width: 0; }
+.gx-atrium-door strong { font: 700 1.2rem/1.25 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+.gx-app .gx-atrium-door small { color: var(--gx-muted); font-size: .86rem; }
+.gx-app .gx-atrium-door button.gx-btn { flex: none; }
+.gx-app p.gx-atrium-help { position: absolute; top: 4.2rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); padding: .55rem 1.1rem; border-radius: .7rem; background: rgba(35, 28, 20, .84); color: #fff; font-size: .92rem; text-align: center; pointer-events: none; transform: translateX(-50%); }
+.gx-atrium-pad { display: none; grid-template: ". up ." auto "left down right" auto / 3.1rem 3.1rem 3.1rem; gap: .3rem; touch-action: none; user-select: none; -webkit-user-select: none; }
+.gx-app .gx-atrium-pad button.gx-round { width: 3.1rem; height: 3.1rem; touch-action: none; }
+.gx-atrium-pad i { font-style: normal; }
+.gx-atrium-pad .is-ahead-plus { grid-area: up; }
+.gx-atrium-pad .is-ahead { grid-area: down; }
+.gx-atrium-pad .is-turn { grid-area: left; }
+.gx-atrium-pad .is-turn-plus { grid-area: right; }
+
+/* ── plan ── */
+.gx-plan { position: absolute; inset: 0 0 0 auto; width: min(25rem, 100%); padding: .8rem 1rem 1.2rem; overflow: auto; overscroll-behavior: contain; background: var(--gx-paper); box-shadow: -14px 0 30px -18px rgba(40, 25, 5, .6); }
+.gx-plan-head { position: sticky; z-index: 1; top: -.8rem; display: flex; align-items: center; justify-content: space-between; margin: -.8rem -1rem .3rem; padding: .7rem 1rem .5rem; background: var(--gx-paper); }
+.gx-plan-head h3 { font: 700 1.35rem/1.2 Georgia, "Times New Roman", serif; }
+.gx-plan h4 { margin: .7rem 0 .4rem; font-size: 1rem; }
+.gx-plan-map { position: relative; width: min(100%, 17rem); aspect-ratio: var(--ratio); margin-inline: auto; }
+.gx-plan-map > b { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); transform: translate(-50%, -50%); }
+.gx-plan-map > .is-hall { border: 2px solid #8b7a5e; background: #f1e9da; }
+.gx-plan-map > .is-void { border: 1px solid #b6a485; background: #dcebf0; }
+.gx-plan-map > .is-wing { border: 2px solid #17181b; background: #3a3c42; }
+.gx-plan-map > .is-stair { border: 1px solid #8f2f22; background: repeating-linear-gradient(#d9a99a 0 3px, #f3e4da 3px 7px); }
+.gx-app button.gx-plan-dot { position: absolute; left: var(--x); top: var(--y); display: grid; place-items: center; width: 1.55rem; height: 1.55rem; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--gx-ink); color: #fff; font-size: .74rem; font-weight: 700; line-height: 1; transform: translate(-50%, -50%); }
+.gx-app button.gx-plan-dot.is-memorial { background: #17181b; border-color: #c9a24b; }
+.gx-app button.gx-plan-dot.is-free { background: #17606f; }
+.gx-app button.gx-plan-dot:is(:hover, .is-on) { background: var(--gx-accent); transform: translate(-50%, -50%) scale(1.25); }
+.gx-plan-me { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; border: .42rem solid transparent; border-top: 0; border-bottom: .95rem solid #2f7fd8; transform: translate(-50%, -50%) rotate(var(--turn, 0rad)); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); pointer-events: none; }
+.gx-plan-list { display: grid; margin: .5rem 0 0; padding: 0; list-style: none; }
+.gx-app button.gx-plan-row { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 2.75rem; padding: .3rem .5rem; border: 0; border-radius: .5rem; background: none; text-align: left; }
+.gx-app button.gx-plan-row:hover { background: var(--gx-soft); }
+.gx-plan-row b { display: grid; place-items: center; flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--gx-soft); font-size: .8rem; }
+.gx-plan-row span { display: grid; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.gx-app .gx-plan-row small { color: var(--gx-muted); font-weight: 400; }
+
+@media (pointer: coarse), (max-width: 760px) { .gx-atrium-pad { display: grid; } }
+@media (max-width: 760px) {
+    .gx-atrium-top { flex-wrap: wrap; inset: .5rem .5rem auto; gap: .4rem; }
+    .gx-atrium-top .gx-segs { flex: 1 1 100%; }
+    .gx-atrium-top button.gx-seg { flex: 1; }
+    .gx-app .gx-atrium-top > button.gx-btn { flex: 1; }
+    .gx-atrium-top > .gx-gap { display: none; }
+    .gx-app p.gx-atrium-help { top: 6.9rem; }
+    .gx-atrium-low { flex-direction: column; align-items: center; inset: auto .5rem .6rem; gap: .6rem; }
+    .gx-atrium-door { order: -1; width: 100%; justify-content: space-between; }
+    .gx-atrium.has-plan :is(.gx-atrium-top, .gx-atrium-low) { right: .5rem; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { .gx-atrium-view, .gx-atrium-veil { transition: none; } }

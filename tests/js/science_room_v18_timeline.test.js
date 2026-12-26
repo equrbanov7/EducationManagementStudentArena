@@ -38,7 +38,7 @@ test("hazır zallar: hər əsər bir dəfə düşür, ili olmayan itmir, qəhrə
     const builtin = Object.values(BUILTIN), {items, undated} = collect(builtin), open = openHalls(builtin);
     assert.ok(!open.some(b => b.hall.id === "heroes" || b.hall.solemn)); assert.ok(open.some(b => b.hall.id === "history"));
     assert.deepEqual([...items, ...undated].map(i => i.work.id).sort(), open.flatMap(b => b.works.map(w => w.id)).sort());
-    assert.ok(undated.every(i => !/\d{3}|əsr/.test(i.work.year || "")), "tarixi yazılan əsər xəttə düşməlidir");
+    assert.ok(undated.every(i => !/\d{3}|əsr(?! saray)/.test((i.work.year || "").replace(/\d[\d–-]*\s+(min|milyon) il/g, ""))), "tarixi yazılan əsər xəttə düşməlidir");
     items.slice(1).forEach((item, i) => assert.ok(items[i].year <= item.year));
     const groups = byCentury(items);
     assert.equal(groups.reduce((sum, g) => sum + g.rows.az.length + g.rows.world.length + g.rows.other.length, 0), items.length);

@@ -12,6 +12,7 @@ import {createHall} from "./hall3d.js";
 import {createHunt} from "./hunt.js";
 import {step} from "./layout.js";
 import {createLobby, createMenu, MEMORIAL} from "./lobby.js";
+import {canWalk, createAtrium} from "./atrium.js";
 import {creditOf, drawn, loadPhotos, photoOf, wikiUrl} from "./photos.js";
 import {themeOf} from "./themes.js";
 import {createIllusionLab} from "./illusion_lab.js";
@@ -60,7 +61,11 @@ export function mountGallery(ctx) {
     // Hər zalda lazım olan düymələr göz qabağındadır, qalanı iki menyudadır ki, səhnəyə yer qalsın.
     const explore = createMenu("Kəşf et", [huntBtn]), more = createMenu("Seçimlər", [moreBtn, linkBtn, plaqueBtn, copyBtn, editBtn, musicBtn]);
     const bar = el("header.gx-bar", {}, hallBtn, mode.node, el("span.gx-gap"), checkBtn, queueBtn, openBtn, addBtn, wallBtn, music.button, explore.node, more.node);
-    const lobby = createLobby({calm, picture: work => thumb(work), onOpen: id => openHall(id), onCreate: createNew});
+    // Giriş iki cürdür: gəzilən muzey binası və ya qapılar siyahısı; seçim yadda qalır.
+    let walkIn = saved.walk !== false;
+    const enterBy = on => { walkIn = on; ctx.changed(); openLobby(); };
+    const lobby = createLobby({calm, picture: work => thumb(work), onOpen: id => openHall(id), onCreate: createNew, onWalk: !calm && canWalk() ? () => enterBy(true) : null});
+    const atrium = createAtrium({ctx, calm, picture: work => thumb(work), onOpen: id => openHall(id), onList: () => enterBy(false)});
     const stage = el("div.gx-stage"), tip = el("span.gx-tip", {hidden: true, "aria-hidden": "true"}, "Yaxından bax");
     const track = el("input.gx-track", {type: "range", min: 0, max: 100, step: 0.5, value: 0, "aria-label": "Zalda yer", oninput: () => scene?.goTo(track.value / 100)});
     const prev = el("button.gx-round", {"aria-label": "Əvvəlki əsər", onclick: () => go(-1)}, "‹"), next = el("button.gx-round", {"aria-label": "Növbəti əsər", onclick: () => go(1)}, "›");
@@ -75,7 +80,7 @@ export function mountGallery(ctx) {
     const controls = el("div.gx-controls", {}, prev, strideBtn("Geri", "↓", -1), track, strideBtn("İrəli", "↑", 1), next, tourBtn);
     const list = el("div.gx-list"), card = el("aside.gx-card", {hidden: true, "aria-label": "Əsər haqqında"});
     const main = el("div.gx-main", {}, stage, list, tip, help, controls, hunt.panel, card);
-    const root = el("div.gx-app", {}, bar, main, lobby.node);
+    const root = el("div.gx-app", {}, bar, main, lobby.node, atrium.node);
     ctx.viewport.append(root); music.watch(root);
     const heading = root.closest("[data-work]")?.querySelector("[data-title]");     // otağın başlığı: xatirə zalı «sərgi» adlanmır
     const extras = createExtras({ctx, root, reload: focus => openHall(hall.id, {place: scene?.place ?? lastPlace, focus: focus || works[at]?.id})});
@@ -137,11 +142,11 @@ export function mountGallery(ctx) {
             } catch (err) {
                 if (dead || mine !== turnNo) return;
                 ctx.toast(err.message, {kind: "warn"});
-                if (!lobby.open) openLobby();
+                if (!lobby.open && !atrium.open) openLobby();
                 return;
             }
         }
-        lastPlace = place; lobby.hide(); root.classList.remove("in-lobby"); music.setPaused(false);
+        lastPlace = place; lobby.hide(); atrium.hide(); root.classList.remove("in-lobby"); music.setPaused(false);
         lastHall = hall.id; if (hunt.on) hunt.end();
         ctx.changed();
         await render();
@@ -332,9 +337,10 @@ export function mountGallery(ctx) {
         scene?.destroy(); scene = null; music.setPaused(true);
         if (heading) heading.textContent = `${MEMORIAL} və sərgi`;
         root.classList.add("in-lobby");
-        lobby.show({builtin: TABS.map(id => ({...BUILTIN[id].hall, works: BUILTIN[id].works.length, sample: BUILTIN[id].works[0]})), halls, canCreate, last: lastHall, honor});
+        const rows = {builtin: TABS.map(id => ({...BUILTIN[id].hall, works: BUILTIN[id].works.length, sample: BUILTIN[id].works[0]})), halls, last: lastHall}, walking = walkIn && atrium.supported;
+        if (walking) { lobby.hide(); atrium.show(rows); } else { atrium.hide(); lobby.show({...rows, canCreate, honor}); }
         vote.ready.then(() => { const best = vote.winner(); if (!dead && best && !honor.childElementCount) honor.append(...honorOf(best)); }).catch(() => {});
-        lobby.node.focus({preventScroll: true}); ctx.announce("Giriş zalı. Qapını seçin.");
+        (walking ? atrium : lobby).node.focus({preventScroll: true}); ctx.announce(walking ? "Muzey. Qapıya yaxınlaşın və ya planı açın." : "Giriş zalı. Qapını seçin.");
     }
     function createNew() {
         hallForm(root, {units, onSave: async (data, change) => {
@@ -397,10 +403,10 @@ export function mountGallery(ctx) {
     })();
 
     return {
-        save: () => ({hunt: hunt.save(), find: find.save(), tours: tours.save(), passport: passport.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
+        save: () => ({walk: walkIn, hunt: hunt.save(), find: find.save(), tours: tours.save(), passport: passport.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
         reset() { view = "walk"; mode.set("walk"); openLobby(); },
-        onPause: paused => { if (paused) { stopTour(); guide.stop(); listen.stop(); } music.setPaused(paused || lobby.open); },
+        onPause: paused => { if (paused) { stopTour(); guide.stop(); listen.stop(); } music.setPaused(paused || lobby.open || atrium.open); },
         toggleSound: () => music.button.click(),       // sərgidə səsin tək düyməsi «Musiqi»dir
-        destroy() { dead = true; stopTour(); guide.destroy(); listen.destroy(); features.forEach(f => f.destroy()); explore.destroy(); more.destroy(); music.destroy(); scene?.destroy(); root.querySelectorAll("dialog").forEach(d => d.close()); root.remove(); },
+        destroy() { dead = true; atrium.destroy(); stopTour(); guide.destroy(); listen.destroy(); features.forEach(f => f.destroy()); explore.destroy(); more.destroy(); music.destroy(); scene?.destroy(); root.querySelectorAll("dialog").forEach(d => d.close()); root.remove(); },
     };
 }
