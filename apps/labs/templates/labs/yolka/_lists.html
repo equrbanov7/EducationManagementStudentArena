@@ -1,5 +1,5 @@
 {% load i18n %}
-{# Yolka otağının pəncərələri: «Oyuncaq asanlar» (hamı görür) və «Arzular» (yalnız RİM rəhbəri). Davranış: ems_ui/overlay.js + labs/yolka/lists.js. #}
+{# Yolka otağının pəncərələri: «Oyuncaq asanlar» (hamı görür) və «Arzular» (hamıya adsız, RİM rəhbərinə adlarla). Davranış: ems_ui/overlay.js + labs/yolka/lists.js. #}
 <div class="ems-overlay ems-overlay--dialog" id="yolka-people" data-people hidden>
     <div class="ems-dialog ems-dialog--wide yk-dialog" role="dialog" aria-modal="true" aria-labelledby="yolka-people-title">
         <div class="ems-dialog__head">
@@ -19,13 +19,12 @@
         </div>
     </div>
 </div>
-{% if yolka_reads_wishes %}
 <div class="ems-overlay ems-overlay--dialog" id="yolka-wishes" data-wishes hidden>
     <div class="ems-dialog ems-dialog--wide yk-dialog" role="dialog" aria-modal="true" aria-labelledby="yolka-wishes-title">
         <div class="ems-dialog__head">
             <div>
                 <h2 class="ems-dialog__title" id="yolka-wishes-title">{% translate "Arzular" context "labs.yolka" %}</h2>
-                <p class="ems-dialog__sub"><span data-wishes-count role="status"></span> {% translate "Bu siyahını yalnız RİM rəhbəri görür." context "labs.yolka" %}</p>
+                <p class="ems-dialog__sub"><span data-wishes-count role="status"></span> {% if yolka_reads_wishes %}{% translate "Adları yalnız siz görürsünüz, başqaları arzuları adsız oxuyur." context "labs.yolka" %}{% else %}{% translate "Arzunu kimin yazdığı göstərilmir." context "labs.yolka" %}{% endif %}</p>
             </div>
             <button type="button" class="ems-dialog__x" data-ems-overlay-close aria-label="{% translate 'Bağla' context 'ui.dialog' %}">×</button>
         </div>
@@ -37,4 +36,3 @@
         </div>
     </div>
 </div>
-{% endif %}

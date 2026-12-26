@@ -140997,3 +140997,27 @@ msgstr "Müəllim siyahısı açılmadı — növü yenidən seçin."
 msgctxt "applications.transition"
 msgid "Müəllimə müraciəti yalnız əməkdaşlar yaza bilər."
 msgstr "Müəllimə müraciəti yalnız əməkdaşlar yaza bilər."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızı və adınızı hamı görür. Arzunuzu da hamı oxuya bilər, amma kimin yazdığı göstərilmir: bunu yalnız RİM rəhbəri görür."
+msgstr "Oyuncağınızı və adınızı hamı görür. Arzunuzu da hamı oxuya bilər, amma kimin yazdığı göstərilmir: bunu yalnız RİM rəhbəri görür."
+
+msgctxt "labs.yolka"
+msgid "Bu arzunu əvvəl yazmısınız: onu hələ də yalnız siz və RİM rəhbəri oxuyur. Hamı oxusun istəyirsinizsə, mətni dəyişib saxlayın."
+msgstr "Bu arzunu əvvəl yazmısınız: onu hələ də yalnız siz və RİM rəhbəri oxuyur. Hamı oxusun istəyirsinizsə, mətni dəyişib saxlayın."
+
+msgctxt "labs.yolka"
+msgid "Adları yalnız siz görürsünüz, başqaları arzuları adsız oxuyur."
+msgstr "Adları yalnız siz görürsünüz, başqaları arzuları adsız oxuyur."
+
+msgctxt "labs.yolka"
+msgid "Arzunu kimin yazdığı göstərilmir."
+msgstr "Arzunu kimin yazdığı göstərilmir."
+
+msgctxt "labs.yolka"
+msgid "Arzunuzu hamı oxuyacaq: nalayiq ifadəni çıxarın."
+msgstr "Arzunuzu hamı oxuyacaq: nalayiq ifadəni çıxarın."
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriyadakı yolka otağı və ana səhifədəki kiçik yolka (1 dekabr – 31 yanvar). Hər kəs bir oyuncaq asır; içindəki arzunu hamı adsız oxuyur, kimin yazdığını yalnız RİM rəhbəri görür. Söndürüləndə yolka heç kimdə görünmür, asılmış oyuncaqlar və arzular qalır."
+msgstr "Laboratoriyadakı yolka otağı və ana səhifədəki kiçik yolka (1 dekabr – 31 yanvar). Hər kəs bir oyuncaq asır; içindəki arzunu hamı adsız oxuyur, kimin yazdığını yalnız RİM rəhbəri görür. Söndürüləndə yolka heç kimdə görünmür, asılmış oyuncaqlar və arzular qalır."

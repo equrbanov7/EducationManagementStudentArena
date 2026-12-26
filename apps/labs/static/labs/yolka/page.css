@@ -98,6 +98,7 @@ body:has(.yk-page) #main-content { padding-bottom: 0; }
 .yk-wish-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
 .yk-wish-who { font-size: 1rem; font-weight: 700; color: #12233b; }
 .yk-wish-meta { font-size: .84rem; color: #5a6b82; }
+.yk-wish-text--plain.yk-wish-text--plain { margin: 0; }
 .yk-wish-text { margin: 6px 0 0; font-size: 1.08rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .yk-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .yk-closed { max-width: 560px; margin: 12vh auto; padding: 0 20px; text-align: center; }

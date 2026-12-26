@@ -1,8 +1,8 @@
 """«Yeni il yolkası» (2026-12-25): hər istifadəçinin BİR oyuncağı, içindəki arzu və yolkanın ulduzu.
 
 * :class:`YolkaOrnament` — bir mövsümdə bir istifadəçiyə bir sətir (``labs_yolka_one_ornament`` — qərarı baza verir).
-  ``wish`` MƏXFİDİR: onu yalnız müəllifi və RİM rəhbəri oxuyur (``apps.labs.yolka.access``); heç bir siyahı
-  sorğusu bu sütunu yükləmir (``apps.labs.yolka.service``).
+  ``wish`` müəllifi ilə birlikdə MƏXFİDİR: kimin yazdığını yalnız özü və RİM rəhbəri görür (``apps.labs.yolka.access``).
+  ``wish_shared`` olan arzunu hamı ADSIZ oxuyur (sahib 2026-12-26); əvvəl yazılanlar məxfi qalır.
 * :class:`YolkaStar` — mövsümdə təşkilat üzrə TƏK ulduz; onu ən yüksək ortalamalı tələbə taxır.
 
 ``season`` — qarşılanan ildir (2026-cı ilin dekabrı → 2027). Hər ikisində ``organization_id`` var və RLS ilə
@@ -28,8 +28,10 @@ class YolkaOrnament(UUIDModel, TimeStampedModel):
     color = models.CharField(max_length=8)
     x = models.PositiveSmallIntegerField()
     y = models.PositiveSmallIntegerField()
-    #: Məxfi: yalnız müəllif və RİM rəhbəri oxuyur.
+    #: Müəllifi ilə birlikdə yalnız özünə və RİM rəhbərinə görünür.
     wish = models.CharField(max_length=WISH_MAX, blank=True, default="", db_default="")
+    #: Müəllif «hamı adsız oxuyur» izahını görüb yazıb — ümumi siyahıya yalnız belə arzular düşür.
+    wish_shared = models.BooleanField(default=False, db_default=False)
 
     class Meta:
         ordering = ("created_at",)

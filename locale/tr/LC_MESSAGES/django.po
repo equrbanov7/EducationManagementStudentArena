@@ -140896,3 +140896,27 @@ msgstr "Öğretim elemanı listesi açılmadı — türü yeniden seçin."
 msgctxt "applications.transition"
 msgid "Müəllimə müraciəti yalnız əməkdaşlar yaza bilər."
 msgstr "Öğretim elemanına yalnızca personel başvuru yazabilir."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızı və adınızı hamı görür. Arzunuzu da hamı oxuya bilər, amma kimin yazdığı göstərilmir: bunu yalnız RİM rəhbəri görür."
+msgstr "Süsünüzü ve adınızı herkes görür. Dileğinizi de herkes okuyabilir, ancak kimin yazdığı gösterilmez: bunu yalnızca Dijital Gelişim Merkezi başkanı görür."
+
+msgctxt "labs.yolka"
+msgid "Bu arzunu əvvəl yazmısınız: onu hələ də yalnız siz və RİM rəhbəri oxuyur. Hamı oxusun istəyirsinizsə, mətni dəyişib saxlayın."
+msgstr "Bu dileği daha önce yazdınız: onu hâlâ yalnızca siz ve Dijital Gelişim Merkezi başkanı okuyor. Herkesin okumasını istiyorsanız metni değiştirip kaydedin."
+
+msgctxt "labs.yolka"
+msgid "Adları yalnız siz görürsünüz, başqaları arzuları adsız oxuyur."
+msgstr "Adları yalnızca siz görürsünüz, diğerleri dilekleri adsız okur."
+
+msgctxt "labs.yolka"
+msgid "Arzunu kimin yazdığı göstərilmir."
+msgstr "Dileği kimin yazdığı gösterilmez."
+
+msgctxt "labs.yolka"
+msgid "Arzunuzu hamı oxuyacaq: nalayiq ifadəni çıxarın."
+msgstr "Dileğinizi herkes okuyacak: uygunsuz ifadeyi çıkarın."
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriyadakı yolka otağı və ana səhifədəki kiçik yolka (1 dekabr – 31 yanvar). Hər kəs bir oyuncaq asır; içindəki arzunu hamı adsız oxuyur, kimin yazdığını yalnız RİM rəhbəri görür. Söndürüləndə yolka heç kimdə görünmür, asılmış oyuncaqlar və arzular qalır."
+msgstr "Laboratuvardaki ağaç odası ve ana sayfadaki küçük ağaç (1 Aralık – 31 Ocak). Herkes bir süs asar; dilekleri herkes adsız okur, kimin yazdığını yalnızca DGM başkanı görür. Kapatıldığında ağacı kimse görmez, asılan süsler ve dilekler kalır."

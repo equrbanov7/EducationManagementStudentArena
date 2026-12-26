@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="{% static 'css/ems_ui/overlay.css' %}?v=20261226-yolka">
 <link rel="stylesheet" href="{% static 'labs/science_room/room_page.css' %}">
 <link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}?v=20261226-6">
-<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}?v=20261226-7">
+<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}?v=20261226-8">
 {% endblock %}
 
 {% block navbar %}
@@ -99,9 +99,7 @@
         <p class="yk-count" data-total role="status"></p>
         <div class="yk-tools">
             <button type="button" class="yk-tool" data-people-open><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 0 1 0 7.2M18.5 15.5c2.2.8 3.5 2.6 3.5 5.5"/></svg><span>{% translate "Oyuncaq asanlar" context "labs.yolka" %}</span></button>
-            {% if yolka_reads_wishes %}
             <button type="button" class="yk-tool" data-wishes-load><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></svg><span>{% translate "Arzular" context "labs.yolka" %}</span></button>
-            {% endif %}
             <button type="button" class="yk-tool" data-panel-toggle aria-expanded="true" aria-controls="yolka-panel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18v16H3zM15 4v16"/></svg><span data-panel-label>{% translate "Paneli gizlət" context "labs.yolka" %}</span></button>
         </div>
     </section>
@@ -163,7 +161,8 @@
                 <textarea id="yolka-wish" name="wish" rows="3" maxlength="{{ yolka_wish_max }}" data-wish
                           placeholder="{% translate 'Yeni ildən arzunuzu oyuncağın içinə yazın…' context 'labs.yolka' %}"></textarea>
                 <p class="yk-help"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 10V8a6 6 0 0 1 12 0v2m-13 0h14v10H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                    {% translate "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur." context "labs.yolka" %}</p>
+                    {% translate "Oyuncağınızı və adınızı hamı görür. Arzunuzu da hamı oxuya bilər, amma kimin yazdığı göstərilmir: bunu yalnız RİM rəhbəri görür." context "labs.yolka" %}</p>
+                <p class="yk-help" data-wish-private hidden>{% translate "Bu arzunu əvvəl yazmısınız: onu hələ də yalnız siz və RİM rəhbəri oxuyur. Hamı oxusun istəyirsinizsə, mətni dəyişib saxlayın." context "labs.yolka" %}</p>
             </div>
 
             <p class="yk-feedback" data-feedback role="alert" hidden></p>
@@ -192,8 +191,8 @@
 <script src="{% static 'labs/yolka/sprites.js' %}?v=20261226-5"></script>
 <script src="{% static 'labs/yolka/view3d.js' %}?v=20261226-6"></script>
 <script src="{% static 'js/ems_ui/overlay.js' %}?v=20261226-yolka"></script>
-<script src="{% static 'labs/yolka/lists.js' %}?v=20261226-7"></script>
-<script src="{% static 'labs/yolka/page.js' %}?v=20261226-7"></script>
+<script src="{% static 'labs/yolka/lists.js' %}?v=20261226-8"></script>
+<script src="{% static 'labs/yolka/page.js' %}?v=20261226-8"></script>
 {% endif %}
 {% endblock %}
 

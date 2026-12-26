@@ -1,5 +1,5 @@
 /* «Yeni il yolkası» — böyük otaq: yer seçimi (toxunuş / klaviatura), oyuncağı asmaq, götürmək, ulduz və RİM rəhbəri
-   üçün arzular (siyahılar: lists.js). Vəziyyət serverdən gəlir (#yolka-state); başqalarının arzusu brauzerə ümumiyyətlə göndərilmir.
+   üçün arzular (siyahılar: lists.js). Vəziyyət serverdən gəlir (#yolka-state); başqalarının arzusu orada yoxdur.
    AJAX-safe: EMSReady + `data-yolka-bound` (idempotent). */
 (function (window, document) {
     "use strict";
@@ -20,7 +20,7 @@
         var q = function (sel) { return root.querySelector(sel); };
         var tree = q("[data-tree]"), canvas = q("[data-ornaments]"), form = q("[data-form]");
         var feedback = q("[data-feedback]"), submit = q("[data-submit]"), removeBtn = q("[data-remove]");
-        var wish = q("[data-wish]"), spotStatus = q("[data-spot-status]"), starBtn = q("[data-star-button]");
+        var wish = q("[data-wish]"), spotStatus = q("[data-spot-status]"), starBtn = q("[data-star-button]"), oldWish = q("[data-wish-private]");
         var tip = q("[data-tip]"), readOnly = root.dataset.viewAs === "1";
         // Fırlanan yolka; kətan yoxdursa null — onda düz rəsm qalır və hər şey əvvəlki kimi işləyir.
         var D3 = window.EMSYolka3D, view = D3 ? D3.create(tree, {geo: geo, back: q("[data-night]"), grab: {
@@ -99,6 +99,7 @@
                     ? t.starMine
                     : fill(t.starBy, {name: who}) + ", " + fill(t.starAverage, {average: state.star.average});
             }
+            if (oldWish) oldWish.hidden = !(state.mine && state.mine.has_wish && !state.mine.wish_shared);
             offer();
             starBtn.hidden = !(state.me && state.me.can_star) || readOnly;
             paint();
@@ -263,7 +264,7 @@
             if (!kind || !color) return fail(t.pickKind);
             if (draft.x === null) return fail(t.pickSpot);
             var had = !!state.mine;
-            send(root.dataset.hangUrl, {kind: kind.value, color: color.value, x: draft.x, y: draft.y, wish: wish.value}, function () {
+            send(root.dataset.hangUrl, {kind: kind.value, color: color.value, x: draft.x, y: draft.y, wish: wish.value, shared: true}, function () {
                 toast(had ? t.changed : t.hung);
             });
         }

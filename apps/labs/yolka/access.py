@@ -1,7 +1,9 @@
-"""Arzunu kim oxuyur: YALNIZ müəllifi və RİM rəhbəri (sahib 2026-12-25) — FAIL-CLOSED.
+"""Arzunu KİMİN yazdığını kim görür: YALNIZ müəllifi və RİM rəhbəri — FAIL-CLOSED.
+
+Hamı üçün açıq siyahı (sahib 2026-12-26) ayrıca ``service.public_wishes``-dir: orada yalnız mətn var, ad yoxdur.
 
 RİM rəhbəri = bu təşkilatda aktiv, təşkilat əhatəli SİSTEM rolu ``ikt_rehber`` (``journal_watch_access`` naxışı).
-Superadmin, rektor, RİM əməkdaşı və başqa heç bir rol arzunu oxumur. Başqasının adından baxış (view-as) zamanı
+Superadmin, rektor, RİM əməkdaşı və başqa heç bir rol adlı siyahını görmür. Başqasının adından baxış (view-as) zamanı
 arzu heç kimə — nə aktora, nə də hədəfin öz arzusu kimi — verilmir.
 """
 
@@ -29,7 +31,7 @@ def is_rim_head(user, organization) -> bool:
 
 
 def can_read_wishes(request) -> bool:
-    """Bütün arzuların siyahısı — yalnız RİM rəhbərinin ÖZ sessiyasında."""
+    """Arzuların ADLI siyahısı — yalnız RİM rəhbərinin ÖZ sessiyasında."""
     if getattr(request, "is_view_as", False):
         return False
     return is_rim_head(getattr(request, "user", None), getattr(request, "organization", None))

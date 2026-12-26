@@ -284,3 +284,13 @@ test("asılmış oyuncaq tutulub sürüşdürülür və özü yadda qalır; form
     await sleep(5);
     assert.deepEqual([calls.length, $("[data-feedback]").textContent, $("[data-move-bar]").hidden], [3, "rədd", true]);
 });
+
+test("adsız arzular: yalnız mətn yazılır, ad və oyuncaq göstərilmir", async () => {
+    const list = {success: true, items: [{wish: "Hamıya sağlamlıq"}], total: 1, page: 1, pages: 1};
+    const {d, $} = await openPage(EMPTY, {wishes: true, respond: () => list});
+    $("[data-wishes-load]").click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal($(".yk-wish-text").textContent, "Hamıya sağlamlıq");
+    assert.equal($(".yk-wish-who"), null);
+    assert.equal($("[data-wishes-list] canvas"), null);
+});

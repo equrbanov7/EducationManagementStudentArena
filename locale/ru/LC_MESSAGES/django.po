@@ -142106,3 +142106,27 @@ msgstr "Список преподавателей не загрузился — 
 msgctxt "applications.transition"
 msgid "Müəllimə müraciəti yalnız əməkdaşlar yaza bilər."
 msgstr "Писать преподавателю могут только сотрудники."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızı və adınızı hamı görür. Arzunuzu da hamı oxuya bilər, amma kimin yazdığı göstərilmir: bunu yalnız RİM rəhbəri görür."
+msgstr "Вашу игрушку и имя видят все. Желание тоже могут прочитать все, но автор не показывается: его видит только руководитель Центра цифрового развития."
+
+msgctxt "labs.yolka"
+msgid "Bu arzunu əvvəl yazmısınız: onu hələ də yalnız siz və RİM rəhbəri oxuyur. Hamı oxusun istəyirsinizsə, mətni dəyişib saxlayın."
+msgstr "Это желание вы написали раньше: его по-прежнему читаете только вы и руководитель Центра цифрового развития. Чтобы его увидели все, измените текст и сохраните."
+
+msgctxt "labs.yolka"
+msgid "Adları yalnız siz görürsünüz, başqaları arzuları adsız oxuyur."
+msgstr "Имена видите только вы, остальные читают желания без имён."
+
+msgctxt "labs.yolka"
+msgid "Arzunu kimin yazdığı göstərilmir."
+msgstr "Автор желания не показывается."
+
+msgctxt "labs.yolka"
+msgid "Arzunuzu hamı oxuyacaq: nalayiq ifadəni çıxarın."
+msgstr "Ваше желание прочитают все: уберите непристойное выражение."
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriyadakı yolka otağı və ana səhifədəki kiçik yolka (1 dekabr – 31 yanvar). Hər kəs bir oyuncaq asır; içindəki arzunu hamı adsız oxuyur, kimin yazdığını yalnız RİM rəhbəri görür. Söndürüləndə yolka heç kimdə görünmür, asılmış oyuncaqlar və arzular qalır."
+msgstr "Комната с ёлкой в лаборатории и маленькая ёлка на главной странице (1 декабря – 31 января). Каждый вешает одну игрушку; желания все читают без имён, автора видит только руководитель ЦЦР. При отключении ёлку никто не видит, игрушки и желания сохраняются."

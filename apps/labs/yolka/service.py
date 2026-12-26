@@ -1,8 +1,9 @@
 """Yolkanın əməlləri: səhnə (arzusuz), öz oyuncağım, asmaq / götürmək, ulduz və RİM rəhbəri üçün arzular.
 
 MƏXFİLİK. Səhnə sorğusu ``wish`` sütununu ümumiyyətlə YÜKLƏMİR (``values_list``): brauzerə yalnız yer, növ, rəng və
-asanın adı gedir (adı hamı görür). Arzu iki yerdə oxunur: :func:`mine` (müəllif) və :func:`wishes`
-(RİM rəhbəri; icazəni çağıran view ``access.can_read_wishes`` ilə yoxlayır). Audit jurnalına arzu yazılmır.
+asanın adı gedir (adı hamı görür). Arzu üç yerdə oxunur: :func:`mine` (müəllif), :func:`wishes` (adlarla — yalnız RİM
+rəhbəri; icazəni çağıran view ``access.can_read_wishes`` ilə yoxlayır) və :func:`public_wishes` (hamı üçün, ADSIZ).
+Audit jurnalına arzu yazılmır.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from django.db import IntegrityError, transaction
 from django.utils.translation import pgettext
 
 from apps.registrar.public import student_averages
+from core.moderation.detector import contains_profanity
 
 from ..exhibition.service import Refused
 from ..models.yolka import GRID, WISH_MAX, YolkaOrnament, YolkaStar
@@ -82,7 +84,7 @@ def _star(organization, season) -> dict | None:
 def scene(organization, season, limit=SCENE_LIMIT) -> dict:
     """``{"items": [[x, y, növ, rəng, ad], …], "total": n, "star": {...} | None}`` — ən yenisi əvvəldə; qısa keşlənir.
 
-    Oyuncağı kimin asdığını HAMI görür (sahib 2026-12-25). Arzu burada YOXDUR — onu yalnız müəllif və RİM rəhbəri oxuyur.
+    Oyuncağı kimin asdığını HAMI görür (sahib 2026-12-25). Arzu burada YOXDUR.
     """
     key = _scene_key(organization, season, limit)
     data = cache.get(key)
@@ -115,7 +117,8 @@ def mine(user, organization, season, *, with_wish: bool) -> dict | None:
     row = YolkaOrnament.objects.filter(organization=organization, season=season, user=user).first()
     if row is None:
         return None
-    data = {"kind": row.kind, "color": row.color, "x": row.x, "y": row.y, "has_wish": bool(row.wish)}
+    data = {"kind": row.kind, "color": row.color, "x": row.x, "y": row.y}
+    data.update(has_wish=bool(row.wish), wish_shared=row.wish_shared)
     if with_wish:
         data["wish"] = row.wish
     return data
@@ -151,7 +154,17 @@ def clean(user, organization, data: dict) -> dict:
 def hang(user, organization, season, data: dict) -> YolkaOrnament:
     """Oyuncağı asır və ya öz oyuncağını dəyişir / köçürür. Bir istifadəçiyə BİR sətir — qərarı baza verir."""
     fields = clean(user, organization, data)
+    wish, mine_rows = fields["wish"], YolkaOrnament.objects.filter(organization=organization, season=season, user=user)
     with transaction.atomic():
+        old = mine_rows.select_for_update().values("wish", "wish_shared").first()
+        if old and old["wish"] == wish:
+            # Mətn dəyişməyib (oyuncaq köçürülür, rəngi dəyişir): məxfi yazılmış arzu öz-özünə hamıya açılmır.
+            fields["wish_shared"] = old["wish_shared"]
+        else:
+            # ``shared`` yalnız «hamı adsız oxuyur» izahı olan səhifədən gəlir — köhnə açıq vərəqdən yazılan məxfidir.
+            fields["wish_shared"] = bool(wish) and data.get("shared") is True
+            if fields["wish_shared"] and contains_profanity(wish):
+                raise Refused(pgettext(CTX, "Arzunuzu hamı oxuyacaq: nalayiq ifadəni çıxarın."))
         row, _created = YolkaOrnament.objects.update_or_create(
             organization=organization, season=season, user=user, defaults=fields
         )
@@ -181,29 +194,48 @@ def place_star(user, organization, season) -> YolkaStar:
     return row
 
 
-# ── arzular (yalnız RİM rəhbəri — icazəni view yoxlayır) ───────────────────────────────────────────────────────
+# ── arzular ────────────────────────────────────────────────────────────────────────────────────────────────────
+def public_wishes(organization, season, page: int = 1) -> dict:
+    """Hamının oxuduğu ADSIZ siyahı — yalnız mətn.
+
+    Ad, istifadəçi adı, oyuncağın növü / rəngi və vaxt GETMİR: oyuncağı kimin asdığı hamıya açıqdır, bunlardan biri
+    arzunu müəllifinə bağlayardı. Ona görə sıra da təsadüfi açar (UUID4) üzrədir, yazılma vaxtı üzrə deyil."""
+    rows = (
+        YolkaOrnament.objects.filter(organization=organization, season=season, wish_shared=True)
+        .exclude(wish="")
+        .order_by("pk")
+        .values_list("wish", flat=True)
+    )
+    return _paged(rows, page, lambda wish: {"wish": wish})
+
+
+def _paged(rows, page, item) -> dict:
+    total, page = rows.count(), max(1, page)
+    start = (page - 1) * WISH_PAGE
+    items = [item(row) for row in rows[start : start + WISH_PAGE]]
+    return {"items": items, "total": total, "page": page, "pages": max(1, -(-total // WISH_PAGE))}
+
+
 def wishes(organization, season, page: int = 1) -> dict:
+    """ADLI siyahı — yalnız RİM rəhbəri (icazəni view yoxlayır)."""
     rows = (
         YolkaOrnament.objects.filter(organization=organization, season=season)
         .exclude(wish="")
         .select_related("user")
         .order_by("-updated_at")
     )
-    total = rows.count()
-    page = max(1, page)
-    start = (page - 1) * WISH_PAGE
-    items = [
-        {
+    return _paged(
+        rows,
+        page,
+        lambda row: {
             "name": row.user.get_full_name() or row.user.username,
             "username": row.user.username,
             "kind": row.kind,
             "color": row.color,
             "wish": row.wish,
             "at": row.updated_at.isoformat(),
-        }
-        for row in rows[start : start + WISH_PAGE]
-    ]
-    return {"items": items, "total": total, "page": page, "pages": max(1, -(-total // WISH_PAGE))}
+        },
+    )
 
 
 __all__ = [
@@ -218,6 +250,7 @@ __all__ = [
     "place_star",
     "profile",
     "public_star",
+    "public_wishes",
     "remove",
     "scene",
     "wishes",

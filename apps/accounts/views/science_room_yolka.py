@@ -1,7 +1,7 @@
 """«Yeni il yolkası» (2026-12-25): laboratoriyanın bayram otağı — səhifə və API.
 
-Hər istifadəçi (tələbə və əməkdaş) BİR oyuncaq asır; içindəki arzunu yalnız özü və RİM rəhbəri oxuyur
-(``apps.labs.yolka.access``). Qaydalar ``apps.labs.yolka``-dadır. Yolka bağlıdırsa (mövsüm deyil / açar sönülüdür)
+Hər istifadəçi (tələbə və əməkdaş) BİR oyuncaq asır; içindəki arzunu hamı ADSIZ oxuyur, kimin
+yazdığını isə yalnız RİM rəhbəri görür (``apps.labs.yolka.access``). Qaydalar ``apps.labs.yolka``-dadır. Yolka bağlıdırsa (mövsüm deyil / açar sönülüdür)
 API 404 ``off`` qaytarır; başqasının adından baxış (view-as) heç nə yazmır və arzu göstərmir.
 """
 
@@ -125,13 +125,13 @@ def yolka_star(request, organization, season):
 @require_GET
 @_endpoint
 def yolka_wishes(request, organization, season):
-    """Arzuların siyahısı — YALNIZ RİM rəhbəri; hər açılış audit jurnalına düşür (arzunun mətni yazılmır)."""
-    if not access.can_read_wishes(request):
-        return _error(pgettext(_CTX, "Arzuları yalnız RİM rəhbəri oxuya bilər."), status=403, code="forbidden")
+    """Arzular: hamıya ADSIZ mətnlər; adlı siyahı YALNIZ RİM rəhbərinə — onun hər açılışı auditə düşür (mətnsiz)."""
     try:
         page = int(request.GET.get("page") or 1)
     except ValueError:
         page = 1
+    if not access.can_read_wishes(request):
+        return JsonResponse({"success": True, **service.public_wishes(organization, season, page)})
     data = service.wishes(organization, season, page)
     if data["page"] == 1:
         create_audit_log(

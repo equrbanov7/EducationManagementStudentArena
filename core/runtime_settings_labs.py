@@ -75,7 +75,7 @@ def build_specs(spec_cls) -> tuple:
             pgettext_lazy(
                 _CTX,
                 "Laboratoriyadakı yolka otağı və ana səhifədəki kiçik yolka (1 dekabr – 31 yanvar). Hər kəs bir oyuncaq "
-                "asır; içindəki arzunu yalnız RİM rəhbəri oxuyur. Söndürüləndə yolka heç kimdə görünmür, asılmış "
+                "asır; içindəki arzunu hamı adsız oxuyur, kimin yazdığını yalnız RİM rəhbəri görür. Söndürüləndə yolka heç kimdə görünmür, asılmış "
                 "oyuncaqlar və arzular qalır.",
             ),
         ),

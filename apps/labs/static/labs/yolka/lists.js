@@ -1,6 +1,6 @@
 /* «Yeni il yolkası» — otağın siyahıları və sağ panelin yığılması (page.js çağırır).
-   «Oyuncaq asanlar»: adlar onsuz da hamıya açıq səhnədən gəlir, əlavə sorğu yoxdur. «Arzular» yalnız RİM rəhbərinin
-   səhifəsindədir; server hər sorğuda icazəni yenidən yoxlayır. Bütün mətn `textContent` ilə yazılır. */
+   «Oyuncaq asanlar»: adlar onsuz da hamıya açıq səhnədən gəlir, əlavə sorğu yoxdur. «Arzular»: hamıya yalnız
+   mətn gəlir, ad və oyuncaq yalnız RİM rəhbərinə (icazəni hər sorğuda server yoxlayır). Bütün mətn `textContent` ilə yazılır. */
 (function (window, document) {
     "use strict";
     if (window.EMSYolkaLists) return;
@@ -89,6 +89,11 @@
         var prev = box.querySelector("[data-wishes-prev]"), next = box.querySelector("[data-wishes-next]");
         function card(item) {
             var li = el("li", "yk-wish"), body = el("div", "yk-wish-body"), head = el("div", "yk-wish-head");
+            if (!item.name) { // adsız siyahı
+                body.appendChild(el("p", "yk-wish-text yk-wish-text--plain", item.wish));
+                li.appendChild(body);
+                return li;
+            }
             head.appendChild(el("span", "yk-wish-who", item.name));
             head.appendChild(el("span", "yk-wish-meta", [item.username, when(item.at)].filter(Boolean).join(" · ")));
             body.appendChild(head);

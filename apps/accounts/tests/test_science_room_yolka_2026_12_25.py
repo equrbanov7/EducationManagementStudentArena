@@ -256,9 +256,35 @@ class WishPrivacyTests(YolkaBase):
             self.assertHidden(self.call(user, "state"))
             self.assertHidden(self.hang(user))
             self.assertHidden(self.client.get(reverse("accounts:yolka_page")))
-            res = self.call(user, "wishes")
-            self.assertEqual(res.status_code, 403, user.username)
-            self.assertNotIn("Gizli arzu", res.content.decode())
+            # Arzu ``shared`` olmadan (köhnə izahla) yazılıb — adsız ümumi siyahıya da düşmür.
+            self.assertHidden(self.call(user, "wishes"))
+
+    def test_shared_wish_is_read_by_everyone_without_the_author(self):
+        self.assertEqual(self.hang(self.s1, wish="Hamıya sağlamlıq", shared=True).status_code, 200)
+        for user in (self.s2, self.teacher, self.dean):
+            data = self.call(user, "wishes").json()
+            # Yalnız mətn: ad, istifadəçi adı, oyuncaq və vaxt müəllifi tanıdardı.
+            self.assertEqual((data["total"], data["items"]), (1, [{"wish": "Hamıya sağlamlıq"}]))
+        page = self.client_page(self.s2)
+        self.assertIn("data-wishes-load", page)
+        self.assertNotIn("Hamıya sağlamlıq", page)
+        self.assertEqual(self.call(self.rim, "wishes").json()["items"][0]["username"], "yolka_s1")
+
+    def test_earlier_private_wish_stays_private_until_its_text_changes(self):
+        # Köçürmə və ya rəng dəyişməsi köhnə (məxfi) arzunu açmır.
+        mine = self.hang(self.s1, wish=SECRET, color="gold", shared=True).json()["state"]["mine"]
+        self.assertFalse(mine["wish_shared"])
+        self.assertHidden(self.call(self.s2, "wishes"))
+        self.assertTrue(self.hang(self.s1, wish="Yeni arzu", shared=True).json()["state"]["mine"]["wish_shared"])
+        # Köçürmə (``shared`` göndərilmir) açıq arzunu gizlətmir; köhnə vərəqdən yazılan yeni mətn isə məxfidir.
+        self.assertTrue(self.hang(self.s1, wish="Yeni arzu", x=520).json()["state"]["mine"]["wish_shared"])
+        self.assertFalse(self.hang(self.s1, wish="Başqa mətn").json()["state"]["mine"]["wish_shared"])
+        self.assertEqual(self.call(self.s2, "wishes").json()["total"], 0)
+
+    def test_offensive_wish_is_refused_when_everyone_would_read_it(self):
+        with mock.patch("apps.labs.yolka.service.contains_profanity", return_value=True):
+            self.assertEqual(self.hang(self.s1, wish="pis söz", shared=True).status_code, 400)
+        self.assertEqual(self.call(self.s1, "state").json()["state"]["mine"]["wish"], SECRET)
 
     def test_everyone_sees_who_hung_each_ornament(self):
         name = self.s1.get_full_name()
@@ -283,7 +309,6 @@ class WishPrivacyTests(YolkaBase):
         page = self.client.get(reverse("accounts:yolka_page"))
         self.assertHidden(page)
         self.assertIn("data-wishes-load", page.content.decode())
-        self.assertNotIn("data-wishes-load", self.client_page(self.dean))
         # Açılış audit jurnalına düşür, arzunun mətni isə yox.
         with bypass_rls():
             logs = AuditLog.objects.filter(resource_type="yolka_wishes")
@@ -296,8 +321,7 @@ class WishPrivacyTests(YolkaBase):
 
     def test_view_as_never_shows_a_wish(self):
         res = self.as_view_as(views.yolka_wishes, self.rim)
-        self.assertEqual(res.status_code, 403)
-        self.assertNotIn("Gizli arzu", res.content.decode())
+        self.assertEqual((res.status_code, json.loads(res.content)["items"]), (200, []))
         own = self.as_view_as(views.yolka_state, self.s1)
         self.assertEqual(own.status_code, 200)
         self.assertNotIn("Gizli arzu", own.content.decode())
@@ -309,14 +333,13 @@ class WishPrivacyTests(YolkaBase):
         with bypass_rls():
             Membership.objects.filter(user=self.rim).update(is_active=False)
         res = self.call(self.rim, "wishes")
-        self.assertIn(res.status_code, (403, 404))  # üzvlüyü olmayanın təşkilatı da seçilmir → «bağlıdır»
+        self.assertIn(res.status_code, (200, 404))  # üzvlüyü olmayanın təşkilatı da seçilmir → «bağlıdır»
         self.assertNotIn("Gizli arzu", res.content.decode())
         with bypass_rls():
             Membership.objects.filter(user=self.rim).update(is_active=True, role=self.org.roles.get(name="rim_staff"))
         cache.clear()
         res = self.call(self.rim, "wishes")
-        self.assertEqual(res.status_code, 403)
-        self.assertNotIn("Gizli arzu", res.content.decode())
+        self.assertEqual((res.status_code, res.json()["items"]), (200, []))
 
 
 class HomeBlockTests(YolkaBase):

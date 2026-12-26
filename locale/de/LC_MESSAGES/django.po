@@ -143777,3 +143777,27 @@ msgstr "Die Liste der Lehrkräfte wurde nicht geladen — wählen Sie die Art er
 msgctxt "applications.transition"
 msgid "Müəllimə müraciəti yalnız əməkdaşlar yaza bilər."
 msgstr "Nur Mitarbeitende können einer Lehrkraft schreiben."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızı və adınızı hamı görür. Arzunuzu da hamı oxuya bilər, amma kimin yazdığı göstərilmir: bunu yalnız RİM rəhbəri görür."
+msgstr "Ihren Schmuck und Ihren Namen sehen alle. Auch Ihren Wunsch können alle lesen, aber nicht, wer ihn geschrieben hat: Das sieht nur die Leitung des Zentrums für digitale Entwicklung."
+
+msgctxt "labs.yolka"
+msgid "Bu arzunu əvvəl yazmısınız: onu hələ də yalnız siz və RİM rəhbəri oxuyur. Hamı oxusun istəyirsinizsə, mətni dəyişib saxlayın."
+msgstr "Diesen Wunsch haben Sie früher geschrieben: Ihn lesen weiterhin nur Sie und die Leitung des Zentrums für digitale Entwicklung. Damit alle ihn lesen können, ändern Sie den Text und speichern Sie."
+
+msgctxt "labs.yolka"
+msgid "Adları yalnız siz görürsünüz, başqaları arzuları adsız oxuyur."
+msgstr "Nur Sie sehen die Namen, andere lesen die Wünsche ohne Namen."
+
+msgctxt "labs.yolka"
+msgid "Arzunu kimin yazdığı göstərilmir."
+msgstr "Wer einen Wunsch geschrieben hat, wird nicht angezeigt."
+
+msgctxt "labs.yolka"
+msgid "Arzunuzu hamı oxuyacaq: nalayiq ifadəni çıxarın."
+msgstr "Alle werden Ihren Wunsch lesen: Bitte entfernen Sie den anstößigen Ausdruck."
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriyadakı yolka otağı və ana səhifədəki kiçik yolka (1 dekabr – 31 yanvar). Hər kəs bir oyuncaq asır; içindəki arzunu hamı adsız oxuyur, kimin yazdığını yalnız RİM rəhbəri görür. Söndürüləndə yolka heç kimdə görünmür, asılmış oyuncaqlar və arzular qalır."
+msgstr "Der Baumraum im Labor und der kleine Baum auf der Startseite (1. Dezember – 31. Januar). Jeder hängt einen Schmuck auf; die Wünsche lesen alle ohne Namen, den Verfasser sieht nur die Leitung des Zentrums für digitale Entwicklung. Ausgeschaltet sieht niemand den Baum; Schmuck und Wünsche bleiben erhalten."
