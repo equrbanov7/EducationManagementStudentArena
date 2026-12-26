@@ -25,7 +25,24 @@ from ..models.yolka import GRID
 CTX = "labs.yolka"
 
 #: Sıra SABİTDİR — brauzerə oyuncaq bu siyahıdakı nömrəsi ilə gedir (yenisini yalnız sona əlavə edin).
-KINDS = ("ball", "bell", "cane", "snowflake", "gift", "lantern", "pomegranate", "crystal")
+KINDS = (
+    "ball",
+    "bell",
+    "cane",
+    "snowflake",
+    "gift",
+    "lantern",
+    "pomegranate",
+    "crystal",
+    "heart",
+    "cone",
+    "candle",
+    "mitten",
+    "snowman",
+    "icicle",
+    "house",
+    "buta",
+)
 KIND_LABELS = {
     "ball": pgettext_lazy(CTX, "Kürə"),
     "bell": pgettext_lazy(CTX, "Zınqırov"),
@@ -35,17 +52,25 @@ KIND_LABELS = {
     "lantern": pgettext_lazy(CTX, "Fənər"),
     "pomegranate": pgettext_lazy(CTX, "Nar"),
     "crystal": pgettext_lazy(CTX, "Büllur ulduz"),
+    "heart": pgettext_lazy(CTX, "Ürək"),
+    "cone": pgettext_lazy(CTX, "Qoza"),
+    "candle": pgettext_lazy(CTX, "Şam"),
+    "mitten": pgettext_lazy(CTX, "Əlcək"),
+    "snowman": pgettext_lazy(CTX, "Qar adamı"),
+    "icicle": pgettext_lazy(CTX, "Buz salxımı"),
+    "house": pgettext_lazy(CTX, "Evcik"),
+    "buta": pgettext_lazy(CTX, "Buta"),
 }
 #: Tələbə pillələri: (ən az ÜMG, ad, oyuncaqlar). Hər pillə özündən aşağıdakıları da açır.
 TIERS = (
-    (0, pgettext_lazy(CTX, "Hamı üçün"), ("ball",)),
-    (51, pgettext_lazy(CTX, "Ortalama 51 və yuxarı"), ("bell", "cane")),
-    (71, pgettext_lazy(CTX, "Ortalama 71 və yuxarı"), ("snowflake", "gift")),
-    (81, pgettext_lazy(CTX, "Ortalama 81 və yuxarı"), ("lantern", "pomegranate")),
-    (91, pgettext_lazy(CTX, "Ortalama 91 və yuxarı"), ("crystal",)),
+    (0, pgettext_lazy(CTX, "Hamı üçün"), ("ball", "heart", "cone")),
+    (51, pgettext_lazy(CTX, "Ortalama 51 və yuxarı"), ("bell", "cane", "candle", "mitten")),
+    (71, pgettext_lazy(CTX, "Ortalama 71 və yuxarı"), ("snowflake", "gift", "snowman")),
+    (81, pgettext_lazy(CTX, "Ortalama 81 və yuxarı"), ("lantern", "pomegranate", "icicle", "house")),
+    (91, pgettext_lazy(CTX, "Ortalama 91 və yuxarı"), ("crystal", "buta")),
 )
-#: Əməkdaşların dəsti ortalamadan asılı deyil.
-STAFF_KINDS = ("ball", "bell", "snowflake", "lantern")
+#: Müəllim və digər əməkdaşlara bütün oyuncaqlar açıqdır (sahib 2026-12-26).
+STAFF_KINDS = KINDS
 STAFF_LABEL = pgettext_lazy(CTX, "Əməkdaşlar üçün")
 
 COLORS = ("red", "gold", "blue", "green", "violet", "silver")

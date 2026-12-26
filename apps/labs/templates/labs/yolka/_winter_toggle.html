@@ -1,0 +1,11 @@
+{% load static i18n %}
+{# «Qış rejimi» — istifadəçi menyusunda; yalnız yolka mövsümündə görünür. `winter` — {"cookie", "on"} və ya None. #}
+{% if winter %}
+<link rel="stylesheet" href="{% static 'labs/yolka/winter.css' %}?v=20261226-1">
+<button type="button" class="blog-header__user-menu-item yk-winter" role="switch" aria-checked="{% if winter.on %}true{% else %}false{% endif %}" data-winter-toggle="{{ winter.cookie }}">
+    <i class="fas fa-snowflake blog-header__user-menu-icon" aria-hidden="true"></i>
+    <span>{% translate "Qış rejimi" context "labs.yolka" %}</span>
+    <span class="yk-winter__switch" aria-hidden="true"></span>
+</button>
+<script src="{% static 'labs/yolka/winter.js' %}?v=20261226-1"></script>
+{% endif %}

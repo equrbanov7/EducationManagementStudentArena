@@ -143462,3 +143462,43 @@ msgstr "Verkleinern"
 msgctxt "labs.yolka"
 msgid "Yolkanı barmaqla və ya siçanla fırladın, sonra istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
 msgstr "Drehen Sie den Baum mit dem Finger oder der Maus und tippen Sie dann auf einen beliebigen Zweig. Mit der Tastatur: Baum auswählen und die Stelle mit den Pfeiltasten ändern (mit Umschalt größere Schritte)."
+
+msgctxt "labs.yolka"
+msgid "Ürək"
+msgstr "Herz"
+
+msgctxt "labs.yolka"
+msgid "Qoza"
+msgstr "Zapfen"
+
+msgctxt "labs.yolka"
+msgid "Şam"
+msgstr "Kerze"
+
+msgctxt "labs.yolka"
+msgid "Əlcək"
+msgstr "Fäustling"
+
+msgctxt "labs.yolka"
+msgid "Qar adamı"
+msgstr "Schneemann"
+
+msgctxt "labs.yolka"
+msgid "Buz salxımı"
+msgstr "Eiszapfen"
+
+msgctxt "labs.yolka"
+msgid "Evcik"
+msgstr "Häuschen"
+
+msgctxt "labs.yolka"
+msgid "Buta"
+msgstr "Paisley (Buta)"
+
+msgctxt "labs.yolka"
+msgid "Qış rejimi"
+msgstr "Wintermodus"
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncaqları açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Ihr Durchschnitt wurde noch nicht berechnet: Der Schmuck der ersten Stufe ist verfügbar. Mit steigendem Durchschnitt wird schönerer Schmuck freigeschaltet."

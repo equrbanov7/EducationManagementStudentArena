@@ -38,7 +38,7 @@
             h = Math.pow((i + rnd()) / count, 0.56);
             a = i * 2.399963 + rnd() * 0.5;
             // Budaqlar mərtəbə-mərtəbədir: hər mərtəbənin aşağısı bir az qabağa çıxır.
-            var tier = (h * 11) % 1, length = (0.075 + 0.13 * Math.sqrt(h)) * (0.8 + rnd() * 0.45), drop = clamp(-0.55 + h * 1.25, -0.5, 0.62) + (rnd() - 0.5) * 0.4;
+            var tier = (h * 15) % 1, length = (0.062 + 0.105 * Math.sqrt(h)) * (0.8 + rnd() * 0.45), drop = clamp(-0.55 + h * 1.25, -0.5, 0.62) + (rnd() - 0.5) * 0.4;
             r = radius(h) * (inner ? 0.74 : 0.86 + 0.19 * tier + rnd() * 0.08) + 0.012;
             parts.push({type: 0, sin: Math.sin(a), cos: Math.cos(a), r: Math.max(0, r - length * Math.cos(drop)), y: height(h) + length * Math.sin(drop) * 0.6,
                 length: length, out: Math.cos(drop), down: Math.sin(drop), shape: i % 2, flip: rnd() < 0.5 ? -1 : 1, shade: inner ? 0.4 : 0.72 + 0.3 * tier + rnd() * 0.32});
@@ -60,9 +60,9 @@
     var PAPERS = [["#a81c28", "#f0cf86"], ["#1f6b45", "#f4ead2"], ["#e9e2d2", "#b3202c"], ["#234f8f", "#e7c675"], ["#b88a34", "#7d1a22"], ["#6b3a96", "#f2dcae"]];
     function gifts() {
         var list = [];
-        for (var i = 0; i < 9; i++) {
-            var a = (i / 9) * TAU + 0.35, r = 0.27 + (i % 3) * 0.065;
-            list.push({x: Math.sin(a) * r, z: Math.cos(a) * r, w: 0.05 + (i % 4) * 0.009, d: 0.045 + ((i * 2) % 3) * 0.01, h: 0.06 + ((i * 5) % 4) * 0.018, turn: a + i, paper: PAPERS[i % 6]});
+        for (var i = 0; i < 16; i++) {
+            var a = (i / 16) * TAU + 0.35, r = 0.3 + (i % 3) * 0.06;
+            list.push({x: Math.sin(a) * r, z: Math.cos(a) * r, w: 0.03 + (i % 4) * 0.006, d: 0.028 + ((i * 2) % 3) * 0.006, h: 0.036 + ((i * 5) % 4) * 0.012, turn: a + i, paper: PAPERS[i % 6]});
         }
         return list;
     }
@@ -88,9 +88,9 @@
         if (opts.back) { back = opts.back; backCtx = back.getContext("2d"); }
 
         var calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-        var parts = build(S, still ? 330 : 1050, still ? 60 : 190), boxes = still ? [] : gifts(), night = null;
-        var art = S.sprigs(still ? 72 : 168), toys = [], own = null, star = false, list = [], shown = [];
-        var yaw = 0, pitch = 0.13, zoom = 1, goal = null, speed = 0, spin = 0, time = 0, last = 0, raf = 0, timer = 0;
+        var parts = build(S, still ? 330 : 1500, still ? 60 : 280), boxes = still ? [] : gifts(), night = null;
+        var art = S.sprigs(still ? 72 : 152), toys = [], own = null, star = false, list = [], shown = [];
+        var yaw = 0, pitch = 0.13, zoom = 1, lift = 0, goal = null, speed = 0, spin = 0, time = 0, last = 0, raf = 0, timer = 0;
         var w = 1, h = 1, ratio = 1, scale = 1, cx = 0, cy = 0, seen = true, dead = false, slow = 0, step = 1, drag = null, moved = false;
         var cw = 1, sw = 0, cp = 1, sp = 0;
 
@@ -186,7 +186,7 @@
             quad([at(-1, -1, 1), at(1, -1, 1), at(1, 1, 1), at(-1, 1, 1)], mixDark(b.paper[0], 1.0));
             quad([at(-0.16, -1, 1), at(0.16, -1, 1), at(0.16, 1, 1), at(-0.16, 1, 1)], mixDark(b.paper[1], 1));
             quad([at(-1, -0.16, 1), at(1, -0.16, 1), at(1, 0.16, 1), at(-1, 0.16, 1)], mixDark(b.paper[1], 1));
-            var knot = at(0, 0, 1), r = knot[2] * 0.017;
+            var knot = at(0, 0, 1), r = knot[2] * 0.011;
             ctx.strokeStyle = b.paper[1];
             ctx.lineWidth = Math.max(1.2, r * 0.55);
             ctx.beginPath(); ctx.ellipse(knot[0] - r, knot[1] - r * 0.8, r, r * 0.6, 0.5, 0, TAU); ctx.stroke();
@@ -218,9 +218,10 @@
             if (dead) return;
             var i, o, p;
             aim();
-            scale = Math.min(h / 1.34, w / 1.02) * zoom;
+            scale = Math.min(h / (still ? 1.34 : 1.3), w / 0.98) * zoom;
             cx = w / 2;
-            cy = h * (still ? 0.53 : 0.5) + (zoom - 1) * h * 0.04;
+            // Yaxınlaşanda `lift` ilə yuxarı-aşağı gedilir; adi halda yolka tam görünür.
+            cy = h * (still ? 0.53 : 0.525) + lift * scale;
             if (backCtx && night) {
                 var nw = night.width * (h / night.height), shift = (((yaw / TAU) * nw) % nw + nw) % nw;
                 for (var x = -shift; x < w; x += nw) backCtx.drawImage(night, x, (pitch - 0.13) * -h * 0.25, nw + 1, h * 1.12);
@@ -255,11 +256,11 @@
                 if (p.type === 1) {
                     ctx.globalCompositeOperation = "lighter";
                     ctx.globalAlpha = clamp(0.35 + o.C1, 0, 1) * (still || calm ? 0.85 : 0.68 + 0.32 * Math.sin(time * p.pace * 2 + p.phase));
-                    stamp(S.lamp(p.tone), o.x, o.y, Math.max(7, o.s * 0.1));
+                    stamp(S.lamp(p.tone), o.x, o.y, Math.max(7, o.s * 0.078));
                     ctx.globalCompositeOperation = "source-over";
                     ctx.globalAlpha = 1;
                 } else if (p.type === 2) {
-                    beadSize = o.s * 0.0125;
+                    beadSize = o.s * 0.0095;
                     if (beadSize > 1.5) stamp(S.bead(), o.x, o.y, beadSize);
                 } else {
                     var r = o.s * size * p.k;
@@ -276,7 +277,7 @@
         function mine(size) {
             var o = own && point(own, 0.1);
             if (!o || o.C1 < 0.02) return;
-            var r = Math.max(o.s * size * 1.35, still ? 4.5 : 9), y = o.y + r * 0.5;
+            var r = Math.max(o.s * size * 1.35, still ? 4.5 : 10), y = o.y + r * 0.5;
             stamp(S.toy(own.kind, own.color, 128), o.x, y, r / 0.3);
             ctx.strokeStyle = "rgba(255,255,255," + (still || calm ? 0.9 : 0.65 + 0.3 * Math.sin(time * 2.4)).toFixed(2) + ")";
             ctx.lineWidth = Math.max(1.3, r * 0.12);
@@ -284,7 +285,11 @@
             ctx.beginPath(); ctx.arc(o.x, y, r * 1.7, 0, TAU); ctx.stroke();
             ctx.setLineDash([]);
         }
-        function toySize() { return (Y.sizeFor(toys.length) / SPAN_Y) * 1.12; }
+        /* Oyuncağın radiusu: yolka böyükdür, oyuncaq çoxaldıqca kiçilir ki, minlərləsi yan-yana sığsın. */
+        function toySize() {
+            var n = toys.length, k = still ? 1.35 : 1;
+            return k * (n <= 120 ? 0.021 : n <= 600 ? 0.0175 : n <= 2000 ? 0.0135 : n <= 5000 ? 0.0105 : 0.0082);
+        }
 
         // ── dövr ────────────────────────────────────────────────────────────
         function frame(now) {
@@ -349,10 +354,12 @@
             if (!moved && box.setPointerCapture) { try { box.setPointerCapture(e.pointerId); } catch (err) { /* göstərici artıq buraxılıb */ } }
             moved = true;
             yaw -= dx * k;
-            if (e.pointerType !== "touch") pitch = clamp(pitch + dy * k * 0.4, 0.02, 0.5);
+            if (zoom > 1.05) lift = clamp(lift + dy / scale, -liftMax(), liftMax());
+            else if (e.pointerType !== "touch") pitch = clamp(pitch + dy * k * 0.4, 0.02, 0.5);
             speed = calm ? 0 : clamp((-dx * k) / dt, -4, 4);
             poke();
         }
+        function liftMax() { return 0.62 * (1 - 1 / zoom); }
         function up(e) {
             delete fingers[e.pointerId];
             if (drag && e.timeStamp - drag.at > 90) speed = 0;
@@ -421,7 +428,12 @@
             /* Kameranı həmin yerə döndərir. */
             focus: function (x, y) { goal = angleOf(geo, x, y); speed = 0; spin = 0; if (still) { yaw = goal; goal = null; } poke(); },
             turn: function (by) { goal = (goal === null ? yaw : goal) + by; spin = 0; poke(); },
-            zoom: function (times) { zoom = clamp(zoom * times, 1, 2.4); poke(); },
+            zoom: function (times) {
+                zoom = clamp(zoom * times, 1, 5);
+                lift = clamp(lift, -liftMax(), liftMax());
+                box.classList.toggle("is-zoomed", zoom > 1.05);
+                poke();
+            },
             /* Son toxunuş sürüşdürmə idimi (o halda yer seçilmir). */
             dragged: function () { return moved; },
             angle: function () { return yaw; },

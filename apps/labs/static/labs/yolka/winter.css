@@ -1,0 +1,8 @@
+/* «Qış rejimi» açarı (istifadəçi menyusunda) və söndürüləndə gizlənən bayram görünüşü. */
+.yk-winter[hidden] { display: none; }
+.yk-winter__switch { position: relative; flex: 0 0 34px; width: 34px; height: 20px; margin-left: auto; border-radius: 999px; background: #b9c3d0; transition: background .15s ease; }
+.yk-winter__switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .15s ease; }
+.yk-winter[aria-checked="true"] .yk-winter__switch { background: #1f6fd6; }
+.yk-winter[aria-checked="true"] .yk-winter__switch::after { transform: translateX(14px); }
+html.yk-winter-off .yk-teaser-wrap, html.yk-winter-off .ann-home__snow { display: none; }
+@media (prefers-reduced-motion: reduce) { .yk-winter__switch, .yk-winter__switch::after { transition: none; } }

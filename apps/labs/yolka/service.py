@@ -24,7 +24,7 @@ CTX = rules.CTX
 #: Ana səhifədəki kiçik yolkada çəkilən ən yeni oyuncaqların sayı; ümumi say ayrıca göstərilir.
 TEASER_LIMIT = 160
 #: Böyük yolkada çəkilən oyuncaqların yuxarı həddi (ən yeniləri).
-SCENE_LIMIT = 6000
+SCENE_LIMIT = 15000
 SCENE_TTL = 120
 AVERAGES_TTL = 1800
 WISH_PAGE = 50

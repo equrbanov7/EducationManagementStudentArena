@@ -141791,3 +141791,43 @@ msgstr "Отдалить"
 msgctxt "labs.yolka"
 msgid "Yolkanı barmaqla və ya siçanla fırladın, sonra istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
 msgstr "Поверните ёлку пальцем или мышью, затем коснитесь любой ветки. С клавиатуры: выберите ёлку и меняйте место стрелками (с Shift шаг крупнее)."
+
+msgctxt "labs.yolka"
+msgid "Ürək"
+msgstr "Сердце"
+
+msgctxt "labs.yolka"
+msgid "Qoza"
+msgstr "Шишка"
+
+msgctxt "labs.yolka"
+msgid "Şam"
+msgstr "Свеча"
+
+msgctxt "labs.yolka"
+msgid "Əlcək"
+msgstr "Варежка"
+
+msgctxt "labs.yolka"
+msgid "Qar adamı"
+msgstr "Снеговик"
+
+msgctxt "labs.yolka"
+msgid "Buz salxımı"
+msgstr "Сосульки"
+
+msgctxt "labs.yolka"
+msgid "Evcik"
+msgstr "Домик"
+
+msgctxt "labs.yolka"
+msgid "Buta"
+msgstr "Бута"
+
+msgctxt "labs.yolka"
+msgid "Qış rejimi"
+msgstr "Зимний режим"
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncaqları açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Ваш средний балл ещё не рассчитан: доступны игрушки первого уровня. С ростом среднего балла открываются более красивые игрушки."

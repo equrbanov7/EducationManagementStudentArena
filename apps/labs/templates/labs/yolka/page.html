@@ -7,8 +7,8 @@
 {% block extraCss %}
 <link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20260909-hover">
 <link rel="stylesheet" href="{% static 'labs/science_room/room_page.css' %}">
-<link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}?v=20261226-3d">
-<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}?v=20261226-3d">
+<link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}?v=20261226-5">
+<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}?v=20261226-5">
 {% endblock %}
 
 {% block navbar %}
@@ -93,7 +93,7 @@
         {% if yolka_person.student %}
         <p class="yk-note">
             {% if yolka_person.average is not None %}{% blocktranslate with average=yolka_state.me.average context "labs.yolka" %}Ortalamanız (ÜMG): <strong>{{ average }}</strong>. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır.{% endblocktranslate %}
-            {% else %}{% translate "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncağı açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır." context "labs.yolka" %}{% endif %}
+            {% else %}{% translate "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncaqları açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır." context "labs.yolka" %}{% endif %}
         </p>
         {% endif %}
 
@@ -179,10 +179,10 @@
 
 {% block extraJs %}
 {% if yolka_season %}
-<script src="{% static 'labs/yolka/draw.js' %}?v=20261226-3d"></script>
-<script src="{% static 'labs/yolka/sprites.js' %}?v=20261226-3d"></script>
-<script src="{% static 'labs/yolka/view3d.js' %}?v=20261226-3d"></script>
-<script src="{% static 'labs/yolka/page.js' %}?v=20261226-3d"></script>
+<script src="{% static 'labs/yolka/draw.js' %}?v=20261226-5"></script>
+<script src="{% static 'labs/yolka/sprites.js' %}?v=20261226-5"></script>
+<script src="{% static 'labs/yolka/view3d.js' %}?v=20261226-5"></script>
+<script src="{% static 'labs/yolka/page.js' %}?v=20261226-5"></script>
 {% endif %}
 {% endblock %}
 

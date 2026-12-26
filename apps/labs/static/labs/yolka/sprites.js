@@ -174,7 +174,7 @@
                 ctx.fillStyle = "rgba(225,235,255," + (0.15 + rnd() * 0.55).toFixed(2) + ")";
                 ctx.fillRect(rnd() * w, rnd() * h * 0.5, 1 + rnd(), 1 + rnd());
             }
-            [["#2a4068", 0.15, 46], ["#1b2e50", 0.19, 36], ["#101f3a", 0.24, 26]].forEach(function (layer, row) {
+            [["#2a4068", 0.08, 90], ["#1b2e50", 0.105, 70], ["#101f3a", 0.135, 50]].forEach(function (layer, row) {
                 ctx.fillStyle = layer[0];
                 for (i = 0; i < layer[2]; i++) {
                     var x = ((i + rnd() * 0.8) / layer[2]) * w, tall = h * layer[1] * (0.55 + rnd() * 0.75), base = horizon + h * 0.012 * (row + 1);
