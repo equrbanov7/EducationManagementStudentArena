@@ -28,6 +28,8 @@ REPO="${EMS_REPO:-equrbanov7/EducationManagementStudentArena}"
 CI_LABEL='["ems-ci"]'                     # private halda CI öz runner-lərimizə
 MAX_WAIT="${EMS_DEPLOY_MAX_WAIT:-3600}"    # ən çox 60 dəq gözlə; run BÜTÖV bitənə qədər (private-də pullu iş qalmasın)
 
+CLOSE_TRIES="${EMS_CLOSE_TRIES:-540}"; CLOSE_SLEEP="${EMS_CLOSE_SLEEP:-20}"   # pəncərəni bağlama cəhdləri
+
 log(){ echo "[deploy-window $(date -u +%H:%M:%S)] $*"; }
 
 close_window(){
@@ -43,14 +45,20 @@ close_window(){
     fi
   fi
   log "pəncərə BAĞLANIR → repo private + CI_RUNS_ON bərpa"
-  for i in 1 2 3; do
-    gh repo edit "$REPO" --visibility private --accept-visibility-change-consequences && break
-    log "private edilə bilmədi (cəhd $i) — yenidən..."; sleep 5
+  # İnternet kəsiləndə 3 cəhd (15 s) azdır: 2026-12-25-də repo əl ilə bağlanana qədər PUBLIC qaldı.
+  # Ona görə nəticə TƏSDİQLƏNƏNƏ qədər təkrarlanır (standart 540 × 20 s = 3 saat).
+  local vis="?" i
+  for i in $(seq 1 "$CLOSE_TRIES"); do
+    gh repo edit "$REPO" --visibility private --accept-visibility-change-consequences 2>/dev/null || true
+    vis=$(gh repo view "$REPO" --json visibility -q .visibility 2>/dev/null || echo "?")
+    if [ "$vis" = "PRIVATE" ] && gh variable set CI_RUNS_ON --body "$CI_LABEL" -R "$REPO" 2>/dev/null; then
+      log "son vəziyyət: repo=PRIVATE, CI_RUNS_ON bərpa olundu"
+      return 0
+    fi
+    log "bağlanmadı (cəhd $i, repo=$vis) — yenidən..."; sleep "$CLOSE_SLEEP"
   done
-  gh variable set CI_RUNS_ON --body "$CI_LABEL" -R "$REPO" 2>/dev/null || true
-  local vis; vis=$(gh repo view "$REPO" --json visibility -q .visibility 2>/dev/null || echo "?")
-  log "son vəziyyət: repo=$vis"
-  [ "$vis" = "PRIVATE" ] || log "‼️  DİQQƏT: repo PRIVATE DEYİL — ƏL İLƏ yoxla: gh repo edit $REPO --visibility private"
+  log "‼️  DİQQƏT: pəncərə BAĞLANMADI (repo=$vis) — ƏL İLƏ: gh repo edit $REPO --visibility private; gh variable set CI_RUNS_ON --body '$CI_LABEL' -R $REPO"
+  exit 1
 }
 trap close_window EXIT
 
