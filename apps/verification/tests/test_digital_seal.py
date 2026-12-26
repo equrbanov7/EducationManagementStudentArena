@@ -15,11 +15,14 @@ from apps.audit.models import AuditLog
 from apps.digital_signatures.public import (
     SealingError,
     Verdict,
+    complete_person_signature,
     inspect_pdf,
+    prepare_person_signature,
     seal_pdf,
 )
 from apps.digital_signatures.services import authority
 from apps.digital_signatures.services.pdf_sandbox import SandboxBusy
+from apps.digital_signatures.tests.people import add_member, issue_signature, proof_for
 from apps.digital_signatures.tests.world import BASE_URL, REASON, edit_pdf, endless_pdf, make_centre, make_pdf
 from apps.verification import services
 from apps.verification.models import DocType, DocumentSeal
@@ -202,6 +205,53 @@ class PublicSealCheckTest(TestCase):
             response = self._check(self.pdf, "match", "busy", "hazırda yoxlanılmadı")
         self.assertContains(response, "Bir az sonra yenidən")
         self.assertNotContains(response, "yoxlamaq mümkün olmadı")
+
+    def _person(self):
+        org = self.w["org"]
+        users = [
+            add_member(org, "qkudp_imza", level=60),
+            add_member(org, "qkudp_yoxla", permissions=["esign.issue"]),
+            add_member(org, "qkudp_tesdiq", permissions=["esign.approve"]),
+        ]
+        with bypass_rls():
+            certificate, key = issue_signature(users[0], org, users[1], users[2])
+        return users[0], certificate, key
+
+    def _sign(self, data, user, key):
+        org, reference = self.w["org"], "sinaq:1"
+        prepared = prepare_person_signature(
+            pdf_bytes=data, organization=org, user=user, reference=reference, proof=proof_for(user, reference)
+        )
+        return complete_person_signature(
+            transaction_id=prepared.transaction_id,
+            pdf_bytes=data,
+            organization=org,
+            user=user,
+            reference=reference,
+            signature=key.sign(prepared.to_sign),
+        ).pdf_bytes
+
+    def test_a_personal_signature_is_never_called_the_university_seal(self):
+        """Saxta transkriptə əməkdaşın öz etibarlı imzası — səhifə onu universitetin möhürü kimi göstərməməlidir."""
+        user, certificate, key = self._person()
+        forged = self._sign(make_pdf("SAXTA TRANSKRIPT"), user, key)
+        response = self._check(forged, "mismatch", "valid", "əməkdaşın şəxsi elektron imzası")
+        self.assertNotContains(response, "elektron möhürü həqiqidir")
+        self.assertNotContains(response, "Möhür vurulub:")
+        self.assertContains(response, "universitetin möhürü deyil")
+        self.assertEqual(response.context["seal_check"].tone, "warn")
+        self._check(edit_pdf(forged), "mismatch", "modified", "əməkdaşın imzasından sonra dəyişdirilib")
+        # Möhürlü faylın üstünə atılmış şəxsi imza da «möhür həqiqidir» demir: faylın hamısını möhür əhatə etmir.
+        on_top = self._check(self._sign(self.pdf, user, key), "mismatch", "valid", "əməkdaşın şəxsi elektron imzası")
+        self.assertNotContains(on_top, "elektron möhürü həqiqidir")
+        authority.revoke_certificate(organization=self.w["org"], serial=certificate.serial, reason=REASON)
+        self._check(forged, "mismatch", "revoked", "şəxsi elektron imza ləğv edilib")
+
+    def test_the_seal_on_top_of_a_personal_signature_is_the_university_seal(self):
+        user, _certificate, key = self._person()
+        sealed = seal_pdf(self._sign(make_pdf(), user, key), organization=self.w["org"], reason="r")
+        response = self._check(sealed, "mismatch", "valid", "elektron möhürü həqiqidir")
+        self.assertContains(response, "kodla verilmiş sənəd deyil")
 
     def test_other_inputs_are_not_inspected(self):
         with patch("apps.verification.seal_check.inspect_pdf") as inspector:
