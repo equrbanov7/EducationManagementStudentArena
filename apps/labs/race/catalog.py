@@ -130,6 +130,7 @@ _TOTALS: dict[str, dict[str, int]] = {
     "history": {"hist_dig": 6, "hist_talks": 6, "hist_votes": 6, "hist_map": 6, "hist_world": 4},
     "tourism": {"tour_route": 6, "tour_hotel": 6, "tour_map": 6, "geo_compass": 6, "geo_globe": 6},
     "philosophy": {"phil_syllogism": 6, "phil_truth": 6, "phil_fallacy": 6},
+    "politics": {"pol_budget": 6, "pol_game": 6, "pol_coalition": 6},
 }
 #: Yalnız açıq təcrübələr: ``SCIENCE_EXPERIMENTS``-dən çıxarılan (gizlədilən) təcrübə yarışdan da özü çıxır.
 ROOMS = {

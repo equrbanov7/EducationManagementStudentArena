@@ -156,6 +156,9 @@ SCIENCE_EXPERIMENTS = (
     "phil_syllogism",
     "phil_truth",
     "phil_fallacy",
+    "pol_budget",
+    "pol_game",
+    "pol_coalition",
 )
 
 #: Dəhlizdəki qapılar — kartların ``data-subject`` dəyərləri ilə eynidir (dərin keçid: ``?room=<fənn>``).
@@ -181,6 +184,7 @@ SCIENCE_ROOMS = (
     "history",
     "tourism",
     "philosophy",
+    "politics",
 )
 
 
