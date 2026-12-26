@@ -186,9 +186,9 @@ class TierTests(YolkaBase):
         me = res.json()["state"]["me"]
         self.assertEqual((me["student"], me["average"], set(me["kinds"])), (True, "93.40", set(rules.KINDS)))
 
-    def test_staff_get_the_neutral_set(self):
+    def test_staff_get_every_ornament_without_an_average(self):
         self.average(self.teacher, 99.0)  # əməkdaşın «ortalaması» nəzərə alınmır
-        self.assertEqual(self.hang(self.teacher, kind="crystal").status_code, 403)
+        self.assertEqual(self.hang(self.teacher, kind="crystal").status_code, 200)
         res = self.hang(self.teacher, kind="snowflake")
         me = res.json()["state"]["me"]
         self.assertEqual((me["student"], me["average"], tuple(me["kinds"])), (False, None, rules.STAFF_KINDS))
