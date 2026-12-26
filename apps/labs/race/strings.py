@@ -36,6 +36,11 @@ def interface() -> dict[str, str]:
         "leaders": pgettext(CTX, "Həftənin liderləri"),
         "noLeaders": pgettext(CTX, "Bu həftə hələ heç kim yoxdur. Birinci siz olun."),
         "staffNote": pgettext(CTX, "Yarışda yalnız tələbələr iştirak edir."),
+        "routeTitle": pgettext(CTX, "Həftənin marşrutu"),
+        "routeText": pgettext(CTX, "Üç otaqdan üç təcrübə: hamısını bu həftə bitirin, +{n} xal qazanın."),
+        "routeDone": pgettext(CTX, "Marşrut tamamlandı: +{n} xal sizindir. Yeni marşrut bazar ertəsi açılır."),
+        "routeStep": pgettext(CTX, "bitib"),
+        "toastRoute": pgettext(CTX, "Həftənin marşrutu tamamlandı"),
         # reytinq
         "period": pgettext(CTX, "Dövr"),
         "week": pgettext(CTX, "Bu həftə"),
@@ -143,7 +148,6 @@ def interface() -> dict[str, str]:
         "seasonPodium": pgettext(CTX, "Semestrin qalibləri"),
         "seasonNobody": pgettext(CTX, "Bu semestrdə hələ qalib yoxdur. Yarışa qoşulun və birinci olun."),
         "seasonRooms": pgettext(CTX, "Otaqların çempionları"),
-        "champion": pgettext(CTX, "Çempion"),
         "facultyRace": pgettext(CTX, "Fakültələrarası yarış"),
         "facultyText": pgettext(
             CTX,

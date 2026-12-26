@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from apps.announcements.tests.world import member
 from apps.labs.models import RaceAward, RacePlayer
-from apps.labs.race import board, season
+from apps.labs.race import board, catalog, season, weekly
 from core.rls import bypass_rls
 
 from .test_science_room_race_2026_12_25 import RaceBase, _switch
@@ -121,3 +121,54 @@ class SeasonWinnersTests(RaceBase):
         with first, second:
             res = self.call(self.s1, "race_season")
             self.assertEqual((res.status_code, res.json()["error"]), (404, "off"))
+
+
+class WeeklyRouteTests(RaceBase):
+    def plain_route(self, user):
+        """Marşrutun adları; içində serverin özü yoxladığı (kod / CTF) otaq varsa sınaq keçilir."""
+        names = [item["experiment"] for item in self.call(user, "race").json()["route"]["items"]]
+        if any(name.startswith(("code_", "ctf_")) for name in names):
+            self.skipTest("bu həftənin marşrutunda kod və ya CTF otağı var")
+        return names
+
+    def test_route_is_seeded_three_rooms_and_skips_old_work(self):
+        week = weekly.week_start()
+        first = weekly.route(week, set())
+        self.assertEqual(first, weekly.route(week, set()))
+        self.assertEqual(len(first), weekly.SIZE)
+        self.assertEqual(len({catalog.EXPERIMENTS[name][0] for name in first}), weekly.SIZE)
+        self.assertNotEqual(weekly.order(week), weekly.order(week + timedelta(days=7)))
+        self.assertNotIn(first[0], weekly.route(week, {first[0]}))
+        almost_all = set(catalog.EXPERIMENTS) - set(first[:2])
+        self.assertEqual(sorted(weekly.route(week, almost_all)), sorted(first[:2]))
+
+    def test_finishing_the_route_gives_the_bonus_once(self):
+        start = self.call(self.s1, "race").json()["route"]
+        self.assertEqual(
+            (start["done"], start["total"], start["claimed"], start["points"]), (0, 3, False, weekly.POINTS)
+        )
+        names = self.plain_route(self.s1)
+        got = [self.finish(self.s1, name) for name in names]
+        self.assertEqual([bool(item["route"]) for item in got], [False, False, True])
+        self.assertGreaterEqual(got[2]["earned"], weekly.POINTS + 100)
+        after = self.call(self.s1, "race").json()["route"]
+        self.assertEqual((after["done"], after["claimed"]), (3, True))
+        award = RaceAward.objects.get(player__user=self.s1, key__startswith="route:")
+        self.assertEqual((award.points, award.room), (weekly.POINTS, ""))
+        cache.clear()
+        total = catalog.EXPERIMENTS[names[2]][1]
+        self.assertIsNone(self.save(self.s1, [f"t{n}" for n in range(total)], names[2]))
+        self.assertEqual(RaceAward.objects.filter(player__user=self.s1, key__startswith="route:").count(), 1)
+
+    def test_work_finished_before_this_week_is_replaced(self):
+        name = self.plain_route(self.s1)[0]
+        self.finish(self.s1, name)
+        long_ago = timezone.now() - timedelta(days=30)
+        with bypass_rls():
+            RacePlayer.objects.get(user=self.s1).results.update(finished_at=long_ago)
+        again = self.call(self.s1, "race").json()["route"]
+        self.assertNotIn(name, [item["experiment"] for item in again["items"]])
+        self.assertEqual((again["done"], again["total"]), (0, 3))
+
+    def test_staff_has_no_route(self):
+        self.assertNotIn("route", self.call(self.teacher, "race").json())

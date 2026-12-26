@@ -169,3 +169,17 @@ test("qaliblər vərəqi: semestrin üçlüyü, fakültələr cədvəli, otaq ç
     assert.equal(page.$(".rc-champions"), null);
     page.stop();
 });
+
+test("həftənin marşrutu zolağın altında görünür, bitən addım işarələnir, heyətə göstərilmir", async () => {
+    const route = {week: "2026-12-21", items: [{experiment: "pendulum", room: "physics", done: true}, {experiment: "yoxdur", room: "chemistry", done: false}], done: 1, total: 2, points: 60, claimed: false};
+    const page = await mount({"": overview({route})}, lab());
+    assert.equal(page.$(".rc-route").hidden, false);
+    assert.equal(page.$$(".rc-route li").length, 2);
+    assert.ok(page.$(".rc-route li.is-done strong").textContent.includes("Rəqqas"));
+    assert.equal(page.$$(".rc-route-step")[1].disabled, true, "kartı olmayan təcrübənin düyməsi sönükdür");
+    assert.ok(page.$(".rc-route .rc-label").textContent.includes("1/2"));
+    page.stop();
+    const staff = await mount({"": overview({student: false, me: null, quiz: null})}, lab());
+    assert.equal(staff.$(".rc-route").hidden, true);
+    staff.stop();
+});

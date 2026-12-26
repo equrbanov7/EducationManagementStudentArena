@@ -1,5 +1,5 @@
 /* Tələbə yarışı (2026-12-25): zolaq, pəncərə, viktorina, statistika. Laboratoriyanın --sr-* rəngləri ilə. */
-.rc-strip, .rc-dialog, .rc-line, .rc-toasts { --rc-gold: #b7791f; --rc-ok: #15803d; --rc-bad: #b91c1c; --rc-okbg: #f0fdf4; --rc-badbg: #fef2f2; --rc-gap: .9rem; }
+.rc-strip, .rc-route, .rc-dialog, .rc-line, .rc-toasts { --rc-gold: #b7791f; --rc-ok: #15803d; --rc-bad: #b91c1c; --rc-okbg: #f0fdf4; --rc-badbg: #fef2f2; --rc-gap: .9rem; }
 .rc-strip[hidden], .rc-line[hidden], .rc-dialog [hidden] { display: none !important; }
 
 /* ── zolaq ── */
@@ -109,6 +109,21 @@
 .rc-board .rc-table td:first-child { width: 5.6rem; white-space: nowrap; }
 .rc-board .rc-table td:last-child { font-weight: 700; }
 .rc-table tr.is-me td { background: var(--sr-accent-soft); }
+/* ── həftənin marşrutu (zolağın altında) ── */
+.rc-route { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin: -.4rem 0 1rem; padding: .7rem 1rem; border: 1px solid var(--sr-line); border-radius: 1rem; background: var(--sr-paper); }
+.rc-route[hidden] { display: none; }
+.rc-route-copy { flex: 1 1 14rem; min-width: 0; }
+.rc-route-copy p { margin: .15rem 0 0; color: var(--sr-muted); font-size: .86rem; }
+.rc-route ol { display: flex; flex: 2 1 24rem; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; counter-reset: rc-route; }
+.rc-route li { flex: 1 1 9rem; min-width: 0; counter-increment: rc-route; }
+.rc-route-step { display: grid; width: 100%; min-height: 3.2rem; gap: .05rem; padding: .45rem .7rem; border: 1px solid var(--sr-line); border-radius: .75rem; background: var(--sr-soft); color: var(--sr-ink); font: inherit; text-align: left; cursor: pointer; }
+.rc-route-step:hover:not(:disabled), .rc-route-step:focus-visible { border-color: var(--sr-accent); }
+.rc-route-step small { color: var(--sr-muted); font-size: .76rem; }
+.rc-route-step small::before { content: counter(rc-route) ". "; }
+.rc-route-step strong { overflow-wrap: anywhere; font-size: .9rem; line-height: 1.25; }
+.rc-route-step em { color: var(--rc-ok); font-size: .76rem; font-style: normal; font-weight: 700; }
+.rc-route li.is-done .rc-route-step { background: var(--sr-accent-soft); }
+
 /* ── semestrin qalibləri və fakültələrarası yarış ── */
 .rc-season { display: grid; gap: var(--rc-gap); }
 .rc-season h4 { margin: .3rem 0 0; font-size: 1rem; }

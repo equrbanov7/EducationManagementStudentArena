@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import players, quiz
+from . import players, quiz, weekly
 from .awards import mark_open, record
 from .board import board, firsts
 from .catalog import enabled
@@ -32,6 +32,7 @@ def overview(user, organization) -> dict:
             "shown": players.shown_name(player) if player else "",
         }
         data["quiz"] = quiz.brief(quiz.current(user, organization))
+        data["route"] = weekly.state(player)
     return data
 
 
