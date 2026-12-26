@@ -1,5 +1,6 @@
 from .exhibition import materials
 from .exhibition import music as exhibition_music
+from .exhibition import portfolio as exhibition_portfolio
 from .exhibition import service as exhibition
 from .race import service as race
 from .science import code_tasks, ctf
@@ -14,6 +15,7 @@ __all__ = [
     "ctf",
     "exhibition",
     "exhibition_music",
+    "exhibition_portfolio",
     "labs_with_student_target",
     "materials",
     "race",

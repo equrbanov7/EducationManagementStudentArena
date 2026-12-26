@@ -17,6 +17,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from apps.labs.public import exhibition as service
 from apps.labs.public import exhibition_music as music_service
+from apps.labs.public import exhibition_portfolio as portfolio
 
 from .profile.faq_media import _stream
 from .science_room_saves import _CTX, _error, _payload, _section_denied, _write_blocked
@@ -80,7 +81,7 @@ def exhibitions(request, viewer):
 @require_GET
 @_endpoint
 def my_works(request, viewer):
-    return _ok(works=service.my_works(viewer))
+    return _ok(works=portfolio.my_works(viewer))
 
 
 @require_http_methods(["GET", "POST"])
