@@ -191,7 +191,7 @@ export function setupRoom(root) {
                 saved: state?.data ?? null,
                 changed: markDirty, toast, hint, announce,
                 api, urls, assets, csrf, loadThree, startQuery, readOnly: root.dataset.viewAs === "1",
-                sound: (sound ??= k.createSound()),
+                sound: soundOf(k),
             };
             const tasks = Array.isArray(meta.tasks) ? meta.tasks.filter(x => x && x.id && x.text) : [];
             const known = new Set(tasks.map(x => x.id));
@@ -481,10 +481,14 @@ export function setupRoom(root) {
     const soundBtn = $("[data-sound]");
     const soundOn = () => { try { return sound ? sound.enabled : localStorage.getItem("ems-lab-sound") !== "0"; } catch { return true; } };
     const showSound = () => soundBtn?.setAttribute("aria-pressed", String(soundOn()));
+    // Səsi təcrübənin özü də aça bilər (sərgidə «Musiqi»), ona görə düymə hər dəyişiklikdə yenilənir.
+    function soundOf(k) {
+        if (!sound) { sound = k.createSound(); sound.onChange(showSound); }
+        return sound;
+    }
     soundBtn?.addEventListener("click", async () => {
-        sound ??= (await loadKit()).createSound();
+        soundOf(await loadKit());
         sound.setEnabled(!sound.enabled);
-        showSound();
         if (sound.enabled) sound.play("ding");
         announce(sound.enabled ? t.soundOn : t.soundOff);
     });

@@ -5,8 +5,8 @@
 // Faylın yuxarı yarısı təmiz funksiyalardır (DOM və AudioContext yoxdur) — Node testi: tests/js/science_room_v15_ambience.test.js.
 
 export const MUSIC_KEY = "ems-gallery-music";
-/** Musiqinin ən yüksək ümumi səviyyəsi (effektlərin ümumi səviyyəsi 0.55-dir). */
-export const MUSIC_CAP = 0.14;
+/** Musiqinin ən yüksək ümumi səviyyəsi (effektlərinki 0.55-dir). 0.14 noutbuk dinamikində eşidilmirdi (ölçü: −27…−40 dB). */
+export const MUSIC_CAP = 0.26;
 export const FADE = 1.5;
 
 // Pərdələr tonikadan sentlə yazılır (1200 sent = bir oktava). Bunlar muğamın özü deyil, yalnız onun rəngidir.
@@ -20,27 +20,27 @@ const PENTA = [0, 200, 400, 700, 900];                // pentatonika: yüngül, 
  */
 export const PROFILES = {
     // Xatirə zalı: çox seyrək, uzun sönən səslər, alçaq dəm; melodiya əsasən aşağı enir və tonikada dayanır.
-    heroes: {id: "heroes", label: "kədərli, sakit", level: 0.09, root: 146.83, scale: SHUR, span: [-2, 6], fall: 0.62, phrase: 5, bright: 1100,
+    heroes: {id: "heroes", label: "kədərli, sakit", level: 0.19, root: 146.83, scale: SHUR, span: [-2, 6], fall: 0.62, phrase: 5, bright: 1100,
         drone: [{cents: -1200, gain: 0.5, type: "sine"}, {cents: 0, gain: 0.34, type: "sine"}, {cents: 700, gain: 0.16, type: "sine"}], swell: 0.05,
         note: {type: "sine", octave: 1, attack: 1.4, hold: 1.2, release: 6.5, peak: 0.42, vibrato: 7, partial: [2, 0.08]},
         gap: [5.5, 10], rest: 6, echo: {time: 0.52, feedback: 0.55, mix: 0.5}},
     // Tarix zalı: isti dəm və tar kimi yumşaq vurulan, tələsməyən səslər.
-    history: {id: "history", label: "sakit, isti", level: 0.12, root: 196, scale: RAST, span: [-3, 7], fall: 0.5, phrase: 6, bright: 1900,
+    history: {id: "history", label: "sakit, isti", level: 0.25, root: 196, scale: RAST, span: [-3, 7], fall: 0.5, phrase: 6, bright: 1900,
         drone: [{cents: -1200, gain: 0.38, type: "sine"}, {cents: 0, gain: 0.3, type: "triangle"}, {cents: 700, gain: 0.18, type: "sine"}], swell: 0.07,
         note: {type: "triangle", octave: 1, attack: 0.02, hold: 0.05, release: 3.2, peak: 0.4, vibrato: 0, partial: [2, 0.14]},
         gap: [2.4, 4.6], rest: 4, echo: {time: 0.38, feedback: 0.36, mix: 0.3}},
     // İT tuneli: yüngül, bərabər addımlı zəngcik səsləri və nazik dəm.
-    it: {id: "it", label: "yüngül, müasir", level: 0.1, root: 261.63, scale: PENTA, span: [-2, 6], fall: 0.48, phrase: 8, bright: 3200,
+    it: {id: "it", label: "yüngül, müasir", level: 0.22, root: 261.63, scale: PENTA, span: [-2, 6], fall: 0.48, phrase: 8, bright: 3200,
         drone: [{cents: -1200, gain: 0.3, type: "sine"}, {cents: -500, gain: 0.2, type: "sine"}, {cents: 400, gain: 0.1, type: "triangle"}], swell: 0.11,
         note: {type: "sine", octave: 1, attack: 0.012, hold: 0.03, release: 1.5, peak: 0.34, vibrato: 0, partial: [3, 0.06]},
         grid: 0.75, rests: 3, rest: 2.25, echo: {time: 0.375, feedback: 0.42, mix: 0.36}},
     // Süni intellekt zalı: İT zalından yavaş və dərin; seyrək, uzun əks-sədalı səslər.
-    ai: {id: "ai", label: "düşüncəli, kosmik", level: 0.1, root: 174.61, scale: PENTA, span: [-2, 7], fall: 0.46, phrase: 6, bright: 2200,
+    ai: {id: "ai", label: "düşüncəli, kosmik", level: 0.22, root: 174.61, scale: PENTA, span: [-2, 7], fall: 0.46, phrase: 6, bright: 2200,
         drone: [{cents: -1200, gain: 0.36, type: "sine"}, {cents: 0, gain: 0.2, type: "sine"}, {cents: 700, gain: 0.14, type: "triangle"}], swell: 0.05,
         note: {type: "sine", octave: 1, attack: 0.05, hold: 0.1, release: 3.4, peak: 0.34, vibrato: 0, partial: [2, 0.1]},
         gap: [2.2, 5], rest: 5, echo: {time: 0.5, feedback: 0.5, mix: 0.44}},
     // Nümunə və istifadəçi zalları: demək olar yalnız dəm, arada bir yumşaq səs.
-    demo: {id: "demo", label: "neytral", level: 0.08, root: 220, scale: PENTA, span: [-2, 5], fall: 0.5, phrase: 4, bright: 1500,
+    demo: {id: "demo", label: "neytral", level: 0.17, root: 220, scale: PENTA, span: [-2, 5], fall: 0.5, phrase: 4, bright: 1500,
         drone: [{cents: -1200, gain: 0.4, type: "sine"}, {cents: 700, gain: 0.2, type: "sine"}], swell: 0.06,
         note: {type: "sine", octave: 1, attack: 0.7, hold: 0.4, release: 4.5, peak: 0.3, vibrato: 0, partial: null},
         gap: [6.5, 11], rest: 5, echo: {time: 0.45, feedback: 0.4, mix: 0.35}},
@@ -199,7 +199,7 @@ function createVoice(ac, out, profile, seed, onGone) {
 
 /**
  * createAmbience({el, calm, sound}) → {button, watch(root), setHall(hall), setPaused(bool), destroy(), on, playing}
- * el — shared/dom.js qurucusu; sound — laboratoriyanın səs dəsti (ümumi səs bağlıdırsa musiqi də susur).
+ * el — shared/dom.js qurucusu; sound — laboratoriyanın səs dəsti (ümumi səs bağlıdırsa musiqi də susur; «Musiqi» düyməsi onu da açır).
  */
 export function createAmbience({el, calm = false, sound = null} = {}) {
     const fade = fadeTime(calm), voices = new Set();
@@ -219,11 +219,12 @@ export function createAmbience({el, calm = false, sound = null} = {}) {
         return ac;
     }
     function paint() {
-        button.textContent = labelOf(on);
-        button.setAttribute("aria-pressed", String(on));
-        button.title = !on ? "Zalın fon musiqisini açır. Musiqi brauzerdə yaradılır, səsi alçaqdır."
-            : muted() ? "Laboratoriyanın səsi bağlıdır, ona görə musiqi də susur. Əvvəlcə səsi açın."
-                : `Zalın fon musiqisi: ${profile.label}. Bağlamaq üçün basın.`;
+        const heard = on && !muted();                       // ümumi səs bağlıdırsa «açıq» yazmırıq: musiqi eşidilmir
+        button.textContent = labelOf(heard);
+        button.setAttribute("aria-pressed", String(heard));
+        button.title = heard ? `Zalın fon musiqisi: ${profile.label}. Bağlamaq üçün basın.`
+            : muted() ? "Zalın fon musiqisini açır. Laboratoriyanın səsi bağlıdır — o da açılacaq."
+                : "Zalın fon musiqisini açır. Musiqi brauzerdə yaradılır, səsi alçaqdır.";
     }
     function drop() {
         if (!voice) return;
@@ -243,8 +244,9 @@ export function createAmbience({el, calm = false, sound = null} = {}) {
         voices.add(fresh); voice = fresh; fresh.start(fade);
     }
     function toggle() {
-        on = !on; armed = true;                             // düymənin basılması özü istifadəçi jestidir
+        on = !on || muted(); armed = true;                  // düymənin basılması özü istifadəçi jestidir
         writeChoice(globalThis.localStorage, on);
+        if (on && muted()) sound.setEnabled?.(true);        // musiqini açan adam səsi də istəyir
         sync();
     }
     // Seçim əvvəldən «açıq» idisə: zaldakı ilk toxunuşa qədər gözləyirik (brauzer də jestsiz səsə icazə vermir).

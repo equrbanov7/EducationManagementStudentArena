@@ -60,7 +60,7 @@ test("music never starts by itself: a stored «on» still waits for a gesture; p
 });
 
 test("level never exceeds the small cap, which stays well below the effects level", () => {
-    assert.ok(A.MUSIC_CAP > 0 && A.MUSIC_CAP <= 0.15, "effektlərin ümumi səviyyəsi 0.55-dir");
+    assert.ok(A.MUSIC_CAP >= 0.2 && A.MUSIC_CAP <= 0.55 / 2, "effektlərin ümumi səviyyəsi 0.55-dir");
     for (const [id, p] of Object.entries(A.PROFILES)) {
         assert.ok(A.levelOf(p) > 0 && A.levelOf(p) <= A.MUSIC_CAP, id);
         assert.ok(p.note.peak <= 0.5 && p.drone.every(d => d.gain > 0 && d.gain <= 0.5), id);
@@ -153,7 +153,7 @@ test("controller in a fake page: silent until the button is pressed, remembers t
     t.after(() => { globalThis.window = real.window; globalThis.document = real.document; if (real.localStorage) Object.defineProperty(globalThis, "localStorage", real.localStorage); else delete globalThis.localStorage; Object.assign(globalThis, {setInterval: real.setInterval, clearInterval: real.clearInterval, setTimeout: real.setTimeout, clearTimeout: real.clearTimeout}); });
 
     const el = (spec, attrs) => { const attr = {}; return {spec, title: "", textContent: "", click: attrs.onclick, setAttribute(k, v) { attr[k] = v; }, getAttribute: k => attr[k], contains(x) { return x === this; }}; };
-    const listeners = new Set(), sound = {enabled: true, onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }};
+    const listeners = new Set(), sound = {enabled: true, setEnabled(v) { this.enabled = v; listeners.forEach(fn => fn(v)); }, onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }};
     const root = target();
 
     // 1) İlk dəfə: bağlıdır, zalda gəzmək və zal dəyişmək heç nə başlatmır, AudioContext belə yaranmır.
@@ -183,7 +183,18 @@ test("controller in a fake page: silent until the button is pressed, remembers t
     m.setPaused(true); silent("fasilə"); m.setPaused(false); assert.equal(m.playing, true);
     doc.hidden = true; doc.fire("visibilitychange"); silent("gizli vərəq"); doc.hidden = false; doc.fire("visibilitychange"); assert.equal(m.playing, true);
     sound.enabled = false; listeners.forEach(fn => fn(false)); silent("səs bağlıdır"); assert.match(m.button.title, /səsi bağlıdır/); assert.equal(m.on, true);
+    assert.equal(m.button.textContent, "Musiqi: bağlı", "eşidilmirsə «açıq» yazılmır"); assert.equal(m.button.getAttribute("aria-pressed"), "false");
     sound.enabled = true; listeners.forEach(fn => fn(true)); assert.equal(m.playing, true);
+
+    // 4a) Ümumi səs bağlı ikən «Musiqi» basılır: seçim əvvəldən açıq olsa da, bağlı olsa da — səs də açılır və musiqi gəlir.
+    for (const before of [true, false]) {
+        if (!before) m.button.click();
+        assert.equal(m.on, before);
+        sound.setEnabled(false); flush(); assert.equal(m.playing, false);
+        m.button.click();
+        assert.equal(sound.enabled, true); assert.equal(m.on, true); assert.equal(m.playing, true); assert.equal(m.button.textContent, "Musiqi: açıq"); assert.equal(saved.data[A.MUSIC_KEY], "1");
+    }
+    m.button.click(); assert.equal(m.on, false); assert.equal(sound.enabled, true, "musiqini bağlamaq ümumi səsi bağlamır"); m.button.click(); flush();
 
     // 5) Bağlananda: heç nə qalmır.
     m.destroy();
