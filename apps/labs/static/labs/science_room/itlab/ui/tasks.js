@@ -4,6 +4,7 @@ import {h, clear, disposer} from "./dom.js";
 import {glyph} from "./icons.js";
 import {showSolution, showDiagnosis, copyText, HINT_LABELS} from "./tasks_help.js";
 import {ticketCard, closingForm} from "./tasks_ticket.js";
+import {scoreCard} from "./tasks_score.js";
 
 const TABS = [{id: "tasks", title: "Tapşırıqlar", icon: "list"}, {id: "learn", title: "Öyrən", icon: "book"}, {id: "notes", title: "Qeydlər", icon: "note"}];
 
@@ -74,6 +75,8 @@ export function createTaskPanel(ui, container) {
             body.append(sc.mode === "ticket" ? closingForm(ui, render) : h("div", {class: "itl-done"}, glyph("check", {size: 18}),
                 h("div", {}, h("strong", {}, "Bütün tapşırıqlar yerinə yetirildi"), h("span", {}, ui.state.solutionSeen ? "Həllə baxmısınız — bir dəfə də köməksiz cəhd edin." : hintTotal() ? `İstifadə olunan ipucu: ${hintTotal()}.` : "İpucusuz — əla nəticə!"))));
         }
+        const score = scoreCard(ui);                                      // bal rejimi (ssenaridə `score` varsa)
+        if (score) body.append(score);
         body.append(h("div", {class: "itl-side-foot"},
             h("button", {type: "button", class: "itl-btn is-ghost", onClick: () => showSolution(ui)}, glyph("eye", {size: 15}), ui.state.solutionSeen ? "Həlli yenidən aç" : "Həllə bax"),
             h("button", {type: "button", class: "itl-btn is-ghost", onClick: () => ui.showBrief()}, glyph("info", {size: 15}), sc.mode === "ticket" ? "Bilet mətni" : "Tapşırıq mətni")));
