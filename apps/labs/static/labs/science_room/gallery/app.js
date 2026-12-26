@@ -13,8 +13,11 @@ import {step} from "./layout.js";
 import {createLobby, createMenu, MEMORIAL} from "./lobby.js";
 import {creditOf, drawn, loadPhotos, photoOf, wikiUrl} from "./photos.js";
 import {themeOf} from "./themes.js";
+import {createSpin} from "./spin.js";
 import {createTimeline} from "./timeline.js";
+import {createTours} from "./tours.js";
 import {createTracks} from "./track.js";
+import {createVote} from "./vote.js";
 import {openWall} from "./wall.js";
 
 const STATUS = {pending: "Yoxlanılır", rejected: "Qəbul olunmayıb"};
@@ -80,7 +83,9 @@ export function mountGallery(ctx) {
         picture: thumb, imageUrl: (work, small) => imageUrl(work, small), duck: on => music.duck(on), changed: () => ctx.changed(),
         api: (url, {method, data} = {}) => ctx.api(url, method ? {method, data} : undefined),
     };
-    const find = createFind(host), features = [find, createCompare(host), createTimeline(host)];
+    const find = createFind(host), vote = createVote(host), tours = createTours(host);
+    const features = [find, createCompare(host), createTimeline(host), tours, vote, createSpin(host)];
+    main.append(tours.panel);
     features.forEach(f => { if (f.button instanceof Node) explore.add(f.button); });
     /** Əsərin kartındakı əlavə düymələr (modul bu əsərə aid deyilsə boş qaytarır). */
     const cardTools = work => features.flatMap(f => (typeof f.button === "function" ? f.button(work) || [] : f.cardButton?.(work) || []));
@@ -311,13 +316,18 @@ export function mountGallery(ctx) {
     main.addEventListener("wheel", e => { if (tour && !card.contains(e.target)) stopTour(); }, {capture: true, passive: true});
 
     // ── hərəkətlər ────────────────────────────────────────────────────────
+    const honor = el("div.gx-honor");
+    /** Keçən ayın seçilmiş işi: giriş zalında ayrıca çərçivədə. */
+    const honorOf = best => best.works.slice(0, 3).map(w => el("button.gx-honor-work", {onclick: () => openHall(w.hall, {focus: w.id})}, el("img", {src: imageUrl(w, true), alt: "", loading: "lazy"}),
+        el("span", {}, el("small", {}, `Ayın tələbə işi, ${best.label}`), el("strong", {}, w.title), el("span", {}, [w.author, w.hall_title].filter(Boolean).join(", ")))));
     /** Giriş zalı: bütün qapılar. Açıq zalın səhnəsi boşaldılır ki, arxada kart və yaddaş işləməsin. */
     function openLobby() {
         turnNo += 1; stopTour(); hide(); if (hunt.on) hunt.end();
         scene?.destroy(); scene = null; music.setPaused(true);
         if (heading) heading.textContent = `${MEMORIAL} və sərgi`;
         root.classList.add("in-lobby");
-        lobby.show({builtin: TABS.map(id => ({...BUILTIN[id].hall, works: BUILTIN[id].works.length, sample: BUILTIN[id].works[0]})), halls, canCreate, last: lastHall});
+        lobby.show({builtin: TABS.map(id => ({...BUILTIN[id].hall, works: BUILTIN[id].works.length, sample: BUILTIN[id].works[0]})), halls, canCreate, last: lastHall, honor});
+        vote.ready.then(() => { const best = vote.winner(); if (!dead && best && !honor.childElementCount) honor.append(...honorOf(best)); }).catch(() => {});
         lobby.node.focus({preventScroll: true}); ctx.announce("Giriş zalı. Qapını seçin.");
     }
     function createNew() {
@@ -375,12 +385,13 @@ export function mountGallery(ctx) {
         if (asked) { view = "walk"; mode.set("walk"); }
         try { await loadHalls(); } catch (err) { ctx.toast(err.message, {kind: "warn"}); }
         if (dead) return;
+        if (await tours.openLink()) return;
         if (asked && (BUILTIN[asked] || halls.some(h => h.id === asked))) await openHall(asked);
         else openLobby();
     })();
 
     return {
-        save: () => ({hunt: hunt.save(), find: find.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
+        save: () => ({hunt: hunt.save(), find: find.save(), tours: tours.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
         reset() { view = "walk"; mode.set("walk"); openLobby(); },
         onPause: paused => { if (paused) { stopTour(); guide.stop(); } music.setPaused(paused || lobby.open); },
         toggleSound: () => music.button.click(),       // sərgidə səsin tək düyməsi «Musiqi»dir

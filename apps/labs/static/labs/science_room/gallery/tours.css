@@ -1,0 +1,36 @@
+/* Müəllimin turu (tours.js): turlar pəncərəsi, turu qurmaq və dayanacaq paneli. */
+.gx-app .gx-sheet h4 { margin: 0; font-size: 1rem; }
+.gx-app :is(.gx-tours, .gx-stops) { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+.gx-tours li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding: .7rem .85rem; border: 1px solid var(--gx-line); border-radius: .7rem; }
+.gx-tours li > div:first-child { display: grid; flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.gx-tours-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.gx-stops li { display: grid; gap: .6rem; padding: .75rem .85rem; border: 1px solid var(--gx-line); border-radius: .7rem; background: var(--gx-soft); }
+.gx-stop-top { display: flex; align-items: start; justify-content: space-between; gap: .7rem; }
+.gx-stop-top > div:first-child { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.gx-stop-tools { display: flex; flex: none; gap: .35rem; }
+.gx-app .gx-stop-tools button.gx-round { font-size: 1.1rem; }
+.gx-app .gx-stop-tools button.gx-round:disabled { opacity: .4; cursor: default; }
+.gx-app .gx-sheet .gx-chips { margin-top: 0; }
+.gx-app button.gx-chip[aria-pressed="true"] { background: var(--gx-ink); border-color: var(--gx-ink); color: #fff; }
+.gx-pick { max-height: min(22rem, 45vh); }
+.gx-app .gx-pick button.gx-unit { display: grid; min-height: 2.75rem; padding-left: 2.2rem; position: relative; }
+.gx-app .gx-pick button.gx-unit::before { content: "" / ""; position: absolute; left: .6rem; top: .8rem; width: 1.1rem; height: 1.1rem; border: 2px solid #8d8371; border-radius: .3rem; background: #fff; font-size: .8rem; line-height: 1; text-align: center; }
+.gx-app .gx-pick button.gx-unit[aria-pressed="true"] { background: #f6e3db; }
+.gx-app .gx-pick button.gx-unit[aria-pressed="true"]::before { content: "✓" / ""; border-color: var(--gx-accent); background: var(--gx-accent); color: #fff; }
+
+/* ── dayanacaq paneli ── */
+.gx-walk { position: absolute; z-index: 2; left: 1rem; top: 1rem; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: .55rem; width: min(24rem, calc(100% - 2rem)); max-height: calc(100% - 7rem); padding: .85rem 1rem; border: 1px solid var(--gx-line); border-radius: .9rem; background: rgba(255, 253, 249, .97); box-shadow: 0 18px 36px -24px rgba(40, 25, 5, .7); }
+.gx-walk-top { display: flex; align-items: start; justify-content: space-between; gap: .6rem; }
+.gx-walk-top > div { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.gx-walk-top strong { font: 700 1.15rem/1.25 Georgia, "Times New Roman", serif; }
+.gx-app .gx-walk-top button.gx-x { flex: none; }
+.gx-walk-text { display: grid; align-content: start; gap: .5rem; overflow: auto; overscroll-behavior: contain; white-space: pre-line; overflow-wrap: anywhere; }
+.gx-walk-text .gx-ask { padding: .55rem .75rem; border-left: 3px solid var(--gx-accent); border-radius: 0 .5rem .5rem 0; background: var(--gx-soft); }
+.gx-walk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.gx-app .gx-walk-tools button.gx-btn { min-height: 2.75rem; }
+.gx-walk.is-small .gx-walk-text { display: none; }
+.gx-app.is-touring[data-view="list"] .gx-list { padding-top: 17rem; }
+@media (max-width: 760px) {
+    .gx-walk { left: .5rem; top: .5rem; width: calc(100% - 1rem); max-height: 50%; gap: .4rem; padding: .6rem .75rem; }
+    .gx-app .gx-walk-tools button.gx-btn { flex: 1; padding: .3rem .4rem; font-size: .82rem; white-space: nowrap; }
+}

@@ -53,6 +53,16 @@
 .gx-app button.gx-door.is-plaster { --leaf: #f3eee4; --trim: #4a443b; }
 .gx-lobby.is-leaving :is(.gx-door, .gx-portal):not(.is-opening) { opacity: .55; }
 
+/* ── ayın tələbə işi ── */
+.gx-honor { display: flex; flex-wrap: wrap; gap: 1rem; }
+.gx-honor:empty { display: none; }
+.gx-honor:not(:empty) { margin-bottom: 1.8rem; }
+.gx-app button.gx-honor-work { display: flex; align-items: center; gap: 1.1rem; max-width: 34rem; padding: .7rem 1.3rem .7rem .7rem; border: 1px solid #c79a45; border-radius: .5rem; background: var(--gx-paper); text-align: left; }
+.gx-app button.gx-honor-work:hover { border-color: var(--gx-ink); }
+.gx-honor-work img { width: 7rem; height: 7rem; border: .4rem solid #c79a45; object-fit: cover; }
+.gx-honor-work > span { display: grid; min-width: 0; }
+.gx-honor-work strong { font: 700 1.25rem/1.25 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+
 /* ── yığcam başlıq ── */
 .gx-app .gx-bar { flex-wrap: nowrap; padding: .4rem .7rem; }
 .gx-app button.gx-title { flex: 0 1 auto; padding-left: .5rem; }

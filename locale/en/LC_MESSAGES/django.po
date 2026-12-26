@@ -142508,3 +142508,71 @@ msgstr "Famous paintings"
 msgctxt "labs.science_room"
 msgid "Təbriz miniatürlərindən Van Qoq və Klimtə qədər otuz iki tablo. Yaxınlaşın, böyüdün, hər əsərin sirrini oxuyun."
 msgstr "Thirty-two paintings, from Tabriz miniatures to Van Gogh and Klimt. Step closer, zoom in and read the secret of each work."
+
+msgctxt "labs.science_room"
+msgid "Başqa istifadəçinin adından baxarkən səs vermək olmur."
+msgstr "You cannot vote while viewing as another user."
+
+msgctxt "labs.science_room"
+msgid "Yalnız tələbələr səs verə bilər."
+msgstr "Only students can vote."
+
+msgctxt "labs.science_room"
+msgid "Bu işə səs vermək olmur: yalnız divardakı tələbə işləri seçilir."
+msgstr "You cannot vote for this work: only student works on the wall can be chosen."
+
+msgctxt "labs.science_room"
+msgid "Öz işinizə səs vermək olmur."
+msgstr "You cannot vote for your own work."
+
+msgctxt "labs.science_room"
+msgid "Belə tur yoxdur və ya silinib."
+msgstr "This tour does not exist or has been deleted."
+
+msgctxt "labs.science_room"
+msgid "Tur hələ təsdiqlənməyib."
+msgstr "The tour has not been approved yet."
+
+msgctxt "labs.science_room"
+msgid "Tura 3–10 əsər seçin."
+msgstr "Choose 3–10 works for the tour."
+
+msgctxt "labs.science_room"
+msgid "Bir əsər turda iki dəfə ola bilməz."
+msgstr "A work cannot appear twice in a tour."
+
+msgctxt "labs.science_room"
+msgid "Turun adını yazın."
+msgstr "Enter the tour title."
+
+msgctxt "labs.science_room"
+msgid "Tur qurmaq icazəniz yoxdur."
+msgstr "You do not have permission to create tours."
+
+msgctxt "labs.science_room"
+msgid "Turu yalnız onu quran müəllim dəyişə bilər."
+msgstr "Only the teacher who created the tour can change it."
+
+msgctxt "labs.science_room"
+msgid "Çox tur qurmusunuz. Əvvəl lazım olmayanı silin."
+msgstr "You have created too many tours. Delete the ones you do not need first."
+
+msgctxt "labs.science_room"
+msgid "Xatirə zalının lövhəsinə sual yazılmır. Qeyd yaza bilərsiniz."
+msgstr "Questions cannot be added to a memorial hall panel. You can write a note."
+
+msgctxt "labs.science_room"
+msgid "Tura yalnız hamıya açıq zallardakı əsərləri əlavə etmək olar."
+msgstr "Only works in halls open to everyone can be added to a tour."
+
+msgctxt "labs.science_room"
+msgid "Sərgi turu təsdiq gözləyir"
+msgstr "An exhibition tour is awaiting approval"
+
+msgctxt "labs.science_room"
+msgid "Tur bu arada dəyişib. Yenidən açıb baxın."
+msgstr "The tour has changed in the meantime. Open it again and review it."
+
+msgctxt "labs.science_room"
+msgid "Sərgi turunuz təsdiqləndi"
+msgstr "Your exhibition tour has been approved"

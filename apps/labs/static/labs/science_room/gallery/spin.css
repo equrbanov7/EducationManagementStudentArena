@@ -1,0 +1,45 @@
+/* «3D bax» pəncərəsi (spin.js): tünd fon, ortada heykəl, altda idarə və mənbə. */
+.gx-spin { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #1d1a16; color: #f6f0e4; overflow: hidden; }
+.gx-spin[open] { display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+.gx-spin::backdrop { background: #1d1a16; }
+.gx-spin-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: .9rem 1.2rem .3rem; }
+.gx-spin-head h3 { font: 700 1.4rem/1.25 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+.gx-spin-head p { color: #cfc5b3; font-size: .86rem; }
+.gx-app .gx-spin button.gx-x { flex: none; width: 2.75rem; height: 2.75rem; color: var(--gx-ink); }
+.gx-spin-stage { position: relative; min-height: 0; background: radial-gradient(ellipse at 50% 42%, #5a5247 0, #322d26 48%, #1d1a16 82%); }
+.gx-spin-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.gx-spin-canvas.is-dragging { cursor: grabbing; }
+.gx-app .gx-spin-canvas:focus-visible { outline-offset: -4px; }
+.gx-spin-state { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .8rem; padding: 1rem; text-align: center; pointer-events: none; }
+.gx-spin-state button { pointer-events: auto; }
+.gx-app .gx-spin button.gx-btn, .gx-app .gx-spin button.gx-round { color: var(--gx-ink); }
+.gx-app .gx-spin button.gx-btn[aria-pressed="true"] { border-color: #e2b565; background: #f7e3bb; }
+.gx-app .gx-spin button.gx-btn[aria-pressed="true"]::before { content: "✓" / ""; margin-right: .4rem; }
+.gx-spin-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem 1.1rem; padding: .7rem 1rem .3rem; }
+.gx-spin-tools[inert] { opacity: .45; }
+.gx-spin-group { display: flex; align-items: center; gap: .5rem; }
+.gx-spin-zoom { min-width: 3.4rem; text-align: center; font-variant-numeric: tabular-nums; }
+.gx-spin-light { display: flex; align-items: center; gap: .6rem; margin: 0; font-weight: 400; font-size: .88rem; }
+.gx-spin-light input { width: 11rem; height: 2.5rem; accent-color: #e2b565; cursor: ew-resize; }
+.gx-app .gx-spin :is(button, input, canvas, a):focus-visible { outline-color: #8ec1ff; }
+.gx-spin-credit { max-width: 90ch; margin: 0 auto !important; padding: .3rem 1rem .8rem; color: #cfc5b3; font-size: .8rem; text-align: center; }
+.gx-spin-credit a { color: #f1d49a; text-decoration: underline; text-underline-offset: .15em; }
+@media (max-width: 760px) {
+    .gx-spin-head { padding: .7rem .9rem .2rem; }
+    .gx-spin-head h3 { font-size: 1.2rem; }
+    .gx-spin-tools { gap: .5rem .7rem; padding: .5rem .6rem .2rem; }
+    .gx-spin-light { flex: 1 1 100%; justify-content: center; }
+    .gx-spin-light input { flex: 1; width: auto; max-width: 15rem; }
+    .gx-spin-credit { font-size: .74rem; line-height: 1.4; }
+}
+/* Yan çevrilmiş telefon: idarə sağda, heykəl bütün hündürlüyü tutur. */
+@media (max-height: 520px) and (min-width: 600px) {
+    .gx-spin[open] { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 18rem; }
+    .gx-spin-head { grid-area: 1 / 2; padding: .5rem .8rem .2rem; }
+    .gx-spin-head p { display: none; }
+    .gx-spin-stage { grid-area: 1 / 1 / 4 / 2; }
+    .gx-spin-tools { grid-area: 2 / 2; gap: .4rem .6rem; padding: .2rem .6rem; }
+    .gx-spin-light { flex: 1 1 100%; justify-content: center; }
+    .gx-spin-light input { flex: 1; width: auto; min-width: 0; }
+    .gx-spin-credit { grid-area: 3 / 2; align-self: start; max-height: 100%; overflow: auto; padding: .3rem .8rem .5rem; font-size: .74rem; }
+}

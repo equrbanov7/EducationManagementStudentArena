@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import views
+from .views import exhibition_social as social_views
 
 app_name = "labs"
 
@@ -71,4 +72,13 @@ urlpatterns = [
     path("api/students/<int:course_id>/", views.api_get_students, name="api_get_students"),
     # WP9a (2026-10-10): `submissions/<pk>/answers/` JSON-u silindi — qiymət səhifəsi cavabları
     # server tərəfdə render edir.
+    # ═══════════════════════════════════════════════════════════════════
+    # Virtual sərgi: «Ayın tələbə işi» və müəllim turları (2026-12-26)
+    # ═══════════════════════════════════════════════════════════════════
+    path("exhibitions/vote/", social_views.exhibition_vote, name="exhibition_vote"),
+    path("exhibitions/vote/<uuid:pk>/", social_views.exhibition_vote_hall, name="exhibition_vote_hall"),
+    path("exhibitions/tours/", social_views.exhibition_tours, name="exhibition_tours"),
+    path("exhibitions/tours/<uuid:pk>/", social_views.exhibition_tour, name="exhibition_tour"),
+    path("exhibitions/tours/<uuid:pk>/approve/", social_views.exhibition_tour_approve, name="exhibition_tour_approve"),
+    path("exhibitions/tours/<uuid:pk>/delete/", social_views.exhibition_tour_delete, name="exhibition_tour_delete"),
 ]

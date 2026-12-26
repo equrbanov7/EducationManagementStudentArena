@@ -142730,3 +142730,71 @@ msgstr "Знаменитые картины"
 msgctxt "labs.science_room"
 msgid "Təbriz miniatürlərindən Van Qoq və Klimtə qədər otuz iki tablo. Yaxınlaşın, böyüdün, hər əsərin sirrini oxuyun."
 msgstr "Тридцать две картины: от тебризских миниатюр до Ван Гога и Климта. Подойдите ближе, увеличьте и прочитайте секрет каждой работы."
+
+msgctxt "labs.science_room"
+msgid "Başqa istifadəçinin adından baxarkən səs vermək olmur."
+msgstr "Нельзя голосовать, просматривая систему от имени другого пользователя."
+
+msgctxt "labs.science_room"
+msgid "Yalnız tələbələr səs verə bilər."
+msgstr "Голосовать могут только студенты."
+
+msgctxt "labs.science_room"
+msgid "Bu işə səs vermək olmur: yalnız divardakı tələbə işləri seçilir."
+msgstr "За эту работу голосовать нельзя: можно выбрать только студенческие работы на стене."
+
+msgctxt "labs.science_room"
+msgid "Öz işinizə səs vermək olmur."
+msgstr "Нельзя голосовать за свою работу."
+
+msgctxt "labs.science_room"
+msgid "Belə tur yoxdur və ya silinib."
+msgstr "Такого тура нет или он удалён."
+
+msgctxt "labs.science_room"
+msgid "Tur hələ təsdiqlənməyib."
+msgstr "Тур ещё не утверждён."
+
+msgctxt "labs.science_room"
+msgid "Tura 3–10 əsər seçin."
+msgstr "Выберите для тура 3–10 работ."
+
+msgctxt "labs.science_room"
+msgid "Bir əsər turda iki dəfə ola bilməz."
+msgstr "Одна работа не может быть в туре дважды."
+
+msgctxt "labs.science_room"
+msgid "Turun adını yazın."
+msgstr "Введите название тура."
+
+msgctxt "labs.science_room"
+msgid "Tur qurmaq icazəniz yoxdur."
+msgstr "У вас нет прав на создание туров."
+
+msgctxt "labs.science_room"
+msgid "Turu yalnız onu quran müəllim dəyişə bilər."
+msgstr "Изменить тур может только создавший его преподаватель."
+
+msgctxt "labs.science_room"
+msgid "Çox tur qurmusunuz. Əvvəl lazım olmayanı silin."
+msgstr "Вы создали слишком много туров. Сначала удалите ненужные."
+
+msgctxt "labs.science_room"
+msgid "Xatirə zalının lövhəsinə sual yazılmır. Qeyd yaza bilərsiniz."
+msgstr "К стенду мемориального зала нельзя добавить вопрос. Вы можете написать заметку."
+
+msgctxt "labs.science_room"
+msgid "Tura yalnız hamıya açıq zallardakı əsərləri əlavə etmək olar."
+msgstr "В тур можно добавить только работы из залов, открытых для всех."
+
+msgctxt "labs.science_room"
+msgid "Sərgi turu təsdiq gözləyir"
+msgstr "Тур по выставке ожидает утверждения"
+
+msgctxt "labs.science_room"
+msgid "Tur bu arada dəyişib. Yenidən açıb baxın."
+msgstr "Тур за это время изменился. Откройте и просмотрите его заново."
+
+msgctxt "labs.science_room"
+msgid "Sərgi turunuz təsdiqləndi"
+msgstr "Ваш тур по выставке утверждён"

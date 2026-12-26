@@ -171,8 +171,8 @@ test("gizli buta: yol zala və günə bağlıdır, ipucu adı açıqlamır, az �
 test("qayda: istifadəçi mətni HTML kimi yazılmır, native select və xarici ünvan yoxdur", () => {
     for (const file of FILES) {
         const code = fs.readFileSync(path.join(DIR, file), "utf8");
-        // Şəkillərin mənbə keçidləri (photos.js) istisnadır: onlar yalnız keçiddir, şəkil öz serverimizdən gəlir.
-        const own = file === "photos.js" ? code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\/|https:\/\/wcu\.edu\.az\//g, "") : code.replaceAll("http://www.w3.org/2000/svg", "");   // SVG ad fəzası ünvan deyil, sorğu getmir
+        // Şəkillərin mənbə keçidləri (photos*.js, spin_data.js) istisnadır: onlar yalnız keçiddir, şəkil öz serverimizdən gəlir.
+        const own = /^(photos.*|spin_data)\.js$/.test(file) ? code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\/|https:\/\/wcu\.edu\.az\//g, "") : code.replaceAll("http://www.w3.org/2000/svg", "");   // SVG ad fəzası ünvan deyil, sorğu getmir
         assert.doesNotMatch(own, /innerHTML|insertAdjacentHTML|\beval\(|https?:\/\/|"select"/, file);
         assert.ok(code.split("\n").length <= 600, file);
     }
