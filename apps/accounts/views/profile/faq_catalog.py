@@ -11,6 +11,7 @@ from .faq_academic_access import academic_flags
 from .faq_extra import EXTRA
 from .faq_operational_access import REQUIRED_FLAGS
 from .faq_operations import EXTERNAL_ROUTES, OPERATIONS
+from .faq_signature import SECTIONS_WITHOUT_FILM, SIGNATURE_ROWS
 from .faq_tours import tour_rows
 from .faq_workload import GUIDE_ROWS
 
@@ -76,6 +77,11 @@ class Guide:
     @property
     def has_subtitles(self):
         return True
+
+    @property
+    def shows_film(self):
+        """Bölmənin öz filmi yoxdursa, başqa bölmədən götürülmüş film «Videoya bax» kimi göstərilmir."""
+        return bool(self.video) and self.section not in SECTIONS_WITHOUT_FILM
 
     @property
     def video_url(self):
@@ -541,7 +547,11 @@ _PRIORITY = (
     "recover",
 )
 _RANK = {key: index for index, key in enumerate(_PRIORITY)}
-_ROWS = (*CORE_GUIDES, *(Guide(*row) for row in (*OPERATIONS, *GUIDE_ROWS, *tour_rows())), *_SECTION_GUIDES)
+_ROWS = (
+    *CORE_GUIDES,
+    *(Guide(*row) for row in (*OPERATIONS, *GUIDE_ROWS, *SIGNATURE_ROWS, *tour_rows())),
+    *_SECTION_GUIDES,
+)
 # Seeking allows every alias to reach every chapter of the shared MP4.
 _RECORDING_FLAGS = {}
 for _guide in _ROWS:

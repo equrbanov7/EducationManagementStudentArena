@@ -419,7 +419,7 @@ class AccountingSectionTest(AccountingFixture, TestCase):
     def test_accountant_with_only_two_keys_renders_section_and_export(self):
         role = self.org.roles.get(name="accountant")
         self.assertEqual(
-            set(role.permissions) - {"application.create"},
+            set(role.permissions) - {"application.create", "esd.create"},
             {"accounting.view", "retake.payment_verify", "accounting.manage_fees"},
         )
         Role.objects.filter(pk=role.pk).update(permissions=["accounting.view", "retake.payment_verify"])

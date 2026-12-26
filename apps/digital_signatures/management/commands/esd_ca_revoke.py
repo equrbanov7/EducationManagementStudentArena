@@ -1,6 +1,7 @@
 """Sertifikatı seriya nömrəsinə görə ləğv edir (birdəfəlik, səbəb məcburi) və yeni ləğv siyahısı buraxır."""
 
-from ...services import authority
+from ...models import CertificateKind
+from ...services import authority, notify
 from ._base import SignatureCentreCommand
 
 
@@ -16,4 +17,6 @@ class Command(SignatureCentreCommand):
         row = authority.revoke_certificate(
             organization=organization, serial=options["serial"], reason=options["reason"]
         )
+        if row.kind == CertificateKind.PERSON:
+            notify.signature_revoked(row)
         self.ok(f"Ləğv edildi: {row.serial}")

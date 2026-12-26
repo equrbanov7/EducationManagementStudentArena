@@ -247,7 +247,7 @@ CELERY_BEAT_SCHEDULE = {
         "task": "hr_contracts.send_contract_reminders",
         "schedule": crontab(hour=8, minute=30),
     },
-    # Elektron sənəd dövriyyəsi və imza mərkəzi (2026-12-26). İmza mərkəzi qurulmayıbsa üçü də heç nə etmir.
+    # Elektron sənəd dövriyyəsi və imza mərkəzi (2026-12-26). İmza mərkəzi qurulmayıbsa heç biri heç nə etmir.
     # Günlük həş gün bitən kimi yazılır: növbəti gecəlik baza nüsxəsinə, onunla da serverdən kənar nüsxəyə düşür.
     "esd-store-daily-digest": {
         "task": "esd.store_daily_digest",
@@ -261,5 +261,9 @@ CELERY_BEAT_SCHEDULE = {
     "digital-signatures-remind-seal-expiry": {
         "task": "digital_signatures.remind_seal_expiry",
         "schedule": crontab(hour=8, minute=40),
+    },
+    "digital-signatures-remind-personal-expiry": {
+        "task": "digital_signatures.remind_personal_expiry",
+        "schedule": crontab(hour=8, minute=45),
     },
 }

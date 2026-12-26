@@ -13,7 +13,7 @@
 
     {% if 'faq' in allowed_sections %}
     <a class="ems-btn ems-btn--sm" data-cabinet-section-steps data-force-navigation="true" href="{% url 'accounts:profile' %}?section=faq&amp;faq_topic={{ active_section|default:'dashboard'|urlencode }}#faq-results" {% if active_section == 'faq' %}hidden{% endif %}>{% translate "Addım-addım izah" %}</a>
-    <a class="ems-btn ems-btn--sm" data-cabinet-section-help data-pattern="{% url 'accounts:faq_section_help' section='SECTIONKEY' %}" href="{% url 'accounts:faq_section_help' section=active_section|default:'dashboard' %}{% if active_section == 'system-settings' and request.GET.ss_group %}?ss_group={{ request.GET.ss_group|urlencode }}{% endif %}" {% if active_section == 'faq' %}hidden{% endif %}>{% translate "Bölmənin videosu" %}</a>
+    <a class="ems-btn ems-btn--sm" data-cabinet-section-help data-no-film="{{ sections_without_film|join:' ' }}" data-pattern="{% url 'accounts:faq_section_help' section='SECTIONKEY' %}" href="{% url 'accounts:faq_section_help' section=active_section|default:'dashboard' %}{% if active_section == 'system-settings' and request.GET.ss_group %}?ss_group={{ request.GET.ss_group|urlencode }}{% endif %}" {% if active_section == 'faq' or active_section in sections_without_film %}hidden{% endif %}>{% translate "Bölmənin videosu" %}</a>
     {% endif %}
 
     {# "View as" seçim paneli — yalnız səlahiyyətli rollar üçün #}

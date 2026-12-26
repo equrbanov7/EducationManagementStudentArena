@@ -24,7 +24,7 @@ from ..models import (
     RevocationType,
     SigningCertificate,
 )
-from . import access, authority, browser_keys
+from . import access, authority, browser_keys, notify
 from .enrolment import audit
 from .errors import AuthorityError, PersonalSignatureError
 from .tenant import organization_context
@@ -107,6 +107,7 @@ def confirm_identity_document(*, organization, request_id, actor, code, request=
         row.id_checked_at = timezone.now()
         row.save(update_fields=["status", "id_checked_by", "id_checked_by_name", "id_checked_at"])
         audit(AuditAction.UPDATE, row, user=actor, request=request, reason="Şəxsiyyət vəsiqəsi üzbəüz yoxlanıldı.")
+        notify.identity_checked(row)
     return row
 
 
@@ -154,6 +155,7 @@ def approve_and_issue(*, organization, request_id, actor, code, request=None) ->
             reason="Vəzifə təsdiqləndi, sertifikat verildi.",
             values={"serial": certificate.serial},
         )
+        notify.signature_issued(row)
     return row
 
 
@@ -205,6 +207,7 @@ def refuse_request(*, organization, request_id, actor, reason, request=None) -> 
             ]
         )
         audit(AuditAction.UPDATE, row, user=actor, request=request, reason=text)
+        notify.request_refused(row)
     return row
 
 
@@ -232,7 +235,7 @@ def revoke_person_certificate(
         if serial is None:
             raise PersonalSignatureError("not_found", pgettext("esign.error", "Sertifikat tapılmadı."))
         try:
-            return authority.revoke_certificate(
+            row = authority.revoke_certificate(
                 organization=organization,
                 serial=serial,
                 reason=text,
@@ -244,6 +247,8 @@ def revoke_person_certificate(
             )
         except AuthorityError as exc:
             raise PersonalSignatureError("conflict.status", str(exc)) from exc
+        notify.signature_revoked(row)
+    return row
 
 
 __all__ = [

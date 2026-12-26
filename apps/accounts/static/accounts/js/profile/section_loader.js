@@ -492,14 +492,14 @@
                 var group = panel && panel.dataset.profileSectionSub;
                 if (group && group !== "overview") url.searchParams.set("ss_group", group);
             }
-            help.hidden = section === "faq";
+            help.hidden = section === "faq" || (help.dataset.noFilm || "").split(" ").indexOf(section) !== -1;
             help.href = url.href;
             var steps = document.querySelector("[data-cabinet-section-steps]");
             if (steps) {
                 var topic = new URL(steps.href);
                 topic.searchParams.set("faq_topic", section);
                 steps.href = topic.href;
-                steps.hidden = help.hidden;
+                steps.hidden = section === "faq";
             }
         }
 
