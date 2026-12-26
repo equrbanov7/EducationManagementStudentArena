@@ -166,7 +166,12 @@ class SectionFragmentLeanContextTests(_FragmentMixin, TestCase):
                     self._get(client, section, "")
                 # Cold fərqi yalnız middleware-in keşlənmiş üzvlük bloku ola bilər (bypass_rls
                 # 3 ifadə + Membership); badge dəsti hesablansaydı ~17 sorğu əlavə olunardı.
-                extra = len(cold.captured_queries) - len(warm.captured_queries)
+                # Yolkanın səhnəsi (oyuncaqlar + ulduz) TƏŞKİLAT üzrə ortaq keşdir (2 dəq., istifadəçidən asılı deyil) —
+                # ayrıca və öz həddi ilə sayılır ki, badge dəstinin 4-lük həddi boşalmasın.
+                tree = [sum('"labs_yolka' in q["sql"] for q in run.captured_queries) for run in (cold, warm)]
+                shared = tree[0] - tree[1]
+                self.assertLessEqual(shared, 2 if section == "dashboard" else 0)
+                extra = len(cold.captured_queries) - len(warm.captured_queries) - shared
                 self.assertLessEqual(extra, 4, f"{section}: cold keşdə +{extra} sorğu")
                 touched = [q["sql"] for q in cold.captured_queries if any(t in q["sql"] for t in shell_tables)]
                 self.assertEqual(touched, [])

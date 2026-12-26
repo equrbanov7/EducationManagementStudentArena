@@ -190,10 +190,7 @@
         });
 
         removeBtn.addEventListener("click", function () {
-            var ask = window.EMSConfirm
-                ? window.EMSConfirm.open({body: t.confirmRemove, danger: true})
-                : Promise.resolve(window.confirm(t.confirmRemove));
-            ask.then(function (ok) {
+            window.EMSConfirm.open({body: t.confirmRemove, danger: true}).then(function (ok) {
                 if (!ok) return;
                 send(root.dataset.removeUrl, {}, function () {
                     draft.x = draft.y = null;
