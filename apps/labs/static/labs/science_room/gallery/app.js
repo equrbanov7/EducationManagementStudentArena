@@ -9,6 +9,7 @@ import {createHunt} from "./hunt.js";
 import {step} from "./layout.js";
 import {creditOf, loadPhotos, wikiUrl} from "./photos.js";
 import {createTracks} from "./track.js";
+import {openWall} from "./wall.js";
 
 const STATUS = {pending: "Yoxlanılır", rejected: "Qəbul olunmayıb"};
 /** Hazır zalların zolaqdakı sırası: hər biri bir toxunuşla açılır (siyahı pəncərəsi olmadan). */
@@ -29,6 +30,7 @@ export function mountGallery(ctx) {
     const plaqueBtn = el("button.gx-btn.is-primary", {onclick: () => extras.addPlaque(works), hidden: true}, "+ Yeni lövhə");
     const editBtn = el("button.gx-btn", {onclick: editHall, hidden: true, title: "Zalın adı, təsviri, görünüşü və musiqisi"}, "Zalı redaktə et");
     const musicBtn = el("button.gx-btn", {onclick: editMusic, hidden: true}, "Zalın musiqisi");
+    const wallBtn = el("button.gx-btn.is-primary.gx-wall-open", {onclick: () => { stopTour(); openWall(root); }, hidden: true, title: "Vətən müharibəsi şəhidlərinin siyahısı: şəkil və axtarış"}, "Xatirə divarı");
     const checkBtn = el("button.gx-btn", {onclick: () => nextPending(), hidden: true}, "Yoxla");
     const linkBtn = el("button.gx-btn", {onclick: shareHall}, "Keçid");
     const copyBtn = el("button.gx-btn", {onclick: copyHall, hidden: true, title: "Redaktə olunan nüsxə yaradır: mətn, video və lövhə dəyişmək olur"}, "Öz zalım kimi köçür");
@@ -43,7 +45,7 @@ export function mountGallery(ctx) {
     const openBtn = el("button.gx-btn.is-primary", {onclick: approveHall, hidden: true}, "Zalı təsdiqlə");
     const toolsBtn = el("button.gx-btn.gx-tools-toggle", {"aria-expanded": "false", onclick: () => toolsBtn.setAttribute("aria-expanded", String(root.classList.toggle("show-tools")))}, "Seçimlər");
     const music = createAmbience({el, calm, sound: ctx.sound, track: createTracks()});     // fon musiqisi: yalnız düymə basılandan sonra səslənir
-    const bar = el("header.gx-bar", {}, hallBtn, toolsBtn, mode.node, el("span.gx-gap"), music.button, huntBtn, moreBtn, linkBtn, copyBtn, checkBtn, editBtn, musicBtn, addBtn, plaqueBtn, queueBtn, openBtn);
+    const bar = el("header.gx-bar", {}, hallBtn, toolsBtn, mode.node, el("span.gx-gap"), wallBtn, music.button, huntBtn, moreBtn, linkBtn, copyBtn, checkBtn, editBtn, musicBtn, addBtn, plaqueBtn, queueBtn, openBtn);
     const tabs = TABS.map(id => el("button.gx-tab", {onclick: () => { if (hall.id !== id) openHall(id); }}, BUILTIN[id].hall.title));
     bar.append(el("nav.gx-tabs", {"aria-label": "Sərgi zalları"}, ...tabs, el("button.gx-tab", {onclick: openHalls}, "Bütün zallar")));
     const stage = el("div.gx-stage"), tip = el("span.gx-tip", {hidden: true, "aria-hidden": "true"}, "Yaxından bax");
@@ -130,7 +132,7 @@ export function mountGallery(ctx) {
         under.textContent = [hall.unit_name, `${works.length} ${hall.solemn ? "lövhə" : "əsər"}`, hall.is_open ? (hall.is_approved === false ? "təsdiq gözləyir" : "") : "bağlı zal", waiting ? `${waiting} yoxlanılmalı` : ""].filter(Boolean).join(" · ");
         addBtn.hidden = !canSubmit; plaqueBtn.hidden = !extras.canPlaque; openBtn.hidden = !(managed && hall.can_approve && hall.is_open && !hall.is_approved); moreBtn.hidden = !extras.hallButton; moreBtn.textContent = extras.hallButton; queueBtn.hidden = !extras.waitingButton; queueBtn.textContent = extras.waitingButton;
         addBtn.textContent = managed ? "+ Əsər əlavə et" : "+ Əsər göndər";
-        checkBtn.hidden = !waiting; checkBtn.textContent = `Yoxla (${waiting})`; editBtn.hidden = !managed; musicBtn.hidden = !(hall.builtin && canMusic); copyBtn.hidden = !(hall.builtin && canCreate);
+        checkBtn.hidden = !waiting; checkBtn.textContent = `Yoxla (${waiting})`; editBtn.hidden = !managed; musicBtn.hidden = !(hall.builtin && canMusic); copyBtn.hidden = !(hall.builtin && canCreate); wallBtn.hidden = hall.id !== "heroes";
         root.dataset.theme = hall.theme; music.setHall(musicOf(hall) ? {...hall, music: {...musicOf(hall), url: musicUrl(hall)}} : hall); huntBtn.hidden = !!hall.solemn || !hunt.ready();
         hide();
         scene?.destroy(); scene = null;

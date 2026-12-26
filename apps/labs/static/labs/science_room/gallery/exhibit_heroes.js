@@ -9,7 +9,7 @@ const STONE = ["#17191d", "#f3eee2", "#c9a24b"];
 const MQ = "Azərbaycanın Milli Qəhrəmanı";
 
 /** Qərənfil: xatirə simvolu. */
-function carnation(g, x, y, k) {
+export function carnation(g, x, y, k) {
     g.save(); g.translate(x, y); g.scale(k, k); g.lineCap = "round";
     g.strokeStyle = "#3f7a4d"; g.lineWidth = 11; g.beginPath(); g.moveTo(0, 60); g.quadraticCurveTo(26, 230, -14, 420); g.stroke();
     g.lineWidth = 8; for (const [s, at] of [[-1, 215], [1, 285]]) { g.beginPath(); g.moveTo(8, at); g.quadraticCurveTo(s * 58, at - 30, s * 104, at - 104); g.stroke(); }
