@@ -26,7 +26,7 @@ MAX_IDEMPOTENCY_KEY = 80
 PAGE_SIZE = 25
 
 PDF_MAGIC = b"%PDF-"
-MAIN_FILE_EXTENSIONS = frozenset({".pdf", ".doc", ".docx", ".odt", ".rtf"})
+MAIN_FILE_EXTENSIONS = frozenset({".pdf", ".doc", ".docx"})
 ATTACHMENT_EXTENSIONS = frozenset(
     {
         ".pdf",
@@ -98,6 +98,7 @@ class StepStatus(models.TextChoices):
 
 class EventKind(models.TextChoices):
     CREATED = "created", pgettext_lazy("esd.event", "Qaralama yaradıldı")
+    UPDATED = "updated", pgettext_lazy("esd.event", "Rekvizitlər dəyişdirildi")
     VERSION_ADDED = "version_added", pgettext_lazy("esd.event", "Yeni versiya əlavə olundu")
     ATTACHMENT_ADDED = "attachment_added", pgettext_lazy("esd.event", "Qoşma əlavə olundu")
     ATTACHMENT_REMOVED = "attachment_removed", pgettext_lazy("esd.event", "Qoşma çıxarıldı")

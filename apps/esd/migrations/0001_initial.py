@@ -344,6 +344,7 @@ class Migration(migrations.Migration):
                     models.CharField(
                         choices=[
                             ("created", "Qaralama yaradıldı"),
+                            ("updated", "Rekvizitlər dəyişdirildi"),
                             ("version_added", "Yeni versiya əlavə olundu"),
                             ("attachment_added", "Qoşma əlavə olundu"),
                             ("attachment_removed", "Qoşma çıxarıldı"),
