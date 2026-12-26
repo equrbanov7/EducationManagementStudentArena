@@ -2,7 +2,8 @@
 
 * Parol koddan ƏVVƏL yoxlanılır — səhv parol birdəfəlik kodu «yandırmır».
 * Təsdiqlənmiş cihazı olan hesab heç vaxt yalnız parolla keçmir.
-* Uğursuz cəhdlər öz vedrəsində sayılır (giriş sayğaclarına toxunmur) və auditə düşür.
+* Cəhd parol yoxlanılmazdan ƏVVƏL atomik sayılır, uğurda sayğac silinir: eyni anda göndərilən cəhdlər də həddi keçə
+  bilmir. Vedrələr öz adındadır (giriş sayğaclarına toxunmur), hədlər ``accounts`` ilə eyni ayarlardandır.
 """
 
 from __future__ import annotations
@@ -10,23 +11,19 @@ from __future__ import annotations
 import datetime
 from dataclasses import dataclass
 
+from django.conf import settings
 from django.utils import timezone
 from django.utils.translation import pgettext
 
-from apps.accounts.public import (
-    check_device_code,
-    clear_reauth_failures,
-    confirmed_device,
-    reauth_rate_limited,
-    record_reauth_failure,
-)
+from apps.accounts.public import check_device_code, confirmed_device
 from core.audit import log_action
 from core.constants import AuditAction
+from core.rate_limit import clear_rate_limit, record_rate_limit_hit
+from core.utils import get_client_ip
 
 from ..errors import EsdError
 
 PROOF_LIFETIME = datetime.timedelta(minutes=2)
-_SCOPES = {"scope": "esd_sign_reauth", "user_scope": "esd_sign_reauth_user"}
 
 
 @dataclass(frozen=True)
@@ -47,8 +44,22 @@ class ReauthProof:
         )
 
 
+def _buckets(request, user) -> tuple:
+    """``(vedrə, hədd, açar)`` — şəxs + ünvan və yalnız şəxs üzrə."""
+    person, address = str(user.pk), get_client_ip(request) or "unknown"
+    return (
+        ("esd_sign_reauth", getattr(settings, "OTP_VERIFY_RATE_LIMIT", "") or "5/10m", (person, address)),
+        ("esd_sign_reauth_user", getattr(settings, "TOTP_USER_RATE_LIMIT", "") or "15/1h", (person,)),
+    )
+
+
+def _reserve_attempt(request, user) -> bool:
+    """Cəhdi hər iki vedrədə sayır (``cache.incr`` — atomik); ``False`` — hədd dolub, parol yoxlanılmır."""
+    return not any(record_rate_limit_hit(scope, rate, *parts)[0] for scope, rate, parts in _buckets(request, user))
+
+
 def confirm_identity(request, *, user, step, password: str, code: str) -> ReauthProof:
-    if reauth_rate_limited(request, user, **_SCOPES):
+    if not _reserve_attempt(request, user):
         _audit(request, user, step, "rate_limited")
         raise EsdError(
             "limit.reauth", pgettext("esd.error", "Çox sayda uğursuz cəhd oldu. Bir az sonra yenidən yoxlayın.")
@@ -62,12 +73,12 @@ def confirm_identity(request, *, user, step, password: str, code: str) -> Reauth
                 request, user, step, "bad_code", pgettext("esd.error", "Authenticator kodu yanlışdır və ya köhnəlib.")
             )
         method = "password+totp"
-    clear_reauth_failures(request, user, **_SCOPES)
+    for scope, _rate, parts in _buckets(request, user):
+        clear_rate_limit(scope, *parts)
     return ReauthProof(str(user.pk), str(step.pk), method, timezone.now())
 
 
 def _fail(request, user, step, reason, message):
-    record_reauth_failure(request, user, **_SCOPES)
     _audit(request, user, step, reason)
     raise EsdError("permission.reauth", message)
 
