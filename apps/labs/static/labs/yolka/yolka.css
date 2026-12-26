@@ -22,3 +22,5 @@
 @media (prefers-reduced-motion: reduce) {
     .yk-light, .yk-art-star.is-lit .yk-art-star-glow { animation: none; }
 }
+/* Ana səhifə blokunun üslubu yüklənməsə belə (home.css), yolka bütün ekranı tutmasın. */
+[data-teaser-tree] > .yk-art { max-width: 160px; max-height: 160px; }

@@ -49,6 +49,18 @@ class InlineAssetScannerTest(SimpleTestCase):
         findings = checker.scan()
         self.assertEqual(findings, {}, "Inline CSS/JS tapıldı — xarici static fayla çıxarın.")
 
+    def test_no_static_file_is_named_like_an_advert(self):
+        """2026-12-26: reklam bloklayıcı ``teaser.css`` / ``teaser.js``-i kəsirdi — ana səhifədə yolka nəhəng görünürdü."""
+        root = Path(settings.BASE_DIR)
+        advert = re.compile(r"^(teaser|ads?|advert\w*|banner|sponsor\w*|promo)([._-]|$)", re.I)
+        found = [
+            str(path.relative_to(root))
+            for base in (root / "static", *root.glob("apps/*/static"))
+            for path in base.rglob("*")
+            if path.suffix in (".css", ".js") and advert.match(path.name)
+        ]
+        self.assertEqual(found, [], "Fayla başqa ad verin — reklam bloklayıcılar bu adları kəsir.")
+
     def test_main_exit_code(self):
         self.assertEqual(checker.main(["--quiet"]), 0)
 

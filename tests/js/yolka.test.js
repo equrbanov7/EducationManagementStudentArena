@@ -15,7 +15,7 @@ const read = file => fs.readFileSync(path.join(ROOT, file), "utf8");
 const INIT = read("static/js/ems_ajax_init.js");
 const DRAW = read("apps/labs/static/labs/yolka/draw.js");
 const PAGE = read("apps/labs/static/labs/yolka/page.js");
-const TEASER = read("apps/labs/static/labs/yolka/teaser.js");
+const TEASER = read("apps/labs/static/labs/yolka/home.js");
 // apps/labs/yolka/rules.py ilə eyni: LAYERS və kənar boşluqları (rules.geometry()).
 const SPRITES = read("apps/labs/static/labs/yolka/sprites.js");
 const VIEW = read("apps/labs/static/labs/yolka/view3d.js");
