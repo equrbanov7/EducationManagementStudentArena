@@ -115,6 +115,7 @@ _TOTALS: dict[str, dict[str, int]] = {
         "design_chart": 6,
         "design_repeat": 6,
         "design_fix": 6,
+        "design_sculpt": 6,
     },
     "ecology": {"eco_plume": 6, "eco_river": 6, "eco_climate": 6},
     "robotics": {"rob_rlc": 6, "rob_arm": 6, "rob_micro": 6},

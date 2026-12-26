@@ -144377,3 +144377,11 @@ msgstr "Schriftwerkstatt"
 msgctxt "labs.science_room"
 msgid "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın."
 msgstr "Gleichen Sie Buchstabenabstände nach Augenmaß aus, machen Sie einen Textblock lesbar, ordnen Sie einen unübersichtlichen Aushang und setzen Sie die Buchstaben ə, ğ, ı, İ richtig."
+
+msgctxt "labs.science_room"
+msgid "Heykəl düzəltmə"
+msgstr "Bildhauerei"
+
+msgctxt "labs.science_room"
+msgid "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."
+msgstr "Bearbeiten Sie einen Tonkern, formen Sie ihn auf der Töpferscheibe, wählen Sie Material und Licht und messen Sie Masse und Standfestigkeit der Skulptur."

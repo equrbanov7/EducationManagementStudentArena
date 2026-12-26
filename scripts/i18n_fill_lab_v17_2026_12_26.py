@@ -115,6 +115,13 @@ CONTEXTS = {
             "Motifleri karoya yerleştirin, kenardan taşanı öbür tarafta sürdürün, ruloyu az fireyle kesip deseni perdede ve duvarda görün.",
             "Ordnen Sie Motive auf einer Kachel an, setzen Sie über den Rand ragende auf der anderen Seite fort, schneiden Sie die Rolle mit wenig Verschnitt zu und sehen Sie das Muster an Vorhang und Wand.",
         ),
+        "Heykəl düzəltmə": ("Sculpting", "Лепка скульптуры", "Heykel yapımı", "Bildhauerei"),
+        "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün.": (
+            "Carve and build up a clay core, shape it on the potter's wheel, choose the material and light, and measure the sculpture's mass and stability.",
+            "Срезайте и наращивайте глиняную заготовку, формуйте её на гончарном круге, выбирайте материал и свет, измеряйте массу и устойчивость скульптуры.",
+            "Kil çekirdeği yontun, ekleyin, çömlekçi çarkında döndürün; malzeme ve ışık seçin, heykelin kütlesini ve dengesini ölçün.",
+            "Bearbeiten Sie einen Tonkern, formen Sie ihn auf der Töpferscheibe, wählen Sie Material und Licht und messen Sie Masse und Standfestigkeit der Skulptur.",
+        ),
         "Şrift emalatxanası": ("Type workshop", "Шрифтовая мастерская", "Yazı tipi atölyesi", "Schriftwerkstatt"),
         "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın.": (
             "Even out letter spacing by eye, make a text block readable, tidy up a jumbled notice and set the letters ə, ğ, ı, İ correctly.",

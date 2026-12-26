@@ -117,6 +117,7 @@ SCIENCE_EXPERIMENTS = (
     "design_chart",
     "design_repeat",
     "design_fix",
+    "design_sculpt",
     "eco_plume",
     "eco_river",
     "eco_climate",

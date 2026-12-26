@@ -142484,3 +142484,11 @@ msgstr "Type workshop"
 msgctxt "labs.science_room"
 msgid "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın."
 msgstr "Even out letter spacing by eye, make a text block readable, tidy up a jumbled notice and set the letters ə, ğ, ı, İ correctly."
+
+msgctxt "labs.science_room"
+msgid "Heykəl düzəltmə"
+msgstr "Sculpting"
+
+msgctxt "labs.science_room"
+msgid "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."
+msgstr "Carve and build up a clay core, shape it on the potter's wheel, choose the material and light, and measure the sculpture's mass and stability."

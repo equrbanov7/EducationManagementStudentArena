@@ -141597,3 +141597,11 @@ msgstr "Şrift emalatxanası"
 msgctxt "labs.science_room"
 msgid "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın."
 msgstr "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın."
+
+msgctxt "labs.science_room"
+msgid "Heykəl düzəltmə"
+msgstr "Heykəl düzəltmə"
+
+msgctxt "labs.science_room"
+msgid "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."
+msgstr "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."

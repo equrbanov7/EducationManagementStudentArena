@@ -142706,3 +142706,11 @@ msgstr "Шрифтовая мастерская"
 msgctxt "labs.science_room"
 msgid "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın."
 msgstr "Выровняйте на глаз расстояния между буквами, сделайте текстовый блок удобочитаемым, приведите в порядок запутанное объявление и правильно наберите буквы ə, ğ, ı, İ."
+
+msgctxt "labs.science_room"
+msgid "Heykəl düzəltmə"
+msgstr "Лепка скульптуры"
+
+msgctxt "labs.science_room"
+msgid "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."
+msgstr "Срезайте и наращивайте глиняную заготовку, формуйте её на гончарном круге, выбирайте материал и свет, измеряйте массу и устойчивость скульптуры."

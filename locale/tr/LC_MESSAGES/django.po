@@ -141496,3 +141496,11 @@ msgstr "Yazı tipi atölyesi"
 msgctxt "labs.science_room"
 msgid "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın."
 msgstr "Harf aralarını gözle eşitleyin, metin bloğunu okunaklı yapın, karışık duyuruyu düzenleyin, ə, ğ, ı, İ harflerini doğru dizin."
+
+msgctxt "labs.science_room"
+msgid "Heykəl düzəltmə"
+msgstr "Heykel yapımı"
+
+msgctxt "labs.science_room"
+msgid "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."
+msgstr "Kil çekirdeği yontun, ekleyin, çömlekçi çarkında döndürün; malzeme ve ışık seçin, heykelin kütlesini ve dengesini ölçün."

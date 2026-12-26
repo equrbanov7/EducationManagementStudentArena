@@ -226,4 +226,35 @@ QUESTIONS = (
             ),
         ),
     ),
+    *section(
+        "design",
+        "ds-",
+        (
+            (
+                "Heykəltəraşlıqda bütöv daşdan artıq hissəni götürməklə forma yaratmaq necə adlanır?",
+                ("Oyma", "Yapma", "Tökmə", "Döymə"),
+                "Oymada material yalnız azalır; yapmada isə gil və ya mum əlavə edilir.",
+            ),
+            (
+                "İtirilmiş mum üsulunda qəlib qızdırılanda nə baş verir?",
+                (
+                    "Mum əriyib axır və yerində boşluq qalır",
+                    "Mum bərkiyib heykəlin üst qatına çevrilir",
+                    "Bürünc mumla qarışıb ərinti əmələ gətirir",
+                    "Qəlib əriyib mumun içinə hopur",
+                ),
+                "Mumun yerində qalan boşluğa sonra ərimiş metal tökülür.",
+            ),
+            (
+                "Postament üstündə sərbəst duran heykəl nə vaxt aşmır?",
+                (
+                    "Kütlə mərkəzindən enən şaquli xətt dayaq sahəsinin içinə düşəndə",
+                    "Kütlə mərkəzi heykəlin ən yuxarı nöqtəsində olanda",
+                    "Heykəlin hündürlüyü enindən böyük olanda",
+                    "Heykəl yalnız metaldan hazırlananda",
+                ),
+                "Şaquli xətt dayaq sahəsindən kənara çıxanda ağırlıq qüvvəsi heykəli aşırır.",
+            ),
+        ),
+    ),
 )
