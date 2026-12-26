@@ -72,8 +72,8 @@ SIGNATURE_ROWS = (
             "«Gözləyənlər»də müraciəti açın. Birinci əməkdaş şəxsiyyət vəsiqəsinə üzbəüz baxır, işçinin öz "
             "ekranındakı müqayisə kodunu yazır və «Şəxsiyyəti yoxladım» düyməsini basır.",
             "Telefonla və ya mesajla deyilən kodu qəbul etməyin.",
-            "İkinci, başqa əməkdaş işçinin vəzifəsini yoxlayır, kodu özü də yazır və «İmzanı ver» düyməsini basır. "
-            "Heç kim öz müraciətini təsdiqləyə bilməz.",
+            "İkinci, başqa əməkdaş işçinin vəzifəsini yoxlayır, kodu özü də yazır və «Vəzifəni təsdiqlə və "
+            "imzanı ver» düyməsini basır. Heç kim öz müraciətini təsdiqləyə bilməz.",
             "Məlumat uyğun gəlmirsə, «İmtina et» seçib səbəbi yazın: işçi onu bildirişdə görəcək.",
         ),
         "elektron imza mərkəzi təsdiq müraciət müqayisə kodu imtina iki əməkdaş",
@@ -85,7 +85,7 @@ SIGNATURE_ROWS = (
         *_CENTRE,
         (
             "İşçinin özünün dayandırdığı imza «Dayandırılanlar»dadır, qalanları «Qüvvədə olanlar»dan tapın və "
-            "«İmzanı ləğv et» düyməsini basın.",
+            "«Ləğv et» düyməsini basın.",
             "İşdən ayrılma, vəzifə dəyişikliyi və unudulmuş parol adi ləğvdir: əvvəlki imzalar qüvvədə qalır.",
             "İmzanı başqası istifadə edə bilərdisə, bunu seçib şübhəli tarixi yazın: həmin tarixdən sonrakı "
             "imzalar etibarsız olur. Tarix yazılmasa, bu imza ilə imzalanmış bütün sənədlər etibarsız sayılır.",
