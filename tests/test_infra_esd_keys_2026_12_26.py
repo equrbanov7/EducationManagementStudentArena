@@ -156,3 +156,62 @@ def test_check_refuses_a_damaged_copy_without_echoing_it(tmp_path, content):
     result = _run("--check", target, "--only", "file")
     assert result.returncode == 1 and result.stderr.startswith("XƏTA")
     assert key not in result.stderr
+
+
+# ── Yüklənən fayl diskə açıq düşməsin (2026-12-27) ───────────────────────────
+
+
+def test_app_buffers_uploads_in_a_dedicated_tmpfs():
+    services = yaml.safe_load(_read("docker-compose.prod.yml"))["services"]
+    app = services["app"]
+    assert app["environment"]["TMPDIR"] == "${APP_UPLOAD_TMPDIR:-/upload-tmp}"
+    [mount] = app["tmpfs"]
+    assert mount.startswith("/upload-tmp:size=${APP_UPLOAD_TMPFS_SIZE:-2048m},")
+    assert "noexec" in mount and "mode=1777" in mount
+    assert app["deploy"]["resources"]["limits"]["memory"] == "${APP_MEM_LIMIT:-4096M}"
+    # Yükləmə yalnız app-a gəlir; başqa servisdə TMPDIR dəyişmir (OCR / ixrac faylları diskdə qalır).
+    assert [name for name, service in services.items() if "TMPDIR" in _environment(service)] == ["app"]
+
+
+def test_nginx_keeps_document_bodies_and_answers_off_the_disk():
+    text = _read("docker/nginx/nginx.conf")
+    block = text[text.index("location ^~ /sened-dovriyyesi/ {") :]
+    block = block[: block.index("\n    }")]
+    assert "client_body_temp_path    /var/cache/nginx/esd_body;" in block
+    assert "proxy_max_temp_file_size 0;" in block
+    from apps.esd.constants import MAX_ATTACHMENT_MB, MAX_MAIN_FILE_MB
+
+    limit = int(re.search(r"client_max_body_size\s+(\d+)m;", block).group(1))
+    assert limit > max(MAX_MAIN_FILE_MB, MAX_ATTACHMENT_MB)
+    default = text[text.index("    location / {") :]
+    for header in re.findall(r"proxy_set_header \S+\s+\S+;", block):
+        assert re.sub(r"\s+", " ", header) in re.sub(r"\s+", " ", default)
+    [mount] = yaml.safe_load(_read("docker-compose.prod.yml"))["services"]["nginx"]["tmpfs"]
+    assert mount.startswith("/var/cache/nginx/esd_body:size=512m,")
+
+
+@pytest.mark.parametrize(
+    ("env", "ok"),
+    [
+        ("", True),
+        ("APP_MEM_LIMIT=2048M\n", False),
+        ("APP_MEM_LIMIT=3G\nAPP_UPLOAD_TMPFS_SIZE=1024m\n", True),
+        ("APP_MEM_LIMIT=2048M\nAPP_UPLOAD_TMPDIR=/tmp\n", True),
+    ],
+)
+def test_deploy_refuses_a_memory_limit_without_room_for_uploads(tmp_path, env, ok):
+    script = _read("scripts/deploy/remote_deploy.sh")
+    functions = [
+        script[script.index(f"\n{name}() {{") : script.index("\n}\n", script.index(f"\n{name}() {{")) + 3]
+        for name in ("dotenv_value", "preflight_env_consistency", "_to_mb")
+    ]
+    base = "APP_DATABASE_USER=app\nEMS_DB_ROLE_ENFORCE=error\nALLOWED_HOSTS=localhost\n"
+    (tmp_path / ".env").write_text(base + env)
+    result = subprocess.run(
+        ["bash", "-c", "set -euo pipefail\n" + "".join(functions) + "\npreflight_env_consistency"],
+        capture_output=True,
+        text=True,
+        env={**os.environ, "APP_DIR": str(tmp_path)},
+    )
+    assert (result.returncode == 0) is ok, result.stderr
+    assert ok or "APP_MEM_LIMIT (2048M) must be at least" in result.stderr

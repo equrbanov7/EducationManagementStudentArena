@@ -609,11 +609,25 @@ preflight_env_consistency() {
     failures=$((failures + 1))
   fi
 
+  # Yükləmələrin RAM qovluğu (tmpfs) konteynerin yaddaş limitinə daxildir: limit kiçik qalsa böyük yükləmə
+  # app-ı OOM ilə öldürər. İşləyən prosesə əvvəlki kimi ən azı 2 GB qalmalıdır.
+  local upload_dir upload_size app_limit upload_mb app_mb
+  upload_dir="$(dotenv_value APP_UPLOAD_TMPDIR)"
+  if [ "${upload_dir:-/upload-tmp}" = "/upload-tmp" ]; then
+    upload_size="$(dotenv_value APP_UPLOAD_TMPFS_SIZE)"; upload_size="${upload_size:-2048m}"
+    app_limit="$(dotenv_value APP_MEM_LIMIT)"; app_limit="${app_limit:-4096M}"
+    upload_mb="$(_to_mb "$upload_size")"; app_mb="$(_to_mb "$app_limit")"
+    if [ -n "$upload_mb" ] && [ -n "$app_mb" ] && [ "$app_mb" -lt $((upload_mb + 2048)) ]; then
+      echo "ENV: APP_MEM_LIMIT (${app_limit}) must be at least APP_UPLOAD_TMPFS_SIZE (${upload_size}) + 2048M — uploads are buffered in RAM inside that limit. Raise APP_MEM_LIMIT or remove it from .env to use the default (deployment.md «Host sizing»)." >&2
+      failures=$((failures + 1))
+    fi
+  fi
+
   if [ "$failures" -gt 0 ]; then
     echo "Environment preflight FAILED (${failures} problem(s) in ${APP_DIR}/.env); nothing was built, migrated or restarted." >&2
     exit 1
   fi
-  echo "Environment preflight passed (DB role, PgBouncer cap, ALLOWED_HOSTS, Redis memory)."
+  echo "Environment preflight passed (DB role, PgBouncer cap, ALLOWED_HOSTS, Redis memory, upload memory)."
 }
 
 _to_mb() {
