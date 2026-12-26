@@ -141497,3 +141497,455 @@ msgstr "Musiqi faylını seçin."
 msgctxt "labs.science_room"
 msgid "Musiqinin adını yazın."
 msgstr "Musiqinin adını yazın."
+
+msgctxt "esd.confidentiality"
+msgid "Adi"
+msgstr "Adi"
+
+msgctxt "esd.confidentiality"
+msgid "Məxfi"
+msgstr "Məxfi"
+
+msgctxt "esd.confidentiality"
+msgid "Xidməti istifadə üçün"
+msgstr "Xidməti istifadə üçün"
+
+msgctxt "esd.direction"
+msgid "Daxil olan"
+msgstr "Daxil olan"
+
+msgctxt "esd.direction"
+msgid "Daxili"
+msgstr "Daxili"
+
+msgctxt "esd.direction"
+msgid "Çıxan"
+msgstr "Çıxan"
+
+msgctxt "esd.error"
+msgid "Addım tapılmadı."
+msgstr "Addım tapılmadı."
+
+msgctxt "esd.error"
+msgid "Aktiv təşkilat konteksti yoxdur."
+msgstr "Aktiv təşkilat konteksti yoxdur."
+
+msgctxt "esd.error"
+msgid "Authenticator kodu yanlışdır və ya köhnəlib."
+msgstr "Authenticator kodu yanlışdır və ya köhnəlib."
+
+msgctxt "esd.error"
+msgid "Başqasının adından baxış rejimində dəyişiklik mümkün deyil."
+msgstr "Başqasının adından baxış rejimində dəyişiklik mümkün deyil."
+
+msgctxt "esd.error"
+msgid "Bu addım artıq bağlanıb."
+msgstr "Bu addım artıq bağlanıb."
+
+msgctxt "esd.error"
+msgid "Bu addım başqa əməl tələb edir."
+msgstr "Bu addım başqa əməl tələb edir."
+
+msgctxt "esd.error"
+msgid "Bu addımda qaytarma və ya rədd mümkün deyil."
+msgstr "Bu addımda qaytarma və ya rədd mümkün deyil."
+
+msgctxt "esd.error"
+msgid "Bu addımın növbəsi hələ çatmayıb."
+msgstr "Bu addımın növbəsi hələ çatmayıb."
+
+msgctxt "esd.error"
+msgid "Bu sənəd növü üçün marşrutda imza addımı olmalıdır."
+msgstr "Bu sənəd növü üçün marşrutda imza addımı olmalıdır."
+
+msgctxt "esd.error"
+msgid "Bu əməl üçün səlahiyyətiniz yoxdur."
+msgstr "Bu əməl üçün səlahiyyətiniz yoxdur."
+
+msgctxt "esd.error"
+msgid "Eyni şəxs eyni addımda təkrarlanır."
+msgstr "Eyni şəxs eyni addımda təkrarlanır."
+
+msgctxt "esd.error"
+msgid "Fayl açılmadı: bütövlük yoxlaması uğursuzdur. RİM-ə bildirin."
+msgstr "Fayl açılmadı: bütövlük yoxlaması uğursuzdur. RİM-ə bildirin."
+
+msgctxt "esd.error"
+msgid "Fayl həqiqi PDF deyil."
+msgstr "Fayl həqiqi PDF deyil."
+
+msgctxt "esd.error"
+msgid "Fayl seçilməyib."
+msgstr "Fayl seçilməyib."
+
+msgctxt "esd.error"
+msgid "Giriş tələb olunur."
+msgstr "Giriş tələb olunur."
+
+msgctxt "esd.error"
+msgid "Marşrut addımı düzgün deyil."
+msgstr "Marşrut addımı düzgün deyil."
+
+msgctxt "esd.error"
+msgid "Marşrut hələ bitməyib."
+msgstr "Marşrut hələ bitməyib."
+
+msgctxt "esd.error"
+msgid "Marşruta yalnız universitetin aktiv əməkdaşı əlavə olunur."
+msgstr "Marşruta yalnız universitetin aktiv əməkdaşı əlavə olunur."
+
+msgctxt "esd.error"
+msgid "Marşrutda 1–{count} addım olmalıdır."
+msgstr "Marşrutda 1–{count} addım olmalıdır."
+
+msgctxt "esd.error"
+msgid "Marşrutda olan sənəd dəyişdirilə bilməz."
+msgstr "Marşrutda olan sənəd dəyişdirilə bilməz."
+
+msgctxt "esd.error"
+msgid "Marşrutda yalnız bir qeydiyyat addımı ola bilər."
+msgstr "Marşrutda yalnız bir qeydiyyat addımı ola bilər."
+
+msgctxt "esd.error"
+msgid "Mövzu 3–255 simvol olmalıdır."
+msgstr "Mövzu 3–255 simvol olmalıdır."
+
+msgctxt "esd.error"
+msgid "Mətn çox uzundur."
+msgstr "Mətn çox uzundur."
+
+msgctxt "esd.error"
+msgid "Məxfilik dərəcəsi düzgün deyil."
+msgstr "Məxfilik dərəcəsi düzgün deyil."
+
+msgctxt "esd.error"
+msgid "Naməlum qərar."
+msgstr "Naməlum qərar."
+
+msgctxt "esd.error"
+msgid "Naməlum sahə göndərilib."
+msgstr "Naməlum sahə göndərilib."
+
+msgctxt "esd.error"
+msgid "Parol yanlışdır."
+msgstr "Parol yanlışdır."
+
+msgctxt "esd.error"
+msgid "Qeydiyyat addımına təyin olunan şəxsin qeydiyyat icazəsi yoxdur."
+msgstr "Qeydiyyat addımına təyin olunan şəxsin qeydiyyat icazəsi yoxdur."
+
+msgctxt "esd.error"
+msgid "Qoşma tapılmadı."
+msgstr "Qoşma tapılmadı."
+
+msgctxt "esd.error"
+msgid "Qoşmaların sayı həddi keçir."
+msgstr "Qoşmaların sayı həddi keçir."
+
+msgctxt "esd.error"
+msgid "Razılaşdırma və imza qeydiyyatdan əvvəl olmalıdır."
+msgstr "Razılaşdırma və imza qeydiyyatdan əvvəl olmalıdır."
+
+msgctxt "esd.error"
+msgid "Sorğunun məzmunu oxunmur."
+msgstr "Sorğunun məzmunu oxunmur."
+
+msgctxt "esd.error"
+msgid "Səbəbi yazın (ən azı {count} simvol)."
+msgstr "Səbəbi yazın (ən azı {count} simvol)."
+
+msgctxt "esd.error"
+msgid "Sənəd artıq qeydiyyata alınıb."
+msgstr "Sənəd artıq qeydiyyata alınıb."
+
+msgctxt "esd.error"
+msgid "Sənəd növü tapılmadı."
+msgstr "Sənəd növü tapılmadı."
+
+msgctxt "esd.error"
+msgid "Sənəd tapılmadı."
+msgstr "Sənəd tapılmadı."
+
+msgctxt "esd.error"
+msgid "Sənədin hazırkı statusunda («{status}») bu əməl mümkün deyil."
+msgstr "Sənədin hazırkı statusunda («{status}») bu əməl mümkün deyil."
+
+msgctxt "esd.error"
+msgid "Sənədin istiqaməti düzgün deyil."
+msgstr "Sənədin istiqaməti düzgün deyil."
+
+msgctxt "esd.error"
+msgid "Sənədin versiyası dəyişib."
+msgstr "Sənədin versiyası dəyişib."
+
+msgctxt "esd.error"
+msgid "Tarix düzgün deyil."
+msgstr "Tarix düzgün deyil."
+
+msgctxt "esd.error"
+msgid "Çox sayda uğursuz cəhd oldu. Bir az sonra yenidən yoxlayın."
+msgstr "Çox sayda uğursuz cəhd oldu. Bir az sonra yenidən yoxlayın."
+
+msgctxt "esd.error"
+msgid "İcra addımı qeydiyyatdan sonra olmalıdır."
+msgstr "İcra addımı qeydiyyatdan sonra olmalıdır."
+
+msgctxt "esd.error"
+msgid "İmza üçün şəxsiyyətinizi yenidən təsdiqləyin."
+msgstr "İmza üçün şəxsiyyətinizi yenidən təsdiqləyin."
+
+msgctxt "esd.error"
+msgid "İmzaya gedən sənədin əsas faylı PDF olmalıdır."
+msgstr "İmzaya gedən sənədin əsas faylı PDF olmalıdır."
+
+msgctxt "esd.error"
+msgid "Əməlin təkrar açarı göndərilməyib."
+msgstr "Əməlin təkrar açarı göndərilməyib."
+
+msgctxt "esd.error"
+msgid "Əvvəlcə əsas faylı yükləyin."
+msgstr "Əvvəlcə əsas faylı yükləyin."
+
+msgctxt "esd.event"
+msgid "Addım növbəyə alındı"
+msgstr "Addım növbəyə alındı"
+
+msgctxt "esd.event"
+msgid "Bağlandı"
+msgstr "Bağlandı"
+
+msgctxt "esd.event"
+msgid "Düzəlişdən sonra yenidən göndərildi"
+msgstr "Düzəlişdən sonra yenidən göndərildi"
+
+msgctxt "esd.event"
+msgid "Düzəlişə qaytarıldı"
+msgstr "Düzəlişə qaytarıldı"
+
+msgctxt "esd.event"
+msgid "Ləğv edildi"
+msgstr "Ləğv edildi"
+
+msgctxt "esd.event"
+msgid "Marşrut quruldu"
+msgstr "Marşrut quruldu"
+
+msgctxt "esd.event"
+msgid "Marşruta göndərildi"
+msgstr "Marşruta göndərildi"
+
+msgctxt "esd.event"
+msgid "Qaralama yaradıldı"
+msgstr "Qaralama yaradıldı"
+
+msgctxt "esd.event"
+msgid "Qeydiyyata alındı"
+msgstr "Qeydiyyata alındı"
+
+msgctxt "esd.event"
+msgid "Qoşma çıxarıldı"
+msgstr "Qoşma çıxarıldı"
+
+msgctxt "esd.event"
+msgid "Qoşma əlavə olundu"
+msgstr "Qoşma əlavə olundu"
+
+msgctxt "esd.event"
+msgid "Razılaşdırıldı"
+msgstr "Razılaşdırıldı"
+
+msgctxt "esd.event"
+msgid "Rekvizitlər dəyişdirildi"
+msgstr "Rekvizitlər dəyişdirildi"
+
+msgctxt "esd.event"
+msgid "Rədd edildi"
+msgstr "Rədd edildi"
+
+msgctxt "esd.event"
+msgid "Tanış olundu"
+msgstr "Tanış olundu"
+
+msgctxt "esd.event"
+msgid "Yeni versiya əlavə olundu"
+msgstr "Yeni versiya əlavə olundu"
+
+msgctxt "esd.event"
+msgid "İcra olundu"
+msgstr "İcra olundu"
+
+msgctxt "esd.event"
+msgid "İmzalandı"
+msgstr "İmzalandı"
+
+msgctxt "esd.notification"
+msgid "Məxfi sənəd"
+msgstr "Məxfi sənəd"
+
+msgctxt "esd.notification"
+msgid "Sənəd sizin növbənizdədir: {action}"
+msgstr "Sənəd sizin növbənizdədir: {action}"
+
+msgctxt "esd.notification"
+msgid "Sənədinizin statusu: {status}"
+msgstr "Sənədinizin statusu: {status}"
+
+msgctxt "esd.status"
+msgid "Bağlanıb"
+msgstr "Bağlanıb"
+
+msgctxt "esd.status"
+msgid "Düzəlişə qaytarılıb"
+msgstr "Düzəlişə qaytarılıb"
+
+msgctxt "esd.status"
+msgid "Ləğv edilib"
+msgstr "Ləğv edilib"
+
+msgctxt "esd.status"
+msgid "Marşrutdadır"
+msgstr "Marşrutdadır"
+
+msgctxt "esd.status"
+msgid "Qaralama"
+msgstr "Qaralama"
+
+msgctxt "esd.status"
+msgid "Qeydiyyata alınıb"
+msgstr "Qeydiyyata alınıb"
+
+msgctxt "esd.status"
+msgid "Rədd edilib"
+msgstr "Rədd edilib"
+
+msgctxt "esd.status"
+msgid "İcradadır"
+msgstr "İcradadır"
+
+msgctxt "esd.status"
+msgid "İmzalanıb"
+msgstr "İmzalanıb"
+
+msgctxt "esd.step.action"
+msgid "Qeydiyyat"
+msgstr "Qeydiyyat"
+
+msgctxt "esd.step.action"
+msgid "Razılaşdırma"
+msgstr "Razılaşdırma"
+
+msgctxt "esd.step.action"
+msgid "Tanışlıq"
+msgstr "Tanışlıq"
+
+msgctxt "esd.step.action"
+msgid "İcra"
+msgstr "İcra"
+
+msgctxt "esd.step.action"
+msgid "İmza"
+msgstr "İmza"
+
+msgctxt "esd.step.status"
+msgid "Gözləyir"
+msgstr "Gözləyir"
+
+msgctxt "esd.step.status"
+msgid "Keçilib"
+msgstr "Keçilib"
+
+msgctxt "esd.step.status"
+msgid "Növbədədir"
+msgstr "Növbədədir"
+
+msgctxt "esd.step.status"
+msgid "Qaytarılıb"
+msgstr "Qaytarılıb"
+
+msgctxt "esd.step.status"
+msgid "Rədd edilib"
+msgstr "Rədd edilib"
+
+msgctxt "esd.step.status"
+msgid "Tamamlanıb"
+msgstr "Tamamlanıb"
+
+msgctxt "organizations.permission.label"
+msgid "Elektron sənəd yaratmaq və marşrutda iştirak etmək"
+msgstr "Elektron sənəd yaratmaq və marşrutda iştirak etmək"
+
+msgctxt "organizations.permission.label"
+msgid "Məxfi sənədlərə baxış (icmalda)"
+msgstr "Məxfi sənədlərə baxış (icmalda)"
+
+msgctxt "organizations.permission.label"
+msgid "Sənəd dövriyyəsinin idarəsi və tarixçənin bütövlük yoxlaması"
+msgstr "Sənəd dövriyyəsinin idarəsi və tarixçənin bütövlük yoxlaması"
+
+msgctxt "organizations.permission.label"
+msgid "Sənədi qeydiyyata almaq (reyestr nömrəsi vermək)"
+msgstr "Sənədi qeydiyyata almaq (reyestr nömrəsi vermək)"
+
+msgctxt "organizations.permission.label"
+msgid "Öz əhatəsindəki bütün sənədlərə baxış"
+msgstr "Öz əhatəsindəki bütün sənədlərə baxış"
+
+msgctxt "verification.public"
+msgid "Bu imzanı universitet verməyib."
+msgstr "Bu imzanı universitet verməyib."
+
+msgctxt "verification.public"
+msgid "Bu nüsxəyə etibar etməyin."
+msgstr "Bu nüsxəyə etibar etməyin."
+
+msgctxt "verification.public"
+msgid "Bu, sənədin saxta olduğunu bildirmir: həqiqiliyi yuxarıdakı müqayisə göstərir."
+msgstr "Bu, sənədin saxta olduğunu bildirmir: həqiqiliyi yuxarıdakı müqayisə göstərir."
+
+msgctxt "verification.public"
+msgid "Fayl möhürləndikdən sonra dəyişdirilib"
+msgstr "Fayl möhürləndikdən sonra dəyişdirilib"
+
+msgctxt "verification.public"
+msgid "Fayl möhürləndikdən sonra dəyişdirilməyib."
+msgstr "Fayl möhürləndikdən sonra dəyişdirilməyib."
+
+msgctxt "verification.public"
+msgid "Fayl zədələnmiş və ya parolla qorunmuş ola bilər."
+msgstr "Fayl zədələnmiş və ya parolla qorunmuş ola bilər."
+
+msgctxt "verification.public"
+msgid "Faylda elektron möhür yoxdur"
+msgstr "Faylda elektron möhür yoxdur"
+
+msgctxt "verification.public"
+msgid "Faylda universitetə aid olmayan imza var"
+msgstr "Faylda universitetə aid olmayan imza var"
+
+msgctxt "verification.public"
+msgid "Fayldakı elektron möhür ləğv edilib"
+msgstr "Fayldakı elektron möhür ləğv edilib"
+
+msgctxt "verification.public"
+msgid "Fayldakı elektron möhürü yoxlamaq mümkün olmadı"
+msgstr "Fayldakı elektron möhürü yoxlamaq mümkün olmadı"
+
+msgctxt "verification.public"
+msgid "Lakin bu fayl yuxarıdakı kodla verilmiş sənəd deyil — faylın üzərindəki kodu yoxlayın."
+msgstr "Lakin bu fayl yuxarıdakı kodla verilmiş sənəd deyil — faylın üzərindəki kodu yoxlayın."
+
+msgctxt "verification.public"
+msgid "Möhür vurulub:"
+msgstr "Möhür vurulub:"
+
+msgctxt "verification.public"
+msgid "Möhürün tarixi onun qüvvədə olduğu müddətə uyğun gəlmir"
+msgstr "Möhürün tarixi onun qüvvədə olduğu müddətə uyğun gəlmir"
+
+msgctxt "verification.public"
+msgid "Sənədin yeni nüsxəsini universitetdən istəyin."
+msgstr "Sənədin yeni nüsxəsini universitetdən istəyin."
+
+msgctxt "verification.public"
+msgid "Universitetin elektron möhürü həqiqidir"
+msgstr "Universitetin elektron möhürü həqiqidir"

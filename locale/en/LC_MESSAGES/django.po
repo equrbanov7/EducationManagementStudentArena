@@ -142384,3 +142384,455 @@ msgstr "Choose a music file."
 msgctxt "labs.science_room"
 msgid "Musiqinin adını yazın."
 msgstr "Enter the title of the music."
+
+msgctxt "esd.confidentiality"
+msgid "Adi"
+msgstr "Ordinary"
+
+msgctxt "esd.confidentiality"
+msgid "Məxfi"
+msgstr "Confidential"
+
+msgctxt "esd.confidentiality"
+msgid "Xidməti istifadə üçün"
+msgstr "For official use"
+
+msgctxt "esd.direction"
+msgid "Daxil olan"
+msgstr "Incoming"
+
+msgctxt "esd.direction"
+msgid "Daxili"
+msgstr "Internal"
+
+msgctxt "esd.direction"
+msgid "Çıxan"
+msgstr "Outgoing"
+
+msgctxt "esd.error"
+msgid "Addım tapılmadı."
+msgstr "Step not found."
+
+msgctxt "esd.error"
+msgid "Aktiv təşkilat konteksti yoxdur."
+msgstr "No active organization is selected."
+
+msgctxt "esd.error"
+msgid "Authenticator kodu yanlışdır və ya köhnəlib."
+msgstr "The Authenticator code is wrong or has expired."
+
+msgctxt "esd.error"
+msgid "Başqasının adından baxış rejimində dəyişiklik mümkün deyil."
+msgstr "You cannot make changes while viewing as someone else."
+
+msgctxt "esd.error"
+msgid "Bu addım artıq bağlanıb."
+msgstr "This step is already closed."
+
+msgctxt "esd.error"
+msgid "Bu addım başqa əməl tələb edir."
+msgstr "This step requires a different action."
+
+msgctxt "esd.error"
+msgid "Bu addımda qaytarma və ya rədd mümkün deyil."
+msgstr "This step cannot be returned or rejected."
+
+msgctxt "esd.error"
+msgid "Bu addımın növbəsi hələ çatmayıb."
+msgstr "It is not this step's turn yet."
+
+msgctxt "esd.error"
+msgid "Bu sənəd növü üçün marşrutda imza addımı olmalıdır."
+msgstr "The route for this type of document must include a signature step."
+
+msgctxt "esd.error"
+msgid "Bu əməl üçün səlahiyyətiniz yoxdur."
+msgstr "You do not have permission for this action."
+
+msgctxt "esd.error"
+msgid "Eyni şəxs eyni addımda təkrarlanır."
+msgstr "The same person appears twice in one step."
+
+msgctxt "esd.error"
+msgid "Fayl açılmadı: bütövlük yoxlaması uğursuzdur. RİM-ə bildirin."
+msgstr "The file could not be opened: the integrity check failed. Please inform RİM."
+
+msgctxt "esd.error"
+msgid "Fayl həqiqi PDF deyil."
+msgstr "The file is not a real PDF."
+
+msgctxt "esd.error"
+msgid "Fayl seçilməyib."
+msgstr "No file selected."
+
+msgctxt "esd.error"
+msgid "Giriş tələb olunur."
+msgstr "You need to sign in."
+
+msgctxt "esd.error"
+msgid "Marşrut addımı düzgün deyil."
+msgstr "The route step is not valid."
+
+msgctxt "esd.error"
+msgid "Marşrut hələ bitməyib."
+msgstr "The route is not finished yet."
+
+msgctxt "esd.error"
+msgid "Marşruta yalnız universitetin aktiv əməkdaşı əlavə olunur."
+msgstr "Only active university staff can be added to the route."
+
+msgctxt "esd.error"
+msgid "Marşrutda 1–{count} addım olmalıdır."
+msgstr "The route must have 1–{count} steps."
+
+msgctxt "esd.error"
+msgid "Marşrutda olan sənəd dəyişdirilə bilməz."
+msgstr "A document in progress cannot be changed."
+
+msgctxt "esd.error"
+msgid "Marşrutda yalnız bir qeydiyyat addımı ola bilər."
+msgstr "The route can have only one registration step."
+
+msgctxt "esd.error"
+msgid "Mövzu 3–255 simvol olmalıdır."
+msgstr "The subject must be 3–255 characters long."
+
+msgctxt "esd.error"
+msgid "Mətn çox uzundur."
+msgstr "The text is too long."
+
+msgctxt "esd.error"
+msgid "Məxfilik dərəcəsi düzgün deyil."
+msgstr "The confidentiality level is not valid."
+
+msgctxt "esd.error"
+msgid "Naməlum qərar."
+msgstr "Unknown decision."
+
+msgctxt "esd.error"
+msgid "Naməlum sahə göndərilib."
+msgstr "An unknown field was sent."
+
+msgctxt "esd.error"
+msgid "Parol yanlışdır."
+msgstr "Wrong password."
+
+msgctxt "esd.error"
+msgid "Qeydiyyat addımına təyin olunan şəxsin qeydiyyat icazəsi yoxdur."
+msgstr "The person assigned to the registration step is not allowed to register documents."
+
+msgctxt "esd.error"
+msgid "Qoşma tapılmadı."
+msgstr "Attachment not found."
+
+msgctxt "esd.error"
+msgid "Qoşmaların sayı həddi keçir."
+msgstr "Too many attachments."
+
+msgctxt "esd.error"
+msgid "Razılaşdırma və imza qeydiyyatdan əvvəl olmalıdır."
+msgstr "Approval and signature must come before registration."
+
+msgctxt "esd.error"
+msgid "Sorğunun məzmunu oxunmur."
+msgstr "The request could not be read."
+
+msgctxt "esd.error"
+msgid "Səbəbi yazın (ən azı {count} simvol)."
+msgstr "Give a reason (at least {count} characters)."
+
+msgctxt "esd.error"
+msgid "Sənəd artıq qeydiyyata alınıb."
+msgstr "The document is already registered."
+
+msgctxt "esd.error"
+msgid "Sənəd növü tapılmadı."
+msgstr "Document type not found."
+
+msgctxt "esd.error"
+msgid "Sənəd tapılmadı."
+msgstr "Document not found."
+
+msgctxt "esd.error"
+msgid "Sənədin hazırkı statusunda («{status}») bu əməl mümkün deyil."
+msgstr "This action is not possible while the document is “{status}”."
+
+msgctxt "esd.error"
+msgid "Sənədin istiqaməti düzgün deyil."
+msgstr "The document direction is not valid."
+
+msgctxt "esd.error"
+msgid "Sənədin versiyası dəyişib."
+msgstr "The document version has changed."
+
+msgctxt "esd.error"
+msgid "Tarix düzgün deyil."
+msgstr "The date is not valid."
+
+msgctxt "esd.error"
+msgid "Çox sayda uğursuz cəhd oldu. Bir az sonra yenidən yoxlayın."
+msgstr "Too many failed attempts. Try again a little later."
+
+msgctxt "esd.error"
+msgid "İcra addımı qeydiyyatdan sonra olmalıdır."
+msgstr "The execution step must come after registration."
+
+msgctxt "esd.error"
+msgid "İmza üçün şəxsiyyətinizi yenidən təsdiqləyin."
+msgstr "Confirm your identity again to sign."
+
+msgctxt "esd.error"
+msgid "İmzaya gedən sənədin əsas faylı PDF olmalıdır."
+msgstr "The main file of a document sent for signature must be a PDF."
+
+msgctxt "esd.error"
+msgid "Əməlin təkrar açarı göndərilməyib."
+msgstr "The request is incomplete. Refresh the page and try again."
+
+msgctxt "esd.error"
+msgid "Əvvəlcə əsas faylı yükləyin."
+msgstr "Upload the main file first."
+
+msgctxt "esd.event"
+msgid "Addım növbəyə alındı"
+msgstr "Step became active"
+
+msgctxt "esd.event"
+msgid "Bağlandı"
+msgstr "Closed"
+
+msgctxt "esd.event"
+msgid "Düzəlişdən sonra yenidən göndərildi"
+msgstr "Sent again after correction"
+
+msgctxt "esd.event"
+msgid "Düzəlişə qaytarıldı"
+msgstr "Returned for correction"
+
+msgctxt "esd.event"
+msgid "Ləğv edildi"
+msgstr "Cancelled"
+
+msgctxt "esd.event"
+msgid "Marşrut quruldu"
+msgstr "Route set"
+
+msgctxt "esd.event"
+msgid "Marşruta göndərildi"
+msgstr "Sent for processing"
+
+msgctxt "esd.event"
+msgid "Qaralama yaradıldı"
+msgstr "Draft created"
+
+msgctxt "esd.event"
+msgid "Qeydiyyata alındı"
+msgstr "Registered"
+
+msgctxt "esd.event"
+msgid "Qoşma çıxarıldı"
+msgstr "Attachment removed"
+
+msgctxt "esd.event"
+msgid "Qoşma əlavə olundu"
+msgstr "Attachment added"
+
+msgctxt "esd.event"
+msgid "Razılaşdırıldı"
+msgstr "Approved"
+
+msgctxt "esd.event"
+msgid "Rekvizitlər dəyişdirildi"
+msgstr "Details changed"
+
+msgctxt "esd.event"
+msgid "Rədd edildi"
+msgstr "Rejected"
+
+msgctxt "esd.event"
+msgid "Tanış olundu"
+msgstr "Acknowledged"
+
+msgctxt "esd.event"
+msgid "Yeni versiya əlavə olundu"
+msgstr "New version added"
+
+msgctxt "esd.event"
+msgid "İcra olundu"
+msgstr "Carried out"
+
+msgctxt "esd.event"
+msgid "İmzalandı"
+msgstr "Signed"
+
+msgctxt "esd.notification"
+msgid "Məxfi sənəd"
+msgstr "Confidential document"
+
+msgctxt "esd.notification"
+msgid "Sənəd sizin növbənizdədir: {action}"
+msgstr "A document is waiting for you: {action}"
+
+msgctxt "esd.notification"
+msgid "Sənədinizin statusu: {status}"
+msgstr "Status of your document: {status}"
+
+msgctxt "esd.status"
+msgid "Bağlanıb"
+msgstr "Closed"
+
+msgctxt "esd.status"
+msgid "Düzəlişə qaytarılıb"
+msgstr "Returned for correction"
+
+msgctxt "esd.status"
+msgid "Ləğv edilib"
+msgstr "Cancelled"
+
+msgctxt "esd.status"
+msgid "Marşrutdadır"
+msgstr "In progress"
+
+msgctxt "esd.status"
+msgid "Qaralama"
+msgstr "Draft"
+
+msgctxt "esd.status"
+msgid "Qeydiyyata alınıb"
+msgstr "Registered"
+
+msgctxt "esd.status"
+msgid "Rədd edilib"
+msgstr "Rejected"
+
+msgctxt "esd.status"
+msgid "İcradadır"
+msgstr "Being carried out"
+
+msgctxt "esd.status"
+msgid "İmzalanıb"
+msgstr "Signed"
+
+msgctxt "esd.step.action"
+msgid "Qeydiyyat"
+msgstr "Registration"
+
+msgctxt "esd.step.action"
+msgid "Razılaşdırma"
+msgstr "Approval"
+
+msgctxt "esd.step.action"
+msgid "Tanışlıq"
+msgstr "Acknowledgement"
+
+msgctxt "esd.step.action"
+msgid "İcra"
+msgstr "Execution"
+
+msgctxt "esd.step.action"
+msgid "İmza"
+msgstr "Signature"
+
+msgctxt "esd.step.status"
+msgid "Gözləyir"
+msgstr "Waiting"
+
+msgctxt "esd.step.status"
+msgid "Keçilib"
+msgstr "Skipped"
+
+msgctxt "esd.step.status"
+msgid "Növbədədir"
+msgstr "Current"
+
+msgctxt "esd.step.status"
+msgid "Qaytarılıb"
+msgstr "Returned"
+
+msgctxt "esd.step.status"
+msgid "Rədd edilib"
+msgstr "Rejected"
+
+msgctxt "esd.step.status"
+msgid "Tamamlanıb"
+msgstr "Completed"
+
+msgctxt "organizations.permission.label"
+msgid "Elektron sənəd yaratmaq və marşrutda iştirak etmək"
+msgstr "Create electronic documents and take part in their route"
+
+msgctxt "organizations.permission.label"
+msgid "Məxfi sənədlərə baxış (icmalda)"
+msgstr "View confidential documents (in the overview)"
+
+msgctxt "organizations.permission.label"
+msgid "Sənəd dövriyyəsinin idarəsi və tarixçənin bütövlük yoxlaması"
+msgstr "Manage document workflow and check the integrity of its history"
+
+msgctxt "organizations.permission.label"
+msgid "Sənədi qeydiyyata almaq (reyestr nömrəsi vermək)"
+msgstr "Register documents (assign a registry number)"
+
+msgctxt "organizations.permission.label"
+msgid "Öz əhatəsindəki bütün sənədlərə baxış"
+msgstr "View all documents within own scope"
+
+msgctxt "verification.public"
+msgid "Bu imzanı universitet verməyib."
+msgstr "This signature was not issued by the university."
+
+msgctxt "verification.public"
+msgid "Bu nüsxəyə etibar etməyin."
+msgstr "Do not trust this copy."
+
+msgctxt "verification.public"
+msgid "Bu, sənədin saxta olduğunu bildirmir: həqiqiliyi yuxarıdakı müqayisə göstərir."
+msgstr "This does not mean the document is fake: the comparison above shows whether it is genuine."
+
+msgctxt "verification.public"
+msgid "Fayl möhürləndikdən sonra dəyişdirilib"
+msgstr "The file was changed after it was sealed"
+
+msgctxt "verification.public"
+msgid "Fayl möhürləndikdən sonra dəyişdirilməyib."
+msgstr "The file has not been changed since it was sealed."
+
+msgctxt "verification.public"
+msgid "Fayl zədələnmiş və ya parolla qorunmuş ola bilər."
+msgstr "The file may be damaged or password-protected."
+
+msgctxt "verification.public"
+msgid "Faylda elektron möhür yoxdur"
+msgstr "The file has no electronic seal"
+
+msgctxt "verification.public"
+msgid "Faylda universitetə aid olmayan imza var"
+msgstr "The file has a signature that does not belong to the university"
+
+msgctxt "verification.public"
+msgid "Fayldakı elektron möhür ləğv edilib"
+msgstr "The electronic seal in the file has been revoked"
+
+msgctxt "verification.public"
+msgid "Fayldakı elektron möhürü yoxlamaq mümkün olmadı"
+msgstr "The electronic seal in the file could not be checked"
+
+msgctxt "verification.public"
+msgid "Lakin bu fayl yuxarıdakı kodla verilmiş sənəd deyil — faylın üzərindəki kodu yoxlayın."
+msgstr "But this file is not the document issued under the code above. Check the code printed on the file."
+
+msgctxt "verification.public"
+msgid "Möhür vurulub:"
+msgstr "Sealed on:"
+
+msgctxt "verification.public"
+msgid "Möhürün tarixi onun qüvvədə olduğu müddətə uyğun gəlmir"
+msgstr "The date of the seal is outside its validity period"
+
+msgctxt "verification.public"
+msgid "Sənədin yeni nüsxəsini universitetdən istəyin."
+msgstr "Ask the university for a new copy of the document."
+
+msgctxt "verification.public"
+msgid "Universitetin elektron möhürü həqiqidir"
+msgstr "The university's electronic seal is genuine"
