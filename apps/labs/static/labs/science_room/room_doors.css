@@ -32,6 +32,7 @@
 .sr-room [data-subject="agro"] { --subject: #2e6b3c; --tint: #ecf6ee; }
 .sr-room [data-subject="literature"] { --subject: #8a3a2e; --tint: #fbefec; }
 .sr-room [data-subject="ai"] { --subject: #0e6f86; --tint: #e8f6fa; }
+.sr-room [data-subject="social"] { --subject: #a8552a; --tint: #fcf1ea; }
 .sr-door { --door: #2f8fa8; --door-deep: #0f6278; --door-lite: #8fd0e0; --glow: #ffe9a8; --glow-deep: #f2c25f; --spill: 255, 222, 140; }
 .sr-door[data-subject="chemistry"] { --door: #c9772a; --door-deep: #9a5512; --door-lite: #f3c48f; }
 .sr-door[data-subject="mathematics"] { --door: #7d4fd6; --door-deep: #5a2fb0; --door-lite: #c9b3f5; }
@@ -57,6 +58,7 @@
 .sr-door[data-subject="agro"] { --door: #4c9a5f; --door-deep: #2a6238; --door-lite: #bfe3c6; }
 .sr-door[data-subject="literature"] { --door: #b85c4a; --door-deep: #7c3022; --door-lite: #efc4b8; }
 .sr-door[data-subject="ai"] { --door: #1fa3bd; --door-deep: #0b6076; --door-lite: #a9e3ef; }
+.sr-door[data-subject="social"] { --door: #d98045; --door-deep: #9a4d22; --door-lite: #f4cfb2; }
 
 /* ── dəhliz ── */
 .sr-lobby-stage {

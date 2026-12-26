@@ -168,6 +168,9 @@ SCIENCE_EXPERIMENTS = (
     "ai_kmeans",
     "ai_tree",
     "ai_perceptron",
+    "soc_sociogram",
+    "soc_survey",
+    "soc_case",
 )
 
 #: Dəhlizdəki qapılar — kartların ``data-subject`` dəyərləri ilə eynidir (dərin keçid: ``?room=<fənn>``).
@@ -197,6 +200,7 @@ SCIENCE_ROOMS = (
     "agro",
     "literature",
     "ai",
+    "social",
 )
 
 
