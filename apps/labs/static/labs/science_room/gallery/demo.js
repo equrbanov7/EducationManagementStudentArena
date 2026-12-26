@@ -4,6 +4,8 @@ import {historyHall, historyWorks} from "./exhibit_history.js";
 import {aiHall, aiWorks} from "./exhibit_ai.js";
 import {paintingHall, paintingWorks} from "./exhibit_painting.js";
 import {sculptureHall, sculptureWorks} from "./exhibit_sculpture.js";
+import {spaceHall, spaceWorks} from "./exhibit_space.js";
+import {illusionsHall, illusionsWorks} from "./exhibit_illusions.js";
 import {itHall, itWorks} from "./exhibit_it.js";
 import {photoVersion} from "./photos.js";
 import {canvasOf} from "./themes.js";
@@ -129,7 +131,7 @@ const ready = (hall, works) => ({
     hall: {unit: "", curator: "", is_open: true, accepts_works: false, can_manage: false, pending: null, ...hall, works: works.length, builtin: true},
     works: works.map((w, i) => ({technique: "", author: w.role || "", year: w.years || null, video: "", embed: "", own: false, review_note: "", submitted_by: "", status: "approved", ...w, id: `${hall.id}-${w.key || i}`, ratio: w.size[1] / w.size[0]})),
 });
-export const BUILTIN = {demo: ready(demo, demoList), history: ready(historyHall, historyWorks), heroes: ready(heroesHall, heroesWorks), sculpture: ready(sculptureHall, sculptureWorks), painting: ready(paintingHall, paintingWorks), it: ready(itHall, itWorks), ai: ready(aiHall, aiWorks)};
+export const BUILTIN = {space: ready(spaceHall, spaceWorks), illusions: ready(illusionsHall, illusionsWorks), demo: ready(demo, demoList), history: ready(historyHall, historyWorks), heroes: ready(heroesHall, heroesWorks), sculpture: ready(sculptureHall, sculptureWorks), painting: ready(paintingHall, paintingWorks), it: ready(itHall, itWorks), ai: ready(aiHall, aiWorks)};
 const cache = new Map();
 /** Hazır əsərin kətanı (bir dəfə çəkilir). */
 export function demoCanvas(work) {

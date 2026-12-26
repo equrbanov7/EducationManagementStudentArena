@@ -1,7 +1,11 @@
 // Hazır sərgilərin portretləri: Wikimedia Commons-dan götürülmüş açıq lisenziyalı şəkillər (kəsilib, ölçüsü dəyişib).
 // Şəkli dəyişmək üçün: portraits/<açar>.webp faylını əvəz edin və buradakı mənbə sətrini yeniləyin.
 import {FIGURE_PHOTOS} from "./photos_figures.js";
-import {MUSEUM_PHOTOS} from "./photos_museum.js";
+import {MUSEUM_PHOTOS as ART_PHOTOS} from "./photos_museum.js";
+import {SPACE_PHOTOS} from "./photos_space.js";
+
+// Muzey zallarının hər birinin öz şəkil siyahısı var. (ALL_MUSEUM)
+const MUSEUM_PHOTOS = {...ART_PHOTOS, ...SPACE_PHOTOS};
 
 const COMMONS = "https://commons.wikimedia.org/wiki/File:", PD = "ictimai mülkiyyət", SA = "CC BY-SA 4.0", SA3 = "CC BY-SA 3.0", BY = "CC BY 4.0", BY3 = "CC BY 3.0", BY25 = "CC BY 2.5";
 // Universitetin şəhidləri: portretlər Qərbi Kaspi Universitetinin hazırladığı xatirə plakatlarından kəsilib; keçid universitetin öz səhifəsinədir.
@@ -40,6 +44,7 @@ const PHOTOS = {
     zefer: ["Bakı, Bülbül prospekti, 10 noyabr 2020, foto: Toghrul Rahimli (kəsilib)", SA, "Azerbaijani_people_celebrating_victory_in_Karabakh._Bulbul_avenue2.jpg"],
 };
 const LICENSE = {
+    "CC BY-SA 3.0 IGO": "https://creativecommons.org/licenses/by-sa/3.0/igo/",
     [SA]: "https://creativecommons.org/licenses/by-sa/4.0/deed.az", [SA3]: "https://creativecommons.org/licenses/by-sa/3.0/deed.az",
     [BY]: "https://creativecommons.org/licenses/by/4.0/deed.az", [BY3]: "https://creativecommons.org/licenses/by/3.0/", [BY25]: "https://creativecommons.org/licenses/by/2.5/", CC0: "https://creativecommons.org/publicdomain/zero/1.0/deed.az",
 };

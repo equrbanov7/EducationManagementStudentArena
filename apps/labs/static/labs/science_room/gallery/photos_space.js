@@ -1,0 +1,32 @@
+// «Kosmos zalı»nın şəkilləri: [mənbə mətni, lisenziya, Wikimedia Commons faylı, [en, hündürlük]] — photos_museum.js ilə eyni format.
+// Fayl: museum/<açar>.webp. Lisenziya hər faylın Commons səhifəsində yoxlanıb. Qapının şəkli (museum/k_door.webp) k_aldrin-in kəsimidir.
+const PD = "ictimai mülkiyyət", CC0 = "CC0", SA = "CC BY-SA 4.0", SA3 = "CC BY-SA 3.0", IGO = "CC BY-SA 3.0 IGO", BY = "CC BY 4.0";
+export const SPACE_PHOTOS = {
+    k_samaxi: ["Uzeyir Mikayilov", SA, "Telescope_in_Pirgulu_State_Reserve_Observatory._Photo_by_Uzeyir_Mikayilov_2.jpg", [1100, 825]],
+    k_maraga: ["Rəcəb Yaxşı", SA, "Marağa_rəsədxanası_(1).jpg", [1100, 605]],
+    k_azerspace: ["Azərbaycan poçt markası, «Azərmarka», 2013", PD, "Stamps_of_Azerbaijan,_2013-1070.jpg", [953, 668]],
+    k_sputnik: ["Andrey Butko (kəsilib)", SA3, "Первый_в_мире_искусственный_спутник_Земли.jpg", [1100, 720]],
+    k_vostok: ["SiefkinDR", SA3, "Gagarin_Capsule.jpg", [800, 600]],
+    k_earthrise: ["NASA / Bill Anders", PD, "NASA-Apollo8-Dec24-Earthrise.jpg", [1100, 1100]],
+    k_aldrin: ["NASA / Neil A. Armstrong", PD, "Aldrin_Apollo_11.jpg", [1100, 1100]],
+    k_sun: ["NASA / SDO (AIA)", PD, "The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA's_Solar_Dynamics_Observatory_-_20100819.jpg", [1100, 1050]],
+    k_mercury: ["NASA / Johns Hopkins APL / Arizona State University / Carnegie Institution", PD, "Mercury_in_true_color.jpg", [1040, 1040]],
+    k_venus: ["NASA / JPL-Caltech", PD, "Venus_from_Mariner_10.jpg", [1000, 1000]],
+    k_earth: ["NASA / «Apollo 17» heyəti, Harrison Schmitt", PD, "The_Blue_Marble,_AS17-148-22727.jpg", [1100, 1100]],
+    k_mars: ["NASA / USGS", PD, "PlanetMars-VallesMarineris-VikingOrbiter-1980.jpg", [1100, 1100]],
+    k_jupiter: ["NASA / STScI, OPAL proqramı", PD, "Jupiter_OPAL_2024.png", [1100, 996]],
+    k_saturn: ["NASA / JPL / Space Science Institute", PD, "Saturn_during_Equinox.jpg", [1100, 533]],
+    k_uranus: ["NASA / «Voyager 2», emal: Ardenau4", CC0, "Uranus_Voyager2_color_calibrated.png", [830, 830]],
+    k_neptune: ["NASA / «Voyager 2» / PDS / OPUS, emal: Ardenau4", CC0, "Neptune_Voyager2_color_calibrated.png", [1100, 1100]],
+    k_comet: ["ESA/Rosetta/NAVCAM", IGO, "Comet_67P_on_14_September_2014_NavCam_mosaic.jpg", [1092, 1100]],
+    k_ryugu: ["ISAS/JAXA, emal: Anonymsiy, Nrco0e", BY, "162173_Ryugu_brightened.png", [1100, 1100]],
+    k_change: ["Jianjun Liu və b., «Nature Communications» 10, 4229 (2019)", SA, "Chang'e_4_lander.jpg", [703, 518]],
+    k_mangalyaan: ["4-RAZOR 01 (kəsilib)", CC0, "MOM1MODEL_NSPD24_TVM.jpg", [990, 650]],
+    k_curiosity: ["NASA / JPL-Caltech / MSSS", PD, "Curiosity_Self-Portrait_at_'Big_Sky'_Drilling_Site.jpg", [798, 1100]],
+    k_perseverance: ["NASA / JPL-Caltech / MSSS", PD, "Perseverance_selfie,_looking_at_WATSON_(PIA24542).jpg", [1100, 809]],
+    k_iss: ["NASA, «Crew Dragon Endeavour» heyəti", PD, "The_station_pictured_from_the_SpaceX_Crew_Dragon_5.jpg", [1100, 730]],
+    k_tiangong: ["China Manned Space Engineering Office", BY, "Rear_view_of_Tiangong_Space_Station.jpg", [1000, 751]],
+    k_pillars: ["NASA, ESA, Hubble Heritage Team (STScI/AURA)", PD, "Pillars_of_creation_2014_HST_WFC3-UVIS_full-res_denoised.jpg", [1055, 1100]],
+    k_carina: ["NASA, ESA, CSA, STScI", PD, "NASA’s_Webb_Reveals_Cosmic_Cliffs,_Glittering_Landscape_of_Star_Birth.jpg", [1100, 637]],
+    k_m87: ["Event Horizon Telescope / ESO (kəsilib)", BY, "Black_hole_-_Messier_87_crop_max_res.jpg", [1100, 1100]],
+};

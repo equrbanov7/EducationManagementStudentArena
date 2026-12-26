@@ -1,0 +1,46 @@
+/* «Yoxla» pəncərəsi (illusion_lab.js): solda şəkil, sağda sual, ölçü və izah; telefonda şəkil yuxarıda qalır. */
+.gx-ill { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--gx-paper); color: var(--gx-ink); overflow: hidden; }
+.gx-ill[open] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 26rem; }
+.gx-ill-head { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 1.4rem; border-bottom: 1px solid var(--gx-line); }
+.gx-ill-head h3 { font: 700 1.4rem/1.25 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+.gx-app .gx-ill-head button.gx-x { flex: none; width: 2.75rem; height: 2.75rem; }
+.gx-ill-stage { position: relative; min-height: 0; background: #d9d4ca; }
+.gx-ill-canvas { position: absolute; inset: 1.2rem; display: block; width: calc(100% - 2.4rem); height: calc(100% - 2.4rem); object-fit: contain; }
+.gx-ill-canvas.has-tool { cursor: grab; touch-action: none; }
+.gx-ill-canvas.has-tool:active { cursor: grabbing; }
+.gx-ill-panel { display: grid; align-content: start; gap: 1.5rem; padding: 1.3rem 1.4rem 1.8rem; border-left: 1px solid var(--gx-line); overflow: auto; overscroll-behavior: contain; }
+.gx-ill-step { display: grid; gap: .8rem; }
+.gx-ill-step h4 { margin: 0; font: 700 1.2rem/1.35 Georgia, "Times New Roman", serif; text-wrap: balance; outline: none; }
+.gx-ill-step + .gx-ill-step { padding-top: 1.4rem; border-top: 1px solid var(--gx-line); }
+.gx-ill-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.gx-app .gx-ill-row button.gx-btn { min-height: 2.75rem; }
+/* Seçilmiş cavab rənglə yanaşı işarə ilə də görünür. */
+.gx-app .gx-ill-row button.gx-btn[aria-pressed="true"] { border-color: var(--gx-ink); box-shadow: inset 0 0 0 1px var(--gx-ink); }
+.gx-app .gx-ill-row button.gx-btn[aria-pressed="true"]::before { content: "✓" / ""; margin-right: .4rem; }
+.gx-ill-mine:empty, .gx-ill-reading:empty { display: none; }
+.gx-ill-tool { display: grid; gap: .55rem; }
+.gx-ill-reading { font-weight: 650; font-variant-numeric: tabular-nums; }
+.gx-ill-pair { width: 100%; height: 4.5rem; }
+.gx-ill-slider { display: grid; gap: .1rem; }
+.gx-ill-slider > span { font-weight: 650; }
+.gx-ill-slider input { width: 100%; height: 2.4rem; margin: 0; accent-color: var(--gx-accent); cursor: ew-resize; }
+.gx-ill-ends { display: flex; justify-content: space-between; gap: 1rem; }
+.gx-ill-clock { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.gx-ill-found { font-size: 1.08rem; font-weight: 650; }
+.gx-ill-warn { padding: .6rem .85rem; border-radius: .5rem; background: #fdf0cf; color: #644400; font-weight: 600; font-size: .88rem; }
+
+@media (max-width: 760px) {
+    .gx-ill[open] { grid-template: auto minmax(0, 46fr) minmax(0, 54fr) / minmax(0, 1fr); }
+    .gx-ill-head { padding: .35rem .5rem .35rem 1rem; }
+    .gx-ill-head h3 { font-size: 1.15rem; }
+    .gx-ill-canvas { inset: .4rem; width: calc(100% - .8rem); height: calc(100% - .8rem); }
+    .gx-ill-panel { gap: 1.1rem; padding: 1rem 1rem 1.4rem; border-left: 0; border-top: 1px solid var(--gx-line); }
+    .gx-ill-step + .gx-ill-step { padding-top: 1.1rem; }
+}
+/* Yan çevrilmiş telefon. */
+@media (max-height: 520px) and (min-width: 600px) {
+    .gx-ill[open] { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 20rem; }
+    .gx-ill-head { padding-block: .2rem; }
+    .gx-ill-canvas { inset: .4rem; width: calc(100% - .8rem); height: calc(100% - .8rem); }
+    .gx-ill-panel { border-top: 0; border-left: 1px solid var(--gx-line); padding-block: .8rem; }
+}

@@ -135,7 +135,8 @@ test("hərəkəti azalt rejimi: yırğalanma və sürüşmə yoxdur, zalın ucun
 
 test("hazır sərgilər: id-lər fərqlidir, hər lövhənin adı, izahı, ölçüsü və çəkilişi var", async () => {
     const {BUILTIN} = await load("demo.js"), {THEMES} = await load("themes.js");
-    assert.deepEqual(Object.keys(BUILTIN), ["demo", "history", "heroes", "sculpture", "painting", "it", "ai"]);
+    for (const id of ["demo", "history", "heroes", "sculpture", "painting", "it", "ai"]) assert.ok(BUILTIN[id], id);
+    for (const [id, {hall}] of Object.entries(BUILTIN)) assert.equal(hall.id, id);
     const all = Object.values(BUILTIN).flatMap(b => b.works);
     assert.equal(new Set(all.map(w => w.id)).size, all.length);
     for (const {hall, works: list} of Object.values(BUILTIN)) {

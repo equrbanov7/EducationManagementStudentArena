@@ -50,7 +50,7 @@ test("muzey zalları: say, açarlar, məcburi sahələr və mətnin uzunluğu", 
 
 test("şəkillər: fayl var, ölçüsü düzdür, lisenziya açıqdır, artıq fayl yoxdur, iki zal birlikdə 8 MB-dan azdır", async () => {
     const {BUILTIN} = await load("demo.js"), {creditOf, drawn} = await load("photos.js"), {MUSEUM_PHOTOS} = await load("photos_museum.js");
-    const works = HALLS.flatMap(id => BUILTIN[id].works), files = fs.readdirSync(path.join(DIR, "museum"));
+    const works = HALLS.flatMap(id => BUILTIN[id].works), files = fs.readdirSync(path.join(DIR, "museum")).filter(f => /^[sp]_/.test(f));
     let bytes = 0;
     for (const w of works.filter(x => x.src)) {
         const file = path.join(DIR, "museum", `${w.photo}.webp`);
@@ -114,6 +114,6 @@ test("zalın yolu: əsərlər asılır, boş yerlər mərmər fiqur üçün qal�
 
 test("server siyahıları: iki zal materiallarda və musiqidə tanınır", () => {
     const py = file => fs.readFileSync(path.join(ROOT, "apps/labs/exhibition", file), "utf8");
-    for (const id of HALLS) { assert.match(py("materials.py").match(/^HALLS = .*$/m)[0], new RegExp(`"${id}"`)); assert.match(py("music.py").match(/^BUILTIN = .*$/m)[0], new RegExp(`"${id}"`)); assert.ok(id.length <= 12); }
+    for (const id of HALLS) { assert.match(py("materials.py").match(/^HALLS = \([^)]*\)/m)[0], new RegExp(`"${id}"`)); assert.match(py("music.py").match(/^BUILTIN = \([^)]*\)/m)[0], new RegExp(`"${id}"`)); assert.ok(id.length <= 12); }
     assert.match(fs.readFileSync(path.join(DIR, "../materials/app.js"), "utf8"), /sculpture: "Heykəllər muzeyi", painting: "Məşhur tablolar"/);
 });

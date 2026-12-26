@@ -5,7 +5,7 @@ import {createApi} from "./api.js";
 import {button, materialList, placeSheet, sheet, uploader} from "./ui.js";
 
 const mounted = new WeakSet();
-const HALL_NAMES = {history: "Tariximizin simaları", heroes: "Şəhidlər və Milli Qəhrəmanlar", sculpture: "Heykəllər muzeyi", painting: "Məşhur tablolar", it: "Rəqəmsal əsr", ai: "Süni intellektin yolu"};
+const HALL_NAMES = {history: "Tariximizin simaları", heroes: "Şəhidlər və Milli Qəhrəmanlar", sculpture: "Heykəllər muzeyi", painting: "Məşhur tablolar", it: "Rəqəmsal əsr", ai: "Süni intellektin yolu", illusions: "İllüziyalar otağı", space: "Kosmos zalı"};
 
 export function setupMaterials(root) {
     const strip = root?.querySelector("[data-materials]"), tool = root?.querySelector("[data-materials-tool]");

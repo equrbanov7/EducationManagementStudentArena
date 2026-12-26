@@ -13,6 +13,7 @@ import {step} from "./layout.js";
 import {createLobby, createMenu, MEMORIAL} from "./lobby.js";
 import {creditOf, drawn, loadPhotos, photoOf, wikiUrl} from "./photos.js";
 import {themeOf} from "./themes.js";
+import {createIllusionLab} from "./illusion_lab.js";
 import {createNight} from "./night.js";
 import {createPassport} from "./passport.js";
 import {createSpin} from "./spin.js";
@@ -24,7 +25,7 @@ import {openWall} from "./wall.js";
 
 const STATUS = {pending: "Yoxlanılır", rejected: "Qəbul olunmayıb"};
 /** Hazır zalların giriş zalındakı sırası. */
-const TABS = ["heroes", "history", "sculpture", "painting", "it", "ai", "demo"];
+const TABS = ["heroes", "history", "sculpture", "painting", "space", "it", "ai", "illusions", "demo"];
 const fold = s => String(s || "").toLocaleLowerCase("az");
 
 export function mountGallery(ctx) {
@@ -86,7 +87,7 @@ export function mountGallery(ctx) {
         api: (url, {method, data} = {}) => ctx.api(url, method ? {method, data} : undefined),
     };
     const find = createFind(host), vote = createVote(host), tours = createTours(host), passport = createPassport(host);
-    const features = [find, createCompare(host), createTimeline(host), tours, vote, createSpin(host), passport, createNight(host)];
+    const features = [find, createCompare(host), createTimeline(host), tours, vote, createSpin(host), createIllusionLab(host), passport, createNight(host)];
     main.append(tours.panel);
     features.forEach(f => { if (f.button instanceof Node) explore.add(f.button); });
     /** Əsərin kartındakı əlavə düymələr (modul bu əsərə aid deyilsə boş qaytarır). */

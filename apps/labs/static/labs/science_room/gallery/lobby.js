@@ -5,6 +5,7 @@ import {el} from "../shared/dom.js";
 const VIEWS = {
     history: ["portraits/natavan"], sculpture: ["museum/s_nike"], painting: ["museum/p_pearl"], it: ["portraits/ada"], ai: ["portraits/turing"],
     carpet: ["museum/c_door"], architecture: ["museum/a_door"], instruments: ["museum/i_door"],
+    space: ["museum/k_door"],
 };
 export const MEMORIAL = "Xatirə zalı";
 const fileUrl = name => new URL(`./${name}.webp`, import.meta.url).href;
