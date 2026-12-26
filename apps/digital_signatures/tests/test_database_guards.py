@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import partial
+
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.test import TestCase
 
@@ -83,10 +85,9 @@ class GuardTest(_PostgresCase):
         ):
             with self.subTest(model=model.__name__):
                 rows = model.objects.filter(pk=pk)
-                self._fails(lambda: rows._raw_delete("default"))
-                self._fails(lambda: rows.update(certificate_pem="x"))
-                self._fails(lambda: rows.update(serial="ab"))
-                self._fails(lambda: rows.update(organization=self.b))
+                self._fails(partial(rows._raw_delete, "default"))
+                for change in ({"certificate_pem": "x"}, {"serial": "ab"}, {"organization": self.b}):
+                    self._fails(partial(rows.update, **change))
         lists = RevocationList.objects.filter(organization=self.a)
         self._fails(lambda: lists._raw_delete("default"))
         self._fails(lambda: lists.update(entry_count=9))

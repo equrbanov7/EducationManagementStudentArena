@@ -10,7 +10,6 @@
 from __future__ import annotations
 
 import base64
-import binascii
 import hashlib
 import os
 
@@ -42,7 +41,7 @@ def parse_keyring(raw: str) -> dict[str, bytes]:
             raise KeyProtectionError(f"ESD_CA_KEYS: {position}-ci yazı «id:base64» formatında deyil.")
         try:
             key = base64.b64decode(encoded.strip(), validate=True)
-        except (binascii.Error, ValueError):
+        except ValueError:  # binascii.Error onun alt sinfidir
             raise KeyProtectionError(f"ESD_CA_KEYS: «{key_id}» açarı düzgün base64 deyil.") from None
         if len(key) != KEY_BYTES:
             raise KeyProtectionError(f"ESD_CA_KEYS: «{key_id}» açarı {KEY_BYTES} bayt olmalıdır.")

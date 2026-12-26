@@ -1,3 +1,4 @@
+# flake8: noqa: F821  (paylaşılan namespace: adlar base.py-dən gəlir)
 # Daxili elektron imza mərkəzi (apps/digital_signatures).
 #
 # ESD_CA_KEYS — server master açarları: «id:base64» cütləri, vergüllə (hər açar 32 bayt). Yaratmaq:

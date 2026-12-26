@@ -56,7 +56,7 @@ def edit_pdf(data: bytes) -> bytes:
     from pyhanko.pdf_utils import generic
     from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
 
-    writer = IncrementalPdfFileWriter(BytesIO(data))
+    writer = IncrementalPdfFileWriter(BytesIO(data), strict=False)
     stream = generic.StreamObject(stream_data=b"BT /helv 24 Tf 72 300 Td (GPA 100) Tj ET")
     writer.add_stream_to_page(0, writer.add_object(stream))
     output = BytesIO()
