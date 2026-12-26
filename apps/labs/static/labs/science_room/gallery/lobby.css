@@ -86,7 +86,10 @@
     .gx-door-sign { padding-inline: .3rem; }
     .gx-door-sign strong { font-size: 1rem; }
     .gx-app .gx-bar { flex-wrap: wrap; gap: .4rem; padding: .35rem .5rem; }
-    .gx-app button.gx-title { flex: 1 1 100%; }
+    .gx-app button.gx-title { flex: 1 1 calc(100% - 10.5rem); }
+    .gx-app .gx-bar > .gx-gap { display: none; }
+    .gx-app .gx-bar > :is(.gx-menu, button.gx-btn) { flex: 1 1 auto; }
+    .gx-menu > button.gx-btn { width: 100%; }
     .gx-app .gx-bar > button.gx-btn { padding-inline: .7rem; }
     .gx-menu:nth-last-of-type(1) .gx-menu-list { right: 0; }
     .gx-menu-list { position: fixed; inset: auto .5rem .5rem; max-width: none; }

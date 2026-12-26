@@ -8,6 +8,8 @@ export const MUSIC_KEY = "ems-gallery-music";
 /** Musiqinin ən yüksək ümumi səviyyəsi (effektlərinki 0.55-dir). 0.14 noutbuk dinamikində eşidilmirdi (ölçü: −27…−40 dB). */
 export const MUSIC_CAP = 0.26;
 export const FADE = 1.5;
+/** Səsli bələdçi danışanda musiqinin payı. */
+export const DUCK = 0.22;
 
 // Pərdələr tonikadan sentlə yazılır (1200 sent = bir oktava). Bunlar muğamın özü deyil, yalnız onun rəngidir.
 const SHUR = [0, 200, 300, 500, 700, 800, 1000];      // «Şur» rəngi: minor, kədərli
@@ -215,7 +217,7 @@ function createVoice(ac, out, profile, seed, onGone) {
 export function createAmbience({el, calm = false, sound = null, track = null} = {}) {
     const fade = fadeTime(calm), voices = new Set(), broken = new Set();
     let on = readChoice(globalThis.localStorage), armed = false, paused = false, dead = false;
-    let profile = PROFILES.demo, place = null, ac = null, exit = null, voice = null, watched = null, seed = (Date.now() % 9973) + 1;
+    let profile = PROFILES.demo, place = null, ac = null, exit = null, hush = null, ducked = false, voice = null, watched = null, seed = (Date.now() % 9973) + 1;
     const muted = () => !!sound && sound.enabled === false;
     const button = el("button.gx-btn.gx-music", {onclick: toggle, "aria-pressed": "false"});
 
@@ -226,7 +228,8 @@ export function createAmbience({el, calm = false, sound = null, track = null} = 
         try { ac = new AC(); } catch { return null; }
         exit = ac.createDynamicsCompressor();
         exit.threshold.value = -20; exit.ratio.value = 6; exit.attack.value = 0.01;
-        exit.connect(ac.destination);
+        hush = ac.createGain(); hush.gain.value = ducked ? DUCK : 1;
+        exit.connect(hush); hush.connect(ac.destination);
         return ac;
     }
     function paint() {
@@ -287,6 +290,7 @@ export function createAmbience({el, calm = false, sound = null, track = null} = 
         get playing() { return !!voice; },
         watch(root) { unwatch(); if (!on || dead) return; watched = root; EVENTS.forEach(name => root.addEventListener(name, gesture, true)); },
         setHall(hall) { choose(hall); sync(); },
+        duck(value) { ducked = !!value; if (hush) hush.gain.setTargetAtTime(ducked ? DUCK : 1, ac.currentTime, 0.25); },
         setPaused(value) { paused = !!value; sync(); },
         destroy() {
             dead = true; unwatch();

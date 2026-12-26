@@ -3,13 +3,16 @@ import {copyText, el, segmented} from "../shared/dom.js";
 import {createAmbience} from "./ambience.js";
 import {BUILTIN, demoCanvas} from "./demo.js";
 import {confirmSheet, hallForm, musicSheet, workForm} from "./forms.js";
+import {createCompare} from "./compare.js";
 import {createExtras} from "./extras.js";
+import {createGuide} from "./guide.js";
 import {createHall} from "./hall3d.js";
 import {createHunt} from "./hunt.js";
 import {step} from "./layout.js";
 import {createLobby, createMenu, MEMORIAL} from "./lobby.js";
 import {creditOf, drawn, loadPhotos, photoOf, wikiUrl} from "./photos.js";
 import {themeOf} from "./themes.js";
+import {createTimeline} from "./timeline.js";
 import {createTracks} from "./track.js";
 import {openWall} from "./wall.js";
 
@@ -68,6 +71,19 @@ export function mountGallery(ctx) {
     ctx.viewport.append(root); music.watch(root);
     const heading = root.closest("[data-work]")?.querySelector("[data-title]");     // otağın başlığı: xatirə zalı «sərgi» adlanmır
     const extras = createExtras({ctx, root, reload: focus => openHall(hall.id, {place: scene?.place ?? lastPlace, focus: focus || works[at]?.id})});
+
+    // ── əlavə imkanlar: hər biri öz modulundadır, menyuda və ya əsərin kartında düyməsi var ──
+    const host = {
+        ctx, root, main, el, calm, saved, readOnly: !!ctx.readOnly, base, builtin: TABS.map(id => BUILTIN[id]),
+        hall: () => hall, works: () => works, at: () => at, scene: () => scene, show, hide, stopTour, openHall, openLobby,
+        picture: thumb, imageUrl: (work, small) => imageUrl(work, small), duck: on => music.duck(on), changed: () => ctx.changed(),
+        api: (url, {method, data} = {}) => ctx.api(url, method ? {method, data} : undefined),
+    };
+    const features = [createCompare(host), createTimeline(host)];
+    features.forEach(f => { if (f.button instanceof Node) explore.add(f.button); });
+    /** Əsərin kartındakı əlavə düymələr (modul bu əsərə aid deyilsə boş qaytarır). */
+    const cardTools = work => features.flatMap(f => (typeof f.button === "function" ? f.button(work) || [] : f.cardButton?.(work) || []));
+    const guide = createGuide(host);
 
     // ── server ────────────────────────────────────────────────────────────
     const send = (path, data) => ctx.api(base + path, {method: "POST", data});
@@ -135,7 +151,7 @@ export function mountGallery(ctx) {
         addBtn.hidden = !canSubmit; plaqueBtn.hidden = !extras.canPlaque; openBtn.hidden = !(managed && hall.can_approve && hall.is_open && !hall.is_approved); moreBtn.hidden = !extras.hallButton; moreBtn.textContent = extras.hallButton; queueBtn.hidden = !extras.waitingButton; queueBtn.textContent = extras.waitingButton;
         addBtn.textContent = managed ? "+ Əsər əlavə et" : "+ Əsər göndər";
         checkBtn.hidden = !waiting; checkBtn.textContent = `Yoxla (${waiting})`; editBtn.hidden = !managed; musicBtn.hidden = !(hall.builtin && canMusic); copyBtn.hidden = !(hall.builtin && canCreate); wallBtn.hidden = hall.id !== "heroes";
-        root.dataset.theme = hall.theme; music.setHall(musicOf(hall) ? {...hall, music: {...musicOf(hall), url: musicUrl(hall)}} : hall); huntBtn.hidden = !!hall.solemn || !hunt.ready(); explore.sync(); more.sync();
+        root.dataset.theme = hall.theme; music.setHall(musicOf(hall) ? {...hall, music: {...musicOf(hall), url: musicUrl(hall)}} : hall); huntBtn.hidden = !!hall.solemn || !hunt.ready(); features.forEach(f => f.hallChanged?.()); explore.sync(); more.sync();
         hide();
         scene?.destroy(); scene = null;
         drawList();
@@ -204,12 +220,12 @@ export function mountGallery(ctx) {
             el("div.gx-card-top", {}, el("small", {}, `${index + 1} / ${works.length}`), el("button.gx-x", {"aria-label": "Kartı bağla", onclick: hide}, "×")),
             el("button.gx-photo", {"aria-label": `${work.title}: böyüt`, onclick: () => zoom(work)}, thumb(work)),
             STATUS[work.status] ? el(`p.gx-state.is-${work.status}`, {}, STATUS[work.status], work.review_note ? `: ${work.review_note}` : "") : "",
-            el("h3", {}, work.title), work.role || work.plaque ? el("p.gx-who", {}, [work.role, work.years].filter(Boolean).join(" · ")) : "", work.embed ? el("button.gx-btn.is-primary", {onclick: () => play(work)}, "▶ Videoya bax") : "", work.description ? el("p.gx-text", {}, work.description) : "",
+            el("h3", {}, work.title), work.role || work.plaque ? el("p.gx-who", {}, [work.role, work.years].filter(Boolean).join(" · ")) : "", work.embed ? el("button.gx-btn.is-primary", {onclick: () => play(work)}, "▶ Videoya bax") : "", guide.cardButton(work), work.description ? el("p.gx-text", {}, work.description) : "",
             work.wiki ? el("p.gx-credit", {}, "Mənbə: ", link(wikiUrl(work.wiki), "Vikipediya")) : "", work.source ? el("p.gx-credit", {}, `Mənbə: ${work.source}`) : "",
             credit ? el("p.gx-credit", {}, `Şəkil: ${credit.text}`, ...(credit.url ? [". Lisenziya: ", credit.licenseUrl ? link(credit.licenseUrl, credit.license) : credit.license, ". ", link(credit.url, credit.label || "Wikimedia Commons")] : [])) : "",
             el("dl", {}, facts.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))])),
             hunt.active() ? el("button.gx-btn.is-primary", {onclick: () => hunt.search(index)}, "Butanı burada axtar") : "",
-            el("button.gx-btn", {onclick: () => zoom(work)}, "Böyüt və detallara bax"), extras.plaqueTools(work, works), extras.section(work, managed),
+            el("button.gx-btn", {onclick: () => zoom(work)}, "Böyüt və detallara bax"), ...cardTools(work), extras.plaqueTools(work, works), extras.section(work, managed),
             managed && work.status !== "approved" ? el("div.gx-review", {}, note, el("div.gx-actions", {}, work.status === "pending" ? act("Qəbul etmə", judge("rejected")) : null, hall.can_approve ? act("Divara as", judge("approved"), ".is-primary") : null),
                 hall.can_approve ? null : el("p.gx-note", {}, "Divara asılması üçün kafedra müdiri, dekan və ya RİM təsdiqləməlidir.")) : "",
             managed || (mineWaiting && work.status === "pending") ? el("div.gx-tools", {},
@@ -223,6 +239,7 @@ export function mountGallery(ctx) {
         ctx.announce(`${work.title}, ${work.author}`);
     }
     function hide() {
+        guide.stop();
         if (card.hidden) return;
         card.hidden = true; at = -1; root.classList.remove("has-card");
         scene?.release();
@@ -261,7 +278,7 @@ export function mountGallery(ctx) {
 
     /** Video yalnız düymə basılanda yüklənir (ünvanı server qurur, yalnız YouTube / Vimeo). */
     function play(work) {
-        stopTour();
+        stopTour(); guide.stop();
         const box = el("dialog.gx-zoom.gx-video", {"aria-label": `${work.title}: video`});
         const frame = el("iframe", {src: work.embed, title: work.title, allow: "autoplay; fullscreen; encrypted-media; picture-in-picture", referrerPolicy: "strict-origin-when-cross-origin"});
         box.append(frame, el("button.gx-btn", {onclick: () => box.close()}, "Bağla"));
@@ -271,17 +288,19 @@ export function mountGallery(ctx) {
     }
 
     // ── bələdçi gəzintisi: əsərdən əsərə özü aparır ───────────────────────
-    let tour = 0;
-    function stopTour() { clearTimeout(tour); tour = 0; tourBtn.textContent = "▶ Tur"; tourBtn.setAttribute("aria-pressed", "false"); }
+    let tour = 0, tourNo = 0;
+    function stopTour() { clearTimeout(tour); tour = 0; tourNo += 1; tourBtn.textContent = "▶ Tur"; tourBtn.setAttribute("aria-pressed", "false"); }
     function toggleTour() {
-        if (tour) { stopTour(); return; }
+        if (tour) { stopTour(); guide.stop(); return; }
         if (!works.length) return;
         let index = at >= 0 ? at : 0;
+        const mine = tourNo, later = ms => { if (tour && mine === tourNo) tour = setTimeout(visit, ms); };
         const visit = () => {
             if (dead || index >= works.length) { stopTour(); return; }
-            show(index);
-            const read = Math.min(16000, 5500 + (works[index].description || "").length * 38);
-            index += 1; tour = setTimeout(visit, read);
+            const work = works[index], read = Math.min(16000, 5500 + (work.description || "").length * 38);
+            show(index); index += 1;
+            if (!guide.has(work) || ctx.sound?.enabled === false) { later(read); return; }
+            guide.speak(work).then(how => { if (how !== "stopped") later(how === "ended" ? 1200 : read); else if (tour && mine === tourNo) stopTour(); });
         };
         tour = 1; visit(); tourBtn.textContent = "■ Dayan"; tourBtn.setAttribute("aria-pressed", "true");
     }
@@ -362,8 +381,8 @@ export function mountGallery(ctx) {
     return {
         save: () => ({hunt: hunt.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
         reset() { view = "walk"; mode.set("walk"); openLobby(); },
-        onPause: paused => music.setPaused(paused || lobby.open),
+        onPause: paused => { if (paused) { stopTour(); guide.stop(); } music.setPaused(paused || lobby.open); },
         toggleSound: () => music.button.click(),       // sərgidə səsin tək düyməsi «Musiqi»dir
-        destroy() { dead = true; stopTour(); explore.destroy(); more.destroy(); music.destroy(); scene?.destroy(); root.querySelectorAll("dialog").forEach(d => d.close()); root.remove(); },
+        destroy() { dead = true; stopTour(); guide.destroy(); features.forEach(f => f.destroy()); explore.destroy(); more.destroy(); music.destroy(); scene?.destroy(); root.querySelectorAll("dialog").forEach(d => d.close()); root.remove(); },
     };
 }

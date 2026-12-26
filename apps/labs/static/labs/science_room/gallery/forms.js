@@ -131,16 +131,3 @@ export function workForm(root, {work, photo = "", managed, approver, me, onSave}
         });
     }, {wide: true});
 }
-
-/** Zalların siyahısı. */
-export function hallsSheet(root, {halls, builtin, current, canCreate, onOpen, onCreate}) {
-    sheet(root, "Sərgi zalları", (body, close) => {
-        const card = h => el(`button.gx-hall.is-${h.theme}${h.id === current ? ".is-current" : ""}`, {"aria-current": h.id === current ? "true" : null, onclick: () => { close(); onOpen(h.id); }},
-            el("i", {"aria-hidden": "true"}, el("b", {})),
-            el("span", {}, el("strong", {}, h.title), el("small", {}, [h.unit_name, h.curator].filter(Boolean).join(" · ") || "Ümumi zal"),
-                el("em", {}, `${h.works ?? 0} əsər`, h.is_open ? (h.is_approved === false ? " · təsdiq gözləyir" : "") : " · bağlıdır", h.pending ? el("u", {}, `${h.pending} yoxlanılmalı`) : null)));
-        body.append(...(canCreate ? [el("button.gx-btn.is-primary.gx-new", {onclick: () => { close(); onCreate(); }}, "+ Yeni zal")] : []),
-            el("div.gx-halls", {}, [...builtin, ...halls].map(card)),
-            halls.length ? "" : el("p.gx-note", {}, canCreate ? "Hələ sərgi yoxdur. İlk zalı siz aça bilərsiniz." : "Hələ açıq sərgi yoxdur. Müəllim və ya kafedra zal açanda burada görünəcək."));
-    }, {wide: true});
-}
