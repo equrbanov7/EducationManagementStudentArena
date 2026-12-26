@@ -140127,3 +140127,11 @@ msgstr "Fırça atölyesi"
 msgctxt "labs.science_room"
 msgid "Fırçanı boyaya batırıb çəkin: iz təzyiqdən və sürətdən dəyişir, boya qurtarır, sarı ilə göy qabda yaşıl verir. Altı vərəq, sonra sərbəst rəsm."
 msgstr "Fırçayı boyaya batırıp çizin: iz basınca ve hıza göre değişir, boya biter, sarı ile mavi kapta yeşil verir. Altı sayfa, ardından serbest resim."
+
+msgctxt "labs.science_room"
+msgid "Süni intellektin yolu"
+msgstr "Yapay zekânın yolu"
+
+msgctxt "labs.science_room"
+msgid "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
+msgstr "Sergi salonu: 1956'dan bugüne yapay zekânın yolu — ilk sohbet programı, Siri, ChatGPT ve her yeni modelin neyi değiştirdiği."

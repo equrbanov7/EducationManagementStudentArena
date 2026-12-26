@@ -34,6 +34,11 @@ export const PROFILES = {
         drone: [{cents: -1200, gain: 0.3, type: "sine"}, {cents: -500, gain: 0.2, type: "sine"}, {cents: 400, gain: 0.1, type: "triangle"}], swell: 0.11,
         note: {type: "sine", octave: 1, attack: 0.012, hold: 0.03, release: 1.5, peak: 0.34, vibrato: 0, partial: [3, 0.06]},
         grid: 0.75, rests: 3, rest: 2.25, echo: {time: 0.375, feedback: 0.42, mix: 0.36}},
+    // Süni intellekt zalı: İT zalından yavaş və dərin; seyrək, uzun əks-sədalı səslər.
+    ai: {id: "ai", label: "düşüncəli, kosmik", level: 0.1, root: 174.61, scale: PENTA, span: [-2, 7], fall: 0.46, phrase: 6, bright: 2200,
+        drone: [{cents: -1200, gain: 0.36, type: "sine"}, {cents: 0, gain: 0.2, type: "sine"}, {cents: 700, gain: 0.14, type: "triangle"}], swell: 0.05,
+        note: {type: "sine", octave: 1, attack: 0.05, hold: 0.1, release: 3.4, peak: 0.34, vibrato: 0, partial: [2, 0.1]},
+        gap: [2.2, 5], rest: 5, echo: {time: 0.5, feedback: 0.5, mix: 0.44}},
     // Nümunə və istifadəçi zalları: demək olar yalnız dəm, arada bir yumşaq səs.
     demo: {id: "demo", label: "neytral", level: 0.08, root: 220, scale: PENTA, span: [-2, 5], fall: 0.5, phrase: 4, bright: 1500,
         drone: [{cents: -1200, gain: 0.4, type: "sine"}, {cents: 700, gain: 0.2, type: "sine"}], swell: 0.06,

@@ -111,7 +111,7 @@ test("hərəkəti azalt rejimi: yırğalanma və sürüşmə yoxdur, zalın ucun
 
 test("hazır sərgilər: id-lər fərqlidir, hər lövhənin adı, izahı, ölçüsü və çəkilişi var", async () => {
     const {BUILTIN} = await load("demo.js"), {THEMES} = await load("themes.js");
-    assert.deepEqual(Object.keys(BUILTIN), ["demo", "history", "heroes", "it"]);
+    assert.deepEqual(Object.keys(BUILTIN), ["demo", "history", "heroes", "it", "ai"]);
     const all = Object.values(BUILTIN).flatMap(b => b.works);
     assert.equal(new Set(all.map(w => w.id)).size, all.length);
     for (const {hall, works: list} of Object.values(BUILTIN)) {
@@ -172,8 +172,8 @@ test("portretlər: hər açarın faylı, mənbəyi və lisenziyası var; artıq 
 
 test("hazır zallar: sabit id, Vikipediya mənbəyi; xatirə zalında oyun yoxdur və adlar lövhəsi tamdır", async () => {
     const {BUILTIN} = await load("demo.js"), {wikiUrl} = await load("photos.js");
-    for (const id of ["history", "heroes", "it"]) for (const w of BUILTIN[id].works) {
-        assert.match(`exhibit:${w.id}`, /^exhibit:(history|it|heroes)-[a-z0-9-]{1,40}$/);
+    for (const id of ["history", "heroes", "it", "ai"]) for (const w of BUILTIN[id].works) {
+        assert.match(`exhibit:${w.id}`, /^exhibit:(history|it|heroes|ai)-[a-z0-9-]{1,40}$/);
         assert.match(wikiUrl(w.wiki), /^https:\/\/(az|en)\.wikipedia\.org\/wiki\/\S+$/, w.title);
     }
     assert.deepEqual(BUILTIN.history.works.slice(0, 3).map(w => w.id), ["history-heydar", "history-ilham", "history-tomris"], "girişdə həmişə bu iki lövhə");

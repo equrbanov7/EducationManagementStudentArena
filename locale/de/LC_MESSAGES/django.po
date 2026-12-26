@@ -143008,3 +143008,11 @@ msgstr "Pinselwerkstatt"
 msgctxt "labs.science_room"
 msgid "Fırçanı boyaya batırıb çəkin: iz təzyiqdən və sürətdən dəyişir, boya qurtarır, sarı ilə göy qabda yaşıl verir. Altı vərəq, sonra sərbəst rəsm."
 msgstr "Pinsel eintauchen und malen: Der Strich ändert sich mit Druck und Tempo, die Farbe geht aus, Gelb und Blau ergeben im Napf Grün. Sechs Blätter, danach freies Malen."
+
+msgctxt "labs.science_room"
+msgid "Süni intellektin yolu"
+msgstr "Der Weg der künstlichen Intelligenz"
+
+msgctxt "labs.science_room"
+msgid "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
+msgstr "Ausstellungssaal: der Weg der KI von 1956 bis heute – das erste Gesprächsprogramm, Siri, ChatGPT und was jedes neue Modell verändert hat."

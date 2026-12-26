@@ -11,7 +11,7 @@ import {creditOf, loadPhotos, wikiUrl} from "./photos.js";
 
 const STATUS = {pending: "Yoxlanılır", rejected: "Qəbul olunmayıb"};
 /** Hazır zalların zolaqdakı sırası: hər biri bir toxunuşla açılır (siyahı pəncərəsi olmadan). */
-const TABS = ["heroes", "history", "it", "demo"];
+const TABS = ["heroes", "history", "it", "ai", "demo"];
 const fold = s => String(s || "").toLocaleLowerCase("az");
 
 export function mountGallery(ctx) {

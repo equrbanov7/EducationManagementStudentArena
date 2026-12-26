@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Laboratoriya v14 (2026-12-25): Dizayn otağında «Fırça emalatxanası» kartının mətnləri; yalnız yeni msgid-lər."""
+"""Laboratoriya v14 (2026-12-25): Dizayn otağında «Fırça emalatxanası», İT otağında «Süni intellektin yolu» kartlarının mətnləri; yalnız yeni msgid-lər."""
 
 import json
 from pathlib import Path
@@ -18,6 +18,18 @@ CONTEXTS = {
             "Обмакните кисть и рисуйте: след меняется от нажима и скорости, краска заканчивается, жёлтая с синей дают в чашке зелёную. Шесть листов, затем свободный рисунок.",
             "Fırçayı boyaya batırıp çizin: iz basınca ve hıza göre değişir, boya biter, sarı ile mavi kapta yeşil verir. Altı sayfa, ardından serbest resim.",
             "Pinsel eintauchen und malen: Der Strich ändert sich mit Druck und Tempo, die Farbe geht aus, Gelb und Blau ergeben im Napf Grün. Sechs Blätter, danach freies Malen.",
+        ),
+        "Süni intellektin yolu": (
+            "The path of artificial intelligence",
+            "Путь искусственного интеллекта",
+            "Yapay zekânın yolu",
+            "Der Weg der künstlichen Intelligenz",
+        ),
+        "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi.": (
+            "Exhibition hall: the path of AI from 1956 to today — the first chat program, Siri, ChatGPT and what each new model changed.",
+            "Выставочный зал: путь искусственного интеллекта с 1956 года до наших дней — первая программа-собеседник, Siri, ChatGPT и что меняла каждая новая модель.",
+            "Sergi salonu: 1956'dan bugüne yapay zekânın yolu — ilk sohbet programı, Siri, ChatGPT ve her yeni modelin neyi değiştirdiği.",
+            "Ausstellungssaal: der Weg der KI von 1956 bis heute – das erste Gesprächsprogramm, Siri, ChatGPT und was jedes neue Modell verändert hat.",
         ),
     },
 }
