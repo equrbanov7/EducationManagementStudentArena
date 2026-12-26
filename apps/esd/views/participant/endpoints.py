@@ -8,6 +8,7 @@ from django.utils.translation import pgettext
 from ...constants import StepAction
 from ...errors import EsdError
 from ...services import workflow
+from ...services.drafts import not_staff
 from ...services.people import active_person
 from ...services.reassign import reassign_step
 from ...services.reauth import confirm_identity
@@ -71,9 +72,11 @@ def step_reassign(request, step_id, *, organization):
         raise Http404
     visible_or_404(request, organization, step.document_id)
     data = body(request)
-    person = active_person(data.get("assignee"))
-    if person is None:
+    if not data.get("assignee"):
         raise EsdError("route.invalid", pgettext("esd.error", "Yeni şəxsi seçin."))
+    person = active_person(data["assignee"])
+    if person is None:
+        raise not_staff()
     reassign_step(
         step_id=step_id,
         organization=organization,

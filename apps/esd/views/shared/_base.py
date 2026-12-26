@@ -15,6 +15,7 @@ from core.write_rate_limit import score_write_rate_limited
 
 from ... import access
 from ...errors import EsdError
+from ...services._base import readable
 
 GLOBAL_ERROR_KEY = "__all__"
 _MAX_JSON_BYTES = 200_000
@@ -46,6 +47,8 @@ def _endpoint(view):
         if organization is None:
             return error(pgettext("esd.error", "Aktiv təşkilat konteksti yoxdur."), status=403)
         try:
+            for value in request.GET.values():
+                readable(value)
             return view(request, *args, organization=organization, **kwargs)
         except Http404:
             return error(pgettext("esd.error", "Sənəd tapılmadı."), status=404, code="not_found")
@@ -93,10 +96,17 @@ def visible_or_404(request, organization, document_id):
     return document
 
 
+def _readable_values(data: dict) -> dict:
+    for value in data.values():
+        if isinstance(value, str):
+            readable(value)
+    return data
+
+
 def body(request) -> dict:
     """JSON gövdə və ya adi forma."""
     if request.content_type != "application/json":
-        return request.POST.dict()
+        return _readable_values(request.POST.dict())
     try:
         if len(request.body) > _MAX_JSON_BYTES:
             raise ValueError
@@ -105,7 +115,7 @@ def body(request) -> dict:
         raise EsdError("body.invalid", pgettext("esd.error", "Sorğunun məzmunu oxunmur.")) from exc
     if not isinstance(data, dict):
         raise EsdError("body.invalid", pgettext("esd.error", "Sorğunun məzmunu oxunmur."))
-    return data
+    return _readable_values(data)
 
 
 def date_value(value):

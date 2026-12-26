@@ -147,3 +147,21 @@ class FormerStaffTest(ApiTestCase):
                 self.assertEqual(menu.waiting_count(fresh, self.org), 0)
                 self.assertFalse(menu.section_visible(fresh, self.org, [], privileged=False))
                 self.assertFalse(access.can_create(fresh, self.org))
+
+
+class ServiceVisibilityTest(ApiTestCase):
+    def test_services_do_not_reveal_invisible_documents(self):
+        document = self.submitted((1, "sign", self.signer), confidentiality="confidential")
+        call = {"document_id": document.pk, "organization": self.org, "actor": self.registrar}
+        self.fails("not_found", workflow.register_document, **call, idempotency_key="k" * 12)
+        self.fails("not_found", workflow.close_document, **call)
+        self.fails("not_found", workflow.cancel_document, **call, reason="Səbəb var")
+        self.fails(
+            "not_found",
+            reassign_step,
+            step_id=self.step(document, self.signer).pk,
+            organization=self.org,
+            actor=self.registrar,
+            assignee=self.second,
+            reason="Səbəb var",
+        )

@@ -96,8 +96,10 @@ def route_set(request, document_id, *, organization):
     if not all(value.isascii() and value.isdigit() and len(value) < 19 for value in ids):
         raise EsdError("route.invalid", wrong)
     people = {str(user.pk): user for user in get_user_model().objects.filter(pk__in=ids, is_active=True)}
-    if set(people) != ids or not all(type(row.get("order")) is int for row in rows):
+    if not all(type(row.get("order")) is int for row in rows):
         raise EsdError("route.invalid", wrong)
+    if set(people) != ids:
+        raise drafts.not_staff()
     plans = [
         drafts.StepPlan(
             row["order"], str(row.get("action", "")), people[str(row["assignee"])], date_value(row.get("due_date"))

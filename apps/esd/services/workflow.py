@@ -16,7 +16,7 @@ from ..errors import EsdError
 from ..models import Document, RouteStep
 from ..state_machine import ensure_transition, transition
 from . import notify, signers, vault
-from ._base import clean_comment, clean_key, content_fields, denied, lock_document, lock_for_author
+from ._base import clean_comment, clean_key, content_fields, denied, lock_document, lock_for_author, lock_whole
 from .drafts import StepPlan, editable_version, route_payload, validate_route
 from .files import is_pdf
 from .history import record_event
@@ -342,7 +342,7 @@ def _assign_number(document, actor) -> dict:
 def register_document(*, document_id, organization, actor, idempotency_key) -> Document:
     """Marşrutunda qeydiyyat addımı OLMAYAN sənədi marşrut bitəndən sonra qeydiyyata alır."""
     key = clean_key(idempotency_key)
-    document = lock_document(document_id, organization)
+    document = lock_whole(document_id, organization, actor)
     if not access.can_register(actor, document):
         raise denied()
     if document.registration_number:
@@ -363,7 +363,7 @@ def register_document(*, document_id, organization, actor, idempotency_key) -> D
 @transaction.atomic
 def close_document(*, document_id, organization, actor) -> Document:
     """Açıq addımı qalmayan qeydiyyatlı sənədi bağlayır (qeydiyyat icazəsi)."""
-    document = lock_document(document_id, organization)
+    document = lock_whole(document_id, organization, actor)
     if not access.can_register(actor, document):
         raise denied()
     ensure_transition(document.status, DocumentStatus.CLOSED)
@@ -377,7 +377,7 @@ def close_document(*, document_id, organization, actor) -> Document:
 @transaction.atomic
 def cancel_document(*, document_id, organization, actor, reason="") -> Document:
     """Müəllif — qaralamada / qaytarılanda; sonra yalnız qeydiyyat icazəsi olan şəxs, səbəblə. Nömrə geri verilmir."""
-    document = lock_document(document_id, organization)
+    document = lock_whole(document_id, organization, actor)
     own = document.author_id == actor.pk and actor.is_active and document.status in EDITABLE_STATUSES
     if not own and (document.status == DocumentStatus.DRAFT or not access.can_register(actor, document)):
         raise denied()

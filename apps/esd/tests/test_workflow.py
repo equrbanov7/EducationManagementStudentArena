@@ -366,9 +366,8 @@ class CancelTest(EsdTestCase):
         self.fails("comment.required", workflow.cancel_document, **call)
         self.assertEqual(workflow.cancel_document(**call, reason="Səhv sənəddir").status, "cancelled")
         self.assertEqual(self.step(sent, self.signer).status, StepStatus.SKIPPED)
-        self.fails(
-            "permission.denied", workflow.cancel_document, **{**call, "document_id": self.draft().pk}, reason="Səbəb"
-        )
+        # Başqasının qaralaması qeydiyyatçı üçün mövcud deyil (2026-12-27: servis görünüşü özü yoxlayır).
+        self.fails("not_found", workflow.cancel_document, **{**call, "document_id": self.draft().pk}, reason="Səbəb")
 
 
 class NumberingTest(EsdTestCase):

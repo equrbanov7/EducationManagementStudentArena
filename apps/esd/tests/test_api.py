@@ -97,6 +97,33 @@ class FlowTest(ApiTestCase):
             with self.subTest(name=name, data=data):
                 self.json(self.call(self.author, name, *args, data=data), 400)
 
+    def test_unreadable_characters_are_400(self):
+        document = self.draft()
+        for bad in ("\x00", "\ud800"):
+            for name, args, data in (
+                ("create", (), {"kind": str(self.kind().pk), "subject": f"Mövzu {bad} x"}),
+                ("update", (document.pk,), {"summary": f"a{bad}"}),
+                ("cancel", (document.pk,), {"reason": f"Səbəb {bad}"}),
+                ("search", (), {"q": bad}),
+                ("route", (document.pk,), {"steps": [{"order": 1, "action": bad, "assignee": str(self.signer.pk)}]}),
+            ):
+                with self.subTest(name=name, bad=ascii(bad)):
+                    self.json(self.call(self.author, name, *args, data=data), 400)
+        for name in ("list", "people"):
+            self.json(self.call(self.author, name, data={"q": "a\x00b"}, method="get"), 400)
+
+    def test_route_answer_does_not_tell_whether_an_account_exists(self):
+        document, sent = self.draft(), self.submitted((1, "sign", self.signer))
+        foreign, student = make_user("foreignperson"), self.person("tələbə", [], level=10)
+        answers = set()
+        for person in (str(foreign.pk), str(student.pk), "999999999"):
+            steps = [{"order": 1, "action": "sign", "assignee": person}]
+            answers.add(self.call(self.author, "route", document.pk, data={"steps": steps}).content)
+            data = {"assignee": person, "reason": "Məzuniyyətdədir"}
+            step = self.step(sent, self.signer).pk
+            answers.add(self.call(self.author, "step_reassign", step, data=data).content)
+        self.assertEqual(len(answers), 1, answers)
+
     def test_people_search_lists_staff_only(self):
         self.person("signerstudent", [], level=10)
         found = self.json(self.call(self.author, "people", data={"q": "signer"}, method="get"))["people"]

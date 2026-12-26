@@ -27,7 +27,7 @@ from ..constants import (
 )
 from ..errors import EsdError
 from ..models import Document, DocumentAttachment, DocumentKind, DocumentVersion, RouteStep
-from ._base import content_fields, denied, lock_for_author
+from ._base import content_fields, denied, lock_for_author, readable
 from .files import save_upload
 from .history import record_event
 from .people import snapshot
@@ -59,7 +59,7 @@ def _clean_fields(fields: dict) -> dict:
                 raise EsdError("field.date", pgettext("esd.error", "Tarix düzgün deyil."))
             cleaned[name] = value
             continue
-        value = str(value or "").strip()
+        value = readable(value).strip()
         if name == "subject":
             value = " ".join(value.split())
             if not MIN_SUBJECT_LENGTH <= len(value) <= MAX_SUBJECT_LENGTH:
@@ -249,10 +249,15 @@ def _invalid_route(message) -> EsdError:
     return EsdError("route.invalid", message)
 
 
+def not_staff() -> EsdError:
+    """Heyətdən olmayan və ümumiyyətlə mövcud olmayan şəxs üçün eyni cavab — hesabın varlığı bilinməsin."""
+    return _invalid_route(pgettext("esd.error", "Marşruta yalnız universitetin aktiv əməkdaşı əlavə olunur."))
+
+
 def validate_assignee(document, action, person) -> None:
     """Bir addımın şəxsi: aktiv heyət üzvü; qeydiyyat addımında üstəlik həmin sənədi qeydiyyata ala bilən."""
     if not access.is_staff_member(person, document.organization):
-        raise _invalid_route(pgettext("esd.error", "Marşruta yalnız universitetin aktiv əməkdaşı əlavə olunur."))
+        raise not_staff()
     if action == StepAction.REGISTER and not access.can_register(person, document):
         raise _invalid_route(pgettext("esd.error", "Qeydiyyat addımına təyin olunan şəxsin qeydiyyat icazəsi yoxdur."))
 
@@ -323,6 +328,7 @@ __all__ = [
     "add_attachment",
     "create_draft",
     "editable_version",
+    "not_staff",
     "remove_attachment",
     "replace_main_file",
     "route_payload",

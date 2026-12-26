@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from apps.accounts import profile_hooks
 from apps.esd.cabinet import links, menu, panel
-from apps.esd.models import Document, DocumentKind
+from apps.esd.models import Document, DocumentKind, DocumentVersion
 from apps.esd.services import listing, workflow
 from apps.organizations.models import Membership
 from core.rls import bypass_rls
@@ -209,7 +209,20 @@ class RegistryFilterTest(CabinetTestCase):
             name: getattr(source, name)
             for name in ("organization", "kind", "direction", "author", "author_name", "scope_path", "status")
         }
-        Document.objects.bulk_create(Document(subject=f"Sənəd {n}", created_at=now, **fields) for n in range(30))
+        rows = Document.objects.bulk_create(Document(subject=f"Sənəd {n}", created_at=now, **fields) for n in range(30))
+        file = {"storage_name": "x", "original_name": "x.pdf", "size": 1, "content_type": "x", "sha256": "0" * 64}
+        DocumentVersion.objects.bulk_create(
+            DocumentVersion(
+                organization=self.org,
+                document=row,
+                number=1,
+                created_by=self.author,
+                frozen_at=now,
+                submitted_fields={"subject": row.subject},
+                **file,
+            )
+            for row in rows
+        )
         data = self.panel(self.registrar, tab="registry", direction="outgoing", page="2")
         self.assertEqual((data["page"].number, len(data["rows"])), (2, 6))
         self.assertIn("esd_direction=outgoing", data["pager_query"])

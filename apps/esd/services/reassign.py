@@ -14,7 +14,7 @@ from ..constants import RUNNING_STATUSES, EventKind, StepAction, StepStatus
 from ..errors import EsdError
 from ..models import RouteStep
 from . import notify
-from ._base import clean_comment, denied, lock_document
+from ._base import clean_comment, denied, lock_whole
 from .drafts import validate_assignee
 from .history import record_event
 from .people import snapshot
@@ -40,7 +40,7 @@ def reassign_step(*, step_id, organization, actor, assignee, reason) -> RouteSte
     )
     if document_id is None:
         raise EsdError("not_found", pgettext("esd.error", "Addım tapılmadı."))
-    document = lock_document(document_id, organization)
+    document = lock_whole(document_id, organization, actor)
     step = RouteStep.objects.select_for_update(of=("self",)).get(pk=step_id)
     if step.status not in _OPEN:
         raise EsdError("conflict.decided", pgettext("esd.error", "Bu addım artıq bağlanıb."))

@@ -65,19 +65,20 @@ class ReassignTest(EsdTestCase):
         self.assertEqual(InAppNotification.objects.filter(recipient=self.second).count(), 1)
 
     def test_who_may(self):
-        inside = self.person("reg-in", ["esd.register"], unit=self.faculty)
-        outside = self.person("reg-out", ["esd.register"], unit=self.other_faculty)
+        inside = self.person("reg-in", ["esd.register", "esd.view_all"], unit=self.faculty)
+        outside = self.person("reg-out", ["esd.register", "esd.view_all"], unit=self.other_faculty)
         viewer = self.person("viewer", ["esd.view_all", "esd.create"])
         for actor in (outside, viewer, self.approver, self.signer):
+            code = "not_found" if actor is outside else "permission.denied"  # əhatəsindən kənar sənədi görmür
             with self.subTest(actor=actor.username):
-                self.fails("permission.denied", self.move, self.signer, self.second, actor=actor)
+                self.fails(code, self.move, self.signer, self.second, actor=actor)
         self.move(self.signer, self.second, actor=inside)
 
     def test_author_who_left_may_not(self):
         Membership.objects.filter(user=self.author).update(is_active=False)
         self.author.refresh_from_db()
         self.author.__dict__.pop("_active_org_memberships", None)
-        self.fails("permission.denied", self.move, self.signer, self.second)
+        self.fails("not_found", self.move, self.signer, self.second)
 
     def test_no_self_approval_or_self_signature(self):
         self.fails("permission.self", self.move, self.approver, self.author)
