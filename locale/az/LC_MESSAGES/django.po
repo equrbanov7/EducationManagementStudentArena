@@ -140981,3 +140981,19 @@ msgstr "{n} xanada i/e yazılmadı: orada artıq bal var."
 msgctxt "registrar.journal_sheet"
 msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin. Yazdığınız qeydlər itmir: səhifə yenilənəndə göndərilir. Eyni xana orada da dəyişdirilibsə, oradakı qeyd qala bilər — yazılmayan qeydiniz jurnalda qırmızı xana ilə göstərilir."
 msgstr "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin. Yazdığınız qeydlər itmir: səhifə yenilənəndə göndərilir. Eyni xana orada da dəyişdirilibsə, oradakı qeyd qala bilər — yazılmayan qeydiniz jurnalda qırmızı xana ilə göstərilir."
+
+msgctxt "applications.content"
+msgid "Müəllimi seçin"
+msgstr "Müəllimi seçin"
+
+msgctxt "applications.content"
+msgid "Ünvanlanan müəllim"
+msgstr "Ünvanlanan müəllim"
+
+msgctxt "applications.content"
+msgid "Müəllim siyahısı açılmadı — növü yenidən seçin."
+msgstr "Müəllim siyahısı açılmadı — növü yenidən seçin."
+
+msgctxt "applications.transition"
+msgid "Müəllimə müraciəti yalnız əməkdaşlar yaza bilər."
+msgstr "Müəllimə müraciəti yalnız əməkdaşlar yaza bilər."

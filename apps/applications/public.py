@@ -50,7 +50,7 @@ from .payloads import (
     rules_payload,
     unit_payload,
 )
-from .services import access, oversight, queries, routing, statistics, statistics_summary
+from .services import access, oversight, queries, routing, statistics, statistics_summary, teacher_unit
 from .services.catalog import seed_catalog
 from .services.maintenance import close_stale_resolved
 from .services.notify import PROFILE_SECTION
@@ -89,7 +89,7 @@ def build_applications_context(request, *, organization) -> dict:
     kinds = []
     if can_create:
         sender_unit = routing.sender_scope_unit_for(user, organization, family)
-        for kind in routing.allowed_kinds_for(organization, family):
+        for kind in routing.allowed_kinds_for(organization, family, user):
             destination, _scope, _family, _unit = routing.route_for(
                 kind, user, organization=organization, family=family, sender_unit=sender_unit
             )
@@ -138,7 +138,11 @@ def pending_badge_count(user, organization) -> int:
     # Tutum 2026-10-07: tam KPI dəsti (göndərən: 3 DISTINCT say + həll müddətləri
     # sətirləri; emalçı: 4 say) əvəzinə yalnız lazım olan TƏK aqreqat sorğu — rəqəm eynidir.
     if access.is_handler_anywhere(user, organization):
-        return int(queries.handler_inbox_counts(organization=organization, user=user)["inbox_open"])
+        inbox = int(queries.handler_inbox_counts(organization=organization, user=user)["inbox_open"])
+        if not teacher_unit.is_only_teacher_handler(user, organization):
+            return inbox
+        # Özünə yazılan müraciət alan müəllimin öz müraciətinə gələn sual da nişanda qalmalıdır.
+        return inbox + int(queries.sender_counts(organization=organization, user=user)["waiting_info"])
     return int(queries.sender_counts(organization=organization, user=user)["waiting_info"])
 
 

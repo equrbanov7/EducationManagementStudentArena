@@ -30,6 +30,7 @@ from ..sla import add_working_days, calendar_for
 from ..state_machine import TransitionDenied
 from . import access, notify
 from .routing import resolve_scope_unit, route_for, sender_family_for
+from .teacher_unit import is_teacher_unit
 
 logger = logging.getLogger(__name__)
 
@@ -176,6 +177,12 @@ def reject_recent_duplicate(organization, user, kind, subject: str, body: str) -
         )
 
 
+def _sent_to(unit, recipient) -> str:
+    if is_teacher_unit(unit) and recipient is not None:
+        return f"{recipient.get_full_name() or recipient.get_username()} adlı müəllimə"
+    return f"«{unit.name}» şöbəsinə"
+
+
 @transaction.atomic
 def submit_application(
     *,
@@ -301,7 +308,7 @@ def submit_application(
     notify.notify_sender(
         application,
         title=f"Müraciətiniz göndərildi: {application.number}",
-        message=f"«{unit.name}» şöbəsinə göndərildi · cavab müddəti {kind.sla_days} iş günü.",
+        message=f"{_sent_to(unit, recipient)} göndərildi · cavab müddəti {kind.sla_days} iş günü.",
     )
     return application
 

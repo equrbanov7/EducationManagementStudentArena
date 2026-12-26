@@ -17,7 +17,7 @@ from core.constants import RoleScopeType
 
 from ..constants import RESOLVE_BY_FALLBACK_UNIT_TYPES, ResolveBy, SenderFamily
 from ..models import ApplicationUnit
-from . import access
+from . import access, teacher_unit
 
 #: Müəllim/assistent sayılan üzvlük rol adları.
 _TEACHER_ROLE_NAMES = frozenset(
@@ -152,14 +152,17 @@ def route_for(kind, user, *, organization=None, family=None, sender_unit=_UNRESO
     return unit, resolve_scope_unit(unit, route_sender_unit), family, sender_unit
 
 
-def allowed_kinds_for(organization, family: str):
-    """Bu ailənin yarada biləcəyi AKTİV növlər (növbənin özü filtrləyir)."""
+def allowed_kinds_for(organization, family: str, user=None):
+    """Bu ailənin yarada biləcəyi AKTİV növlər; ``user`` verilərsə «Müəllimə müraciət» yalnız əməkdaşa qalır."""
     from ..models import ApplicationKind
 
     if not family:
         return ApplicationKind.objects.none()
     queryset = ApplicationKind.objects.filter(organization=organization, is_active=True).select_related("target_unit")
     matching = [kind.pk for kind in queryset if kind.allows(family)]
+    if user is not None and not teacher_unit.can_write(user, organization):
+        queryset = queryset.exclude(target_unit__code=teacher_unit.TEACHER_UNIT_CODE)
+        matching = [kind.pk for kind in queryset if kind.allows(family)]
     return ApplicationKind.objects.filter(pk__in=matching).select_related("target_unit").order_by("order", "label")
 
 

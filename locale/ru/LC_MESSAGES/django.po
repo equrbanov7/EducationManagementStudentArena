@@ -142090,3 +142090,19 @@ msgstr "i/e не записано в ячейках ({n}): там уже сто�
 msgctxt "registrar.journal_sheet"
 msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin. Yazdığınız qeydlər itmir: səhifə yenilənəndə göndərilir. Eyni xana orada da dəyişdirilibsə, oradakı qeyd qala bilər — yazılmayan qeydiniz jurnalda qırmızı xana ilə göstərilir."
 msgstr "Журнал открыт и заполнен в другом месте (на другом компьютере, телефоне или в другом браузере). Эта страница устарела — обновите её. Ваши отметки не потеряются: они отправятся после обновления страницы. Если ту же ячейку изменили и там, может остаться та отметка — ваша незаписанная отметка показывается в журнале красной ячейкой."
+
+msgctxt "applications.content"
+msgid "Müəllimi seçin"
+msgstr "Выберите преподавателя"
+
+msgctxt "applications.content"
+msgid "Ünvanlanan müəllim"
+msgstr "Преподаватель-адресат"
+
+msgctxt "applications.content"
+msgid "Müəllim siyahısı açılmadı — növü yenidən seçin."
+msgstr "Список преподавателей не загрузился — выберите тип ещё раз."
+
+msgctxt "applications.transition"
+msgid "Müəllimə müraciəti yalnız əməkdaşlar yaza bilər."
+msgstr "Писать преподавателю могут только сотрудники."

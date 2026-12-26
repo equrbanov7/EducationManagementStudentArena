@@ -9,7 +9,7 @@ from django.views.decorators.http import require_GET, require_POST
 from ..constants import PAGE_SIZE, PERM_CREATE, PERM_MANAGE, ApplicationStatus
 from ..models import ApplicationKind, ApplicationUnit
 from ..payloads import STATUS_CATALOG, detail_payload, kind_payload, row_payload, rules_payload, unit_payload
-from ..services import access, queries, routing, submit, workflow
+from ..services import access, queries, routing, submit, teacher_unit, workflow
 from ..services.recipients import destination_payload, selectable_units
 from ..services.reply_forward import forward_with_reply
 from ..state_machine import Action
@@ -122,7 +122,7 @@ def application_catalog(request, *, organization):
         # Göndərənin öz bölməsi bir dəfə həll olunur — əks halda hər növ üçün
         # ayrı SAR/üzvlük sorğusu gedərdi (15 növ = 15 sorğu).
         sender_unit = routing.sender_scope_unit_for(user, organization, family)
-        for kind in routing.allowed_kinds_for(organization, family):
+        for kind in routing.allowed_kinds_for(organization, family, user):
             destination, scope, _family, _unit = routing.route_for(
                 kind, user, organization=organization, family=family, sender_unit=sender_unit
             )
@@ -130,6 +130,7 @@ def application_catalog(request, *, organization):
                 continue
             item = kind_payload(kind, destination=destination)
             item["recipients"] = destination_payload(destination)
+            teacher_unit.decorate(item, destination)
             item["schools"] = [
                 {"id": str(school.pk), "name": school.name}
                 for school in creation_schools(organization, family, scope, destination)
@@ -139,6 +140,8 @@ def application_catalog(request, *, organization):
     # ``access.active_units`` təşkilat üzrə keşlənib (bax P2-26/P2-6) — yuxarıdakı
     # dövr də daxil olmaqla eyni kataloqu artıq təkrar sorğulamır.
     units = access.active_units(organization)
+    if not teacher_unit.can_write(user, organization):
+        units = [unit for unit in units if not teacher_unit.is_teacher_unit(unit)]
     can_oversee = access.can_oversee(user, organization)
     payload = {
         "family": family,
@@ -148,7 +151,8 @@ def application_catalog(request, *, organization):
         "can_oversee": can_oversee,
         "kinds": kinds,
         "units": [
-            {**unit_payload(unit), "recipients": destination_payload(unit)} for unit in selectable_units(units, family)
+            teacher_unit.decorate({**unit_payload(unit), "recipients": destination_payload(unit)}, unit)
+            for unit in selectable_units(units, family)
         ],
         "statuses": list(STATUS_CATALOG),
         "rules": rules_payload(),

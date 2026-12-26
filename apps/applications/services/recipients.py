@@ -3,6 +3,7 @@
 from core.person_names import person_label
 
 from ..state_machine import TransitionDenied
+from . import teacher_unit
 
 
 def selectable_units(units, family):
@@ -56,7 +57,7 @@ def _recipient_titles(unit, user_ids):
 
 
 def destination_payload(unit):
-    if not unit.requires_recipient:
+    if not unit.requires_recipient or teacher_unit.is_teacher_unit(unit):
         return []
     users = list(recipient_users(unit).select_related("profile"))
     titles = _recipient_titles(unit, [user.pk for user in users])
@@ -79,10 +80,15 @@ def validate_destination(unit, user, organization, family, recipient_id):
         raise TransitionDenied("unit.student_denied", "Tələbələr bu şöbəyə müraciət göndərə bilməzlər.")
     if not unit.requires_recipient:
         return None
+    to_teacher = teacher_unit.is_teacher_unit(unit)
+    if to_teacher:
+        teacher_unit.ensure_can_write(user, organization)
     try:
         recipient = recipient_users(unit).filter(pk=int(recipient_id)).first()
     except (TypeError, ValueError):
         recipient = None
+    if to_teacher and (recipient is None or recipient.pk == user.pk):
+        raise TransitionDenied("recipient.required", "Müraciətin ünvanlandığı müəllimi seçin.")
     if recipient is None:
         raise TransitionDenied("recipient.required", "Müraciətin ünvanlandığı prorektoru seçin.")
     return recipient

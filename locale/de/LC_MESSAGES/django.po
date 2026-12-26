@@ -143761,3 +143761,19 @@ msgstr "i/e wurde in {n} Zellen nicht gespeichert: Dort steht bereits eine Punkt
 msgctxt "registrar.journal_sheet"
 msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin. Yazdığınız qeydlər itmir: səhifə yenilənəndə göndərilir. Eyni xana orada da dəyişdirilibsə, oradakı qeyd qala bilər — yazılmayan qeydiniz jurnalda qırmızı xana ilə göstərilir."
 msgstr "Das Journal wurde an anderer Stelle (anderer Computer, Telefon oder Browser) geöffnet und bearbeitet. Diese Seite ist veraltet — laden Sie sie neu. Ihre Einträge gehen nicht verloren: Sie werden beim Neuladen gesendet. Wurde dieselbe Zelle auch dort geändert, kann der dortige Eintrag bleiben — Ihr nicht gespeicherter Eintrag wird im Journal als rote Zelle angezeigt."
+
+msgctxt "applications.content"
+msgid "Müəllimi seçin"
+msgstr "Lehrkraft auswählen"
+
+msgctxt "applications.content"
+msgid "Ünvanlanan müəllim"
+msgstr "Adressierte Lehrkraft"
+
+msgctxt "applications.content"
+msgid "Müəllim siyahısı açılmadı — növü yenidən seçin."
+msgstr "Die Liste der Lehrkräfte wurde nicht geladen — wählen Sie die Art erneut aus."
+
+msgctxt "applications.transition"
+msgid "Müəllimə müraciəti yalnız əməkdaşlar yaza bilər."
+msgstr "Nur Mitarbeitende können einer Lehrkraft schreiben."

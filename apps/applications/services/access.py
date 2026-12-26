@@ -28,6 +28,7 @@ from core.permissions import has_permission
 
 from ..constants import PERM_MANAGE, PERM_VIEW_ALL, RESPONDER_UNIT_CODE, ResolveBy
 from ..models import ApplicationUnit, ApplicationWatch
+from . import teacher_unit
 from .unit_members import bound_structure_key, is_bound_member
 
 
@@ -192,7 +193,9 @@ def handled_unit_ids(user, organization) -> set:
     return {
         unit.pk
         for unit in active_units(organization)
-        if role_names & set(unit.role_names) or any(is_bound_member(unit, membership) for membership in memberships)
+        if (role_names & set(unit.role_names) or any(is_bound_member(unit, membership) for membership in memberships))
+        # Müəllim kütləvi emalçı deyil: şöbə yalnız ona müraciət yazılıbsa kabinetində görünür (2026-12-26).
+        and (not teacher_unit.is_teacher_unit(unit) or teacher_unit.has_mail(user, unit))
     }
 
 

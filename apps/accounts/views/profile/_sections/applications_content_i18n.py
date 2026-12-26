@@ -30,6 +30,9 @@ def content_i18n():
             "applications.content", "Əməliyyatı təsdiqləyin. Cavab audit tarixçəsində saxlanılır."
         ),
         "selectRecipient": pgettext("applications.content", "Prorektoru seçin"),
+        "selectTeacher": pgettext("applications.content", "Müəllimi seçin"),
+        "addressedTeacher": pgettext("applications.content", "Ünvanlanan müəllim"),
+        "teachersFailed": pgettext("applications.content", "Müəllim siyahısı açılmadı — növü yenidən seçin."),
         "personalLabel": pgettext("applications.content", "Konkret şəxsə göndər (istəyə bağlı)"),
         "personalAll": pgettext("applications.content", "Şöbənin bütün əməkdaşları"),
         "personalHint": pgettext(

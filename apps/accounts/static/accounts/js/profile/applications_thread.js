@@ -352,7 +352,7 @@
             NS.esc(NS.t("closeDetail")) + '"><span class="apx-modal__closeglyph" aria-hidden="true">×</span>' +
             '<span class="apx-modal__closetext">' + NS.esc(NS.t("closeDetail")) + "</span></button></div>" +
             '<h2 class="apx-modal__title">' + NS.esc(app.subject) + "</h2>" +
-            (app.current_unit.requires_recipient && app.assigned_to ? '<p class="apx-modal__from">Ünvanlanan prorektor: ' + NS.esc(app.assigned_to.name) + "</p>" : "") +
+            (app.current_unit.requires_recipient && app.assigned_to ? '<p class="apx-modal__from">' + (app.current_unit.code === "muellim" ? NS.esc(NS.t("addressedTeacher")) : "Ünvanlanan prorektor") + ": " + NS.esc(app.assigned_to.name) + "</p>" : "") +
             (app.personal && app.assigned_to && !app.current_unit.requires_recipient
                 ? '<p class="apx-modal__from apx-modal__personal"><i class="fas fa-user-lock" aria-hidden="true"></i> ' +
                   NS.esc(NS.t("personalBadge")) + ": " + NS.esc(app.assigned_to.name) + "</p>"

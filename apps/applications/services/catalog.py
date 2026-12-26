@@ -9,12 +9,13 @@ from __future__ import annotations
 
 from ..constants import DEFAULT_KIND_SEED, DEFAULT_UNIT_SEED
 from ..models import ApplicationKind, ApplicationUnit
+from . import teacher_unit
 
 
 def seed_units(organization, *, unit_model=None) -> dict:
     model = unit_model or ApplicationUnit
     existing = {unit.code: unit for unit in model.objects.filter(organization=organization)}
-    for order, spec in enumerate(DEFAULT_UNIT_SEED):
+    for order, spec in enumerate((*DEFAULT_UNIT_SEED, teacher_unit.UNIT_SEED)):
         if spec["code"] in existing:
             continue
         existing[spec["code"]] = model.objects.create(
@@ -43,7 +44,7 @@ def seed_units(organization, *, unit_model=None) -> dict:
 def seed_kinds(organization, units: dict, *, kind_model=None) -> dict:
     model = kind_model or ApplicationKind
     existing = {kind.code: kind for kind in model.objects.filter(organization=organization)}
-    for order, spec in enumerate(DEFAULT_KIND_SEED):
+    for order, spec in enumerate((*DEFAULT_KIND_SEED, teacher_unit.KIND_SEED)):
         if spec["code"] in existing:
             continue
         target = units.get(spec["unit_code"])

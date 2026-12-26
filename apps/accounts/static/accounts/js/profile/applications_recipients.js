@@ -60,10 +60,11 @@
         var field = document.createElement("div");
         field.setAttribute("data-apx-recipient-field", "");
         field.className = "apx-recipient";
+        var labelKey = item.recipients_url ? "selectTeacher" : "selectRecipient";
         var label = document.createElement("label");
         label.className = "apx-field__label";
         label.htmlFor = "apx-recipient-select";
-        label.textContent = NS.t("selectRecipient");
+        label.textContent = NS.t(labelKey);
         var req = document.createElement("span");
         req.className = "apx-req";
         req.textContent = " *";
@@ -77,8 +78,8 @@
         select.setAttribute("data-bootstrap-select", "");
         select.required = true;
         var people = item.recipients || [];
-        if (people.length > 6) { select.setAttribute("data-live-search", "true"); }
-        select.add(new Option(NS.t("selectRecipient"), ""));
+        if (people.length > 6 || item.recipients_url) { select.setAttribute("data-live-search", "true"); }
+        select.add(new Option(NS.t(labelKey), ""));
         people.forEach(function (person) {
             var option = new Option(person.title ? person.name + " — " + person.title : person.name, person.id);
             if (person.title) { option.setAttribute("data-subtext", person.title); option.textContent = person.name; }

@@ -140880,3 +140880,19 @@ msgstr "{n} hücrede i/e kaydedilmedi: orada zaten puan var."
 msgctxt "registrar.journal_sheet"
 msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin. Yazdığınız qeydlər itmir: səhifə yenilənəndə göndərilir. Eyni xana orada da dəyişdirilibsə, oradakı qeyd qala bilər — yazılmayan qeydiniz jurnalda qırmızı xana ilə göstərilir."
 msgstr "Defter başka bir yerde (başka bilgisayar, telefon veya tarayıcıda) açılıp orada yazıldı. Bu sayfa eski — yenileyin. Yazdıklarınız kaybolmaz: sayfa yenilenince gönderilir. Aynı hücre orada da değiştirildiyse oradaki not kalabilir — kaydedilmeyen notunuz defterde kırmızı hücreyle gösterilir."
+
+msgctxt "applications.content"
+msgid "Müəllimi seçin"
+msgstr "Öğretim elemanını seçin"
+
+msgctxt "applications.content"
+msgid "Ünvanlanan müəllim"
+msgstr "Başvurunun yöneltildiği öğretim elemanı"
+
+msgctxt "applications.content"
+msgid "Müəllim siyahısı açılmadı — növü yenidən seçin."
+msgstr "Öğretim elemanı listesi açılmadı — türü yeniden seçin."
+
+msgctxt "applications.transition"
+msgid "Müəllimə müraciəti yalnız əməkdaşlar yaza bilər."
+msgstr "Öğretim elemanına yalnızca personel başvuru yazabilir."

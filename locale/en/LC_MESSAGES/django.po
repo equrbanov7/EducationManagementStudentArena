@@ -141868,3 +141868,19 @@ msgstr "i/e was not saved in {n} cells: they already have a score."
 msgctxt "registrar.journal_sheet"
 msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin. Yazdığınız qeydlər itmir: səhifə yenilənəndə göndərilir. Eyni xana orada da dəyişdirilibsə, oradakı qeyd qala bilər — yazılmayan qeydiniz jurnalda qırmızı xana ilə göstərilir."
 msgstr "The journal was opened and edited elsewhere (another computer, phone or browser). This page is out of date — reload it. Your entries are not lost: they are sent when the page reloads. If the same cell was also changed there, that entry may stay — your entry that was not saved is shown in the journal as a red cell."
+
+msgctxt "applications.content"
+msgid "Müəllimi seçin"
+msgstr "Choose the teacher"
+
+msgctxt "applications.content"
+msgid "Ünvanlanan müəllim"
+msgstr "Addressed teacher"
+
+msgctxt "applications.content"
+msgid "Müəllim siyahısı açılmadı — növü yenidən seçin."
+msgstr "The teacher list did not load — choose the type again."
+
+msgctxt "applications.transition"
+msgid "Müəllimə müraciəti yalnız əməkdaşlar yaza bilər."
+msgstr "Only staff members can write to a teacher."

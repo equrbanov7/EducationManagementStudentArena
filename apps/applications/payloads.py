@@ -36,6 +36,7 @@ from .services import access
 from .services.content import can_edit_application, current_reply
 from .services.reply_visibility import can_moderate, moderatable_event_ids
 from .services.sender_identity import sender_person
+from .services.teacher_unit import TEACHER_UNIT_CODE
 from .sla import calendar_for, sla_banner
 from .state_machine import available_actions
 
@@ -94,6 +95,10 @@ def kind_payload(kind, *, destination=None, sla_days=None) -> dict:
         payload["routing_hint"] = (
             f"Bu müraciət «{destination.name}»-nə gedəcək · cavab müddəti {payload['sla_days']} iş günü."
         )
+        if destination.code == TEACHER_UNIT_CODE:
+            payload["routing_hint"] = (
+                f"Müraciət yalnız seçdiyiniz müəllimə gedəcək · cavab müddəti {payload['sla_days']} iş günü."
+            )
     if kind.code == GRADE_APPEAL_KIND_CODE:
         payload["external_link"] = _appeals_link()
     return payload

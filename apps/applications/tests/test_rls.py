@@ -91,8 +91,10 @@ def test_applications_are_tenant_isolated(two_tenants):
 def test_catalog_events_and_watches_are_tenant_isolated(two_tenants):
     _world_a, world_b = two_tenants
     _enable_rls_for_tenant(world_b["organization"].pk)
-    assert ApplicationUnit.objects.count() == 12  # 2026-12-08: + it_merkezi; 2026-12-12: + monitorinq; 12-18: + destek
-    assert ApplicationKind.objects.count() == 19  # + telebe_heyati, avadanliq, monitorinq
+    assert (
+        ApplicationUnit.objects.count() == 13
+    )  # 2026-12-08: + it_merkezi; 2026-12-12: + monitorinq; 12-18: + destek; 12-26: + muellim
+    assert ApplicationKind.objects.count() == 20  # + telebe_heyati, avadanliq, monitorinq, muellime
     assert ApplicationWatch.objects.count() == 1
     assert ApplicationEvent.objects.count() == 3
     assert set(ApplicationEvent.objects.values_list("organization_id", flat=True)) == {world_b["organization"].pk}

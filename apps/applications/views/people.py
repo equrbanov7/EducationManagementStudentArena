@@ -13,6 +13,7 @@ from ..models import ApplicationUnit
 from ..services import access
 from ..services.academic_scope import forward_scope
 from ..services.recipients import personal_payload
+from ..services.teacher_unit import teacher_choices
 from ..state_machine import TransitionDenied
 from ._base import error, json_endpoint, load_application, ok
 
@@ -37,4 +38,11 @@ def application_forward_people(request, application_id, *, organization):
     return ok({"results": personal_payload(unit, organization, scope)})
 
 
-__all__ = ["application_forward_people"]
+@require_GET
+@json_endpoint
+def application_teachers(request, *, organization):
+    """«Müəllimə müraciət» seçicisi — yalnız yaza bilən əməkdaşa, qalanlarına boş siyahı (sahib 2026-12-26)."""
+    return ok({"results": teacher_choices(request.user, organization)})
+
+
+__all__ = ["application_forward_people", "application_teachers"]
