@@ -6,11 +6,13 @@ Mövcud ``id``-ləri dəyişməyin və silməyin: başlanmış cəhd suala ``id`
 
 from __future__ import annotations
 
-from . import engineering, exact, life, newrooms, people, technology
+from . import designroom, engineering, exact, life, newrooms, people, technology
 from .base import Question
 
 BANK: tuple[Question, ...] = tuple(
-    question for module in (exact, life, technology, engineering, people, newrooms) for question in module.QUESTIONS
+    question
+    for module in (exact, life, technology, engineering, people, newrooms, designroom)
+    for question in module.QUESTIONS
 )
 BY_ID = {question.id: question for question in BANK}
 

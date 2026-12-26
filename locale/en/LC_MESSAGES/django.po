@@ -142384,3 +142384,71 @@ msgstr "Choose a music file."
 msgctxt "labs.science_room"
 msgid "Musiqinin adını yazın."
 msgstr "Enter the title of the music."
+
+msgctxt "labs.science_room"
+msgid "Təbriklər! Semestrin qalibi: {name}"
+msgstr "Congratulations! Winner of the semester: {name}"
+
+msgctxt "labs.science_room"
+msgid "Təbiət elmləri"
+msgstr "Natural sciences"
+
+msgctxt "labs.science_room"
+msgid "Texnologiya və mühəndislik"
+msgstr "Technology and engineering"
+
+msgctxt "labs.science_room"
+msgid "Humanitar elmlər və sənət"
+msgstr "Humanities and arts"
+
+msgctxt "labs.science_room"
+msgid "Biznes və cəmiyyət"
+msgstr "Business and society"
+
+msgctxt "labs.science_room"
+msgid "Təsvir"
+msgstr "Description"
+
+msgctxt "labs.science_room"
+msgid "Sərgiyə göndər"
+msgstr "Send to the exhibition"
+
+msgctxt "labs.science_room"
+msgid "Təsdiqdən sonra virtual zalda asılır"
+msgstr "Hung in the virtual hall after approval"
+
+msgctxt "labs.science_room"
+msgid "Sərgidəki işlərim"
+msgstr "My works in the exhibition"
+
+msgctxt "labs.science_room"
+msgid "Rəng əlçatanlığı"
+msgstr "Colour accessibility"
+
+msgctxt "labs.science_room"
+msgid "Metro xəritəsinə, qrafikə və formaya rəngi fərqli görən insanın gözü ilə baxın, itən fərqləri tapıb düzəldin."
+msgstr "Look at a metro map, a chart and a form through the eyes of a person who sees colour differently, then find and fix the differences that disappear."
+
+msgctxt "labs.science_room"
+msgid "Əvvəl və sonra"
+msgstr "Before and after"
+
+msgctxt "labs.science_room"
+msgid "Zəif hazırlanmış elanın, menyunun və vizit kartının problemlərini tapıb düzəldin, pərdəni çəkərək əvvəlki halı ilə müqayisə edin."
+msgstr "Find and fix the problems of a poorly made poster, menu and business card, then drag the curtain to compare with the original."
+
+msgctxt "labs.science_room"
+msgid "İnterfeys dizaynı"
+msgstr "Interface design"
+
+msgctxt "labs.science_room"
+msgid "Telefon ekranını komponentlərdən yığın, istifadəçinin yolunu qısaldın və maketi şərti istifadəçilərlə sınayın."
+msgstr "Build a phone screen from components, shorten the user’s path and try the mock-up with simulated users."
+
+msgctxt "labs.science_room"
+msgid "Parça və divar kağızı"
+msgstr "Fabric and wallpaper"
+
+msgctxt "labs.science_room"
+msgid "Plitədə motivləri düzün, kənardan keçəni o biri tərəfdə davam etdirin, rulonu az itki ilə kəsib naxışı pərdədə və divarda görün."
+msgstr "Arrange motifs on a tile, continue the ones that cross the edge on the other side, cut the roll with little waste and see the pattern on a curtain and a wall."

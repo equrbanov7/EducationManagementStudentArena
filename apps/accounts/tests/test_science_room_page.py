@@ -96,7 +96,8 @@ class ScienceRoomPageTest(TestCase):
 
     def test_doors_and_cards_match_the_backend_lists(self):
         html = self.client.get(self.url).content.decode()
-        self.assertEqual(tuple(re.findall(r'data-door="(\w+)"', html)), SCIENCE_ROOMS)
+        # Qapılar dəhlizdə istiqamətlərə bölünüb (2026-12-26): sıra fərqlidir, tərkib isə eynidir — təkrar və əskik qapı yoxdur.
+        self.assertEqual(sorted(re.findall(r'data-door="(\w+)"', html)), sorted(SCIENCE_ROOMS))
         cards = re.findall(r'data-subject="(\w+)" data-experiment="(\w+)"', html)
         self.assertEqual(sorted(experiment for _subject, experiment in cards), sorted(SCIENCE_EXPERIMENTS))
         self.assertLessEqual({subject for subject, _experiment in cards}, set(SCIENCE_ROOMS))
