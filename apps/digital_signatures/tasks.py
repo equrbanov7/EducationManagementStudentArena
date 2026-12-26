@@ -49,10 +49,34 @@ def _for_each(name: str, action) -> dict:
 @shared_task(name="digital_signatures.refresh_revocation_lists")
 def refresh_revocation_lists():
     """Hər siyahı 30 gün qüvvədədir; həftəlik yeniləmə üç ardıcıl uğursuz cəhdə qədər ehtiyat verir."""
-    from .services.crl import issue_organization_crls
+    return _for_each("CRL", _refresh)
 
-    # ``issue_organization_crls`` öz transaction-ında dar tenant konteksti açır (RLS söndürülmür).
-    return _for_each("CRL", lambda organization: len(issue_organization_crls(organization=organization)))
+
+def _refresh(organization) -> int:
+    """Hər mərkəz öz transaction-ında: əvəz olunmuş mərkəzin itmiş açarı işlək mərkəzin siyahısını saxlamasın."""
+    from .models import AuthorityKind, AuthorityStatus, CertificateAuthority
+    from .services.crl import issue_crl
+    from .services.errors import KeyProtectionError
+    from .services.tenant import organization_context
+
+    rows = CertificateAuthority.objects.filter(
+        organization=organization, kind=AuthorityKind.ISSUING, key_wrap="server"
+    ).order_by("pk")
+    with organization_context(organization):
+        authorities = list(rows.values_list("pk", "status"))
+    issued, error = 0, None
+    for pk, status in authorities:
+        try:
+            with organization_context(organization):
+                issue_crl(rows.select_for_update(of=("self",)).select_related("organization").get(pk=pk))
+            issued += 1
+        except KeyProtectionError as exc:
+            logger.warning("CRL: %s təşkilatının %s mərkəzinin açarı açılmadı (%s)", organization.slug, pk, exc)
+            if status == AuthorityStatus.ACTIVE:
+                error = exc
+    if error is not None:
+        raise error
+    return issued
 
 
 @shared_task(name="digital_signatures.remind_seal_expiry")

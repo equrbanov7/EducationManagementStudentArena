@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import datetime as dt
 from unittest import mock
 
@@ -15,6 +16,7 @@ import pytest
 from apps.digital_signatures import tasks
 from apps.digital_signatures.models import AuthorityKind, RevocationList, SigningCertificate
 from apps.digital_signatures.services import authority
+from apps.digital_signatures.services.errors import KeyProtectionError
 from apps.notifications.models import InAppNotification
 from apps.organizations.models import Membership, Role
 from config.settings import base
@@ -74,17 +76,33 @@ class RefreshTest(TestCase):
     def test_one_failure_does_not_stop_the_others(self):
         from apps.digital_signatures.services import crl
 
-        original = crl.issue_organization_crls
+        original = crl.issue_crl
 
-        def flaky(*, organization, now=None):
-            if organization == self.a:
+        def flaky(authority, *, now=None):
+            if authority.organization_id == self.a.pk:
                 raise RuntimeError("sındı")
-            return original(organization=organization, now=now)
+            return original(authority, now=now)
 
-        with mock.patch.object(crl, "issue_organization_crls", flaky), self.assertLogs(tasks.logger, "ERROR"):
+        with mock.patch.object(crl, "issue_crl", flaky), self.assertLogs(tasks.logger, "ERROR"):
             result = tasks.refresh_revocation_lists()
         self.assertEqual(result, {"organizations": 2, "done": 1, "failed": ["dsigta"]})
         self.assertEqual((self._numbers(self.a), self._numbers(self.b)), ([1], [1, 2]))
+
+    def test_lost_key_of_a_replaced_centre_does_not_block_the_current_one(self):
+        """Master açar itib, mərkəz oflayn kökdən yenilənib: köhnə mərkəzin açarı artıq açılmır."""
+        organization = make_organization("dsigtlost")
+        lost, fresh = (f"{name}:{base64.b64encode(name.encode() * 16).decode()}" for name in ("k1", "k2"))
+        with self.settings(ESD_CA_KEYS=lost, ESD_CA_ACTIVE_KEY_ID="k1"):
+            _centre, root_key = make_centre(organization)
+        with self.settings(ESD_CA_KEYS=fresh, ESD_CA_ACTIVE_KEY_ID="k2"):
+            with self.assertLogs(tasks.logger, "WARNING"), self.assertRaises(KeyProtectionError):
+                tasks._refresh(organization)  # işlək mərkəzin açarı açılmır — bu, xətadır
+            renewed = authority.reissue_issuing(organization=organization, root_key=root_key, base_url=BASE_URL)
+            with self.assertLogs(tasks.logger, "WARNING"):
+                self.assertEqual(tasks._refresh(organization), 1)
+        with bypass_rls():
+            numbers = RevocationList.objects.filter(authority=renewed.issuing).values_list("number", flat=True)
+            self.assertEqual(sorted(numbers), [1, 2])
 
 
 class ReminderTest(TestCase):
