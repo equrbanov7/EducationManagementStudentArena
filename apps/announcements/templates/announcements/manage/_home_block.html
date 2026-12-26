@@ -1,0 +1,20 @@
+{% load i18n %}
+{% comment %}Ana səhifədəki blok (sahib 2026-12-25) — radio kartlar; görünüş seçilməyibsə blok yoxdur.
+Kimə, nə vaxt, hansı şəkil və düymə ilə — formanın digər bölmələrindən gəlir (services/home).{% endcomment %}
+<section class="annm-card" aria-labelledby="annm-home-title">
+    <h2 class="annm-card__title" id="annm-home-title">{% trans "Ana səhifədə blok" context "announcements.manage" %}</h2>
+    <fieldset class="annm-fieldset">
+        <legend class="ems-field__label">{% trans "Blokun görünüşü" context "announcements.manage" %}</legend>
+        <div class="annm-choices">
+            {% for value, label in home_styles %}
+            <label class="annm-choice">
+                <input type="radio" class="annm-choice__input" name="home_style" value="{{ value }}"{% if values.home_style == value or not values.home_style and value == "none" %} checked{% endif %} aria-describedby="annm-home-hint">
+                <span class="annm-choice__body">
+                    <span class="annm-choice__title">{% if value != "none" %}<span class="annm-swatch annm-swatch--{{ value }}" aria-hidden="true"></span>{% endif %}{{ label }}</span>
+                </span>
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+    <p class="ems-field__hint" id="annm-home-hint">{% trans "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir." context "announcements.manage" %}</p>
+</section>

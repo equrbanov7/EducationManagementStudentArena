@@ -15,6 +15,8 @@ Format::
 ``req`` (2026-10-07) — məcburi elan (``requires_ack``): popup təsdiq verilənədək hər tam səhifədə
 çıxır. Köhnə xülasədə açar yoxdursa ``False`` sayılır (idarə səhifəsinin self-healing-i yeniləyir).
 
+``home`` (2026-12-25) — yalnız ana səhifədə bloku olan elanda yazılır (``services/home``).
+
 ``v`` hər sinxronda dəyişir — sessiyadakı «popup yoxdur» işarəsi onunla etibarsızlaşır.
 Vaxt pəncərəsi oxunanda Python-da süzülür, ona görə planlaşdırılmış elan öz vaxtında
 cron-suz görünür. Mənbə-həqiqət ``Announcement`` cədvəlidir; xülasə hər idarə
@@ -31,7 +33,7 @@ from django.utils import timezone
 
 from apps.organizations.public import set_settings_keys
 
-from ..constants import SNAPSHOT_KEY, SNAPSHOT_LIMIT, Status
+from ..constants import SNAPSHOT_KEY, SNAPSHOT_LIMIT, HomeStyle, Status
 
 
 def _parse(value):
@@ -70,6 +72,22 @@ def version(organization) -> str:
     return str(read_snapshot(organization).get("v") or "")
 
 
+def _item(row) -> dict:
+    item = {
+        "id": str(row["pk"]),
+        "f": list(row["audience_families"] or []),
+        "u": [str(unit) for unit in row["audience_units"] or []],
+        "p": int(row["priority"] or 0),
+        "pop": bool(row["show_as_popup"] or row["requires_ack"]),
+        "req": bool(row["requires_ack"]),
+        "from": row["publish_at"].isoformat() if row["publish_at"] else None,
+        "to": row["expires_at"].isoformat() if row["expires_at"] else None,
+    }
+    if row["home_style"] != HomeStyle.NONE:
+        item["home"] = True
+    return item
+
+
 def build_snapshot(organization) -> dict:
     from ..models import Announcement
 
@@ -85,25 +103,14 @@ def build_snapshot(organization) -> dict:
             "priority",
             "show_as_popup",
             "requires_ack",
+            "home_style",
             "publish_at",
             "expires_at",
         )[:SNAPSHOT_LIMIT]
     )
     return {
         "v": secrets.token_hex(6),
-        "items": [
-            {
-                "id": str(row["pk"]),
-                "f": list(row["audience_families"] or []),
-                "u": [str(unit) for unit in row["audience_units"] or []],
-                "p": int(row["priority"] or 0),
-                "pop": bool(row["show_as_popup"] or row["requires_ack"]),
-                "req": bool(row["requires_ack"]),
-                "from": row["publish_at"].isoformat() if row["publish_at"] else None,
-                "to": row["expires_at"].isoformat() if row["expires_at"] else None,
-            }
-            for row in rows
-        ],
+        "items": [_item(row) for row in rows],
     }
 
 

@@ -141459,3 +141459,47 @@ msgstr "The name is not recorded"
 msgctxt "labs.yolka"
 msgid "Son oyuncağı asdı: %(name)s"
 msgstr "Latest ornament hung by: %(name)s"
+
+msgctxt "announcements.model"
+msgid "Göstərilmir"
+msgstr "Not shown"
+
+msgctxt "announcements.model"
+msgid "Tünd mavi"
+msgstr "Dark blue"
+
+msgctxt "announcements.model"
+msgid "Qarlı"
+msgstr "Snowy"
+
+msgctxt "announcements.model"
+msgid "Yaşıl"
+msgstr "Green"
+
+msgctxt "announcements.model"
+msgid "Bayram qırmızısı"
+msgstr "Festive red"
+
+msgctxt "announcements.home"
+msgid "Keçid et"
+msgstr "Open link"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə blok"
+msgstr "Block on the home page"
+
+msgctxt "announcements.manage"
+msgid "Blokun görünüşü"
+msgstr "Block style"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifə"
+msgstr "Home page"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə belə görünəcək"
+msgstr "This is how it will look on the home page"
+
+msgctxt "announcements.manage"
+msgid "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
+msgstr "The block appears at the top of the home page, only to the audience and during the time you choose. The title, summary, image and button come from this form. At most 3 blocks are shown at once."

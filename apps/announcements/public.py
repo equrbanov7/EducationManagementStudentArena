@@ -24,6 +24,10 @@ HƏR tam səhifədə çıxır, istifadəçi «Elanı oxudum və tanış oldum» 
 (``AnnouncementReceipt.acknowledged_at``, ``POST /elanlar/api/<id>/ack/``). Menecer
 «Təsdiq edən: X / Y» və alıcı siyahısını redaktə səhifəsində görür.
 
+ANA SƏHİFƏ BLOKU (2026-12-26): ``home_style`` ≠ ``none`` olan elan ünvanlandığı istifadəçinin ana səhifəsində
+«Yeni il yolkası» formasında blok kimi görünür (ən çox 3; ``services/home``, tag ``announcements_home``).
+Uyğun blok yoxdursa SIFIR sorğu.
+
 İDARƏ: ``announcement.manage`` (struktur əhatəsinə tabe; dekan yalnız öz fakültəsinə).
 
 STATİSTİKA (2026-11-18): ``/elanlar/idare/statistika/`` — hədəf auditoriyadan kim popup-u görüb, kim
@@ -47,7 +51,7 @@ KABİNET (accounts) ÜÇÜN
 * ``group_announcements(organization, group, limit=5)`` — qrupa (və ya əcdadına) ÜNVANLANMIŞ tələbə
   elanları (təşkilat-geniş elanlar xaric) — kabinetin «Starosta» bölməsi (2026-10-13 (gecə)).
 * Şablon tag-ları (``{% load announcements_tags %}``): ``announcements_panel``,
-  ``announcements_unread_count``, ``announcements_popup``.
+  ``announcements_unread_count``, ``announcements_popup``, ``announcements_home``.
 """
 
 from __future__ import annotations

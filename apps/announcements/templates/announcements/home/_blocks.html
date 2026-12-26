@@ -1,0 +1,8 @@
+{% load static %}
+{# Ana səhifədəki bloklar — «Elanlar» panelindən idarə olunur (services/home). CSS xaricidir, JS yoxdur. #}
+{% if blocks %}
+<div class="ann-home-list">
+  <link rel="stylesheet" href="{% static 'announcements/css/home_block.css' %}?v=20261226-1">
+  {% for item in blocks %}{% include "announcements/home/_block.html" %}{% endfor %}
+</div>
+{% endif %}

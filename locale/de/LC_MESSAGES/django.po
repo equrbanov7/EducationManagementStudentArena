@@ -143352,3 +143352,47 @@ msgstr "Der Name ist nicht hinterlegt"
 msgctxt "labs.yolka"
 msgid "Son oyuncağı asdı: %(name)s"
 msgstr "Zuletzt geschmückt von: %(name)s"
+
+msgctxt "announcements.model"
+msgid "Göstərilmir"
+msgstr "Wird nicht angezeigt"
+
+msgctxt "announcements.model"
+msgid "Tünd mavi"
+msgstr "Dunkelblau"
+
+msgctxt "announcements.model"
+msgid "Qarlı"
+msgstr "Verschneit"
+
+msgctxt "announcements.model"
+msgid "Yaşıl"
+msgstr "Grün"
+
+msgctxt "announcements.model"
+msgid "Bayram qırmızısı"
+msgstr "Festliches Rot"
+
+msgctxt "announcements.home"
+msgid "Keçid et"
+msgstr "Link öffnen"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə blok"
+msgstr "Block auf der Startseite"
+
+msgctxt "announcements.manage"
+msgid "Blokun görünüşü"
+msgstr "Aussehen des Blocks"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifə"
+msgstr "Startseite"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə belə görünəcək"
+msgstr "So wird es auf der Startseite aussehen"
+
+msgctxt "announcements.manage"
+msgid "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
+msgstr "Der Block erscheint oben auf der Startseite, nur für die gewählte Zielgruppe und im gewählten Zeitraum. Titel, Kurzfassung, Bild und Schaltfläche stammen aus diesem Formular. Es werden höchstens 3 Blöcke gleichzeitig angezeigt."

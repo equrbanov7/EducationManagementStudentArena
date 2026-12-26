@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{% static 'announcements/css/announcements.css' %}?v=20261019-mob">
     <link rel="stylesheet" href="{% static 'announcements/css/announcements_grid.css' %}?v=20261208-1">
     <link rel="stylesheet" href="{% static 'announcements/css/manage.css' %}?v=20261007-5">
+    <link rel="stylesheet" href="{% static 'announcements/css/home_block.css' %}?v=20261226-1">
 {% endblock %}
 
 {% block embed_content %}
@@ -17,6 +18,10 @@
         <a href="{% url 'announcements:manage_edit' item.pk %}"><i class="fas fa-arrow-left" aria-hidden="true"></i> {% trans "Redaktəyə qayıt" context "announcements.manage" %}</a>
         <span class="ann-chip">{% trans "Önizləmə — istifadəçi belə görəcək" context "announcements.manage" %}</span>
     </nav>
+    {% if item.home_style != "none" %}
+    <h2 class="annm-card__title">{% trans "Ana səhifədə belə görünəcək" context "announcements.manage" %}</h2>
+    <div class="ann-home-list">{% include "announcements/home/_block.html" %}</div>
+    {% endif %}
     {% include "announcements/cabinet/_detail.html" with item=item preview=True %}
 </div>
 {% endblock %}

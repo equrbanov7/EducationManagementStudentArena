@@ -1,0 +1,22 @@
+{% load i18n %}
+{# Bir blok: şəkil (və ya kateqoriya ikonu), başlıq, xülasə, düymə. «Qarlı» görünüşdə qar yalnız blokun içindədir. #}
+{% trans "Keçid et" context "announcements.home" as action_default %}
+<section class="ann-home ann-home--{{ item.home_style }}" aria-labelledby="ann-home-{{ item.pk }}">
+  {% if item.home_style == "snow" %}<span class="ann-home__snow" aria-hidden="true"></span>{% endif %}
+  <span class="ann-home__media{% if item.image %} has-image{% endif %}" aria-hidden="true">
+    {% if item.image %}<img src="{% url 'announcements:image' item.pk %}?v={{ item.updated_at|date:'U' }}" alt="" decoding="async">
+    {% else %}<i class="fas {% if item.category == 'academic' %}fa-graduation-cap{% elif item.category == 'exam' %}fa-file-pen{% elif item.category == 'event' %}fa-calendar-days{% elif item.category == 'urgent' %}fa-triangle-exclamation{% else %}fa-bullhorn{% endif %}"></i>{% endif %}
+  </span>
+  <div class="ann-home__body">
+    <h2 class="ann-home__title" id="ann-home-{{ item.pk }}">{{ item.title }}</h2>
+    {% if item.summary %}<p class="ann-home__text">{{ item.summary }}</p>{% endif %}
+  </div>
+  <div class="ann-home__actions">
+    {% if item.home_action == "url" %}
+    <a class="ann-home__btn" href="{{ item.apply_url }}" data-force-navigation="true"{% if item.home_external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.apply_label|default:action_default }}{% if item.home_external %}<span class="visually-hidden"> {% trans "(yeni pəncərədə açılır)" context "announcements.popup" %}</span>{% endif %}</a>
+    {% elif item.home_action == "internal" %}
+    <a class="ann-home__btn" href="{% url 'accounts:profile' %}?section=announcements&amp;elan={{ item.pk }}#ann-apply-title" data-force-navigation="true">{% if item.apply_label %}{{ item.apply_label }}{% else %}{% trans "Müraciət et" context "announcements.popup" %}{% endif %}</a>
+    {% endif %}
+    <a class="ann-home__{% if item.home_action %}more{% else %}btn{% endif %}" href="{% url 'accounts:profile' %}?section=announcements&amp;elan={{ item.pk }}" data-force-navigation="true">{% trans "Ətraflı bax" context "announcements.popup" %}<span class="visually-hidden">: {{ item.title }}</span></a>
+  </div>
+</section>

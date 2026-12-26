@@ -141681,3 +141681,47 @@ msgstr "Имя не указано"
 msgctxt "labs.yolka"
 msgid "Son oyuncağı asdı: %(name)s"
 msgstr "Последнюю игрушку повесил(а): %(name)s"
+
+msgctxt "announcements.model"
+msgid "Göstərilmir"
+msgstr "Не показывается"
+
+msgctxt "announcements.model"
+msgid "Tünd mavi"
+msgstr "Тёмно-синий"
+
+msgctxt "announcements.model"
+msgid "Qarlı"
+msgstr "Со снегом"
+
+msgctxt "announcements.model"
+msgid "Yaşıl"
+msgstr "Зелёный"
+
+msgctxt "announcements.model"
+msgid "Bayram qırmızısı"
+msgstr "Праздничный красный"
+
+msgctxt "announcements.home"
+msgid "Keçid et"
+msgstr "Перейти"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə blok"
+msgstr "Блок на главной странице"
+
+msgctxt "announcements.manage"
+msgid "Blokun görünüşü"
+msgstr "Вид блока"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifə"
+msgstr "Главная страница"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə belə görünəcək"
+msgstr "Так это будет выглядеть на главной странице"
+
+msgctxt "announcements.manage"
+msgid "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
+msgstr "Блок показывается вверху главной страницы только выбранной аудитории и в выбранное время. Заголовок, краткое описание, изображение и кнопка берутся из этой формы. Одновременно показывается не более 3 блоков."

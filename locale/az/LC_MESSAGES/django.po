@@ -140572,3 +140572,47 @@ msgstr "Asanın adı qeyd olunmayıb"
 msgctxt "labs.yolka"
 msgid "Son oyuncağı asdı: %(name)s"
 msgstr "Son oyuncağı asdı: %(name)s"
+
+msgctxt "announcements.model"
+msgid "Göstərilmir"
+msgstr "Göstərilmir"
+
+msgctxt "announcements.model"
+msgid "Tünd mavi"
+msgstr "Tünd mavi"
+
+msgctxt "announcements.model"
+msgid "Qarlı"
+msgstr "Qarlı"
+
+msgctxt "announcements.model"
+msgid "Yaşıl"
+msgstr "Yaşıl"
+
+msgctxt "announcements.model"
+msgid "Bayram qırmızısı"
+msgstr "Bayram qırmızısı"
+
+msgctxt "announcements.home"
+msgid "Keçid et"
+msgstr "Keçid et"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə blok"
+msgstr "Ana səhifədə blok"
+
+msgctxt "announcements.manage"
+msgid "Blokun görünüşü"
+msgstr "Blokun görünüşü"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifə"
+msgstr "Ana səhifə"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə belə görünəcək"
+msgstr "Ana səhifədə belə görünəcək"
+
+msgctxt "announcements.manage"
+msgid "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
+msgstr "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."

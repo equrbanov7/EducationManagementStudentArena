@@ -35,6 +35,7 @@ from .constants import (
     ApplyMode,
     Audience,
     Category,
+    HomeStyle,
     PopupMode,
     Priority,
 )
@@ -67,6 +68,7 @@ class AnnouncementForm(forms.Form):
     #: Köhnə (tək checkbox) giriş — ``popup_mode`` göndərilməyəndə istifadə olunur.
     show_as_popup = forms.BooleanField(required=False)
     popup_mode = forms.ChoiceField(choices=PopupMode.choices, required=False)
+    home_style = forms.ChoiceField(choices=HomeStyle.choices, required=False)
     # 2026-10-08: «gg.aa.iiii ss:dd» (24 saat) + köhnə ISO (yalnız-tarix də) — cari zonada (Asia/Baku).
     publish_at = DayFirstDateTimeField(required=False, allow_iso_date_only=True)
     expires_at = DayFirstDateTimeField(required=False, allow_iso_date_only=True)
@@ -134,6 +136,9 @@ class AnnouncementForm(forms.Form):
                 )
         data["languages"] = languages
         data["translations"] = translations
+
+    def clean_home_style(self):
+        return self.cleaned_data.get("home_style") or HomeStyle.NONE.value
 
     def clean(self):
         data = super().clean()

@@ -58,3 +58,9 @@
     .annm-lang__chip, .annm-image__pick { min-height: 40px; }
     .annm-tr__body { padding: 4px 12px 12px; }
 }
+
+/* ── Ana səhifə blokunun rəng nümunəsi (manage/_home_block.html) ──────── */
+.annm-swatch { flex: 0 0 auto; width: 28px; height: 18px; border-radius: 5px; background: linear-gradient(120deg, #10264a, #23508f); }
+.annm-swatch--snow { background: radial-gradient(circle at 30% 35%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 70% 65%, #fff 0 1.5px, transparent 2px), linear-gradient(120deg, #10264a, #23508f); }
+.annm-swatch--green { background: linear-gradient(120deg, #0d3527, #1b6a4c); }
+.annm-swatch--warm { background: linear-gradient(120deg, #4a1020, #96263a); }
