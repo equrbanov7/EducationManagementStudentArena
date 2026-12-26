@@ -295,6 +295,13 @@ _KEEP_EVIDENCE = (
     "applications.ApplicationEvent.actor",
     "applications.ApplicationEvent.hidden_by",
     "audit.AuditLog.user",
+    # ESD (2026-12-26) — müəlliflik, marşrut addımı və tarixçə hash zənciri ilə bağlı rəsmi izdir: mənbədə qalır.
+    "esd.Document.author",
+    "esd.Document.registered_by",
+    "esd.DocumentAttachment.created_by",
+    "esd.DocumentEvent.actor",
+    "esd.DocumentVersion.created_by",
+    "esd.RouteStep.assignee",
     "exams.ExamGradeEvent.grader",
     "exams.QuestionSubmissionEvent.actor",
     "hr_contracts.EmploymentContractEvent.actor",
