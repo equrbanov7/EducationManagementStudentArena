@@ -8,6 +8,7 @@ Audit jurnalına arzu yazılmır.
 
 from __future__ import annotations
 
+import uuid
 from decimal import Decimal
 
 from django.core.cache import cache
@@ -118,7 +119,7 @@ def mine(user, organization, season, *, with_wish: bool) -> dict | None:
     if row is None:
         return None
     data = {"kind": row.kind, "color": row.color, "x": row.x, "y": row.y}
-    data.update(has_wish=bool(row.wish), wish_shared=row.wish_shared)
+    data.update(has_wish=bool(row.wish), wish_shared=row.wish_shared, wish_hidden=row.wish_hidden)
     if with_wish:
         data["wish"] = row.wish
     return data
@@ -201,7 +202,7 @@ def public_wishes(organization, season, page: int = 1) -> dict:
     Ad, istifadəçi adı, oyuncağın növü / rəngi və vaxt GETMİR: oyuncağı kimin asdığı hamıya açıqdır, bunlardan biri
     arzunu müəllifinə bağlayardı. Ona görə sıra da təsadüfi açar (UUID4) üzrədir, yazılma vaxtı üzrə deyil."""
     rows = (
-        YolkaOrnament.objects.filter(organization=organization, season=season, wish_shared=True)
+        YolkaOrnament.objects.filter(organization=organization, season=season, wish_shared=True, wish_hidden=False)
         .exclude(wish="")
         .order_by("pk")
         .values_list("wish", flat=True)
@@ -234,8 +235,21 @@ def wishes(organization, season, page: int = 1) -> dict:
             "color": row.color,
             "wish": row.wish,
             "at": row.updated_at.isoformat(),
+            "id": str(row.pk),
+            "shared": row.wish_shared,
+            "hidden": row.wish_hidden,
         },
     )
+
+
+def set_wish_hidden(organization, season, pk, hidden: bool) -> None:
+    """Arzunu ümumi siyahıdan çıxarır / qaytarır (icazəni view yoxlayır). ``update()`` — yazılma vaxtı dəyişmir."""
+    try:
+        rows = YolkaOrnament.objects.filter(organization=organization, season=season, pk=uuid.UUID(str(pk)))
+    except ValueError:
+        rows = YolkaOrnament.objects.none()
+    if not rows.update(wish_hidden=hidden):
+        raise Refused(pgettext(CTX, "Bu arzu artıq yolkada yoxdur."), 404)
 
 
 __all__ = [
@@ -253,5 +267,6 @@ __all__ = [
     "public_wishes",
     "remove",
     "scene",
+    "set_wish_hidden",
     "wishes",
 ]

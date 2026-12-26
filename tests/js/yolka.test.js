@@ -60,9 +60,9 @@ test("ana səhifə bloku kətansız mühitdə sınmır və swap-da bir dəfə ba
 function pageHtml(state, wishes) {
     const radio = (name, value, index, extra) => '<input type="radio" name="' + name + '" value="' + value + '" data-index="' + index + '"' + (extra || "") + ">";
     return (
-        '<main data-yolka data-hang-url="/hang/" data-remove-url="/remove/" data-star-url="/star/" data-wishes-url="/wishes/" data-view-as="">' +
+        '<main data-yolka data-hang-url="/hang/" data-remove-url="/remove/" data-star-url="/star/" data-wishes-url="/wishes/" data-wish-hide-url="/hide/" data-view-as="">' +
         '<script id="yolka-state" type="application/json">' + JSON.stringify({...state, geometry: GEO}) + "</script>" +
-        '<script id="yolka-i18n" type="application/json">{"pickSpot":"yer seçin","pickKind":"növ seçin","offTree":"kənar","hang":"as","save":"saxla","hung":"asıldı","total":"{count} oyuncaq","mineYes":"var","mineNo":"yox","spot":"seçildi","hungBy":"Asdı: {name}","hungByNobody":"adsız","wishesCount":"{count} arzu","pageOf":"{page}/{pages}","moveHere":"köçür","moved":"köçdü","panelHide":"gizlət","panelShow":"aç","peopleFound":"{count} nəfər","peopleNone":"tapılmadı","noName":"adsız","showOnTree":"göstər"}</script>' +
+        '<script id="yolka-i18n" type="application/json">{"pickSpot":"yer seçin","pickKind":"növ seçin","offTree":"kənar","hang":"as","save":"saxla","hung":"asıldı","total":"{count} oyuncaq","mineYes":"var","mineNo":"yox","spot":"seçildi","hungBy":"Asdı: {name}","hungByNobody":"adsız","wishesCount":"{count} arzu","pageOf":"{page}/{pages}","wishHide":"gizlət","wishShow":"göstər","wishHidden":"gizlidir","wishPrivate":"köhnə","moveHere":"köçür","moved":"köçdü","panelHide":"gizlət","panelShow":"aç","peopleFound":"{count} nəfər","peopleNone":"tapılmadı","noName":"adsız","showOnTree":"göstər"}</script>' +
         '<canvas data-snow-back></canvas><div data-tree tabindex="0"><g data-yolka-star></g><canvas data-ornaments></canvas><span data-tip hidden></span></div><canvas data-snow-front></canvas>' +
         "<p data-total></p><p data-mine-status></p>" +
         "<form data-form>" + radio("kind", "ball", 0) + radio("kind", "crystal", 7, " disabled") + radio("color", "red", 0) + radio("color", "blue", 2) +
@@ -293,4 +293,26 @@ test("adsız arzular: yalnız mətn yazılır, ad və oyuncaq göstərilmir", as
     assert.equal($(".yk-wish-text").textContent, "Hamıya sağlamlıq");
     assert.equal($(".yk-wish-who"), null);
     assert.equal($("[data-wishes-list] canvas"), null);
+});
+
+test("RİM rəhbəri arzunu bir kliklə gizlədir və qaytarır; köhnə arzuda düymə yoxdur", async () => {
+    const item = {name: "Ad", username: "u1", wish: "yazı", id: "a1", shared: true, hidden: false};
+    const list = {success: true, items: [item, {...item, id: "a2", shared: false}], total: 2, page: 1, pages: 1};
+    let hidden = false;
+    const {$, calls} = await openPage(EMPTY, {wishes: true, respond: url => url === "/hide/" ? {success: true, hidden: hidden = !hidden} : list});
+    $("[data-wishes-load]").click();
+    await sleep(5);
+    const cards = $("[data-wishes-list]").children, button = cards[0].querySelector("button");
+    assert.equal(cards[1].querySelector("button"), null);
+    assert.equal(cards[1].querySelector(".yk-wish-state").textContent, "köhnə");
+    button.click();
+    await sleep(5);
+    assert.deepEqual(JSON.parse(JSON.stringify(calls[1])), ["/hide/", {id: "a1", hidden: true}]);
+    assert.equal(cards[0].classList.contains("is-hidden"), true);
+    assert.equal(button.textContent, "göstər");
+    button.click();
+    await sleep(5);
+    assert.equal(calls[2][1].hidden, false);
+    assert.equal(cards[0].classList.contains("is-hidden"), false);
+    assert.equal(button.disabled, false);
 });

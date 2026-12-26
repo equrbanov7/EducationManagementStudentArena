@@ -286,6 +286,43 @@ class WishPrivacyTests(YolkaBase):
             self.assertEqual(self.hang(self.s1, wish="pis söz", shared=True).status_code, 400)
         self.assertEqual(self.call(self.s1, "state").json()["state"]["mine"]["wish"], SECRET)
 
+    def test_rim_head_hides_and_shows_a_wish(self):
+        self.hang(self.s1, wish="Uyğunsuz yazı", shared=True)
+        row = self.call(self.rim, "wishes").json()["items"][0]
+        self.assertEqual((row["shared"], row["hidden"]), (True, False))
+        self.assertIn("data-wish-hide-url", self.client_page(self.rim))
+        self.assertNotIn("data-wish-hide-url", self.client_page(self.s2))
+        body = {"id": row["id"], "hidden": True}
+        for user in (self.s1, self.s2, self.teacher, self.dean):
+            self.assertEqual(self.call(user, "wish_hide", data=body).status_code, 403)
+        self.assertEqual(self.as_view_as(views.yolka_wish_hide, self.rim, "post").status_code, 403)
+        self.assertEqual(self.call(self.s2, "wishes").json()["total"], 1)
+        self.assertEqual(self.call(self.rim, "wish_hide", data=body).json(), {"success": True, "hidden": True})
+        self.assertEqual(self.call(self.s2, "wishes").json()["items"], [])
+        hidden = self.call(self.rim, "wishes").json()["items"][0]
+        self.assertEqual((hidden["hidden"], hidden["at"]), (True, row["at"]))
+        # Müəllif mətni dəyişsə də arzu gizli qalır; oyuncaq yolkadadır və müəllif vəziyyəti görür.
+        state = self.hang(self.s1, wish="Başqa uyğunsuz yazı", shared=True).json()["state"]
+        self.assertEqual((state["total"], state["mine"]["wish_hidden"]), (1, True))
+        self.assertEqual(self.call(self.s2, "wishes").json()["total"], 0)
+        self.call(self.rim, "wish_hide", data={**body, "hidden": False})
+        self.assertEqual(self.call(self.s2, "wishes").json()["items"], [{"wish": "Başqa uyğunsuz yazı"}])
+        logs = AuditLog.objects.filter(resource_type="yolka_wish", resource_id=row["id"])
+        self.assertEqual(logs.count(), 2)
+        self.assertFalse([log for log in logs if "uyğunsuz" in str(log.__dict__).lower()])
+
+    def test_hiding_needs_an_ornament_of_this_university(self):
+        with bypass_rls():
+            other = build_world("yolkad")
+            foreign = YolkaOrnament.objects.create(
+                organization=other["org"], user=other["s1"], season=SEASON, kind="ball", color="red", wish="x", **SPOT
+            )
+        for pk in (str(foreign.pk), "səhv", None):
+            self.assertEqual(self.call(self.rim, "wish_hide", data={"id": pk, "hidden": True}).status_code, 404)
+        with bypass_rls():
+            foreign.refresh_from_db()
+        self.assertFalse(foreign.wish_hidden)
+
     def test_everyone_sees_who_hung_each_ornament(self):
         name = self.s1.get_full_name()
         self.assertTrue(name)

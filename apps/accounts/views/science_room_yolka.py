@@ -146,6 +146,27 @@ def yolka_wishes(request, organization, season):
     return JsonResponse({"success": True, **data})
 
 
+@require_POST
+@_endpoint
+def yolka_wish_hide(request, organization, season):
+    """Uyğunsuz arzunu ümumi siyahıdan gizlətmək / qaytarmaq — YALNIZ RİM rəhbəri; auditə mətnsiz düşür."""
+    if not access.can_read_wishes(request):
+        return _error(pgettext(_CTX, "Arzunu yalnız RİM rəhbəri gizlədə bilər."), status=403, code="forbidden")
+    data = _payload(request) or {}
+    hidden = data.get("hidden") is True
+    service.set_wish_hidden(organization, season, data.get("id"), hidden)
+    create_audit_log(
+        request.user,
+        organization,
+        AuditAction.UPDATE,
+        resource_type="yolka_wish",
+        resource_id=str(data.get("id")),
+        resource_repr="Yeni il yolkası — arzu gizlədildi" if hidden else "Yeni il yolkası — arzu yenidən göstərildi",
+        request=request,
+    )
+    return JsonResponse({"success": True, "hidden": hidden})
+
+
 def _catalog(person) -> list[dict]:
     """Seçim formasının oyuncaqları: tələbədə pillə-pillə (bağlı olanlar da görünür), əməkdaşda öz dəsti."""
     if not person["student"]:

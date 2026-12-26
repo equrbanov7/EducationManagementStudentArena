@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="{% static 'css/ems_ui/overlay.css' %}?v=20261226-yolka">
 <link rel="stylesheet" href="{% static 'labs/science_room/room_page.css' %}">
 <link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}?v=20261226-6">
-<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}?v=20261226-8">
+<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}?v=20261226-9">
 {% endblock %}
 
 {% block navbar %}
@@ -37,7 +37,7 @@
 {% else %}
 <main class="yk-page" data-yolka
       data-hang-url="{% url 'accounts:yolka_hang' %}" data-remove-url="{% url 'accounts:yolka_remove' %}"
-      data-star-url="{% url 'accounts:yolka_star' %}" data-wishes-url="{% url 'accounts:yolka_wishes' %}"
+      data-star-url="{% url 'accounts:yolka_star' %}" data-wishes-url="{% url 'accounts:yolka_wishes' %}"{% if yolka_reads_wishes %} data-wish-hide-url="{% url 'accounts:yolka_wish_hide' %}"{% endif %}
       data-view-as="{% if yolka_view_as %}1{% endif %}">
     {{ yolka_state|json_script:"yolka-state" }}
     <script id="yolka-i18n" type="application/json">{
@@ -73,6 +73,10 @@
       "loading": "{% filter escapejs %}{% translate 'Yüklənir…' context 'labs.yolka' %}{% endfilter %}",
       "wishesEmpty": "{% filter escapejs %}{% translate 'Hələ heç kim arzu yazmayıb.' context 'labs.yolka' %}{% endfilter %}",
       "wishesCount": "{% filter escapejs %}{% translate '{count} arzu' context 'labs.yolka' %}{% endfilter %}",
+      "wishHide": "{% filter escapejs %}{% translate 'Hamıdan gizlət' context 'labs.yolka' %}{% endfilter %}",
+      "wishShow": "{% filter escapejs %}{% translate 'Yenidən göstər' context 'labs.yolka' %}{% endfilter %}",
+      "wishHidden": "{% filter escapejs %}{% translate 'Gizlədilib: bunu yalnız siz və yazan görür.' context 'labs.yolka' %}{% endfilter %}",
+      "wishPrivate": "{% filter escapejs %}{% translate 'Bu arzu əvvəlki qayda ilə yazılıb: hamıya göstərilmir.' context 'labs.yolka' %}{% endfilter %}",
       "pageOf": "{% filter escapejs %}{% translate 'Səhifə {page} / {pages}' context 'labs.yolka' %}{% endfilter %}"
     }</script>
 
@@ -163,6 +167,7 @@
                 <p class="yk-help"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 10V8a6 6 0 0 1 12 0v2m-13 0h14v10H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
                     {% translate "Oyuncağınızı və adınızı hamı görür. Arzunuzu da hamı oxuya bilər, amma kimin yazdığı göstərilmir: bunu yalnız RİM rəhbəri görür." context "labs.yolka" %}</p>
                 <p class="yk-help" data-wish-private hidden>{% translate "Bu arzunu əvvəl yazmısınız: onu hələ də yalnız siz və RİM rəhbəri oxuyur. Hamı oxusun istəyirsinizsə, mətni dəyişib saxlayın." context "labs.yolka" %}</p>
+                <p class="yk-help" data-wish-hidden hidden>{% translate "RİM rəhbəri arzunuzu ümumi siyahıdan gizlədib: onu yalnız siz və o görür." context "labs.yolka" %}</p>
             </div>
 
             <p class="yk-feedback" data-feedback role="alert" hidden></p>
@@ -191,8 +196,8 @@
 <script src="{% static 'labs/yolka/sprites.js' %}?v=20261226-5"></script>
 <script src="{% static 'labs/yolka/view3d.js' %}?v=20261226-6"></script>
 <script src="{% static 'js/ems_ui/overlay.js' %}?v=20261226-yolka"></script>
-<script src="{% static 'labs/yolka/lists.js' %}?v=20261226-8"></script>
-<script src="{% static 'labs/yolka/page.js' %}?v=20261226-8"></script>
+<script src="{% static 'labs/yolka/lists.js' %}?v=20261226-9"></script>
+<script src="{% static 'labs/yolka/page.js' %}?v=20261226-9"></script>
 {% endif %}
 {% endblock %}
 

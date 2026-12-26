@@ -100,7 +100,31 @@
             body.appendChild(el("p", "yk-wish-text", item.wish));
             li.appendChild(toy(api, Math.max(0, api.kinds.indexOf(item.kind)), Math.max(0, api.colors.indexOf(item.color))));
             li.appendChild(body);
+            if (item.shared && root.dataset.wishHideUrl) body.appendChild(hider(item, li));
+            else body.appendChild(el("p", "yk-wish-state", t.wishPrivate));
             return li;
+        }
+        /* RİM rəhbəri: arzu ümumi siyahıdan çıxır / qayıdır; siyahı yerində qalır, səhifə yenilənmir. */
+        function hider(item, li) {
+            var foot = el("div", "yk-wish-foot"), status = el("span", "yk-wish-state"), button = el("button", "ems-btn ems-btn--sm");
+            button.type = "button";
+            status.setAttribute("role", "status");
+            function draw() {
+                li.classList.toggle("is-hidden", item.hidden);
+                status.textContent = item.hidden ? t.wishHidden : "";
+                button.textContent = item.hidden ? t.wishShow : t.wishHide;
+            }
+            button.addEventListener("click", function () {
+                button.disabled = true;
+                window.EMSCore.fetchJSON(root.dataset.wishHideUrl, {method: "POST", data: {id: item.id, hidden: !item.hidden}})
+                    .then(function (data) { item.hidden = data.hidden; draw(); })
+                    .catch(function (err) { status.textContent = (err && err.payload && err.payload.message) || t.failed; })
+                    .then(function () { button.disabled = false; });
+            });
+            draw();
+            foot.appendChild(button);
+            foot.appendChild(status);
+            return foot;
         }
         function load(number) {
             count.textContent = t.loading;

@@ -20,7 +20,7 @@
         var q = function (sel) { return root.querySelector(sel); };
         var tree = q("[data-tree]"), canvas = q("[data-ornaments]"), form = q("[data-form]");
         var feedback = q("[data-feedback]"), submit = q("[data-submit]"), removeBtn = q("[data-remove]");
-        var wish = q("[data-wish]"), spotStatus = q("[data-spot-status]"), starBtn = q("[data-star-button]"), oldWish = q("[data-wish-private]");
+        var wish = q("[data-wish]"), spotStatus = q("[data-spot-status]"), starBtn = q("[data-star-button]"), oldWish = q("[data-wish-private]"), hiddenWish = q("[data-wish-hidden]");
         var tip = q("[data-tip]"), readOnly = root.dataset.viewAs === "1";
         // Fırlanan yolka; kətan yoxdursa null — onda düz rəsm qalır və hər şey əvvəlki kimi işləyir.
         var D3 = window.EMSYolka3D, view = D3 ? D3.create(tree, {geo: geo, back: q("[data-night]"), grab: {
@@ -99,7 +99,8 @@
                     ? t.starMine
                     : fill(t.starBy, {name: who}) + ", " + fill(t.starAverage, {average: state.star.average});
             }
-            if (oldWish) oldWish.hidden = !(state.mine && state.mine.has_wish && !state.mine.wish_shared);
+            if (oldWish) oldWish.hidden = !(state.mine && state.mine.has_wish && !state.mine.wish_shared && !state.mine.wish_hidden);
+            if (hiddenWish) hiddenWish.hidden = !(state.mine && state.mine.has_wish && state.mine.wish_hidden);
             offer();
             starBtn.hidden = !(state.me && state.me.can_star) || readOnly;
             paint();

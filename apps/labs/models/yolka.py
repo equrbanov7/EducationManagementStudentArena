@@ -32,6 +32,8 @@ class YolkaOrnament(UUIDModel, TimeStampedModel):
     wish = models.CharField(max_length=WISH_MAX, blank=True, default="", db_default="")
     #: Müəllif «hamı adsız oxuyur» izahını görüb yazıb — ümumi siyahıya yalnız belə arzular düşür.
     wish_shared = models.BooleanField(default=False, db_default=False)
+    #: RİM rəhbəri arzunu ümumi siyahıdan çıxarıb; mətn sonra dəyişsə də qalır — yalnız rəhbər yenidən açır.
+    wish_hidden = models.BooleanField(default=False, db_default=False)
 
     class Meta:
         ordering = ("created_at",)

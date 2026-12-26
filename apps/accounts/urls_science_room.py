@@ -110,11 +110,12 @@ science_room_urlpatterns = [
     path("profile/api/science-room/race/quiz/start/", race_views.race_quiz_start, name="science_race_quiz_start"),
     path("profile/api/science-room/race/quiz/answer/", race_views.race_quiz_answer, name="science_race_quiz_answer"),
     path("profile/api/science-room/race/quiz/next/", race_views.race_quiz_next, name="science_race_quiz_next"),
-    # «Yeni il yolkası» (2026-12-25) — bayram otağı: bir istifadəçiyə bir oyuncaq, arzu yalnız RİM rəhbərinə.
+    # «Yeni il yolkası» (2026-12-25) — bayram otağı: bir istifadəçiyə bir oyuncaq; arzular hamıya adsız.
     path("profile/lab/yolka/", yolka_views.yolka_page, name="yolka_page"),
     path("profile/api/yolka/", yolka_views.yolka_state, name="yolka_state"),
     path("profile/api/yolka/hang/", yolka_views.yolka_hang, name="yolka_hang"),
     path("profile/api/yolka/remove/", yolka_views.yolka_remove, name="yolka_remove"),
     path("profile/api/yolka/star/", yolka_views.yolka_star, name="yolka_star"),
     path("profile/api/yolka/wishes/", yolka_views.yolka_wishes, name="yolka_wishes"),
+    path("profile/api/yolka/wishes/hide/", yolka_views.yolka_wish_hide, name="yolka_wish_hide"),
 ]

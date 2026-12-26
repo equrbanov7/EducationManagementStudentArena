@@ -98,6 +98,11 @@ body:has(.yk-page) #main-content { padding-bottom: 0; }
 .yk-wish-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
 .yk-wish-who { font-size: 1rem; font-weight: 700; color: #12233b; }
 .yk-wish-meta { font-size: .84rem; color: #5a6b82; }
+.yk-wish-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; }
+.yk-wish-state { margin: 0; font-size: .88rem; color: #5a6b82; }
+.yk-wish-body > .yk-wish-state { margin-top: 8px; }
+.yk-wish.is-hidden { border-style: dashed; background: #f3f4f6; }
+.yk-wish.is-hidden .yk-wish-text { color: #5a6b82; }
 .yk-wish-text--plain.yk-wish-text--plain { margin: 0; }
 .yk-wish-text { margin: 6px 0 0; font-size: 1.08rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .yk-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
