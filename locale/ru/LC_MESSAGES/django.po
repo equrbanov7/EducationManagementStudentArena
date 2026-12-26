@@ -142158,3 +142158,423 @@ msgstr "Скрыть желание может только руководите
 msgctxt "labs.yolka"
 msgid "Bu arzu artıq yolkada yoxdur."
 msgstr "Этого желания на ёлке уже нет."
+
+msgctxt "labs.science_room"
+msgid "Meşə və su təsərrüfatı"
+msgstr "Лесное и водное хозяйство"
+
+msgctxt "labs.science_room"
+msgid "Meşə və su"
+msgstr "Лес и вода"
+
+msgctxt "labs.science_room"
+msgid "Meşə və su təsərrüfatı otağı"
+msgstr "Кабинет лесного и водного хозяйства"
+
+msgctxt "labs.science_room"
+msgid "Ağac ölçmə, meşə idarəsi və balıq gölməçəsi"
+msgstr "Таксация деревьев, управление лесом и рыбоводный пруд"
+
+msgctxt "labs.science_room"
+msgid "Meşə və su təsərrüfatı otağına daxil oldunuz"
+msgstr "Вы вошли в кабинет лесного и водного хозяйства"
+
+msgctxt "labs.science_room"
+msgid "Ağac ölçmə (taksasiya)"
+msgstr "Измерение деревьев (таксация)"
+
+msgctxt "labs.science_room"
+msgid "Klinometrlə ağacın hündürlüyünü, lentlə diametrini ölçün, gövdənin həcmini və meşənin hektara ehtiyatını hesablayın."
+msgstr "Измерьте высоту дерева клинометром, а диаметр — лентой, вычислите объём ствола и запас леса на гектар."
+
+msgctxt "labs.science_room"
+msgid "Meşə idarəsi"
+msgstr "Управление лесом"
+
+msgctxt "labs.science_room"
+msgid "60 hektar meşəni 100 il idarə edin: dövriyyə yaşını seçin, seyrəldin, kəsimi artımdan çox etməyin, yaş siniflərini tarazlayın."
+msgstr "Управляйте 60 гектарами леса 100 лет: выберите возраст рубки, проводите прореживание, не рубите больше прироста и выровняйте классы возраста."
+
+msgctxt "labs.science_room"
+msgid "Balıq gölməçəsi"
+msgstr "Рыбоводный пруд"
+
+msgctxt "labs.science_room"
+msgid "Balıq sıxlığını, yemi, aerasiyanı və su dəyişimini idarə edin: gecə oksigen böhranının qarşısını alıb mövsümü mənfəətlə bitirin."
+msgstr "Управляйте плотностью посадки, кормлением, аэрацией и водообменом: не допустите ночного дефицита кислорода и завершите сезон с прибылью."
+
+msgctxt "labs.science_room"
+msgid "Süni intellekt"
+msgstr "Искусственный интеллект"
+
+msgctxt "labs.science_room"
+msgid "Süni intellekt otağı"
+msgstr "Кабинет искусственного интеллекта"
+
+msgctxt "labs.science_room"
+msgid "Klasterləşdirmə, qərar ağacı və neyron şəbəkə"
+msgstr "Кластеризация, дерево решений и нейронная сеть"
+
+msgctxt "labs.science_room"
+msgid "Süni intellekt otağına daxil oldunuz"
+msgstr "Вы вошли в кабинет искусственного интеллекта"
+
+msgctxt "labs.science_room"
+msgid "Klasterləşdirmə"
+msgstr "Кластеризация"
+
+msgctxt "labs.science_room"
+msgid "Nöqtələri k-orta ilə qruplara bölün: mərkəzləri sürükləyin, dirsək qrafiki ilə k seçin, pis başlanğıcın nəticəsini görün."
+msgstr "Разбейте точки на группы методом k-средних: перетаскивайте центры, выбирайте k по графику «локтя» и посмотрите, к чему приводит плохое начало."
+
+msgctxt "labs.science_room"
+msgid "Qərar ağacı və kNN"
+msgstr "Дерево решений и kNN"
+
+msgctxt "labs.science_room"
+msgid "Meyvələri çəki və rəngə görə ayırın: kəsimləri özünüz qoyun, həddən artıq uyğunlaşmanı yoxlama dəstində tutun."
+msgstr "Разделите фрукты по весу и цвету: ставьте разбиения сами и ловите переобучение на проверочной выборке."
+
+msgctxt "labs.science_room"
+msgid "Neyron şəbəkə meydançası"
+msgstr "Песочница нейронной сети"
+
+msgctxt "labs.science_room"
+msgid "Kiçik neyron şəbəkəni qurub canlı öyrədin: XOR, dairə və spiralı ayırın, öyrənmə sürətinin təsirini görün."
+msgstr "Соберите небольшую нейронную сеть и обучайте её вживую: разделите XOR, круг и спираль, посмотрите, как влияет скорость обучения."
+
+msgctxt "labs.science_room"
+msgid "Biznes və idarəetmə otağı"
+msgstr "Кабинет бизнеса и управления"
+
+msgctxt "labs.science_room"
+msgid "Mühasibat, zərərsizlik nöqtəsi, layihə qrafiki və marketinq hunisi"
+msgstr "Бухгалтерский учёт, точка безубыточности, график проекта и маркетинговая воронка"
+
+msgctxt "labs.science_room"
+msgid "Biznes və idarəetmə otağına daxil oldunuz"
+msgstr "Вы вошли в кабинет бизнеса и управления"
+
+msgctxt "labs.science_room"
+msgid "Biznes"
+msgstr "Бизнес"
+
+msgctxt "labs.science_room"
+msgid "Biznes və idarəetmə"
+msgstr "Бизнес и управление"
+
+msgctxt "labs.science_room"
+msgid "İkili yazılış"
+msgstr "Двойная запись"
+
+msgctxt "labs.science_room"
+msgid "Firmanın bir aylıq əməliyyatlarını T-hesablara debet və kredit kimi yazın, balansı tarazlayın, jurnaldakı səhvləri tapın."
+msgstr "Разнесите операции фирмы за месяц по Т-счетам как дебет и кредит, сведите баланс и найдите ошибки в журнале."
+
+msgctxt "labs.science_room"
+msgid "Zərərsizlik nöqtəsi"
+msgstr "Точка безубыточности"
+
+msgctxt "labs.science_room"
+msgid "Qəhvəxananın qiymətini və xərclərini dəyişin, gəlir və xərc xətlərinin kəsişməsini tapın, ayı gün-gün oynadın."
+msgstr "Меняйте цену и затраты кофейни, найдите пересечение линий выручки и затрат и проиграйте месяц день за днём."
+
+msgctxt "labs.science_room"
+msgid "Layihə qrafiki"
+msgstr "График проекта"
+
+msgctxt "labs.science_room"
+msgid "İşlərin asılılıq şəbəkəsində kritik yolu tapın, Gantt zolaqlarını sürükləyin, layihəni ən ucuz yolla qısaldın."
+msgstr "Найдите критический путь в сети зависимостей работ, перетаскивайте полосы диаграммы Ганта и сократите проект самым дешёвым способом."
+
+msgctxt "labs.science_room"
+msgid "Marketinq hunisi"
+msgstr "Маркетинговая воронка"
+
+msgctxt "labs.science_room"
+msgid "Reklam büdcəsini kanallar arasında bölün, CAC və LTV-ni hesablayın, A/B sınağında tələsik nəticədən qorunun."
+msgstr "Распределите рекламный бюджет между каналами, рассчитайте CAC и LTV и не делайте поспешных выводов в A/B-тесте."
+
+msgctxt "labs.science_room"
+msgid "Növbətçi mühəndis: növbə"
+msgstr "Дежурный инженер: смена"
+
+msgctxt "labs.science_room"
+msgid "Gecə növbəsində altı bilet: port, VLAN, marşrut, DNS, firewall və dayanmış xidmət. Sonda növbə hesabatı — ipucusuz və az addımla həll daha yüksək bal gətirir. Bal yalnız oyundur, qiymətə təsir etmir."
+msgstr "Шесть заявок за ночную смену: порт, VLAN, маршрут, DNS, межсетевой экран и остановленная служба. В конце — отчёт о смене: решение без подсказок и за меньшее число шагов приносит больше баллов. Баллы — только игра и на оценку не влияют."
+
+msgctxt "labs.science_room"
+msgid "Ədəbiyyat və tərcümə otağı"
+msgstr "Комната литературы и перевода"
+
+msgctxt "labs.science_room"
+msgid "Heca vəzni, tərcümə emalatxanası və cümlə üzvləri"
+msgstr "Силлабический стих, мастерская перевода и члены предложения"
+
+msgctxt "labs.science_room"
+msgid "Ədəbiyyat və tərcümə otağına daxil oldunuz"
+msgstr "Вы вошли в комнату литературы и перевода"
+
+msgctxt "labs.science_room"
+msgid "Ədəbiyyat"
+msgstr "Литература"
+
+msgctxt "labs.science_room"
+msgid "Ədəbiyyat və tərcümə"
+msgstr "Литература и перевод"
+
+msgctxt "labs.science_room"
+msgid "Heca vəzni"
+msgstr "Силлабический стих"
+
+msgctxt "labs.science_room"
+msgid "Misranı hecalara bölün, fasilə xətləri ilə bölgünü tapın, bayatı və qoşmanın qafiyə sxemini rənglərlə işarələyin."
+msgstr "Разбейте строку на слоги, найдите её членение с помощью линий цезуры и отметьте цветом схему рифмовки баяты и гошмы."
+
+msgctxt "labs.science_room"
+msgid "Tərcümə emalatxanası"
+msgstr "Мастерская перевода"
+
+msgctxt "labs.science_room"
+msgid "İngiliscə cümlələri azərbaycancaya çevirin: söz sırası, yalançı dostlar, idiomlar və şəkilçilərin uzlaşması."
+msgstr "Переводите английские предложения на азербайджанский: порядок слов, ложные друзья переводчика, идиомы и согласование окончаний."
+
+msgctxt "labs.science_room"
+msgid "Cümlə üzvləri"
+msgstr "Члены предложения"
+
+msgctxt "labs.science_room"
+msgid "Cümlədə mübtəda, xəbər, tamamlıq, təyin və zərfliyi işarələyin, asılılıq ağacını qurun, sadə cümləni mürəkkəbdən ayırın."
+msgstr "Отметьте в предложении подлежащее, сказуемое, дополнение, определение и обстоятельство, постройте дерево зависимостей и отличите простое предложение от сложного."
+
+msgctxt "labs.science_room"
+msgid "Fəlsəfə və məntiq"
+msgstr "Философия и логика"
+
+msgctxt "labs.science_room"
+msgid "Fəlsəfə"
+msgstr "Философия"
+
+msgctxt "labs.science_room"
+msgid "Fəlsəfə və məntiq otağı"
+msgstr "Кабинет философии и логики"
+
+msgctxt "labs.science_room"
+msgid "Sillogizm, doğruluq cədvəli və arqument xəritəsi"
+msgstr "Силлогизм, таблица истинности и карта аргументов"
+
+msgctxt "labs.science_room"
+msgid "Fəlsəfə və məntiq otağına daxil oldunuz"
+msgstr "Вы вошли в кабинет философии и логики"
+
+msgctxt "labs.science_room"
+msgid "Sillogizm və Venn dairələri"
+msgstr "Силлогизм и круги Венна"
+
+msgctxt "labs.science_room"
+msgid "Müqəddimələri üç dairədə ştrix və x ilə göstərin, 256 formanın içindən keçərli olanları tapın."
+msgstr "Изобразите посылки на трёх кругах штриховкой и знаком x и найдите правильные формы среди 256."
+
+msgctxt "labs.science_room"
+msgid "Doğruluq cədvəli"
+msgstr "Таблица истинности"
+
+msgctxt "labs.science_room"
+msgid "Düsturu düymələrlə yığın, cədvəli sətir-sətir doldurun: tavtologiya, ekvivalentlik və arqumentin keçərliliyi."
+msgstr "Наберите формулу кнопками и заполните таблицу строка за строкой: тавтология, эквивалентность и правильность аргумента."
+
+msgctxt "labs.science_room"
+msgid "Arqument xəritəsi"
+msgstr "Карта аргументов"
+
+msgctxt "labs.science_room"
+msgid "Mübahisənin tezis, dəlil, etiraz və cavabını lövhədə düzün, zəif həlqəni tapıb məntiqi səhvi adlandırın."
+msgstr "Расставьте на доске тезис, довод, возражение и ответ, найдите слабое звено и назовите логическую ошибку."
+
+msgctxt "labs.science_room"
+msgid "Diplomatiya və idarəçilik otağı"
+msgstr "Кабинет дипломатии и управления"
+
+msgctxt "labs.science_room"
+msgid "Bələdiyyə büdcəsi, etimad oyunu və koalisiya hökuməti"
+msgstr "Муниципальный бюджет, игра на доверие и коалиционное правительство"
+
+msgctxt "labs.science_room"
+msgid "Diplomatiya və idarəçilik otağına daxil oldunuz"
+msgstr "Вы вошли в кабинет дипломатии и управления"
+
+msgctxt "labs.science_room"
+msgid "Diplomatiya"
+msgstr "Дипломатия"
+
+msgctxt "labs.science_room"
+msgid "Bələdiyyə idarəetməsi"
+msgstr "Муниципальное управление"
+
+msgctxt "labs.science_room"
+msgid "Bələdiyyə büdcəsi"
+msgstr "Муниципальный бюджет"
+
+msgctxt "labs.science_room"
+msgid "Şəhərin vergilərini və xərclərini seçin: büdcəni tarazlayın, sakinləri razı salın, borcu azaldın və selə ehtiyat fondu ilə hazır olun."
+msgstr "Выберите налоги и расходы города: сбалансируйте бюджет, сохраните довольство жителей, сократите долг и подготовьтесь к паводку с помощью резервного фонда."
+
+msgctxt "labs.science_room"
+msgid "Beynəlxalq münasibətlər"
+msgstr "Международные отношения"
+
+msgctxt "labs.science_room"
+msgid "Etimad oyunu"
+msgstr "Игра на доверие"
+
+msgctxt "labs.science_room"
+msgid "İki dövlətin təkrarlanan məhbus dilemması: strategiyaları yarışdırın, küyün və gələcəyin kölgəsinin etimada təsirini ölçün."
+msgstr "Повторяющаяся дилемма заключённого между двумя государствами: устройте состязание стратегий и измерьте, как шум и тень будущего влияют на доверие."
+
+msgctxt "labs.science_room"
+msgid "Politologiya"
+msgstr "Политология"
+
+msgctxt "labs.science_room"
+msgid "Koalisiya hökuməti"
+msgstr "Коалиционное правительство"
+
+msgctxt "labs.science_room"
+msgid "Parlamentdə çoxluq koalisiyası yığın, nazir portfellərini Qemson qaydası ilə bölün, Banzaf gücünü ölçün və etimad səsverməsini qazanın."
+msgstr "Соберите коалицию большинства в парламенте, распределите министерские портфели по правилу Гэмсона, измерьте индекс влияния Банцафа и выиграйте голосование о доверии."
+
+msgctxt "labs.science_room"
+msgid "Bu semestr"
+msgstr "Этот семестр"
+
+msgctxt "labs.science_room"
+msgid "Qaliblər"
+msgstr "Победители"
+
+msgctxt "labs.science_room"
+msgid "Keçən semestr"
+msgstr "Прошлый семестр"
+
+msgctxt "labs.science_room"
+msgid "Semestr"
+msgstr "Семестр"
+
+msgctxt "labs.science_room"
+msgid "{year} · Payız semestri"
+msgstr "{year} · Осенний семестр"
+
+msgctxt "labs.science_room"
+msgid "{year} · Yaz semestri"
+msgstr "{year} · Весенний семестр"
+
+msgctxt "labs.science_room"
+msgid "Semestrin bitməsinə {n} gün qalıb: yerlər hələ dəyişə bilər."
+msgstr "До конца семестра {n} дн.: места ещё могут измениться."
+
+msgctxt "labs.science_room"
+msgid "Bu gün semestrin son günüdür."
+msgstr "Сегодня последний день семестра."
+
+msgctxt "labs.science_room"
+msgid "Semestr bitib: bunlar yekun nəticələrdir."
+msgstr "Семестр завершён: это итоговые результаты."
+
+msgctxt "labs.science_room"
+msgid "Semestrin qalibləri"
+msgstr "Победители семестра"
+
+msgctxt "labs.science_room"
+msgid "Bu semestrdə hələ qalib yoxdur. Yarışa qoşulun və birinci olun."
+msgstr "В этом семестре пока нет победителей. Присоединяйтесь и станьте первым."
+
+msgctxt "labs.science_room"
+msgid "Otaqların çempionları"
+msgstr "Чемпионы комнат"
+
+msgctxt "labs.science_room"
+msgid "Fakültələrarası yarış"
+msgstr "Соревнование факультетов"
+
+msgctxt "labs.science_room"
+msgid "Fakültənin bütün tələbələrinin semestr xalları toplanır. Burada ad yoxdur, ona görə reytinqə qoşulmayanların xalı da sayılır."
+msgstr "Суммируются баллы всех студентов факультета за семестр. Имён здесь нет, поэтому учитываются и баллы тех, кто не присоединился к рейтингу."
+
+msgctxt "labs.science_room"
+msgid "Fakültə"
+msgstr "Факультет"
+
+msgctxt "labs.science_room"
+msgid "İştirakçı"
+msgstr "Участники"
+
+msgctxt "labs.science_room"
+msgid "Adambaşına"
+msgstr "На человека"
+
+msgctxt "labs.science_room"
+msgid "Sizin fakültə"
+msgstr "Ваш факультет"
+
+msgctxt "labs.science_room"
+msgid "Bu semestrdə hələ heç bir fakültənin xalı yoxdur."
+msgstr "В этом семестре ни у одного факультета пока нет баллов."
+
+msgctxt "labs.science_room"
+msgid "Həftənin marşrutu"
+msgstr "Маршрут недели"
+
+msgctxt "labs.science_room"
+msgid "Üç otaqdan üç təcrübə: hamısını bu həftə bitirin, +{n} xal qazanın."
+msgstr "Три опыта из трёх комнат: завершите все на этой неделе и получите +{n} баллов."
+
+msgctxt "labs.science_room"
+msgid "Marşrut tamamlandı: +{n} xal sizindir. Yeni marşrut bazar ertəsi açılır."
+msgstr "Маршрут пройден: +{n} баллов ваши. Новый маршрут откроется в понедельник."
+
+msgctxt "labs.science_room"
+msgid "bitib"
+msgstr "готово"
+
+msgctxt "labs.science_room"
+msgid "Həftənin marşrutu tamamlandı"
+msgstr "Маршрут недели пройден"
+
+msgctxt "labs.science_room"
+msgid "Sosial iş və pedaqogika otağı"
+msgstr "Кабинет социальной работы и педагогики"
+
+msgctxt "labs.science_room"
+msgid "Sosiometriya, sorğu və seçmə, sosial işçinin həftəsi"
+msgstr "Социометрия, опрос и выборка, неделя социального работника"
+
+msgctxt "labs.science_room"
+msgid "Sosial iş və pedaqogika otağına daxil oldunuz"
+msgstr "Вы вошли в кабинет социальной работы и педагогики"
+
+msgctxt "labs.science_room"
+msgid "Sosial iş"
+msgstr "Социальная работа"
+
+msgctxt "labs.science_room"
+msgid "Sosiometriya"
+msgstr "Социометрия"
+
+msgctxt "labs.science_room"
+msgid "Sinfin sorğusunu sosioqrama çevirin, təcrid olunmuş şagirdləri tapın və oturma planı ilə heç kəsi kənarda qoymayın."
+msgstr "Превратите опрос класса в социограмму, найдите изолированных учеников и с помощью плана рассадки никого не оставьте в стороне."
+
+msgctxt "labs.science_room"
+msgid "Sorğu və seçmə"
+msgstr "Опрос и выборка"
+
+msgctxt "labs.science_room"
+msgid "Şəhərin fikrini seçmə ilə öyrənin: üsul, seçmə ölçüsü və sualın ifadəsi nəticəni necə dəyişir."
+msgstr "Узнайте мнение города по выборке: как метод, объём выборки и формулировка вопроса меняют результат."
+
+msgctxt "labs.science_room"
+msgid "Sosial işçinin həftəsi"
+msgstr "Неделя социального работника"
+
+msgctxt "labs.science_room"
+msgid "Yeddi ailənin ehtiyacını qiymətləndirin, məhdud vaxtı və xidmətləri bölün, böhrana vaxtında çatın."
+msgstr "Оцените потребности семи семей, распределите ограниченное время и услуги, вовремя придите на помощь в кризисе."

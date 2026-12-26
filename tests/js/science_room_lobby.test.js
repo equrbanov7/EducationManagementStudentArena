@@ -107,7 +107,7 @@ test("corridor: twenty doors with experiment counts and summed task progress; ca
         {experiment: "pendulum", tasks_done: 3}, {experiment: "circuit", tasks_done: 2}, {experiment: "it_lan", tasks_done: 99},
     ]});
     const doors = [...root.querySelectorAll("[data-door]")];
-    assert.deepEqual(doors.map(d => d.dataset.door), ["physics", "chemistry", "mathematics", "biology", "astronomy", "it", "code", "ctf", "engineering", "economics", "psychology", "linguistics", "design", "ecology", "robotics", "medicine", "architecture", "detective", "history", "tourism", "philosophy", "politics", "agro", "literature", "ai", "social"]);
+    assert.deepEqual(doors.map(d => d.dataset.door), ["physics", "chemistry", "mathematics", "biology", "astronomy", "it", "code", "ctf", "engineering", "economics", "psychology", "linguistics", "design", "ecology", "robotics", "medicine", "architecture", "detective", "history", "tourism", "business", "politics", "philosophy", "literature", "agro", "ai", "social"]);
     assert.ok(doors.every(d => d.tagName === "BUTTON" && d.type === "button"), "qapılar düymədir");
     const physics = $('[data-door="physics"]');
     assert.equal(physics.querySelector("[data-door-count]").textContent, "11 təcrübə");
@@ -142,7 +142,7 @@ test("door → room: only that subject's cards, room header, announcement, links
     await sleep(60);
     assert.equal($("[data-lobby-announce]").textContent, "Kimya laboratoriyasına daxil oldunuz");
     // Qapıların hamısı yerindədir (otaq başlığının doldurulması dəhlizin DOM-una toxunmur).
-    assert.equal(root.querySelectorAll(".sr-door [data-door]").length, 26);
+    assert.equal(root.querySelectorAll(".sr-door [data-door]").length, 27);
 
     $("[data-room-search]").value = "titr";
     $("[data-room-search]").dispatchEvent(new window.Event("input"));

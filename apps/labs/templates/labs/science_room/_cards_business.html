@@ -1,0 +1,34 @@
+{% load static i18n %}
+{# «Biznes və idarəetmə» otağının təcrübə kartları (2026-12-26). Yeni kart: <article> blokunu köçürün, data-experiment / data-src dəyişin. #}
+<article class="sr-card" data-subject="business" data-experiment="biz_ledger" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/biz_ledger.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26h66M47 26v52" stroke-width="2.6"/><path d="M20 38h20M20 48h16M20 58h20M54 38h18M54 48h20" opacity=".56"/><rect x="18" y="10" width="58" height="12" rx="3" fill="#5aa9e6" stroke="none"/><path d="M138 22v54M122 80h32"/><path d="M108 30h60" stroke="#cf954f" stroke-width="3"/><path d="m108 30-11 22h22zm60 0-11 22h22z" fill="#f6d77a" stroke="#cf954f"/><circle cx="138" cy="22" r="4" fill="currentColor"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Biznes" context "labs.science_room" %}</span><strong>{% translate "İkili yazılış" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Firmanın bir aylıq əməliyyatlarını T-hesablara debet və kredit kimi yazın, balansı tarazlayın, jurnaldakı səhvləri tapın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="business" data-experiment="biz_breakeven" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/biz_breakeven.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 46h30v14a15 15 0 0 1-30 0z" fill="#fff"/><path d="M52 50h6a7 7 0 0 1 0 14h-7M18 80h40"/><path d="M30 38c-4-6 4-8 0-14m12 14c-4-6 4-8 0-14" stroke="#cf954f"/><path d="M96 12v70h82" opacity=".56"/><path d="M96 58 176 34" stroke="#d4573e"/><path d="M96 82 176 16" stroke="#3f9b6c"/><path d="M96 58h80" stroke-dasharray="4 4" opacity=".4"/><circle cx="140.300" cy="45" r="4.500" fill="currentColor"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Biznes" context "labs.science_room" %}</span><strong>{% translate "Zərərsizlik nöqtəsi" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Qəhvəxananın qiymətini və xərclərini dəyişin, gəlir və xərc xətlərinin kəsişməsini tapın, ayı gün-gün oynadın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="business" data-experiment="biz_project" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/biz_project.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="22" r="8" fill="#fff"/><circle cx="60" cy="12" r="8" fill="#f6d77a" stroke="#cf954f"/><circle cx="60" cy="34" r="8" fill="#fff"/><circle cx="98" cy="22" r="8" fill="#f6d77a" stroke="#cf954f"/><path d="m30 20 22-6m-22 10 22 8m16-20 22 6m-22 12 22-8"/><path d="M16 52v34h162" opacity=".56"/><rect x="22" y="56" width="44" height="7" rx="3" fill="#d4573e" stroke="none"/><rect x="66" y="66" width="56" height="7" rx="3" fill="#d4573e" stroke="none"/><rect x="66" y="76" width="30" height="7" rx="3" fill="#5aa9e6" stroke="none"/><rect x="122" y="56" width="40" height="7" rx="3" fill="#d4573e" stroke="none"/><path d="M162 50v36" stroke="#3f9b6c" stroke-dasharray="3 3"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Biznes" context "labs.science_room" %}</span><strong>{% translate "Layihə qrafiki" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "İşlərin asılılıq şəbəkəsində kritik yolu tapın, Gantt zolaqlarını sürükləyin, layihəni ən ucuz yolla qısaldın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="business" data-experiment="biz_funnel" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/biz_funnel.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14h76L68 38H32z" fill="#5aa9e6" stroke="none" opacity=".85"/><path d="M34 42h32l-8 18H42z" fill="#cf954f" stroke="none"/><path d="M43 64h14l-3 16h-8z" fill="#3f9b6c" stroke="none"/><path d="M12 14h76L57 60l-3 22h-8l-3-22z"/><path d="M112 82h66" opacity=".56"/><rect x="120" y="44" width="18" height="38" rx="2" fill="#fff"/><rect x="152" y="30" width="18" height="52" rx="2" fill="#f6d77a" stroke="#cf954f"/><path d="M129 34v20m-5-20h10m-10 20h10M161 18v24m-5-24h10m-10 24h10" stroke="#d4573e"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Biznes" context "labs.science_room" %}</span><strong>{% translate "Marketinq hunisi" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Reklam büdcəsini kanallar arasında bölün, CAC və LTV-ni hesablayın, A/B sınağında tələsik nəticədən qorunun." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

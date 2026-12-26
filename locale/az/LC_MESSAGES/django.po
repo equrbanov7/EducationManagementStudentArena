@@ -141049,3 +141049,423 @@ msgstr "Arzunu yalnız RİM rəhbəri gizlədə bilər."
 msgctxt "labs.yolka"
 msgid "Bu arzu artıq yolkada yoxdur."
 msgstr "Bu arzu artıq yolkada yoxdur."
+
+msgctxt "labs.science_room"
+msgid "Meşə və su təsərrüfatı"
+msgstr "Meşə və su təsərrüfatı"
+
+msgctxt "labs.science_room"
+msgid "Meşə və su"
+msgstr "Meşə və su"
+
+msgctxt "labs.science_room"
+msgid "Meşə və su təsərrüfatı otağı"
+msgstr "Meşə və su təsərrüfatı otağı"
+
+msgctxt "labs.science_room"
+msgid "Ağac ölçmə, meşə idarəsi və balıq gölməçəsi"
+msgstr "Ağac ölçmə, meşə idarəsi və balıq gölməçəsi"
+
+msgctxt "labs.science_room"
+msgid "Meşə və su təsərrüfatı otağına daxil oldunuz"
+msgstr "Meşə və su təsərrüfatı otağına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Ağac ölçmə (taksasiya)"
+msgstr "Ağac ölçmə (taksasiya)"
+
+msgctxt "labs.science_room"
+msgid "Klinometrlə ağacın hündürlüyünü, lentlə diametrini ölçün, gövdənin həcmini və meşənin hektara ehtiyatını hesablayın."
+msgstr "Klinometrlə ağacın hündürlüyünü, lentlə diametrini ölçün, gövdənin həcmini və meşənin hektara ehtiyatını hesablayın."
+
+msgctxt "labs.science_room"
+msgid "Meşə idarəsi"
+msgstr "Meşə idarəsi"
+
+msgctxt "labs.science_room"
+msgid "60 hektar meşəni 100 il idarə edin: dövriyyə yaşını seçin, seyrəldin, kəsimi artımdan çox etməyin, yaş siniflərini tarazlayın."
+msgstr "60 hektar meşəni 100 il idarə edin: dövriyyə yaşını seçin, seyrəldin, kəsimi artımdan çox etməyin, yaş siniflərini tarazlayın."
+
+msgctxt "labs.science_room"
+msgid "Balıq gölməçəsi"
+msgstr "Balıq gölməçəsi"
+
+msgctxt "labs.science_room"
+msgid "Balıq sıxlığını, yemi, aerasiyanı və su dəyişimini idarə edin: gecə oksigen böhranının qarşısını alıb mövsümü mənfəətlə bitirin."
+msgstr "Balıq sıxlığını, yemi, aerasiyanı və su dəyişimini idarə edin: gecə oksigen böhranının qarşısını alıb mövsümü mənfəətlə bitirin."
+
+msgctxt "labs.science_room"
+msgid "Süni intellekt"
+msgstr "Süni intellekt"
+
+msgctxt "labs.science_room"
+msgid "Süni intellekt otağı"
+msgstr "Süni intellekt otağı"
+
+msgctxt "labs.science_room"
+msgid "Klasterləşdirmə, qərar ağacı və neyron şəbəkə"
+msgstr "Klasterləşdirmə, qərar ağacı və neyron şəbəkə"
+
+msgctxt "labs.science_room"
+msgid "Süni intellekt otağına daxil oldunuz"
+msgstr "Süni intellekt otağına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Klasterləşdirmə"
+msgstr "Klasterləşdirmə"
+
+msgctxt "labs.science_room"
+msgid "Nöqtələri k-orta ilə qruplara bölün: mərkəzləri sürükləyin, dirsək qrafiki ilə k seçin, pis başlanğıcın nəticəsini görün."
+msgstr "Nöqtələri k-orta ilə qruplara bölün: mərkəzləri sürükləyin, dirsək qrafiki ilə k seçin, pis başlanğıcın nəticəsini görün."
+
+msgctxt "labs.science_room"
+msgid "Qərar ağacı və kNN"
+msgstr "Qərar ağacı və kNN"
+
+msgctxt "labs.science_room"
+msgid "Meyvələri çəki və rəngə görə ayırın: kəsimləri özünüz qoyun, həddən artıq uyğunlaşmanı yoxlama dəstində tutun."
+msgstr "Meyvələri çəki və rəngə görə ayırın: kəsimləri özünüz qoyun, həddən artıq uyğunlaşmanı yoxlama dəstində tutun."
+
+msgctxt "labs.science_room"
+msgid "Neyron şəbəkə meydançası"
+msgstr "Neyron şəbəkə meydançası"
+
+msgctxt "labs.science_room"
+msgid "Kiçik neyron şəbəkəni qurub canlı öyrədin: XOR, dairə və spiralı ayırın, öyrənmə sürətinin təsirini görün."
+msgstr "Kiçik neyron şəbəkəni qurub canlı öyrədin: XOR, dairə və spiralı ayırın, öyrənmə sürətinin təsirini görün."
+
+msgctxt "labs.science_room"
+msgid "Biznes və idarəetmə otağı"
+msgstr "Biznes və idarəetmə otağı"
+
+msgctxt "labs.science_room"
+msgid "Mühasibat, zərərsizlik nöqtəsi, layihə qrafiki və marketinq hunisi"
+msgstr "Mühasibat, zərərsizlik nöqtəsi, layihə qrafiki və marketinq hunisi"
+
+msgctxt "labs.science_room"
+msgid "Biznes və idarəetmə otağına daxil oldunuz"
+msgstr "Biznes və idarəetmə otağına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Biznes"
+msgstr "Biznes"
+
+msgctxt "labs.science_room"
+msgid "Biznes və idarəetmə"
+msgstr "Biznes və idarəetmə"
+
+msgctxt "labs.science_room"
+msgid "İkili yazılış"
+msgstr "İkili yazılış"
+
+msgctxt "labs.science_room"
+msgid "Firmanın bir aylıq əməliyyatlarını T-hesablara debet və kredit kimi yazın, balansı tarazlayın, jurnaldakı səhvləri tapın."
+msgstr "Firmanın bir aylıq əməliyyatlarını T-hesablara debet və kredit kimi yazın, balansı tarazlayın, jurnaldakı səhvləri tapın."
+
+msgctxt "labs.science_room"
+msgid "Zərərsizlik nöqtəsi"
+msgstr "Zərərsizlik nöqtəsi"
+
+msgctxt "labs.science_room"
+msgid "Qəhvəxananın qiymətini və xərclərini dəyişin, gəlir və xərc xətlərinin kəsişməsini tapın, ayı gün-gün oynadın."
+msgstr "Qəhvəxananın qiymətini və xərclərini dəyişin, gəlir və xərc xətlərinin kəsişməsini tapın, ayı gün-gün oynadın."
+
+msgctxt "labs.science_room"
+msgid "Layihə qrafiki"
+msgstr "Layihə qrafiki"
+
+msgctxt "labs.science_room"
+msgid "İşlərin asılılıq şəbəkəsində kritik yolu tapın, Gantt zolaqlarını sürükləyin, layihəni ən ucuz yolla qısaldın."
+msgstr "İşlərin asılılıq şəbəkəsində kritik yolu tapın, Gantt zolaqlarını sürükləyin, layihəni ən ucuz yolla qısaldın."
+
+msgctxt "labs.science_room"
+msgid "Marketinq hunisi"
+msgstr "Marketinq hunisi"
+
+msgctxt "labs.science_room"
+msgid "Reklam büdcəsini kanallar arasında bölün, CAC və LTV-ni hesablayın, A/B sınağında tələsik nəticədən qorunun."
+msgstr "Reklam büdcəsini kanallar arasında bölün, CAC və LTV-ni hesablayın, A/B sınağında tələsik nəticədən qorunun."
+
+msgctxt "labs.science_room"
+msgid "Növbətçi mühəndis: növbə"
+msgstr "Növbətçi mühəndis: növbə"
+
+msgctxt "labs.science_room"
+msgid "Gecə növbəsində altı bilet: port, VLAN, marşrut, DNS, firewall və dayanmış xidmət. Sonda növbə hesabatı — ipucusuz və az addımla həll daha yüksək bal gətirir. Bal yalnız oyundur, qiymətə təsir etmir."
+msgstr "Gecə növbəsində altı bilet: port, VLAN, marşrut, DNS, firewall və dayanmış xidmət. Sonda növbə hesabatı — ipucusuz və az addımla həll daha yüksək bal gətirir. Bal yalnız oyundur, qiymətə təsir etmir."
+
+msgctxt "labs.science_room"
+msgid "Ədəbiyyat və tərcümə otağı"
+msgstr "Ədəbiyyat və tərcümə otağı"
+
+msgctxt "labs.science_room"
+msgid "Heca vəzni, tərcümə emalatxanası və cümlə üzvləri"
+msgstr "Heca vəzni, tərcümə emalatxanası və cümlə üzvləri"
+
+msgctxt "labs.science_room"
+msgid "Ədəbiyyat və tərcümə otağına daxil oldunuz"
+msgstr "Ədəbiyyat və tərcümə otağına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Ədəbiyyat"
+msgstr "Ədəbiyyat"
+
+msgctxt "labs.science_room"
+msgid "Ədəbiyyat və tərcümə"
+msgstr "Ədəbiyyat və tərcümə"
+
+msgctxt "labs.science_room"
+msgid "Heca vəzni"
+msgstr "Heca vəzni"
+
+msgctxt "labs.science_room"
+msgid "Misranı hecalara bölün, fasilə xətləri ilə bölgünü tapın, bayatı və qoşmanın qafiyə sxemini rənglərlə işarələyin."
+msgstr "Misranı hecalara bölün, fasilə xətləri ilə bölgünü tapın, bayatı və qoşmanın qafiyə sxemini rənglərlə işarələyin."
+
+msgctxt "labs.science_room"
+msgid "Tərcümə emalatxanası"
+msgstr "Tərcümə emalatxanası"
+
+msgctxt "labs.science_room"
+msgid "İngiliscə cümlələri azərbaycancaya çevirin: söz sırası, yalançı dostlar, idiomlar və şəkilçilərin uzlaşması."
+msgstr "İngiliscə cümlələri azərbaycancaya çevirin: söz sırası, yalançı dostlar, idiomlar və şəkilçilərin uzlaşması."
+
+msgctxt "labs.science_room"
+msgid "Cümlə üzvləri"
+msgstr "Cümlə üzvləri"
+
+msgctxt "labs.science_room"
+msgid "Cümlədə mübtəda, xəbər, tamamlıq, təyin və zərfliyi işarələyin, asılılıq ağacını qurun, sadə cümləni mürəkkəbdən ayırın."
+msgstr "Cümlədə mübtəda, xəbər, tamamlıq, təyin və zərfliyi işarələyin, asılılıq ağacını qurun, sadə cümləni mürəkkəbdən ayırın."
+
+msgctxt "labs.science_room"
+msgid "Fəlsəfə və məntiq"
+msgstr "Fəlsəfə və məntiq"
+
+msgctxt "labs.science_room"
+msgid "Fəlsəfə"
+msgstr "Fəlsəfə"
+
+msgctxt "labs.science_room"
+msgid "Fəlsəfə və məntiq otağı"
+msgstr "Fəlsəfə və məntiq otağı"
+
+msgctxt "labs.science_room"
+msgid "Sillogizm, doğruluq cədvəli və arqument xəritəsi"
+msgstr "Sillogizm, doğruluq cədvəli və arqument xəritəsi"
+
+msgctxt "labs.science_room"
+msgid "Fəlsəfə və məntiq otağına daxil oldunuz"
+msgstr "Fəlsəfə və məntiq otağına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Sillogizm və Venn dairələri"
+msgstr "Sillogizm və Venn dairələri"
+
+msgctxt "labs.science_room"
+msgid "Müqəddimələri üç dairədə ştrix və x ilə göstərin, 256 formanın içindən keçərli olanları tapın."
+msgstr "Müqəddimələri üç dairədə ştrix və x ilə göstərin, 256 formanın içindən keçərli olanları tapın."
+
+msgctxt "labs.science_room"
+msgid "Doğruluq cədvəli"
+msgstr "Doğruluq cədvəli"
+
+msgctxt "labs.science_room"
+msgid "Düsturu düymələrlə yığın, cədvəli sətir-sətir doldurun: tavtologiya, ekvivalentlik və arqumentin keçərliliyi."
+msgstr "Düsturu düymələrlə yığın, cədvəli sətir-sətir doldurun: tavtologiya, ekvivalentlik və arqumentin keçərliliyi."
+
+msgctxt "labs.science_room"
+msgid "Arqument xəritəsi"
+msgstr "Arqument xəritəsi"
+
+msgctxt "labs.science_room"
+msgid "Mübahisənin tezis, dəlil, etiraz və cavabını lövhədə düzün, zəif həlqəni tapıb məntiqi səhvi adlandırın."
+msgstr "Mübahisənin tezis, dəlil, etiraz və cavabını lövhədə düzün, zəif həlqəni tapıb məntiqi səhvi adlandırın."
+
+msgctxt "labs.science_room"
+msgid "Diplomatiya və idarəçilik otağı"
+msgstr "Diplomatiya və idarəçilik otağı"
+
+msgctxt "labs.science_room"
+msgid "Bələdiyyə büdcəsi, etimad oyunu və koalisiya hökuməti"
+msgstr "Bələdiyyə büdcəsi, etimad oyunu və koalisiya hökuməti"
+
+msgctxt "labs.science_room"
+msgid "Diplomatiya və idarəçilik otağına daxil oldunuz"
+msgstr "Diplomatiya və idarəçilik otağına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Diplomatiya"
+msgstr "Diplomatiya"
+
+msgctxt "labs.science_room"
+msgid "Bələdiyyə idarəetməsi"
+msgstr "Bələdiyyə idarəetməsi"
+
+msgctxt "labs.science_room"
+msgid "Bələdiyyə büdcəsi"
+msgstr "Bələdiyyə büdcəsi"
+
+msgctxt "labs.science_room"
+msgid "Şəhərin vergilərini və xərclərini seçin: büdcəni tarazlayın, sakinləri razı salın, borcu azaldın və selə ehtiyat fondu ilə hazır olun."
+msgstr "Şəhərin vergilərini və xərclərini seçin: büdcəni tarazlayın, sakinləri razı salın, borcu azaldın və selə ehtiyat fondu ilə hazır olun."
+
+msgctxt "labs.science_room"
+msgid "Beynəlxalq münasibətlər"
+msgstr "Beynəlxalq münasibətlər"
+
+msgctxt "labs.science_room"
+msgid "Etimad oyunu"
+msgstr "Etimad oyunu"
+
+msgctxt "labs.science_room"
+msgid "İki dövlətin təkrarlanan məhbus dilemması: strategiyaları yarışdırın, küyün və gələcəyin kölgəsinin etimada təsirini ölçün."
+msgstr "İki dövlətin təkrarlanan məhbus dilemması: strategiyaları yarışdırın, küyün və gələcəyin kölgəsinin etimada təsirini ölçün."
+
+msgctxt "labs.science_room"
+msgid "Politologiya"
+msgstr "Politologiya"
+
+msgctxt "labs.science_room"
+msgid "Koalisiya hökuməti"
+msgstr "Koalisiya hökuməti"
+
+msgctxt "labs.science_room"
+msgid "Parlamentdə çoxluq koalisiyası yığın, nazir portfellərini Qemson qaydası ilə bölün, Banzaf gücünü ölçün və etimad səsverməsini qazanın."
+msgstr "Parlamentdə çoxluq koalisiyası yığın, nazir portfellərini Qemson qaydası ilə bölün, Banzaf gücünü ölçün və etimad səsverməsini qazanın."
+
+msgctxt "labs.science_room"
+msgid "Bu semestr"
+msgstr "Bu semestr"
+
+msgctxt "labs.science_room"
+msgid "Qaliblər"
+msgstr "Qaliblər"
+
+msgctxt "labs.science_room"
+msgid "Keçən semestr"
+msgstr "Keçən semestr"
+
+msgctxt "labs.science_room"
+msgid "Semestr"
+msgstr "Semestr"
+
+msgctxt "labs.science_room"
+msgid "{year} · Payız semestri"
+msgstr "{year} · Payız semestri"
+
+msgctxt "labs.science_room"
+msgid "{year} · Yaz semestri"
+msgstr "{year} · Yaz semestri"
+
+msgctxt "labs.science_room"
+msgid "Semestrin bitməsinə {n} gün qalıb: yerlər hələ dəyişə bilər."
+msgstr "Semestrin bitməsinə {n} gün qalıb: yerlər hələ dəyişə bilər."
+
+msgctxt "labs.science_room"
+msgid "Bu gün semestrin son günüdür."
+msgstr "Bu gün semestrin son günüdür."
+
+msgctxt "labs.science_room"
+msgid "Semestr bitib: bunlar yekun nəticələrdir."
+msgstr "Semestr bitib: bunlar yekun nəticələrdir."
+
+msgctxt "labs.science_room"
+msgid "Semestrin qalibləri"
+msgstr "Semestrin qalibləri"
+
+msgctxt "labs.science_room"
+msgid "Bu semestrdə hələ qalib yoxdur. Yarışa qoşulun və birinci olun."
+msgstr "Bu semestrdə hələ qalib yoxdur. Yarışa qoşulun və birinci olun."
+
+msgctxt "labs.science_room"
+msgid "Otaqların çempionları"
+msgstr "Otaqların çempionları"
+
+msgctxt "labs.science_room"
+msgid "Fakültələrarası yarış"
+msgstr "Fakültələrarası yarış"
+
+msgctxt "labs.science_room"
+msgid "Fakültənin bütün tələbələrinin semestr xalları toplanır. Burada ad yoxdur, ona görə reytinqə qoşulmayanların xalı da sayılır."
+msgstr "Fakültənin bütün tələbələrinin semestr xalları toplanır. Burada ad yoxdur, ona görə reytinqə qoşulmayanların xalı da sayılır."
+
+msgctxt "labs.science_room"
+msgid "Fakültə"
+msgstr "Fakültə"
+
+msgctxt "labs.science_room"
+msgid "İştirakçı"
+msgstr "İştirakçı"
+
+msgctxt "labs.science_room"
+msgid "Adambaşına"
+msgstr "Adambaşına"
+
+msgctxt "labs.science_room"
+msgid "Sizin fakültə"
+msgstr "Sizin fakültə"
+
+msgctxt "labs.science_room"
+msgid "Bu semestrdə hələ heç bir fakültənin xalı yoxdur."
+msgstr "Bu semestrdə hələ heç bir fakültənin xalı yoxdur."
+
+msgctxt "labs.science_room"
+msgid "Həftənin marşrutu"
+msgstr "Həftənin marşrutu"
+
+msgctxt "labs.science_room"
+msgid "Üç otaqdan üç təcrübə: hamısını bu həftə bitirin, +{n} xal qazanın."
+msgstr "Üç otaqdan üç təcrübə: hamısını bu həftə bitirin, +{n} xal qazanın."
+
+msgctxt "labs.science_room"
+msgid "Marşrut tamamlandı: +{n} xal sizindir. Yeni marşrut bazar ertəsi açılır."
+msgstr "Marşrut tamamlandı: +{n} xal sizindir. Yeni marşrut bazar ertəsi açılır."
+
+msgctxt "labs.science_room"
+msgid "bitib"
+msgstr "bitib"
+
+msgctxt "labs.science_room"
+msgid "Həftənin marşrutu tamamlandı"
+msgstr "Həftənin marşrutu tamamlandı"
+
+msgctxt "labs.science_room"
+msgid "Sosial iş və pedaqogika otağı"
+msgstr "Sosial iş və pedaqogika otağı"
+
+msgctxt "labs.science_room"
+msgid "Sosiometriya, sorğu və seçmə, sosial işçinin həftəsi"
+msgstr "Sosiometriya, sorğu və seçmə, sosial işçinin həftəsi"
+
+msgctxt "labs.science_room"
+msgid "Sosial iş və pedaqogika otağına daxil oldunuz"
+msgstr "Sosial iş və pedaqogika otağına daxil oldunuz"
+
+msgctxt "labs.science_room"
+msgid "Sosial iş"
+msgstr "Sosial iş"
+
+msgctxt "labs.science_room"
+msgid "Sosiometriya"
+msgstr "Sosiometriya"
+
+msgctxt "labs.science_room"
+msgid "Sinfin sorğusunu sosioqrama çevirin, təcrid olunmuş şagirdləri tapın və oturma planı ilə heç kəsi kənarda qoymayın."
+msgstr "Sinfin sorğusunu sosioqrama çevirin, təcrid olunmuş şagirdləri tapın və oturma planı ilə heç kəsi kənarda qoymayın."
+
+msgctxt "labs.science_room"
+msgid "Sorğu və seçmə"
+msgstr "Sorğu və seçmə"
+
+msgctxt "labs.science_room"
+msgid "Şəhərin fikrini seçmə ilə öyrənin: üsul, seçmə ölçüsü və sualın ifadəsi nəticəni necə dəyişir."
+msgstr "Şəhərin fikrini seçmə ilə öyrənin: üsul, seçmə ölçüsü və sualın ifadəsi nəticəni necə dəyişir."
+
+msgctxt "labs.science_room"
+msgid "Sosial işçinin həftəsi"
+msgstr "Sosial işçinin həftəsi"
+
+msgctxt "labs.science_room"
+msgid "Yeddi ailənin ehtiyacını qiymətləndirin, məhdud vaxtı və xidmətləri bölün, böhrana vaxtında çatın."
+msgstr "Yeddi ailənin ehtiyacını qiymətləndirin, məhdud vaxtı və xidmətləri bölün, böhrana vaxtında çatın."
