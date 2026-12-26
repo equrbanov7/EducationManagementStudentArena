@@ -254,6 +254,8 @@ uyğunsuzluğu tutur.
                 {% include "accounts/profile/sections/_hr_contracts.html" %}
             {% elif active_section == "my-contracts" and 'my-contracts' in allowed_sections %}
                 {% include "accounts/profile/sections/_my_contracts.html" %}
+            {% elif active_section == "esd-documents" and 'esd-documents' in allowed_sections %}
+                {% include "accounts/profile/sections/_esd_documents.html" %}
             {% elif active_section == "exam-chance" and 'exam-chance' in allowed_sections %}
                 {% include "accounts/profile/sections/_exam_chance.html" %}
             {% elif active_section == "superadmin-contact-messages" and 'superadmin-contact-messages' in allowed_sections %}

@@ -295,6 +295,14 @@ def count_applications_pending(request, user) -> int:
     return pending_badge_count(user, organization)
 
 
+def count_documents_waiting(request, user) -> int:
+    """«Sənəd dövriyyəsi» badge-i — növbəsi istifadəçidə olan sənədlər (bir COUNT; ``apps.esd`` hook-u)."""
+    from apps.accounts import profile_hooks
+    from apps.accounts.views._helpers.tenant import _get_active_organization
+
+    return profile_hooks.documents_waiting_count(user, _get_active_organization(request))
+
+
 def count_own_applications(user, organization) -> dict:
     """«Ana səhifə» Müraciətlər kartı — istifadəçinin ÖZ müraciətləri, TƏK aqreqat sorğu.
 
@@ -447,6 +455,8 @@ def compute_profile_badge_counts(request, user, *, capabilities, my_exams_qs, te
     badges: dict[str, int] = {}
     if "applications" in capabilities.get("allowed_sections", set()):
         badges["applications_pending"] = count_applications_pending(request, user)
+    if "esd-documents" in capabilities.get("allowed_sections", set()):
+        badges["esd_waiting"] = count_documents_waiting(request, user)
     if "question-chair-review" in capabilities.get("allowed_sections", set()):
         badges["question_chair_pending"] = count_question_chair_pending(request, user)
     if capabilities.get("can_view_student_assignments"):
@@ -466,6 +476,7 @@ def compute_profile_badge_counts(request, user, *, capabilities, my_exams_qs, te
 __all__ = [
     "compute_profile_badge_counts",
     "count_applications_pending",
+    "count_documents_waiting",
     "count_own_applications",
     "is_applications_handler",
     "compute_review_badge_counts",

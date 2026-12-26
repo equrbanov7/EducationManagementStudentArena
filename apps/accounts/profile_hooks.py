@@ -90,6 +90,14 @@ def _default_post_moderation_views():
     return {}
 
 
+def _default_documents_section_visible(user, organization, permissions, *, privileged):
+    return False
+
+
+def _default_documents_waiting_count(user, organization):
+    return 0
+
+
 _HOOKS = {
     "posts_section": _default_posts_section,
     "create_category_section": _default_create_category_section,
@@ -99,6 +107,9 @@ _HOOKS = {
     "public_posts_context": _default_public_posts_context,
     "category_post_actions": _default_category_post_actions,
     "post_moderation_views": _default_post_moderation_views,
+    # «Sənəd dövriyyəsi» — qeydiyyat: EsdConfig.ready() (apps/esd/cabinet/menu.py).
+    "documents_section_visible": _default_documents_section_visible,
+    "documents_waiting_count": _default_documents_waiting_count,
 }
 
 
@@ -151,3 +162,11 @@ def post_moderation_view(name):
         raise Http404
 
     return _not_available
+
+
+def documents_section_visible(user, organization, permissions, *, privileged):
+    return _HOOKS["documents_section_visible"](user, organization, permissions, privileged=privileged)
+
+
+def documents_waiting_count(user, organization):
+    return _HOOKS["documents_waiting_count"](user, organization)

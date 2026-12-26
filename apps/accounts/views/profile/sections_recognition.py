@@ -68,6 +68,7 @@ REMOTE_JOURNAL_ACCESS_SECTION_PARTIALS: dict[str, str] = {
 #: ``sections_api``-a birləşən əlavə bölmələr (Əmək müqavilələri + Xarici nəticələrin tanınması).
 EXTRA_SECTION_PARTIALS: dict[str, str] = (
     {"science-room": "accounts/profile/sections/_science_room.html"}
+    | {"esd-documents": "accounts/profile/sections/_esd_documents.html"}
     | HR_CONTRACT_SECTION_PARTIALS
     | RECOGNITION_SECTION_PARTIALS
     | TEACHING_APPEALS_SECTION_PARTIALS
@@ -88,6 +89,7 @@ EXTRA_AJAX_SECTIONS: frozenset[str] = (
     | frozenset(REMOTE_JOURNAL_ACCESS_SECTION_PARTIALS)
     # «Nəzarət» (sahib 2026-11-29) — panel AJAX-safe yenidən yazıldı (EMSDelegate, JSON POST, qapı tag-da).
     | frozenset({"journal-watch"})
+    | frozenset({"esd-documents"})
 )
 
 __all__ = [

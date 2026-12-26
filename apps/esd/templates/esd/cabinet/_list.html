@@ -1,0 +1,63 @@
+{% load i18n %}
+{% trans "Xidməti yazılar, əmrlər və məktublar: razılaşdırma, imza, qeydiyyat və icra bir yerdə." context "esd.ui" as esd_subtitle %}
+{% if esd.can_create %}
+    {% include "partials/ems_ui/_content_header.html" with header_subtitle=esd_subtitle header_actions_include="esd/cabinet/_list_actions.html" %}
+{% else %}
+    {% include "partials/ems_ui/_content_header.html" with header_subtitle=esd_subtitle %}
+{% endif %}
+
+<nav class="ems-tabs esd-tabs" aria-label="{% trans 'Sənəd siyahıları' context 'esd.ui' %}">
+    {% for tab in esd.tabs %}
+    <a class="ems-tabs__btn" href="{{ tab.url }}" data-esd-link data-esd-tab="{{ tab.key }}"{% if tab.current %} aria-current="page"{% endif %}>
+        {{ tab.label }}{% if tab.count %} <span class="ems-tabs__count">{{ tab.count }}</span>{% endif %}
+    </a>
+    {% endfor %}
+</nav>
+
+<form class="esd-search" data-esd-search data-url="{% url 'esd:search' %}" data-next="{{ esd.search_url }}" role="search">
+    <label class="esd-sr" for="esdSearch">{% trans "Axtarış" context "esd.ui" %}</label>
+    <input class="ems-input" type="search" id="esdSearch" name="q" maxlength="100" autocomplete="off" value="{{ esd.search }}" placeholder="{% trans 'Nömrə, mövzu və ya müxbir' context 'esd.ui' %}">
+    <button type="submit" class="ems-btn">{% trans "Axtar" context "esd.ui" %}</button>
+</form>
+{% blocktrans with n=esd.page.paginator.count context "esd.ui" asvar esd_count %}Nəticə: {{ n }}{% endblocktrans %}
+{% if esd.filter_fields %}
+    {% include "partials/ems_ui/_filter_bar.html" with filter_section=esd.section filter_prefix="esd_" filter_fields=esd.filter_fields filter_auto=True filter_bootstrap=True filter_count_label=esd_count %}
+{% endif %}
+
+{% if esd.rows %}
+<div class="ems-tablewrap esd-tablewrap">
+    <table class="ems-table esd-table">
+        <thead>
+            <tr>
+                <th scope="col">{% trans "Sənəd" context "esd.ui" %}</th>
+                <th scope="col">{% trans "Müəllif" context "esd.ui" %}</th>
+                <th scope="col">{% trans "Tarix" context "esd.ui" %}</th>
+                <th scope="col">{% trans "Son tarix" context "esd.ui" %}</th>
+                <th scope="col">{% trans "Status" context "esd.ui" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in esd.rows %}{% with doc=row.document %}
+            <tr>
+                <td class="esd-table__main">
+                    <a class="esd-table__link" href="{{ row.url }}" data-esd-link>{{ doc.subject }}</a>
+                    <span class="esd-sub">{% if doc.registration_number %}<b class="ems-mono">{{ doc.registration_number }}</b> · {% endif %}{{ doc.kind.name }} · {{ doc.get_direction_display }}{% if doc.correspondent %} · {{ doc.correspondent }}{% endif %}</span>
+                    {% if row.action %}<span class="ems-badge ems-badge--warning">{% blocktrans with action=row.action context "esd.ui" %}Sizdən: {{ action }}{% endblocktrans %}</span>{% endif %}
+                    {% if doc.confidentiality != "normal" %}<span class="ems-badge ems-badge--danger">{{ doc.get_confidentiality_display }}</span>{% endif %}
+                </td>
+                <td data-label="{% trans 'Müəllif' context 'esd.ui' %}">{{ doc.author_name }}{% if doc.author_unit %}<span class="esd-sub">{{ doc.author_unit.name }}</span>{% endif %}</td>
+                <td data-label="{% trans 'Tarix' context 'esd.ui' %}">{{ doc.registry_date|date:"d.m.Y" }}</td>
+                <td data-label="{% trans 'Son tarix' context 'esd.ui' %}">{% if doc.due_date %}<span{% if row.overdue %} class="esd-late"{% endif %}>{{ doc.due_date|date:"d.m.Y" }}</span>{% if row.overdue %}<span class="esd-sub esd-late">{% trans "Vaxtı keçib" context "esd.ui" %}</span>{% endif %}{% else %}—{% endif %}</td>
+                <td data-label="{% trans 'Status' context 'esd.ui' %}"><span class="ems-badge ems-badge--{{ row.tone }}">{{ doc.get_status_display }}</span></td>
+            </tr>
+            {% endwith %}{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/_pagination.html" with page_obj=esd.page page_param=esd.page_param base_url="" extra_query=esd.pager_query %}
+{% elif esd.filtered %}
+    {% trans "Axtarışa uyğun sənəd tapılmadı." context "esd.ui" as esd_empty %}
+    {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-magnifying-glass" state_title=esd_empty %}
+{% else %}
+    {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-file-lines" state_title=esd.empty_text %}
+{% endif %}

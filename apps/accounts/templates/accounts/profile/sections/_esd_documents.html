@@ -1,0 +1,9 @@
+{% comment %}«Sənəd dövriyyəsi» — məzmun, qapı və məntiq `apps.esd`-dədir; menyu qapısı:
+`profile_hooks.documents_section_visible`. Yazılar JSON ünvanlarına gedir → AJAX-safe.{% endcomment %}
+{% if 'esd-documents' in allowed_sections %}
+<section class="profile-section-panel profile-section--esd-documents {% if active_section == 'esd-documents' %}is-active{% endif %}"
+         data-profile-section-panel="esd-documents" data-clarity-mask="True"
+         data-source-url="{{ profile_base_url }}?section=esd-documents">
+    {% include "esd/cabinet/_panel.html" %}
+</section>
+{% endif %}

@@ -16,5 +16,7 @@ class EsdConfig(AppConfig):
         from core.media_policies import register_media_policy
 
         from . import checks  # noqa: F401
+        from .cabinet.menu import register_hooks
 
         register_media_policy("esd/", _deny_direct_media)
+        register_hooks()

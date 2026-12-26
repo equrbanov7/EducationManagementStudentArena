@@ -102,6 +102,7 @@ COMPACT_SIDEBAR_TREES = {
             "notifications",
             "publish-notification",
             "applications",
+            "esd-documents",  # «Sənəd dövriyyəsi»
             "surveys-inbox",
             "announcements",
             "profile-info",

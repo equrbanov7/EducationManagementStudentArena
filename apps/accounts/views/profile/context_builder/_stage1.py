@@ -424,6 +424,7 @@ class _Stage1Mixin:
         # «Müraciətlərim» badge-i PAYLAŞILAN (keşlənən) dəstdən gəlir — səhifə,
         # fraqment və `profile_badges_api` eyni rəqəmi göstərsin deyə.
         self.applications_pending_count = self._pick(self.profile_badge_counts, "applications_pending", 0)
+        self.esd_waiting_count = self._pick(self.profile_badge_counts, "esd_waiting", 0)
         # «Sual təsdiqi» badge-i — eyni paylaşılan (keşlənən) dəstdən.
         self.question_chair_pending_count = self._pick(self.profile_badge_counts, "question_chair_pending", 0)
         self.pending_review_count = self._pick(self.profile_badge_counts, "pending_review", 0)

@@ -1,0 +1,122 @@
+/* «Sənəd dövriyyəsi» — yalnız bölməyə xas düzüm; rəng, düymə, cədvəl və dialoqlar `ems_ui` qatındandır.
+   Mobil (≤ 720px): cədvəl sətirləri kartlara çevrilir (başlıqlar `data-label`-dəndir). */
+
+.esd {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.esd-tabs a.ems-tabs__btn {
+    text-decoration: none;
+}
+
+.esd-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.esd-search {
+    display: flex;
+    gap: 8px;
+    max-width: 520px;
+}
+
+.esd-search .ems-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.esd-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--ems-fs-xs, 12px);
+    line-height: 1.45;
+    color: var(--ems-text-muted, #64748b);
+}
+
+.esd-late {
+    color: var(--ems-danger, #b91c1c);
+}
+
+.esd-table td {
+    vertical-align: top;
+}
+
+.esd-table__main {
+    min-width: 240px;
+}
+
+.esd-table__link {
+    font-weight: 600;
+    color: var(--ems-text, #0f172a);
+    overflow-wrap: anywhere;
+}
+
+.esd-table__link:hover,
+.esd-table__link:focus-visible {
+    color: var(--ems-primary, #2563eb);
+}
+
+.esd-table__main .ems-badge {
+    margin: 6px 4px 0 0;
+}
+
+@media (max-width: 720px) {
+    .esd-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .esd-tabs .ems-tabs__btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .esd-table thead {
+        display: none;
+    }
+
+    .esd-table,
+    .esd-table tbody,
+    .esd-table tr,
+    .esd-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .esd-table__main {
+        min-width: 0;
+    }
+
+    .esd-table tr {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--ems-border, #e2e8f0);
+    }
+
+    .esd-table tr:last-child {
+        border-bottom: 0;
+    }
+
+    .esd-table td {
+        padding: 4px 0;
+        border: 0;
+    }
+
+    .esd-table td[data-label]::before {
+        content: attr(data-label) ": ";
+        font-size: var(--ems-fs-xs, 12px);
+        color: var(--ems-text-muted, #64748b);
+    }
+
+    .esd-table td[data-label] .esd-sub {
+        display: inline;
+        margin-left: 4px;
+    }
+}

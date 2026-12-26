@@ -138,6 +138,7 @@ class _Stage4Mixin:
             "pending_answers_search_query": self.pending_answers_search_query,
             "pending_appeals_count": self.pending_appeals_count,
             "applications_pending_count": self.applications_pending_count,
+            "esd_waiting_count": self.esd_waiting_count,
             "question_chair_pending_count": self.question_chair_pending_count,
             "pending_review_count": self.pending_review_count,
             "evaluated_review_count": self.evaluated_review_count,

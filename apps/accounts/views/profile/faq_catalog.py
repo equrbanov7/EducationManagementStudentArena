@@ -469,6 +469,7 @@ _REUSE = {
     "exam-center-results": "section-exam-center-stats",  # 2026-12-06: imtahan mərkəzi qrupu, ayrıca video yoxdur
     "at-risk-students": "section-people-students",  # 2026-12-08: «Tələbə və heyət» qrupu, ayrıca video yoxdur
     "journal-watch": "journal-watch",
+    "esd-documents": "section-my-contracts",  # 2026-12-26: ayrıca video yoxdur
     "ip-blocks": "section-system-monitoring",  # 2026-12-15: monitorinq videosu, ayrıca video yoxdur
     "login-stats": "section-system-monitoring",  # 2026-12-19: monitorinq videosu, ayrıca video yoxdur
     "film-watch": "section-system-settings",  # 2026-12-21: müddət və rollar tənzimləmədədir, ayrıca video yoxdur

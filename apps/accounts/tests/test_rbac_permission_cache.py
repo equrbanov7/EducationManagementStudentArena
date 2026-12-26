@@ -124,7 +124,9 @@ class RbacPermissionScopeQueryCacheTest(TestCase):
         # siyahısını (roles.py / middleware) təzədən SELECT etmir → 4 → 3.
         # 2026-10-27 (sahib): +1 — «Fənnimə aid apellyasiyalar» dərs deyən dekanda da görünür; müəllim rolu
         # olmayan heyət üçün TƏK ``EXISTS`` (açılış sahibi / slot / jurnal payı) — 3 → 4.
-        with self.assertNumQueries(4):
+        # 2026-12-26 (ESD): +1 — «Sənəd dövriyyəsi» `esd.*` açarı olmayan, amma marşrutda addımı olan əməkdaşa da
+        # görünür; yalnız belə (açarsız, heyət səviyyəli) rol üçün TƏK ``EXISTS`` — tələbə və açarlı rol sorğusuz — 4 → 5.
+        with self.assertNumQueries(5):
             capabilities = _role_capabilities(user, profile)
         # `can_manage_registrar` requires ORG-WIDE scope specifically (`is_org_wide`);
         # this actor is UNIT-scoped, so it stays False — the other gates below only

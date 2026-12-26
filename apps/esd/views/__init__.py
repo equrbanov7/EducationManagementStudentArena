@@ -10,7 +10,7 @@ from .author.endpoints import (
 from .participant.endpoints import step_decide, step_reassign
 from .registrar.endpoints import digest_view, document_cancel, document_close, document_register, document_verify
 from .shared.downloads import attachment_download, version_download
-from .shared.endpoints import document_list, document_view, kind_list, people_search
+from .shared.endpoints import document_list, document_view, kind_list, people_search, search_remember
 
 __all__ = [
     "attachment_add",
@@ -29,6 +29,7 @@ __all__ = [
     "kind_list",
     "main_file_upload",
     "people_search",
+    "search_remember",
     "route_set",
     "step_decide",
     "step_reassign",

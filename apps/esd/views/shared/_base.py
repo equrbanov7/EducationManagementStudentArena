@@ -59,6 +59,11 @@ def read_endpoint(view):
     return never_cache(require_GET(_endpoint(view)))
 
 
+def session_endpoint(view):
+    """POST, amma yalnız istifadəçinin öz sessiyasını dəyişir — baxış rejimində də açıqdır."""
+    return never_cache(require_POST(_endpoint(view)))
+
+
 def write_endpoint(view):
     """POST + sürət həddi; «başqasının adından» rejimində HƏR yazı bağlıdır (FULL rejim də daxil)."""
 
@@ -116,4 +121,4 @@ def date_value(value):
     return parsed
 
 
-__all__ = ["body", "date_value", "error", "ok", "read_endpoint", "visible_or_404", "write_endpoint"]
+__all__ = ["body", "date_value", "error", "ok", "read_endpoint", "session_endpoint", "visible_or_404", "write_endpoint"]

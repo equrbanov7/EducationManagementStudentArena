@@ -1,0 +1,15 @@
+{% load i18n nav_icons %}
+{% comment %}«Sənəd dövriyyəsi» (`apps.esd`) — sayğac: növbəsi istifadəçidə olan sənədlər.{% endcomment %}
+{% if 'esd-documents' in allowed_sections %}
+<li class="sidebar-menu-item">
+    <a href="{{ profile_base_url }}?section=esd-documents"
+       data-section="esd-documents"
+       data-title="{% trans 'Sənəd dövriyyəsi' context 'profile.sidebar' %}"
+       data-source-url="{{ profile_base_url }}"
+       class="sidebar-menu-link js-profile-section-link {% if active_section == 'esd-documents' %}active{% endif %}">
+        {% nav_icon "folders" "sidebar-menu-icon" %}
+        <span class="sidebar-menu-text">{% trans "Sənəd dövriyyəsi" context "profile.sidebar" %}</span>
+        <span class="sidebar-menu-badge sidebar-menu-badge--warning" data-badge-key="esd_waiting_count">{% if esd_waiting_count %}{{ esd_waiting_count }}{% endif %}</span>
+    </a>
+</li>
+{% endif %}

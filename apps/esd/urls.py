@@ -13,6 +13,7 @@ urlpatterns = [
     path("api/documents/create/", views.document_create, name="create"),
     path("api/kinds/", views.kind_list, name="kinds"),
     path("api/people/", views.people_search, name="people"),
+    path("api/search/", views.search_remember, name="search"),
     path("api/digest/", views.digest_view, name="digest"),
     path("api/steps/<uuid:step_id>/decide/", views.step_decide, name="step_decide"),
     path("api/steps/<uuid:step_id>/reassign/", views.step_reassign, name="step_reassign"),

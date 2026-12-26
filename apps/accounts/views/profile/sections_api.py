@@ -592,6 +592,7 @@ def profile_badges_api(request: HttpRequest) -> JsonResponse:
                 99,
             )
 
+    payload["esd_waiting_count"] = shared_badges.get("esd_waiting", 0)
     payload.update(announcements_badge_payload(request.user, active_org, capabilities.get("allowed_sections")))
     return JsonResponse({"ok": True, "badges": payload})
 

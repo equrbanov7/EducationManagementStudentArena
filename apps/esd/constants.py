@@ -88,6 +88,9 @@ RUNNING_STATUSES = frozenset(
     }
 )
 
+#: Daha heç bir əməl gözlənilməyən statuslar.
+FINAL_STATUSES = frozenset({DocumentStatus.CLOSED.value, DocumentStatus.REJECTED.value, DocumentStatus.CANCELLED.value})
+
 
 class StepAction(models.TextChoices):
     APPROVE = "approve", pgettext_lazy("esd.step.action", "Razılaşdırma")

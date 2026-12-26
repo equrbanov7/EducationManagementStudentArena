@@ -12,11 +12,13 @@ from core.audit import log_action
 from core.constants import AuditAction
 
 from ... import access
-from ...constants import PAGE_SIZE, DocumentStatus, StepStatus
-from ...models import RouteStep
+from ...cabinet.panel import SEARCH_SESSION_KEY
+from ...cabinet.params import filters_from
+from ...constants import PAGE_SIZE
+from ...services import listing
 from ...services.kinds import active_kinds
 from ...services.people import snapshot
-from ._base import error, ok, read_endpoint, visible_or_404
+from ._base import body, error, ok, read_endpoint, session_endpoint, visible_or_404
 from .payloads import document_detail, document_row, kind_row
 
 _PEOPLE_LIMIT = 20
@@ -24,24 +26,11 @@ _PEOPLE_LIMIT = 20
 
 @read_endpoint
 def document_list(request, *, organization):
-    """``tab``: ``all`` (görünən hər şey) / ``mine`` (müəllifi mənəm) / ``waiting`` (növbəm çatıb)."""
-    rows = access.visible_documents(request.user, organization, request)
-    tab = request.GET.get("tab", "all")
-    if tab == "mine":
-        rows = rows.filter(author=request.user)
-    elif tab == "waiting":
-        rows = rows.filter(
-            pk__in=RouteStep.objects.filter(assignee=request.user, status=StepStatus.ACTIVE).values("document_id")
-        )
-    status = request.GET.get("status", "")
-    if status in DocumentStatus.values:
-        rows = rows.filter(status=status)
-    query = request.GET.get("q", "").strip()[:100]
-    if query:
-        rows = rows.filter(
-            Q(subject__icontains=query) | Q(registration_number__icontains=query) | Q(correspondent__icontains=query)
-        )
-    page = Paginator(rows.select_related("kind", "author_unit"), PAGE_SIZE).get_page(request.GET.get("page"))
+    """``tab``: ``all`` və ya ``listing.TABS``; süzgəclər: ``q``, ``kind``, ``direction``, ``status``, ``from``, ``to``."""
+    tab = request.GET.get("tab", listing.ALL)
+    filters = filters_from(request.GET)
+    rows = listing.documents(request.user, organization, tab=tab, filters=filters, request=request)
+    page = Paginator(rows, PAGE_SIZE).get_page(request.GET.get("page"))
     return ok(
         {
             "documents": [document_row(row) for row in page],
@@ -51,6 +40,14 @@ def document_list(request, *, organization):
             "can_create": access.can_create(request.user, organization) and not access.is_read_only(request),
         }
     )
+
+
+@session_endpoint
+def search_remember(request, *, organization):
+    """Kabinet axtarışının mətni sessiyada saxlanılır — səhifə ünvanına sənədin mövzusu və ya ad düşmür."""
+    text = str(body(request).get("q") or "").strip()[:100]
+    request.session[SEARCH_SESSION_KEY] = text
+    return ok({"active": bool(text)})
 
 
 @read_endpoint
@@ -86,4 +83,4 @@ def people_search(request, *, organization):
     return ok({"people": [{"id": str(user.pk), "name": who.name, "position": who.position} for user, who in found]})
 
 
-__all__ = ["document_list", "document_view", "kind_list", "people_search"]
+__all__ = ["document_list", "document_view", "kind_list", "people_search", "search_remember"]

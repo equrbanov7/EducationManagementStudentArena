@@ -339,6 +339,18 @@ CABINET = {
         "T00-01-telebe-icmal",
         142,
     ),
+    "esd-documents": (
+        "Sənədi razılaşdırmaya və ya imzaya necə göndərim, məndən gözlənilən sənədi harada tapım?",
+        (
+            "«Sənəd dövriyyəsi»ndə «Yeni sənəd» düyməsini basın: növü, mövzunu və əsas faylı əlavə edin, marşrutda "
+            "kimin nə edəcəyini seçin və «Göndər» düyməsini basın.",
+            "Növbəsi sizdə olan sənədlər «Məndən gözlənilən» siyahısındadır. Sənədi açıb faylla tanış olun və "
+            "qərarınızı verin.",
+        ),
+        "sənəd dövriyyəsi xidməti yazı əmr məktub razılaşdırma imza qeydiyyat marşrut",
+        "",
+        0,
+    ),
     "my-contracts": (
         "Yeni əmək müqaviləmlə tanış olduğumu kabinetdə necə təsdiqləyim?",
         (

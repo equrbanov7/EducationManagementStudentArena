@@ -134,7 +134,7 @@ class GateTest(ApiTestCase):
     def test_every_write_view_uses_the_guard(self):
         reads = {
             "document_list", "document_view", "kind_list", "people_search", "digest_view",
-            "document_verify", "version_download", "attachment_download",
+            "document_verify", "version_download", "attachment_download", "search_remember",
         }  # fmt: skip
         for name in set(views.__all__) - reads:
             request = RequestFactory().post("/")

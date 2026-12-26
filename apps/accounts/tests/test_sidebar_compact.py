@@ -93,6 +93,7 @@ TEACHER_ORDER = [
     "notifications",
     "publish-notification",
     "applications",
+    "esd-documents",  # «Sənəd dövriyyəsi» (2026-12-26)
     "surveys-inbox",
     "announcements",
     "profile-info",

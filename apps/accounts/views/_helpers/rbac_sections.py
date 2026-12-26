@@ -79,6 +79,7 @@ def apply_permission_section_gates(
     ``can_manage_workload``, ``can_distribute_workload``, ``can_view_structure_tree``,
     ``can_view_catalog``, ``can_manage_catalog``.
     """
+    from apps.accounts.profile_hooks import documents_section_visible
     from apps.accounts.services.people.permissions import PERM_VIEW_STUDENTS, PERM_VIEW_TEACHERS
     from apps.accounts.services.rim.policy import RIM_PERMISSIONS
 
@@ -422,6 +423,8 @@ def apply_permission_section_gates(
         (inbox_section_visible(user, organization), "surveys-inbox"),
         (can_manage_surveys, "surveys-builder"),
         (announcements_section_visible(user, organization), "announcements"),  # «Elanlar» — hər üzv (2026-10-06)
+        # «Sənəd dövriyyəsi» — `esd.*` açarı və ya marşrutda addımı olan əməkdaş (apps/esd/cabinet/menu.py).
+        (documents_section_visible(user, organization, permissions, privileged=privileged), "esd-documents"),
     ):
         if enabled:
             allowed_sections.add(section)
