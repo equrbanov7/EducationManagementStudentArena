@@ -2,7 +2,7 @@
 {% comment %}«Elektron imza mərkəzi» — `services/centre_panel.py`. Açarlar: `esign.issue`, `esign.approve`, `esign.revoke`.
 Müqayisə kodu siyahıda QƏSDƏN göstərilmir: onu müraciət edənin ekranından oxuyub yazmaq lazımdır.{% endcomment %}
 {% esign_centre_panel as ec %}
-<link rel="stylesheet" href="{% static 'digital_signatures/css/esign.css' %}?v=20261227-1">
+<link rel="stylesheet" href="{% static 'digital_signatures/css/esign.css' %}?v=20261227-2">
 {% if not ec.has_access %}
     {% trans "Bu bölmə elektron imza mərkəzinin məsul şəxsləri üçündür." context "esign.centre" as esign_denied %}
     {% include "partials/ems_ui/_empty.html" with state_kind="error" state_icon="fa-lock" state_title=esign_denied %}
@@ -43,6 +43,6 @@ Müqayisə kodu siyahıda QƏSDƏN göstərilmir: onu müraciət edənin ekranı
     {% include "partials/_pagination.html" with page_obj=ec.page page_param="esign_page" base_url=request.path extra_query=ec.extra_query %}
     {% if not ec.read_only %}{% include "digital_signatures/cabinet/_centre_dialogs.html" %}{% endif %}
 </div>
-<script src="{% static 'digital_signatures/js/esign_common.js' %}?v=20261227-1"></script>
-<script src="{% static 'digital_signatures/js/esign_centre.js' %}?v=20261227-1"></script>
+<script src="{% static 'digital_signatures/js/esign_common.js' %}?v=20261227-2"></script>
+<script src="{% static 'digital_signatures/js/esign_centre.js' %}?v=20261227-2"></script>
 {% endif %}

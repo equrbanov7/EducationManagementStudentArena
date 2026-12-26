@@ -162,7 +162,7 @@ SUBGROUPS = {
             "security",
             pgettext_lazy(_CTX, "Monitorinq və təhlükəsizlik"),
             "shield-check",
-            ("system-monitoring", "ip-blocks", "journal-watch"),
+            ("system-monitoring", "ip-blocks", "journal-watch", "esign-centre"),
         ),
     ),
 }

@@ -2,7 +2,7 @@
 <section class="ems-card">
     <div class="ems-card__head"><h2 class="ems-card__title">{% trans "İmzaladıqlarım" context "esign.cabinet" %}</h2></div>
     <div class="ems-card__body">
-        {% if es.signatures %}
+        <div data-esign-signatures{% if not es.signatures %} hidden{% endif %}>
         <div class="ems-tablewrap"><div class="ems-tablescroll">
             <table class="ems-table esign-table">
                 <thead><tr>
@@ -22,8 +22,15 @@
             </table>
         </div></div>
         <p class="esign-sub">{% blocktrans with n=es.signature_limit context "esign.cabinet" %}Son {{ n }} imza göstərilir.{% endblocktrans %}</p>
-        {% else %}
-        <p class="esign-sub">{% trans "Hələ heç nə imzalamamısınız." context "esign.cabinet" %}</p>
-        {% endif %}
+        </div>
+        {% comment %}Nümunə imzadan sonra səhifə yenilənmir — sətri `my_esign.js` bu qəlibdən əlavə edir.{% endcomment %}
+        <template data-esign-signature-row>
+            <tr>
+                <td data-label="{% trans 'Vaxt' context 'esign.cabinet' %}" data-esign-cell="signed_at"></td>
+                <td data-label="{% trans 'Qeyd' context 'esign.cabinet' %}">{% trans "Nümunə sənəd" context "esign.cabinet" %}</td>
+                <td data-label="{% trans 'Sertifikat' context 'esign.cabinet' %}" class="esign-code" data-esign-cell="serial"></td>
+            </tr>
+        </template>
+        {% if not es.signatures %}<p class="esign-sub" data-esign-signatures-empty>{% trans "Hələ heç nə imzalamamısınız." context "esign.cabinet" %}</p>{% endif %}
     </div>
 </section>

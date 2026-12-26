@@ -2,7 +2,7 @@
 {% comment %}«Mənim elektron imzam» — `services/cabinet.own_panel`. İmza parolu brauzerdən çıxmır: `personal_sign.js` açarı
 burada yaradır və şifrləyir, `my_esign.js` yalnız formaları idarə edir (JSON POST, `/elektron-imza/kabinet/…`).{% endcomment %}
 {% my_esign_panel as es %}
-<link rel="stylesheet" href="{% static 'digital_signatures/css/esign.css' %}?v=20261227-1">
+<link rel="stylesheet" href="{% static 'digital_signatures/css/esign.css' %}?v=20261227-2">
 {% if not es.has_access %}
     {% trans "Şəxsi elektron imza yalnız universitetin işçiləri üçündür." context "esign.cabinet" as esign_denied %}
     {% include "partials/ems_ui/_empty.html" with state_kind="error" state_icon="fa-lock" state_title=esign_denied %}
@@ -60,7 +60,7 @@ burada yaradır və şifrləyir, `my_esign.js` yalnız formaları idarə edir (J
     {% if es.certificate %}{% include "digital_signatures/cabinet/_my_signatures.html" %}{% endif %}
     {% if es.usable and not es.read_only %}{% include "digital_signatures/cabinet/_my_dialogs.html" %}{% endif %}
 </div>
-<script src="{% static 'digital_signatures/js/personal_sign.js' %}?v=20261227-1"></script>
-<script src="{% static 'digital_signatures/js/esign_common.js' %}?v=20261227-1"></script>
-<script src="{% static 'digital_signatures/js/my_esign.js' %}?v=20261227-1"></script>
+<script src="{% static 'digital_signatures/js/personal_sign.js' %}?v=20261227-2"></script>
+<script src="{% static 'digital_signatures/js/esign_common.js' %}?v=20261227-2"></script>
+<script src="{% static 'digital_signatures/js/my_esign.js' %}?v=20261227-2"></script>
 {% endif %}

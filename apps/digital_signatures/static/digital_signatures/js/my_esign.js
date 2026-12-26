@@ -127,12 +127,25 @@
         return fileUrl;
     }
 
+    function addSignatureRow(root, result) {
+        var list = root.querySelector("[data-esign-signatures]");
+        var row = root.querySelector("template[data-esign-signature-row]").content.cloneNode(true);
+        row.querySelectorAll("[data-esign-cell]").forEach(function (cell) {
+            cell.textContent = result[cell.getAttribute("data-esign-cell")];
+        });
+        list.querySelector("tbody").prepend(row);
+        list.hidden = false;
+        var empty = root.querySelector("[data-esign-signatures-empty]");
+        if (empty) { empty.remove(); }
+    }
+
     function showResult(root, result) {
         var box = root.querySelector("[data-esign-sample-result]");
         ["signer", "signed_at", "serial"].forEach(function (name) {
             box.querySelector('[data-esign-result="' + name + '"]').textContent = result[name];
         });
         box.querySelector("[data-esign-result-file]").setAttribute("href", pdfUrl(result.pdf));
+        addSignatureRow(root, result);
         box.hidden = false;
         box.focus();
     }

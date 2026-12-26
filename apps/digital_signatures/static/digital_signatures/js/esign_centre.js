@@ -36,6 +36,12 @@
         window.EMSOverlay.open(overlay);
     });
 
+    /* Telefonda seçilmiş siyahının adı sürüşən zolaqdan kənarda qalmasın. */
+    window.EMSReady(function () {
+        var tab = document.querySelector('[data-esign-centre] .ems-tabs [aria-current="page"]');
+        if (tab) { tab.parentElement.scrollLeft = tab.offsetLeft - tab.parentElement.offsetLeft - 16; }
+    });
+
     delegate.on("change", '[data-esign-centre] [name="esign_cause"]', function (event, radio) { syncMisuse(radio.form); });
 
     delegate.on("submit", "[data-esign-centre] .ems-overlay form", function (event, form) {
