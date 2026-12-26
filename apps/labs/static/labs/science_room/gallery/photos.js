@@ -2,6 +2,7 @@
 // Şəkli dəyişmək üçün: portraits/<açar>.webp faylını əvəz edin və buradakı mənbə sətrini yeniləyin.
 import {FIGURE_PHOTOS} from "./photos_figures.js";
 import {MUSEUM_PHOTOS as ART_PHOTOS} from "./photos_museum.js";
+import {CARPET_PHOTOS} from "./photos_carpet.js";
 import {CULTURES_PHOTOS} from "./photos_cultures.js";
 import {INVENTION_PHOTOS} from "./photos_inventions.js";
 import {ANCIENT_PHOTOS} from "./photos_ancient.js";
@@ -12,7 +13,7 @@ import {WONDER_PHOTOS} from "./photos_wonders.js";
 import {SPACE_PHOTOS} from "./photos_space.js";
 
 // Muzey zallarının hər birinin öz şəkil siyahısı var. (ALL_MUSEUM)
-const MUSEUM_PHOTOS = {...ART_PHOTOS, ...CULTURES_PHOTOS, ...INVENTION_PHOTOS, ...ANCIENT_PHOTOS, ...NATURE_PHOTOS, ...INSTRUMENT_PHOTOS, ...ARCHITECTURE_PHOTOS, ...WONDER_PHOTOS, ...SPACE_PHOTOS};
+const MUSEUM_PHOTOS = {...ART_PHOTOS, ...CARPET_PHOTOS, ...CULTURES_PHOTOS, ...INVENTION_PHOTOS, ...ANCIENT_PHOTOS, ...NATURE_PHOTOS, ...INSTRUMENT_PHOTOS, ...ARCHITECTURE_PHOTOS, ...WONDER_PHOTOS, ...SPACE_PHOTOS};
 
 const COMMONS = "https://commons.wikimedia.org/wiki/File:", PD = "ictimai mülkiyyət", SA = "CC BY-SA 4.0", SA3 = "CC BY-SA 3.0", BY = "CC BY 4.0", BY3 = "CC BY 3.0", BY25 = "CC BY 2.5";
 // Universitetin şəhidləri: portretlər Qərbi Kaspi Universitetinin hazırladığı xatirə plakatlarından kəsilib; keçid universitetin öz səhifəsinədir.

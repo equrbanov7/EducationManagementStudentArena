@@ -1,0 +1,33 @@
+// «Azərbaycan xalçaları» zalının şəkilləri: museum/c_<açar>.webp. Hamısı Wikimedia Commons-dandır.
+// Sıra: [mənbə mətni, lisenziya, Commons fayl adı, [en, hündürlük]]. Fon və divar kəsilib, əyri çəkilmiş foto düzəldilib; xalçanın özü tamdır.
+const PD = "ictimai mülkiyyət", CC0 = "CC0", SA = "CC BY-SA 4.0", SA3 = "CC BY-SA 3.0";
+export const CARPET_PHOTOS = {
+    c_xile: ["Foto: Sefer azeri (fon kəsilib)", CC0, "Xilə-Əfşan_xalçası,_Azərbaycan_Tarix_Muzeyi,_XIX_əsr.jpg", [399, 1000]],
+    c_findigan: ["Foto: Sefer azeri (fon kəsilib)", SA, "Fındığan_xalçası,_Bakı_məktəbi_Bakı_qrupu.jpg", [662, 1100]],
+    c_zili: ["Foto: Sefer azeri (fon kəsilib)", SA, "Zili,_Bakı_xalçaçılıq_məktəbi.jpg", [606, 840]],
+    c_pirebedil: ["Foto: Sefer azeri (fon kəsilib)", SA, "Pirəbədil_xalçası,_Quba_xalçaçılıq_məktəbi.jpg", [613, 1000]],
+    c_qollu: ["Foto: Sefer azeri (fon kəsilib)", CC0, "Qollu_çiçi_xalçası,_Quba_xalçaçılıq_məktəbi,_XIX_əsr.jpg", [642, 1000]],
+    c_elixanli: ["Foto: Sefer azeri (fon kəsilib)", CC0, "Əlixanlı_xalçası,_Quba_xalçaçılıq_məktəbi,_XIX_əsr.jpg", [633, 1000]],
+    c_shirvan: ["Foto: Metropoliten muzeyi (fon kəsilib)", CC0, "Carpet_MET_DP343420.jpg", [460, 1100]],
+    c_qobustan: ["Foto: Sefer azeri (fon kəsilib)", SA, "Qabıstan_xalçası,_Şirvan_xalçaçılıq_məktəbi.jpg", [710, 1000]],
+    c_qobustan2: ["Foto: Sefer azeri (fon kəsilib)", SA, "Qabıstan_(Qobustan)_xalçası,_Şirvan_məktəbi.jpg", [808, 920]],
+    c_gence: ["Foto: Sefer azeri (fon kəsilib)", CC0, "Gəncə_xalçası,_Gəncə_xalçaçılıq_məktəbi,_XIX_əsr.jpg", [367, 1100]],
+    c_fexrali: ["Foto müəllifi göstərilməyib", PD, "Faxralı_carpet,_Ganja_group_of_Azerbaijani_carpets.jpg", [710, 1100]],
+    c_qazax: ["Foto: Metropoliten muzeyi (fon kəsilib)", CC0, "Star_Kazak_Carpet_MET_DP328920.jpg", [950, 1100]],
+    c_borcali: ["Foto: Sefer azeri (fon kəsilib)", CC0, "Qarmaqlı_Borçalı_xalçası,_XIX_əsr,_Azərbaycan_Tarix_Muzeyi.jpg", [615, 840]],
+    c_bellini: ["Foto: Metropoliten muzeyi (fon kəsilib)", CC0, "Double-Ended_Bellini-Design_Kazak_Carpet_MET_wb-1971.263.8.jpeg", [751, 920]],
+    c_demirciler: ["Foto müəllifi göstərilməyib", PD, "Dəmirçilər_carpet,_Ganja_group_of_Azerbaijan_carpets.jpg", [728, 1100]],
+    c_malibeyli: ["Foto müəllifi göstərilməyib", PD, "Malıbəyli_xalçası,_XIX_əsr,_inv._3341.png", [532, 1100]],
+    c_ejdaha: ["Foto: Metropoliten muzeyi (fon kəsilib)", CC0, "Dragon_Carpet_MET_DP331153.jpg", [588, 1100]],
+    c_nar: ["Foto: Klivlend İncəsənət Muzeyi (fon kəsilib)", CC0, "Carpet,_Azerbaijan,_1890,_Cleveland_Museum_of_Art_1961.383.jpg", [805, 1000]],
+    c_ardabil: ["Foto: Google Art Project (fon kəsilib)", PD, "The_Ardabil_Carpet_-_Google_Art_Project.jpg", [430, 840]],
+    c_anhalt: ["Foto: Metropoliten muzeyi (fon kəsilib)", CC0, "The_Anhalt_Medallion_Carpet_MET_DP215776.jpg", [566, 1100]],
+    c_ov: ["Foto: Poldi-Pezzoli Muzeyi (fon kəsilib)", PD, "Hunting_Carpet,_XVI_century,_Museo_Poldi_Pezzoli.jpg", [500, 920]],
+    c_verni: ["Foto: Metropoliten muzeyi (fon kəsilib)", CC0, "Dragon_Carpet_MET_DP211665.jpg", [865, 1100]],
+    c_sumax: ["Foto: Metropoliten muzeyi (fon kəsilib)", CC0, "Carpet_MET_DT5442.jpg", [684, 1000]],
+    c_sedde: ["Foto: Yomud (fon kəsilib)", SA, "Азербайджанський_килим_шедде,_датований_початком_18_століття.jpg", [1100, 626]],
+    c_kilim: ["Foto: Şahzadə (fon kəsilib)", SA3, "Ərəş_kilim.jpg", [573, 1100]],
+    c_mefres: ["Foto: Metropoliten muzeyi (fon kəsilib)", CC0, "Bedding_Bag_MET_DP700917.jpg", [1100, 723]],
+    c_xurcun: ["Foto: Metropoliten muzeyi (fon kəsilib)", CC0, "Double_Saddle_Bag_(Khorjin)_MET_DP700899.jpg", [519, 1100]],
+    c_paziriq: ["Foto: Ludvig14 (fon kəsilib)", SA, "SPb_Hermitage_PazyrykСarpet_019_9786.jpg", [1000, 930]],
+};
