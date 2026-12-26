@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+from django.db.models import Exists
+
 from core.permissions import has_permission
 
 from ..constants import ALL_PERMISSIONS, StepStatus
@@ -37,9 +39,9 @@ def _has_step(user, organization) -> bool:
     known = getattr(user, "_esd_has_step", None)
     if known is not None and known[0] == organization.pk:
         return known[1]
-    from ..models import RouteStep
+    from ..access import earned_steps, staff_memberships
 
-    steps = RouteStep.objects.filter(organization=organization, assignee=user, version__frozen_at__isnull=False)
+    steps = earned_steps(user).filter(Exists(staff_memberships(user, organization)), organization=organization)
     user._esd_has_step = (organization.pk, steps.exists())
     return user._esd_has_step[1]
 
@@ -48,9 +50,15 @@ def waiting_count(user, organization) -> int:
     """Növbəsi məndə olan sənədlərin sayı (bir sorğu; nəticəni ``accounts`` keşləyir, qərarlar keşi təmizləyir)."""
     if organization is None:
         return 0
+    from ..access import staff_memberships
     from ..models import RouteStep
 
-    active = RouteStep.objects.filter(organization=organization, assignee=user, status=StepStatus.ACTIVE)
+    active = RouteStep.objects.filter(
+        Exists(staff_memberships(user, organization)),
+        organization=organization,
+        assignee=user,
+        status=StepStatus.ACTIVE,
+    )
     return active.order_by().values("document_id").distinct().count()
 
 

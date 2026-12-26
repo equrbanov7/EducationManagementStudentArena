@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from django.utils.translation import pgettext
 
+from .. import access
 from ..constants import (
     CONTENT_FIELDS,
     EDITABLE_STATUSES,
@@ -36,7 +37,7 @@ def lock_document(document_id, organization) -> Document:
 def lock_for_author(document_id, organization, actor) -> Document:
     """Müəllif + redaktə oluna bilən status."""
     document = lock_document(document_id, organization)
-    if document.author_id != actor.pk or not actor.is_active:
+    if document.author_id != actor.pk or not access.is_staff_member(actor, organization):
         raise denied()
     if document.status not in EDITABLE_STATUSES:
         raise EsdError("conflict.locked", pgettext("esd.error", "Marşrutda olan sənəd dəyişdirilə bilməz."))

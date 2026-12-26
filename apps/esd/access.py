@@ -7,7 +7,8 @@ Bütün səthlər (siyahı, səhifə, yükləmə, tarixçə, saylar) eyni üç q
 * yalnız köhnə versiyada addımı olmuş şəxs — yalnız həmin versiya və o vaxtkı rekvizitlər. Qərar vermədən əvəz olunan
   (:mod:`services.reassign`) sənədi daha görmür.
 
-Müəllifdən başqa heç kim göndərilməmiş versiyanı və ya düzəlişi görmür: rekvizitlər sənəd sətrindən yox, versiyanın
+Müəllif və iştirakçı qaydaları yalnız HAZIRDA əməkdaş olana aiddir (:func:`is_staff_member`): işdən çıxıb tələbə qalan
+şəxs öz köhnə sənədini də görmür. Müəllifdən başqa heç kim göndərilməmiş versiyanı və ya düzəlişi görmür: rekvizitlər sənəd sətrindən yox, versiyanın
 göndərilən anda saxlanmış surətindən (``submitted_fields``) gəlir (bax :mod:`viewpoint`). Bir dəfə məxfi göndərilmiş
 sənəd icmal üçün məxfi qalır (``esd.view_confidential``). «Başqasının adından» rejimi yalnız oxuyur və məxfi sənədləri
 heç görmür. Görünməyən sənəd mövcud olmayan kimidir (404).
@@ -82,14 +83,17 @@ def _scope_filter(scope) -> Q | None:
     return condition
 
 
+def staff_memberships(user, organization):
+    return get_active_memberships(user, organization).filter(role__level__gte=MIN_STAFF_LEVEL)
+
+
 def is_staff_member(user, organization) -> bool:
-    if not _usable(user, organization):
-        return False
-    return get_active_memberships(user, organization).filter(role__level__gte=MIN_STAFF_LEVEL).exists()
+    return _usable(user, organization) and staff_memberships(user, organization).exists()
 
 
 def can_create(user, organization) -> bool:
-    if not _usable(user, organization):
+    """Açar + heyət üzvlüyü: müəllif sənədini yalnız əməkdaş olduqca görür (:func:`_rules`)."""
+    if not is_staff_member(user, organization):
         return False
     return (
         has_active_membership_permission(user, organization, PERM_CREATE)
@@ -146,12 +150,15 @@ def _rules(user, organization, request) -> _Rules:
     current = RouteStep.objects.filter(document=OuterRef("pk"), assignee=user, version__frozen_at__isnull=False).filter(
         ~Exists(_newer_sent("document", "version__number"))
     )
-    whole = Q(Exists(current))
+    nobody, staff = Q(pk__in=[]), is_staff_member(user, organization)
+    whole = Q(Exists(current)) if staff else nobody
     overview = _scope_filter(permission_scope(user, organization, PERM_VIEW_ALL, request))
     if overview is not None:
         overview &= Q(Exists(DocumentVersion.objects.filter(document=OuterRef("pk"), frozen_at__isnull=False)))
         secret = _scope_filter(permission_scope(user, organization, PERM_VIEW_CONFIDENTIAL, request))
         whole |= overview & (~_secret() if secret is None else ~_secret() | secret)
+    if not staff:
+        return _Rules(own=nobody, whole=whole, part=nobody)
     return _Rules(own=Q(author=user), whole=whole, part=Q(Exists(earned_steps(user).filter(document=OuterRef("pk")))))
 
 
@@ -197,5 +204,6 @@ __all__ = [
     "is_staff_member",
     "permission_scope",
     "scope_covers",
+    "staff_memberships",
     "visible_documents",
 ]

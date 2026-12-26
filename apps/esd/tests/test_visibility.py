@@ -4,11 +4,13 @@ import json
 from types import SimpleNamespace
 
 from apps.esd import access, viewpoint
+from apps.esd.cabinet import menu
 from apps.esd.public import document_for_user
 from apps.esd.services import drafts, listing, workflow
 from apps.esd.services.reassign import reassign_step
+from apps.organizations.models import Membership
 
-from .factories import pdf
+from .factories import join, pdf
 from .test_api import ApiTestCase
 
 
@@ -128,3 +130,20 @@ class VersionScopeTest(ApiTestCase):
         workflow.cancel_document(document_id=draft.pk, organization=self.org, actor=self.author)
         self.assertFalse(access.visible_documents(self.registrar, self.org).filter(pk=draft.pk).exists())
         self.assertTrue(access.visible_documents(self.author, self.org).filter(pk=draft.pk).exists())
+
+
+class FormerStaffTest(ApiTestCase):
+    def test_former_staff_member_who_is_a_student_now(self):
+        document = self.submitted((1, "approve", self.approver), (2, "sign", self.signer))
+        for user in (self.approver, self.author):
+            Membership.objects.filter(user=user).update(is_active=False)
+            join(self.org, user, ["esd.create"], level=10)
+            fresh = type(user).objects.get(pk=user.pk)
+            with self.subTest(user=user.username):
+                self.json(self.call(user, "detail", document.pk, method="get"), 404)
+                args = ("version_download", document.pk, document.current_version_id)
+                self.json(self.call(user, *args, method="get"), 404)
+                self.assertEqual(sum(listing.tab_counts(fresh, self.org).values()), 0)
+                self.assertEqual(menu.waiting_count(fresh, self.org), 0)
+                self.assertFalse(menu.section_visible(fresh, self.org, [], privileged=False))
+                self.assertFalse(access.can_create(fresh, self.org))
