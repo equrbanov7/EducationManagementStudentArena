@@ -39,9 +39,9 @@
             a = i * 2.399963 + rnd() * 0.5;
             // Budaqlar mərtəbə-mərtəbədir: hər mərtəbənin aşağısı bir az qabağa çıxır.
             var tier = (h * 11) % 1, length = (0.075 + 0.13 * Math.sqrt(h)) * (0.8 + rnd() * 0.45), drop = clamp(-0.55 + h * 1.25, -0.5, 0.62) + (rnd() - 0.5) * 0.4;
-            r = radius(h) * (inner ? 0.74 : 0.9 + 0.13 * tier + rnd() * 0.08) + 0.012;
+            r = radius(h) * (inner ? 0.74 : 0.86 + 0.19 * tier + rnd() * 0.08) + 0.012;
             parts.push({type: 0, sin: Math.sin(a), cos: Math.cos(a), r: Math.max(0, r - length * Math.cos(drop)), y: height(h) + length * Math.sin(drop) * 0.6,
-                length: length, out: Math.cos(drop), down: Math.sin(drop), shape: i % 2, flip: rnd() < 0.5 ? -1 : 1, shade: inner ? 0.35 : 0.8 + rnd() * 0.3});
+                length: length, out: Math.cos(drop), down: Math.sin(drop), shape: i % 2, flip: rnd() < 0.5 ? -1 : 1, shade: inner ? 0.4 : 0.72 + 0.3 * tier + rnd() * 0.32});
         }
         for (i = 0; i < 6; i++) parts.push({type: 0, sin: Math.sin(i * 1.05), cos: Math.cos(i * 1.05), r: 0, y: TOP - 0.05, length: 0.1, out: 0.32, down: -0.95, shape: i % 2, flip: 1, shade: 1});
         for (i = 0; i < lamps; i++) {
@@ -128,7 +128,7 @@
             var p = o.p, len = Math.hypot(o.dx, o.dy) || 1, wide = p.length * o.s * 0.8 * (0.62 + 0.38 * Math.abs(o.C1));
             // Üzümüzə baxan budaq qısalır, amma iynələri dərinə getdiyi üçün tam itmir.
             var long = Math.max(len, p.length * o.s * 0.5), ux = o.dx / len, uy = o.dy / len;
-            var light = clamp((0.2 + 0.5 * o.C1 - 0.3 * o.S1 + 0.18 * p.y) * p.shade, 0, 1);
+            var light = clamp((0.26 + 0.52 * o.C1 - 0.3 * o.S1 + 0.16 * p.y) * p.shade, 0, 1);
             var img = art[p.shape][Math.round(light * (S.LEVELS - 1))], k = ratio;
             ctx.setTransform((ux * long * k) / img.width, (uy * long * k) / img.width, (-uy * wide * p.flip * k) / img.height, (ux * wide * p.flip * k) / img.height, o.x * k, o.y * k);
             ctx.drawImage(img, 0, -img.height / 2);

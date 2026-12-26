@@ -85,15 +85,18 @@
             ctx.stroke();
             ctx.setLineDash([]);
         },
-        function snowflake(ctx, x, y, r, c) {
-            ctx.fillStyle = c[0];
-            ctx.globalAlpha = 0.9;
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, TAU);
-            ctx.fill();
-            ctx.globalAlpha = 1;
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = Math.max(1, r * 0.13);
+        function snowflake(ctx, x, y, r, c, bare) {
+            if (!bare) {
+                ctx.fillStyle = c[0];
+                ctx.globalAlpha = 0.9;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, TAU);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+            ctx.strokeStyle = bare ? c[1] : "#ffffff";
+            ctx.lineWidth = Math.max(1, r * (bare ? 0.2 : 0.13));
+            if (bare) r *= 1.4;
             ctx.lineCap = "round";
             for (var i = 0; i < 6; i++) {
                 var a = (i * Math.PI) / 3, dx = Math.cos(a), dy = Math.sin(a);
@@ -119,12 +122,12 @@
             ctx.ellipse(x + r * 0.34, y - r * 0.92, r * 0.34, r * 0.2, 0.5, 0, TAU);
             ctx.fill();
         },
-        function lantern(ctx, x, y, r, c) {
+        function lantern(ctx, x, y, r, c, bare) {
             cap(ctx, x, y, r);
             ctx.fillStyle = "rgba(255,214,110,.35)";
             ctx.beginPath();
             ctx.arc(x, y, r * 1.25, 0, TAU);
-            ctx.fill();
+            if (!bare) ctx.fill();
             ctx.fillStyle = "#ffe9a8";
             ctx.fillRect(x - r * 0.6, y - r * 0.7, r * 1.2, r * 1.4);
             ctx.fillStyle = "#ffb52e";
@@ -162,11 +165,11 @@
             }
             shine(ctx, x, y, r);
         },
-        function crystal(ctx, x, y, r, c) {
+        function crystal(ctx, x, y, r, c, bare) {
             ctx.fillStyle = "rgba(255,255,255,.28)";
             ctx.beginPath();
             ctx.arc(x, y, r * 1.3, 0, TAU);
-            ctx.fill();
+            if (!bare) ctx.fill();
             for (var pass = 0; pass < 2; pass++) {
                 var outer = pass ? r * 0.8 : r * 1.15, inner = pass ? r * 0.34 : r * 0.42, turn = pass ? Math.PI / 4 : 0;
                 ctx.fillStyle = pass ? c[1] : c[0];
@@ -185,8 +188,9 @@
         }
     ];
 
-    /* Bir oyuncaq: (x, y) — mərkəz, r — radius, hamısı piksellə. Çox kiçikdirsə sadə nöqtə (minlərlə oyuncaq üçün). */
-    function draw(ctx, kind, color, x, y, r) {
+    /* Bir oyuncaq: (x, y) — mərkəz, r — radius, hamısı piksellə. Çox kiçikdirsə sadə nöqtə (minlərlə oyuncaq üçün).
+       `bare` — arxasındakı yastı dairə olmadan (həcmli şəkil üçün). */
+    function draw(ctx, kind, color, x, y, r, bare) {
         var c = PALETTE[color] || PALETTE[0];
         if (r < 3.2) {
             ctx.fillStyle = c[0];
@@ -196,7 +200,7 @@
             return;
         }
         ctx.save();
-        (KINDS[kind] || KINDS[0])(ctx, x, y, r, c);
+        (KINDS[kind] || KINDS[0])(ctx, x, y, r, c, bare);
         ctx.restore();
     }
 

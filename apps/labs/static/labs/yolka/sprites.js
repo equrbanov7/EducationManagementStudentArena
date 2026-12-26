@@ -91,10 +91,15 @@
             ctx.globalCompositeOperation = "source-atop";
             ctx.fillStyle = "rgba(3,14,14," + (0.84 * Math.pow(1 - share, 1.25)).toFixed(3) + ")";
             ctx.fillRect(0, 0, w, h);
-            // Ucları isti işıq tutur.
+            // Dibi yolkanın içindədir — kölgədə; ucları isti işıq tutur.
+            var deep = ctx.createLinearGradient(0, 0, w, 0);
+            deep.addColorStop(0, "rgba(2,10,10,.82)");
+            deep.addColorStop(0.62, "rgba(2,10,10,0)");
+            ctx.fillStyle = deep;
+            ctx.fillRect(0, 0, w, h);
             var warm = ctx.createLinearGradient(0, 0, w, 0);
             warm.addColorStop(0.35, "rgba(255,206,120,0)");
-            warm.addColorStop(1, "rgba(255,206,120," + (0.2 * share).toFixed(3) + ")");
+            warm.addColorStop(1, "rgba(255,206,120," + (0.26 * share).toFixed(3) + ")");
             ctx.fillStyle = warm;
             ctx.fillRect(0, 0, w, h);
         });
@@ -112,7 +117,7 @@
         var c = BALLS[color] || BALLS[0], flat = window.EMSYolka;
         return (cache[key] = sheet(size, size, function (ctx) {
             var m = size / 2, r = size * 0.3, g;
-            if (flat) flat.draw(ctx, kind, color, m, m, r);
+            if (flat) flat.draw(ctx, kind, color, m, m, r, true);
             ctx.globalCompositeOperation = "source-atop";
             if (kind === 0 || kind === 6) {
                 // Şüşə kürə: işıqlı nöqtə, əsas rəng, tünd kənar və aşağıdan qayıdan isti işıq.
