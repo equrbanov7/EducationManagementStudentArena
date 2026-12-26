@@ -1,0 +1,95 @@
+/* Virtual sərgi: giriş zalı, qapılar, yığcam başlıq və böyük səhnə (2026-12-27). Rəng dəyişənləri gallery.css-dədir. */
+.gx-lobby { position: absolute; z-index: 4; inset: 0; overflow: auto; overscroll-behavior: contain; background: #e9e1d3; outline: 0; }
+.gx-app.in-lobby > :is(.gx-bar, .gx-main) { visibility: hidden; }
+
+/* ── Xatirə zalının portalı ── */
+.gx-app button.gx-portal { display: grid; grid-template-columns: minmax(13rem, 24rem) minmax(0, 30rem); justify-content: center; align-items: center; gap: clamp(1.4rem, 5cqi, 4.5rem); width: 100%; min-height: 17rem; padding: 1.8rem clamp(1rem, 4vw, 3rem) 0; border: 0; border-bottom: .5rem solid #0d0e10; background: linear-gradient(#24262b, #17181b); color: #f3eee2; text-align: left; }
+.gx-portal-gate { position: relative; align-self: end; height: 14.5rem; border: solid #0d0e10; border-width: .9rem .9rem 0; box-shadow: 0 0 0 1px #c9a24b; overflow: hidden; perspective: 60rem; background: #0d0e10; }
+.gx-portal-gate img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.82); transition: filter .5s ease; }
+.gx-portal .gx-portal-gate .gx-leaf { width: 26%; background: linear-gradient(90deg, #0b0c0e, #26282d); border-color: #6d5a2d; transform: none; }
+.gx-portal:is(:hover, :focus-visible, .is-opening) img { filter: none; }
+.gx-portal:is(:hover, :focus-visible, .is-opening) .gx-leaf { transform: translateX(-62%); }
+.gx-portal:is(:hover, :focus-visible, .is-opening) .gx-leaf.is-right { transform: translateX(62%); }
+.gx-portal-text { display: grid; justify-items: start; gap: .5rem; padding-bottom: 1.4rem; }
+.gx-app .gx-portal-text small { color: #dcbf78; font-size: 1.02rem; font-weight: 650; }
+.gx-portal-text strong { font: 700 clamp(1.5rem, 3.4cqi, 2.5rem)/1.18 Georgia, "Times New Roman", serif; text-wrap: balance; }
+.gx-portal-text > span { color: #d8d0be; }
+.gx-portal-text em { margin-top: .5rem; padding: .55rem 1.2rem; border: 1px solid #c9a24b; border-radius: .3rem; font-style: normal; font-weight: 650; }
+.gx-portal:hover .gx-portal-text em { background: #c9a24b; color: #17181b; }
+.gx-app button.gx-portal:focus-visible { outline: 3px solid #f0cd7b; outline-offset: -6px; }
+
+/* ── sərgi qapıları: divar, qapı, döşəmə ── */
+.gx-foyer { padding: 1.5rem clamp(1rem, 4vw, 3rem) 2.4rem; }
+.gx-foyer + .gx-foyer { padding-top: .4rem; }
+.gx-foyer-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; margin-bottom: 1.2rem; }
+.gx-foyer-head h3 { font: 700 1.6rem/1.2 Georgia, "Times New Roman", serif; }
+.gx-foyer-head p { flex: 1; color: var(--gx-muted); }
+.gx-doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: 2rem 0; }
+.gx-app button.gx-door { --leaf: #6d4526; --trim: #b08a4a; --arch: .3rem; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; min-width: 0; padding: 0; border: 0; background: none; text-align: center; }
+.gx-door-sign { align-self: end; display: grid; place-items: center; min-height: 3.2rem; padding: 0 .8rem .7rem; }
+.gx-door-sign strong { font: 700 1.12rem/1.25 Georgia, "Times New Roman", serif; text-wrap: balance; overflow-wrap: anywhere; }
+.gx-door-frame { position: relative; width: 9.6rem; height: 14rem; border: .55rem solid var(--trim); border-bottom: 0; border-radius: var(--arch) var(--arch) 0 0; box-shadow: 0 0 0 .3rem #f8f4ec, 0 0 0 .4rem #cfc3ae, 0 1.1rem 1.4rem -.6rem rgba(50, 32, 10, .55); overflow: hidden; perspective: 38rem; background: var(--w); }
+.gx-door-room { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: .35rem; padding: 0 1.7rem 3rem; background: linear-gradient(rgba(255, 240, 205, .3), transparent 55%), linear-gradient(var(--w) 77%, var(--f) 77%); transition: transform .45s ease; }
+.gx-door-room > :is(img, canvas) { min-width: 0; max-width: 100%; max-height: 7.6rem; width: auto; height: auto; border: 3px solid var(--r); background: #fff; object-fit: cover; }
+.gx-door-room > b { width: 4.6rem; height: 5.8rem; border: 4px solid var(--r); background: linear-gradient(135deg, #d8412f 50%, #e3b04b 50%); }
+.gx-leaf { position: absolute; inset: 0 auto 0 0; width: 50%; border: 1px solid rgba(0, 0, 0, .35); background: linear-gradient(90deg, rgba(0, 0, 0, .28), rgba(255, 255, 255, .1)), var(--leaf); box-shadow: inset 0 0 0 .45rem transparent, inset 0 0 0 .52rem rgba(255, 235, 195, .28); transform: rotateY(-66deg); transform-origin: left; transition: transform .45s cubic-bezier(.3, .7, .3, 1); }
+.gx-leaf.is-right { inset: 0 0 0 auto; background: linear-gradient(270deg, rgba(0, 0, 0, .28), rgba(255, 255, 255, .1)), var(--leaf); transform: rotateY(66deg); transform-origin: right; }
+.gx-door:is(:hover, :focus-visible, .is-opening) .gx-leaf { transform: rotateY(-84deg); }
+.gx-door:is(:hover, :focus-visible, .is-opening) .gx-leaf.is-right { transform: rotateY(84deg); }
+.gx-door:is(:hover, :focus-visible) .gx-door-room { transform: scale(1.06); }
+.gx-door.is-opening .gx-door-room { transform: scale(1.7); }
+.gx-door-note { display: grid; align-content: start; justify-items: center; gap: .2rem; width: 100%; margin-top: -.1rem; padding: .9rem .6rem .7rem; border-top: .5rem solid #cdbd9f; background: linear-gradient(#bda987, #d6c9b0 55%, transparent); }
+.gx-app .gx-door-note small { color: #4b4335; font-size: .86rem; }
+.gx-door-note em { font-style: normal; font-size: .82rem; font-weight: 650; }
+.gx-door-note u { padding: .05rem .5rem; border-radius: .4rem; background: #fdf0cf; color: #644400; font-size: .8rem; font-weight: 650; text-decoration: none; }
+.gx-app button.gx-door:focus-visible { outline: 3px solid #2f7fd8; outline-offset: -3px; border-radius: .4rem; }
+.gx-app button.gx-door.is-heritage { --arch: 5rem 5rem; --leaf: #7a3f1d; --trim: #c0924a; }
+.gx-app button.gx-door.is-museum { --arch: 3rem; --leaf: #17352c; --trim: #c79a45; }
+.gx-app button.gx-door.is-marble { --arch: 5rem; --leaf: #d9d0c0; --trim: #a8874a; }
+.gx-app button.gx-door.is-tech { --arch: 0; --leaf: #1f3460; --trim: #2f83a5; }
+.gx-app button.gx-door.is-night { --arch: 0; --leaf: #1a2636; --trim: #c8a25a; }
+.gx-app button.gx-door.is-brick { --arch: 2.2rem; --leaf: #35312e; --trim: #8d4c36; }
+.gx-app button.gx-door.is-wood { --leaf: #8a5c36; --trim: #5e3b1f; }
+.gx-app button.gx-door.is-plaster { --leaf: #f3eee4; --trim: #4a443b; }
+.gx-lobby.is-leaving :is(.gx-door, .gx-portal):not(.is-opening) { opacity: .55; }
+
+/* ── yığcam başlıq ── */
+.gx-app .gx-bar { flex-wrap: nowrap; padding: .4rem .7rem; }
+.gx-app button.gx-title { flex: 0 1 auto; padding-left: .5rem; }
+.gx-app button.gx-title > i { font-size: 1.5rem; line-height: 1; color: var(--gx-ink); }
+.gx-app .gx-bar > :not(.gx-title, .gx-gap) { flex: none; }
+.gx-menu { position: relative; }
+.gx-menu-toggle i { margin-left: .4rem; font-style: normal; font-size: .8em; }
+.gx-menu-list { position: absolute; z-index: 5; right: 0; top: calc(100% + .35rem); display: grid; min-width: 14rem; max-width: 80vw; padding: .35rem; border: 1px solid var(--gx-line); border-radius: .8rem; background: var(--gx-paper); box-shadow: 0 18px 36px -16px rgba(40, 25, 5, .6); }
+.gx-app .gx-menu-list button.gx-btn { justify-content: flex-start; border-color: transparent; background: none; color: var(--gx-ink); text-align: left; }
+.gx-app .gx-menu-list button.gx-btn:hover { background: var(--gx-soft); }
+
+[data-science-room]:has(.gx-app) { scroll-margin-top: 0; }
+/* ── sərgi açıqkən otağın başlığı bir sıradır, səhnə ekranın qalanını tutur ── */
+.sr-work[data-layout="wide"]:has(.gx-app) .sr-topbar { grid-template: "back title tools" auto / auto minmax(0, 1fr) auto; align-items: center; gap: .3rem .9rem; margin-bottom: .5rem; padding: .4rem .7rem; }
+.sr-work:has(.gx-app) :is(.sr-topbar-nav, .sr-heading) { display: contents; }
+.sr-work:has(.gx-app) .sr-topbar .sr-back { grid-area: back; }
+.sr-work:has(.gx-app) .sr-heading h2 { grid-area: title; margin: 0; font-size: 1.15rem; }
+.sr-work:has(.gx-app) .sr-toolbar { grid-area: tools; margin: 0; padding: 0; border: 0; background: none; }
+.sr-work:has(.gx-app) :is(.sr-chip, .sr-task-pill, .sr-heading p, .sr-goal-toggle, .sr-autosave, [data-reset], [data-save], [data-show-saves]) { display: none; }
+.sr-work[data-layout="wide"]:has(.gx-app) .sr-stage { min-height: max(calc(100dvh - 5rem), 32rem); }
+
+@media (max-width: 760px) {
+    .gx-app button.gx-portal { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: 1.2rem; }
+    .gx-portal-gate { order: 2; width: min(100% - 2rem, 18rem); height: 10rem; margin-inline: auto; }
+    .gx-portal-text { justify-items: center; padding-bottom: 0; text-align: center; }
+    .gx-foyer { padding-inline: .6rem; }
+    .gx-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 0; }
+    .gx-door-frame { width: 7.6rem; height: 11rem; }
+    .gx-door-room { padding: 0 1.2rem 2.4rem; }
+    .gx-door-room > :is(img, canvas) { max-height: 6rem; }
+    .gx-door-sign { padding-inline: .3rem; }
+    .gx-door-sign strong { font-size: 1rem; }
+    .gx-app .gx-bar { flex-wrap: wrap; gap: .4rem; padding: .35rem .5rem; }
+    .gx-app button.gx-title { flex: 1 1 100%; }
+    .gx-app .gx-bar > button.gx-btn { padding-inline: .7rem; }
+    .gx-menu:nth-last-of-type(1) .gx-menu-list { right: 0; }
+    .gx-menu-list { position: fixed; inset: auto .5rem .5rem; max-width: none; }
+    .sr-work[data-layout="wide"]:has(.gx-app) .sr-stage, .srp-main .sr-work[data-layout="wide"]:has(.gx-app) .sr-stage { min-height: max(calc(100dvh - 4.4rem), 24rem); }
+}
+@media (prefers-reduced-motion: reduce) { .gx-leaf, .gx-door-room, .gx-portal-gate img { transition: none; } }
