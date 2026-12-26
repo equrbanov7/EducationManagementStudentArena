@@ -77,7 +77,7 @@
         <li>
             <time datetime="{{ row.event.created_at|date:'c' }}">{{ row.event.created_at|date:"d.m.Y H:i" }}</time>
             <div>
-                <b>{{ row.event.get_kind_display }}</b>{% if row.event.actor_name %} — {{ row.event.actor_name }}{% endif %}
+                <b>{{ row.event.get_kind_display }}</b>{% if row.who %} — {{ row.who }}{% endif %}
                 {% if row.old or row.new %}<span class="esd-sub">{{ row.old }} → {{ row.new }}</span>{% endif %}
                 {% if row.comment %}<p class="esd-quote">{{ row.comment|linebreaksbr }}</p>{% endif %}
             </div>

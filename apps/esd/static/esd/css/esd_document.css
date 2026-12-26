@@ -74,6 +74,10 @@
     cursor: pointer;
 }
 
+.ems-field + .esd-check {
+    margin-top: 12px;
+}
+
 .esd-check[hidden] {
     display: none;
 }
@@ -185,38 +189,6 @@
     align-items: end;
     padding-top: 14px;
     border-top: 1px dashed var(--ems-border, #e2e8f0);
-}
-
-/* ---- Şəxs seçicisi ---------------------------------------------------- */
-
-.esd-ss {
-    position: relative;
-}
-
-.esd-ss__chips {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    min-height: 42px;
-    padding: 5px 10px;
-    border: 1px solid var(--ems-border-strong, #cbd5e1);
-    border-radius: 10px;
-    background: var(--ems-surface, #fff);
-}
-
-.esd-ss__chips:focus-within {
-    border-color: var(--ems-primary, #2563eb);
-}
-
-.esd-ss__search {
-    flex: 1 1 120px;
-    min-width: 0;
-    padding: 4px 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: inherit;
 }
 
 /* ---- Sənədin səhifəsi ------------------------------------------------- */

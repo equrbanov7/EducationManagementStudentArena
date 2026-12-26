@@ -96,6 +96,7 @@ def _advance(document) -> None:
                 "order": step.order,
                 "action": step.action,
                 "assignee": str(step.assignee_id),
+                "name": step.assignee_name,
             },
         )
         notify.step_activated(document, step)

@@ -97,6 +97,8 @@ def _event(event) -> dict:
     changed = isinstance(old, dict) and isinstance(new, dict)
     return {
         "event": event,
+        # Növbə hadisəsində əməli edən yoxdur — növbənin kimə çatdığı göstərilir.
+        "who": event.actor_name or data.get("name", ""),
         "comment": data.get("comment") or data.get("reason") or "",
         "old": old.get("name", "") if changed else "",
         "new": new.get("name", "") if changed else "",

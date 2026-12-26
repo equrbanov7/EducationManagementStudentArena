@@ -82,7 +82,9 @@ def catalog() -> dict[str, Dialog]:
             pgettext("esd.ui", "Addım başqasına keçirilsin?"),
             pgettext("esd.ui", "Keçir"),
             saved,
-            pgettext("esd.ui", "Hazırkı şəxs bu sənədi daha görməyəcək, dəyişiklik tarixçəyə yazılacaq."),
+            pgettext(
+                "esd.ui", "Addım hazırkı şəxsdən götürülür; marşrutda başqa addımı yoxdursa, sənədi daha görməyəcək."
+            ),
             comment="required",
             field="reason",
             person=True,
