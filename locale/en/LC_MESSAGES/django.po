@@ -144292,3 +144292,63 @@ msgstr "The personal electronic signature in the file has been revoked"
 msgctxt "verification.public"
 msgid "Şəxsi imzanın tarixi onun qüvvədə olduğu müddətə uyğun gəlmir"
 msgstr "The date of the personal signature is outside its validity period"
+
+msgctxt "esign.notification"
+msgid "Elektron imza üçün yeni müraciət"
+msgstr "New request for an electronic signature"
+
+msgctxt "esign.notification"
+msgid "%(name)s şəxsi elektron imza istəyir. Şəxsiyyət vəsiqəsinə üzbəüz baxmaq lazımdır."
+msgstr "%(name)s is asking for a personal electronic signature. The identity card must be checked in person."
+
+msgctxt "esign.notification"
+msgid "Elektron imza müraciəti sizin təsdiqinizi gözləyir"
+msgstr "An electronic signature request is waiting for your approval"
+
+msgctxt "esign.notification"
+msgid "%(name)s: şəxsiyyəti yoxlanılıb, indi vəzifəsi təsdiqlənməlidir."
+msgstr "%(name)s: identity checked, the position must now be confirmed."
+
+msgctxt "esign.notification"
+msgid "İşçi öz elektron imzasını dayandırıb"
+msgstr "An employee has suspended their own electronic signature"
+
+msgctxt "esign.notification"
+msgid "%(name)s. Səbəb: %(cause)s. İmzanın ləğvi barədə qərar verin."
+msgstr "%(name)s. Reason: %(cause)s. Please decide on revoking the signature."
+
+msgctxt "esign.notification"
+msgid "Elektron imzanız hazırdır"
+msgstr "Your electronic signature is ready"
+
+msgctxt "esign.notification"
+msgid "İmza %(date)s tarixinədək universitetin daxilində qüvvədədir. İmza parolunu heç kimə verməyin."
+msgstr "The signature is valid inside the university until %(date)s. Do not give the signature password to anyone."
+
+msgctxt "esign.notification"
+msgid "Elektron imza müraciətinizə imtina edilib"
+msgstr "Your electronic signature request was refused"
+
+msgctxt "esign.notification"
+msgid "Səbəb: %(reason)s"
+msgstr "Reason: %(reason)s"
+
+msgctxt "esign.notification"
+msgid "Elektron imzanız ləğv edilib"
+msgstr "Your electronic signature has been revoked"
+
+msgctxt "esign.notification"
+msgid "Səbəb: %(cause)s. Bu imza ilə artıq sənəd imzalamaq olmaz."
+msgstr "Reason: %(cause)s. This signature can no longer be used to sign documents."
+
+msgctxt "esign.notification"
+msgid "Bu imza ilə artıq sənəd imzalamaq olmaz."
+msgstr "This signature can no longer be used to sign documents."
+
+msgctxt "esign.notification"
+msgid "Elektron imzanızın müddəti bitir"
+msgstr "Your electronic signature is about to expire"
+
+msgctxt "esign.notification"
+msgid "İmza %(date)s tarixinədək qüvvədədir. İmzalamağa davam etmək üçün yeni müraciət göndərin."
+msgstr "The signature is valid until %(date)s. To keep signing, send a new request."

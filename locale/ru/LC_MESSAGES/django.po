@@ -144514,3 +144514,63 @@ msgstr "Личная электронная подпись в файле ото�
 msgctxt "verification.public"
 msgid "Şəxsi imzanın tarixi onun qüvvədə olduğu müddətə uyğun gəlmir"
 msgstr "Дата личной подписи не попадает в срок её действия"
+
+msgctxt "esign.notification"
+msgid "Elektron imza üçün yeni müraciət"
+msgstr "Новая заявка на электронную подпись"
+
+msgctxt "esign.notification"
+msgid "%(name)s şəxsi elektron imza istəyir. Şəxsiyyət vəsiqəsinə üzbəüz baxmaq lazımdır."
+msgstr "%(name)s запрашивает личную электронную подпись. Удостоверение личности нужно проверить при личной встрече."
+
+msgctxt "esign.notification"
+msgid "Elektron imza müraciəti sizin təsdiqinizi gözləyir"
+msgstr "Заявка на электронную подпись ждёт вашего подтверждения"
+
+msgctxt "esign.notification"
+msgid "%(name)s: şəxsiyyəti yoxlanılıb, indi vəzifəsi təsdiqlənməlidir."
+msgstr "%(name)s: личность проверена, теперь нужно подтвердить должность."
+
+msgctxt "esign.notification"
+msgid "İşçi öz elektron imzasını dayandırıb"
+msgstr "Сотрудник приостановил свою электронную подпись"
+
+msgctxt "esign.notification"
+msgid "%(name)s. Səbəb: %(cause)s. İmzanın ləğvi barədə qərar verin."
+msgstr "%(name)s. Причина: %(cause)s. Примите решение об отзыве подписи."
+
+msgctxt "esign.notification"
+msgid "Elektron imzanız hazırdır"
+msgstr "Ваша электронная подпись готова"
+
+msgctxt "esign.notification"
+msgid "İmza %(date)s tarixinədək universitetin daxilində qüvvədədir. İmza parolunu heç kimə verməyin."
+msgstr "Подпись действует внутри университета до %(date)s. Никому не сообщайте пароль подписи."
+
+msgctxt "esign.notification"
+msgid "Elektron imza müraciətinizə imtina edilib"
+msgstr "В вашей заявке на электронную подпись отказано"
+
+msgctxt "esign.notification"
+msgid "Səbəb: %(reason)s"
+msgstr "Причина: %(reason)s"
+
+msgctxt "esign.notification"
+msgid "Elektron imzanız ləğv edilib"
+msgstr "Ваша электронная подпись отозвана"
+
+msgctxt "esign.notification"
+msgid "Səbəb: %(cause)s. Bu imza ilə artıq sənəd imzalamaq olmaz."
+msgstr "Причина: %(cause)s. Этой подписью больше нельзя подписывать документы."
+
+msgctxt "esign.notification"
+msgid "Bu imza ilə artıq sənəd imzalamaq olmaz."
+msgstr "Этой подписью больше нельзя подписывать документы."
+
+msgctxt "esign.notification"
+msgid "Elektron imzanızın müddəti bitir"
+msgstr "Срок действия вашей электронной подписи истекает"
+
+msgctxt "esign.notification"
+msgid "İmza %(date)s tarixinədək qüvvədədir. İmzalamağa davam etmək üçün yeni müraciət göndərin."
+msgstr "Подпись действует до %(date)s. Чтобы продолжать подписывать, отправьте новую заявку."

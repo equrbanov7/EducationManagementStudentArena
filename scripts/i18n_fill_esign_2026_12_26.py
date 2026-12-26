@@ -7,6 +7,93 @@ Kataloqa yazan məntiq ``i18n_fill_exam_score_checks_2026_12_24.main``-dədir; t
 import i18n_fill_exam_score_checks_2026_12_24 as writer
 
 ENTRIES = {
+    "esign.notification": {
+        "Elektron imza üçün yeni müraciət": (
+            "New request for an electronic signature",
+            "Новая заявка на электронную подпись",
+            "Yeni elektronik imza başvurusu",
+            "Neuer Antrag auf eine elektronische Signatur",
+        ),
+        "%(name)s şəxsi elektron imza istəyir. Şəxsiyyət vəsiqəsinə üzbəüz baxmaq lazımdır.": (
+            "%(name)s is asking for a personal electronic signature. The identity card must be checked in person.",
+            "%(name)s запрашивает личную электронную подпись. Удостоверение личности нужно проверить при личной встрече.",
+            "%(name)s kişisel elektronik imza istiyor. Kimlik kartının yüz yüze kontrol edilmesi gerekiyor.",
+            "%(name)s beantragt eine persönliche elektronische Signatur. Der Ausweis muss persönlich geprüft werden.",
+        ),
+        "Elektron imza müraciəti sizin təsdiqinizi gözləyir": (
+            "An electronic signature request is waiting for your approval",
+            "Заявка на электронную подпись ждёт вашего подтверждения",
+            "Bir elektronik imza başvurusu onayınızı bekliyor",
+            "Ein Antrag auf eine elektronische Signatur wartet auf Ihre Bestätigung",
+        ),
+        "%(name)s: şəxsiyyəti yoxlanılıb, indi vəzifəsi təsdiqlənməlidir.": (
+            "%(name)s: identity checked, the position must now be confirmed.",
+            "%(name)s: личность проверена, теперь нужно подтвердить должность.",
+            "%(name)s: kimliği kontrol edildi, şimdi görevinin onaylanması gerekiyor.",
+            "%(name)s: Identität geprüft, nun muss die Position bestätigt werden.",
+        ),
+        "İşçi öz elektron imzasını dayandırıb": (
+            "An employee has suspended their own electronic signature",
+            "Сотрудник приостановил свою электронную подпись",
+            "Bir çalışan kendi elektronik imzasını durdurdu",
+            "Eine beschäftigte Person hat ihre elektronische Signatur gesperrt",
+        ),
+        "%(name)s. Səbəb: %(cause)s. İmzanın ləğvi barədə qərar verin.": (
+            "%(name)s. Reason: %(cause)s. Please decide on revoking the signature.",
+            "%(name)s. Причина: %(cause)s. Примите решение об отзыве подписи.",
+            "%(name)s. Neden: %(cause)s. İmzanın iptali hakkında karar verin.",
+            "%(name)s. Grund: %(cause)s. Bitte entscheiden Sie über den Widerruf der Signatur.",
+        ),
+        "Elektron imzanız hazırdır": (
+            "Your electronic signature is ready",
+            "Ваша электронная подпись готова",
+            "Elektronik imzanız hazır",
+            "Ihre elektronische Signatur ist bereit",
+        ),
+        "İmza %(date)s tarixinədək universitetin daxilində qüvvədədir. İmza parolunu heç kimə verməyin.": (
+            "The signature is valid inside the university until %(date)s. Do not give the signature password to anyone.",
+            "Подпись действует внутри университета до %(date)s. Никому не сообщайте пароль подписи.",
+            "İmza %(date)s tarihine kadar üniversite içinde geçerlidir. İmza parolasını kimseye vermeyin.",
+            "Die Signatur gilt innerhalb der Universität bis %(date)s. Geben Sie das Signaturpasswort niemandem weiter.",
+        ),
+        "Elektron imza müraciətinizə imtina edilib": (
+            "Your electronic signature request was refused",
+            "В вашей заявке на электронную подпись отказано",
+            "Elektronik imza başvurunuz reddedildi",
+            "Ihr Antrag auf eine elektronische Signatur wurde abgelehnt",
+        ),
+        "Səbəb: %(reason)s": ("Reason: %(reason)s", "Причина: %(reason)s", "Neden: %(reason)s", "Grund: %(reason)s"),
+        "Elektron imzanız ləğv edilib": (
+            "Your electronic signature has been revoked",
+            "Ваша электронная подпись отозвана",
+            "Elektronik imzanız iptal edildi",
+            "Ihre elektronische Signatur wurde widerrufen",
+        ),
+        "Səbəb: %(cause)s. Bu imza ilə artıq sənəd imzalamaq olmaz.": (
+            "Reason: %(cause)s. This signature can no longer be used to sign documents.",
+            "Причина: %(cause)s. Этой подписью больше нельзя подписывать документы.",
+            "Neden: %(cause)s. Bu imza ile artık belge imzalanamaz.",
+            "Grund: %(cause)s. Mit dieser Signatur können keine Dokumente mehr unterschrieben werden.",
+        ),
+        "Bu imza ilə artıq sənəd imzalamaq olmaz.": (
+            "This signature can no longer be used to sign documents.",
+            "Этой подписью больше нельзя подписывать документы.",
+            "Bu imza ile artık belge imzalanamaz.",
+            "Mit dieser Signatur können keine Dokumente mehr unterschrieben werden.",
+        ),
+        "Elektron imzanızın müddəti bitir": (
+            "Your electronic signature is about to expire",
+            "Срок действия вашей электронной подписи истекает",
+            "Elektronik imzanızın süresi doluyor",
+            "Ihre elektronische Signatur läuft bald ab",
+        ),
+        "İmza %(date)s tarixinədək qüvvədədir. İmzalamağa davam etmək üçün yeni müraciət göndərin.": (
+            "The signature is valid until %(date)s. To keep signing, send a new request.",
+            "Подпись действует до %(date)s. Чтобы продолжать подписывать, отправьте новую заявку.",
+            "İmza %(date)s tarihine kadar geçerlidir. İmzalamaya devam etmek için yeni başvuru gönderin.",
+            "Die Signatur gilt bis %(date)s. Um weiter zu unterschreiben, senden Sie einen neuen Antrag.",
+        ),
+    },
     "esign.cabinet": {
         "(istəyə bağlı)": ("(optional)", "(необязательно)", "(isteğe bağlı)", "(optional)"),
         "1. İmza parolunu seçin": (

@@ -143304,3 +143304,63 @@ msgstr "Dosyadaki kişisel elektronik imza iptal edilmiş"
 msgctxt "verification.public"
 msgid "Şəxsi imzanın tarixi onun qüvvədə olduğu müddətə uyğun gəlmir"
 msgstr "Kişisel imzanın tarihi, geçerli olduğu süreye uymuyor"
+
+msgctxt "esign.notification"
+msgid "Elektron imza üçün yeni müraciət"
+msgstr "Yeni elektronik imza başvurusu"
+
+msgctxt "esign.notification"
+msgid "%(name)s şəxsi elektron imza istəyir. Şəxsiyyət vəsiqəsinə üzbəüz baxmaq lazımdır."
+msgstr "%(name)s kişisel elektronik imza istiyor. Kimlik kartının yüz yüze kontrol edilmesi gerekiyor."
+
+msgctxt "esign.notification"
+msgid "Elektron imza müraciəti sizin təsdiqinizi gözləyir"
+msgstr "Bir elektronik imza başvurusu onayınızı bekliyor"
+
+msgctxt "esign.notification"
+msgid "%(name)s: şəxsiyyəti yoxlanılıb, indi vəzifəsi təsdiqlənməlidir."
+msgstr "%(name)s: kimliği kontrol edildi, şimdi görevinin onaylanması gerekiyor."
+
+msgctxt "esign.notification"
+msgid "İşçi öz elektron imzasını dayandırıb"
+msgstr "Bir çalışan kendi elektronik imzasını durdurdu"
+
+msgctxt "esign.notification"
+msgid "%(name)s. Səbəb: %(cause)s. İmzanın ləğvi barədə qərar verin."
+msgstr "%(name)s. Neden: %(cause)s. İmzanın iptali hakkında karar verin."
+
+msgctxt "esign.notification"
+msgid "Elektron imzanız hazırdır"
+msgstr "Elektronik imzanız hazır"
+
+msgctxt "esign.notification"
+msgid "İmza %(date)s tarixinədək universitetin daxilində qüvvədədir. İmza parolunu heç kimə verməyin."
+msgstr "İmza %(date)s tarihine kadar üniversite içinde geçerlidir. İmza parolasını kimseye vermeyin."
+
+msgctxt "esign.notification"
+msgid "Elektron imza müraciətinizə imtina edilib"
+msgstr "Elektronik imza başvurunuz reddedildi"
+
+msgctxt "esign.notification"
+msgid "Səbəb: %(reason)s"
+msgstr "Neden: %(reason)s"
+
+msgctxt "esign.notification"
+msgid "Elektron imzanız ləğv edilib"
+msgstr "Elektronik imzanız iptal edildi"
+
+msgctxt "esign.notification"
+msgid "Səbəb: %(cause)s. Bu imza ilə artıq sənəd imzalamaq olmaz."
+msgstr "Neden: %(cause)s. Bu imza ile artık belge imzalanamaz."
+
+msgctxt "esign.notification"
+msgid "Bu imza ilə artıq sənəd imzalamaq olmaz."
+msgstr "Bu imza ile artık belge imzalanamaz."
+
+msgctxt "esign.notification"
+msgid "Elektron imzanızın müddəti bitir"
+msgstr "Elektronik imzanızın süresi doluyor"
+
+msgctxt "esign.notification"
+msgid "İmza %(date)s tarixinədək qüvvədədir. İmzalamağa davam etmək üçün yeni müraciət göndərin."
+msgstr "İmza %(date)s tarihine kadar geçerlidir. İmzalamaya devam etmek için yeni başvuru gönderin."

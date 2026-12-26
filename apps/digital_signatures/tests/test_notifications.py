@@ -8,12 +8,14 @@ from unittest import mock
 from django.core.management import call_command
 from django.db import connection, transaction
 from django.utils import timezone
+from django.utils.translation import override
 
 import pytest
 
 from apps.digital_signatures import tasks
 from apps.digital_signatures.models import PersonalSignatureRequest
-from apps.digital_signatures.services import approval, enrolment, notify
+from apps.digital_signatures.services import approval, enrolment, labels, notify
+from apps.notifications.i18n import localize_notification
 from apps.notifications.models import InAppNotification
 from apps.organizations.models import Membership
 from core.constants import RoleScopeType
@@ -89,6 +91,17 @@ class CentreTest(NotificationCase):
         self.assertIn("Başqası istifadə edə bilərdi", sent[self.revoker].message)
         self.assertIn("esign_tab%3Dsuspended", sent[self.revoker].link)
         self.assertNotIn(certificate.serial, sent[self.revoker].message)
+
+    def test_the_reader_sees_the_text_and_the_cause_in_the_own_language(self):
+        self.issued()
+        self.committed(enrolment.suspend_own, user=self.person, organization=self.organization, cause="misuse")
+        row = self.sent("esign_suspended")[self.revoker]
+        with override("en"):
+            localize_notification(row)
+            cause = str(labels.cause_label("misuse"))
+        self.assertNotEqual(cause, "Başqası istifadə edə bilərdi")
+        self.assertEqual(row.title, "An employee has suspended their own electronic signature")
+        self.assertIn(f"Aysel Məmmədova. Reason: {cause}.", row.message)
 
 
 class PersonTest(NotificationCase):

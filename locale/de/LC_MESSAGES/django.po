@@ -146185,3 +146185,63 @@ msgstr "Die persönliche elektronische Signatur in der Datei wurde widerrufen"
 msgctxt "verification.public"
 msgid "Şəxsi imzanın tarixi onun qüvvədə olduğu müddətə uyğun gəlmir"
 msgstr "Das Datum der persönlichen Signatur liegt außerhalb ihrer Gültigkeit"
+
+msgctxt "esign.notification"
+msgid "Elektron imza üçün yeni müraciət"
+msgstr "Neuer Antrag auf eine elektronische Signatur"
+
+msgctxt "esign.notification"
+msgid "%(name)s şəxsi elektron imza istəyir. Şəxsiyyət vəsiqəsinə üzbəüz baxmaq lazımdır."
+msgstr "%(name)s beantragt eine persönliche elektronische Signatur. Der Ausweis muss persönlich geprüft werden."
+
+msgctxt "esign.notification"
+msgid "Elektron imza müraciəti sizin təsdiqinizi gözləyir"
+msgstr "Ein Antrag auf eine elektronische Signatur wartet auf Ihre Bestätigung"
+
+msgctxt "esign.notification"
+msgid "%(name)s: şəxsiyyəti yoxlanılıb, indi vəzifəsi təsdiqlənməlidir."
+msgstr "%(name)s: Identität geprüft, nun muss die Position bestätigt werden."
+
+msgctxt "esign.notification"
+msgid "İşçi öz elektron imzasını dayandırıb"
+msgstr "Eine beschäftigte Person hat ihre elektronische Signatur gesperrt"
+
+msgctxt "esign.notification"
+msgid "%(name)s. Səbəb: %(cause)s. İmzanın ləğvi barədə qərar verin."
+msgstr "%(name)s. Grund: %(cause)s. Bitte entscheiden Sie über den Widerruf der Signatur."
+
+msgctxt "esign.notification"
+msgid "Elektron imzanız hazırdır"
+msgstr "Ihre elektronische Signatur ist bereit"
+
+msgctxt "esign.notification"
+msgid "İmza %(date)s tarixinədək universitetin daxilində qüvvədədir. İmza parolunu heç kimə verməyin."
+msgstr "Die Signatur gilt innerhalb der Universität bis %(date)s. Geben Sie das Signaturpasswort niemandem weiter."
+
+msgctxt "esign.notification"
+msgid "Elektron imza müraciətinizə imtina edilib"
+msgstr "Ihr Antrag auf eine elektronische Signatur wurde abgelehnt"
+
+msgctxt "esign.notification"
+msgid "Səbəb: %(reason)s"
+msgstr "Grund: %(reason)s"
+
+msgctxt "esign.notification"
+msgid "Elektron imzanız ləğv edilib"
+msgstr "Ihre elektronische Signatur wurde widerrufen"
+
+msgctxt "esign.notification"
+msgid "Səbəb: %(cause)s. Bu imza ilə artıq sənəd imzalamaq olmaz."
+msgstr "Grund: %(cause)s. Mit dieser Signatur können keine Dokumente mehr unterschrieben werden."
+
+msgctxt "esign.notification"
+msgid "Bu imza ilə artıq sənəd imzalamaq olmaz."
+msgstr "Mit dieser Signatur können keine Dokumente mehr unterschrieben werden."
+
+msgctxt "esign.notification"
+msgid "Elektron imzanızın müddəti bitir"
+msgstr "Ihre elektronische Signatur läuft bald ab"
+
+msgctxt "esign.notification"
+msgid "İmza %(date)s tarixinədək qüvvədədir. İmzalamağa davam etmək üçün yeni müraciət göndərin."
+msgstr "Die Signatur gilt bis %(date)s. Um weiter zu unterschreiben, senden Sie einen neuen Antrag."
