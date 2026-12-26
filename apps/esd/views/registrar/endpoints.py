@@ -1,4 +1,4 @@
-"""Qeydiyyat (marşrutdan kənar), bağlama, ləğv və bütövlük yoxlaması."""
+"""Qeydiyyat (marşrutdan kənar), möhürün təkrarı, bağlama, ləğv və bütövlük yoxlaması."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from core.constants import AuditAction
 
 from ... import access
 from ...errors import EsdError
-from ...services import workflow
+from ...services import university_seal, workflow
 from ...services.history import daily_digest, verify_chain
 from ..shared._base import body, date_value, ok, read_endpoint, visible_or_404, write_endpoint
 from ..shared.payloads import document_detail
@@ -29,6 +29,14 @@ def document_register(request, document_id, *, organization):
         actor=request.user,
         idempotency_key=body(request).get("idempotency_key"),
     )
+    return _detail(request, organization, document_id)
+
+
+@write_endpoint
+def document_seal(request, document_id, *, organization):
+    """Qeydiyyatda alınmamış möhürün yenidən vurulması."""
+    visible_or_404(request, organization, document_id)
+    university_seal.retry(document_id=document_id, organization=organization, actor=request.user)
     return _detail(request, organization, document_id)
 
 
@@ -81,4 +89,4 @@ def digest_view(request, *, organization):
     return ok({"day": day.isoformat(), "documents": result.documents, "digest": result.digest})
 
 
-__all__ = ["digest_view", "document_cancel", "document_close", "document_register", "document_verify"]
+__all__ = ["digest_view", "document_cancel", "document_close", "document_register", "document_seal", "document_verify"]

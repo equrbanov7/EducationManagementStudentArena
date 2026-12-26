@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from django.core.files.storage import default_storage
 from django.utils import timezone
 
-from ..models import DocumentAttachment, DocumentVersion
+from ..models import DocumentAttachment, DocumentVersion, SignedCopy
 from .vault import STORAGE_PREFIX
 
 #: Yeni fayl hələ bitməmiş yükləmənin ola bilər — ona toxunulmur.
@@ -33,13 +33,18 @@ def _walk(folder):
         yield from _walk(f"{folder}/{name}")
 
 
+def _models():
+    """Anbara istinad edən bütün cədvəllər — yeni model bura əlavə olunmasa, onun faylları istinadsız görünər."""
+    return DocumentVersion, DocumentAttachment, SignedCopy
+
+
 def any_reference() -> bool:
     """Bazada ən azı bir fayl sətri görünürmü (``False`` — ya sistem boşdur, ya da sətirlər bizdən gizlidir)."""
-    return any(model.objects.exists() for model in (DocumentVersion, DocumentAttachment))
+    return any(model.objects.exists() for model in _models())
 
 
 def is_referenced(name: str) -> bool:
-    return any(model.objects.filter(storage_name=name).exists() for model in (DocumentVersion, DocumentAttachment))
+    return any(model.objects.filter(storage_name=name).exists() for model in _models())
 
 
 def find_orphans(*, min_age: datetime.timedelta = MIN_AGE) -> list[Orphan]:
@@ -47,7 +52,7 @@ def find_orphans(*, min_age: datetime.timedelta = MIN_AGE) -> list[Orphan]:
     limit = timezone.now() - max(min_age, MIN_AGE)
     names = [name for name in _walk(STORAGE_PREFIX.rstrip("/")) if name.endswith(".bin")]
     known = set()
-    for model in (DocumentVersion, DocumentAttachment):
+    for model in _models():
         known.update(model.objects.values_list("storage_name", flat=True))
     found = []
     for name in names:

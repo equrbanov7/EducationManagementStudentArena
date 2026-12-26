@@ -1,4 +1,8 @@
-"""Marşrut iştirakçısının qərarı. İmzada parol (və cihaz qoşulubsa Authenticator kodu) burada yoxlanılır."""
+"""Marşrut iştirakçısının qərarı və imzası.
+
+Şəxsi elektron imza iki sorğudur: ``step_sign_prepare`` (hesab parolu + Authenticator kodu) → brauzer imzalayır →
+``step_decide`` (``transaction`` + ``signature``). Şəxsi imzası olmayan parolunu birbaşa ``step_decide``-ə göndərir.
+"""
 
 from __future__ import annotations
 
@@ -7,7 +11,7 @@ from django.utils.translation import pgettext
 
 from ...constants import StepAction
 from ...errors import EsdError
-from ...services import workflow
+from ...services import personal_signature, workflow
 from ...services.drafts import not_staff
 from ...services.people import active_person
 from ...services.reassign import reassign_step
@@ -25,14 +29,60 @@ _SIMPLE = {
 }
 
 
-@write_endpoint
-def step_decide(request, step_id, *, organization):
-    """Gövdə: ``decision``, ``idempotency_key``, ``comment``; imzada əlavə ``password`` və ``code``."""
+def _step_or_404(request, organization, step_id):
     step = workflow.find_step(step_id=step_id, organization=organization)
     if step is None:
         raise Http404
     visible_or_404(request, organization, step.document_id)
-    data = body(request)
+    return step
+
+
+def _text(data, name) -> str:
+    value = data.get(name)
+    return value if isinstance(value, str) else ""
+
+
+@write_endpoint
+def step_sign_prepare(request, step_id, *, organization):
+    """Gövdə: ``idempotency_key``, ``password``, ``code``. ``done`` — bu açarla imza artıq yazılıb."""
+    step, data = _step_or_404(request, organization, step_id), body(request)
+    if workflow.check_can_decide(step, actor=request.user, action=StepAction.SIGN, key=data.get("idempotency_key")):
+        response = ok({"done": True})
+    else:
+        prepared = personal_signature.prepare(
+            request, step=step, user=request.user, password=_text(data, "password"), code=_text(data, "code")
+        )
+        response = ok({"done": False, "prepared": prepared})
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+def _sign(request, step, data, call) -> None:
+    """Əvvəl səlahiyyət və növbə: boş yerə parol / birdəfəlik kod istənilmir, təkrar sorğu ilk nəticəni alır."""
+    if workflow.check_can_decide(step, actor=request.user, action=StepAction.SIGN, key=call["idempotency_key"]):
+        return
+    if data.get("transaction") or data.get("signature"):
+        sent = personal_signature.BrowserSignature(
+            transaction=_text(data, "transaction"),
+            signature=_text(data, "signature"),
+            base=_text(data, "base"),
+            request=request,
+        )
+        workflow.sign_step(**call, personal=sent)
+        return
+    # Parol yoxlanmazdan əvvəl: şəxsi imzası olan hesab təsdiqi ilə heç vaxt keçmir (servis kilid altında yenə baxır).
+    personal_signature.refuse_account_only(request.user, step.organization)
+    proof = confirm_identity(
+        request, user=request.user, step=step, password=_text(data, "password"), code=_text(data, "code")
+    )
+    workflow.sign_step(**call, proof=proof)
+
+
+@write_endpoint
+def step_decide(request, step_id, *, organization):
+    """Gövdə: ``decision``, ``idempotency_key``, ``comment``; imzada əlavə ``transaction``, ``signature`` və ``base``,
+    şəxsi elektron imzası olmayanda isə ``password`` və ``code``."""
+    step, data = _step_or_404(request, organization, step_id), body(request)
     decision = data.get("decision")
     call = {
         "step_id": step_id,
@@ -42,20 +92,7 @@ def step_decide(request, step_id, *, organization):
         "comment": data.get("comment", ""),
     }
     if decision == "sign":
-        # Əvvəl səlahiyyət və növbə: boş yerə parol / birdəfəlik kod istənilmir, təkrar sorğu ilk nəticəni alır.
-        repeated = workflow.check_can_decide(
-            step, actor=request.user, action=StepAction.SIGN, key=call["idempotency_key"]
-        )
-        proof = None
-        if not repeated:
-            proof = confirm_identity(
-                request,
-                user=request.user,
-                step=step,
-                password=str(data.get("password") or ""),
-                code=str(data.get("code") or ""),
-            )
-        workflow.sign_step(**call, proof=proof)
+        _sign(request, step, data, call)
     elif isinstance(decision, str) and decision in _SIMPLE:
         _SIMPLE[decision](**call)
     else:
@@ -67,11 +104,7 @@ def step_decide(request, step_id, *, organization):
 @write_endpoint
 def step_reassign(request, step_id, *, organization):
     """Gövdə: ``assignee`` (id) və ``reason``. Kimin edə bildiyini servis yoxlayır (müəllif / qeydiyyat icazəsi)."""
-    step = workflow.find_step(step_id=step_id, organization=organization)
-    if step is None:
-        raise Http404
-    visible_or_404(request, organization, step.document_id)
-    data = body(request)
+    step, data = _step_or_404(request, organization, step_id), body(request)
     if not data.get("assignee"):
         raise EsdError("route.invalid", pgettext("esd.error", "Yeni şəxsi seçin."))
     person = active_person(data["assignee"])
@@ -92,4 +125,4 @@ def step_reassign(request, step_id, *, organization):
     return ok({"document": document_detail(document, request)})
 
 
-__all__ = ["step_decide", "step_reassign"]
+__all__ = ["step_decide", "step_reassign", "step_sign_prepare"]

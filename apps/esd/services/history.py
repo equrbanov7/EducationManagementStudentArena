@@ -2,7 +2,8 @@
 
 Hər hadisənin həşi öz sahələrinin kanonik JSON-u + əvvəlki hadisənin həşi üzərindədir. Zəncirin başı sənədin
 ``event_count`` / ``last_event_hash`` sahələrindədir ki, axırdan silinmiş sətir də görünsün. Yoxlama zəncirdən sonra
-sənəd, versiya və addım sətirlərini də hadisələrin yazdığı ilə tutuşdurur (:mod:`replay`).
+sənəd, versiya, addım və imzalanmış nüsxə sətirlərini də hadisələrin yazdığı ilə tutuşdurur (:mod:`replay`),
+imzalanmış nüsxələrin saxlanmış fayllarını isə açıb həşini yoxlayır.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from ..models import Document, DocumentEvent
+from . import signed_copies
 from .people import snapshot
 from .replay import mismatch
 
@@ -73,7 +75,8 @@ class ChainReport:
     ok: bool
     checked: int
     broken_sequence: int | None = None
-    #: zəncir: ``missing`` / ``link`` / ``content`` / ``head``; sətirlər: ``document`` / ``files`` / ``steps``
+    #: zəncir: ``missing`` / ``link`` / ``content`` / ``head``; sətirlər: ``document`` / ``files`` / ``steps``;
+    #: ``signed`` — imzalanmış nüsxənin sətri və ya saxlanmış faylı uyğun gəlmir
     reason: str = ""
 
 
@@ -98,7 +101,7 @@ def verify_chain(document) -> ChainReport:
         return ChainReport(
             False, checked, min(checked + 1, max(head[0], 1)), "missing" if checked < head[0] else "head"
         )
-    difference = mismatch(current, events)
+    difference = mismatch(current, events) or ("signed" if signed_copies.damaged(current) else "")
     return ChainReport(not difference, checked, None, difference)
 
 

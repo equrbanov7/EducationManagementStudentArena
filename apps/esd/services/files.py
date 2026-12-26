@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.utils.translation import pgettext
 
@@ -67,4 +68,9 @@ def is_pdf(version) -> bool:
     return version.content_type == PDF_TYPE
 
 
-__all__ = ["SavedUpload", "is_pdf", "save_upload"]
+def max_signable_mb() -> int:
+    """İmzaya gedən PDF-in həddi: imza yoxlamasının həddindən 1 MB az — hər imza faylı bir az böyüdür."""
+    return max(1, int(getattr(settings, "ESD_PDF_INSPECT_MAX_MB", 20)) - 1)
+
+
+__all__ = ["SavedUpload", "is_pdf", "max_signable_mb", "save_upload"]

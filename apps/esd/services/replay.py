@@ -1,7 +1,7 @@
 """Tarixçəni təkrar oynadıb sənədin olmalı vəziyyətini qurur və bazadakı sətirlərlə tutuşdurur.
 
 Həş zənciri yalnız tarixçənin özünü qoruyur; bazaya birbaşa yazan şəxs sənəd sətrini və ya addımı dəyişsə, bunu bu
-modul göstərir: hadisələrin yazdığı ilə sətirlər fərqlənirsə — ``document`` / ``files`` / ``steps``.
+modul göstərir: hadisələrin yazdığı ilə sətirlər fərqlənirsə — ``document`` / ``files`` / ``steps`` / ``signed``.
 """
 
 from __future__ import annotations
@@ -10,7 +10,9 @@ import datetime
 from dataclasses import dataclass, field
 
 from ..constants import DONE_EVENT, SUBMISSION_EVENTS, EventKind, StepStatus
+from ..models import SignedCopy
 from ._base import content_fields
+from .signed_copies import describe
 
 _DECIDED = {
     **{str(kind): StepStatus.DONE.value for kind in DONE_EVENT.values()},
@@ -31,6 +33,7 @@ class _Expected:
     document: dict = field(default_factory=dict)
     versions: dict = field(default_factory=dict)
     steps: dict = field(default_factory=dict)
+    copies: dict = field(default_factory=dict)
 
     def apply(self, event) -> None:
         kind, data = event.kind, event.payload
@@ -76,6 +79,9 @@ class _Expected:
                 decided_at=data["decided_at"],
                 signature_ref=data.get("signature_ref"),
             )
+        if "signed_copy" in data:
+            copy = data["signed_copy"]
+            self.copies[(data["version"], copy["sequence"])] = {**copy, "step": data.get("step")}
         if kind == EventKind.REGISTERED:
             self.document.update(
                 number=data["number"], registered_at=data["registered_at"], registered_by=event.actor_ref
@@ -131,6 +137,16 @@ def _steps_now(document) -> dict:
     }
 
 
+def _copies_now(document) -> dict:
+    return {
+        (row.version.number, row.sequence): {
+            **describe(row),
+            "step": str(row.step_id) if row.step_id else None,
+        }
+        for row in SignedCopy.objects.filter(version__document=document).select_related("version")
+    }
+
+
 def mismatch(document, events) -> str:
     """Boş mətn — sətirlər tarixçə ilə üst-üstə düşür. ``document`` bazadan təzə oxunmuş olmalıdır."""
     expected = _Expected()
@@ -143,7 +159,9 @@ def mismatch(document, events) -> str:
         return "document"
     if expected.versions != _versions_now(document):
         return "files"
-    return "" if expected.steps == _steps_now(document) else "steps"
+    if expected.steps != _steps_now(document):
+        return "steps"
+    return "" if expected.copies == _copies_now(document) else "signed"
 
 
 __all__ = ["mismatch", "stamp"]

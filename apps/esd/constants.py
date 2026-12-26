@@ -140,6 +140,23 @@ class EventKind(models.TextChoices):
     REGISTERED = "registered", pgettext_lazy("esd.event", "Qeydiyyata alındı")
     CANCELLED = "cancelled", pgettext_lazy("esd.event", "Ləğv edildi")
     CLOSED = "closed", pgettext_lazy("esd.event", "Bağlandı")
+    SEALED = "sealed", pgettext_lazy("esd.event", "Universitetin möhürü vuruldu")
+
+
+class CopyKind(models.TextChoices):
+    SIGNATURE = "signature", pgettext_lazy("esd.copy", "Şəxsi elektron imza")
+    SEAL = "seal", pgettext_lazy("esd.copy", "Universitetin möhürü")
+
+
+class SignatureMethod(models.TextChoices):
+    """İmza addımı necə tamamlanıb. Hesab təsdiqi elektron imza DEYİL və belə adlandırılmır."""
+
+    PERSONAL = "personal", pgettext_lazy("esd.signature", "Şəxsi elektron imza")
+    ACCOUNT = "account", pgettext_lazy("esd.signature", "Hesab təsdiqi ilə imza")
+
+
+#: Şəxsi imzanın istinadı (``digital_signatures``) belə başlayır; hesab təsdiqində istinad boşdur.
+PERSONAL_REFERENCE_PREFIX = "esign:"
 
 
 #: Müəllifin hazırlıq hadisələri — sənəd (yenidən) göndərilənə qədər yalnız ona görünür.

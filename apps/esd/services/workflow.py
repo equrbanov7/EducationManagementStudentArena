@@ -15,10 +15,10 @@ from ..constants import DONE_EVENT, EDITABLE_STATUSES, DocumentStatus, EventKind
 from ..errors import EsdError
 from ..models import Document, RouteStep
 from ..state_machine import ensure_transition, transition
-from . import notify, signers, vault
+from . import notify, personal_signature, signers, university_seal, vault
 from ._base import clean_comment, clean_key, content_fields, denied, lock_document, lock_for_author, lock_whole
 from .drafts import StepPlan, editable_version, route_payload, validate_route
-from .files import is_pdf
+from .files import is_pdf, max_signable_mb
 from .history import record_event
 from .numbering import next_registration_number
 from .replay import stamp
@@ -41,6 +41,12 @@ def submit(*, document_id, organization, actor) -> Document:
     validate_route(document, [StepPlan(s.order, s.action, s.assignee, s.due_date) for s in steps])
     if any(step.action == StepAction.SIGN for step in steps) and not is_pdf(version):
         raise EsdError("file.not_pdf", pgettext("esd.error", "İmzaya gedən sənədin əsas faylı PDF olmalıdır."))
+    limit = max_signable_mb()
+    if any(step.action == StepAction.SIGN for step in steps) and version.size > limit * 1024 * 1024:
+        raise EsdError(
+            "file.too_large",
+            pgettext("esd.error", "İmzaya gedən PDF {limit} MB-dan böyük olmamalıdır.").format(limit=limit),
+        )
     version.frozen_at = timezone.now()
     version.submitted_fields = content_fields(document)
     version.save(update_fields=["frozen_at", "submitted_fields"])
@@ -103,7 +109,11 @@ def _advance(document) -> None:
 
 
 def find_step(*, step_id, organization) -> RouteStep | None:
-    return RouteStep.objects.select_related("organization").filter(pk=step_id, organization=organization).first()
+    return (
+        RouteStep.objects.select_related("organization", "document", "version")
+        .filter(pk=step_id, organization=organization)
+        .first()
+    )
 
 
 def _replayed(step, *, actor, key, outcome) -> bool:
@@ -238,11 +248,15 @@ def register_step(*, step_id, organization, actor, idempotency_key, comment="") 
     )
 
 
-@transaction.atomic
-def sign_step(*, step_id, organization, actor, idempotency_key, proof, comment="") -> RouteStep:
-    """İmza: ``proof`` (``services.reauth``) bu şəxs və bu addım üçün təzə olmalıdır."""
+def sign_step(*, step_id, organization, actor, idempotency_key, proof=None, personal=None, comment="") -> RouteStep:
+    """İmza. ``personal`` (``personal_signature.BrowserSignature``) — şəxsi elektron imza; yoxdursa hesab təsdiqi:
+    ``proof`` (``services.reauth``) bu şəxs və bu addım üçün təzə olmalı, şəxsin işlək elektron imzası OLMAMALIDIR.
+    """
 
     def _sign(document, step):
+        if personal is not None:
+            return personal_signature.complete(document, step, actor=actor, sent=personal)
+        personal_signature.refuse_account_only(actor, document.organization)
         if proof is None or not proof.is_valid_for(actor, step):
             raise EsdError("permission.reauth", pgettext("esd.error", "İmza üçün şəxsiyyətinizi yenidən təsdiqləyin."))
         version = document.current_version
@@ -260,15 +274,16 @@ def sign_step(*, step_id, organization, actor, idempotency_key, proof, comment="
         )
         return reference, {"method": proof.method}
 
-    return _complete(
-        step_id=step_id,
-        organization=organization,
-        actor=actor,
-        action=StepAction.SIGN,
-        idempotency_key=idempotency_key,
-        comment=comment,
-        signing=_sign,
-    )
+    with vault.discard_on_error(), transaction.atomic():
+        return _complete(
+            step_id=step_id,
+            organization=organization,
+            actor=actor,
+            action=StepAction.SIGN,
+            idempotency_key=idempotency_key,
+            comment=comment,
+            signing=_sign,
+        )
 
 
 def _refuse(*, step_id, organization, actor, idempotency_key, comment, outcome, status, event) -> RouteStep:
@@ -336,6 +351,7 @@ def _assign_number(document, actor) -> dict:
     document.registered_by = actor
     document.status = DocumentStatus.REGISTERED
     document.save(update_fields=["registration_number", "registered_at", "registered_by", "status", "updated_at"])
+    university_seal.seal_after_commit(document, actor)
     return {"number": document.registration_number, "registered_at": stamp(now)}
 
 
