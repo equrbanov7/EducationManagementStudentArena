@@ -268,6 +268,10 @@ _KEEP_PERSONAL = (
     "labs.ScienceChallengeProgress.user",
     # Laboratoriya yarışının iştirakçısı (2026-12-25) — şəxsi oyun xalı; (təşkilat, istifadəçi) unikaldır.
     "labs.RacePlayer.user",
+    # Yeni il yolkası (2026-12-26) — şəxsi oyuncaq/arzu və ulduz; oyuncaq (təşkilat, mövsüm, istifadəçi) üzrə unikaldır,
+    # hədəfdə toqquşardı, arzu isə məxfidir — mənbə hesabda qalır.
+    "labs.YolkaOrnament.user",
+    "labs.YolkaStar.user",
     "monitoring.SecurityEvent.user",
     "notifications.PushDevice.user",
     # «Risk altında» bildiriş jurnalı (2026-12-08) — təkrar göndərməni bloklayan şəxsi iz; (təşkilat, alıcı, açar)
