@@ -273,7 +273,7 @@ ENTRIES = {
             "İmza parolasını değiştir",
             "Signaturpasswort ändern",
         ),
-        "İmzala": ("Sign", "Подписать", "İmzala", "Signieren"),
+        "İmzala": ("Sign", "Подписать", "Şimdi imzala", "Signieren"),
         "İmzaladıqlarım": ("What I have signed", "Что я подписал(а)", "İmzaladıklarım", "Von mir signiert"),
         "İmzalanmış faylı yüklə": (
             "Download the signed file",
@@ -281,7 +281,7 @@ ENTRIES = {
             "İmzalı dosyayı indir",
             "Signierte Datei herunterladen",
         ),
-        "İmzalayan:": ("Signed by:", "Подписал(а):", "İmzalayan:", "Signiert von:"),
+        "İmzalayan:": ("Signed by:", "Подписал(а):", "İmzalayan kişi:", "Signiert von:"),
         "İmzamın vəziyyəti": (
             "Status of my signature",
             "Состояние моей подписи",
@@ -562,7 +562,7 @@ ENTRIES = {
         ),
         "İmtina": ("Refusal", "Отказ", "Ret", "Ablehnung"),
         "İmtina et": ("Refuse", "Отказать", "Reddet", "Ablehnen"),
-        "İmza verildi": ("Signature issued", "Подпись выдана", "İmza verildi", "Signatur ausgestellt"),
+        "İmza verildi": ("Signature issued", "Подпись выдана", "İmza düzenlendi", "Signatur ausgestellt"),
         "İmzanı başqası istifadə edə bilərdi": (
             "Someone else could have used the signature",
             "Подписью мог воспользоваться другой человек",
