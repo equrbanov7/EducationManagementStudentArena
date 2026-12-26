@@ -147,7 +147,7 @@ export function mountGallery(ctx) {
                 return;
             }
         }
-        lastPlace = place; lobby.hide(); atrium.hide(); root.classList.remove("in-lobby"); music.setPaused(false);
+        lastPlace = place; lobby.hide(); atrium.hide(); root.classList.remove("in-lobby"); music.setPaused(!musicOf(hall));
         lastHall = hall.id; if (hunt.on) hunt.end();
         ctx.changed();
         await render();
@@ -169,7 +169,8 @@ export function mountGallery(ctx) {
         addBtn.hidden = !canSubmit; plaqueBtn.hidden = !extras.canPlaque; openBtn.hidden = !(managed && hall.can_approve && hall.is_open && !hall.is_approved); moreBtn.hidden = !extras.hallButton; moreBtn.textContent = extras.hallButton; queueBtn.hidden = !extras.waitingButton; queueBtn.textContent = extras.waitingButton;
         addBtn.textContent = managed ? "+ Əsər əlavə et" : "+ Əsər göndər";
         checkBtn.hidden = !waiting; checkBtn.textContent = `Yoxla (${waiting})`; editBtn.hidden = !managed; musicBtn.hidden = !(hall.builtin && canMusic); copyBtn.hidden = !(hall.builtin && canCreate); wallBtn.hidden = hall.id !== "heroes";
-        root.dataset.theme = hall.theme; music.setHall(musicOf(hall) ? {...hall, music: {...musicOf(hall), url: musicUrl(hall)}} : hall); huntBtn.hidden = !!hall.solemn || !hunt.ready(); features.forEach(f => f.hallChanged?.()); explore.sync(); more.sync();
+        root.dataset.theme = hall.theme; music.setHall(musicOf(hall) ? {...hall, music: {...musicOf(hall), url: musicUrl(hall)}} : hall); music.button.hidden = !musicOf(hall);      // öz yazısı olmayan zal səssizdir: yaradılan səs çalınmır
+        huntBtn.hidden = !!hall.solemn || !hunt.ready(); features.forEach(f => f.hallChanged?.()); explore.sync(); more.sync();
         hide();
         scene?.destroy(); scene = null;
         drawList();
@@ -406,7 +407,7 @@ export function mountGallery(ctx) {
     return {
         save: () => ({walk: walkIn, hunt: hunt.save(), find: find.save(), tours: tours.save(), passport: passport.save(), wall: wall.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
         reset() { view = "walk"; mode.set("walk"); openLobby(); },
-        onPause: paused => { if (paused) { stopTour(); guide.stop(); listen.stop(); } music.setPaused(paused || lobby.open || atrium.open); },
+        onPause: paused => { if (paused) { stopTour(); guide.stop(); listen.stop(); } music.setPaused(paused || lobby.open || atrium.open || !musicOf(hall)); },
         toggleSound: () => music.button.click(),       // sərgidə səsin tək düyməsi «Musiqi»dir
         destroy() { dead = true; atrium.destroy(); stopTour(); guide.destroy(); listen.destroy(); features.forEach(f => f.destroy()); explore.destroy(); more.destroy(); music.destroy(); scene?.destroy(); root.querySelectorAll("dialog").forEach(d => d.close()); root.remove(); },
     };

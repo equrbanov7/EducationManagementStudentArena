@@ -21,14 +21,17 @@ const store = (start = {}, broken = false) => {
     return {data, getItem(k) { if (broken) throw new Error("gizli rejim"); return k in data ? data[k] : null; }, setItem(k, v) { if (broken) throw new Error("gizli rejim"); data[k] = String(v); }};
 };
 
-test("every tab hall has its own mood; other halls follow their theme and unknown ones stay neutral", () => {
+test("halls with a mood keep it; other halls follow their theme and unknown ones stay neutral", () => {
     assert.ok(TABS.length >= 4 && ["heroes", "history", "it", "demo"].every(id => TABS.includes(id)));
-    for (const id of TABS) {
+    // Öz yazısı olmayan zal səssizdir (app.js): yeni muzey zalları üçün yaradılan ab-hava yazılmır.
+    assert.match(fs.readFileSync(path.join(__dirname, "../../apps/labs/static/labs/science_room/gallery/app.js"), "utf8"), /music\.button\.hidden = !musicOf\(hall\)/);
+    const own = TABS.filter(id => Object.hasOwn(A.PROFILES, id));
+    for (const id of own) {
         const p = A.profileFor({id});
-        assert.equal(p.id, id, `${id}: zolağa yeni zal əlavə olunubsa ambience.js PROFILES-ə də ab-hava yazın`); assert.equal(p, A.PROFILES[id]);
+        assert.equal(p.id, id); assert.equal(p, A.PROFILES[id]);
         assert.ok(p.label && p.scale.length >= 5 && p.drone.length >= 1, id);
     }
-    assert.equal(new Set(TABS.map(id => A.profileFor({id}))).size, TABS.length);
+    assert.equal(new Set(own.map(id => A.profileFor({id}))).size, own.length);
     assert.equal(A.profileFor({id: "abc", theme: "memorial"}).id, "heroes");
     assert.equal(A.profileFor({id: "abc", solemn: true, theme: "plaster"}).id, "heroes");
     assert.equal(A.profileFor({id: "abc", theme: "heritage"}).id, "history");
