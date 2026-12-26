@@ -46,6 +46,10 @@ INSTALLED_APPS = [
     "apps.verification.apps.VerificationConfig",
     # «Əmək müqavilələri» (2026-10-19) — HR qeydiyyatı, bitmə xatırlatmaları. Bax apps/hr_contracts/public.py.
     "apps.hr_contracts.apps.HrContractsConfig",
+    # Elektron sənəd dövriyyəsi (2026-12-27) — reyestr, marşrut, təsdiq. Bax apps/esd/public.py.
+    "apps.esd.apps.EsdConfig",
+    # Daxili elektron imza mərkəzi (2026-12-27) — sertifikatlar, PDF möhürü. Bax apps/digital_signatures/public.py.
+    "apps.digital_signatures.apps.DigitalSignaturesConfig",
     "core.admin_apps.SecureAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",

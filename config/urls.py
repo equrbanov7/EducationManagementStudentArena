@@ -111,6 +111,12 @@ urlpatterns = [
     path("appeals/", include(("apps.appeals.urls", "appeals"), namespace="appeals")),
     # müraciətlər (Müraciətlər paneli — JSON/fayl endpoint-ləri; ekran profil bölməsidir)
     path("muracietler/", include(("apps.applications.urls", "applications"), namespace="applications")),
+    # Elektron sənəd dövriyyəsi və daxili elektron imza mərkəzi (2026-12-27).
+    path("sened-dovriyyesi/", include(("apps.esd.urls", "esd"), namespace="esd")),
+    path(
+        "elektron-imza/",
+        include(("apps.digital_signatures.urls", "digital_signatures"), namespace="digital_signatures"),
+    ),
     # elanlar (2026-10-06) — JSON uçları + idarə səhifələri; istifadəçi ekranı kabinet bölməsidir
     path("elanlar/", include(("apps.announcements.urls", "announcements"), namespace="announcements")),
     # əmək müqavilələri (2026-10-19) — JSON uçları + Excel; ekranlar kabinet bölmələridir
