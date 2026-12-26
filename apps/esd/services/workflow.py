@@ -24,7 +24,7 @@ from .numbering import next_registration_number
 from .replay import stamp
 
 #: Qaytarma / rədd yalnız qərar xarakterli addımlarda mümkündür.
-_REFUSABLE = frozenset({StepAction.APPROVE.value, StepAction.SIGN.value, StepAction.REGISTER.value})
+REFUSABLE = frozenset({StepAction.APPROVE.value, StepAction.SIGN.value, StepAction.REGISTER.value})
 _UNFINISHED = (StepStatus.PENDING, StepStatus.ACTIVE)
 
 
@@ -276,7 +276,7 @@ def _refuse(*, step_id, organization, actor, idempotency_key, comment, outcome, 
     )
     if repeated:
         return step
-    if step.action not in _REFUSABLE:
+    if step.action not in REFUSABLE:
         raise EsdError("step.action", pgettext("esd.error", "Bu addımda qaytarma və ya rədd mümkün deyil."))
     ensure_transition(document.status, status)
     _close_step(step, outcome=outcome, comment=clean_comment(comment, required=True), key=idempotency_key)
@@ -392,6 +392,7 @@ def cancel_document(*, document_id, organization, actor, reason="") -> Document:
 
 
 __all__ = [
+    "REFUSABLE",
     "acknowledge_step",
     "approve_step",
     "cancel_document",

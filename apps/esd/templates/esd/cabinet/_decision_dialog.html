@@ -1,0 +1,38 @@
+{% load i18n %}
+{% comment %}Qərar dialoqu (`cabinet/dialogs.Dialog`). Ünvan və qərar açan düymədən gəlir (`js/esd_document.js`).{% endcomment %}
+<div class="ems-overlay ems-overlay--dialog" id="{{ dialog.id }}" data-clarity-mask="True" hidden>
+    <div class="ems-dialog" role="dialog" aria-modal="true" aria-labelledby="{{ dialog.id }}-title">
+        <form data-esd-decision data-text-done="{{ dialog.done }}" novalidate>
+            <div class="ems-dialog__head">
+                <h2 class="ems-dialog__title" id="{{ dialog.id }}-title">{{ dialog.title }}</h2>
+                <button type="button" class="ems-dialog__x" data-ems-overlay-close aria-label="{% trans 'Bağla' context 'ui.dialog' %}">×</button>
+            </div>
+            <div class="ems-dialog__body">
+                <p class="ems-msg ems-msg--error" data-ems-form-error role="alert" hidden></p>
+                {% if dialog.text %}<p>{{ dialog.text }}</p>{% endif %}
+                {% if dialog.first %}
+                <p>{% trans "Sənədi ilk olaraq alacaq:" context "esd.ui" %}</p>
+                <ul class="esd-files">{% for person in esd.first_people %}<li>{{ person }}</li>{% endfor %}</ul>
+                {% endif %}
+                {% if dialog.person %}
+                <div class="ems-field" data-text-person="{% trans 'Yeni şəxsi seçin.' context 'esd.ui' %}">
+                    <label class="ems-field__label" for="{{ dialog.id }}-person">{% trans "Yeni şəxs" context "esd.ui" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
+                    {% trans "Ad və ya soyad yazın" context "esd.ui" as esd_person_hint %}
+                    {% include "esd/cabinet/_picker.html" with picker_id=dialog.id|add:"-person" picker_placeholder=esd_person_hint %}
+                </div>
+                {% endif %}
+                {% if dialog.comment %}
+                <div class="ems-field">
+                    <label class="ems-field__label" for="{{ dialog.id }}-text">{% if dialog.comment == "required" %}{% trans "Səbəb" context "esd.ui" %} <span class="ems-field__req" aria-hidden="true">*</span>{% else %}{% trans "Qeyd" context "esd.ui" %} <span class="ems-field__opt">{% trans "(istəyə bağlı)" context "ui.dialog" %}</span>{% endif %}</label>
+                    <textarea class="ems-textarea" id="{{ dialog.id }}-text" name="{{ dialog.field }}" rows="4" maxlength="2000" data-min="{% if dialog.comment == 'required' %}{{ dialog.min_length }}{% else %}0{% endif %}"
+                              data-text-short="{% blocktrans with n=dialog.min_length context 'esd.ui' %}Səbəbi yazın (ən azı {{ n }} simvol).{% endblocktrans %}"></textarea>
+                </div>
+                {% endif %}
+            </div>
+            <div class="ems-dialog__foot">
+                <button type="button" class="ems-btn" data-ems-overlay-close>{% trans "İmtina" context "esd.ui" %}</button>
+                <button type="submit" class="ems-btn ems-btn--{{ dialog.tone }}">{{ dialog.submit }}</button>
+            </div>
+        </form>
+    </div>
+</div>

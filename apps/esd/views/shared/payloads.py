@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from django.urls import reverse
 
-from ... import access, viewpoint
-from ...constants import EDITABLE_STATUSES, Confidentiality, DocumentStatus, StepStatus
+from ... import viewpoint
+from ...constants import Confidentiality, StepStatus
+from ...services.actions import Actions
 
 
 def _stamp(value):
@@ -110,12 +111,10 @@ def event_row(event) -> dict:
 
 
 def document_detail(document, request) -> dict:
-    user, read_only = request.user, access.is_read_only(request)
-    registrar = access.can_register(user, document)
-    own = document.author_id == user.pk
-    editable = own and document.status in EDITABLE_STATUSES
-    shown = viewpoint.fields(document)
+    user, shown = request.user, viewpoint.fields(document)
+    actions = Actions(document, user, request)
     versions = list(viewpoint.versions(document, user).prefetch_related("attachments"))
+    steps = list(viewpoint.steps(document, user))
     return {
         **document_row(document),
         "summary": shown["summary"],
@@ -124,16 +123,16 @@ def document_detail(document, request) -> dict:
         "external_date": _stamp(shown["external_date"]),
         "current_version": str(versions[-1].pk) if versions else None,
         "versions": [version_row(row) for row in versions],
-        "steps": [step_row(row, user) for row in viewpoint.steps(document, user)],
+        "steps": [
+            {
+                **step_row(step, user),
+                "decisions": actions.decisions(step),
+                "can_reassign": actions.may_reassign(step),
+            }
+            for step in steps
+        ],
         "events": [event_row(row) for row in viewpoint.events(document, user)],
-        "can": {
-            "edit": editable and not read_only,
-            "register": registrar
-            and not read_only
-            and not document.registration_number
-            and document.status in (DocumentStatus.IN_ROUTE, DocumentStatus.SIGNED),
-            "cancel": not read_only and (editable or registrar),
-        },
+        "can": actions.for_document(steps),
     }
 
 

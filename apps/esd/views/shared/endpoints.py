@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
-from django.db.models import Q
 from django.utils.translation import pgettext
 
-from apps.organizations.models import Membership
 from core.audit import log_action
 from core.constants import AuditAction
 
@@ -17,7 +14,7 @@ from ...cabinet.params import filters_from
 from ...constants import PAGE_SIZE
 from ...services import listing
 from ...services.kinds import active_kinds
-from ...services.people import snapshot
+from ...services.people import person_label, search_staff
 from ._base import body, error, ok, read_endpoint, session_endpoint, visible_or_404
 from .payloads import document_detail, document_row, kind_row
 
@@ -62,6 +59,11 @@ def kind_list(request, *, organization):
     return ok({"kinds": [kind_row(row) for row in active_kinds(organization)]})
 
 
+def _number(value) -> int:
+    text = str(value or "")
+    return int(text) if text.isascii() and text.isdigit() and len(text) < 6 else 0
+
+
 @read_endpoint
 def people_search(request, *, organization):
     """Marşrut üçün əməkdaş axtarışı — sənəd yaradan və ya qeydiyyat aparan şəxsə, yalnız heyət üzvləri."""
@@ -69,18 +71,25 @@ def people_search(request, *, organization):
         return error(pgettext("esd.error", "Bu əməl üçün səlahiyyətiniz yoxdur."), status=403, code="permission.denied")
     words = request.GET.get("q", "").split()[:4]
     if len("".join(words)) < 2:
-        return ok({"people": []})
-    staff = Membership.objects.filter(
-        organization=organization,
-        is_active=True,
-        role__is_active=True,
-        role__level__gte=access.MIN_STAFF_LEVEL,
+        return ok({"people": [], "results": [], "has_more": False})
+    limit = min(_number(request.GET.get("limit")) or _PEOPLE_LIMIT, _PEOPLE_LIMIT)
+    found, more = search_staff(organization, words, offset=_number(request.GET.get("offset")), limit=limit)
+    return ok(
+        {
+            "people": [{"id": str(user.pk), "name": who.name, "position": who.position} for user, who in found],
+            # `EMSSearchableSelect`-in gözlədiyi forma.
+            "results": [
+                {
+                    "id": str(user.pk),
+                    "text": person_label(who.name, who.position),
+                    "label": who.name,
+                    "meta": who.position,
+                }
+                for user, who in found
+            ],
+            "has_more": more,
+        }
     )
-    people = get_user_model().objects.filter(is_active=True, pk__in=staff.values("user_id"))
-    for word in words:
-        people = people.filter(Q(first_name__icontains=word) | Q(last_name__icontains=word))
-    found = [(person, snapshot(person, organization)) for person in people.order_by("last_name", "id")[:_PEOPLE_LIMIT]]
-    return ok({"people": [{"id": str(user.pk), "name": who.name, "position": who.position} for user, who in found]})
 
 
 __all__ = ["document_list", "document_view", "kind_list", "people_search", "search_remember"]

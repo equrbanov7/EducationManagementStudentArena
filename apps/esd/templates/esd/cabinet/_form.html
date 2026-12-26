@@ -1,0 +1,189 @@
+{% load i18n %}
+{% comment %}Yeni sənəd və qaralamanın redaktəsi. Davranış: `js/esd_form.js` (saxlama, fayllar), `js/esd_route.js` (marşrut).{% endcomment %}
+{% with doc=esd.document %}
+<div class="esd-top">
+    <a class="ems-btn ems-btn--ghost ems-btn--sm" href="{{ esd.back_url }}" data-esd-link><i class="fas fa-arrow-left" aria-hidden="true"></i> {% trans "Geri" context "esd.ui" %}</a>
+    <h2 class="esd-title">{% if doc %}{% trans "Sənədin düzəlişi" context "esd.ui" %}{% else %}{% trans "Yeni sənəd" context "esd.ui" %}{% endif %}</h2>
+</div>
+
+<form class="esd-form" data-esd-document-form novalidate
+      data-id="{% if doc %}{{ doc.pk }}{% endif %}" data-placeholder-id="{{ esd.placeholder_id }}"
+      data-url-create="{% url 'esd:create' %}"
+      data-url-update="{% url 'esd:update' esd.placeholder_id %}"
+      data-url-file="{% url 'esd:main_file' esd.placeholder_id %}"
+      data-url-attachment="{% url 'esd:attachment_add' esd.placeholder_id %}"
+      data-url-attachment-remove="{% url 'esd:attachment_remove' esd.placeholder_id esd.placeholder_id %}"
+      data-url-route="{% url 'esd:route' esd.placeholder_id %}"
+      data-url-submit="{% url 'esd:submit' esd.placeholder_id %}"
+      data-url-page="{{ esd.document_url }}"
+      data-text-kind="{% trans 'Sənədin növünü seçin.' context 'esd.ui' %}"
+      data-text-subject="{% trans 'Mövzunu yazın (ən azı 3 simvol).' context 'esd.ui' %}"
+      data-text-file="{% trans 'Əsas faylı seçin: marşrut fayl olmadan saxlanılmır.' context 'esd.ui' %}"
+      data-text-file-send="{% trans 'Göndərmək üçün əsas faylı seçin.' context 'esd.ui' %}"
+      data-text-route-send="{% trans 'Göndərmək üçün marşruta ən azı bir addım əlavə edin.' context 'esd.ui' %}"
+      data-text-pdf="{% trans 'Marşrutda imza addımı var, amma əsas fayl PDF deyil. Faylı PDF kimi saxlayıb yenidən seçin.' context 'esd.ui' %}"
+      data-text-size="{% trans 'Fayl çox böyükdür.' context 'esd.ui' %}"
+      data-text-attachments="{% blocktrans with n=esd.max_attachments context 'esd.ui' %}Ən çoxu {{ n }} qoşma əlavə etmək olar.{% endblocktrans %}"
+      data-text-pending-step="{% trans 'Seçdiyiniz şəxs hələ marşruta düşməyib: «Addım əlavə et» düyməsini basın və ya seçimi silin.' context 'esd.ui' %}"
+      data-text-saved="{% trans 'Qaralama yadda saxlanıldı.' context 'esd.ui' %}"
+      data-text-sent="{% trans 'Sənəd göndərildi.' context 'esd.ui' %}"
+      data-main-mb="{{ esd.main_mb }}" data-attachment-mb="{{ esd.attachment_mb }}" data-max-attachments="{{ esd.max_attachments }}">
+    <p class="ems-msg ems-msg--error" data-ems-form-error role="alert" hidden></p>
+
+    <section class="ems-card esd-card">
+        <h3 class="esd-card__title">{% trans "Sənəd haqqında" context "esd.ui" %}</h3>
+        <div class="esd-grid">
+            {% if doc %}
+            <div class="ems-field"><span class="ems-field__label">{% trans "Növ" context "esd.ui" %}</span><span>{{ doc.kind.name }}</span></div>
+            <div class="ems-field"><span class="ems-field__label">{% trans "İstiqamət" context "esd.ui" %}</span><span data-esd-direction="{{ doc.direction }}">{{ doc.get_direction_display }}</span></div>
+            {% else %}
+            <div class="ems-field">
+                <label class="ems-field__label" for="esdKind">{% trans "Növ" context "esd.ui" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
+                <div class="bootstrap-single-select bootstrap-single-select--ems">
+                    <select class="ems-select bootstrap-single-select__native" id="esdKind" name="kind" data-bootstrap-select>
+                        <option value="">{% trans "Seçin" context "esd.ui" %}</option>
+                        {% for kind in esd.kinds %}<option value="{{ kind.pk }}" data-direction="{{ kind.direction }}">{{ kind.name }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="ems-field">
+                <label class="ems-field__label" for="esdDirection">{% trans "İstiqamət" context "esd.ui" %}</label>
+                <div class="bootstrap-single-select bootstrap-single-select--ems">
+                    <select class="ems-select bootstrap-single-select__native" id="esdDirection" name="direction" data-bootstrap-select>
+                        {% for value, label in esd.directions %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            {% endif %}
+            <div class="ems-field esd-grid__wide">
+                <label class="ems-field__label" for="esdSubject">{% trans "Mövzu" context "esd.ui" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
+                <input class="ems-input" id="esdSubject" name="subject" maxlength="255" autocomplete="off" value="{{ doc.subject|default_if_none:'' }}">
+            </div>
+            <div class="ems-field esd-grid__wide">
+                <label class="ems-field__label" for="esdSummary">{% trans "Qısa məzmun" context "esd.ui" %}</label>
+                <textarea class="ems-textarea" id="esdSummary" name="summary" rows="3" maxlength="2000">{{ doc.summary|default_if_none:'' }}</textarea>
+            </div>
+            <div class="ems-field">
+                <label class="ems-field__label" for="esdLevel">{% trans "Məxfilik" context "esd.ui" %}</label>
+                <div class="bootstrap-single-select bootstrap-single-select--ems">
+                    <select class="ems-select bootstrap-single-select__native" id="esdLevel" name="confidentiality" data-bootstrap-select>
+                        {% for value, label in esd.levels %}<option value="{{ value }}"{% if value == doc.confidentiality %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="ems-field">
+                <label class="ems-field__label" for="esdDue">{% trans "Son tarix" context "esd.ui" %}</label>
+                <input class="ems-input ems-input--date" type="date" id="esdDue" name="due_date" value="{{ doc.due_date|date:'Y-m-d' }}">
+            </div>
+        </div>
+        <div class="esd-grid" data-esd-correspondent hidden>
+            <div class="ems-field esd-grid__wide">
+                <label class="ems-field__label" for="esdCorrespondent">{% trans "Müxbir (qurum və ya şəxs)" context "esd.ui" %}</label>
+                <input class="ems-input" id="esdCorrespondent" name="correspondent" maxlength="255" autocomplete="off" value="{{ doc.correspondent|default_if_none:'' }}">
+            </div>
+            <div class="ems-field">
+                <label class="ems-field__label" for="esdExternalNumber">{% trans "Qurumun sənəd nömrəsi" context "esd.ui" %}</label>
+                <input class="ems-input" id="esdExternalNumber" name="external_number" maxlength="64" autocomplete="off" value="{{ doc.external_number|default_if_none:'' }}">
+            </div>
+            <div class="ems-field">
+                <label class="ems-field__label" for="esdExternalDate">{% trans "Qurumun sənəd tarixi" context "esd.ui" %}</label>
+                <input class="ems-input ems-input--date" type="date" id="esdExternalDate" name="external_date" value="{{ doc.external_date|date:'Y-m-d' }}">
+            </div>
+        </div>
+    </section>
+
+    <section class="ems-card esd-card">
+        <h3 class="esd-card__title">{% trans "Fayllar" context "esd.ui" %}</h3>
+        <div class="esd-grid">
+            <div class="ems-field">
+                <label class="ems-field__label" for="esdMainFile">{% trans "Əsas fayl" context "esd.ui" %}</label>
+                <p class="esd-file" data-esd-main-name hidden></p>
+                <input class="ems-input" type="file" id="esdMainFile" data-esd-main accept="{{ esd.main_accept }}">
+                <p class="ems-field__hint">{% blocktrans with mb=esd.main_mb context "esd.ui" %}PDF və ya Word, {{ mb }} MB-dək. İmza üçün yalnız PDF.{% endblocktrans %}</p>
+            </div>
+            <div class="ems-field">
+                <label class="ems-field__label" for="esdAttachments">{% trans "Qoşmalar" context "esd.ui" %}</label>
+                <ul class="esd-files" data-esd-attachments></ul>
+                <input class="ems-input" type="file" id="esdAttachments" data-esd-attachment multiple accept="{{ esd.attachment_accept }}">
+                <p class="ems-field__hint">{% blocktrans with mb=esd.attachment_mb context "esd.ui" %}Hər fayl {{ mb }} MB-dək.{% endblocktrans %}</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="ems-card esd-card" data-esd-route data-max-steps="{{ esd.max_steps }}"
+             data-text-person="{% trans 'Şəxsi seçin.' context 'esd.ui' %}"
+             data-text-twin="{% trans 'Bu şəxs həmin addımda artıq var.' context 'esd.ui' %}"
+             data-text-limit="{% blocktrans with n=esd.max_steps context 'esd.ui' %}Marşrutda ən çoxu {{ n }} addım ola bilər.{% endblocktrans %}">
+        <h3 class="esd-card__title">{% trans "Marşrut" context "esd.ui" %}</h3>
+        <p class="esd-sub">{% trans "Addımlar yuxarıdan aşağı icra olunur. Eyni vaxtda işləməli şəxsləri «Əvvəlki ilə eyni vaxtda» ilə birləşdirin." context "esd.ui" %}</p>
+        <ol class="esd-steps" data-esd-steps></ol>
+        <p class="esd-steps__empty" data-esd-steps-empty>{% trans "Hələ addım yoxdur." context "esd.ui" %}</p>
+        <div class="esd-steps__add">
+            <div class="ems-field">
+                <label class="ems-field__label" for="esdStepAction">{% trans "Əməl" context "esd.ui" %}</label>
+                <div class="bootstrap-single-select bootstrap-single-select--ems">
+                    <select class="ems-select bootstrap-single-select__native" id="esdStepAction" data-esd-step-action data-bootstrap-select>
+                        {% for value, label in esd.actions %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="ems-field esd-steps__person">
+                <label class="ems-field__label" for="esdStepPerson">{% trans "Şəxs" context "esd.ui" %}</label>
+                {% trans "Ad və ya soyad yazın" context "esd.ui" as esd_person_hint %}
+                {% include "esd/cabinet/_picker.html" with picker_id="esdStepPerson" picker_placeholder=esd_person_hint %}
+            </div>
+            <div class="ems-field">
+                <label class="ems-field__label" for="esdStepDue">{% trans "Son tarix" context "esd.ui" %}</label>
+                <input class="ems-input ems-input--date" type="date" id="esdStepDue" data-esd-step-due>
+            </div>
+            <button type="button" class="ems-btn" data-esd-step-add><i class="fas fa-plus" aria-hidden="true"></i> {% trans "Addım əlavə et" context "esd.ui" %}</button>
+        </div>
+        <p class="ems-msg ems-msg--error" data-esd-route-error role="alert" hidden></p>
+        <template data-esd-step-template>
+            <li class="esd-step">
+                <span class="esd-step__no" data-no></span>
+                <div class="esd-step__main">
+                    <b data-action></b>
+                    <span data-person></span>
+                    <span class="esd-sub" data-due hidden>{% trans "Son tarix" context "esd.ui" %}: <span data-due-value></span></span>
+                    <label class="esd-check" data-parallel-row><input type="checkbox" data-parallel> {% trans "Əvvəlki ilə eyni vaxtda" context "esd.ui" %}</label>
+                </div>
+                <div class="esd-step__tools">
+                    <button type="button" class="ems-iconbtn" data-move="-1" aria-label="{% trans 'Yuxarı' context 'esd.ui' %}"><i class="fas fa-arrow-up" aria-hidden="true"></i></button>
+                    <button type="button" class="ems-iconbtn" data-move="1" aria-label="{% trans 'Aşağı' context 'esd.ui' %}"><i class="fas fa-arrow-down" aria-hidden="true"></i></button>
+                    <button type="button" class="ems-iconbtn" data-remove aria-label="{% trans 'Addımı sil' context 'esd.ui' %}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                </div>
+            </li>
+        </template>
+    </section>
+    <template data-esd-file-template>
+        <li class="esd-files__row"><span data-name></span><button type="button" class="ems-iconbtn" data-remove aria-label="{% trans 'Qoşmanı sil' context 'esd.ui' %}"><i class="fas fa-trash" aria-hidden="true"></i></button></li>
+    </template>
+
+    <p class="ems-msg ems-msg--warning" data-esd-pdf-warning role="status" hidden>{% trans "Marşrutda imza addımı var, amma əsas fayl PDF deyil. Faylı PDF kimi saxlayıb yenidən seçin." context "esd.ui" %}</p>
+    <div class="esd-actions">
+        <button type="submit" class="ems-btn" value="save" data-esd-save>{% trans "Qaralama kimi saxla" context "esd.ui" %}</button>
+        <button type="submit" class="ems-btn ems-btn--primary" value="send" data-esd-send>{% trans "Göndər" context "esd.ui" %}</button>
+    </div>
+</form>
+{{ esd.state|json_script:"esdFormState" }}
+
+<div class="ems-overlay ems-overlay--dialog" id="esdSendDialog" data-clarity-mask="True" hidden>
+    <div class="ems-dialog" role="dialog" aria-modal="true" aria-labelledby="esdSendTitle">
+        <div class="ems-dialog__head">
+            <h2 class="ems-dialog__title" id="esdSendTitle">{% trans "Sənəd göndərilsin?" context "esd.ui" %}</h2>
+            <button type="button" class="ems-dialog__x" data-ems-overlay-close aria-label="{% trans 'Bağla' context 'ui.dialog' %}">×</button>
+        </div>
+        <div class="ems-dialog__body">
+            <p class="ems-msg ems-msg--error" data-ems-form-error role="alert" hidden></p>
+            <p>{% trans "Sənədi ilk olaraq alacaq:" context "esd.ui" %}</p>
+            <ul class="esd-files" data-esd-first></ul>
+            <p class="esd-sub">{% trans "Göndərəndən sonra məzmun və fayllar dəyişmir. Düzəliş yalnız sənəd sizə qaytarılanda mümkündür." context "esd.ui" %}</p>
+        </div>
+        <div class="ems-dialog__foot">
+            <button type="button" class="ems-btn" data-ems-overlay-close>{% trans "Hələ yox" context "esd.ui" %}</button>
+            <button type="button" class="ems-btn ems-btn--primary" data-esd-send-confirm>{% trans "Göndər" context "esd.ui" %}</button>
+        </div>
+    </div>
+</div>
+{% endwith %}

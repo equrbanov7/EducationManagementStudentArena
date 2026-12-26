@@ -1,0 +1,38 @@
+{% load i18n %}
+{% comment %}İmza dialoqu — yeganə giriş nöqtəsi `window.EsdSignDialog.open({url})` (`js/esd_sign_dialog.js`).
+Parol və kod yalnız sorğunun gövdəsində gedir, bağlananda sahələr boşaldılır.{% endcomment %}
+<div class="ems-overlay ems-overlay--dialog" id="esdSignDialog" data-clarity-mask="True" hidden>
+    <div class="ems-dialog" role="dialog" aria-modal="true" aria-labelledby="esdSignTitle">
+        <form data-esd-sign-form method="post" autocomplete="on" novalidate
+              data-text-read="{% trans 'Əvvəlcə sənədlə tanış olduğunuzu təsdiqləyin.' context 'esd.ui' %}"
+              data-text-password="{% trans 'Parolunuzu yazın.' context 'esd.ui' %}"
+              data-text-code="{% trans 'Authenticator tətbiqindəki 6 rəqəmli kodu yazın.' context 'esd.ui' %}">
+            <div class="ems-dialog__head">
+                <div>
+                    <h2 class="ems-dialog__title" id="esdSignTitle">{% trans "Sənədi imzalayırsınız" context "esd.ui" %}</h2>
+                    <p class="ems-dialog__sub">{% trans "İmza sistemdə sizin adınızdan, tarix və vaxtla yazılır və geri götürülmür." context "esd.ui" %}</p>
+                </div>
+                <button type="button" class="ems-dialog__x" data-ems-overlay-close aria-label="{% trans 'Bağla' context 'ui.dialog' %}">×</button>
+            </div>
+            <div class="ems-dialog__body">
+                <p class="ems-msg ems-msg--error" data-ems-form-error role="alert" hidden></p>
+                <input class="esd-sr" type="text" name="username" autocomplete="username" value="{{ request.user.get_username }}" readonly tabindex="-1" aria-hidden="true">
+                <div class="ems-field">
+                    <label class="ems-field__label" for="esdSignPassword">{% trans "Hesabınızın parolu" context "esd.ui" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
+                    <input class="ems-input" type="password" id="esdSignPassword" name="password" autocomplete="current-password" autofocus>
+                </div>
+                {% if esd.sign_code %}
+                <div class="ems-field">
+                    <label class="ems-field__label" for="esdSignCode">{% trans "Authenticator kodu" context "esd.ui" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
+                    <input class="ems-input" type="text" id="esdSignCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+                </div>
+                {% endif %}
+                <label class="esd-check"><input type="checkbox" name="read"> {% trans "Sənədlə və əlavələrlə tanış oldum" context "esd.ui" %}</label>
+            </div>
+            <div class="ems-dialog__foot">
+                <button type="button" class="ems-btn" data-ems-overlay-close>{% trans "İmtina" context "esd.ui" %}</button>
+                <button type="submit" class="ems-btn ems-btn--primary">{% trans "İmzala" context "esd.ui" %}</button>
+            </div>
+        </form>
+    </div>
+</div>

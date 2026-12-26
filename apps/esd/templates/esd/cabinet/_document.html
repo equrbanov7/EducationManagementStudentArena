@@ -1,0 +1,91 @@
+{% load i18n %}
+{% comment %}Sənədin səhifəsi. Düymələr serverdən gəlir (`services/actions.py`); davranış: `js/esd_document.js`.{% endcomment %}
+{% with doc=esd.document shown=esd.shown current=esd.current %}
+<div class="esd-top"><a class="ems-btn ems-btn--ghost ems-btn--sm" href="{{ esd.back_url }}" data-esd-link><i class="fas fa-arrow-left" aria-hidden="true"></i> {% trans "Siyahıya qayıt" context "esd.ui" %}</a></div>
+
+<section class="ems-card esd-card">
+    <div class="esd-head">
+        <div class="esd-head__main">
+            <p class="esd-sub">{{ doc.kind.name }} · {{ doc.get_direction_display }}{% if doc.registration_number %} · <b>№ {{ doc.registration_number }}</b>{% endif %}</p>
+            <h2 class="esd-title">{{ shown.subject }}</h2>
+            <p class="esd-badges">
+                <span class="ems-badge ems-badge--{{ esd.tone }}">{{ doc.get_status_display }}</span>
+                <span class="ems-badge ems-badge--{% if esd.secret %}danger{% else %}neutral{% endif %}">{{ esd.confidentiality }}</span>
+                {% if shown.due_date %}<span class="ems-badge ems-badge--{% if esd.overdue %}danger{% else %}neutral{% endif %}">{% trans "Son tarix" context "esd.ui" %}: {{ shown.due_date|date:"d.m.Y" }}</span>{% endif %}
+            </p>
+        </div>
+        {% if esd.edit_url or esd.document_buttons %}
+        <div class="esd-actions">
+            {% if esd.edit_url %}<a class="ems-btn" href="{{ esd.edit_url }}" data-esd-link><i class="fas fa-pen" aria-hidden="true"></i> {% trans "Düzəliş et" context "esd.ui" %}</a>{% endif %}
+            {% for button in esd.document_buttons %}{% include "esd/cabinet/_button.html" %}{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% if esd.partial %}<p class="ems-msg ems-msg--info">{% trans "Siz bu sənədin əvvəlki versiyasında iştirak etmisiniz. Sonrakı dəyişikliklər sizə göstərilmir." context "esd.ui" %}</p>{% endif %}
+    {% if esd.buttons %}
+    <div class="esd-turn" data-esd-turn>
+        <p><b>{% trans "Növbə sizdədir" context "esd.ui" %}:</b> {{ esd.expected|join:", " }}</p>
+        <div class="esd-actions">{% for button in esd.buttons %}{% include "esd/cabinet/_button.html" %}{% endfor %}</div>
+    </div>
+    {% endif %}
+    <dl class="esd-facts">
+        <div><dt>{% trans "Müəllif" context "esd.ui" %}</dt><dd>{{ doc.author_name }}{% if doc.author_unit %}<span class="esd-sub">{{ doc.author_unit.name }}</span>{% endif %}</dd></div>
+        <div><dt>{% trans "Yaradılıb" context "esd.ui" %}</dt><dd>{{ doc.created_at|date:"d.m.Y H:i" }}</dd></div>
+        {% if doc.registered_at %}<div><dt>{% trans "Qeydiyyata alınıb" context "esd.ui" %}</dt><dd>{{ doc.registered_at|date:"d.m.Y H:i" }}</dd></div>{% endif %}
+        {% if shown.correspondent %}<div><dt>{% trans "Müxbir (qurum və ya şəxs)" context "esd.ui" %}</dt><dd>{{ shown.correspondent }}</dd></div>{% endif %}
+        {% if shown.external_number or shown.external_date %}<div><dt>{% trans "Qurumun sənəd nömrəsi" context "esd.ui" %}</dt><dd>{{ shown.external_number }}{% if shown.external_date %}<span class="esd-sub">{{ shown.external_date|date:"d.m.Y" }}</span>{% endif %}</dd></div>{% endif %}
+    </dl>
+    {% if shown.summary %}<p class="esd-summary">{{ shown.summary|linebreaksbr }}</p>{% endif %}
+</section>
+
+<div class="esd-columns">
+    <section class="ems-card esd-card">
+        <h3 class="esd-card__title">{% trans "Marşrut" context "esd.ui" %}</h3>
+        {% if current.stages %}{% include "esd/cabinet/_route.html" with item=current %}{% else %}<p class="esd-sub">{% trans "Hələ addım yoxdur." context "esd.ui" %}</p>{% endif %}
+    </section>
+    <div class="esd-side">
+        <section class="ems-card esd-card">
+            <h3 class="esd-card__title">{% trans "Fayllar" context "esd.ui" %}</h3>
+            {% if current %}
+            <p class="esd-sub">{% trans "Əsas fayl" context "esd.ui" %} · {% blocktrans with n=current.version.number context "esd.ui" %}versiya {{ n }}{% endblocktrans %}</p>
+            <ul class="esd-files">{% include "esd/cabinet/_file.html" with file=current.file %}</ul>
+            {% if current.attachments %}
+            <p class="esd-sub">{% trans "Qoşmalar" context "esd.ui" %}</p>
+            <ul class="esd-files">{% for file in current.attachments %}{% include "esd/cabinet/_file.html" %}{% endfor %}</ul>
+            {% endif %}
+            {% else %}<p class="esd-sub">{% trans "Fayl hələ yüklənməyib." context "esd.ui" %}</p>{% endif %}
+        </section>
+        {% if esd.older %}
+        <section class="ems-card esd-card">
+            <h3 class="esd-card__title">{% trans "Əvvəlki versiyalar" context "esd.ui" %}</h3>
+            {% for item in esd.older %}
+            <details class="esd-older">
+                <summary>{% blocktrans with n=item.version.number date=item.version.created_at|date:"d.m.Y H:i" context "esd.ui" %}Versiya {{ n }} — {{ date }}{% endblocktrans %}</summary>
+                <ul class="esd-files">{% include "esd/cabinet/_file.html" with file=item.file %}{% for file in item.attachments %}{% include "esd/cabinet/_file.html" %}{% endfor %}</ul>
+                {% include "esd/cabinet/_route.html" %}
+            </details>
+            {% endfor %}
+        </section>
+        {% endif %}
+    </div>
+</div>
+
+<section class="ems-card esd-card">
+    <h3 class="esd-card__title">{% trans "Tarixçə" context "esd.ui" %}</h3>
+    <ol class="esd-history">
+        {% for row in esd.events %}
+        <li>
+            <time datetime="{{ row.event.created_at|date:'c' }}">{{ row.event.created_at|date:"d.m.Y H:i" }}</time>
+            <div>
+                <b>{{ row.event.get_kind_display }}</b>{% if row.event.actor_name %} — {{ row.event.actor_name }}{% endif %}
+                {% if row.old or row.new %}<span class="esd-sub">{{ row.old }} → {{ row.new }}</span>{% endif %}
+                {% if row.comment %}<p class="esd-quote">{{ row.comment|linebreaksbr }}</p>{% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ol>
+</section>
+
+{% for dialog in esd.dialogs %}{% include "esd/cabinet/_decision_dialog.html" %}{% endfor %}
+{% if esd.sign %}{% include "esd/cabinet/_sign_dialog.html" %}{% endif %}
+{% endwith %}

@@ -7,6 +7,8 @@ from urllib.parse import urlencode
 from django.urls import reverse
 
 SECTION = "esd-documents"
+#: Forma ünvanlarında id-nin yeri: sənəd yarananda brauzer onu həqiqi id ilə əvəz edir.
+PLACEHOLDER_ID = "00000000-0000-0000-0000-000000000000"
 
 
 def query(**params) -> str:
@@ -23,4 +25,4 @@ def document_url(document_id) -> str:
     return cabinet_url(doc=str(document_id))
 
 
-__all__ = ["SECTION", "cabinet_url", "document_url", "query"]
+__all__ = ["PLACEHOLDER_ID", "SECTION", "cabinet_url", "document_url", "query"]

@@ -1,0 +1,24 @@
+{% load i18n %}
+{% comment %}Marşrutun şaquli xətti. Kontekst: `item` (`stages`: order, entries), `esd`.{% endcomment %}
+<ol class="esd-line">
+    {% for stage in item.stages %}
+    <li class="esd-line__stage">
+        <span class="esd-line__no" aria-hidden="true">{{ stage.order }}</span>
+        <div class="esd-line__people">
+            {% if stage.entries|length > 1 %}<p class="esd-sub">{% trans "Eyni vaxtda" context "esd.ui" %}</p>{% endif %}
+            {% for entry in stage.entries %}{% with step=entry.step %}
+            <div class="esd-line__step esd-line__step--{{ entry.tone }}">
+                <div class="esd-line__head">
+                    <b>{{ step.assignee_name }}</b>
+                    <span class="ems-badge ems-badge--{{ entry.tone }}">{{ step.get_status_display }}</span>
+                </div>
+                {% if step.assignee_position %}<span class="esd-sub">{{ step.assignee_position }}</span>{% endif %}
+                <span class="esd-sub">{{ step.get_action_display }}{% if step.decided_at %} · {{ step.decided_at|date:"d.m.Y H:i" }}{% elif step.due_date %} · {% trans "Son tarix" context "esd.ui" %}: {{ step.due_date|date:"d.m.Y" }}{% endif %}</span>
+                {% if step.comment %}<p class="esd-quote">{{ step.comment|linebreaksbr }}</p>{% endif %}
+                {% if entry.reassign_url %}<button type="button" class="ems-btn ems-btn--sm ems-btn--ghost" data-esd-open="{{ esd.reassign_dialog }}" data-url="{{ entry.reassign_url }}">{% trans "Başqasına keçir" context "esd.ui" %}</button>{% endif %}
+            </div>
+            {% endwith %}{% endfor %}
+        </div>
+    </li>
+    {% endfor %}
+</ol>

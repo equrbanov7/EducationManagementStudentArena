@@ -11,6 +11,7 @@ from apps.notifications.models import NotificationType
 from apps.notifications.public import create_notification
 from core.cache import invalidate_profile_badge_counts_cache
 
+from ..cabinet import links
 from ..constants import Confidentiality, StepStatus
 
 logger = logging.getLogger(__name__)
@@ -21,6 +22,7 @@ def _send_after_commit(document, recipient, title):
     secret = document.confidentiality == Confidentiality.CONFIDENTIAL
     message = pgettext("esd.notification", "Məxfi sənəd") if secret else document.subject
     organization, document_id = document.organization, str(document.pk)
+    link = links.document_url(document.pk)
 
     def _send():
         try:
@@ -30,6 +32,7 @@ def _send_after_commit(document, recipient, title):
                 message=message,
                 notification_type=NotificationType.APPROVAL,
                 organization=organization,
+                link=link,
                 metadata={"esd_document_id": document_id},
             )
             invalidate_profile_badge_counts_cache(recipient.pk, organization.pk)

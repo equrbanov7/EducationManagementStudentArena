@@ -8,29 +8,19 @@ from __future__ import annotations
 import dataclasses
 
 from django.core.paginator import Paginator
-from django.utils import timezone
 from django.utils.translation import pgettext
 
 from .. import access, viewpoint
-from ..constants import FINAL_STATUSES, PAGE_SIZE, Direction, DocumentStatus
+from ..constants import PAGE_SIZE, Direction, DocumentStatus
 from ..models import DocumentKind
 from ..services import listing
-from . import links
-from .params import filters_from
+from . import document as document_page
+from . import form, links
+from .panel_common import STATUS_TONES, is_overdue
+from .params import filters_from, uuid_value
 
 PREFIX = "esd_"
 SEARCH_SESSION_KEY = "esd_search"
-STATUS_TONES = {
-    DocumentStatus.DRAFT.value: "neutral",
-    DocumentStatus.IN_ROUTE.value: "info",
-    DocumentStatus.SIGNED.value: "primary",
-    DocumentStatus.REGISTERED.value: "success",
-    DocumentStatus.IN_EXECUTION.value: "info",
-    DocumentStatus.CLOSED.value: "muted",
-    DocumentStatus.RETURNED.value: "warning",
-    DocumentStatus.REJECTED.value: "danger",
-    DocumentStatus.CANCELLED.value: "muted",
-}
 
 
 def _labels() -> dict[str, str]:
@@ -111,10 +101,6 @@ def _search_text(request) -> str:
     return str(request.session.get(SEARCH_SESSION_KEY, "")) if request.GET.get(f"{PREFIX}s") == "1" else ""
 
 
-def is_overdue(due_date, status) -> bool:
-    return bool(due_date and due_date < timezone.localdate() and status not in FINAL_STATUSES)
-
-
 def _row(document, tab, action) -> dict:
     shown = viewpoint.fields(document)
     return {
@@ -172,7 +158,24 @@ def build(request) -> dict:
     if organization is None or not request.user.is_authenticated:
         return {"has_access": False}
     base = {"has_access": True, "section": links.SECTION, "view_as": access.is_read_only(request)}
-    return {**base, **list_panel(request, organization)}
+    return {**base, **_view(request, organization)}
 
 
-__all__ = ["STATUS_TONES", "build", "is_overdue", "list_panel"]
+def _view(request, organization) -> dict:
+    """``esd_doc`` — sənəd (``esd_edit=1`` ilə redaktəsi), ``esd_new=1`` — yeni sənəd, qalan hər şey — siyahı."""
+    wanted = request.GET.get(f"{PREFIX}doc", "")
+    if wanted:
+        document_id = uuid_value(wanted)
+        document = document_page.find(request, organization, document_id) if document_id else None
+        if document is None:
+            return {"view": "missing", "back_url": links.cabinet_url()}
+        if request.GET.get(f"{PREFIX}edit") == "1" and form.can_open(request, organization, document):
+            return form.form_panel(request, organization, document)
+        tab = request.GET.get(f"{PREFIX}tab", "")
+        return document_page.document_panel(request, organization, document, tab=tab if tab in listing.TABS else "")
+    if request.GET.get(f"{PREFIX}new") == "1" and form.can_open(request, organization):
+        return form.form_panel(request, organization)
+    return list_panel(request, organization)
+
+
+__all__ = ["build", "list_panel"]

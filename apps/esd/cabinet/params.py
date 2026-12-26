@@ -16,7 +16,7 @@ def _date(value):
         return None
 
 
-def _uuid(value):
+def uuid_value(value):
     try:
         return uuid.UUID(value)
     except ValueError:
@@ -29,7 +29,7 @@ def filters_from(params, prefix="") -> Filters:
 
     return Filters(
         q=_get("q")[:100],
-        kind=_uuid(_get("kind")),
+        kind=uuid_value(_get("kind")),
         direction=_get("direction"),
         status=_get("status"),
         date_from=_date(_get("from")),
@@ -37,4 +37,4 @@ def filters_from(params, prefix="") -> Filters:
     )
 
 
-__all__ = ["filters_from"]
+__all__ = ["filters_from", "uuid_value"]

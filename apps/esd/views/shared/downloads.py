@@ -13,8 +13,10 @@ from core.constants import AuditAction
 from core.download_types import content_type_for_name
 
 from ... import viewpoint
+from ...constants import PDF_MAGIC
 from ...models import DocumentAttachment
 from ...services import vault
+from ...services.files import PDF_TYPE
 from ._base import error, read_endpoint, visible_or_404
 
 logger = logging.getLogger(__name__)
@@ -38,7 +40,9 @@ def _send(request, organization, document, row, part):
         request=request,
         changes={"part": part, "id": str(row.pk), "sha256": row.sha256},
     )
-    response = FileResponse(io.BytesIO(plaintext), as_attachment=True, filename=row.original_name)
+    # Brauzerdə yalnız həqiqi PDF açılır (öz tabında, `nosniff` ilə); qalan hər şey yüklənir.
+    inline = request.GET.get("view") == "1" and row.content_type == PDF_TYPE and plaintext.startswith(PDF_MAGIC)
+    response = FileResponse(io.BytesIO(plaintext), as_attachment=not inline, filename=row.original_name)
     response["Content-Type"] = content_type_for_name(row.original_name)
     response["X-Content-Type-Options"] = "nosniff"
     response["Cache-Control"] = "private, no-store"

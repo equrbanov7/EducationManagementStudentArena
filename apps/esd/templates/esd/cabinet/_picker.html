@@ -1,0 +1,7 @@
+{% load i18n %}
+{% comment %}Əməkdaş seçicisi (`EMSSearchableSelect`, axtarış serverdədir). Kontekst: `picker_id`, `picker_placeholder`.{% endcomment %}
+<div class="ems-ss esd-ss js-esd-person" data-url="{% url 'esd:people' %}"
+     data-text-empty="{% trans 'Tapılmadı. Ad və ya soyadın ən azı 2 hərfini yazın.' context 'esd.ui' %}">
+    <div class="ems-ss__chips esd-ss__chips"><input type="text" class="ems-ss__search esd-ss__search" id="{{ picker_id }}" autocomplete="off" placeholder="{{ picker_placeholder }}"></div>
+    <div class="ems-ss__menu esd-ss__menu"></div>
+</div>
