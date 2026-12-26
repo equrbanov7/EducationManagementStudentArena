@@ -90,3 +90,9 @@ test("form: nothing changed, renamed, removed, replaced", () => {
     give(file); assert.deepEqual(fresh.change(), {title: "bayati shiraz", source: "", file});
     assert.match(F.fileProblem({name: "a.mp3", size: 16 * 1024 * 1024}), /15 MB/);
 });
+
+test("the exhibition has one sound button: the lab's own is hidden there and the M key turns the music", () => {
+    const room = fs.readFileSync(path.join(ROOT, "room.js"), "utf8"), app = fs.readFileSync(path.join(ROOT, "gallery/app.js"), "utf8");
+    assert.match(room, /soundBtn\.hidden = !!cur\.inst\.toggleSound/); assert.match(room, /m: \(\) => \(cur\?\.inst\?\.toggleSound \? cur\.inst\.toggleSound\(\)/);
+    assert.match(app, /toggleSound: \(\) => music\.button\.click\(\)/); assert.match(app, /if \(music\.on\) ctx\.sound\?\.play/, "musiqi bağlıdırsa oyunun səsləri də susur");
+});

@@ -200,6 +200,7 @@ export function setupRoom(root) {
             renderTasks();
             announceLab(id);
             cur.inst = meta.mount(ctx) || {};
+            if (soundBtn) soundBtn.hidden = !!cur.inst.toggleSound;      // təcrübənin öz səs düyməsi varsa, ikincisi göstərilmir
             dirty = false;
             feedback.textContent = "";
             $("[data-title]").focus({preventScroll: true});
@@ -424,7 +425,7 @@ export function setupRoom(root) {
         // səhnədə «s» və ya boşluq yazmaq heç vaxt saxlama / fasilə açmamalıdır.
         if (cur.meta.renderer === "dom" && e.target !== document.body && e.target !== document.documentElement && !e.target.closest?.(".sr-topbar")) return;
         const key = e.key.length === 1 ? e.key.toLocaleLowerCase("az") : e.key;
-        const action = {" ": () => { if (!playBtn.hidden) setPaused(!time.paused); }, r: () => $("[data-reset]").click(), f: () => $("[data-fullscreen]").click(), s: openSaveDialog, m: () => soundBtn?.click()}[key];
+        const action = {" ": () => { if (!playBtn.hidden) setPaused(!time.paused); }, r: () => $("[data-reset]").click(), f: () => $("[data-fullscreen]").click(), s: openSaveDialog, m: () => (cur?.inst?.toggleSound ? cur.inst.toggleSound() : soundBtn?.click())}[key];
         if (!action || (key === " " && e.target.closest?.("button, a, [role='radio'], [role='button']"))) return;
         e.preventDefault();
         action();
