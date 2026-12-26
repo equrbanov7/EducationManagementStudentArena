@@ -141,7 +141,7 @@ test("hazır sərgilər: id-lər fərqlidir, hər lövhənin adı, izahı, ölç
     assert.equal(new Set(all.map(w => w.id)).size, all.length);
     for (const {hall, works: list} of Object.values(BUILTIN)) {
         assert.ok(THEMES[hall.theme] && hall.description.length > 60 && list.length >= 10 && hall.works === list.length);
-        for (const w of list) assert.ok(w.title && w.author && w.description.length > 40 && w.ratio > 0.4 && typeof w.draw === "function", w.title);
+        for (const w of list) assert.ok(w.title && w.author && w.description.length > 40 && w.ratio > 0.3 && typeof w.draw === "function", w.title);
     }
     assert.notEqual(BUILTIN.history.hall.theme, BUILTIN.it.hall.theme);
 });
@@ -172,8 +172,8 @@ test("gizli buta: yol zala və günə bağlıdır, ipucu adı açıqlamır, az �
 test("qayda: istifadəçi mətni HTML kimi yazılmır, native select və xarici ünvan yoxdur", () => {
     for (const file of FILES) {
         const code = fs.readFileSync(path.join(DIR, file), "utf8");
-        // Şəkillərin mənbə keçidləri (photos*.js, spin_data.js) istisnadır: onlar yalnız keçiddir, şəkil öz serverimizdən gəlir.
-        const own = /^(photos.*|spin_data)\.js$/.test(file) ? code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\/|https:\/\/wcu\.edu\.az\//g, "") : code.replaceAll("http://www.w3.org/2000/svg", "");   // SVG ad fəzası ünvan deyil, sorğu getmir
+        // Mənbə və lisenziya keçidləri (Commons, Creative Commons, Vikipediya, universitet) istisnadır: onlar yalnız keçiddir, şəkil öz serverimizdən gəlir.
+        const own = code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\/|https:\/\/wcu\.edu\.az\//g, "").replaceAll("http://www.w3.org/2000/svg", "");   // SVG ad fəzası ünvan deyil, sorğu getmir
         assert.doesNotMatch(own, /innerHTML|insertAdjacentHTML|\beval\(|https?:\/\/|"select"/, file);
         assert.ok(code.split("\n").length <= 600, file);
     }

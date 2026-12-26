@@ -20,7 +20,7 @@ export function seeded(text) {
 
 /** İpucu: təsvirin əvvəli, əsərin və müəllifin adı «…» ilə örtülür. Uyğun mətn yoxdursa boş sətir. */
 export function clueOf(work) {
-    const stems = [...words(work.title), ...words(work.role ? "" : work.author)].filter(w => w.length > 3).map(w => fold(w).slice(0, Math.max(4, w.length - 2)));
+    const stems = [...words(work.title.replaceAll("-", " ")), ...words(work.role ? "" : work.author)].filter(w => w.length > 3).map(w => fold(w).slice(0, Math.max(4, w.length - 2)));
     const text = String(work.description || "").replace(/\s+/g, " ").trim();
     let out = "";
     for (const part of text.match(/[^.!?]+[.!?]*\s*/g) || []) { if (out && (out + part).length > 190) break; out += part; }

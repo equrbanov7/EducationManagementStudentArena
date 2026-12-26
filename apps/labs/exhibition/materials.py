@@ -39,6 +39,8 @@ HALLS = (
     "painting",
     "space",
     "illusions",
+    "wonders",
+    "architecture",
 )
 FILE_TYPES = {
     ".pdf": "application/pdf",

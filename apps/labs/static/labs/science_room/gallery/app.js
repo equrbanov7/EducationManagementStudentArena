@@ -25,7 +25,7 @@ import {openWall} from "./wall.js";
 
 const STATUS = {pending: "Yoxlanılır", rejected: "Qəbul olunmayıb"};
 /** Hazır zalların giriş zalındakı sırası. */
-const TABS = ["heroes", "history", "sculpture", "painting", "space", "it", "ai", "illusions", "demo"];
+const TABS = ["heroes", "history", "sculpture", "painting", "architecture", "wonders", "space", "it", "ai", "illusions", "demo"];
 const fold = s => String(s || "").toLocaleLowerCase("az");
 
 export function mountGallery(ctx) {

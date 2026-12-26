@@ -21,6 +21,8 @@ const STYLE = {
     ai: {...WIDE, draw: (title, years, photo) => panel(title, years, shade(title) % 360, net, photo)},
     space: MUSEUM,
     illusions: MUSEUM,
+    wonders: MUSEUM,
+    architecture: MUSEUM,
 };
 /** Sahibin qaydası: «Tariximizin simaları»nın girişində həmişə ilk iki lövhə durur, araya heç nə girmir. */
 const LEAD = {history: 2};
