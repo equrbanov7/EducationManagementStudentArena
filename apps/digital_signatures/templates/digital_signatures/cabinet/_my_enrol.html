@@ -1,0 +1,25 @@
+{% load i18n %}
+<section class="ems-card" data-esign-enrol data-start-url="{% url 'digital_signatures:enrol_start' %}" data-finish-url="{% url 'digital_signatures:enrol_finish' %}">
+    <div class="ems-card__head">
+        <h2 class="ems-card__title">{% if es.certificate %}{% trans "Yeni elektron imza üçün müraciət" context "esign.cabinet" %}{% else %}{% trans "Elektron imza üçün müraciət" context "esign.cabinet" %}{% endif %}</h2>
+    </div>
+    <div class="ems-card__body esign-stack">
+        <form class="esign-form" data-esign-enrol-step="1" autocomplete="off" novalidate>
+            <h3 class="esign-form__title" tabindex="-1">{% trans "1. İmza parolunu seçin" context "esign.cabinet" %}</h3>
+            <p>{% trans "Bu, hesab parolunuz deyil. Hər dəfə sənəd imzalayanda onu yazacaqsınız." context "esign.cabinet" %}</p>
+            <p class="ems-msg ems-msg--warning">{% trans "İmza parolu yalnız sizin brauzerinizdə işlədilir: sistem onu görmür və bərpa edə bilmir. Unutsanız, yeni imza üçün müraciət etməlisiniz." context "esign.cabinet" %}</p>
+            <p class="ems-msg ems-msg--error" data-ems-form-error role="alert" hidden></p>
+            {% include "digital_signatures/cabinet/_new_password.html" with prefix="esignEnrol" %}
+            <div><button type="submit" class="ems-btn ems-btn--primary">{% trans "Davam et" context "esign.cabinet" %}</button></div>
+        </form>
+        <form class="esign-form" data-esign-enrol-step="2" novalidate hidden>
+            <h3 class="esign-form__title" tabindex="-1">{% trans "2. Özünüzü təsdiqləyin" context "esign.cabinet" %}</h3>
+            <p class="ems-msg ems-msg--error" data-ems-form-error role="alert" hidden></p>
+            {% include "digital_signatures/cabinet/_identity.html" with prefix="esignEnrol" %}
+            <div class="esign-actions">
+                <button type="submit" class="ems-btn ems-btn--primary">{% trans "Müraciəti göndər" context "esign.cabinet" %}</button>
+                <button type="button" class="ems-btn" data-esign-back>{% trans "Geri" context "esign.cabinet" %}</button>
+            </div>
+        </form>
+    </div>
+</section>

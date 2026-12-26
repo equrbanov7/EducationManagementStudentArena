@@ -287,6 +287,7 @@ def apply_permission_section_gates(
     # icazəyə yox, qapı middleware-inin bu sorğuda hesabladığı vəziyyətə bağlıdır
     # (açıq kampaniyada hədəfi olan tələbə) — sıfır sorğu; view-as altında yoxdur.
     from apps.announcements.public import section_visible as announcements_section_visible
+    from apps.digital_signatures.public import centre_section_visible, own_section_visible
     from apps.hr_contracts.public import employee_section_visible, hr_section_visible
     from apps.surveys.public import inbox_section_visible, student_section_visible
 
@@ -341,6 +342,8 @@ def apply_permission_section_gates(
         # «Əmək müqavilələri» (sahib 2026-10-19) — `hr.contracts_*`; data qapısı `apps/hr_contracts/services/access.py`.
         (hr_section_visible(permissions, privileged=privileged), "hr-contracts"),
         (employee_section_visible(user, organization), "my-contracts"),  # «Müqavilələrim» — müqaviləsi olan əməkdaş
+        (own_section_visible(user, organization), "my-esign"),  # «Mənim elektron imzam» — hər heyət üzvü
+        (centre_section_visible(permissions, privileged=privileged), "esign-centre"),  # `esign.*`; data qapısı tag-da
         (can_view_people_students, "people-students"),
         # «Risk altında olan tələbələr» (sahib 2026-12-08) — `student.records_view`; əhatə bölmənin öz qapısında.
         (privileged or has_permission(permissions, "student.records_view"), "at-risk-students"),

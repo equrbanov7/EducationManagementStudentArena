@@ -1,0 +1,13 @@
+{% load i18n %}
+{% trans "Nümunə sənədi imzala" context "esign.cabinet" as esign_t %}{% trans "İmzala" context "esign.cabinet" as esign_s %}
+<div data-esign-dialog="sample" data-start-url="{% url 'digital_signatures:sample_start' %}" data-finish-url="{% url 'digital_signatures:sample_finish' %}">
+    {% include "partials/ems_ui/_form_dialog.html" with form_dialog_id="esignSampleDialog" form_dialog_title=esign_t form_dialog_submit_label=esign_s form_dialog_body_include="digital_signatures/cabinet/_dlg_sample.html" %}
+</div>
+{% trans "İmza parolunu dəyiş" context "esign.cabinet" as esign_t %}{% trans "Parolu dəyiş" context "esign.cabinet" as esign_s %}{% trans "İmzanız və əvvəl imzaladığınız sənədlər olduğu kimi qalır." context "esign.cabinet" as esign_b %}
+<div data-esign-dialog="password" data-start-url="{% url 'digital_signatures:password_start' %}" data-finish-url="{% url 'digital_signatures:password_finish' %}">
+    {% include "partials/ems_ui/_form_dialog.html" with form_dialog_id="esignPasswordDialog" form_dialog_title=esign_t form_dialog_subtitle=esign_b form_dialog_submit_label=esign_s form_dialog_body_include="digital_signatures/cabinet/_dlg_password.html" %}
+</div>
+{% trans "İmzanı dayandır" context "esign.cabinet" as esign_t %}{% trans "İndi dayandır" context "esign.cabinet" as esign_s %}
+<div data-esign-dialog="suspend" data-start-url="{% url 'digital_signatures:suspend' %}">
+    {% include "partials/ems_ui/_form_dialog.html" with form_dialog_id="esignSuspendDialog" form_dialog_title=esign_t form_dialog_subtitle="" form_dialog_submit_label=esign_s form_dialog_submit_tone="danger" form_dialog_body_include="digital_signatures/cabinet/_dlg_suspend.html" %}
+</div>

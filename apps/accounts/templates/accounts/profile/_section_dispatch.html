@@ -254,6 +254,10 @@ uyğunsuzluğu tutur.
                 {% include "accounts/profile/sections/_hr_contracts.html" %}
             {% elif active_section == "my-contracts" and 'my-contracts' in allowed_sections %}
                 {% include "accounts/profile/sections/_my_contracts.html" %}
+            {% elif active_section == "my-esign" and 'my-esign' in allowed_sections %}
+                {% include "accounts/profile/sections/_my_esign.html" %}
+            {% elif active_section == "esign-centre" and 'esign-centre' in allowed_sections %}
+                {% include "accounts/profile/sections/_esign_centre.html" %}
             {% elif active_section == "exam-chance" and 'exam-chance' in allowed_sections %}
                 {% include "accounts/profile/sections/_exam_chance.html" %}
             {% elif active_section == "superadmin-contact-messages" and 'superadmin-contact-messages' in allowed_sections %}

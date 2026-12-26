@@ -1,0 +1,31 @@
+{% load i18n %}
+<div class="ems-tablewrap"><div class="ems-tablescroll">
+<table class="ems-table esign-table">
+    <thead><tr>
+        <th scope="col">{% trans "İşçi" context "esign.centre" %}</th>
+        <th scope="col">{% trans "Müraciət" context "esign.centre" %}</th>
+        <th scope="col">{% trans "Mərhələ" context "esign.centre" %}</th>
+        <th scope="col"><span class="visually-hidden">{% trans "Əməllər" context "esign.centre" %}</span></th>
+    </tr></thead>
+    <tbody>
+    {% for item in ec.rows %}
+        <tr data-esign-row="{{ item.row.pk }}">
+            <td data-label="{% trans 'İşçi' context 'esign.centre' %}"><div><strong>{{ item.row.full_name }}</strong><span class="esign-sub">{{ item.row.position }}</span></div></td>
+            <td data-label="{% trans 'Müraciət' context 'esign.centre' %}">{{ item.row.created_at|date:"d.m.Y H:i" }}</td>
+            <td data-label="{% trans 'Mərhələ' context 'esign.centre' %}"><div>
+                {% if item.checked %}<span class="ems-badge ems-badge--info">{% trans "Vəzifənin təsdiqini gözləyir" context "esign.centre" %}</span>
+                <span class="esign-sub">{% trans "Şəxsiyyəti yoxlayıb:" context "esign.centre" %} {{ item.row.id_checked_by_name }}, {{ item.row.id_checked_at|date:"d.m.Y H:i" }}</span>
+                {% else %}<span class="ems-badge ems-badge--warning">{% trans "Şəxsiyyətin yoxlanmasını gözləyir" context "esign.centre" %}</span>{% endif %}
+                {% if item.own %}<span class="esign-sub">{% trans "Bu sizin öz müraciətinizdir, onu başqaları təsdiqləməlidir." context "esign.centre" %}</span>
+                {% elif item.same_person %}<span class="esign-sub">{% trans "Şəxsiyyəti siz yoxlamısınız, vəzifəni başqa əməkdaş təsdiqləməlidir." context "esign.centre" %}</span>{% endif %}
+            </div></td>
+            <td><div class="esign-actions esign-actions--end">
+                {% if item.can_check %}<button type="button" class="ems-btn ems-btn--primary ems-btn--sm" data-esign-open="esignCheckDialog" data-who="{{ item.row.full_name }}" data-url="{% url 'digital_signatures:request_check' item.row.pk %}">{% trans "Şəxsiyyəti yoxladım" context "esign.centre" %}</button>{% endif %}
+                {% if item.can_approve %}<button type="button" class="ems-btn ems-btn--primary ems-btn--sm" data-esign-open="esignApproveDialog" data-who="{{ item.row.full_name }} — {{ item.row.position }}" data-url="{% url 'digital_signatures:request_approve' item.row.pk %}">{% trans "Vəzifəni təsdiqlə və imzanı ver" context "esign.centre" %}</button>{% endif %}
+                {% if item.can_refuse %}<button type="button" class="ems-btn ems-btn--sm" data-esign-open="esignRefuseDialog" data-who="{{ item.row.full_name }}" data-url="{% url 'digital_signatures:request_refuse' item.row.pk %}">{% trans "İmtina et" context "esign.centre" %}</button>{% endif %}
+            </div></td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div></div>

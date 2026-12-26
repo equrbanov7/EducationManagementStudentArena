@@ -1,0 +1,4 @@
+{% load i18n %}
+<p>{% trans "Hüquqi qüvvəsi olmayan nümunə sənəd imzalanacaq. İmzanın işlədiyini belə yoxlaya bilərsiniz." context "esign.cabinet" %}</p>
+{% include "digital_signatures/cabinet/_signature_password.html" with prefix="esignSample" %}
+{% include "digital_signatures/cabinet/_identity.html" with prefix="esignSample" %}

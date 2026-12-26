@@ -1,0 +1,15 @@
+{% load i18n nav_icons %}
+{% comment %}2026-12-27: hər heyət üzvü. Tam səhifə keçidi: açar və parol olan ekran təzə yüklənir, Clarity söndürülür.{% endcomment %}
+{% if 'my-esign' in allowed_sections %}
+<li class="sidebar-menu-item">
+    <a href="{{ profile_base_url }}?section=my-esign"
+       data-section="my-esign"
+       data-force-navigation="true"
+       data-title="{% trans 'Mənim elektron imzam' context 'profile.sidebar' %}"
+       data-source-url="{{ profile_base_url }}"
+       class="sidebar-menu-link js-profile-section-link {% if active_section == 'my-esign' %}active{% endif %}">
+        {% nav_icon "signature" "sidebar-menu-icon" %}
+        <span class="sidebar-menu-text">{% trans "Mənim elektron imzam" context "profile.sidebar" %}</span>
+    </a>
+</li>
+{% endif %}

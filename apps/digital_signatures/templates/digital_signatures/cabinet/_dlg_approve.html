@@ -1,0 +1,8 @@
+{% load i18n %}
+<p class="esign-who" data-esign-who></p>
+<div class="ems-field">
+    <label class="ems-field__label" for="esignApproveCode">{% trans "İşçinin ekranındakı müqayisə kodu" context "esign.centre" %}</label>
+    <input class="ems-input esign-codeinput" type="text" id="esignApproveCode" data-esign-field="compare_code" autocomplete="off" spellcheck="false" maxlength="24">
+    <p class="ems-field__hint">{% trans "Kodu işçinin öz ekranından oxuyub yazın. Telefonla və ya mesajla deyilən kodu qəbul etməyin." context "esign.centre" %}</p>
+</div>
+<label class="esign-check"><input type="checkbox" data-esign-confirm> <span>{% trans "İşçinin bu vəzifədə olduğunu təsdiqləyirəm." context "esign.centre" %}</span></label>

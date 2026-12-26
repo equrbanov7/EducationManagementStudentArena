@@ -1,0 +1,66 @@
+{% load i18n static esign_tags %}
+{% comment %}«Mənim elektron imzam» — `services/cabinet.own_panel`. İmza parolu brauzerdən çıxmır: `personal_sign.js` açarı
+burada yaradır və şifrləyir, `my_esign.js` yalnız formaları idarə edir (JSON POST, `/elektron-imza/kabinet/…`).{% endcomment %}
+{% my_esign_panel as es %}
+<link rel="stylesheet" href="{% static 'digital_signatures/css/esign.css' %}?v=20261227-1">
+{% if not es.has_access %}
+    {% trans "Şəxsi elektron imza yalnız universitetin işçiləri üçündür." context "esign.cabinet" as esign_denied %}
+    {% include "partials/ems_ui/_empty.html" with state_kind="error" state_icon="fa-lock" state_title=esign_denied %}
+{% else %}
+<div class="esign" data-esign-root data-clarity-mask="True"
+     data-reload-url="{{ request.path }}?section=my-esign"
+     data-own-words="{{ es.own_words }}"
+     data-msg-generic="{% trans 'Əməliyyat alınmadı. Səhifəni yeniləyib təkrar cəhd edin.' context 'esign.cabinet' %}"
+     data-msg-busy="{% trans 'Gözləyin…' context 'esign.cabinet' %}"
+     data-msg-short="{% trans 'İmza parolu ən azı 12 simvol olmalıdır.' context 'esign.cabinet' %}"
+     data-msg-simple="{% trans 'Bu parol çox sadədir. Ardıcıl və təkrar simvollar, öz adınız və tanış sözlər olmasın; bir neçə əlaqəsiz söz yazın.' context 'esign.cabinet' %}"
+     data-msg-repeat="{% trans 'İki dəfə yazdığınız parol eyni deyil.' context 'esign.cabinet' %}"
+     data-msg-same="{% trans 'İmza parolu hesab parolunuzdan fərqli olmalıdır.' context 'esign.cabinet' %}"
+     data-msg-wrong="{% trans 'İmza parolu yanlışdır.' context 'esign.cabinet' %}"
+     data-msg-required="{% trans 'Bütün sahələri doldurun.' context 'esign.cabinet' %}"
+     data-msg-unsupported="{% trans 'Bu brauzer elektron imzanı dəstəkləmir. Brauzeri yeniləyin və ya başqasını açın.' context 'esign.cabinet' %}"
+     data-msg-changed="{% trans 'İmza parolu dəyişdirildi.' context 'esign.cabinet' %}"
+     data-msg-cause="{% trans 'Səbəbi seçin.' context 'esign.cabinet' %}">
+    {% trans "Sənədləri öz adınızdan imzalamaq üçün. Bu, universitetin daxili elektron imzasıdır və universitetin öz qaydaları ilə qüvvədədir." context "esign.cabinet" as esign_sub %}
+    {% include "partials/ems_ui/_content_header.html" with header_subtitle=esign_sub %}
+
+    {% if es.read_only %}
+        <p class="ems-msg ems-msg--info">{% trans "Baxış rejimi: başqasının imzası ilə heç nə etmək olmaz." context "esign.cabinet" %}</p>
+    {% endif %}
+    {% if not es.centre_ready %}
+        <p class="ems-msg ems-msg--warning">{% trans "Universitetin elektron imza mərkəzi hələ qurulmayıb. Müraciət etmək mümkün deyil." context "esign.cabinet" %}</p>
+    {% endif %}
+
+    {% if es.certificate %}{% include "digital_signatures/cabinet/_my_certificate.html" with cert=es.certificate %}{% endif %}
+    {% if es.open_request %}{% include "digital_signatures/cabinet/_my_request.html" with req=es.open_request %}{% endif %}
+    {% if es.refused and not es.open_request %}
+        <div class="ems-msg ems-msg--error">
+            <div>
+                <strong>{% trans "Müraciətinizə imtina edilib" context "esign.cabinet" %}</strong>
+                <span class="esign-sub">{{ es.refused.refused_by_name }}, {{ es.refused.refused_at|date:"d.m.Y H:i" }}</span>
+                <span class="esign-sub">{{ es.refused.refuse_reason }}</span>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if es.may_enrol and not es.read_only %}
+        {% if es.has_device %}
+            {% include "digital_signatures/cabinet/_my_enrol.html" %}
+        {% else %}
+            <section class="ems-card">
+                <div class="ems-card__body esign-stack">
+                    <h2 class="ems-card__title">{% trans "Əvvəlcə Authenticator tətbiqini qoşun" context "esign.cabinet" %}</h2>
+                    <p>{% trans "Elektron imza üçün hesabınıza telefondakı Authenticator tətbiqi qoşulmalıdır. Qoşandan sonra bu səhifəyə qayıdın." context "esign.cabinet" %}</p>
+                    <div><a class="ems-btn ems-btn--primary" href="{% url 'accounts:totp_enroll' %}">{% trans "Authenticator tətbiqini qoş" context "esign.cabinet" %}</a></div>
+                </div>
+            </section>
+        {% endif %}
+    {% endif %}
+
+    {% if es.certificate %}{% include "digital_signatures/cabinet/_my_signatures.html" %}{% endif %}
+    {% if es.usable and not es.read_only %}{% include "digital_signatures/cabinet/_my_dialogs.html" %}{% endif %}
+</div>
+<script src="{% static 'digital_signatures/js/personal_sign.js' %}?v=20261227-1"></script>
+<script src="{% static 'digital_signatures/js/esign_common.js' %}?v=20261227-1"></script>
+<script src="{% static 'digital_signatures/js/my_esign.js' %}?v=20261227-1"></script>
+{% endif %}

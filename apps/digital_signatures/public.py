@@ -25,7 +25,7 @@ istifadəçi mətnində əksini yazmayın.
    giriş kimi məhz o verilməlidir; faylı yenidən yaratmaq əvvəlki imzaları itirir.
 
 Rədd ``PersonalSignatureError`` ilə gəlir: ``str(exc)`` — istifadəçi mətni, ``exc.code`` — sabit açar.
-``can_person_sign(user, organization)`` — düyməni göstərmək üçün; ``register_identity_checks`` — accounts üçündür.
+``own_section_visible`` / ``centre_section_visible`` — kabinet menyusu; ``can_person_sign(user, organization)`` — düyməni göstərmək üçün; ``register_identity_checks`` — accounts üçündür.
 
 Asılılıq istiqaməti: verification → digital_signatures → organizations (əksinə YOX).
 """
@@ -42,6 +42,7 @@ from .services.personal_signing import (
     prepare_person_signature,
 )
 from .services.sealing import has_active_seal, has_certificate_centre, seal_pdf
+from .services.sections import centre_section_visible, own_section_visible
 
 __all__ = [
     "CompletedSignature",
@@ -57,11 +58,13 @@ __all__ = [
     "SigningProof",
     "Verdict",
     "can_person_sign",
+    "centre_section_visible",
     "complete_person_signature",
     "confirm_identity",
     "has_active_seal",
     "has_certificate_centre",
     "inspect_pdf",
+    "own_section_visible",
     "prepare_person_signature",
     "register_identity_checks",
     "seal_pdf",

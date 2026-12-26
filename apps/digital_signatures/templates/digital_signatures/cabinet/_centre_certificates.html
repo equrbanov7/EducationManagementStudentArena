@@ -1,0 +1,31 @@
+{% load i18n %}
+<div class="ems-tablewrap"><div class="ems-tablescroll">
+<table class="ems-table esign-table">
+    <thead><tr>
+        <th scope="col">{% trans "İşçi" context "esign.centre" %}</th>
+        <th scope="col">{% trans "Vəziyyət" context "esign.centre" %}</th>
+        <th scope="col">{% trans "Müddət" context "esign.centre" %}</th>
+        <th scope="col">{% trans "Təsdiqləyənlər" context "esign.centre" %}</th>
+        <th scope="col"><span class="visually-hidden">{% trans "Əməllər" context "esign.centre" %}</span></th>
+    </tr></thead>
+    <tbody>
+    {% for item in ec.rows %}
+        <tr data-esign-row="{{ item.row.pk }}">
+            <td data-label="{% trans 'İşçi' context 'esign.centre' %}"><div><strong>{% if item.row.enrolment %}{{ item.row.enrolment.full_name }}{% else %}{{ item.row.subject }}{% endif %}</strong>
+                {% if item.row.enrolment %}<span class="esign-sub">{{ item.row.enrolment.position }}</span>{% endif %}<span class="esign-sub esign-code">{{ item.row.serial }}</span></div></td>
+            <td data-label="{% trans 'Vəziyyət' context 'esign.centre' %}"><div><span class="ems-badge ems-badge--{{ item.tone }}">{{ item.label }}</span>
+                {% if item.cause %}<span class="esign-sub">{{ item.cause }}</span>{% endif %}
+                {% if item.row.suspended_at and not item.row.revoked_at %}<span class="esign-sub">{% trans "Şəxs özü dayandırıb:" context "esign.centre" %} {{ item.row.suspended_at|date:"d.m.Y H:i" }}</span>
+                {% if item.row.suspected_from %}<span class="esign-sub">{% trans "Özü bu tarixdən şübhələnir:" context "esign.centre" %} {{ item.row.suspected_from|date:"d.m.Y" }}</span>{% endif %}{% endif %}
+                {% if item.row.revoked_at %}<span class="esign-sub">{{ item.row.revoked_at|date:"d.m.Y H:i" }}{% if item.row.revoked_by %}, {{ item.row.revoked_by.get_full_name|default:item.row.revoked_by.username }}{% endif %}</span>
+                <span class="esign-sub">{{ item.row.revoke_reason }}</span>
+                {% if item.row.revocation_type == "compromise" %}<span class="esign-sub">{% if item.row.compromised_from %}{% trans "Bu tarixdən sonrakı imzaları etibarsızdır:" context "esign.centre" %} {{ item.row.compromised_from|date:"d.m.Y" }}{% else %}{% trans "Bütün imzaları etibarsızdır." context "esign.centre" %}{% endif %}</span>{% endif %}{% endif %}
+            </div></td>
+            <td data-label="{% trans 'Müddət' context 'esign.centre' %}">{{ item.row.not_before|date:"d.m.Y" }} – {{ item.row.not_after|date:"d.m.Y" }}</td>
+            <td data-label="{% trans 'Təsdiqləyənlər' context 'esign.centre' %}"><div>{{ item.checked_by|default:"—" }}<span class="esign-sub">{{ item.approved_by }}</span></div></td>
+            <td>{% if ec.can_revoke and not item.row.revoked_at %}<div class="esign-actions esign-actions--end"><button type="button" class="ems-btn ems-btn--danger ems-btn--sm" data-esign-open="esignRevokeDialog" data-who="{% if item.row.enrolment %}{{ item.row.enrolment.full_name }}{% else %}{{ item.row.subject }}{% endif %}" data-cause="{{ item.row.suspension_cause }}" data-date="{{ item.row.suspected_from|date:'Y-m-d' }}" data-url="{% url 'digital_signatures:certificate_revoke' item.row.pk %}">{% trans "Ləğv et" context "esign.centre" %}</button></div>{% endif %}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div></div>

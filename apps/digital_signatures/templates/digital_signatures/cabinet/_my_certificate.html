@@ -1,0 +1,41 @@
+{% load i18n %}
+<section class="ems-card" data-esign-certificate="{{ cert.state }}">
+    <div class="ems-card__head">
+        <h2 class="ems-card__title">{% trans "İmzamın vəziyyəti" context "esign.cabinet" %}</h2>
+        <span class="ems-badge ems-badge--{{ cert.tone }}">{{ cert.label }}</span>
+    </div>
+    <div class="ems-card__body esign-stack">
+        <dl class="esign-facts">
+            <div><dt>{% trans "Verilib" context "esign.cabinet" %}</dt><dd>{{ cert.row.not_before|date:"d.m.Y" }}</dd></div>
+            <div><dt>{% trans "Bitir" context "esign.cabinet" %}</dt><dd>{{ cert.row.not_after|date:"d.m.Y" }}</dd></div>
+            <div><dt>{% trans "Şəxsiyyəti yoxlayan" context "esign.cabinet" %}</dt><dd>{{ cert.checked_by|default:"—" }}</dd></div>
+            <div><dt>{% trans "Vəzifəni təsdiqləyən" context "esign.cabinet" %}</dt><dd>{{ cert.approved_by|default:"—" }}</dd></div>
+            <div class="esign-facts__wide"><dt>{% trans "Sertifikatın nömrəsi" context "esign.cabinet" %}</dt><dd class="esign-code">{{ cert.row.serial }}</dd></div>
+        </dl>
+        {% if cert.state == "expiring" %}
+            <p class="ems-msg ems-msg--warning">{% blocktrans with days=cert.days_left context "esign.cabinet" %}İmzanızın müddəti {{ days }} gündən sonra bitir. Aşağıda yenisi üçün müraciət edə bilərsiniz; köhnəsi yenisi veriləndək işləyir.{% endblocktrans %}</p>
+        {% elif cert.state == "suspended" %}
+            <p class="ems-msg ems-msg--warning">{% trans "İmzanı siz dayandırmısınız, onunla artıq imzalamaq olmaz. Əvvəlki imzalarınız barədə qərarı elektron imza mərkəzi verir." context "esign.cabinet" %}{% if cert.cause %} {% trans "Səbəb:" context "esign.cabinet" %} {{ cert.cause }}.{% endif %}</p>
+        {% elif cert.state == "revoked" %}
+            <p class="ems-msg ems-msg--error">{% trans "Bu imza ləğv edilib, onunla artıq imzalamaq olmaz." context "esign.cabinet" %}{% if cert.cause %} {% trans "Səbəb:" context "esign.cabinet" %} {{ cert.cause }}.{% endif %}</p>
+        {% elif cert.state == "expired" %}
+            <p class="ems-msg ems-msg--warning">{% trans "İmzanın müddəti bitib. Əvvəl imzaladığınız sənədlər qüvvədə qalır." context "esign.cabinet" %}</p>
+        {% endif %}
+        {% if es.usable and not es.read_only %}
+        <div class="esign-actions">
+            <button type="button" class="ems-btn ems-btn--primary" data-ems-overlay-open="esignSampleDialog">{% trans "Nümunə sənədi imzala" context "esign.cabinet" %}</button>
+            <button type="button" class="ems-btn" data-ems-overlay-open="esignPasswordDialog">{% trans "İmza parolunu dəyiş" context "esign.cabinet" %}</button>
+            <button type="button" class="ems-btn" data-esign-suspend="password_lost">{% trans "Parolumu unutdum" context "esign.cabinet" %}</button>
+            <button type="button" class="ems-btn ems-btn--danger" data-esign-suspend="misuse">{% trans "Başqası istifadə edə bilər" context "esign.cabinet" %}</button>
+        </div>
+        <div class="ems-msg ems-msg--success esign-result" data-esign-sample-result role="status" tabindex="-1" hidden>
+            <div class="esign-stack">
+                <strong>{% trans "Sənəd imzalandı və yoxlamadan keçdi: imza etibarlıdır." context "esign.cabinet" %}</strong>
+                <span>{% trans "İmzalayan:" context "esign.cabinet" %} <b data-esign-result="signer"></b>, <span data-esign-result="signed_at"></span></span>
+                <span class="esign-code" data-esign-result="serial"></span>
+                <div><a class="ems-btn ems-btn--sm" data-esign-result-file download="numune-imzali.pdf">{% trans "İmzalanmış faylı yüklə" context "esign.cabinet" %}</a></div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>

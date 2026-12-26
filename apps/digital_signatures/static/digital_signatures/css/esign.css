@@ -1,0 +1,86 @@
+/* «Mənim elektron imzam» və «Elektron imza mərkəzi». Komponentlər `ems_ui` qatındandır, burada yalnız düzüm. */
+
+.esign,
+.esign-stack,
+.esign-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ems-sp-6, 16px);
+    min-width: 0;
+}
+
+.esign p { margin: 0; }
+.esign [hidden] { display: none; }
+.esign-form { max-width: 520px; }
+.esign-form__title { margin: 0; font-size: var(--ems-fs-lg, 16px); font-weight: 600; }
+.esign-form__title:focus { outline: none; }
+.esign .ems-dialog__body { display: flex; flex-direction: column; gap: var(--ems-sp-6, 16px); }
+
+.esign-sub {
+    display: block;
+    font-size: var(--ems-fs-sm, 13px);
+    line-height: 1.45;
+    color: var(--ems-text-muted, #64748b);
+    overflow-wrap: anywhere;
+}
+
+.esign-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--ems-fs-sm, 13px); overflow-wrap: anywhere; }
+
+.esign-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 24px; margin: 0; }
+.esign-facts__wide { grid-column: 1 / -1; }
+.esign-facts dt { font-size: var(--ems-fs-sm, 13px); font-weight: 400; color: var(--ems-text-muted, #64748b); }
+.esign-facts dd { margin: 2px 0 0; }
+
+.esign-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.esign-actions--end { justify-content: flex-end; }
+
+.esign-compare {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--ems-border, #e2e8f0);
+    border-radius: var(--ems-r-lg, 10px);
+}
+
+.esign-compare__label { font-size: var(--ems-fs-sm, 13px); color: var(--ems-text-muted, #64748b); }
+
+.esign-compare__code {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: clamp(20px, 6vw, 30px);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.esign-otp { max-width: 160px; font-variant-numeric: tabular-nums; }
+.esign-codeinput { font-family: ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; }
+.esign-result:focus { outline: none; }
+.esign-who { font-weight: 600; overflow-wrap: anywhere; }
+
+.esign-search { display: flex; gap: 8px; max-width: 460px; }
+.esign-search .ems-input { flex: 1 1 auto; min-width: 0; }
+
+.esign-check { display: flex; align-items: flex-start; gap: 10px; min-height: 28px; cursor: pointer; }
+.esign-check input { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+
+.esign-causes { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.esign-causes legend { float: none; margin: 0 0 6px; font-size: var(--ems-fs-md, 14px); font-weight: 600; }
+
+@media (max-width: 720px) {
+    .esign-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .esign-table,
+    .esign-table tbody,
+    .esign-table tr,
+    .esign-table td { display: block; width: 100%; min-width: 0; }
+    .esign-table tbody tr { padding: 10px 0; }
+    .esign-table td { padding: 5px 14px; border: 0; white-space: normal; }
+    .esign-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: var(--ems-fs-xs, 12px);
+        color: var(--ems-text-muted, #64748b);
+    }
+    .esign-actions--end { justify-content: flex-start; }
+    .esign-form { max-width: none; }
+}

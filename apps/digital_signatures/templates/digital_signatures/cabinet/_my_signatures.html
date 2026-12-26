@@ -1,0 +1,29 @@
+{% load i18n %}
+<section class="ems-card">
+    <div class="ems-card__head"><h2 class="ems-card__title">{% trans "İmzaladıqlarım" context "esign.cabinet" %}</h2></div>
+    <div class="ems-card__body">
+        {% if es.signatures %}
+        <div class="ems-tablewrap"><div class="ems-tablescroll">
+            <table class="ems-table esign-table">
+                <thead><tr>
+                    <th scope="col">{% trans "Vaxt" context "esign.cabinet" %}</th>
+                    <th scope="col">{% trans "Qeyd" context "esign.cabinet" %}</th>
+                    <th scope="col">{% trans "Sertifikat" context "esign.cabinet" %}</th>
+                </tr></thead>
+                <tbody>
+                {% for item in es.signatures %}
+                    <tr>
+                        <td data-label="{% trans 'Vaxt' context 'esign.cabinet' %}">{{ item.row.signed_at|date:"d.m.Y H:i" }}</td>
+                        <td data-label="{% trans 'Qeyd' context 'esign.cabinet' %}">{% if item.is_sample %}{% trans "Nümunə sənəd" context "esign.cabinet" %}{% else %}{{ item.row.reason|default:"—" }}{% endif %}</td>
+                        <td data-label="{% trans 'Sertifikat' context 'esign.cabinet' %}" class="esign-code">{{ item.serial }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div></div>
+        <p class="esign-sub">{% blocktrans with n=es.signature_limit context "esign.cabinet" %}Son {{ n }} imza göstərilir.{% endblocktrans %}</p>
+        {% else %}
+        <p class="esign-sub">{% trans "Hələ heç nə imzalamamısınız." context "esign.cabinet" %}</p>
+        {% endif %}
+    </div>
+</section>

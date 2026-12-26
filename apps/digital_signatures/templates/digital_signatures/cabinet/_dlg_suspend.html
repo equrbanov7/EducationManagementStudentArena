@@ -1,0 +1,7 @@
+{% load i18n %}
+<p class="ems-msg ems-msg--warning">{% trans "İmzanız dərhal dayandırılacaq və geri qaytarılmayacaq. Yeni imza üçün təzədən müraciət etməlisiniz." context "esign.cabinet" %}</p>
+<div class="ems-field" data-esign-misuse hidden>
+    <label class="ems-field__label" for="esignSuspectedFrom">{% trans "Nə vaxtdan şübhələnirsiniz?" context "esign.cabinet" %} <span class="ems-field__opt">{% trans "(istəyə bağlı)" context "esign.cabinet" %}</span></label>
+    <input class="ems-input ems-input--date" type="date" id="esignSuspectedFrom" data-esign-field="suspected_from" max="{{ es.today|date:'Y-m-d' }}">
+    <p class="ems-field__hint">{% trans "Mərkəz bu tarixə baxıb qərar verir. Dəqiq bilmirsinizsə, boş saxlayın." context "esign.cabinet" %}</p>
+</div>

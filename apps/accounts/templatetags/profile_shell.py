@@ -106,6 +106,7 @@ COMPACT_SIDEBAR_TREES = {
             "announcements",
             "profile-info",
             "my-contracts",  # «Müqavilələrim» (2026-10-19) — əmək müqaviləsi olan müəllim
+            "my-esign",  # «Mənim elektron imzam» (2026-12-27)
             "statistics",
         }
     ),
