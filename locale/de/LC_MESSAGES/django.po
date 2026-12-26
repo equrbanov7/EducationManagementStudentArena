@@ -144729,3 +144729,27 @@ msgstr "Bitten Sie die Universität um ein neues Exemplar des Dokuments."
 msgctxt "verification.public"
 msgid "Universitetin elektron möhürü həqiqidir"
 msgstr "Das elektronische Siegel der Universität ist echt"
+
+msgctxt "digital_signatures.reminder"
+msgid "Universitetin elektron möhürünün müddəti bitib"
+msgstr "Das elektronische Siegel der Universität ist abgelaufen"
+
+msgctxt "digital_signatures.reminder"
+msgid "Universitetin elektron möhürünün müddəti bitir"
+msgstr "Das elektronische Siegel der Universität läuft bald ab"
+
+msgctxt "digital_signatures.reminder"
+msgid "Möhür {date} tarixində bitib. Yeni sənədlərə elektron möhür vurulmur."
+msgstr "Das Siegel ist am {date} abgelaufen. Neue Dokumente werden nicht gesiegelt."
+
+msgctxt "digital_signatures.reminder"
+msgid "Möhür {date} tarixinədək etibarlıdır ({days} gün qalıb)."
+msgstr "Das Siegel ist bis {date} gültig (verbleibende Tage: {days})."
+
+msgctxt "digital_signatures.reminder"
+msgid "İmza mərkəzinin öz müddəti də bitir: yeniləmək üçün seyfdəki kök açar lazımdır."
+msgstr "Auch die Signaturstelle läuft ab: Zur Erneuerung wird der Stammschlüssel aus dem Tresor benötigt."
+
+msgctxt "digital_signatures.reminder"
+msgid "RİM rəhbəri möhürü serverdə yeniləməlidir."
+msgstr "Die Leitung des Digitalzentrums muss das Siegel auf dem Server erneuern."

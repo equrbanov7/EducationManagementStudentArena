@@ -143058,3 +143058,27 @@ msgstr "Запросите в университете новый экземпл
 msgctxt "verification.public"
 msgid "Universitetin elektron möhürü həqiqidir"
 msgstr "Электронная печать университета подлинная"
+
+msgctxt "digital_signatures.reminder"
+msgid "Universitetin elektron möhürünün müddəti bitib"
+msgstr "Срок действия электронной печати университета истёк"
+
+msgctxt "digital_signatures.reminder"
+msgid "Universitetin elektron möhürünün müddəti bitir"
+msgstr "Срок действия электронной печати университета истекает"
+
+msgctxt "digital_signatures.reminder"
+msgid "Möhür {date} tarixində bitib. Yeni sənədlərə elektron möhür vurulmur."
+msgstr "Срок действия печати истёк {date}. Новые документы не заверяются печатью."
+
+msgctxt "digital_signatures.reminder"
+msgid "Möhür {date} tarixinədək etibarlıdır ({days} gün qalıb)."
+msgstr "Печать действительна до {date} (осталось дней: {days})."
+
+msgctxt "digital_signatures.reminder"
+msgid "İmza mərkəzinin öz müddəti də bitir: yeniləmək üçün seyfdəki kök açar lazımdır."
+msgstr "Срок действия самого центра подписи тоже истекает: для продления нужен корневой ключ из сейфа."
+
+msgctxt "digital_signatures.reminder"
+msgid "RİM rəhbəri möhürü serverdə yeniləməlidir."
+msgstr "Руководитель цифрового центра должен обновить печать на сервере."

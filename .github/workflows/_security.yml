@@ -161,6 +161,11 @@ jobs:
           connection.close()
           PY
           echo "::group::🔐 Django Deployment Check"
+          # esd.E001 / digital_signatures.E001 (2026-12-26): master açarsız deploy yoxlaması keçmir. Dəyər hər işdə
+          # yerində yaranır və heç yerdə saxlanılmır — repoda açara oxşar sətir olmasın (gitleaks).
+          ESD_FILE_KEYS="ci:$(openssl rand -base64 32)"
+          ESD_CA_KEYS="ci:$(openssl rand -base64 32)"
+          export ESD_FILE_KEYS ESD_CA_KEYS ESD_FILE_ACTIVE_KEY_ID=ci ESD_CA_ACTIVE_KEY_ID=ci
           python manage.py check --deploy --fail-level WARNING || {
             echo "::error::❌ Django deployment check found configuration issues. Fix them before merging."
             exit 1

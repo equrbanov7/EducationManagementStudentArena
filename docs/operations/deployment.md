@@ -67,27 +67,27 @@ services run inside Docker containers.
 
 ### Host sizing (infra audit 2026-09-14, P3-10)
 
-Compose `deploy.resources.limits.memory` defaults add up to **≈ 33.5 GB for one
+Compose `deploy.resources.limits.memory` defaults add up to **≈ 36 GB for one
 replica of everything**; with the deploy script defaults `APP_REPLICAS=8`
-(2 GB each) and `CELERY_REPLICAS=2` (1 GB each) the ceiling is **≈ 48.5 GB**.
+(4 GB each) and `CELERY_REPLICAS=2` (1 GB each) the ceiling is **≈ 65 GB**.
 Limits are ceilings, not reservations, but the host must be able to honour the
 steady-state sum of the big ones or the kernel OOM-kills the wrong container.
 
 | Service (env knob) | Default limit | Note |
 |---|---|---|
 | `postgres` (`POSTGRES_MEM_LIMIT`) | 16 GB | `shared_buffers` 2 GB + `effective_cache_size` 6 GB defaults assume ≥ 8 GB really available |
-| `app` × `APP_REPLICAS` (`APP_MEM_LIMIT`) | 2 GB × 8 | Daphne; one OS thread **per in-flight request** (`ASGI_THREADS` does NOT cap sync views), ~1 core of Python per replica (GIL). Concurrency per replica is capped by `MAX_INFLIGHT_REQUESTS` (default 32 → 503 + `Retry-After`); keep `MAX_INFLIGHT_REQUESTS × APP_REPLICAS ≲ PGBOUNCER_DEFAULT_POOL_SIZE + RESERVE` — see §5.4 and `docs/performance/OPTIMIZATION_5000_USERS.md` §4.1 |
+| `app` × `APP_REPLICAS` (`APP_MEM_LIMIT`) | 4 GB × 8 | 2 GB for the process + up to 2 GB for the upload tmpfs (`APP_UPLOAD_TMPFS_SIZE`, RAM used only while an upload is in flight; one upload takes 3 × its size, measured 2026-12-27; when full, that request gets 500 and the container keeps running). `APP_UPLOAD_TMPDIR=/tmp` returns to disk buffering. Daphne; one OS thread **per in-flight request** (`ASGI_THREADS` does NOT cap sync views), ~1 core of Python per replica (GIL). Concurrency per replica is capped by `MAX_INFLIGHT_REQUESTS` (default 32 → 503 + `Retry-After`); keep `MAX_INFLIGHT_REQUESTS × APP_REPLICAS ≲ PGBOUNCER_DEFAULT_POOL_SIZE + RESERVE` — see §5.4 and `docs/performance/OPTIMIZATION_5000_USERS.md` §4.1 |
 | `piston` (`PISTON_MEM_LIMIT`) | 4 GB | code-runner sandbox; drop to 1 GB if lab tasks are off |
 | `redis` (`REDIS_MEM_LIMIT`) | 4 GB | must stay above `REDIS_MAXMEMORY` (default 3 GB) |
 | `celery_worker_heavy` / `celery_worker` × `CELERY_REPLICAS` | 2 GB / 1 GB × 2 | exports, imports, AI |
 | observability (prometheus, loki, grafana, cadvisor, exporters, alertmanager, promtail) | ≈ 2 GB | |
-| nginx, pgbouncer, backup, beat, arp-agent | ≈ 1.6 GB | |
+| nginx, pgbouncer, backup, beat, arp-agent | ≈ 2.1 GB | nginx includes a 512 MB tmpfs for `/sened-dovriyyesi/` request bodies |
 
 Rule of thumb for a **32 GB** host: `POSTGRES_MEM_LIMIT=10G`,
 `POSTGRES_SHARED_BUFFERS=2GB`, `POSTGRES_EFFECTIVE_CACHE_SIZE=5GB`,
-`APP_REPLICAS=4`, `PISTON_MEM_LIMIT=1G`, `REDIS_MAXMEMORY=2gb`,
-`REDIS_MEM_LIMIT=2560M` → ≈ 26 GB ceiling. For a **64 GB** host the defaults are
-fine. Check the running picture with `docker stats --no-stream` after the first
+`APP_REPLICAS=4`, `APP_UPLOAD_TMPDIR=/tmp`, `APP_MEM_LIMIT=2048M`,
+`PISTON_MEM_LIMIT=1G`, `REDIS_MAXMEMORY=2gb`, `REDIS_MEM_LIMIT=2560M` → ≈ 26 GB
+ceiling. A **64 GB** host is at the edge with the defaults: use `APP_REPLICAS=6`. Check the running picture with `docker stats --no-stream` after the first
 exam session and tighten from there.
 
 ---
@@ -943,6 +943,9 @@ and swap names while the writers are stopped — full commands in §12
       Actions secrets, not hardcoded in workflow files.
 - [ ] Gitleaks is enabled in CI to catch future accidental secret commits.
 - [ ] Sentry DSN (if used) is treated as a secret and injected at runtime only.
+- [ ] `ESD_FILE_KEYS` / `ESD_CA_KEYS` are in the server `.env` **before** the ESD code is merged (otherwise
+      `check --deploy` stops every deploy), were never passed through `env-update.yml`, and have a copy kept apart
+      from the backups — see [ESD_IMZA_MERKEZI.md](ESD_IMZA_MERKEZI.md).
 
 ---
 

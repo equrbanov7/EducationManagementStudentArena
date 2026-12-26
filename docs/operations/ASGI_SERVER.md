@@ -62,7 +62,7 @@ Today: `8 × 1 × 24 = 192` against `150 + 50 = 200` (`max_db_connections 230 �
     APP_REPLICAS=4
     MAX_INFLIGHT_REQUESTS=24          # 4 × 2 × 24 = 192 (unchanged)
     MAX_INFLIGHT_LOGIN_REQUESTS=4     # 8 processes × 4 = 32 (unchanged)
-    APP_MEM_LIMIT=3072M               # two Django workers per container
+    APP_MEM_LIMIT=5120M               # two Django workers per container
 
 **B2 — more processes for CPU (only if B1 is healthy and the box has CPU headroom):**
 
@@ -72,7 +72,7 @@ Today: `8 × 1 × 24 = 192` against `150 + 50 = 200` (`max_db_connections 230 �
     MAX_INFLIGHT_REQUESTS=12          # 8 × 2 × 12 = 192
     MAX_INFLIGHT_LOGIN_REQUESTS=2     # 16 × 2 = 32
     REQUEST_QUEUE_GLOBAL_UNSAFE_LIMIT=4
-    APP_MEM_LIMIT=3072M
+    APP_MEM_LIMIT=5120M
 
 **Rollback:** remove `ASGI_SERVER`/`ASGI_WORKERS` (or set `daphne`/`1`) and restore the previous
 `APP_REPLICAS`, `MAX_INFLIGHT_*`, `APP_MEM_LIMIT`; redeploy.
