@@ -144292,3 +144292,223 @@ msgstr "The personal electronic signature in the file has been revoked"
 msgctxt "verification.public"
 msgid "Şəxsi imzanın tarixi onun qüvvədə olduğu müddətə uyğun gəlmir"
 msgstr "The date of the personal signature is outside its validity period"
+
+msgctxt "esd.check"
+msgid "Bu universitetin imzası deyil"
+msgstr "Not a signature of this university"
+
+msgctxt "esd.check"
+msgid "Etibarlıdır"
+msgstr "Valid"
+
+msgctxt "esd.check"
+msgid "Fayl oxunmur"
+msgstr "The file cannot be read"
+
+msgctxt "esd.check"
+msgid "Faylda imza yoxdur"
+msgstr "The file has no signature"
+
+msgctxt "esd.check"
+msgid "İmza ləğv edilib"
+msgstr "The signature has been revoked"
+
+msgctxt "esd.check"
+msgid "İmza müddətindən kənarda atılıb"
+msgstr "Signed outside the validity period"
+
+msgctxt "esd.check"
+msgid "İmzadan sonra dəyişdirilib"
+msgstr "Changed after signing"
+
+msgctxt "esd.copy"
+msgid "Universitetin möhürü"
+msgstr "University seal"
+
+msgctxt "esd.copy"
+msgid "Şəxsi elektron imza"
+msgstr "Personal electronic signature"
+
+msgctxt "esd.error"
+msgid "Bu sənədə möhür vurulmur."
+msgstr "This document is not sealed."
+
+msgctxt "esd.error"
+msgid "Bu versiyada elektron imza yoxdur."
+msgstr "This version has no electronic signature."
+
+msgctxt "esd.error"
+msgid "Faylın içindəki əvvəlki imza təsdiqlənmədi — üstünə möhür vurmaq olmaz."
+msgstr "An earlier signature in the file could not be confirmed, so the file cannot be sealed."
+
+msgctxt "esd.error"
+msgid "Hazırda çox sayda fayl yoxlanılır. Bir az sonra yenidən cəhd edin."
+msgstr "Many files are being checked right now. Please try again shortly."
+
+msgctxt "esd.error"
+msgid "Hazırda çox sayda fayl yoxlanılır. Bir az sonra yenidən yoxlayın."
+msgstr "Many files are being checked right now. Please check again shortly."
+
+msgctxt "esd.error"
+msgid "Möhür vurmaq alınmadı. Bir az sonra yenidən cəhd edin."
+msgstr "The document could not be sealed. Please try again shortly."
+
+msgctxt "esd.error"
+msgid "Qüvvədə olan şəxsi elektron imzanız yoxdur. Səhifəni yeniləyib yenidən yoxlayın."
+msgstr "You have no valid personal electronic signature. Refresh the page and check again."
+
+msgctxt "esd.error"
+msgid "Sənəd bu arada dəyişib. Yenidən cəhd edin."
+msgstr "The document has changed in the meantime. Please try again."
+
+msgctxt "esd.error"
+msgid "Sənədi bu arada başqa şəxs imzaladı, yenidən imzalayın."
+msgstr "Someone else has signed the document in the meantime. Please sign again."
+
+msgctxt "esd.error"
+msgid "Universitetin işlək elektron möhürü yoxdur. RİM-ə bildirin."
+msgstr "The university has no active electronic seal. Please inform the RIM."
+
+msgctxt "esd.error"
+msgid "İmzaya gedən PDF {limit} MB-dan böyük olmamalıdır."
+msgstr "A PDF sent for signature must not be larger than {limit} MB."
+
+msgctxt "esd.error"
+msgid "Şəxsi elektron imzanız var — sənəd yalnız onunla imzalanır. Səhifəni yeniləyib davam edin."
+msgstr "You have a personal electronic signature, so the document can only be signed with it. Refresh the page and continue."
+
+msgctxt "esd.event"
+msgid "Universitetin möhürü vuruldu"
+msgstr "University seal applied"
+
+msgctxt "esd.signature"
+msgid "Hesab təsdiqi ilə imza"
+msgstr "Signed by account confirmation"
+
+msgctxt "esd.signature"
+msgid "Şəxsi elektron imza"
+msgstr "Personal electronic signature"
+
+msgctxt "esd.ui"
+msgid "Bu brauzer elektron imzanı dəstəkləmir. Brauzeri yeniləyin və ya başqasını açın."
+msgstr "This browser does not support the electronic signature. Update it or use another one."
+
+msgctxt "esd.ui"
+msgid "Elektron imza alanda özünüz qoyduğunuz parol. O, bu cihazdan kənara çıxmır."
+msgstr "The password you chose when you got your electronic signature. It never leaves this device."
+
+msgctxt "esd.ui"
+msgid "Faylın yekun nəticəsi"
+msgstr "Overall result for the file"
+
+msgctxt "esd.ui"
+msgid "Hesab parolu və kod təsdiqləndi."
+msgstr "Account password and code confirmed."
+
+msgctxt "esd.ui"
+msgid "Hesab təsdiqi ilə imza: sistemdə sizin adınızdan, tarix və vaxtla yazılır və geri götürülmür."
+msgstr "Signing by account confirmation: it is recorded in the system in your name with the date and time and cannot be withdrawn."
+
+msgctxt "esd.ui"
+msgid "Hesabınızın parolunu yazın."
+msgstr "Enter your account password."
+
+msgctxt "esd.ui"
+msgid "Möhür son imzalanmış nüsxəyə vurulur, reyestr nömrəsi dəyişmir."
+msgstr "The seal is applied to the latest signed copy; the registration number does not change."
+
+msgctxt "esd.ui"
+msgid "Möhür vuruldu."
+msgstr "The seal has been applied."
+
+msgctxt "esd.ui"
+msgid "Möhür vurulmayıb. Sənəd qeydiyyata alınıb, nömrəsi qüvvədədir."
+msgstr "Not sealed. The document is registered and its number is valid."
+
+msgctxt "esd.ui"
+msgid "Möhürü vur"
+msgstr "Apply the seal"
+
+msgctxt "esd.ui"
+msgid "Mənim elektron imzam"
+msgstr "My electronic signature"
+
+msgctxt "esd.ui"
+msgid "Sistemə girəndə yazdığınız parol."
+msgstr "The password you use to sign in to the system."
+
+msgctxt "esd.ui"
+msgid "Sənədi faylın özünə yazılan şəxsi elektron imza ilə imzalamaq istəyirsinizsə:"
+msgstr "If you want to sign with a personal electronic signature that is written into the file itself:"
+
+msgctxt "esd.ui"
+msgid "Sənədə universitetin möhürü vurulsun?"
+msgstr "Apply the university seal to the document?"
+
+msgctxt "esd.ui"
+msgid "Telefonunuzdakı tətbiqin göstərdiyi 6 rəqəm."
+msgstr "The 6 digits shown by the app on your phone."
+
+msgctxt "esd.ui"
+msgid "Yoxlanılır…"
+msgstr "Checking…"
+
+msgctxt "esd.ui"
+msgid "fayl yüklənəndə içində idi"
+msgstr "already in the file when it was uploaded"
+
+msgctxt "esd.ui"
+msgid "imzalanmış"
+msgstr "signed"
+
+msgctxt "esd.ui"
+msgid "İmza bu cihazda hazırlanır…"
+msgstr "The signature is being prepared on this device…"
+
+msgctxt "esd.ui"
+msgid "İmza parolu yanlışdır. Yalnız onu yenidən yazın — hesab parolu və kod artıq təsdiqlənib."
+msgstr "The signature password is wrong. Enter only that again — the account password and code are already confirmed."
+
+msgctxt "esd.ui"
+msgid "İmza parolu yerinə hesab parolu yazılıb. Bu iki parol fərqlidir."
+msgstr "You entered the account password instead of the signature password. They are two different passwords."
+
+msgctxt "esd.ui"
+msgid "İmza parolu"
+msgstr "Signature password"
+
+msgctxt "esd.ui"
+msgid "İmza parolunu yazın."
+msgstr "Enter the signature password."
+
+msgctxt "esd.ui"
+msgid "İmza sənədə yazılır və yoxlanılır…"
+msgstr "The signature is being written to the document and checked…"
+
+msgctxt "esd.ui"
+msgid "İmza üçün ayrılan vaxt bitdi. Hesab parolunu və yeni kodu yazıb yenidən başlayın."
+msgstr "The time for signing has run out. Enter the account password and a new code to start again."
+
+msgctxt "esd.ui"
+msgid "İmzalanmış nüsxə"
+msgstr "Signed copy"
+
+msgctxt "esd.ui"
+msgid "İmzaları yoxla"
+msgstr "Check signatures"
+
+msgctxt "esd.ui"
+msgid "Şəxsi elektron imzanız faylın özünə yazılır və geri götürülmür."
+msgstr "Your personal electronic signature is written into the file itself and cannot be withdrawn."
+
+msgctxt "esd.ui"
+msgid "Şəxsi imza üçün əvvəlcə hesabınıza Authenticator tətbiqini qoşun."
+msgstr "To use a personal signature, first connect the Authenticator app to your account."
+
+msgctxt "esd.ui"
+msgid "Şəxsiyyətiniz təsdiqlənir…"
+msgstr "Confirming your identity…"
+
+msgctxt "esd.ui"
+msgid "Əsl fayl (imzasız)"
+msgstr "Original file (without signatures)"

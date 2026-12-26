@@ -6,7 +6,10 @@ yalnız sənəd sətrini kilidləmiş çağıran işlədir.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
+
+from django.utils.translation import pgettext
 
 from ..constants import PERSONAL_REFERENCE_PREFIX, CopyKind, EventKind, SignatureMethod, StepAction, StepStatus
 from ..models import SignedCopy
@@ -23,6 +26,11 @@ class SignedInput:
 
 def latest(version) -> SignedCopy | None:
     return version.signed_copies.order_by("-sequence").first()
+
+
+def file_name(version) -> str:
+    stem = os.path.splitext(version.original_name)[0]
+    return f"{stem[:200]} ({pgettext('esd.ui', 'imzalanmış')}).pdf"
 
 
 def is_sealed(version) -> bool:
@@ -87,6 +95,7 @@ __all__ = [
     "current_input",
     "damaged",
     "describe",
+    "file_name",
     "is_sealed",
     "latest",
     "method_of_event",

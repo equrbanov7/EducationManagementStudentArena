@@ -3,8 +3,8 @@
 serverdə hesablanır), yazılar `sened-dovriyyesi/api/…` ünvanlarına gedir. CSS/JS xarici fayldır və panelin içindədir.
 `data-clarity-mask`: sənədin məzmunu səhifə yazan xidmətə ötürülmür.{% endcomment %}
 {% esd_panel as esd %}
-<link rel="stylesheet" href="{% static 'esd/css/esd_cabinet.css' %}?v=20261227-2">
-<link rel="stylesheet" href="{% static 'esd/css/esd_document.css' %}?v=20261227-2">
+<link rel="stylesheet" href="{% static 'esd/css/esd_cabinet.css' %}?v=20261227-3">
+<link rel="stylesheet" href="{% static 'esd/css/esd_document.css' %}?v=20261227-3">
 {% if not esd.has_access %}
     {% if esd.failed %}
         {% trans "Bölmə açılmadı. Səhifəni yeniləyin." context "esd.ui" as esd_state %}
@@ -33,11 +33,12 @@ serverdə hesablanır), yazılar `sened-dovriyyesi/api/…` ünvanlarına gedir.
     {% endif %}
 </div>
 {% endif %}
-<script src="{% static 'esd/js/esd_cabinet.js' %}?v=20261227-2" defer></script>
+<script src="{% static 'esd/js/esd_cabinet.js' %}?v=20261227-3" defer></script>
 {% if esd.view == "document" %}
-<script src="{% static 'esd/js/esd_sign_dialog.js' %}?v=20261227-2" defer></script>
-<script src="{% static 'esd/js/esd_document.js' %}?v=20261227-2" defer></script>
+{% if esd.sign_personal %}<script src="{% static 'digital_signatures/js/personal_sign.js' %}?v=20261227-3" defer></script>{% endif %}
+<script src="{% static 'esd/js/esd_sign_dialog.js' %}?v=20261227-3" defer></script>
+<script src="{% static 'esd/js/esd_document.js' %}?v=20261227-3" defer></script>
 {% elif esd.view == "form" %}
-<script src="{% static 'esd/js/esd_route.js' %}?v=20261227-2" defer></script>
-<script src="{% static 'esd/js/esd_form.js' %}?v=20261227-2" defer></script>
+<script src="{% static 'esd/js/esd_route.js' %}?v=20261227-3" defer></script>
+<script src="{% static 'esd/js/esd_form.js' %}?v=20261227-3" defer></script>
 {% endif %}

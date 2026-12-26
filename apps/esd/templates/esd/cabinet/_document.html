@@ -47,7 +47,9 @@
         <section class="ems-card esd-card">
             <h3 class="esd-card__title">{% trans "Fayllar" context "esd.ui" %}</h3>
             {% if current %}
-            <p class="esd-sub">{% trans "Əsas fayl" context "esd.ui" %} · {% blocktrans with n=current.version.number context "esd.ui" %}versiya {{ n }}{% endblocktrans %}</p>
+            {% if current.signed %}{% include "esd/cabinet/_signed.html" with signed=current.signed %}{% endif %}
+            {% if esd.seal == "missing" %}<p class="ems-msg ems-msg--warning">{% trans "Möhür vurulmayıb. Sənəd qeydiyyata alınıb, nömrəsi qüvvədədir." context "esd.ui" %}</p>{% endif %}
+            <p class="esd-sub">{% if current.signed %}{% trans "Əsl fayl (imzasız)" context "esd.ui" %}{% else %}{% trans "Əsas fayl" context "esd.ui" %}{% endif %} · {% blocktrans with n=current.version.number context "esd.ui" %}versiya {{ n }}{% endblocktrans %}</p>
             <ul class="esd-files">{% include "esd/cabinet/_file.html" with file=current.file %}</ul>
             {% if current.attachments %}
             <p class="esd-sub">{% trans "Qoşmalar" context "esd.ui" %}</p>
@@ -61,6 +63,7 @@
             {% for item in esd.older %}
             <details class="esd-older">
                 <summary>{% blocktrans with n=item.version.number date=item.version.created_at|date:"d.m.Y H:i" context "esd.ui" %}Versiya {{ n }} — {{ date }}{% endblocktrans %}</summary>
+                {% if item.signed %}{% include "esd/cabinet/_signed.html" with signed=item.signed %}{% endif %}
                 <ul class="esd-files">{% include "esd/cabinet/_file.html" with file=item.file %}{% for file in item.attachments %}{% include "esd/cabinet/_file.html" %}{% endfor %}</ul>
                 {% include "esd/cabinet/_route.html" %}
             </details>
@@ -78,6 +81,7 @@
             <time datetime="{{ row.event.created_at|date:'c' }}">{{ row.event.created_at|date:"d.m.Y H:i" }}</time>
             <div>
                 <b>{{ row.event.get_kind_display }}</b>{% if row.who %} — {{ row.who }}{% endif %}
+                {% if row.method %}<span class="esd-method esd-method--{{ row.method.value }}">{{ row.method.label }}</span>{% endif %}
                 {% if row.old or row.new %}<span class="esd-sub">{{ row.old }} → {{ row.new }}</span>{% endif %}
                 {% if row.comment %}<p class="esd-quote">{{ row.comment|linebreaksbr }}</p>{% endif %}
             </div>

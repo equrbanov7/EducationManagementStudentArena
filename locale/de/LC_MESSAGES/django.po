@@ -146185,3 +146185,223 @@ msgstr "Die persönliche elektronische Signatur in der Datei wurde widerrufen"
 msgctxt "verification.public"
 msgid "Şəxsi imzanın tarixi onun qüvvədə olduğu müddətə uyğun gəlmir"
 msgstr "Das Datum der persönlichen Signatur liegt außerhalb ihrer Gültigkeit"
+
+msgctxt "esd.check"
+msgid "Bu universitetin imzası deyil"
+msgstr "Keine Signatur dieser Universität"
+
+msgctxt "esd.check"
+msgid "Etibarlıdır"
+msgstr "Gültig"
+
+msgctxt "esd.check"
+msgid "Fayl oxunmur"
+msgstr "Die Datei ist nicht lesbar"
+
+msgctxt "esd.check"
+msgid "Faylda imza yoxdur"
+msgstr "Die Datei enthält keine Signatur"
+
+msgctxt "esd.check"
+msgid "İmza ləğv edilib"
+msgstr "Die Signatur wurde widerrufen"
+
+msgctxt "esd.check"
+msgid "İmza müddətindən kənarda atılıb"
+msgstr "Außerhalb der Gültigkeitsdauer signiert"
+
+msgctxt "esd.check"
+msgid "İmzadan sonra dəyişdirilib"
+msgstr "Nach der Signatur geändert"
+
+msgctxt "esd.copy"
+msgid "Universitetin möhürü"
+msgstr "Siegel der Universität"
+
+msgctxt "esd.copy"
+msgid "Şəxsi elektron imza"
+msgstr "Persönliche elektronische Signatur"
+
+msgctxt "esd.error"
+msgid "Bu sənədə möhür vurulmur."
+msgstr "Dieses Dokument wird nicht gesiegelt."
+
+msgctxt "esd.error"
+msgid "Bu versiyada elektron imza yoxdur."
+msgstr "Diese Version enthält keine elektronische Signatur."
+
+msgctxt "esd.error"
+msgid "Faylın içindəki əvvəlki imza təsdiqlənmədi — üstünə möhür vurmaq olmaz."
+msgstr "Eine frühere Signatur in der Datei wurde nicht bestätigt, daher kann nicht gesiegelt werden."
+
+msgctxt "esd.error"
+msgid "Hazırda çox sayda fayl yoxlanılır. Bir az sonra yenidən cəhd edin."
+msgstr "Derzeit werden viele Dateien geprüft. Bitte versuchen Sie es in Kürze erneut."
+
+msgctxt "esd.error"
+msgid "Hazırda çox sayda fayl yoxlanılır. Bir az sonra yenidən yoxlayın."
+msgstr "Derzeit werden viele Dateien geprüft. Bitte prüfen Sie in Kürze noch einmal."
+
+msgctxt "esd.error"
+msgid "Möhür vurmaq alınmadı. Bir az sonra yenidən cəhd edin."
+msgstr "Das Siegel konnte nicht angebracht werden. Bitte versuchen Sie es in Kürze erneut."
+
+msgctxt "esd.error"
+msgid "Qüvvədə olan şəxsi elektron imzanız yoxdur. Səhifəni yeniləyib yenidən yoxlayın."
+msgstr "Sie haben keine gültige persönliche elektronische Signatur. Laden Sie die Seite neu und prüfen Sie erneut."
+
+msgctxt "esd.error"
+msgid "Sənəd bu arada dəyişib. Yenidən cəhd edin."
+msgstr "Das Dokument wurde inzwischen geändert. Bitte versuchen Sie es erneut."
+
+msgctxt "esd.error"
+msgid "Sənədi bu arada başqa şəxs imzaladı, yenidən imzalayın."
+msgstr "Inzwischen hat eine andere Person das Dokument signiert. Bitte signieren Sie erneut."
+
+msgctxt "esd.error"
+msgid "Universitetin işlək elektron möhürü yoxdur. RİM-ə bildirin."
+msgstr "Die Universität hat kein aktives elektronisches Siegel. Bitte informieren Sie das RIM."
+
+msgctxt "esd.error"
+msgid "İmzaya gedən PDF {limit} MB-dan böyük olmamalıdır."
+msgstr "Eine zur Signatur gesendete PDF-Datei darf höchstens {limit} MB groß sein."
+
+msgctxt "esd.error"
+msgid "Şəxsi elektron imzanız var — sənəd yalnız onunla imzalanır. Səhifəni yeniləyib davam edin."
+msgstr "Sie haben eine persönliche elektronische Signatur; das Dokument kann nur damit signiert werden. Laden Sie die Seite neu und fahren Sie fort."
+
+msgctxt "esd.event"
+msgid "Universitetin möhürü vuruldu"
+msgstr "Siegel der Universität angebracht"
+
+msgctxt "esd.signature"
+msgid "Hesab təsdiqi ilə imza"
+msgstr "Unterzeichnung per Kontobestätigung"
+
+msgctxt "esd.signature"
+msgid "Şəxsi elektron imza"
+msgstr "Persönliche elektronische Signatur"
+
+msgctxt "esd.ui"
+msgid "Bu brauzer elektron imzanı dəstəkləmir. Brauzeri yeniləyin və ya başqasını açın."
+msgstr "Dieser Browser unterstützt die elektronische Signatur nicht. Aktualisieren Sie ihn oder verwenden Sie einen anderen."
+
+msgctxt "esd.ui"
+msgid "Elektron imza alanda özünüz qoyduğunuz parol. O, bu cihazdan kənara çıxmır."
+msgstr "Das Passwort, das Sie beim Erhalt der elektronischen Signatur gewählt haben. Es verlässt dieses Gerät nicht."
+
+msgctxt "esd.ui"
+msgid "Faylın yekun nəticəsi"
+msgstr "Gesamtergebnis für die Datei"
+
+msgctxt "esd.ui"
+msgid "Hesab parolu və kod təsdiqləndi."
+msgstr "Kontopasswort und Code wurden bestätigt."
+
+msgctxt "esd.ui"
+msgid "Hesab təsdiqi ilə imza: sistemdə sizin adınızdan, tarix və vaxtla yazılır və geri götürülmür."
+msgstr "Unterzeichnung per Kontobestätigung: Sie wird im System in Ihrem Namen mit Datum und Uhrzeit gespeichert und kann nicht zurückgenommen werden."
+
+msgctxt "esd.ui"
+msgid "Hesabınızın parolunu yazın."
+msgstr "Geben Sie Ihr Kontopasswort ein."
+
+msgctxt "esd.ui"
+msgid "Möhür son imzalanmış nüsxəyə vurulur, reyestr nömrəsi dəyişmir."
+msgstr "Das Siegel wird auf der letzten signierten Fassung angebracht; die Registernummer ändert sich nicht."
+
+msgctxt "esd.ui"
+msgid "Möhür vuruldu."
+msgstr "Das Siegel wurde angebracht."
+
+msgctxt "esd.ui"
+msgid "Möhür vurulmayıb. Sənəd qeydiyyata alınıb, nömrəsi qüvvədədir."
+msgstr "Nicht gesiegelt. Das Dokument ist registriert, seine Nummer ist gültig."
+
+msgctxt "esd.ui"
+msgid "Möhürü vur"
+msgstr "Siegel anbringen"
+
+msgctxt "esd.ui"
+msgid "Mənim elektron imzam"
+msgstr "Meine elektronische Signatur"
+
+msgctxt "esd.ui"
+msgid "Sistemə girəndə yazdığınız parol."
+msgstr "Das Passwort, mit dem Sie sich im System anmelden."
+
+msgctxt "esd.ui"
+msgid "Sənədi faylın özünə yazılan şəxsi elektron imza ilə imzalamaq istəyirsinizsə:"
+msgstr "Wenn Sie mit einer persönlichen elektronischen Signatur unterzeichnen möchten, die in die Datei selbst geschrieben wird:"
+
+msgctxt "esd.ui"
+msgid "Sənədə universitetin möhürü vurulsun?"
+msgstr "Siegel der Universität auf dem Dokument anbringen?"
+
+msgctxt "esd.ui"
+msgid "Telefonunuzdakı tətbiqin göstərdiyi 6 rəqəm."
+msgstr "Die 6 Ziffern, die die App auf Ihrem Telefon anzeigt."
+
+msgctxt "esd.ui"
+msgid "Yoxlanılır…"
+msgstr "Wird geprüft…"
+
+msgctxt "esd.ui"
+msgid "fayl yüklənəndə içində idi"
+msgstr "beim Hochladen bereits in der Datei enthalten"
+
+msgctxt "esd.ui"
+msgid "imzalanmış"
+msgstr "signiert"
+
+msgctxt "esd.ui"
+msgid "İmza bu cihazda hazırlanır…"
+msgstr "Die Signatur wird auf diesem Gerät vorbereitet…"
+
+msgctxt "esd.ui"
+msgid "İmza parolu yanlışdır. Yalnız onu yenidən yazın — hesab parolu və kod artıq təsdiqlənib."
+msgstr "Das Signaturpasswort ist falsch. Geben Sie nur dieses erneut ein – Kontopasswort und Code sind bereits bestätigt."
+
+msgctxt "esd.ui"
+msgid "İmza parolu yerinə hesab parolu yazılıb. Bu iki parol fərqlidir."
+msgstr "Statt des Signaturpassworts wurde das Kontopasswort eingegeben. Das sind zwei verschiedene Passwörter."
+
+msgctxt "esd.ui"
+msgid "İmza parolu"
+msgstr "Signaturpasswort"
+
+msgctxt "esd.ui"
+msgid "İmza parolunu yazın."
+msgstr "Geben Sie das Signaturpasswort ein."
+
+msgctxt "esd.ui"
+msgid "İmza sənədə yazılır və yoxlanılır…"
+msgstr "Die Signatur wird in das Dokument geschrieben und geprüft…"
+
+msgctxt "esd.ui"
+msgid "İmza üçün ayrılan vaxt bitdi. Hesab parolunu və yeni kodu yazıb yenidən başlayın."
+msgstr "Die Zeit für die Signatur ist abgelaufen. Geben Sie Kontopasswort und einen neuen Code ein und beginnen Sie erneut."
+
+msgctxt "esd.ui"
+msgid "İmzalanmış nüsxə"
+msgstr "Signierte Fassung"
+
+msgctxt "esd.ui"
+msgid "İmzaları yoxla"
+msgstr "Signaturen prüfen"
+
+msgctxt "esd.ui"
+msgid "Şəxsi elektron imzanız faylın özünə yazılır və geri götürülmür."
+msgstr "Ihre persönliche elektronische Signatur wird in die Datei selbst geschrieben und kann nicht zurückgenommen werden."
+
+msgctxt "esd.ui"
+msgid "Şəxsi imza üçün əvvəlcə hesabınıza Authenticator tətbiqini qoşun."
+msgstr "Verbinden Sie für die persönliche Signatur zuerst die Authenticator-App mit Ihrem Konto."
+
+msgctxt "esd.ui"
+msgid "Şəxsiyyətiniz təsdiqlənir…"
+msgstr "Ihre Identität wird bestätigt…"
+
+msgctxt "esd.ui"
+msgid "Əsl fayl (imzasız)"
+msgstr "Originaldatei (ohne Signaturen)"

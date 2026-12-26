@@ -16,7 +16,7 @@ from .registrar.endpoints import (
     document_seal,
     document_verify,
 )
-from .shared.downloads import attachment_download, version_download
+from .shared.downloads import attachment_download, signed_download, version_download, version_signatures
 from .shared.endpoints import document_list, document_view, kind_list, people_search, search_remember
 
 __all__ = [
@@ -39,8 +39,10 @@ __all__ = [
     "people_search",
     "search_remember",
     "route_set",
+    "signed_download",
     "step_decide",
     "step_reassign",
     "step_sign_prepare",
     "version_download",
+    "version_signatures",
 ]

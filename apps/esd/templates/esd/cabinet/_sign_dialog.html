@@ -1,33 +1,61 @@
 {% load i18n %}
-{% comment %}İmza dialoqu — yeganə giriş nöqtəsi `window.EsdSignDialog.open({url})` (`js/esd_sign_dialog.js`).
-Parol və kod yalnız sorğunun gövdəsində gedir, bağlananda sahələr boşaldılır.{% endcomment %}
+{% comment %}İmza dialoqu — yeganə giriş nöqtəsi `window.EsdSignDialog.open({url, prepareUrl})` (`js/esd_sign_dialog.js`).
+İki halı var: şəxsi elektron imza (`esd.sign_personal`) və ya hesab təsdiqi. İmza parolu serverə GETMİR; hesab parolu və kod
+yalnız sorğunun gövdəsində gedir. Bağlananda bütün sahələr boşaldılır.{% endcomment %}
 <div class="ems-overlay ems-overlay--dialog" id="esdSignDialog" data-clarity-mask="True" hidden>
     <div class="ems-dialog" role="dialog" aria-modal="true" aria-labelledby="esdSignTitle">
-        <form data-esd-sign-form method="post" autocomplete="on" novalidate
+        <form data-esd-sign-form{% if esd.sign_personal %} data-personal{% endif %} method="post" autocomplete="on" novalidate
               data-text-read="{% trans 'Əvvəlcə sənədlə tanış olduğunuzu təsdiqləyin.' context 'esd.ui' %}"
-              data-text-password="{% trans 'Parolunuzu yazın.' context 'esd.ui' %}"
-              data-text-code="{% trans 'Authenticator tətbiqindəki 6 rəqəmli kodu yazın.' context 'esd.ui' %}">
+              data-text-password="{% trans 'Hesabınızın parolunu yazın.' context 'esd.ui' %}"
+              data-text-code="{% trans 'Authenticator tətbiqindəki 6 rəqəmli kodu yazın.' context 'esd.ui' %}"
+              data-text-signature="{% trans 'İmza parolunu yazın.' context 'esd.ui' %}"
+              data-text-same="{% trans 'İmza parolu yerinə hesab parolu yazılıb. Bu iki parol fərqlidir.' context 'esd.ui' %}"
+              data-text-wrong="{% trans 'İmza parolu yanlışdır. Yalnız onu yenidən yazın — hesab parolu və kod artıq təsdiqlənib.' context 'esd.ui' %}"
+              data-text-expired="{% trans 'İmza üçün ayrılan vaxt bitdi. Hesab parolunu və yeni kodu yazıb yenidən başlayın.' context 'esd.ui' %}"
+              data-text-unsupported="{% trans 'Bu brauzer elektron imzanı dəstəkləmir. Brauzeri yeniləyin və ya başqasını açın.' context 'esd.ui' %}"
+              data-text-confirming="{% trans 'Şəxsiyyətiniz təsdiqlənir…' context 'esd.ui' %}"
+              data-text-signing="{% trans 'İmza bu cihazda hazırlanır…' context 'esd.ui' %}"
+              data-text-writing="{% trans 'İmza sənədə yazılır və yoxlanılır…' context 'esd.ui' %}">
             <div class="ems-dialog__head">
                 <div>
                     <h2 class="ems-dialog__title" id="esdSignTitle">{% trans "Sənədi imzalayırsınız" context "esd.ui" %}</h2>
-                    <p class="ems-dialog__sub">{% trans "İmza sistemdə sizin adınızdan, tarix və vaxtla yazılır və geri götürülmür." context "esd.ui" %}</p>
+                    <p class="ems-dialog__sub">{% if esd.sign_personal %}{% trans "Şəxsi elektron imzanız faylın özünə yazılır və geri götürülmür." context "esd.ui" %}{% else %}{% trans "Hesab təsdiqi ilə imza: sistemdə sizin adınızdan, tarix və vaxtla yazılır və geri götürülmür." context "esd.ui" %}{% endif %}</p>
                 </div>
                 <button type="button" class="ems-dialog__x" data-ems-overlay-close aria-label="{% trans 'Bağla' context 'ui.dialog' %}">×</button>
             </div>
             <div class="ems-dialog__body">
                 <p class="ems-msg ems-msg--error" data-ems-form-error role="alert" hidden></p>
+                {% if esd.sign_personal and not esd.sign_code %}
+                <p class="ems-msg ems-msg--warning">{% trans "Şəxsi imza üçün əvvəlcə hesabınıza Authenticator tətbiqini qoşun." context "esd.ui" %}</p>
+                {% endif %}
                 <input class="esd-sr" type="text" name="username" autocomplete="username" value="{{ request.user.get_username }}" readonly tabindex="-1" aria-hidden="true">
-                <div class="ems-field">
-                    <label class="ems-field__label" for="esdSignPassword">{% trans "Hesabınızın parolu" context "esd.ui" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
-                    <input class="ems-input" type="password" id="esdSignPassword" name="password" autocomplete="current-password" autofocus>
+                <div data-esd-identity>
+                    <div class="ems-field">
+                        <label class="ems-field__label" for="esdSignPassword">{% trans "Hesabınızın parolu" context "esd.ui" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
+                        <input class="ems-input" type="password" id="esdSignPassword" name="password" autocomplete="current-password" autofocus>
+                        {% if esd.sign_personal %}<span class="ems-field__hint">{% trans "Sistemə girəndə yazdığınız parol." context "esd.ui" %}</span>{% endif %}
+                    </div>
+                    {% if esd.sign_code or esd.sign_personal %}
+                    <div class="ems-field">
+                        <label class="ems-field__label" for="esdSignCode">{% trans "Authenticator kodu" context "esd.ui" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
+                        <input class="ems-input" type="text" id="esdSignCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+                        {% if esd.sign_personal %}<span class="ems-field__hint">{% trans "Telefonunuzdakı tətbiqin göstərdiyi 6 rəqəm." context "esd.ui" %}</span>{% endif %}
+                    </div>
+                    {% endif %}
                 </div>
-                {% if esd.sign_code %}
+                {% if esd.sign_personal %}
+                <p class="ems-msg ems-msg--success" data-esd-confirmed hidden>{% trans "Hesab parolu və kod təsdiqləndi." context "esd.ui" %}</p>
                 <div class="ems-field">
-                    <label class="ems-field__label" for="esdSignCode">{% trans "Authenticator kodu" context "esd.ui" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
-                    <input class="ems-input" type="text" id="esdSignCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+                    <label class="ems-field__label" for="esdSignSignature">{% trans "İmza parolu" context "esd.ui" %} <span class="ems-field__req" aria-hidden="true">*</span></label>
+                    <input class="ems-input" type="password" id="esdSignSignature" name="signature" autocomplete="off" maxlength="200" data-lpignore="true" data-1p-ignore>
+                    <span class="ems-field__hint">{% trans "Elektron imza alanda özünüz qoyduğunuz parol. O, bu cihazdan kənara çıxmır." context "esd.ui" %}</span>
                 </div>
                 {% endif %}
                 <label class="esd-check"><input type="checkbox" name="read"> {% trans "Sənədlə və əlavələrlə tanış oldum" context "esd.ui" %}</label>
+                <p class="esd-progress" data-esd-progress role="status" aria-live="polite" hidden></p>
+                {% if not esd.sign_personal %}
+                <p class="esd-sub">{% trans "Sənədi faylın özünə yazılan şəxsi elektron imza ilə imzalamaq istəyirsinizsə:" context "esd.ui" %} <a href="{{ esd.my_signature_url }}">{% trans "Mənim elektron imzam" context "esd.ui" %}</a></p>
+                {% endif %}
             </div>
             <div class="ems-dialog__foot">
                 <button type="button" class="ems-btn" data-ems-overlay-close>{% trans "İmtina" context "esd.ui" %}</button>

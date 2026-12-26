@@ -144514,3 +144514,223 @@ msgstr "Личная электронная подпись в файле ото�
 msgctxt "verification.public"
 msgid "Şəxsi imzanın tarixi onun qüvvədə olduğu müddətə uyğun gəlmir"
 msgstr "Дата личной подписи не попадает в срок её действия"
+
+msgctxt "esd.check"
+msgid "Bu universitetin imzası deyil"
+msgstr "Не является подписью этого университета"
+
+msgctxt "esd.check"
+msgid "Etibarlıdır"
+msgstr "Действительна"
+
+msgctxt "esd.check"
+msgid "Fayl oxunmur"
+msgstr "Файл не читается"
+
+msgctxt "esd.check"
+msgid "Faylda imza yoxdur"
+msgstr "В файле нет подписи"
+
+msgctxt "esd.check"
+msgid "İmza ləğv edilib"
+msgstr "Подпись отозвана"
+
+msgctxt "esd.check"
+msgid "İmza müddətindən kənarda atılıb"
+msgstr "Подписано вне срока действия"
+
+msgctxt "esd.check"
+msgid "İmzadan sonra dəyişdirilib"
+msgstr "Изменено после подписания"
+
+msgctxt "esd.copy"
+msgid "Universitetin möhürü"
+msgstr "Печать университета"
+
+msgctxt "esd.copy"
+msgid "Şəxsi elektron imza"
+msgstr "Личная электронная подпись"
+
+msgctxt "esd.error"
+msgid "Bu sənədə möhür vurulmur."
+msgstr "На этот документ печать не ставится."
+
+msgctxt "esd.error"
+msgid "Bu versiyada elektron imza yoxdur."
+msgstr "В этой версии нет электронной подписи."
+
+msgctxt "esd.error"
+msgid "Faylın içindəki əvvəlki imza təsdiqlənmədi — üstünə möhür vurmaq olmaz."
+msgstr "Прежняя подпись в файле не подтвердилась — ставить поверх неё печать нельзя."
+
+msgctxt "esd.error"
+msgid "Hazırda çox sayda fayl yoxlanılır. Bir az sonra yenidən cəhd edin."
+msgstr "Сейчас проверяется много файлов. Повторите попытку чуть позже."
+
+msgctxt "esd.error"
+msgid "Hazırda çox sayda fayl yoxlanılır. Bir az sonra yenidən yoxlayın."
+msgstr "Сейчас проверяется много файлов. Проверьте ещё раз чуть позже."
+
+msgctxt "esd.error"
+msgid "Möhür vurmaq alınmadı. Bir az sonra yenidən cəhd edin."
+msgstr "Не удалось поставить печать. Повторите попытку чуть позже."
+
+msgctxt "esd.error"
+msgid "Qüvvədə olan şəxsi elektron imzanız yoxdur. Səhifəni yeniləyib yenidən yoxlayın."
+msgstr "У вас нет действующей личной электронной подписи. Обновите страницу и проверьте ещё раз."
+
+msgctxt "esd.error"
+msgid "Sənəd bu arada dəyişib. Yenidən cəhd edin."
+msgstr "Документ за это время изменился. Повторите попытку."
+
+msgctxt "esd.error"
+msgid "Sənədi bu arada başqa şəxs imzaladı, yenidən imzalayın."
+msgstr "За это время документ подписал другой человек. Подпишите ещё раз."
+
+msgctxt "esd.error"
+msgid "Universitetin işlək elektron möhürü yoxdur. RİM-ə bildirin."
+msgstr "У университета нет действующей электронной печати. Сообщите в РИМ."
+
+msgctxt "esd.error"
+msgid "İmzaya gedən PDF {limit} MB-dan böyük olmamalıdır."
+msgstr "PDF, отправляемый на подпись, не должен превышать {limit} МБ."
+
+msgctxt "esd.error"
+msgid "Şəxsi elektron imzanız var — sənəd yalnız onunla imzalanır. Səhifəni yeniləyib davam edin."
+msgstr "У вас есть личная электронная подпись — документ подписывается только ею. Обновите страницу и продолжите."
+
+msgctxt "esd.event"
+msgid "Universitetin möhürü vuruldu"
+msgstr "Поставлена печать университета"
+
+msgctxt "esd.signature"
+msgid "Hesab təsdiqi ilə imza"
+msgstr "Подписано подтверждением учётной записи"
+
+msgctxt "esd.signature"
+msgid "Şəxsi elektron imza"
+msgstr "Личная электронная подпись"
+
+msgctxt "esd.ui"
+msgid "Bu brauzer elektron imzanı dəstəkləmir. Brauzeri yeniləyin və ya başqasını açın."
+msgstr "Этот браузер не поддерживает электронную подпись. Обновите его или откройте другой."
+
+msgctxt "esd.ui"
+msgid "Elektron imza alanda özünüz qoyduğunuz parol. O, bu cihazdan kənara çıxmır."
+msgstr "Пароль, который вы сами задали при получении электронной подписи. Он не покидает это устройство."
+
+msgctxt "esd.ui"
+msgid "Faylın yekun nəticəsi"
+msgstr "Общий результат по файлу"
+
+msgctxt "esd.ui"
+msgid "Hesab parolu və kod təsdiqləndi."
+msgstr "Пароль учётной записи и код подтверждены."
+
+msgctxt "esd.ui"
+msgid "Hesab təsdiqi ilə imza: sistemdə sizin adınızdan, tarix və vaxtla yazılır və geri götürülmür."
+msgstr "Подписание подтверждением учётной записи: записывается в системе от вашего имени с датой и временем и не отзывается."
+
+msgctxt "esd.ui"
+msgid "Hesabınızın parolunu yazın."
+msgstr "Введите пароль своей учётной записи."
+
+msgctxt "esd.ui"
+msgid "Möhür son imzalanmış nüsxəyə vurulur, reyestr nömrəsi dəyişmir."
+msgstr "Печать ставится на последний подписанный экземпляр, регистрационный номер не меняется."
+
+msgctxt "esd.ui"
+msgid "Möhür vuruldu."
+msgstr "Печать поставлена."
+
+msgctxt "esd.ui"
+msgid "Möhür vurulmayıb. Sənəd qeydiyyata alınıb, nömrəsi qüvvədədir."
+msgstr "Печать не поставлена. Документ зарегистрирован, его номер действителен."
+
+msgctxt "esd.ui"
+msgid "Möhürü vur"
+msgstr "Поставить печать"
+
+msgctxt "esd.ui"
+msgid "Mənim elektron imzam"
+msgstr "Моя электронная подпись"
+
+msgctxt "esd.ui"
+msgid "Sistemə girəndə yazdığınız parol."
+msgstr "Пароль, который вы вводите при входе в систему."
+
+msgctxt "esd.ui"
+msgid "Sənədi faylın özünə yazılan şəxsi elektron imza ilə imzalamaq istəyirsinizsə:"
+msgstr "Если хотите подписывать личной электронной подписью, которая записывается в сам файл:"
+
+msgctxt "esd.ui"
+msgid "Sənədə universitetin möhürü vurulsun?"
+msgstr "Поставить на документ печать университета?"
+
+msgctxt "esd.ui"
+msgid "Telefonunuzdakı tətbiqin göstərdiyi 6 rəqəm."
+msgstr "6 цифр, которые показывает приложение на вашем телефоне."
+
+msgctxt "esd.ui"
+msgid "Yoxlanılır…"
+msgstr "Проверяется…"
+
+msgctxt "esd.ui"
+msgid "fayl yüklənəndə içində idi"
+msgstr "уже была в файле при загрузке"
+
+msgctxt "esd.ui"
+msgid "imzalanmış"
+msgstr "подписанный"
+
+msgctxt "esd.ui"
+msgid "İmza bu cihazda hazırlanır…"
+msgstr "Подпись готовится на этом устройстве…"
+
+msgctxt "esd.ui"
+msgid "İmza parolu yanlışdır. Yalnız onu yenidən yazın — hesab parolu və kod artıq təsdiqlənib."
+msgstr "Пароль подписи неверный. Введите заново только его — пароль учётной записи и код уже подтверждены."
+
+msgctxt "esd.ui"
+msgid "İmza parolu yerinə hesab parolu yazılıb. Bu iki parol fərqlidir."
+msgstr "Вместо пароля подписи введён пароль учётной записи. Это два разных пароля."
+
+msgctxt "esd.ui"
+msgid "İmza parolu"
+msgstr "Пароль подписи"
+
+msgctxt "esd.ui"
+msgid "İmza parolunu yazın."
+msgstr "Введите пароль подписи."
+
+msgctxt "esd.ui"
+msgid "İmza sənədə yazılır və yoxlanılır…"
+msgstr "Подпись записывается в документ и проверяется…"
+
+msgctxt "esd.ui"
+msgid "İmza üçün ayrılan vaxt bitdi. Hesab parolunu və yeni kodu yazıb yenidən başlayın."
+msgstr "Время на подписание истекло. Введите пароль учётной записи и новый код и начните заново."
+
+msgctxt "esd.ui"
+msgid "İmzalanmış nüsxə"
+msgstr "Подписанный экземпляр"
+
+msgctxt "esd.ui"
+msgid "İmzaları yoxla"
+msgstr "Проверить подписи"
+
+msgctxt "esd.ui"
+msgid "Şəxsi elektron imzanız faylın özünə yazılır və geri götürülmür."
+msgstr "Ваша личная электронная подпись записывается в сам файл и не отзывается."
+
+msgctxt "esd.ui"
+msgid "Şəxsi imza üçün əvvəlcə hesabınıza Authenticator tətbiqini qoşun."
+msgstr "Для личной подписи сначала подключите к своей учётной записи приложение Authenticator."
+
+msgctxt "esd.ui"
+msgid "Şəxsiyyətiniz təsdiqlənir…"
+msgstr "Ваша личность подтверждается…"
+
+msgctxt "esd.ui"
+msgid "Əsl fayl (imzasız)"
+msgstr "Исходный файл (без подписей)"

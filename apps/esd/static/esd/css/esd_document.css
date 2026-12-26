@@ -61,8 +61,10 @@
     gap: 8px;
 }
 
+/* Üzən köməkçi düyməsi (sağ altda 22px boşluq + 56px) «Göndər»-in üstünə düşməsin. */
 .esd-form > .esd-actions {
     justify-content: flex-end;
+    padding-right: 72px;
 }
 
 .esd-check {
@@ -123,6 +125,82 @@
 .esd-files__tools {
     display: flex;
     gap: 6px;
+}
+
+/* ---- İmzalanmış nüsxə -------------------------------------------------- */
+
+.esd-signed {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--ems-success-bd, #bbf7d0);
+    border-radius: 12px;
+    background: var(--ems-success-bg, #f0fdf4);
+}
+
+.esd-signed > .esd-files,
+.esd-signed > [data-esd-check-result] {
+    width: 100%;
+}
+
+.esd-signed .esd-files__row {
+    background: var(--ems-surface, #fff);
+}
+
+.esd-signed__title {
+    margin: 0;
+    font-weight: 700;
+}
+
+.esd-signed__people {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.esd-checked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 0;
+    border-top: 1px dashed var(--ems-border, #e2e8f0);
+}
+
+.esd-checked__who {
+    flex: 1 1 160px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Şəxsi elektron imza və hesab təsdiqi bir baxışda fərqlənir. */
+.esd-method {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border: 1px solid var(--ems-border-strong, #cbd5e1);
+    border-radius: 8px;
+    font-size: var(--ems-fs-xs, 12px);
+    color: var(--ems-text-muted, #64748b);
+}
+
+.esd-method--personal {
+    border-color: var(--ems-success, #15803d);
+    font-weight: 600;
+    color: var(--ems-success-700, #15803d);
+    background: var(--ems-success-bg, #f0fdf4);
+}
+
+.esd-progress {
+    margin: 12px 0 0;
+    font-size: var(--ems-fs-sm, 13px);
+    color: var(--ems-primary, #2563eb);
 }
 
 /* ---- Marşrutun qurulması ---------------------------------------------- */

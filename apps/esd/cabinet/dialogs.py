@@ -110,6 +110,14 @@ def catalog() -> dict[str, Dialog]:
             comment="",
         ),
         Dialog(
+            "document-seal",
+            pgettext("esd.ui", "Sənədə universitetin möhürü vurulsun?"),
+            pgettext("esd.ui", "Möhürü vur"),
+            pgettext("esd.ui", "Möhür vuruldu."),
+            pgettext("esd.ui", "Möhür son imzalanmış nüsxəyə vurulur, reyestr nömrəsi dəyişmir."),
+            comment="",
+        ),
+        Dialog(
             "close",
             pgettext("esd.ui", "Sənəd bağlansın?"),
             pgettext("esd.ui", "Sənədi bağla"),

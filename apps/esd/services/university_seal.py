@@ -60,6 +60,13 @@ def expected(document, version) -> bool:
     )
 
 
+def state(document, version, copies) -> str:
+    """``sealed`` / ``missing`` / ``""`` (möhür gözlənilmir). ``copies`` — versiyanın nüsxələri."""
+    if any(copy.kind == CopyKind.SEAL for copy in copies):
+        return "sealed"
+    return "missing" if expected(document, version) else ""
+
+
 @contextmanager
 def _tenant(document):
     """Commit-dən sonra sorğunun tranzaksiyası bağlıdır — təşkilat konteksti öz blokumuzda qurulur."""
@@ -197,4 +204,4 @@ def retry(*, document_id, organization, actor) -> Document:
     return document
 
 
-__all__ = ["enabled", "expected", "retry", "seal_after_commit"]
+__all__ = ["enabled", "expected", "retry", "seal_after_commit", "state"]

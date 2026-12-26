@@ -1,9 +1,9 @@
 {% load i18n %}
-{% comment %}Bir fayl sətri. Kontekst: `file` (name, size, url, view_url). Səhifə daxilində göstərmə yoxdur (CSP `object-src 'none'`).{% endcomment %}
+{% comment %}Bir fayl sətri. Kontekst: `file` (name, size, url, view_url), `primary` — əsas yüklənən fayl. Səhifə daxilində göstərmə yoxdur (CSP `object-src 'none'`).{% endcomment %}
 <li class="esd-files__row">
     <span class="esd-files__name"><i class="fas fa-file-lines" aria-hidden="true"></i> {{ file.name }} <span class="esd-files__size">{{ file.size|filesizeformat }}</span></span>
     <span class="esd-files__tools">
         {% if file.view_url %}<a class="ems-btn ems-btn--sm" href="{{ file.view_url }}" target="_blank" rel="noopener">{% trans "Bax" context "esd.ui" %}</a>{% endif %}
-        <a class="ems-btn ems-btn--sm ems-btn--ghost" href="{{ file.url }}">{% trans "Yüklə" context "esd.ui" %}</a>
+        <a class="ems-btn ems-btn--sm ems-btn--{% if primary %}primary{% else %}ghost{% endif %}" href="{{ file.url }}">{% trans "Yüklə" context "esd.ui" %}</a>
     </span>
 </li>

@@ -27,6 +27,8 @@ urlpatterns = [
         f"{_DOCUMENT}attachments/<uuid:attachment_id>/download/", views.attachment_download, name="attachment_download"
     ),
     path(f"{_DOCUMENT}versions/<uuid:version_id>/download/", views.version_download, name="version_download"),
+    path(f"{_DOCUMENT}versions/<uuid:version_id>/signatures/", views.version_signatures, name="signatures"),
+    path(f"{_DOCUMENT}signed/<uuid:copy_id>/download/", views.signed_download, name="signed_download"),
     path(f"{_DOCUMENT}route/", views.route_set, name="route"),
     path(f"{_DOCUMENT}submit/", views.document_submit, name="submit"),
     path(f"{_DOCUMENT}register/", views.document_register, name="register"),

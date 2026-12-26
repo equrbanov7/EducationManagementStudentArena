@@ -7,8 +7,9 @@ Servislərin öz yoxlamaları əsasdır; bura yalnız eyni qaydaların oxunuşud
 from __future__ import annotations
 
 from .. import access
-from ..constants import EDITABLE_STATUSES, DocumentStatus, StepAction, StepStatus
+from ..constants import EDITABLE_STATUSES, DocumentStatus, SignatureMethod, StepAction, StepStatus
 from ..state_machine import can_transition
+from . import personal_signature, signed_copies, university_seal
 from .reassign import can_reassign
 from .workflow import REFUSABLE
 
@@ -45,6 +46,11 @@ class Actions:
             ]
         return found
 
+    def sign_method(self) -> str:
+        """Növbədə olan öz imza addımı necə tamamlanır: ``personal`` (məcburi) və ya ``account``."""
+        personal = personal_signature.required(self.user, self.document.organization)
+        return (SignatureMethod.PERSONAL if personal else SignatureMethod.ACCOUNT).value
+
     def may_reassign(self, step) -> bool:
         return self._reassign and step.status in _OPEN and step.version_id == self.document.current_version_id
 
@@ -62,6 +68,9 @@ class Actions:
             and finished
             and not document.registration_number
             and can_transition(document.status, DocumentStatus.REGISTERED),
+            "seal": self.registrar
+            and university_seal.expected(document, document.current_version)
+            and not signed_copies.is_sealed(document.current_version),
             "close": self.registrar and finished and can_transition(document.status, DocumentStatus.CLOSED),
             "cancel": (editable or registrar_cancels) and can_transition(document.status, DocumentStatus.CANCELLED),
             "verify": self.manager,

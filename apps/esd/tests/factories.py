@@ -69,8 +69,8 @@ def join(organization, user, permissions, *, unit=None, level=50, scope_type=Non
     return Membership.objects.create(organization=organization, user=user, role=role, scope_unit=unit, is_active=True)
 
 
-class EsdTestCase(TestCase):
-    """Servis testləri RLS-siz gedir; təcrid ayrıca ``test_db_guards``-dadır."""
+class Scene:
+    """Səhnə; ``TransactionTestCase`` ilə də birləşdirilir (paralel testlər)."""
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -154,3 +154,7 @@ class EsdTestCase(TestCase):
         with self.assertRaises(EsdError) as caught:
             function(*args, **options)
         self.assertEqual(caught.exception.code, code)
+
+
+class EsdTestCase(Scene, TestCase):
+    """Servis testləri RLS-siz gedir; təcrid ayrıca ``test_db_guards``-dadır."""

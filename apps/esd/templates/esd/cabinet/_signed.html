@@ -1,0 +1,15 @@
+{% load i18n %}
+{% comment %}İmzalanmış nüsxə: əsas yüklənən fayl, kim nə vaxt imzalayıb və istəklə yoxlama (`js/esd_document.js`).
+Kontekst: `signed` (file, rows, check_url).{% endcomment %}
+<div class="esd-signed" data-esd-signed>
+    <p class="esd-signed__title"><i class="fas fa-file-signature" aria-hidden="true"></i> {% trans "İmzalanmış nüsxə" context "esd.ui" %}</p>
+    <ul class="esd-files">{% include "esd/cabinet/_file.html" with file=signed.file primary=True %}</ul>
+    <ul class="esd-signed__people">
+        {% for row in signed.rows %}<li><b>{% if row.who %}{{ row.who }}{% else %}{{ row.kind }}{% endif %}</b><span class="esd-sub">{% if row.who %}{{ row.kind }} · {% endif %}{{ row.at|date:"d.m.Y H:i" }}</span></li>{% endfor %}
+    </ul>
+    <button type="button" class="ems-btn ems-btn--sm ems-btn--ghost" data-esd-check="{{ signed.check_url }}"><i class="fas fa-shield-halved" aria-hidden="true"></i> {% trans "İmzaları yoxla" context "esd.ui" %}</button>
+    <div data-esd-check-result role="status" aria-live="polite" hidden
+         data-text-wait="{% trans 'Yoxlanılır…' context 'esd.ui' %}"
+         data-text-whole="{% trans 'Faylın yekun nəticəsi' context 'esd.ui' %}"
+         data-text-earlier="{% trans 'fayl yüklənəndə içində idi' context 'esd.ui' %}"></div>
+</div>
