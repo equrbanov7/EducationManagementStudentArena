@@ -13,7 +13,7 @@ const say = (g, text, x, y, size, c, font = MONO, align = "center") => { g.fillS
 const KEYS = [["xarezmi", "Əl-Xarəzmi"], ["ada", "Ada Lavleys"], ["turing", "Alan Türinq"], ["transistor", "Tranzistor"], ["shannon", "Klod Şennon"], ["hopper", "en:Grace Hopper"], ["zadeh", "Lütfi Zadə"], ["arpanet", "en:ARPANET"],
     ["rsa", "en:RSA (cryptosystem)"], ["www", "Ümumdünya hörümçək toru"], ["linux", "Linux"], ["neyron", "Süni neyron şəbəkələr"]];
 
-function panel(name, years, hue, art, photo) {
+export function panel(name, years, hue, art, photo) {
     return g => {
         const f = g.createLinearGradient(0, 0, W, H); f.addColorStop(0, `hsl(${hue} 55% 15%)`); f.addColorStop(1, `hsl(${hue + 34} 60% 8%)`); g.fillStyle = f; g.fillRect(0, 0, W, H);
         g.strokeStyle = "rgba(160,200,255,.07)"; g.lineWidth = 1; for (let i = 60; i < W; i += 60) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, H); g.moveTo(0, i); g.lineTo(W, i); g.stroke(); }

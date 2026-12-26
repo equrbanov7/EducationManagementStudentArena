@@ -141478,3 +141478,26 @@ msgstr "The name is not recorded"
 msgctxt "labs.yolka"
 msgid "Son oyuncağı asdı: %(name)s"
 msgstr "Latest ornament hung by: %(name)s"
+msgctxt "labs.science_room"
+msgid "Dünya tarixi"
+msgstr "World history"
+
+msgctxt "labs.science_room"
+msgid "Qədim dünyadan bu günə səkkiz dövr: lenti çəkin, dövlətlər və hadisələr dəyişsin; eyni vaxtda Azərbaycanda nə baş verdiyini görün."
+msgstr "Eight eras from the ancient world to today: drag the timeline to see states and events change, and what was happening in Azerbaijan at the same time."
+
+msgctxt "labs.science_room"
+msgid "Fırça emalatxanası"
+msgstr "Brush workshop"
+
+msgctxt "labs.science_room"
+msgid "Fırçanı boyaya batırıb çəkin: iz təzyiqdən və sürətdən dəyişir, boya qurtarır, sarı ilə göy qabda yaşıl verir. Altı vərəq, sonra sərbəst rəsm."
+msgstr "Dip the brush and paint: the stroke changes with pressure and speed, the paint runs out, yellow and blue mix to green in the dish. Six sheets, then free painting."
+
+msgctxt "labs.science_room"
+msgid "Süni intellektin yolu"
+msgstr "The path of artificial intelligence"
+
+msgctxt "labs.science_room"
+msgid "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
+msgstr "Exhibition hall: the path of AI from 1956 to today — the first chat program, Siri, ChatGPT and what each new model changed."

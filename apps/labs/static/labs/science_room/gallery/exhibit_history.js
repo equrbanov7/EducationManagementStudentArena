@@ -1,4 +1,5 @@
 // Hazır sərgi «Tariximizin simaları»: portret (photos.js); şəkil yüklənməsə, şəxsin işini göstərən simvolik lövhə çəkilir.
+import {figures, ornament} from "./exhibit_figures.js";
 import {drawCover, photoOf} from "./photos.js";
 import {wrapText} from "./themes.js";
 
@@ -104,10 +105,15 @@ const people = [
 ];
 
 export const historyHall = {id: "history", title: "Tariximizin simaları", theme: "heritage", unit_name: "Hazır sərgi",
-    description: "Girişdə Heydər Əliyev və İlham Əliyev, sonra XII əsrdən bu yana on üç nəfər: şairlər, alimlər, maarifçilər, dövlət qurucuları. Orta əsr şəxslərinin üzü miniatür və ya təsəvvür əsasındadır, sonrakılar fotoşəkildir. Lövhəyə yaxınlaşın və onun hekayəsini oxuyun."};
+    description: "Girişdə Heydər Əliyev və İlham Əliyev, sonra qədim dövrdən XX əsrə qədər tariximizin simaları: hökmdarlar, şairlər, alimlər, sərkərdələr, sənətkarlar və Cümhuriyyət qurucuları. Qədim və orta əsr şəxslərinin üzü miniatür və ya təsəvvür əsasındadır, sonrakıların çoxu fotoşəkildir. Lövhəyə yaxınlaşın və onun hekayəsini oxuyun."};
 // Sabit açar (portraits/<açar>.webp, material yeri) və az.wikipedia məqaləsinin adı.
 const KEYS = [["mehseti", "Məhsəti Gəncəvi"], ["nizami", "Nizami Gəncəvi"], ["tusi", "Nəsirəddin Tusi"], ["nesimi", "İmadəddin Nəsimi"], ["xetai", "I İsmayıl"], ["fuzuli", "Məhəmməd Füzuli"], ["natavan", "Xurşidbanu Natəvan"],
     ["axundzade", "Mirzə Fətəli Axundzadə"], ["zerdabi", "Həsən bəy Zərdabi"], ["tagiyev", "Zeynalabdin Tağıyev"], ["memmedquluzade", "Cəlil Məmmədquluzadə"], ["hacibeyli", "Üzeyir bəy Hacıbəyli"], ["resulzade", "Məhəmməd Əmin Rəsulzadə"], ["heydar", "Heydər Əliyev"], ["ilham", "İlham Əliyev"]];
 // Sahibin qaydası (2026-12-25): zalın girişində həmişə bu iki lövhə durur, qalanlar tarix sırası ilə gəlir.
-const LEAD = ["heydar", "ilham"], rank = work => (LEAD.indexOf(work.key) + 1) || LEAD.length + 1;
-export const historyWorks = people.map(([title, years, role, description, colors, art], i) => ({key: KEYS[i][0], wiki: KEYS[i][1], title, years, role, description, photo: KEYS[i][0], width_cm: 135, size: [W, H], draw: plaque(title, years, colors, art, KEYS[i][0])})).sort((a, b) => rank(a) - rank(b));
+const LEAD = ["heydar", "ilham"], rank = w => (LEAD.indexOf(w.key) + 1) || LEAD.length + 1;
+const work = (key, wiki, [title, years, role, description, colors, art]) => ({key, wiki, title, years, role, description, photo: key, width_cm: 135, size: [W, H], draw: plaque(title, years, colors, art, key)});
+// Zalın tarix sırası (doğum və ya fəaliyyət vaxtı ilə).
+const ORDER = ["tomris", "cavansir", "babek", "behmenyar", "xaqani", "mehseti", "nizami", "tusi", "nesimi", "uzunhesen", "xetai", "fuzuli", "shahabbas", "nadirshah", "vaqif", "bakixanov", "vazeh", "kazimbey", "axundzade", "elesger", "natavan", "tagiyev", "zerdabi",
+    "mehmandarov", "sabir", "topcubashov", "huseynzade", "shixlinski", "memmedquluzade", "agaoglu", "nerimanov", "hemide", "xoyski", "cavid", "resulzade", "hacibeyli", "shovket", "bulbul", "memmedeliyev", "shehriyar", "vurgun", "landau", "aslanov", "qarayev", "zerife"];
+const place = w => rank(w) * 1000 + ORDER.indexOf(w.key);
+export const historyWorks = [...people.map((row, i) => work(...KEYS[i], row)), ...figures.map(([key, title, years, role, text, wiki, colors]) => work(key, wiki, [title, years, role, text, colors, ornament]))].sort((a, b) => place(a) - place(b));

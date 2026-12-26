@@ -114,7 +114,7 @@ test("corridor: twenty doors with experiment counts and summed task progress; ca
     assert.equal(physics.querySelector("[data-door-progress] b").textContent, "5/65 tapşırıq");
     // tasks_done kartın öz cəmini aşa bilməz (köhnə saxlamalar): it_lan üçün 99 yox, kartdakı data-task-total sayılır.
     const it = $('[data-door="it"]'), itCards = [...root.querySelectorAll('.sr-card[data-subject="it"]')];
-    const itTotal = itCards.reduce((sum, card) => sum + Number(card.dataset.taskTotal), 0);
+    const itTotal = itCards.reduce((sum, card) => sum + Number(card.dataset.taskTotal || 0), 0); // sərgi zalı kartının tapşırığı yoxdur
     const lanTotal = Number($('[data-experiment="it_lan"]').dataset.taskTotal);
     assert.equal(it.querySelector("[data-door-progress] b").textContent, `${lanTotal}/${itTotal} tapşırıq`);
     assert.equal(it.querySelector("[data-door-count]").textContent, `${root.querySelectorAll('.sr-card[data-subject="it"]').length} təcrübə`);
@@ -328,8 +328,8 @@ test("view-as: nothing is written even after changes in a DOM experiment", async
 test("Tarix otağının sərgi kartları: zalı birbaşa açır, geri qayıdanda Tarix otağı qalır; keçid zalı da saxlayır", async () => {
     const page = await mount({attrs: {standalone: "1"}});
     const cards = [...page.root.querySelectorAll('.sr-card[data-hall]')];
-    assert.deepEqual(cards.map(c => [c.dataset.subject, c.dataset.hall]), [["history", "heroes"], ["history", "history"]]);
-    const button = cards[0].querySelector("[data-open]");
+    assert.deepEqual(cards.map(c => `${c.dataset.subject}:${c.dataset.hall}`).sort(), ["history:heroes", "history:history", "it:ai"]);
+    const button = cards.find(c => c.dataset.hall === "heroes").querySelector("[data-open]");
     button.dataset.src = page.root.querySelector('[data-experiment="it_lan"] [data-open]').dataset.src;
     button.click();
     for (let i = 0; i < 100 && page.$("[data-work]").hidden; i++) await sleep(10);
