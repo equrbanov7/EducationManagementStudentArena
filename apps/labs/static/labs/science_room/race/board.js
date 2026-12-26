@@ -26,7 +26,7 @@ export function boardTab(ctx, hub) {
     function drawFilters() {
         const me = hub.data.me;
         filters.replaceChildren(
-            choices(t.period, [["week", t.week], ["month", t.month], ["all", t.all]], state.period, id => { state.period = id; refresh(); }),
+            choices(t.period, [["week", t.week], ["month", t.month], ["semester", t.semester], ["all", t.all]], state.period, id => { state.period = id; refresh(); }),
             hub.data.student ? choices(t.scope, [["all", t.scopeAll], ["faculty", t.scopeFaculty, !me.faculty], ["group", t.scopeGroup, !me.group]], state.scope, id => { state.scope = id; refresh(); }) : "",
             roomPicker());
     }

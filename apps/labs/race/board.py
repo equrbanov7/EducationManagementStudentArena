@@ -16,10 +16,10 @@ from django.utils import timezone
 from ..models.race import RaceAward, RacePlayer, RaceResult
 from . import catalog, players
 
-PERIODS = ("week", "month", "all")
+PERIODS = ("week", "month", "semester", "all")
 SCOPES = ("all", "faculty", "group")
 TOP = 50
-BOARD_TTL = {"week": 45, "month": 90, "all": 180}
+BOARD_TTL = {"week": 45, "month": 90, "semester": 120, "all": 180}
 FIRSTS_TTL = 60
 _STALE = 900
 _LOCK = 20
@@ -61,6 +61,10 @@ def period_start(period: str) -> datetime | None:
         return day_start(today - timedelta(days=today.weekday()))
     if period == "month":
         return day_start(today.replace(day=1))
+    if period == "semester":
+        from .season import season_of  # dövri idxal: season → board
+
+        return day_start(season_of(today).start)
     return None
 
 

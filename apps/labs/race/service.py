@@ -7,6 +7,7 @@ from .awards import mark_open, record
 from .board import board, firsts
 from .catalog import enabled
 from .players import Refused, Viewer, find_player, join, leave, reset_nickname, who
+from .season import winners as season_winners
 from .stats import mine as my_stats
 from .stats import staff as staff_stats
 
@@ -49,6 +50,7 @@ __all__ = [
     "quiz",
     "record",
     "reset_nickname",
+    "season_winners",
     "staff_stats",
     "who",
 ]

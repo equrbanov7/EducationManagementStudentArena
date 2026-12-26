@@ -52,7 +52,7 @@ async function mount(replies, url) {
 const overview = (more = {}) => ({student: true, staff: false, top: [ROW(1, "<b>Kvant</b>")], total: 1, me: ME, quiz: {state: "ready", answered: 0, total: 10, correct: 0, points: 0}, ...more});
 
 test("bütün açarlar mövcuddur: JS yalnız strings.py-dəki mətni işlədir", () => {
-    const js = ["app.js", "board.js", "quiz.js", "stats.js", "common.js"].map(f => fs.readFileSync(path.join(ROOM, "race", f), "utf8")).join("\n");
+    const js = ["app.js", "board.js", "quiz.js", "stats.js", "season.js", "common.js"].map(f => fs.readFileSync(path.join(ROOM, "race", f), "utf8")).join("\n");
     const used = new Set([...js.matchAll(/\bt\.([a-zA-Z]\w*)/g)].map(m => m[1]));
     assert.deepEqual([...used].filter(key => !KEYS.includes(key)), []);
     for (const key of ["toast1", "toast2", "toast3"]) assert.ok(KEYS.includes(key));
@@ -143,7 +143,29 @@ test("söndürülmüş yarış zolağı gizlədir; heyətə viktorina və qoşul
     assert.equal(staff.$$(".rc-cell")[1].hidden, true);
     staff.$$(".rc-strip .rc-btn").find(b => b.textContent.startsWith("tabStaff")).click();
     await pause(20);
-    assert.deepEqual(staff.$$(".rc-tabbtn").map(b => b.id), ["rc-tab-board", "rc-tab-firsts", "rc-tab-staff"]);
+    assert.deepEqual(staff.$$(".rc-tabbtn").map(b => b.id), ["rc-tab-board", "rc-tab-season", "rc-tab-firsts", "rc-tab-staff"]);
     assert.ok(staff.$("#rc-panel-staff").textContent.includes("Fizika"));
     staff.stop();
+});
+
+test("qaliblər vərəqi: semestrin üçlüyü, fakültələr cədvəli, otaq çempionları; keçən semestrə keçid", async () => {
+    const season = (which, more = {}) => ({season: {which, kind: "fall", year: "2026/2027", start: "2026-09-01", end: "2027-01-31", over: which === "previous", days_left: which === "previous" ? 0 : 36},
+        podium: [ROW(1, "<i>A</i>"), ROW(2, "B", {me: true}), ROW(3, "C")], rooms: [{room: "physics", name: "B", group: "235", points: 60, me: true}],
+        faculties: [{rank: 1, name: "Mühəndislik", points: 900, players: 9, average: 100, mine: false}, {rank: 2, name: "İqtisadiyyat", points: 300, players: 2, average: 150, mine: true}], ...more});
+    const page = await mount({"": overview(), "season/": call => (call.target.includes("which=previous") ? season("previous", {podium: [], rooms: [], faculties: []}) : season("current"))}, lab());
+    page.$$(".rc-strip .rc-btn").find(b => b.textContent.startsWith("tabSeason")).click();
+    await pause(20);
+    assert.equal(page.$$(".rc-season .rc-podium li").length, 3);
+    assert.equal(page.$(".rc-season .rc-step.is-1 strong").textContent, "<i>A</i>", "ad mətn kimi yazılır");
+    assert.ok(page.$(".rc-season .rc-step.is-2.is-me"));
+    assert.ok(page.$(".rc-season-head").textContent.includes("36"));
+    assert.equal(page.$$(".rc-faculties tbody tr").length, 2);
+    assert.ok(page.$(".rc-faculties tr.is-me").textContent.includes("İqtisadiyyat"));
+    assert.equal(page.$(".rc-champions li.is-me .rc-champ-room").textContent, "Fizika");
+    page.$('.rc-seg[data-value="previous"]').click();
+    await pause(20);
+    assert.ok(page.$(".rc-season-head.is-over"));
+    assert.equal(page.$$(".rc-season .rc-empty").length, 2);
+    assert.equal(page.$(".rc-champions"), null);
+    page.stop();
 });
