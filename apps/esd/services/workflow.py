@@ -21,6 +21,7 @@ from .drafts import StepPlan, editable_version, route_payload, validate_route
 from .files import is_pdf
 from .history import record_event
 from .numbering import next_registration_number
+from .replay import stamp
 
 #: Qaytarma / rədd yalnız qərar xarakterli addımlarda mümkündür.
 _REFUSABLE = frozenset({StepAction.APPROVE.value, StepAction.SIGN.value, StepAction.REGISTER.value})
@@ -85,6 +86,8 @@ def _advance(document) -> None:
         step.status = StepStatus.ACTIVE
         step.activated_at = now
         step.save(update_fields=["status", "activated_at", "updated_at"])
+        if step.action == StepAction.EXECUTE and document.status == DocumentStatus.REGISTERED:
+            _set_status(document, DocumentStatus.IN_EXECUTION)
         record_event(
             document,
             EventKind.STEP_ACTIVATED,
@@ -96,8 +99,6 @@ def _advance(document) -> None:
             },
         )
         notify.step_activated(document, step)
-        if step.action == StepAction.EXECUTE and document.status == DocumentStatus.REGISTERED:
-            _set_status(document, DocumentStatus.IN_EXECUTION)
 
 
 def find_step(*, step_id, organization) -> RouteStep | None:
@@ -153,7 +154,8 @@ def _close_step(step, *, outcome, comment, key, signature_ref=None) -> None:
 def _step_payload(document, step, **extra) -> dict:
     version = document.current_version
     payload = {"step": str(step.pk), "order": step.order, "action": step.action, "comment": step.comment}
-    return {**payload, "version": version.number, "sha256": version.sha256, **extra}
+    decided = {"decided_at": stamp(step.decided_at), "signature_ref": step.signature_ref}
+    return {**payload, **decided, "version": version.number, "sha256": version.sha256, **extra}
 
 
 def _complete(*, step_id, organization, actor, action, idempotency_key, comment, signing=None) -> RouteStep:
@@ -168,7 +170,7 @@ def _complete(*, step_id, organization, actor, action, idempotency_key, comment,
     if action == StepAction.REGISTER:
         if not access.can_register(actor, document):
             raise denied()
-        extra = {"number": _assign_number(document, actor)}
+        extra = _assign_number(document, actor)
     _close_step(
         step,
         outcome=StepStatus.DONE,
@@ -177,10 +179,10 @@ def _complete(*, step_id, organization, actor, action, idempotency_key, comment,
         signature_ref=reference,
     )
     notify.refresh_counter(document, actor.pk)
-    record_event(document, DONE_EVENT[str(action)], actor=actor, payload=_step_payload(document, step, **extra))
     if action == StepAction.SIGN and document.status == DocumentStatus.IN_ROUTE:
         if not document.current_version.steps.filter(action=StepAction.SIGN, status__in=_UNFINISHED).exists():
             _set_status(document, DocumentStatus.SIGNED)
+    record_event(document, DONE_EVENT[str(action)], actor=actor, payload=_step_payload(document, step, **extra))
     if action == StepAction.REGISTER:
         notify.author_informed(document)
     _advance(document)
@@ -255,7 +257,7 @@ def sign_step(*, step_id, organization, actor, idempotency_key, proof, comment="
                 read_file=lambda: vault.load(version.storage_name, sha256=version.sha256),
             )
         )
-        return reference, {"method": proof.method, "signature_ref": reference}
+        return reference, {"method": proof.method}
 
     return _complete(
         step_id=step_id,
@@ -322,7 +324,8 @@ def reject_step(*, step_id, organization, actor, idempotency_key, comment) -> Ro
     )
 
 
-def _assign_number(document, actor) -> str:
+def _assign_number(document, actor) -> dict:
+    """Nömrəni verir; nəticə tarixçəyə yazılan ``number`` və ``registered_at``-dır."""
     ensure_transition(document.status, DocumentStatus.REGISTERED)
     now = timezone.now()
     document.registration_number = next_registration_number(
@@ -332,7 +335,7 @@ def _assign_number(document, actor) -> str:
     document.registered_by = actor
     document.status = DocumentStatus.REGISTERED
     document.save(update_fields=["registration_number", "registered_at", "registered_by", "status", "updated_at"])
-    return document.registration_number
+    return {"number": document.registration_number, "registered_at": stamp(now)}
 
 
 @transaction.atomic
@@ -349,10 +352,10 @@ def register_document(*, document_id, organization, actor, idempotency_key) -> D
     ensure_transition(document.status, DocumentStatus.REGISTERED)
     if document.current_version.steps.filter(status__in=_UNFINISHED).exists():
         raise EsdError("conflict.route_open", pgettext("esd.error", "Marşrut hələ bitməyib."))
-    number = _assign_number(document, actor)
+    registration = _assign_number(document, actor)
     document.registration_key = key
     document.save(update_fields=["registration_key"])
-    record_event(document, EventKind.REGISTERED, actor=actor, payload={"number": number})
+    record_event(document, EventKind.REGISTERED, actor=actor, payload=registration)
     notify.author_informed(document)
     return document
 

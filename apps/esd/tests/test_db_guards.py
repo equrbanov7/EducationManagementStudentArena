@@ -1,5 +1,6 @@
 """PostgreSQL qatı: RLS təcridi, dəyişməzlik trigger-ləri, zəncir yoxlaması, paralel nömrələmə."""
 
+import datetime
 import threading
 from contextlib import contextmanager
 
@@ -11,12 +12,13 @@ from django.utils import timezone
 import pytest
 
 from apps.esd.models import NumberCounter
-from apps.esd.services import kinds, workflow
+from apps.esd.services import drafts, kinds, workflow
 from apps.esd.services.history import daily_digest, verify_chain
 from apps.esd.services.numbering import next_registration_number
+from apps.esd.services.reassign import reassign_step
 from core.rls import bypass_rls
 
-from .factories import EsdTestCase, make_org
+from .factories import EsdTestCase, key, make_org, pdf
 
 pytestmark = pytest.mark.postgres
 
@@ -98,6 +100,116 @@ class GuardTest(EsdTestCase):
                 )
             report = verify_chain(self.document)
             self.assertEqual((report.ok, report.broken_sequence, report.reason), (False, sequence, "missing"))
+
+    def test_registered_document_row_is_frozen(self):
+        self.decide(self.document, self.signer, workflow.sign_step)
+        call = {"document_id": self.document.pk, "organization": self.org, "actor": self.registrar}
+        workflow.register_document(**call, idempotency_key=key())
+        for change in (
+            "subject = 'SAXTA'",
+            "summary = 'x'",
+            "confidentiality = 'official'",
+            "due_date = now()",
+            "registration_number = 'XY-2020-000001'",
+            "registration_number = NULL, registered_at = NULL",
+            "registered_at = '2020-01-01'",
+            f"registered_by_id = {self.author.pk}",
+            f"author_id = {self.signer.pk}",
+            "author_name = 'Başqası'",
+            f"organization_id = '{make_org('esd-z').pk}'",
+            "status = 'draft'",
+            "status = 'returned', subject = 'SAXTA'",
+            "event_count = 1",
+        ):
+            with self.subTest(change=change):
+                self.refused(f"UPDATE esd_document SET {change} WHERE id = %s", [self.document.pk])
+        self.assertEqual(workflow.close_document(**call).status, "closed")
+
+    def test_content_is_frozen_while_in_route_and_open_after_return(self):
+        self.refused("UPDATE esd_document SET subject = 'x' WHERE id = %s", [self.document.pk])
+        self.decide(self.document, self.signer, workflow.return_step, comment="Düzəliş lazımdır")
+        with connection.cursor() as cursor:
+            cursor.execute("UPDATE esd_document SET subject = 'Yeni' WHERE id = %s", [self.document.pk])
+
+    def test_counter_only_grows(self):
+        next_registration_number(self.org, "XY", 2026)
+        for sql in (
+            "UPDATE esd_numbercounter SET last_number = 0 WHERE organization_id = %s",
+            "UPDATE esd_numbercounter SET year = 2025 WHERE organization_id = %s",
+            "DELETE FROM esd_numbercounter WHERE organization_id = %s",
+        ):
+            with self.subTest(sql=sql):
+                self.refused(sql, [self.org.pk])
+        self.assertEqual(next_registration_number(self.org, "XY", 2026), "XY-2026-000002")
+
+    def test_verification_finds_a_changed_document_row(self):
+        for change in ("subject = 'SAXTA'", "author_name = 'Başqası'", "status = 'signed'"):
+            with self.subTest(change=change), transaction.atomic():
+                with guard_off("esd_document", "esd_document_guard") as cursor:
+                    cursor.execute(f"UPDATE esd_document SET {change} WHERE id = %s", [self.document.pk])
+                report = verify_chain(self.document)
+                self.assertEqual((report.ok, report.reason), (False, "document"))
+                transaction.set_rollback(True)
+
+    def test_verification_finds_a_forged_or_changed_step(self):
+        signing, approved = self.step(self.document, self.signer).pk, self.step(self.document, self.approver).pk
+        for step, change in (
+            (signing, "status = 'done', decided_at = now()"),
+            (signing, f"assignee_id = {self.second.pk}"),
+            (approved, "comment = 'Razıyam'"),
+            (approved, "decided_at = '2020-01-01'"),
+        ):
+            with self.subTest(change=change), transaction.atomic():
+                with guard_off("esd_routestep", "esd_step_guard") as cursor:
+                    cursor.execute(f"UPDATE esd_routestep SET {change} WHERE id = %s", [step])
+                report = verify_chain(self.document)
+                self.assertEqual((report.ok, report.reason), (False, "steps"))
+                transaction.set_rollback(True)
+
+    def test_verification_finds_a_changed_file_row(self):
+        with guard_off("esd_documentversion", "esd_version_guard") as cursor:
+            cursor.execute(
+                "UPDATE esd_documentversion SET sha256 = repeat('a', 64) WHERE document_id = %s", [self.document.pk]
+            )
+        self.assertEqual(verify_chain(self.document).reason, "files")
+
+    def test_verification_accepts_every_honest_path(self):
+        """Qaytarma, düzəliş, qoşma, əvəzetmə, qeydiyyat, icra, ləğv — heç biri saxta fərq vermir."""
+        call = {"document_id": self.document.pk, "organization": self.org, "actor": self.author}
+        self.decide(self.document, self.signer, workflow.return_step, comment="Düzəliş lazımdır")
+        drafts.update_draft(**call, subject="Yeni mövzu", due_date=datetime.date(2027, 1, 31))
+        drafts.add_attachment(**call, uploaded=pdf("elave.pdf"))
+        self.route(
+            self.document,
+            (1, "sign", self.signer),
+            (2, "register", self.registrar),
+            (3, "execute", self.executor, datetime.date(2027, 2, 1)),
+            (3, "acknowledge", self.second),
+        )
+        self.submit(self.document)
+        reassign_step(
+            step_id=self.step(self.document, self.signer).pk,
+            organization=self.org,
+            actor=self.author,
+            assignee=self.approver,
+            reason="Məzuniyyətdədir",
+        )
+        self.assertTrue(verify_chain(self.document).ok)
+        for user, function in (
+            (self.approver, workflow.sign_step),
+            (self.registrar, workflow.register_step),
+            (self.second, workflow.acknowledge_step),
+            (self.executor, workflow.execute_step),
+        ):
+            self.decide(self.document, user, function)
+            self.assertEqual(verify_chain(self.document).reason, "")
+        self.assertEqual(self.document.status, "closed")
+        cancelled = self.submitted((1, "approve", self.approver), (2, "sign", self.signer))
+        workflow.cancel_document(
+            document_id=cancelled.pk, organization=self.org, actor=self.registrar, reason="Səhv sənəddir"
+        )
+        self.assertTrue(verify_chain(cancelled).ok)
+        self.assertTrue(verify_chain(self.draft()).ok)
 
     def test_daily_digest_is_repeatable_and_changes_with_events(self):
         today = timezone.localdate()

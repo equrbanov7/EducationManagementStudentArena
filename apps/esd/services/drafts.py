@@ -27,7 +27,7 @@ from ..constants import (
 )
 from ..errors import EsdError
 from ..models import Document, DocumentAttachment, DocumentKind, DocumentVersion, RouteStep
-from ._base import denied, lock_for_author
+from ._base import content_fields, denied, lock_for_author
 from .files import save_upload
 from .history import record_event
 from .people import snapshot
@@ -99,7 +99,12 @@ def create_draft(*, organization, actor, kind_id, subject, direction="", **field
         document,
         EventKind.CREATED,
         actor=actor,
-        payload={"kind": kind.code, "direction": direction, "subject": document.subject},
+        payload={
+            "kind": kind.code,
+            "kind_id": str(kind.pk),
+            "direction": direction,
+            "fields": content_fields(document),
+        },
     )
     return document
 
@@ -306,6 +311,7 @@ def route_payload(steps) -> list[dict]:
             "action": step.action,
             "assignee": str(step.assignee_id),
             "name": step.assignee_name,
+            "position": step.assignee_position,
             "due_date": step.due_date.isoformat() if step.due_date else None,
         }
         for step in steps
