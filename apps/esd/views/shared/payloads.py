@@ -1,0 +1,126 @@
+"""JSON təsvirləri. Saxlama yolu və həş zəncirinin daxili sahələri xaricə verilmir."""
+
+from __future__ import annotations
+
+from django.urls import reverse
+
+from ... import access
+from ...constants import EDITABLE_STATUSES, DocumentStatus, StepStatus
+
+
+def _stamp(value):
+    return value.isoformat() if value else None
+
+
+def _choice(row, field) -> dict:
+    return {"value": getattr(row, field), "label": str(getattr(row, f"get_{field}_display")())}
+
+
+def kind_row(kind) -> dict:
+    return {
+        "id": str(kind.pk),
+        "code": kind.code,
+        "name": kind.name,
+        "direction": kind.direction,
+        "requires_signature": kind.requires_signature,
+    }
+
+
+def document_row(document) -> dict:
+    return {
+        "id": str(document.pk),
+        "number": document.registration_number,
+        "kind": document.kind.name,
+        "direction": _choice(document, "direction"),
+        "subject": document.subject,
+        "status": _choice(document, "status"),
+        "confidentiality": _choice(document, "confidentiality"),
+        "author": document.author_name,
+        "unit": document.author_unit.name if document.author_unit else "",
+        "due_date": _stamp(document.due_date),
+        "created_at": _stamp(document.created_at),
+        "registered_at": _stamp(document.registered_at),
+    }
+
+
+def _file(row, url) -> dict:
+    return {
+        "id": str(row.pk),
+        "name": row.original_name,
+        "size": row.size,
+        "content_type": row.content_type,
+        "sha256": row.sha256,
+        "created_at": _stamp(row.created_at),
+        "download_url": url,
+    }
+
+
+def version_row(version) -> dict:
+    document_id = version.document_id
+    return {
+        **_file(version, reverse("esd:version_download", args=[document_id, version.pk])),
+        "number": version.number,
+        "frozen_at": _stamp(version.frozen_at),
+        "attachments": [
+            _file(item, reverse("esd:attachment_download", args=[document_id, item.pk]))
+            for item in version.attachments.all()
+        ],
+    }
+
+
+def step_row(step, user) -> dict:
+    return {
+        "id": str(step.pk),
+        "version": str(step.version_id),
+        "order": step.order,
+        "action": _choice(step, "action"),
+        "status": _choice(step, "status"),
+        "assignee": {"id": str(step.assignee_id), "name": step.assignee_name, "position": step.assignee_position},
+        "due_date": _stamp(step.due_date),
+        "activated_at": _stamp(step.activated_at),
+        "decided_at": _stamp(step.decided_at),
+        "comment": step.comment,
+        "signature_ref": step.signature_ref,
+        "mine": step.assignee_id == user.pk and step.status == StepStatus.ACTIVE,
+    }
+
+
+def event_row(event) -> dict:
+    return {
+        "sequence": event.sequence,
+        "kind": _choice(event, "kind"),
+        "actor": event.actor_name,
+        "role": event.actor_role,
+        "created_at": _stamp(event.created_at),
+        "comment": event.payload.get("comment") or event.payload.get("reason") or "",
+        "hash": event.hash,
+    }
+
+
+def document_detail(document, request) -> dict:
+    user, read_only = request.user, access.is_read_only(request)
+    registrar = access.can_register(user, document)
+    own = document.author_id == user.pk
+    editable = own and document.status in EDITABLE_STATUSES
+    return {
+        **document_row(document),
+        "summary": document.summary,
+        "correspondent": document.correspondent,
+        "external_number": document.external_number,
+        "external_date": _stamp(document.external_date),
+        "current_version": str(document.current_version_id) if document.current_version_id else None,
+        "versions": [version_row(row) for row in document.versions.prefetch_related("attachments")],
+        "steps": [step_row(row, user) for row in document.steps.order_by("version__number", "order", "created_at")],
+        "events": [event_row(row) for row in document.events.all()],
+        "can": {
+            "edit": editable and not read_only,
+            "register": registrar
+            and not read_only
+            and not document.registration_number
+            and document.status in (DocumentStatus.IN_ROUTE, DocumentStatus.SIGNED),
+            "cancel": not read_only and (editable or registrar),
+        },
+    }
+
+
+__all__ = ["document_detail", "document_row", "kind_row", "step_row", "version_row"]
