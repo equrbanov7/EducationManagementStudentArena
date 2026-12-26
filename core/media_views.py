@@ -530,6 +530,9 @@ def protected_media(request, path: str):
     # FAQ uploads have a guide-level audience and must always pass through that endpoint.
     if clean_path.startswith("faq_guides/"):
         raise Http404("Media file not found.")
+    # Sənəd dövriyyəsinin şifrəli faylları yalnız öz hüquq yoxlayan ünvanlarından açılır — superadmin də daxil.
+    if clean_path == "esd" or clean_path.startswith("esd/"):
+        raise Http404("Media file not found.")
 
     try:
         abs_path = safe_join(str(settings.MEDIA_ROOT), clean_path)
