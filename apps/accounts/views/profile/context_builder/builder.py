@@ -6,7 +6,6 @@ from ._stage2 import _Stage2Mixin
 from ._stage3 import _Stage3Mixin
 from ._stage4 import _Stage4Mixin
 
-
 #: Elektron imza bölmələri: səhifə davranışını yazan kənar skript (Clarity) burada yüklənmir.
 _UNRECORDED_SECTIONS = frozenset({"my-esign", "esign-centre"})
 

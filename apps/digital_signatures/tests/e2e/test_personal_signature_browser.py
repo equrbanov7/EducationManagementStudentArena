@@ -284,6 +284,10 @@ def test_whole_life_of_a_signature(browser, world, tmp_path):
     approver.open("esign-centre", "&esign_tab=revoked")
     approver.shot("13_centre_revoked")
     approver.open("esign-centre", "&esign_tab=journal")
+    approver.page.set_viewport_size(PHONE)
+    approver.page.reload()
+    tab = approver.page.locator('[data-esign-centre] [aria-current="page"]').bounding_box()
+    assert 0 <= tab["x"] and tab["x"] + tab["width"] <= PHONE["width"], tab
     approver.shot("14_centre_journal")
 
     # İmza parolları (heç bir yazılışda) brauzerdən çıxmayıb; saxlancda da yoxdur.
