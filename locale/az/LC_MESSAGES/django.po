@@ -141689,3 +141689,83 @@ msgstr "Tur bu arada dəyişib. Yenidən açıb baxın."
 msgctxt "labs.science_room"
 msgid "Sərgi turunuz təsdiqləndi"
 msgstr "Sərgi turunuz təsdiqləndi"
+
+msgctxt "labs.science_room"
+msgid "Deyəsən, sizə indi çətindir. Tək qalmayın: yaxın bir adama deyin, universitetin psixoloquna və ya dekanlığınıza müraciət edin. Təhlükə varsa, dərhal təcili yardım çağırın. Bu yazı divara çıxmadı."
+msgstr "Deyəsən, sizə indi çətindir. Tək qalmayın: yaxın bir adama deyin, universitetin psixoloquna və ya dekanlığınıza müraciət edin. Təhlükə varsa, dərhal təcili yardım çağırın. Bu yazı divara çıxmadı."
+
+msgctxt "labs.science_room"
+msgid "Yazıda söyüş və ya təhqir var. Başqa sözlərlə yazın."
+msgstr "Yazıda söyüş və ya təhqir var. Başqa sözlərlə yazın."
+
+msgctxt "labs.science_room"
+msgid "Yazıda insanları milləti, dini və ya cinsinə görə alçaldan söz var."
+msgstr "Yazıda insanları milləti, dini və ya cinsinə görə alçaldan söz var."
+
+msgctxt "labs.science_room"
+msgid "Yazıda hədə və ya zorakılığa çağırış var."
+msgstr "Yazıda hədə və ya zorakılığa çağırış var."
+
+msgctxt "labs.science_room"
+msgid "Divara keçid (link) yazmaq olmaz."
+msgstr "Divara keçid (link) yazmaq olmaz."
+
+msgctxt "labs.science_room"
+msgid "Divara telefon, e-poçt və ya hesab adı yazmaq olmaz."
+msgstr "Divara telefon, e-poçt və ya hesab adı yazmaq olmaz."
+
+msgctxt "labs.science_room"
+msgid "Yazı FİN və ya kart nömrəsinə oxşayır. Şəxsi məlumat yazmaq olmaz."
+msgstr "Yazı FİN və ya kart nömrəsinə oxşayır. Şəxsi məlumat yazmaq olmaz."
+
+msgctxt "labs.science_room"
+msgid "Bu yazı artıq divarda yoxdur."
+msgstr "Bu yazı artıq divarda yoxdur."
+
+msgctxt "labs.science_room"
+msgid "Bunu yalnız moderator edə bilər."
+msgstr "Bunu yalnız moderator edə bilər."
+
+msgctxt "labs.science_room"
+msgid "Sərbəst otaq hazırda bağlıdır."
+msgstr "Sərbəst otaq hazırda bağlıdır."
+
+msgctxt "labs.science_room"
+msgid "Belə həftə yoxdur."
+msgstr "Belə həftə yoxdur."
+
+msgctxt "labs.science_room"
+msgid "Rəngi və ölçünü siyahıdan seçin."
+msgstr "Rəngi və ölçünü siyahıdan seçin."
+
+msgctxt "labs.science_room"
+msgid "Divarda yer seçin."
+msgstr "Divarda yer seçin."
+
+msgctxt "labs.science_room"
+msgid "Yazını daxil edin."
+msgstr "Yazını daxil edin."
+
+msgctxt "labs.science_room"
+msgid "Yazı ən çox 80 simvol ola bilər."
+msgstr "Yazı ən çox 80 simvol ola bilər."
+
+msgctxt "labs.science_room"
+msgid "Öz yazınızdan şikayət etmək olmur, onu silə bilərsiniz."
+msgstr "Öz yazınızdan şikayət etmək olmur, onu silə bilərsiniz."
+
+msgctxt "labs.science_room"
+msgid "Bu hərəkətin vəziyyəti artıq dəyişib. Jurnalı yeniləyin."
+msgstr "Bu hərəkətin vəziyyəti artıq dəyişib. Jurnalı yeniləyin."
+
+msgctxt "labs.science_room"
+msgid "Bir az tez-tez oldu. Qısa fasilədən sonra davam edin."
+msgstr "Bir az tez-tez oldu. Qısa fasilədən sonra davam edin."
+
+msgctxt "core.runtime_settings"
+msgid "Sərgidə «Sərbəst otaq»"
+msgstr "Sərgidə «Sərbəst otaq»"
+
+msgctxt "core.runtime_settings"
+msgid "Hamının birlikdə rənglədiyi və yazdığı divar. Yazılar söz süzgəcindən keçib dərhal görünür, hər hərəkətin müəllifi jurnalda qalır. Söndürüləndə otaq heç kimə açılmır; divar və jurnal silinmir."
+msgstr "Hamının birlikdə rənglədiyi və yazdığı divar. Yazılar söz süzgəcindən keçib dərhal görünür, hər hərəkətin müəllifi jurnalda qalır. Söndürüləndə otaq heç kimə açılmır; divar və jurnal silinmir."

@@ -8,6 +8,7 @@ import {createExtras} from "./extras.js";
 import {createFind} from "./find.js";
 import {createGuide} from "./guide.js";
 import {createListen} from "./listen.js";
+import {createFreeWall} from "./free_wall.js";
 import {createHall} from "./hall3d.js";
 import {createHunt} from "./hunt.js";
 import {step} from "./layout.js";
@@ -64,8 +65,8 @@ export function mountGallery(ctx) {
     // Giriş iki cürdür: gəzilən muzey binası və ya qapılar siyahısı; seçim yadda qalır.
     let walkIn = saved.walk !== false;
     const enterBy = on => { walkIn = on; ctx.changed(); openLobby(); };
-    const lobby = createLobby({calm, picture: work => thumb(work), onOpen: id => openHall(id), onCreate: createNew, onWalk: !calm && canWalk() ? () => enterBy(true) : null});
-    const atrium = createAtrium({ctx, calm, picture: work => thumb(work), onOpen: id => openHall(id), onList: () => enterBy(false)});
+    const lobby = createLobby({calm, picture: work => thumb(work), onOpen: id => openHall(id), onCreate: createNew, onWalk: !calm && canWalk() ? () => enterBy(true) : null, onFreeRoom: () => wall.open()});
+    const atrium = createAtrium({ctx, calm, picture: work => thumb(work), onOpen: id => openHall(id), onList: () => enterBy(false), onFreeRoom: () => wall.open()});
     const stage = el("div.gx-stage"), tip = el("span.gx-tip", {hidden: true, "aria-hidden": "true"}, "Yaxından bax");
     const track = el("input.gx-track", {type: "range", min: 0, max: 100, step: 0.5, value: 0, "aria-label": "Zalda yer", oninput: () => scene?.goTo(track.value / 100)});
     const prev = el("button.gx-round", {"aria-label": "Əvvəlki əsər", onclick: () => go(-1)}, "‹"), next = el("button.gx-round", {"aria-label": "Növbəti əsər", onclick: () => go(1)}, "›");
@@ -92,8 +93,8 @@ export function mountGallery(ctx) {
         picture: thumb, imageUrl: (work, small) => imageUrl(work, small), duck: on => music.duck(on || Boolean(listen.playing)), changed: () => ctx.changed(),
         api: (url, {method, data} = {}) => ctx.api(url, method ? {method, data} : undefined),
     };
-    const find = createFind(host), vote = createVote(host), tours = createTours(host), passport = createPassport(host);
-    const features = [find, createCompare(host), createTimeline(host), tours, vote, createSpin(host), createIllusionLab(host), passport, createNight(host)];
+    const find = createFind(host), vote = createVote(host), tours = createTours(host), passport = createPassport(host), wall = createFreeWall(host);
+    const features = [find, createCompare(host), createTimeline(host), tours, vote, createSpin(host), createIllusionLab(host), passport, createNight(host), wall];
     main.append(tours.panel);
     features.forEach(f => { if (f.button instanceof Node) explore.add(f.button); });
     /** Əsərin kartındakı əlavə düymələr (modul bu əsərə aid deyilsə boş qaytarır). */
@@ -403,7 +404,7 @@ export function mountGallery(ctx) {
     })();
 
     return {
-        save: () => ({walk: walkIn, hunt: hunt.save(), find: find.save(), tours: tours.save(), passport: passport.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
+        save: () => ({walk: walkIn, hunt: hunt.save(), find: find.save(), tours: tours.save(), passport: passport.save(), wall: wall.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
         reset() { view = "walk"; mode.set("walk"); openLobby(); },
         onPause: paused => { if (paused) { stopTour(); guide.stop(); listen.stop(); } music.setPaused(paused || lobby.open || atrium.open); },
         toggleSound: () => music.button.click(),       // sərgidə səsin tək düyməsi «Musiqi»dir

@@ -19,7 +19,7 @@ export function noteOf(h) {
     return [h.builtin ? "" : h.unit_name || h.curator || "Ümumi zal", h.works ? `${h.works} ${h.solemn ? "lövhə" : "əsər"}` : "hələ boşdur", state].filter(Boolean).join(" · ");
 }
 
-export function createLobby({calm, picture, onOpen, onCreate, onWalk}) {
+export function createLobby({calm, picture, onOpen, onCreate, onWalk, onFreeRoom}) {
     let busy = false;
     const node = el("section.gx-lobby", {hidden: true, "aria-label": "Zallar", tabIndex: -1});
 
@@ -51,7 +51,7 @@ export function createLobby({calm, picture, onOpen, onCreate, onWalk}) {
                     el("span.gx-portal-gate", {"aria-hidden": "true"}, el("img", {src: fileUrl("portraits/xiyaban"), alt: ""}), el("i.gx-leaf"), el("i.gx-leaf.is-right")),
                     el("span.gx-portal-text", {}, el("small", {}, MEMORIAL), el("strong", {}, memorial.title), el("span", {}, "Vətən uğrunda canından keçənlərin xatirəsinə"), el("em", {}, "Zala daxil ol"))) : "",
                 el("div.gx-foyer", {},
-                    el("div.gx-foyer-head", {}, el("h3", {}, "Sərgi zalları"), el("p", {}, "Qapını seçin və içəri keçin."), onWalk ? el("button.gx-btn.is-primary", {onclick: onWalk}, "Muzeydə gəz") : "", canCreate ? el("button.gx-btn", {onclick: onCreate}, "+ Yeni zal") : ""),
+                    el("div.gx-foyer-head", {}, el("h3", {}, "Sərgi zalları"), el("p", {}, "Qapını seçin və içəri keçin."), onWalk ? el("button.gx-btn.is-primary", {onclick: onWalk}, "Muzeydə gəz") : "", onFreeRoom ? el("button.gx-btn", {onclick: onFreeRoom}, "Sərbəst otaq") : "", canCreate ? el("button.gx-btn", {onclick: onCreate}, "+ Yeni zal") : ""),
                     honor || "",
                     el("div.gx-doors", {}, ...own.map(h => door(h, last)))),
                 halls.length ? el("div.gx-foyer", {}, el("div.gx-foyer-head", {}, el("h3", {}, "Müəllim və tələbə zalları")), el("div.gx-doors", {}, ...halls.map(h => door(h, last)))) : "");

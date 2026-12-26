@@ -20,6 +20,7 @@ KEY_CODE_RUNNER_ENABLED = "labs.code_runner_enabled"
 KEY_RACE_ENABLED = "labs.race_enabled"
 KEY_HISTORY_MAP_ENABLED = "labs.history_map_enabled"
 KEY_YOLKA_ENABLED = "labs.yolka_enabled"
+KEY_FREE_WALL_ENABLED = "labs.free_wall_enabled"
 
 
 def default_code_runner_enabled() -> bool:
@@ -37,6 +38,10 @@ def default_history_map_enabled() -> bool:
 
 def default_yolka_enabled() -> bool:
     return bool(getattr(settings, "LAB_YOLKA_ENABLED", True))
+
+
+def default_free_wall_enabled() -> bool:
+    return bool(getattr(settings, "LAB_FREE_WALL_ENABLED", True))
 
 
 def build_specs(spec_cls) -> tuple:
@@ -79,6 +84,15 @@ def build_specs(spec_cls) -> tuple:
                 "oyuncaqlar və arzular qalır.",
             ),
         ),
+        spec_cls(
+            KEY_FREE_WALL_ENABLED, GROUP[0], "bool", default_free_wall_enabled,
+            pgettext_lazy(_CTX, "Sərgidə «Sərbəst otaq»"),
+            pgettext_lazy(
+                _CTX,
+                "Hamının birlikdə rənglədiyi və yazdığı divar. Yazılar söz süzgəcindən keçib dərhal görünür, hər "
+                "hərəkətin müəllifi jurnalda qalır. Söndürüləndə otaq heç kimə açılmır; divar və jurnal silinmir.",
+            ),
+        ),
     )  # fmt: skip
 
 
@@ -93,6 +107,7 @@ def register(groups: tuple, specs: dict, spec_cls) -> tuple:
 __all__ = [
     "GROUP",
     "KEY_CODE_RUNNER_ENABLED",
+    "KEY_FREE_WALL_ENABLED",
     "KEY_RACE_ENABLED",
     "KEY_YOLKA_ENABLED",
     "build_specs",

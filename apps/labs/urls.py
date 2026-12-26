@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import views
 from .views import exhibition_social as social_views
+from .views import free_wall as wall_views
 
 app_name = "labs"
 
@@ -81,4 +82,13 @@ urlpatterns = [
     path("exhibitions/tours/<uuid:pk>/", social_views.exhibition_tour, name="exhibition_tour"),
     path("exhibitions/tours/<uuid:pk>/approve/", social_views.exhibition_tour_approve, name="exhibition_tour_approve"),
     path("exhibitions/tours/<uuid:pk>/delete/", social_views.exhibition_tour_delete, name="exhibition_tour_delete"),
+    # ═══════════════════════════════════════════════════════════════════
+    # «Sərbəst otaq» — birgə rənglənən və yazılan divar (2026-12-27)
+    # ═══════════════════════════════════════════════════════════════════
+    path("exhibitions/wall/", wall_views.free_wall, name="free_wall"),
+    path("exhibitions/wall/room/", wall_views.free_wall_room, name="free_wall_room"),
+    path("exhibitions/wall/journal/", wall_views.free_wall_journal, name="free_wall_journal"),
+    path("exhibitions/wall/<uuid:pk>/report/", wall_views.free_wall_report, name="free_wall_report"),
+    path("exhibitions/wall/<uuid:pk>/delete/", wall_views.free_wall_delete, name="free_wall_delete"),
+    path("exhibitions/wall/<uuid:pk>/moderate/", wall_views.free_wall_moderate, name="free_wall_moderate"),
 ]

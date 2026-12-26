@@ -1,0 +1,63 @@
+/* «Sərbəst otaq» (free_wall.js): bütün ekranı tutan divar, rəng vedrələri, yazı aləti, jurnal. */
+.gx-app .gx-fw { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #3a332a; color: var(--gx-ink); overflow: hidden; }
+.gx-app .gx-fw[open] { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.gx-fw-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .55rem .9rem; background: var(--gx-paper); }
+.gx-fw-head h3 { flex: 1 1 auto; font: 700 1.25rem/1.25 Georgia, "Times New Roman", serif; }
+.gx-fw-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.gx-app p.gx-fw-warning { margin: 0; padding: .4rem .9rem; background: #fdf0cf; color: #5a3d00; font-weight: 600; font-size: .86rem; line-height: 1.4; }
+.gx-fw-view { position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.gx-fw-wall { position: relative; width: var(--gx-fw-w, 100%); aspect-ratio: 2 / 1; cursor: crosshair; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; }
+.gx-fw[data-tool="look"] .gx-fw-wall { cursor: pointer; }
+.gx-app .gx-fw-wall:focus-visible { outline: 4px solid #2f7fd8; outline-offset: -4px; }
+.gx-fw-wall canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.gx-fw-top { pointer-events: none; }
+.gx-fw.is-closed .gx-fw-wall { opacity: .35; pointer-events: none; }
+.gx-fw-foot { display: grid; gap: .5rem; padding: .6rem .9rem calc(.7rem + env(safe-area-inset-bottom)); background: var(--gx-paper); }
+.gx-app p.gx-fw-status { margin: 0; min-height: 1.4em; font-size: .87rem; color: var(--gx-muted); }
+.gx-app p.gx-fw-status:is(.is-error, .is-net) { color: #a01c12; font-weight: 600; }
+.gx-app p.gx-fw-status.is-care { padding: .55rem .75rem; border-radius: .55rem; background: #e4f0ea; color: #17432f; font-weight: 600; }
+.gx-app p.gx-fw-note { margin: 0; font-weight: 600; }
+.gx-fw-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+.gx-fw-paints { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; }
+.gx-fw-pots { display: flex; gap: .45rem; }
+.gx-app button.gx-fw-pot { position: relative; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; }
+/* Vedrə: rəngli üz, metal gövdə, seçiləndə qalxır və altında zolaq görünür (yalnız rənglə bildirilmir). */
+.gx-fw-pot i { position: absolute; inset: .3rem .2rem .35rem; border-radius: .2rem .2rem .55rem .55rem / .2rem .2rem .4rem .4rem; background: linear-gradient(90deg, #9d9a94, #e2dfd8 40%, #8f8c86); box-shadow: 0 2px 4px rgba(40, 28, 10, .35); }
+.gx-fw-pot i::before { content: ""; position: absolute; left: -.08rem; right: -.08rem; top: -.18rem; height: .8rem; border: 2px solid #77736c; border-radius: 50%; background: var(--gx-fw-c); }
+.gx-fw-pot i::after { content: ""; position: absolute; left: 22%; top: .45rem; width: .42rem; height: 1rem; border-radius: 0 0 .3rem .3rem; background: var(--gx-fw-c); box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); }
+.gx-fw-pot[aria-checked="true"] i { transform: translateY(-.28rem); }
+.gx-fw-pot[aria-checked="true"]::after { content: ""; position: absolute; left: .2rem; right: .2rem; bottom: -.1rem; height: .22rem; border-radius: 9px; background: var(--gx-ink); }
+.gx-fw-segs { display: inline-flex; padding: .2rem; border-radius: .7rem; background: #ebe4d7; }
+.gx-app button.gx-fw-seg { min-height: 2.25rem; padding: .25rem .8rem; border: 0; border-radius: .5rem; background: transparent; font-weight: 650; font-size: .86rem; color: #574f43; white-space: nowrap; }
+.gx-app button.gx-fw-seg[aria-checked="true"] { background: #fff; color: var(--gx-ink); box-shadow: 0 1px 3px rgba(50, 35, 15, .28); }
+.gx-fw-weeks { max-width: 100%; overflow-x: auto; }
+.gx-fw-writer { display: flex; flex: 1 1 24rem; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; min-width: 0; }
+.gx-fw-input { position: relative; flex: 1 1 15rem; min-width: 0; }
+.gx-app .gx-fw-input input { width: 100%; min-height: 2.6rem; padding: .4rem 2.6rem .4rem .75rem; border: 1px solid #b9ad9a; border-radius: .6rem; background: #fff; color: var(--gx-ink); font: inherit; font-size: 1rem; }
+.gx-app .gx-fw-input small { position: absolute; right: .7rem; top: 50%; transform: translateY(-50%); }
+.gx-fw-confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .55rem .7rem; border-radius: .6rem; background: var(--gx-soft); }
+.gx-fw-confirm p { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; font-size: .9rem; }
+.gx-fw-confirm > div { display: flex; gap: .5rem; }
+.gx-app .gx-fw-rules { display: grid; gap: .55rem; margin: 0; padding-left: 1.2rem; }
+.gx-app .gx-fw-list { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.gx-fw-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .65rem .8rem; border: 1px solid var(--gx-line); border-radius: .7rem; }
+.gx-fw-list li > div:first-child { display: grid; flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.gx-fw-list li.is-picked { border-color: var(--gx-ink); box-shadow: inset 0 0 0 1px var(--gx-ink); }
+.gx-fw-list li.is-care { background: #e4f0ea; border-color: #7fb39b; }
+.gx-sheet-body > .gx-fw-segs { flex-wrap: wrap; justify-self: start; max-width: 100%; }
+@media (max-width: 760px) {
+    .gx-fw-head { gap: .35rem .5rem; padding: .4rem .6rem; }
+    .gx-fw-head h3 { font-size: 1.08rem; }
+    .gx-fw-head .gx-fw-row { flex-wrap: nowrap; gap: .35rem; width: 100%; }
+    .gx-app .gx-fw-head button.gx-btn { flex: 1; min-height: 2.75rem; padding: .3rem .45rem; font-size: .82rem; white-space: nowrap; }
+    .gx-app .gx-fw-head button.gx-x { flex: none; width: 2.75rem; height: 2.75rem; }
+    .gx-app p.gx-fw-warning { padding: .35rem .6rem; font-size: .78rem; }
+    .gx-fw-foot { gap: .4rem; padding: .45rem .6rem calc(.5rem + env(safe-area-inset-bottom)); }
+    .gx-fw-tools, .gx-fw-paints { gap: .5rem; }
+    .gx-fw-paints, .gx-fw-tools > .gx-fw-segs { width: 100%; }
+    .gx-fw-pots { width: 100%; justify-content: space-between; gap: 0; }
+    .gx-app button.gx-fw-pot { flex: 1 1 0; width: auto; min-width: 0; max-width: 2.75rem; }
+    .gx-fw-segs { width: 100%; }
+    .gx-app button.gx-fw-seg { flex: 1; min-height: 2.5rem; padding: .25rem .4rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .gx-fw-pot i { transition: transform .15s ease; } }

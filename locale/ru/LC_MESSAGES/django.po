@@ -142798,3 +142798,83 @@ msgstr "Тур за это время изменился. Откройте и п
 msgctxt "labs.science_room"
 msgid "Sərgi turunuz təsdiqləndi"
 msgstr "Ваш тур по выставке утверждён"
+
+msgctxt "labs.science_room"
+msgid "Deyəsən, sizə indi çətindir. Tək qalmayın: yaxın bir adama deyin, universitetin psixoloquna və ya dekanlığınıza müraciət edin. Təhlükə varsa, dərhal təcili yardım çağırın. Bu yazı divara çıxmadı."
+msgstr "Похоже, вам сейчас тяжело. Не оставайтесь с этим в одиночестве: скажите близкому человеку, обратитесь к психологу университета или в свой деканат. Если есть опасность, сразу вызовите экстренную помощь. Эта надпись не появилась на стене."
+
+msgctxt "labs.science_room"
+msgid "Yazıda söyüş və ya təhqir var. Başqa sözlərlə yazın."
+msgstr "В тексте есть ругательство или оскорбление. Напишите другими словами."
+
+msgctxt "labs.science_room"
+msgid "Yazıda insanları milləti, dini və ya cinsinə görə alçaldan söz var."
+msgstr "В тексте есть слово, унижающее людей по национальности, религии или полу."
+
+msgctxt "labs.science_room"
+msgid "Yazıda hədə və ya zorakılığa çağırış var."
+msgstr "В тексте есть угроза или призыв к насилию."
+
+msgctxt "labs.science_room"
+msgid "Divara keçid (link) yazmaq olmaz."
+msgstr "На стене нельзя писать ссылки."
+
+msgctxt "labs.science_room"
+msgid "Divara telefon, e-poçt və ya hesab adı yazmaq olmaz."
+msgstr "На стене нельзя писать телефон, e-mail или имя аккаунта."
+
+msgctxt "labs.science_room"
+msgid "Yazı FİN və ya kart nömrəsinə oxşayır. Şəxsi məlumat yazmaq olmaz."
+msgstr "Текст похож на ФИН или номер карты. Личные данные писать нельзя."
+
+msgctxt "labs.science_room"
+msgid "Bu yazı artıq divarda yoxdur."
+msgstr "Этой надписи уже нет на стене."
+
+msgctxt "labs.science_room"
+msgid "Bunu yalnız moderator edə bilər."
+msgstr "Это может сделать только модератор."
+
+msgctxt "labs.science_room"
+msgid "Sərbəst otaq hazırda bağlıdır."
+msgstr "Свободная комната сейчас закрыта."
+
+msgctxt "labs.science_room"
+msgid "Belə həftə yoxdur."
+msgstr "Такой недели нет."
+
+msgctxt "labs.science_room"
+msgid "Rəngi və ölçünü siyahıdan seçin."
+msgstr "Выберите цвет и размер из списка."
+
+msgctxt "labs.science_room"
+msgid "Divarda yer seçin."
+msgstr "Выберите место на стене."
+
+msgctxt "labs.science_room"
+msgid "Yazını daxil edin."
+msgstr "Введите текст."
+
+msgctxt "labs.science_room"
+msgid "Yazı ən çox 80 simvol ola bilər."
+msgstr "Текст может содержать не более 80 символов."
+
+msgctxt "labs.science_room"
+msgid "Öz yazınızdan şikayət etmək olmur, onu silə bilərsiniz."
+msgstr "На свою надпись нельзя пожаловаться, но её можно удалить."
+
+msgctxt "labs.science_room"
+msgid "Bu hərəkətin vəziyyəti artıq dəyişib. Jurnalı yeniləyin."
+msgstr "Состояние этого действия уже изменилось. Обновите журнал."
+
+msgctxt "labs.science_room"
+msgid "Bir az tez-tez oldu. Qısa fasilədən sonra davam edin."
+msgstr "Слишком часто. Продолжите после небольшой паузы."
+
+msgctxt "core.runtime_settings"
+msgid "Sərgidə «Sərbəst otaq»"
+msgstr "«Свободная комната» в выставке"
+
+msgctxt "core.runtime_settings"
+msgid "Hamının birlikdə rənglədiyi və yazdığı divar. Yazılar söz süzgəcindən keçib dərhal görünür, hər hərəkətin müəllifi jurnalda qalır. Söndürüləndə otaq heç kimə açılmır; divar və jurnal silinmir."
+msgstr "Стена, которую все вместе красят и подписывают. Надписи проходят фильтр слов и сразу видны, автор каждого действия остаётся в журнале. При выключении комната не открывается никому; стена и журнал не удаляются."

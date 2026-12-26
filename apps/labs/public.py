@@ -1,4 +1,4 @@
-from .exhibition import materials
+from .exhibition import free_wall, materials
 from .exhibition import music as exhibition_music
 from .exhibition import portfolio as exhibition_portfolio
 from .exhibition import service as exhibition
@@ -20,6 +20,7 @@ __all__ = [
     "exhibition_portfolio",
     "exhibition_tours",
     "exhibition_vote",
+    "free_wall",
     "labs_with_student_target",
     "materials",
     "race",
