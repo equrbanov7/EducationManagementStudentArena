@@ -2,6 +2,7 @@
 // Bayraqlar dünyada yox, `lab.flags`-da saxlanır (UI saxlamasına düşür): lab.flag("cli:show").
 // Konsol sessiyaları burada «dinlənir»: istifadəçi (və ya solve()) əmr icra edəndə bayraq qoyulur —
 // beləliklə «konsolda show əmri icra edin» kimi tapşırıqlar başsız testdə də yoxlanıla bilir.
+// `lab.flags.cmds` — icra olunmuş boş olmayan əmr sətirlərinin sayğacıdır (ssenarinin bal hesabatı üçün).
 const SHOW_RE = /^\s*(do\s+)?sh(o|ow)?(\s|$)/i;
 const PING_RE = /^\s*(do\s+)?ping(\s|$)/i;
 const PING_OK_RE = /Success rate is (?!0 )\d+ percent|Reply from|bytes from|\b0% (packet )?loss/i;
@@ -48,6 +49,7 @@ export function install(lab) {
             if (text.trim()) {
                 const dev = lab.world.devices[devId];
                 lab.flag("cli");
+                lab.flags.cmds = (Number(lab.flags.cmds) || 0) + 1;       // əmr sayğacı (bal rejimi: scenario.score); hadisə yaymır
                 if (dev) lab.flag(`cli:${dev.kind}`);
                 if (SHOW_RE.test(text) && textOf(res).trim()) lab.flag("cli:show");
                 if (PING_RE.test(text)) { lab.flag("cli:ping"); if (PING_OK_RE.test(textOf(res))) lab.flag("ping-ok"); }

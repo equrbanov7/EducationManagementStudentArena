@@ -65,6 +65,7 @@ SCIENCE_EXPERIMENTS = (
     "it_backup",
     "it_incident",
     "it_campus",
+    "it_oncall",
     "it_sandbox",
     # Kod otağı və CTF otağı, 2026-12-25
     "code_free",
@@ -152,6 +153,28 @@ SCIENCE_EXPERIMENTS = (
     "tour_map",
     "geo_compass",
     "geo_globe",
+    "biz_ledger",
+    "biz_breakeven",
+    "biz_project",
+    "biz_funnel",
+    "pol_budget",
+    "pol_game",
+    "pol_coalition",
+    "phil_syllogism",
+    "phil_truth",
+    "phil_fallacy",
+    "lit_meter",
+    "lit_translate",
+    "lit_syntax",
+    "agro_tree",
+    "agro_forest",
+    "agro_pond",
+    "ai_kmeans",
+    "ai_tree",
+    "ai_perceptron",
+    "soc_sociogram",
+    "soc_survey",
+    "soc_case",
 )
 
 #: Dəhlizdəki qapılar — kartların ``data-subject`` dəyərləri ilə eynidir (dərin keçid: ``?room=<fənn>``).
@@ -176,6 +199,13 @@ SCIENCE_ROOMS = (
     "detective",
     "history",
     "tourism",
+    "business",
+    "politics",
+    "philosophy",
+    "literature",
+    "agro",
+    "ai",
+    "social",
 )
 
 

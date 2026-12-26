@@ -108,6 +108,13 @@ def race_staff(request, organization):
     return _ok(**service.staff_stats(organization))
 
 
+@require_GET
+@_endpoint
+def race_season(request, organization):
+    """Semestrin qalibləri və fakültələrarası cədvəl (cari və ya keçən semestr)."""
+    return _ok(**service.season_winners(request.user, organization, request.GET.get("which", "")))
+
+
 @require_POST
 @_endpoint
 def race_join(request, organization):

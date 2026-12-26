@@ -27,7 +27,8 @@ export function setupMaterials(root) {
         strip.hidden = !(info.can_add || info.is_approver);
         count.hidden = !info.waiting; count.textContent = info.waiting ? `${info.waiting} təsdiq gözləyir` : "";
         const n = info.counts[current] || 0;
-        tool.hidden = !current || current === "design_gallery" || !(n || info.can_add);   // sərginin öz düyməsi var badge.hidden = !n; badge.textContent = String(n);
+        tool.hidden = !current || current === "design_gallery" || !(n || info.can_add);   // sərginin öz düyməsi var
+        badge.hidden = !n; badge.textContent = String(n);
     }
     async function reload() { try { info = await api.summary(); mark(); } catch { /* otaq materialsız da işləyir */ } }
 

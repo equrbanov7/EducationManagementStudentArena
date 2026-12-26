@@ -1779,6 +1779,23 @@
           "size": 5137
         }
       }
+    },
+    {
+      "asset_id": 947244369,
+      "encrypted": {
+        "sha256": "a91066df01e505730a6daf6cf06184c8d44d56737b2ad711dfc672e1fe03f3fb",
+        "size": 7878117
+      },
+      "files": {
+        "lab-material.mp4": {
+          "sha256": "e572b09ee797fdd6ef5f1b68d64b78eb24c79fda3fa04ad0290d30a5bc623ea2",
+          "size": 7865752
+        },
+        "lab-material.vtt": {
+          "sha256": "8ce1541dde3e5ab6d545fb07ec7749a170178f7ecced302e80c813aa71cdc5c3",
+          "size": 4875
+        }
+      }
     }
   ]
 }

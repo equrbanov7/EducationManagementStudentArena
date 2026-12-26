@@ -1,0 +1,487 @@
+{
+  "name": "lab-material",
+  "title": "Laboratoriyaya material yükləmək və təsdiq",
+  "audience": "Müəllim",
+  "summary": "Müəllim təcrübəyə və ya sərgi zalına şəkil, mətn, video keçidi və fayl yükləyir; kafedra müdiri, dekan və ya RİM təsdiqləyəndən sonra material hamıya açılır.",
+  "role": "muellim",
+  "user": "muellim01",
+  "chapters": [
+    {
+      "id": "intro",
+      "section": "science-room",
+      "title": "Nələr edə bilərsiniz",
+      "covers": [],
+      "slide": {
+        "title": "Laboratoriyaya material",
+        "role": "Müəllim",
+        "lead": "Nələr edə bilərsiniz",
+        "cards": [
+          {
+            "mark": "a",
+            "icon": "fa-image",
+            "title": "Şəkil",
+            "text": "Sxem, foto, illüstrasiya"
+          },
+          {
+            "mark": "b",
+            "icon": "fa-align-left",
+            "title": "Mətn",
+            "text": "İzah və ya qısa material"
+          },
+          {
+            "mark": "c",
+            "icon": "fa-circle-play",
+            "title": "Video keçidi",
+            "text": "YouTube və ya Vimeo"
+          },
+          {
+            "mark": "d",
+            "icon": "fa-file-arrow-up",
+            "title": "Fayl",
+            "text": "PDF, Word, PowerPoint, Excel"
+          },
+          {
+            "mark": "e",
+            "icon": "fa-flask",
+            "title": "Təcrübə və ya sərgi",
+            "text": "Yeri özünüz seçirsiniz"
+          },
+          {
+            "mark": "f",
+            "icon": "fa-circle-check",
+            "title": "Təsdiqdən sonra",
+            "text": "Material hamıya açılır"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "{o}Salam! Bu qısa videoda laboratoriyaya və sərgiyə öz materialınızı necə yükləməyi göstərəcəyəm. Əvvəlcə deyim, nələr əlavə edə bilərsiniz: {a}şəkil, {b}mətn, {c}video keçidi {d}və fayl.",
+          "do": {}
+        },
+        {
+          "say": "{e}Yeri özünüz seçirsiniz: bir təcrübə və ya sərgi zalı. {f}Kafedra müdiri, dekan və ya RİM təsdiqləyəndən sonra materialı hamı görür. Gəlin birlikdə edək.",
+          "do": {}
+        }
+      ]
+    },
+    {
+      "id": "lab",
+      "section": "science-room",
+      "title": "Laboratoriyada «Materiallar»",
+      "covers": [
+        "science-room"
+      ],
+      "beats": [
+        {
+          "say": "{a}Kabinetdə sol menyudan «Laboratoriya otağı»nı açıram. {b}Bir az aşağıda, otaqların qapılarından əvvəl, «Materiallar» zolağı var. {c}«Materialları aç» düyməsinə basıram.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "science-room"
+                }
+              }
+            ],
+            "b": [
+              {
+                "scroll": {
+                  "to": "[data-materials]",
+                  "align": "center"
+                }
+              },
+              {
+                "point": {
+                  "sel": "[data-materials] p",
+                  "fx": 0.2
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": "[data-materials-open]"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "yeni",
+      "section": "science-room",
+      "title": "Yeni material göndərmək",
+      "covers": [],
+      "beats": [
+        {
+          "say": "Pəncərə «Yeni material» vərəqində açılır. {a}Birinci sual: hara əlavə olunsun? Axtarışa təcrübənin adını yazıram {b}və siyahıdan «İlk ofis şəbəkəsi»ni seçirəm. Sərgi zalları və lövhələri də elə bu siyahıdadır.",
+          "do": {
+            "a": [
+              {
+                "type": {
+                  "sel": "dialog.mt-sheet input[type=search]",
+                  "text": "ofis"
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": {
+                  "sel": "dialog.mt-sheet .mt-place:has-text(\"İlk ofis şəbəkəsi\")",
+                  "fx": 0.2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "Sonra növü seçirəm: {a}şəkil və fayl, {b}mətn, {c}video {d}və ya keçid. {e}Mən sxem yükləyəcəyəm, ona görə birincidə qalıram.",
+          "do": {
+            "a": [
+              {
+                "point": "dialog.mt-sheet .mt-seg[data-value=files]"
+              }
+            ],
+            "b": [
+              {
+                "point": "dialog.mt-sheet .mt-seg[data-value=text]"
+              }
+            ],
+            "c": [
+              {
+                "point": "dialog.mt-sheet .mt-seg[data-value=video]"
+              }
+            ],
+            "d": [
+              {
+                "point": "dialog.mt-sheet .mt-seg[data-value=link]"
+              }
+            ],
+            "e": [
+              {
+                "point": "dialog.mt-sheet .mt-seg[data-value=files]"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Faylı kompüterimdən seçirəm, şəkil dərhal siyahıda görünür. {b}Adını səliqəli yazıram, {c}çünki tələbə məhz bu adı görəcək. {d}Qısa izah da əlavə edirəm.",
+          "do": {
+            "a": [
+              {
+                "upload": {
+                  "sel": "dialog.mt-sheet .mt-drop",
+                  "input": "dialog.mt-sheet .mt-drop input[type=file]",
+                  "file": "../files/ofis-sebekesi-sxemi.png"
+                }
+              }
+            ],
+            "b": [
+              {
+                "clear": "dialog.mt-sheet .mt-row input"
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "dialog.mt-sheet .mt-row input",
+                  "text": "Ofis şəbəkəsinin sxemi",
+                  "step": 2
+                }
+              }
+            ],
+            "d": [
+              {
+                "type": {
+                  "sel": "dialog.mt-sheet .mt-fields textarea",
+                  "text": "Təcrübəyə başlamazdan əvvəl baxın: kommutator, üç kompüter və printer necə birləşir.",
+                  "step": 4
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Mənbə» sahəsində materialın haradan olduğunu yazıram. Yalnız paylaşmağa haqqınız çatan materialı yükləyin. {b}Hazırdır, «Göndər»ə basıram.",
+          "do": {
+            "a": [
+              {
+                "type": {
+                  "sel": "dialog.mt-sheet input[placeholder^=\"Kitab\"]",
+                  "text": "Öz hazırladığım sxem",
+                  "step": 2
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": "dialog.mt-sheet .mt-actions.is-end .mt-btn"
+              },
+              {
+                "expect": {
+                  "sel": "dialog.mt-sheet .mt-state.is-pending",
+                  "text": "Təsdiq gözləyir"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gozleyir",
+      "section": "science-room",
+      "title": "«Təsdiq gözləyir»",
+      "covers": [],
+      "beats": [
+        {
+          "say": "{a}Material göndərildi və «Yüklədiklərim» vərəqində göründü. {b}Üstündə «Təsdiq gözləyir» yazılıb. Yəni onu hələlik yalnız siz və təsdiq edən şəxs görür, tələbələr yox. {c}Səhv görsəniz, elə buradan redaktə edə və ya silə bilərsiniz. {d}Pəncərəni bağlayıram.",
+          "do": {
+            "a": [
+              {
+                "point": "dialog.mt-sheet .mt-tab[aria-selected=true]"
+              }
+            ],
+            "b": [
+              {
+                "point": {
+                  "sel": "dialog.mt-sheet .mt-state.is-pending",
+                  "fx": 0.3
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": {
+                  "sel": "dialog.mt-sheet .mt-card .mt-actions",
+                  "fx": 0.15
+                }
+              }
+            ],
+            "d": [
+              {
+                "click": "dialog.mt-sheet .mt-head .mt-x"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tesdiq",
+      "section": "science-room",
+      "title": "Kafedra müdiri təsdiqləyir",
+      "covers": [],
+      "beats": [
+        {
+          "say": "İndi baxaq, təsdiq edən nə görür. {a}Bu, başqa kompüterdir: kafedra müdiri {b}öz adı {c}və şifrəsi ilə {d}kabinetinə daxil olur, {e}əlavə məlumat sorğusunu isə hələlik keçir.",
+          "do": {
+            "a": [
+              {
+                "elsewhere": "/accounts/login/muellim/"
+              }
+            ],
+            "b": [
+              {
+                "type": {
+                  "sel": "#id_username",
+                  "text": "kafedra1"
+                }
+              }
+            ],
+            "c": [
+              {
+                "type": {
+                  "sel": "#id_password",
+                  "text": "$PAROL",
+                  "step": 3
+                }
+              }
+            ],
+            "d": [
+              {
+                "click": "button.auth-submit-btn"
+              }
+            ],
+            "e": [
+              {
+                "click": ":is(a,button):has-text(\"Hələlik keç\") >> nth=0"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}O da menyudan «Laboratoriya otağı»nı açır. {b}Bir az aşağıda, «Materiallar» zolağında {c}artıq yazılıb: bir material təsdiq gözləyir. {d}Düyməyə basır.",
+          "do": {
+            "a": [
+              {
+                "nav": {
+                  "section": "science-room"
+                }
+              }
+            ],
+            "b": [
+              {
+                "scroll": {
+                  "to": "[data-materials]",
+                  "align": "center"
+                }
+              }
+            ],
+            "c": [
+              {
+                "point": "[data-materials-waiting]"
+              }
+            ],
+            "d": [
+              {
+                "click": "[data-materials-open]"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}«Təsdiq gözləyənlər» vərəqində sizin materialınız durur: adı, yeri və kimin göndərdiyi. {b}Şəklə basıb böyüdür, diqqətlə baxır {c}və bağlayır.",
+          "do": {
+            "a": [
+              {
+                "point": {
+                  "sel": "dialog.mt-sheet .mt-card h4",
+                  "fx": 0.2
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": "dialog.mt-sheet .mt-card .mt-pic"
+              }
+            ],
+            "c": [
+              {
+                "click": "dialog.mt-light .mt-btn"
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}İstəsə, rəy yazır. {b}«Qəbul etmə» düyməsi materialı geri qaytarır: o heç kimə açılmır, sizə isə rəylə birlikdə bildiriş gəlir. Düzəldib yenidən göndərə bilərsiniz. {c}Burada hər şey qaydasındadır, ona görə «Təsdiqlə».",
+          "do": {
+            "a": [
+              {
+                "type": {
+                  "sel": "dialog.mt-sheet .mt-card input[aria-label=\"Rəy\"]",
+                  "text": "Aydın sxemdir, təşəkkür edirəm.",
+                  "step": 2
+                }
+              }
+            ],
+            "b": [
+              {
+                "point": "dialog.mt-sheet .mt-card .mt-btn:has-text(\"Qəbul etmə\")"
+              }
+            ],
+            "c": [
+              {
+                "click": "dialog.mt-sheet .mt-card .mt-btn:has-text(\"Təsdiqlə\")"
+              },
+              {
+                "expect": {
+                  "sel": "dialog.mt-sheet ",
+                  "text": "Təsdiq gözləyən material yoxdur."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "netice",
+      "section": "science-room",
+      "title": "Material hamıya açıldı",
+      "covers": [],
+      "beats": [
+        {
+          "say": "{a}Qayıdaq müəllimin kompüterinə. {b}«Materialları aç», {c}«Yüklədiklərim». «Təsdiq gözləyir» yazısı artıq yoxdur: material açıqdır. {d}Bağlayıram.",
+          "do": {
+            "a": [
+              "backHome"
+            ],
+            "b": [
+              {
+                "click": "[data-materials-open]"
+              }
+            ],
+            "c": [
+              {
+                "click": "dialog.mt-sheet .mt-tab:has-text(\"Yüklədiklərim\")"
+              },
+              {
+                "expect": {
+                  "sel": "dialog.mt-sheet .mt-card h4",
+                  "text": "Ofis şəbəkəsinin sxemi"
+                }
+              },
+              {
+                "expect": {
+                  "sel": "dialog.mt-sheet .mt-state.is-pending",
+                  "gone": true
+                }
+              }
+            ],
+            "d": [
+              {
+                "click": "dialog.mt-sheet .mt-head .mt-x"
+              }
+            ]
+          }
+        },
+        {
+          "say": "İndi baxaq, tələbə onu harada tapır. {a}Yuxarıdakı axtarışa təcrübənin adını yazıram {b}və «İlk ofis şəbəkəsi»ni açıram. Təcrübə yeni tabda, geniş açılır. {c}Yuxarıda «Materiallar» düyməsi var. {d}Budur, sxemimiz buradadır: bu təcrübəni açan hər kəs onu görür.",
+          "do": {
+            "a": [
+              "top",
+              {
+                "type": {
+                  "sel": ".sr-lobby [data-search]",
+                  "text": "ofis"
+                }
+              }
+            ],
+            "b": [
+              {
+                "click": {
+                  "sel": ".sr-card[data-experiment=it_lan] [data-open]",
+                  "tab": true,
+                  "fy": 0.75
+                }
+              }
+            ],
+            "c": [
+              {
+                "click": "[data-materials-tool]"
+              }
+            ],
+            "d": [
+              {
+                "point": {
+                  "sel": "dialog.mt-sheet .mt-card h4",
+                  "fx": 0.2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "say": "{a}Sərgi zalına lövhə və ya şəkil əlavə etmək də eyni qayda ilə gedir: yeri seçirsiniz, göndərirsiniz, təsdiqdən sonra hamı görür. Uğurlar!",
+          "do": {
+            "a": [
+              {
+                "click": "dialog.mt-sheet .mt-card .mt-pic"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

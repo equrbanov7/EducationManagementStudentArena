@@ -135,6 +135,22 @@
 .itl-ticket dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 12px; }
 .itl-ticket dt { display: flex; align-items: center; gap: 5px; color: var(--itl-muted); }
 .itl-ticket .is-late { color: var(--itl-err); }
+/* bal kartı (ssenarinin `score` funksiyası — məs. «Növbə hesabatı») */
+.itl-score { display: grid; gap: 7px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--itl-line); border-left: 4px solid var(--itl-accent); background: #1a2636; }
+.itl-score.is-done { border-left-color: var(--itl-ok); }
+.itl-score header { display: flex; align-items: center; gap: 7px; }
+.itl-score h5 { font-size: 13.5px; margin-right: auto; }
+.itl-score header strong { color: var(--itl-text); font-size: 13px; }
+.itl-score table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.itl-score :is(th, td) { padding: 4px 6px; border-bottom: 1px solid var(--itl-line); text-align: right; font-variant-numeric: tabular-nums; }
+.itl-score :is(th, td):first-child { padding-left: 0; text-align: left; }
+.itl-score thead th { color: var(--itl-muted); font-size: 11px; font-weight: 700; }
+.itl-score tbody th { color: #c5d1de; font-weight: 600; }
+.itl-score tr.is-open :is(th, td) { color: var(--itl-muted); }
+.itl-score tr.is-ok td:last-child { color: var(--itl-ok); font-weight: 700; }
+.itl-score tr.is-low td:last-child { color: var(--itl-warn); font-weight: 700; }
+.itl-score-verdict { color: var(--itl-text); font-size: 12.5px; font-weight: 600; }
+.itl-score-note { color: var(--itl-muted); font-size: 11.5px; line-height: 1.45; }
 
 /* ── aşağı panel ── */
 .itl-dock { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); height: var(--itl-dock-h); border-top: 1px solid var(--itl-line); background: var(--itl-panel); min-height: 0; }

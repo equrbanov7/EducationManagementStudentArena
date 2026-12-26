@@ -16,7 +16,7 @@ from django.utils import timezone
 from ..models import ScienceChallengeProgress
 from ..models.race import RaceAward, RacePlayer, RaceResult
 from ..science import code_tasks, ctf
-from . import board, catalog, players
+from . import board, catalog, players, weekly
 
 logger = logging.getLogger(__name__)
 
@@ -107,24 +107,27 @@ def _award(user, organization, person, experiment, room, total, done, started, o
     )
     if done <= result.tasks_done:
         return None
-    rows = [(Kind.TASK, f"task:{experiment}:{done}", (done - result.tasks_done) * catalog.TASK_POINTS)]
+    rows = [(Kind.TASK, f"task:{experiment}:{done}", (done - result.tasks_done) * catalog.TASK_POINTS, room)]
     now = timezone.now()
     result.tasks_done = done
     if done >= total and result.finished_at is None:
         result.finished_at = now
-        rows.append((Kind.FINISH, f"finish:{experiment}", catalog.FINISH_POINTS))
+        rows.append((Kind.FINISH, f"finish:{experiment}", catalog.FINISH_POINTS, room))
+        # «Həftənin marşrutu»: üçüncü təcrübə də bitdisə əlavə xal; otağa yazılmır (otaq reytinqini şişirtmir).
+        if (route := weekly.bonus(player, experiment)) is not None:
+            rows.append((Kind.FINISH, *route, ""))
         slow_enough = now - result.started_at >= timedelta(seconds=catalog.MIN_SECONDS_PER_TASK * total)
         if slow_enough and not old and _recent_places(player, now) < catalog.PLACES_PER_HOUR:
             result.place = _take_place(result)
         if result.place:
             transaction.on_commit(lambda: board.drop_firsts(organization))
-            rows.append((Kind.PLACE, f"place:{experiment}", catalog.PLACE_POINTS[result.place]))
+            rows.append((Kind.PLACE, f"place:{experiment}", catalog.PLACE_POINTS[result.place], room))
     result.save(update_fields=["tasks_done", "finished_at", "updated_at"])
     RaceAward.objects.bulk_create(
-        RaceAward(organization=organization, player=player, room=room, kind=kind, key=key, points=points)
-        for kind, key, points in rows
+        RaceAward(organization=organization, player=player, room=where, kind=kind, key=key, points=points)
+        for kind, key, points, where in rows
     )
-    earned = sum(points for _kind, _key, points in rows)
+    earned = sum(points for _kind, _key, points, _where in rows)
     player.points += earned
     player.save(update_fields=["points", "updated_at"])
     return {
@@ -134,6 +137,7 @@ def _award(user, organization, person, experiment, room, total, done, started, o
         "finished": result.finished_at == now,
         "place": result.place if result.finished_at == now else None,
         "joined": player.joined_at is not None,
+        "route": any(key.startswith("route:") for _kind, key, _points, _where in rows),
     }
 
 

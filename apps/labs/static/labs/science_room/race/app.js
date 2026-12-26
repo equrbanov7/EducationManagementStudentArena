@@ -5,6 +5,7 @@ import {el} from "../shared/dom.js";
 import {boardTab, finders, firstsTab} from "./board.js";
 import {button, createContext, fill, medal} from "./common.js";
 import {quizTab} from "./quiz.js";
+import {seasonTab} from "./season.js";
 import {staffTab, statsTab} from "./stats.js";
 
 const mounted = new WeakSet();
@@ -16,6 +17,8 @@ export function setupRace(root) {
     const ctx = createContext(root, strip), {t} = ctx;
     const cells = [...strip.querySelectorAll(".rc-cell")];
     const toasts = el("div.rc-toasts", {"aria-live": "polite"});
+    const routeBox = el("section.rc-route", {hidden: true, "aria-label": t.routeTitle});
+    strip.after(routeBox);
     root.querySelector(".sr-room").append(toasts);
     let dialog = null, tabs = null, active = "", late = 0, cell = null;
 
@@ -49,7 +52,8 @@ export function setupRace(root) {
         strip.classList.toggle("is-staff", !student);
         const leaders = el("div.rc-leaders", {}, el("span.rc-label", {}, t.leaders),
             top.length ? el("ol", {}, top.map(row => el(row.me ? "li.is-me" : "li", {}, medal(row.rank), el("span", {}, row.name), el("b", {}, ctx.number(row.points))))) : el("p", {}, t.noLeaders));
-        cells[2].replaceChildren(leaders, el("div.rc-cell-end", {}, button(t.tabBoard, () => open("board"), "ghost"), me && !me.joined && !ctx.readOnly ? button(t.join, () => open("board", true), "text") : "", hub.data.staff ? button(t.tabStaff, () => open("staff"), "ghost") : ""));
+        cells[2].replaceChildren(leaders, el("div.rc-cell-end", {}, button(t.tabBoard, () => open("board"), "ghost"), button(t.tabSeason, () => open("season"), "ghost"), me && !me.joined && !ctx.readOnly ? button(t.join, () => open("board", true), "text") : "", hub.data.staff ? button(t.tabStaff, () => open("staff"), "ghost") : ""));
+        drawRoute(student ? hub.data.route : null);
         if (!student) {
             cells[0].replaceChildren(el("div", {}, el("span.rc-label", {}, t.title), el("p", {}, t.staffNote), el("p.rc-game", {}, t.game)));
             cells[1].hidden = true;
@@ -63,9 +67,22 @@ export function setupRace(root) {
         cells[1].replaceChildren(ring, el("div", {}, el("strong", {}, t.quizTitle), el("p", {}, status)), el("div.rc-cell-end", {}, button({ready: t.start, active: t.continue, done: t.review}[quiz.state], () => open("quiz"), quiz.state === "done" ? "ghost" : "")));
     }
 
+    /** «Həftənin marşrutu»: üç otaqdan üç təcrübə; düymə həmin təcrübənin kartını açır. */
+    function drawRoute(route) {
+        routeBox.hidden = !route || !route.items.length;
+        if (routeBox.hidden) return;
+        const steps = route.items.map(item => {
+            const card = root.querySelector(`.sr-card[data-experiment="${item.experiment}"] [data-open]`);
+            return el(`li${item.done ? ".is-done" : ""}`, {}, el("button.rc-route-step", {type: "button", disabled: !card, onclick: () => card?.click()},
+                el("small", {}, ctx.room(item.room)), el("strong", {}, ctx.lab(item.experiment)), item.done ? el("em", {}, t.routeStep) : ""));
+        });
+        const full = route.total && route.done >= route.total;
+        routeBox.replaceChildren(el("div.rc-route-copy", {}, el("span.rc-label", {}, `${t.routeTitle} · ${route.done}/${route.total}`), el("p", {}, fill(full ? t.routeDone : t.routeText, {n: route.points}))), el("ol", {}, steps));
+    }
+
     // ── pəncərə ───────────────────────────────────────────────────────────
     function build() {
-        const list = [["board", t.tabBoard, boardTab(ctx, hub)], ...(hub.data.student ? [["quiz", t.tabQuiz, quizTab(ctx, hub)], ["stats", t.tabStats, statsTab(ctx)]] : []), ["firsts", t.tabFirsts, firstsTab(ctx)], ...(hub.data.staff ? [["staff", t.tabStaff, staffTab(ctx)]] : [])];
+        const list = [["board", t.tabBoard, boardTab(ctx, hub)], ...(hub.data.student ? [["quiz", t.tabQuiz, quizTab(ctx, hub)], ["stats", t.tabStats, statsTab(ctx)]] : []), ["season", t.tabSeason, seasonTab(ctx)], ["firsts", t.tabFirsts, firstsTab(ctx)], ...(hub.data.staff ? [["staff", t.tabStaff, staffTab(ctx)]] : [])];
         tabs = new Map(list.map(([id, label, view]) => {
             const tab = el("button.rc-tabbtn", {type: "button", role: "tab", id: `rc-tab-${id}`, "aria-controls": `rc-panel-${id}`, onclick: () => select(id)}, label);
             const box = el("div.rc-panel", {role: "tabpanel", id: `rc-panel-${id}`, "aria-labelledby": `rc-tab-${id}`, hidden: true}, view.node);
@@ -110,7 +127,7 @@ export function setupRace(root) {
     document.addEventListener("lab:race", e => {
         const r = e.detail;
         if (!root.isConnected || !r) return;
-        toast(fill(t.earned, {n: r.earned}), r.place ? t[`toast${r.place}`] : r.finished ? t.toastDone : "");
+        toast(fill(t.earned, {n: r.earned}), r.route ? t.toastRoute : r.place ? t[`toast${r.place}`] : r.finished ? t.toastDone : "");
         window.clearTimeout(late);
         late = window.setTimeout(hub.reload, 1200);
         if (r.finished) line(r.experiment);

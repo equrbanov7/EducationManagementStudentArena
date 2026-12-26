@@ -1,0 +1,26 @@
+{% load static i18n %}
+{# «Ədəbiyyat və tərcümə» otağının təcrübə kartları (2026-12-26). Yeni kart: <article> blokunu köçürün, data-experiment / data-src dəyişin. #}
+<article class="sr-card" data-subject="literature" data-experiment="lit_meter" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/lit_meter.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="12" width="164" height="72" rx="8" opacity=".56"/><path d="M22 34h148M22 62h148" opacity=".56"/><g stroke="#cf954f" fill="#f6d77a"><rect x="30" y="25" width="22" height="18" rx="8"/><rect x="56" y="25" width="22" height="18" rx="8"/><rect x="92" y="25" width="22" height="18" rx="8"/><rect x="118" y="25" width="22" height="18" rx="8"/><rect x="144" y="25" width="22" height="18" rx="8"/><rect x="30" y="53" width="22" height="18" rx="8"/><rect x="56" y="53" width="22" height="18" rx="8"/><rect x="92" y="53" width="22" height="18" rx="8"/><rect x="118" y="53" width="22" height="18" rx="8"/></g><rect x="144" y="53" width="22" height="18" rx="8" fill="#5aa9e6" stroke="#5aa9e6"/><path d="M85 18v60" stroke="#d4573e" stroke-width="3"/><path d="m85 14 5 5-5 5-5-5z" fill="#d4573e" stroke="#d4573e"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Ədəbiyyat və tərcümə" context "labs.science_room" %}</span><strong>{% translate "Heca vəzni" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Misranı hecalara bölün, fasilə xətləri ilə bölgünü tapın, bayatı və qoşmanın qafiyə sxemini rənglərlə işarələyin." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="literature" data-experiment="lit_translate" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/lit_translate.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="10" width="72" height="40" rx="4" fill="#1f4d3f" stroke="#cf954f"/><path d="M22 24h34M22 34h48" stroke="#fff"/><rect x="108" y="10" width="72" height="40" rx="4" fill="#fff"/><path d="M118 24h40M118 34h30" opacity=".56"/><path d="M88 30h14m-5-5 5 5-5 5" stroke="#d4573e" stroke-width="2.6"/><rect x="18" y="62" width="40" height="22" rx="5" fill="#f6d77a" stroke="#cf954f"/><rect x="66" y="66" width="46" height="22" rx="5" fill="#f6d77a" stroke="#cf954f"/><rect x="122" y="60" width="50" height="22" rx="5" fill="#e3f2f7" stroke="#5aa9e6"/><path d="M26 73h24M74 77h30M130 71h34"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Ədəbiyyat və tərcümə" context "labs.science_room" %}</span><strong>{% translate "Tərcümə emalatxanası" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "İngiliscə cümlələri azərbaycancaya çevirin: söz sırası, yalançı dostlar, idiomlar və şəkilçilərin uzlaşması." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>
+<article class="sr-card" data-subject="literature" data-experiment="lit_syntax" data-task-total="6">
+  <button type="button" class="sr-card-open" data-open data-src="{% static 'labs/science_room/experiments/lit_syntax.js' %}">
+    <span class="sr-thumb"><svg viewBox="0 0 192 96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="10" width="168" height="76" rx="6" fill="#fff" opacity=".9"/><g stroke-width="5" opacity=".7"><path d="M26 58h30M70 58h34M118 58h46"/></g><path d="M26 68h30" stroke="#5aa9e6" stroke-width="2.6"/><path d="M70 68h34" stroke="#3f9a6a" stroke-width="2.6" stroke-dasharray="7 5"/><path d="M118 67h46M118 73h46" stroke="#d4573e" stroke-width="2.6"/><path d="M41 48c0-26 100-26 100 0" stroke="#cf954f"/><path d="M87 48c0-14 54-14 54 0" stroke="#cf954f"/><path d="m141 50-5-8h10z" fill="#cf954f" stroke="#cf954f"/></g></svg></span>
+    <span class="sr-card-copy"><span class="sr-subject">{% translate "Ədəbiyyat və tərcümə" context "labs.science_room" %}</span><strong>{% translate "Cümlə üzvləri" context "labs.science_room" %}</strong>
+      <span class="sr-card-desc">{% translate "Cümlədə mübtəda, xəbər, tamamlıq, təyin və zərfliyi işarələyin, asılılıq ağacını qurun, sadə cümləni mürəkkəbdən ayırın." context "labs.science_room" %}</span></span>
+    <span class="sr-resume" data-resume hidden>{% translate "Davam et" context "labs.science_room" %}</span>
+  </button>
+</article>

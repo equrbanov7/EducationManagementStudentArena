@@ -115,6 +115,7 @@ science_room_urlpatterns = [
     path("profile/api/science-room/race/firsts/", race_views.race_firsts, name="science_race_firsts"),
     path("profile/api/science-room/race/stats/", race_views.race_stats, name="science_race_stats"),
     path("profile/api/science-room/race/staff/", race_views.race_staff, name="science_race_staff"),
+    path("profile/api/science-room/race/season/", race_views.race_season, name="science_race_season"),
     path("profile/api/science-room/race/join/", race_views.race_join, name="science_race_join"),
     path("profile/api/science-room/race/leave/", race_views.race_leave, name="science_race_leave"),
     path(

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from . import players, quiz
+from . import players, quiz, weekly
 from .awards import mark_open, record
 from .board import board, firsts
 from .catalog import enabled
 from .players import Refused, Viewer, find_player, join, leave, reset_nickname, who
+from .season import winners as season_winners
 from .stats import mine as my_stats
 from .stats import staff as staff_stats
 
@@ -31,6 +32,7 @@ def overview(user, organization) -> dict:
             "shown": players.shown_name(player) if player else "",
         }
         data["quiz"] = quiz.brief(quiz.current(user, organization))
+        data["route"] = weekly.state(player)
     return data
 
 
@@ -49,6 +51,7 @@ __all__ = [
     "quiz",
     "record",
     "reset_nickname",
+    "season_winners",
     "staff_stats",
     "who",
 ]

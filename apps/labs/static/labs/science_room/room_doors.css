@@ -27,6 +27,13 @@
 .sr-room [data-subject="detective"] { --subject: #3f4a5c; --tint: #f3f0e8; }
 .sr-room [data-subject="history"] { --subject: #6e4a7e; --tint: #f6f0f8; }
 .sr-room [data-subject="tourism"] { --subject: #0f6a72; --tint: #e6f5f5; }
+.sr-room [data-subject="business"] { --subject: #7a5a12; --tint: #faf4e2; }
+.sr-room [data-subject="politics"] { --subject: #1f4f8a; --tint: #eaf1fb; }
+.sr-room [data-subject="philosophy"] { --subject: #5a3f8f; --tint: #f2eefb; }
+.sr-room [data-subject="literature"] { --subject: #8a3a2e; --tint: #fbefec; }
+.sr-room [data-subject="agro"] { --subject: #2e6b3c; --tint: #ecf6ee; }
+.sr-room [data-subject="ai"] { --subject: #0e6f86; --tint: #e8f6fa; }
+.sr-room [data-subject="social"] { --subject: #a8552a; --tint: #fcf1ea; }
 .sr-door { --door: #2f8fa8; --door-deep: #0f6278; --door-lite: #8fd0e0; --glow: #ffe9a8; --glow-deep: #f2c25f; --spill: 255, 222, 140; }
 .sr-door[data-subject="chemistry"] { --door: #c9772a; --door-deep: #9a5512; --door-lite: #f3c48f; }
 .sr-door[data-subject="mathematics"] { --door: #7d4fd6; --door-deep: #5a2fb0; --door-lite: #c9b3f5; }
@@ -47,6 +54,13 @@
 .sr-door[data-subject="detective"] { --door: #4a566b; --door-deep: #262f3e; --door-lite: #e0c98f; }
 .sr-door[data-subject="history"] { --door: #8d64a0; --door-deep: #5a3a6b; --door-lite: #dcc6e6; }
 .sr-door[data-subject="tourism"] { --door: #1f93a0; --door-deep: #0c5b66; --door-lite: #a4e0e4; }
+.sr-door[data-subject="business"] { --door: #c79a2e; --door-deep: #8a6510; --door-lite: #f0dca0; }
+.sr-door[data-subject="politics"] { --door: #3a6fb5; --door-deep: #1c4379; --door-lite: #b5cdee; }
+.sr-door[data-subject="philosophy"] { --door: #7a5cc0; --door-deep: #4a3285; --door-lite: #cdbff0; }
+.sr-door[data-subject="literature"] { --door: #b85c4a; --door-deep: #7c3022; --door-lite: #efc4b8; }
+.sr-door[data-subject="agro"] { --door: #4c9a5f; --door-deep: #2a6238; --door-lite: #bfe3c6; }
+.sr-door[data-subject="ai"] { --door: #1fa3bd; --door-deep: #0b6076; --door-lite: #a9e3ef; }
+.sr-door[data-subject="social"] { --door: #d98045; --door-deep: #9a4d22; --door-lite: #f4cfb2; }
 
 /* ── dəhliz ── */
 .sr-lobby-stage {

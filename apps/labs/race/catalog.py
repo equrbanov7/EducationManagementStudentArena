@@ -73,6 +73,7 @@ _TOTALS: dict[str, dict[str, int]] = {
         "it_backup": 6,
         "it_incident": 6,
         "it_campus": 6,
+        "it_oncall": 6,
         "it_sandbox": 5,
     },
     "code": {"code_free": 0, "code_start": 6, "code_middle": 6, "code_advanced": 5},
@@ -128,6 +129,13 @@ _TOTALS: dict[str, dict[str, int]] = {
     },
     "history": {"hist_dig": 6, "hist_talks": 6, "hist_votes": 6, "hist_map": 6, "hist_world": 4},
     "tourism": {"tour_route": 6, "tour_hotel": 6, "tour_map": 6, "geo_compass": 6, "geo_globe": 6},
+    "business": {"biz_ledger": 6, "biz_breakeven": 6, "biz_project": 6, "biz_funnel": 6},
+    "politics": {"pol_budget": 6, "pol_game": 6, "pol_coalition": 6},
+    "philosophy": {"phil_syllogism": 6, "phil_truth": 6, "phil_fallacy": 6},
+    "literature": {"lit_meter": 6, "lit_translate": 6, "lit_syntax": 6},
+    "agro": {"agro_tree": 6, "agro_forest": 6, "agro_pond": 6},
+    "ai": {"ai_kmeans": 6, "ai_tree": 6, "ai_perceptron": 6},
+    "social": {"soc_sociogram": 6, "soc_survey": 6, "soc_case": 6},
 }
 #: Yalnız açıq təcrübələr: ``SCIENCE_EXPERIMENTS``-dən çıxarılan (gizlədilən) təcrübə yarışdan da özü çıxır.
 ROOMS = {
