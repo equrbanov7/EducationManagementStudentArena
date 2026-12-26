@@ -128,7 +128,7 @@ export function createDraw(ctx, ui, L) {
         if (n) {
             blob(g, d.x, d.y, d.r * (0.42 + 0.4 * Math.min(1, n / 8)), M.mixHex(st.dish), 1.3, t * 0.5);
             if (st.swirl > 0 && st.last >= 0) { g.strokeStyle = M.TUBES[st.last]; g.lineWidth = 9 * st.swirl; g.globalAlpha = st.swirl; g.lineCap = "round"; g.beginPath(); for (let i = 0; i < 30; i++) { const a = i / 6 + t * 5, q = d.r * 0.5 * i / 30; g.lineTo(d.x + q * Math.cos(a), d.y + q * Math.sin(a)); } g.stroke(); g.globalAlpha = 1; }
-        } else ui.para(g, "Qarışdırma qabı: boya götürüb bura toxunun", d.x, d.y - F * 0.9, d.r * 1.5, {align: "center", size: F});
+        } else ui.para(g, small ? "Qarışdırma qabı" : "Qarışdırma qabı: boya götürüb bura toxunun", d.x, d.y - F * 0.9, d.r * 1.5, {align: "center", size: F});
         // fırçanın vəziyyəti
         const h = L.hold, load = st.hold.load;
         g.fillStyle = "rgba(255,253,248,.92)"; rr(g, h.x, h.y, h.w, h.h, 12); g.fill();

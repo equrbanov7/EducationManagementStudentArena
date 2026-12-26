@@ -26,13 +26,19 @@ function vision(g, i) {
     g.setLineDash([16, 12]); line(g, A, 6, [200, 180], [530, 180], [530, 520], [200, 520], [200, 180]); g.setLineDash([]); line(g, INK, 6, [680, 350], [790, 350]); line(g, INK, 6, [765, 325], [792, 350], [765, 375]);
     [0.92, 0.41, 0.23, 0.12].forEach((v, k) => { box(g, 830, 150 + k * 110, 290, 62, null, "rgba(233,243,255,.12)", 10); box(g, 830, 150 + k * 110, 290 * v, 62, null, HUES[(k + i) % 5], 10); });
 }
-/** Oyun taxtası: ardıcıl gedişlər. */
-function board(g, i) {
-    const n = i % 2 ? 8 : 9, s = 620 / n; box(g, 270, 36, 660, 634, A, "#3a2c14", 10);
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-        const x = 290 + c * s, y = 44 + r * s; if (n === 8 && (r + c) % 2) { g.fillStyle = "#c99a55"; g.fillRect(x, y, s, s); }
-        if (n === 9) line(g, "rgba(255,220,160,.5)", 2, [x, y + s / 2], [x + s, y + s / 2]); if (n === 9) line(g, "rgba(255,220,160,.5)", 2, [x + s / 2, y], [x + s / 2, y + s]);
-        const k = (r * 7 + c * 5 + r * c) % 11; if (k < 3) { dot(g, x + s / 2, y + s / 2, s * 0.38, k === 1 ? "#f4efe2" : "#17191d"); }
+const table = g => box(g, 270, 36, 660, 634, A, "#3a2c14", 10);
+/** Qo taxtası. */
+function board(g) {
+    const n = 9, s = 620 / n; table(g);
+    for (let r = 0; r < n; r++) { line(g, "rgba(255,220,160,.5)", 2, [290 + s / 2, 44 + s * (r + 0.5)], [290 + s * (n - 0.5), 44 + s * (r + 0.5)]); line(g, "rgba(255,220,160,.5)", 2, [290 + s * (r + 0.5), 44 + s / 2], [290 + s * (r + 0.5), 44 + s * (n - 0.5)]); }
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const k = (r * 7 + c * 5 + r * c) % 11; if (k < 3) dot(g, 290 + s * (c + 0.5), 44 + s * (r + 0.5), s * 0.42, k === 1 ? "#f4efe2" : "#17191d"); }
+}
+/** Şahmat taxtası: başlanğıc düzülüş. */
+function chess(g) {
+    const s = 77.5; table(g);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const x = 290 + c * s, y = 44 + r * s, piece = r === 0 || r === 7 ? "♜♞♝♛♚♝♞♜"[c] : r === 1 || r === 6 ? "♟" : ""; g.fillStyle = (r + c) % 2 ? "#a9753a" : "#e6c791"; g.fillRect(x, y, s, s);
+        if (piece) { g.font = '64px "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 5; g.strokeStyle = r < 2 ? "#17191d" : "#4a3214"; g.strokeText(`${piece}\uFE0E`, x + s / 2, y + s / 2 + 3); g.fillStyle = r < 2 ? "#17191d" : "#fffaf0"; g.fillText(`${piece}\uFE0E`, x + s / 2, y + s / 2 + 3); }
     }
 }
 /** Sözlər arasında diqqət əlaqələri (növbəti sözün seçilməsi). */
@@ -81,4 +87,4 @@ function code(g) {
 const list = rows => g => { const h = Math.min(104, 640 / rows.length), top = 353 - (rows.length * h) / 2; line(g, "rgba(233,243,255,.35)", 5, [372, top + h / 2], [372, top + h * (rows.length - 0.5)]); rows.forEach(([d, t], k) => { const y = top + h * (k + 0.5); dot(g, 372, y, 15, HUES[k % 5]); say(g, d, 336, y, 34, HUES[k % 5], "right"); say(g, t, 412, y, 44, INK, "left"); }); };
 /** Parametr sayı: sahəsi saya mütənasib dairələr. */
 function params(g) { [[150, 5, "GPT-1", "117 mln"], [370, 17, "GPT-2", "1,5 mlrd"], [830, 185, "GPT-3", "175 mlrd"]].forEach(([x, r, t, n], k) => { dot(g, x, 330, r, HUES[k]); say(g, t, x, 575, 44, INK); say(g, n, x, 635, 36, HUES[k]); }); }
-export const ART = {net, chat, vision, board, words, voice, rules, winter, fold, paint, code, list, params};
+export const ART = {net, chat, vision, board, chess, words, voice, rules, winter, fold, paint, code, list, params};
