@@ -18,7 +18,7 @@ before(async () => {
 });
 after(() => fs.rmSync(tmp, {recursive: true, force: true}));
 beforeEach(() => {
-    dom = new JSDOM("<!doctype html><body></body>", {url: "https://x.test/"});
+    dom = new JSDOM("<!doctype html><body></body>", {url: "https://x.test/", pretendToBeVisual: true});
     dom.window.HTMLMediaElement.prototype.pause = () => {};
     globalThis.window = dom.window; globalThis.document = dom.window.document;
     Object.defineProperty(globalThis, "localStorage", {value: dom.window.localStorage, configurable: true, writable: true});

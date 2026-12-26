@@ -119,12 +119,12 @@ test("moods differ as asked: memorial is the slowest and sparsest, the IT hall t
     assert.ok(h.bright < A.PROFILES.history.bright && A.PROFILES.history.bright < A.PROFILES.it.bright);
 });
 
-test("module rules: generated only, no files or addresses, no HTML strings, small enough; app wiring is in place", () => {
+test("module rules: the generated mood uses no files or addresses, no HTML strings, small enough; app wiring is in place", () => {
     assert.doesNotMatch(SOURCE, /innerHTML|insertAdjacentHTML|\beval\(|https?:\/\/|new Audio|createMediaElementSource|\.(ogg|mp3|wav)\b/);
     assert.doesNotMatch(SOURCE, /^import /m, "ambience.js asılılıqsızdır (el app.js-dən verilir)");
     assert.ok(SOURCE.split("\n").length <= 600);
-    assert.ok(!fs.existsSync(path.join(DIR, "audio")), "səs faylı əlavə olunmayıb");
-    for (const piece of ['from "./ambience.js"', "music.button", "music.watch(root)", "music.setHall(hall)", "music.setPaused(", "music.destroy()"]) assert.ok(APP.includes(piece), piece);
+    assert.ok(!fs.existsSync(path.join(DIR, "audio")), "səs faylı koda əlavə olunmur: zalın öz yazısı serverdən gəlir (track.js)");
+    for (const piece of ['from "./ambience.js"', "music.button", "music.watch(root)", "music.setHall(", "createTracks()", "music.setPaused(", "music.destroy()"]) assert.ok(APP.includes(piece), piece);
     assert.match(SOURCE, /"aria-pressed"/); assert.match(SOURCE, /visibilitychange/);
 });
 

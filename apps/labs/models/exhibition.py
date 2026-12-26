@@ -116,9 +116,7 @@ class ExhibitionMusic(UUIDModel, TimeStampedModel):
     organization = models.ForeignKey(
         "organizations.Organization", on_delete=models.CASCADE, related_name="lab_exhibition_music"
     )
-    exhibition = models.OneToOneField(
-        Exhibition, null=True, blank=True, on_delete=models.CASCADE, related_name="music"
-    )
+    exhibition = models.OneToOneField(Exhibition, null=True, blank=True, on_delete=models.CASCADE, related_name="music")
     #: Hazır zalın açarı (``heroes``, ``history`` …) — yalnız ``exhibition`` boş olanda.
     builtin = models.CharField(max_length=12, blank=True, default="")
     title = models.CharField(max_length=TITLE_MAX)
