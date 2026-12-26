@@ -31,6 +31,7 @@ from ..constants import (
     ATTACHMENT_MAX_MB,
     ATTACHMENTS_PER_ANNOUNCEMENT,
     ApplyMode,
+    HomeStyle,
     Status,
 )
 from ..models import Announcement, AnnouncementAttachment, AnnouncementReceipt
@@ -105,6 +106,7 @@ def save_announcement(request, organization, scope, data, *, announcement=None) 
     announcement.show_as_popup = bool(announcement.show_as_popup) or announcement.requires_ack
     announcement.summary = (announcement.summary or "").strip()
     announcement.body = (announcement.body or "").strip()
+    announcement.home_style = data.get("home_style") or HomeStyle.NONE.value
     announcement.audience_families = families
     announcement.audience_units = units
     announcement.languages = list(data.get("languages") or [])
@@ -131,6 +133,7 @@ def save_announcement(request, organization, scope, data, *, announcement=None) 
                 "units": units,
                 "popup": announcement.show_as_popup,
                 "mandatory": announcement.requires_ack,
+                "home": announcement.home_style,
                 "languages": announcement.languages,
             },
         )

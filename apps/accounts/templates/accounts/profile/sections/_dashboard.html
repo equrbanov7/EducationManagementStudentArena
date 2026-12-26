@@ -1,4 +1,4 @@
-{% load i18n static yolka %}
+{% load announcements_tags i18n static yolka %}
 {% comment %}
 «Ana səhifə» — kabinetin default bölməsi (2026-09-09 yenidən qurulub, 2026-09-25
 tələbə/müəllim kartları fənn-fənn aydınlaşdırılıb).
@@ -51,7 +51,10 @@ swap-da da gəlsin).  Inline üslub/skript YOXDUR (CLAUDE.md / CSP).
   </div>
 
   {# «Yeni il yolkası» (1 dekabr – 31 yanvar): kiçik yolka + böyük otağa keçid; bağlıdırsa heç nə yazılmır. #}
-  {% yolka_teaser %}
+  <div data-yolka-home>{% yolka_teaser %}</div>
+
+  {# Paneldən idarə olunan bloklar: «Elanlar» → «Ana səhifədə blok». #}
+  {% announcements_home %}
 
   {% if sec.kpi_tiles %}
   <div class="dash-kpis">

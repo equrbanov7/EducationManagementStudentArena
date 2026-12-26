@@ -85,15 +85,18 @@
             ctx.stroke();
             ctx.setLineDash([]);
         },
-        function snowflake(ctx, x, y, r, c) {
-            ctx.fillStyle = c[0];
-            ctx.globalAlpha = 0.9;
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, TAU);
-            ctx.fill();
-            ctx.globalAlpha = 1;
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = Math.max(1, r * 0.13);
+        function snowflake(ctx, x, y, r, c, bare) {
+            if (!bare) {
+                ctx.fillStyle = c[0];
+                ctx.globalAlpha = 0.9;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, TAU);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+            ctx.strokeStyle = bare ? c[1] : "#ffffff";
+            ctx.lineWidth = Math.max(1, r * (bare ? 0.2 : 0.13));
+            if (bare) r *= 1.4;
             ctx.lineCap = "round";
             for (var i = 0; i < 6; i++) {
                 var a = (i * Math.PI) / 3, dx = Math.cos(a), dy = Math.sin(a);
@@ -119,12 +122,12 @@
             ctx.ellipse(x + r * 0.34, y - r * 0.92, r * 0.34, r * 0.2, 0.5, 0, TAU);
             ctx.fill();
         },
-        function lantern(ctx, x, y, r, c) {
+        function lantern(ctx, x, y, r, c, bare) {
             cap(ctx, x, y, r);
             ctx.fillStyle = "rgba(255,214,110,.35)";
             ctx.beginPath();
             ctx.arc(x, y, r * 1.25, 0, TAU);
-            ctx.fill();
+            if (!bare) ctx.fill();
             ctx.fillStyle = "#ffe9a8";
             ctx.fillRect(x - r * 0.6, y - r * 0.7, r * 1.2, r * 1.4);
             ctx.fillStyle = "#ffb52e";
@@ -162,11 +165,11 @@
             }
             shine(ctx, x, y, r);
         },
-        function crystal(ctx, x, y, r, c) {
+        function crystal(ctx, x, y, r, c, bare) {
             ctx.fillStyle = "rgba(255,255,255,.28)";
             ctx.beginPath();
             ctx.arc(x, y, r * 1.3, 0, TAU);
-            ctx.fill();
+            if (!bare) ctx.fill();
             for (var pass = 0; pass < 2; pass++) {
                 var outer = pass ? r * 0.8 : r * 1.15, inner = pass ? r * 0.34 : r * 0.42, turn = pass ? Math.PI / 4 : 0;
                 ctx.fillStyle = pass ? c[1] : c[0];
@@ -182,11 +185,138 @@
             ctx.beginPath();
             ctx.arc(x, y, r * 0.18, 0, TAU);
             ctx.fill();
+        },
+        function heart(ctx, x, y, r, c) {
+            cap(ctx, x, y, r * 0.9);
+            ctx.fillStyle = c[0];
+            ctx.beginPath();
+            ctx.moveTo(x, y + r);
+            ctx.bezierCurveTo(x - r * 1.5, y, x - r * 0.95, y - r * 1.15, x, y - r * 0.45);
+            ctx.bezierCurveTo(x + r * 0.95, y - r * 1.15, x + r * 1.5, y, x, y + r);
+            ctx.fill();
+            shine(ctx, x - r * 0.12, y, r * 0.8);
+        },
+        function cone(ctx, x, y, r, c) {
+            cap(ctx, x, y, r);
+            for (var row = 0; row < 5; row++) {
+                var half = r * (0.42 + 0.36 * Math.sin((row + 0.7) * 0.62)), cy = y - r * 0.75 + row * r * 0.38, n = row % 2 ? 4 : 3;
+                for (var i = 0; i < n; i++) {
+                    ctx.fillStyle = (i + row) % 2 ? c[0] : c[2];
+                    ctx.beginPath();
+                    ctx.ellipse(x - half + ((i + 0.5) * 2 * half) / n, cy, half / n + r * 0.1, r * 0.3, 0, 0, TAU);
+                    ctx.fill();
+                }
+            }
+        },
+        function candle(ctx, x, y, r, c, bare) {
+            if (!bare) {
+                ctx.fillStyle = "rgba(255,214,110,.35)";
+                ctx.beginPath();
+                ctx.arc(x, y - r * 0.8, r * 0.7, 0, TAU);
+                ctx.fill();
+            }
+            ctx.fillStyle = c[0];
+            ctx.fillRect(x - r * 0.3, y - r * 0.5, r * 0.6, r * 1.3);
+            ctx.fillStyle = c[1];
+            ctx.fillRect(x - r * 0.3, y - r * 0.5, r * 0.6, r * 0.18);
+            ctx.fillStyle = "#d9b04a";
+            ctx.beginPath();
+            ctx.ellipse(x, y + r * 0.85, r * 0.75, r * 0.2, 0, 0, TAU);
+            ctx.fill();
+            ctx.fillStyle = "#ffb52e";
+            ctx.beginPath();
+            ctx.ellipse(x, y - r * 0.85, r * 0.2, r * 0.36, 0, 0, TAU);
+            ctx.fill();
+            ctx.fillStyle = "#fff6cf";
+            ctx.beginPath();
+            ctx.ellipse(x, y - r * 0.76, r * 0.09, r * 0.2, 0, 0, TAU);
+            ctx.fill();
+        },
+        function mitten(ctx, x, y, r, c) {
+            ctx.fillStyle = c[0];
+            ctx.beginPath();
+            ctx.ellipse(x - r * 0.1, y + r * 0.3, r * 0.58, r * 0.78, 0, 0, TAU);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(x + r * 0.56, y + r * 0.12, r * 0.22, r * 0.44, 0.6, 0, TAU);
+            ctx.fill();
+            ctx.fillRect(x - r * 0.6, y - r * 0.6, r, r * 0.7);
+            ctx.fillStyle = "#fbfbfb";
+            ctx.fillRect(x - r * 0.72, y - r * 0.95, r * 1.24, r * 0.45);
+            ctx.fillStyle = c[1];
+            ctx.fillRect(x - r * 0.6, y + r * 0.05, r, r * 0.16);
+        },
+        function snowman(ctx, x, y, r, c) {
+            ctx.fillStyle = "#f7fbff";
+            ctx.beginPath();
+            ctx.arc(x, y + r * 0.45, r * 0.66, 0, TAU);
+            ctx.arc(x, y - r * 0.4, r * 0.46, 0, TAU);
+            ctx.fill();
+            ctx.fillStyle = "#27313f";
+            ctx.fillRect(x - r * 0.52, y - r * 0.86, r * 1.04, r * 0.13);
+            ctx.fillRect(x - r * 0.33, y - r * 1.28, r * 0.66, r * 0.46);
+            [[-0.16, -0.46], [0.16, -0.46], [0, 0.3], [0, 0.6]].forEach(function (p) {
+                ctx.beginPath();
+                ctx.arc(x + p[0] * r, y + p[1] * r, r * 0.07, 0, TAU);
+                ctx.fill();
+            });
+            ctx.fillStyle = "#f08a24";
+            ctx.beginPath();
+            ctx.moveTo(x, y - r * 0.38); ctx.lineTo(x + r * 0.36, y - r * 0.28); ctx.lineTo(x, y - r * 0.24);
+            ctx.fill();
+            ctx.fillStyle = c[0];
+            ctx.fillRect(x - r * 0.45, y - r * 0.12, r * 0.9, r * 0.2);
+            ctx.fillRect(x + r * 0.14, y - r * 0.05, r * 0.2, r * 0.55);
+        },
+        function icicle(ctx, x, y, r, c) {
+            cap(ctx, x, y, r * 0.9);
+            [[0, 1.25, 0.32], [-0.46, 0.6, 0.24], [0.46, 0.78, 0.24]].forEach(function (p, n) {
+                ctx.fillStyle = n ? c[0] : c[1];
+                ctx.beginPath();
+                ctx.moveTo(x + (p[0] - p[2]) * r, y - r * 0.85);
+                ctx.lineTo(x + (p[0] + p[2]) * r, y - r * 0.85);
+                ctx.lineTo(x + p[0] * r, y + p[1] * r);
+                ctx.fill();
+            });
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(x - r * 0.8, y - r * 1.02, r * 1.6, r * 0.24);
+        },
+        function house(ctx, x, y, r, c) {
+            ctx.fillStyle = c[0];
+            ctx.fillRect(x - r * 0.72, y - r * 0.2, r * 1.44, r * 1.15);
+            ctx.fillStyle = c[2];
+            ctx.fillRect(x + r * 0.32, y - r * 1.05, r * 0.24, r * 0.6);
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.moveTo(x - r, y - r * 0.1); ctx.lineTo(x, y - r * 1.1); ctx.lineTo(x + r, y - r * 0.1);
+            ctx.fill();
+            ctx.fillStyle = "#ffd76a";
+            ctx.fillRect(x - r * 0.52, y + r * 0.06, r * 0.36, r * 0.36);
+            ctx.fillRect(x + r * 0.16, y + r * 0.06, r * 0.36, r * 0.36);
+            ctx.fillStyle = "#5b3a20";
+            ctx.fillRect(x - r * 0.15, y + r * 0.5, r * 0.3, r * 0.45);
+        },
+        /* Buta — milli naxış: qızılı haşiyə, içində kiçik buta. */
+        function buta(ctx, x, y, r, c) {
+            function drop(k, tone) {
+                ctx.fillStyle = tone;
+                ctx.beginPath();
+                ctx.moveTo(x + r * 0.62 * k, y - r * 1.15 * k);
+                ctx.bezierCurveTo(x + r * 0.05 * k, y - r * 1.25 * k, x - r * 0.95 * k, y - r * 0.3 * k, x - r * 0.8 * k, y + r * 0.4 * k);
+                ctx.bezierCurveTo(x - r * 0.6 * k, y + r * 1.2 * k, x + r * 0.75 * k, y + r * 1.15 * k, x + r * 0.8 * k, y + r * 0.3 * k);
+                ctx.bezierCurveTo(x + r * 0.8 * k, y - r * 0.4 * k, x + r * 0.05 * k, y - r * 0.5 * k, x + r * 0.62 * k, y - r * 1.15 * k);
+                ctx.fill();
+            }
+            drop(1.08, "#e8c468");
+            drop(0.88, c[0]);
+            drop(0.54, "#f6e3a6");
+            drop(0.36, c[2]);
         }
     ];
 
-    /* Bir oyuncaq: (x, y) — mərkəz, r — radius, hamısı piksellə. Çox kiçikdirsə sadə nöqtə (minlərlə oyuncaq üçün). */
-    function draw(ctx, kind, color, x, y, r) {
+    /* Bir oyuncaq: (x, y) — mərkəz, r — radius, hamısı piksellə. Çox kiçikdirsə sadə nöqtə (minlərlə oyuncaq üçün).
+       `bare` — arxasındakı yastı dairə olmadan (həcmli şəkil üçün). */
+    function draw(ctx, kind, color, x, y, r, bare) {
         var c = PALETTE[color] || PALETTE[0];
         if (r < 3.2) {
             ctx.fillStyle = c[0];
@@ -196,7 +326,7 @@
             return;
         }
         ctx.save();
-        (KINDS[kind] || KINDS[0])(ctx, x, y, r, c);
+        (KINDS[kind] || KINDS[0])(ctx, x, y, r, c, bare);
         ctx.restore();
     }
 
@@ -243,13 +373,14 @@
         return best;
     }
 
-    /* Oyuncağın üstündə asanın adı; `box` — yolkanın qabı, `tip` — yazı. Ad mətn kimi yazılır. */
-    function label(box, tip, item, text) {
+    /* Oyuncağın üstündə asanın adı; `box` — yolkanın qabı, `tip` — yazı. Ad mətn kimi yazılır. `at` — fırlanan yolkada
+       oyuncağın ekrandakı yeri (faizlə); verilməyibsə yer torun özündən hesablanır. */
+    function label(box, tip, item, text, at) {
         tip.hidden = !item;
         if (!item) return;
         tip.textContent = text;
-        tip.style.left = Math.max(12, Math.min(88, item[0] / 10)) + "%";
-        tip.style.top = item[1] / 10 + "%";
+        tip.style.left = Math.max(12, Math.min(88, at ? at.left : item[0] / 10)) + "%";
+        tip.style.top = (at ? at.top : item[1] / 10) + "%";
     }
 
     /* Kətanı qabın ölçüsünə və ekranın sıxlığına uyğunlaşdırır; kontekst yoxdursa (köhnə brauzer / test) null. */

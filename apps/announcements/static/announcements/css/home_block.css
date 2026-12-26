@@ -1,0 +1,42 @@
+/* Ana səhifədəki elan bloku (announcements/home/_block.html) — «Yeni il yolkası» bloku ilə eyni forma. */
+.ann-home-list { display: grid; gap: 12px; margin: 0 0 16px; }
+.ann-home { position: relative; display: flex; align-items: center; gap: 16px; padding: 14px 18px; overflow: hidden; border-radius: 16px; isolation: isolate;
+    background: linear-gradient(120deg, #10264a 0%, #1d3f73 60%, #23508f 100%); color: #f1f6fc; }
+.ann-home--green { background: linear-gradient(120deg, #0d3527 0%, #14523b 60%, #1b6a4c 100%); }
+.ann-home--warm { background: linear-gradient(120deg, #4a1020 0%, #7a1a2e 60%, #96263a 100%); }
+.ann-home__media { position: relative; z-index: 1; display: grid; place-items: center; flex: 0 0 96px; height: 96px; overflow: hidden; border-radius: 12px;
+    background: rgba(255, 255, 255, .12); font-size: 2.1rem; }
+.ann-home__media.has-image { flex-basis: 170px; }
+.ann-home__media img { width: 100%; height: 100%; object-fit: cover; }
+.ann-home__body { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; }
+.ann-home__title { margin: 0 0 4px; color: inherit; font-size: 1.12rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.ann-home__text { margin: 0; color: inherit; font-size: .92rem; line-height: 1.5; opacity: .92; overflow-wrap: anywhere; }
+.ann-home__actions { position: relative; z-index: 1; display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 6px; }
+.ann-home__btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 18px; border-radius: 999px; background: #ffd84a; color: #12233b;
+    font-weight: 700; text-align: center; text-decoration: none; }
+.ann-home__btn:hover { background: #ffe27a; color: #12233b; }
+.ann-home__more { padding: 4px 8px; color: #f1f6fc; font-size: .86rem; text-decoration: underline; text-underline-offset: 3px; }
+.ann-home__more:hover { color: #fff; }
+.ann-home__btn:focus-visible, .ann-home__more:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 999px; }
+
+/* Qar: eni fərqli beş nöqtə qatı (sıra kimi görünməsin) yavaş düşür; mətnin arxasındadır, blokdan kənara çıxmır.
+   Hündürlük hamısında 160px-dir — animasiya bir dövrdə tam bu qədər sürüşür, ona görə tikiş görünmür. */
+.ann-home__snow { position: absolute; inset: -160px 0 0; z-index: 0; pointer-events: none; animation: ann-home-snow 14s linear infinite;
+    background-image: radial-gradient(circle at 12px 18px, rgba(255, 255, 255, 0.45) 0 1.0px, transparent 1.6px),
+        radial-gradient(circle at 64px 71px, rgba(255, 255, 255, 0.8) 0 1.6px, transparent 2.2px),
+        radial-gradient(circle at 30px 122px, rgba(255, 255, 255, 0.6) 0 1.3px, transparent 1.9px),
+        radial-gradient(circle at 150px 40px, rgba(255, 255, 255, 0.85) 0 1.9px, transparent 2.5px),
+        radial-gradient(circle at 101px 97px, rgba(255, 255, 255, 0.5) 0 1.1px, transparent 1.7px);
+    background-size: 97px 160px, 131px 160px, 173px 160px, 211px 160px, 149px 160px; }
+@keyframes ann-home-snow { to { transform: translateY(160px); } }
+@media (prefers-reduced-motion: reduce) { .ann-home__snow { animation: none; } }
+
+@media (max-width: 640px) {
+    .ann-home { flex-wrap: wrap; gap: 12px; padding: 12px; }
+    .ann-home__media { flex-basis: 56px; height: 56px; font-size: 1.4rem; }
+    .ann-home__media.has-image { flex-basis: 100%; height: 150px; }
+    .ann-home__body { flex: 1 1 0; }
+    .ann-home__media.has-image + .ann-home__body { flex-basis: 100%; }
+    .ann-home__actions { flex: 1 1 100%; align-items: stretch; }
+    .ann-home__more { text-align: center; }
+}

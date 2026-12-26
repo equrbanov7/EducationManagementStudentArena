@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from ..constants import ATTACHMENT_ACCEPT, PROFILE_SECTION, Category
-from ..services import access, popup, queries
+from ..services import access, home, popup, queries
 from ..services.apply import apply_closed_reason
 from ..services.audience import audience_summary, viewer_for
 
@@ -107,6 +107,16 @@ def announcements_popup(context):
     except Exception:  # noqa: BLE001 — popup heç vaxt səhifəni sındırmır
         logger.warning("announcements popup failed", exc_info=True)
         return []
+
+
+@register.inclusion_tag("announcements/home/_blocks.html", takes_context=True)
+def announcements_home(context):
+    """Ana səhifədəki bloklar (``services/home``); blok yoxdursa heç nə yazılmır."""
+    try:
+        return {"blocks": home.home_blocks(context["request"])}
+    except Exception:  # noqa: BLE001 — blok ana səhifəni sındırmamalıdır
+        logger.warning("announcements home blocks failed", exc_info=True)
+        return {"blocks": []}
 
 
 @register.simple_tag

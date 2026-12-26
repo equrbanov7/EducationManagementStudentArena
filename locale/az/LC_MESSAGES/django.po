@@ -140614,3 +140614,111 @@ msgstr "Süni intellektin yolu"
 msgctxt "labs.science_room"
 msgid "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
 msgstr "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
+
+msgctxt "announcements.model"
+msgid "Göstərilmir"
+msgstr "Göstərilmir"
+
+msgctxt "announcements.model"
+msgid "Tünd mavi"
+msgstr "Tünd mavi"
+
+msgctxt "announcements.model"
+msgid "Qarlı"
+msgstr "Qarlı"
+
+msgctxt "announcements.model"
+msgid "Yaşıl"
+msgstr "Yaşıl"
+
+msgctxt "announcements.model"
+msgid "Bayram qırmızısı"
+msgstr "Bayram qırmızısı"
+
+msgctxt "announcements.home"
+msgid "Keçid et"
+msgstr "Keçid et"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə blok"
+msgstr "Ana səhifədə blok"
+
+msgctxt "announcements.manage"
+msgid "Blokun görünüşü"
+msgstr "Blokun görünüşü"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifə"
+msgstr "Ana səhifə"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə belə görünəcək"
+msgstr "Ana səhifədə belə görünəcək"
+
+msgctxt "announcements.manage"
+msgid "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
+msgstr "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
+
+msgctxt "labs.yolka"
+msgid "Yolkanın görünüşü"
+msgstr "Yolkanın görünüşü"
+
+msgctxt "labs.yolka"
+msgid "Sola fırlat"
+msgstr "Sola fırlat"
+
+msgctxt "labs.yolka"
+msgid "Sağa fırlat"
+msgstr "Sağa fırlat"
+
+msgctxt "labs.yolka"
+msgid "Yaxınlaşdır"
+msgstr "Yaxınlaşdır"
+
+msgctxt "labs.yolka"
+msgid "Uzaqlaşdır"
+msgstr "Uzaqlaşdır"
+
+msgctxt "labs.yolka"
+msgid "Yolkanı barmaqla və ya siçanla fırladın, sonra istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+msgstr "Yolkanı barmaqla və ya siçanla fırladın, sonra istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+
+msgctxt "labs.yolka"
+msgid "Ürək"
+msgstr "Ürək"
+
+msgctxt "labs.yolka"
+msgid "Qoza"
+msgstr "Qoza"
+
+msgctxt "labs.yolka"
+msgid "Şam"
+msgstr "Şam"
+
+msgctxt "labs.yolka"
+msgid "Əlcək"
+msgstr "Əlcək"
+
+msgctxt "labs.yolka"
+msgid "Qar adamı"
+msgstr "Qar adamı"
+
+msgctxt "labs.yolka"
+msgid "Buz salxımı"
+msgstr "Buz salxımı"
+
+msgctxt "labs.yolka"
+msgid "Evcik"
+msgstr "Evcik"
+
+msgctxt "labs.yolka"
+msgid "Buta"
+msgstr "Buta"
+
+msgctxt "labs.yolka"
+msgid "Qış rejimi"
+msgstr "Qış rejimi"
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncaqları açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncaqları açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."

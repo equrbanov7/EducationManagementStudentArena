@@ -141501,3 +141501,111 @@ msgstr "The path of artificial intelligence"
 msgctxt "labs.science_room"
 msgid "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
 msgstr "Exhibition hall: the path of AI from 1956 to today — the first chat program, Siri, ChatGPT and what each new model changed."
+
+msgctxt "announcements.model"
+msgid "Göstərilmir"
+msgstr "Not shown"
+
+msgctxt "announcements.model"
+msgid "Tünd mavi"
+msgstr "Dark blue"
+
+msgctxt "announcements.model"
+msgid "Qarlı"
+msgstr "Snowy"
+
+msgctxt "announcements.model"
+msgid "Yaşıl"
+msgstr "Green"
+
+msgctxt "announcements.model"
+msgid "Bayram qırmızısı"
+msgstr "Festive red"
+
+msgctxt "announcements.home"
+msgid "Keçid et"
+msgstr "Open link"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə blok"
+msgstr "Block on the home page"
+
+msgctxt "announcements.manage"
+msgid "Blokun görünüşü"
+msgstr "Block style"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifə"
+msgstr "Home page"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə belə görünəcək"
+msgstr "This is how it will look on the home page"
+
+msgctxt "announcements.manage"
+msgid "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
+msgstr "The block appears at the top of the home page, only to the audience and during the time you choose. The title, summary, image and button come from this form. At most 3 blocks are shown at once."
+
+msgctxt "labs.yolka"
+msgid "Yolkanın görünüşü"
+msgstr "Tree view"
+
+msgctxt "labs.yolka"
+msgid "Sola fırlat"
+msgstr "Rotate left"
+
+msgctxt "labs.yolka"
+msgid "Sağa fırlat"
+msgstr "Rotate right"
+
+msgctxt "labs.yolka"
+msgid "Yaxınlaşdır"
+msgstr "Zoom in"
+
+msgctxt "labs.yolka"
+msgid "Uzaqlaşdır"
+msgstr "Zoom out"
+
+msgctxt "labs.yolka"
+msgid "Yolkanı barmaqla və ya siçanla fırladın, sonra istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+msgstr "Rotate the tree with your finger or mouse, then tap any branch you like. With the keyboard: select the tree and move the spot with the arrow keys (hold Shift for bigger steps)."
+
+msgctxt "labs.yolka"
+msgid "Ürək"
+msgstr "Heart"
+
+msgctxt "labs.yolka"
+msgid "Qoza"
+msgstr "Pine cone"
+
+msgctxt "labs.yolka"
+msgid "Şam"
+msgstr "Candle"
+
+msgctxt "labs.yolka"
+msgid "Əlcək"
+msgstr "Mitten"
+
+msgctxt "labs.yolka"
+msgid "Qar adamı"
+msgstr "Snowman"
+
+msgctxt "labs.yolka"
+msgid "Buz salxımı"
+msgstr "Icicles"
+
+msgctxt "labs.yolka"
+msgid "Evcik"
+msgstr "Little house"
+
+msgctxt "labs.yolka"
+msgid "Buta"
+msgstr "Paisley (buta)"
+
+msgctxt "labs.yolka"
+msgid "Qış rejimi"
+msgstr "Winter mode"
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncaqları açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Your average has not been calculated yet: the first-level ornaments are available. Nicer ornaments unlock as your average rises."

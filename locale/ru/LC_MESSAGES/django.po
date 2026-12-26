@@ -141723,3 +141723,111 @@ msgstr "Путь искусственного интеллекта"
 msgctxt "labs.science_room"
 msgid "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
 msgstr "Выставочный зал: путь искусственного интеллекта с 1956 года до наших дней — первая программа-собеседник, Siri, ChatGPT и что меняла каждая новая модель."
+
+msgctxt "announcements.model"
+msgid "Göstərilmir"
+msgstr "Не показывается"
+
+msgctxt "announcements.model"
+msgid "Tünd mavi"
+msgstr "Тёмно-синий"
+
+msgctxt "announcements.model"
+msgid "Qarlı"
+msgstr "Со снегом"
+
+msgctxt "announcements.model"
+msgid "Yaşıl"
+msgstr "Зелёный"
+
+msgctxt "announcements.model"
+msgid "Bayram qırmızısı"
+msgstr "Праздничный красный"
+
+msgctxt "announcements.home"
+msgid "Keçid et"
+msgstr "Перейти"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə blok"
+msgstr "Блок на главной странице"
+
+msgctxt "announcements.manage"
+msgid "Blokun görünüşü"
+msgstr "Вид блока"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifə"
+msgstr "Главная страница"
+
+msgctxt "announcements.manage"
+msgid "Ana səhifədə belə görünəcək"
+msgstr "Так это будет выглядеть на главной странице"
+
+msgctxt "announcements.manage"
+msgid "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
+msgstr "Блок показывается вверху главной страницы только выбранной аудитории и в выбранное время. Заголовок, краткое описание, изображение и кнопка берутся из этой формы. Одновременно показывается не более 3 блоков."
+
+msgctxt "labs.yolka"
+msgid "Yolkanın görünüşü"
+msgstr "Вид ёлки"
+
+msgctxt "labs.yolka"
+msgid "Sola fırlat"
+msgstr "Повернуть влево"
+
+msgctxt "labs.yolka"
+msgid "Sağa fırlat"
+msgstr "Повернуть вправо"
+
+msgctxt "labs.yolka"
+msgid "Yaxınlaşdır"
+msgstr "Приблизить"
+
+msgctxt "labs.yolka"
+msgid "Uzaqlaşdır"
+msgstr "Отдалить"
+
+msgctxt "labs.yolka"
+msgid "Yolkanı barmaqla və ya siçanla fırladın, sonra istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+msgstr "Поверните ёлку пальцем или мышью, затем коснитесь любой ветки. С клавиатуры: выберите ёлку и меняйте место стрелками (с Shift шаг крупнее)."
+
+msgctxt "labs.yolka"
+msgid "Ürək"
+msgstr "Сердце"
+
+msgctxt "labs.yolka"
+msgid "Qoza"
+msgstr "Шишка"
+
+msgctxt "labs.yolka"
+msgid "Şam"
+msgstr "Свеча"
+
+msgctxt "labs.yolka"
+msgid "Əlcək"
+msgstr "Варежка"
+
+msgctxt "labs.yolka"
+msgid "Qar adamı"
+msgstr "Снеговик"
+
+msgctxt "labs.yolka"
+msgid "Buz salxımı"
+msgstr "Сосульки"
+
+msgctxt "labs.yolka"
+msgid "Evcik"
+msgstr "Домик"
+
+msgctxt "labs.yolka"
+msgid "Buta"
+msgstr "Бута"
+
+msgctxt "labs.yolka"
+msgid "Qış rejimi"
+msgstr "Зимний режим"
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncaqları açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Ваш средний балл ещё не рассчитан: доступны игрушки первого уровня. С ростом среднего балла открываются более красивые игрушки."

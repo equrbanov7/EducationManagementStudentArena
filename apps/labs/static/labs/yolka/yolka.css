@@ -1,5 +1,7 @@
 /* «Yeni il yolkası» — yolkanın rəsmi (böyük otaq və ana səhifədəki blok üçün ortaq). */
 .yk-art { display: block; width: 100%; height: 100%; overflow: visible; }
+.yk-view { position: absolute; inset: 0; width: 100%; height: 100%; }
+.is-3d > .yk-art, .is-3d > .yk-ornaments, .is-3d > .yk-teaser-ornaments { display: none; }
 .yk-art-ground { fill: #eef5fb; opacity: .92; }
 .yk-art-shade { fill: #06301f; opacity: .55; }
 .yk-art-layer { stroke: rgba(255, 255, 255, .42); stroke-width: 5; stroke-linejoin: round; }

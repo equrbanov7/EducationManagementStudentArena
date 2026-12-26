@@ -25,6 +25,8 @@ SNAPSHOT_LIMIT = 200
 POPUP_SESSION_KEY = "ann_popup_clear"
 #: Bir modalda göstərilən maksimum elan sayı (stepper).
 POPUP_MAX_ITEMS = 5
+#: Ana səhifədə eyni anda göstərilən maksimum blok (sancılmış → prioritet → yeni birinci).
+HOME_MAX_ITEMS = 3
 
 #: Popup heç vaxt göstərilməyən yollar: imtahan axını, canlı imtahan, sorğu formu, giriş/çıxış,
 #: elanların öz səhifələri və JSON uçları. Kabinetdə imtahan bölmələri də istisnadır.
@@ -127,6 +129,16 @@ class PopupMode(models.TextChoices):
     NONE = "none", pgettext_lazy(_CTX, "Popup yoxdur")
     ONCE = "once", pgettext_lazy(_CTX, "Bir dəfəlik popup")
     MANDATORY = "mandatory", pgettext_lazy(_CTX, "Məcburi popup")
+
+
+class HomeStyle(models.TextChoices):
+    """Ana səhifədəki blokun görünüşü (sahib 2026-12-25: «yolka formasında blok, paneldən idarə olunsun»)."""
+
+    NONE = "none", pgettext_lazy(_CTX, "Göstərilmir")
+    BLUE = "blue", pgettext_lazy(_CTX, "Tünd mavi")
+    SNOW = "snow", pgettext_lazy(_CTX, "Qarlı")
+    GREEN = "green", pgettext_lazy(_CTX, "Yaşıl")
+    WARM = "warm", pgettext_lazy(_CTX, "Bayram qırmızısı")
 
 
 class ApplyMode(models.TextChoices):

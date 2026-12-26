@@ -32,6 +32,7 @@ from .constants import (
     URL_MAX,
     ApplyMode,
     Category,
+    HomeStyle,
     Priority,
     Status,
 )
@@ -66,6 +67,10 @@ class Announcement(UUIDModel, TimeStampedModel):
     #: verənədək (``AnnouncementReceipt.acknowledged_at``) hər tam səhifədə çıxır. Popup-u nəzərdə
     #: tutur — ``ann_ack_needs_popup`` CHECK-i və forma/servis bunu təmin edir.
     requires_ack = models.BooleanField(default=False, db_default=False)
+    #: Ana səhifədəki blok (sahib 2026-12-25): ``none`` — yoxdur, qalanı blokun görünüşüdür (``services/home``).
+    home_style = models.CharField(
+        max_length=12, choices=HomeStyle.choices, default=HomeStyle.NONE, db_default=HomeStyle.NONE.value
+    )
     audience_families = models.JSONField(default=list, blank=True)
     audience_units = models.JSONField(default=list, blank=True)
     apply_mode = models.CharField(max_length=12, choices=ApplyMode.choices, default=ApplyMode.NONE)

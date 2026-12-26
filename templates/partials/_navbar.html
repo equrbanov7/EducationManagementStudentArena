@@ -1,4 +1,4 @@
-{% load static i18n notification_tags avatar_tags %}
+{% load static i18n notification_tags avatar_tags yolka %}
 {% url 'home' as home_url %}
 {% url 'about' as about_url %}
 {% url 'contact' as contact_url %}
@@ -245,6 +245,9 @@
                                 <span class="ai-fab-menu-item__switch" aria-hidden="true"></span>
                             </button>
                             {% endif %}
+
+                            {# 2026-12-26 (sahib): bayram görünüşünü hər kəs özü üçün söndürüb yandırır. #}
+                            {% winter_toggle %}
 
                             {% comment %}2026-09-30 (sahib): «Profili redaktə et» və «Şifrəni dəyiş»
                             buradan kabinetin sol menyusundakı «Tənzimləmələr» qrupuna köçdü

@@ -32,10 +32,12 @@ class RulesTests(SimpleTestCase):
         self.assertIsNone(rules.season(date(2027, 2, 1)))
 
     def test_higher_average_unlocks_nicer_ornaments(self):
-        self.assertEqual(rules.student_kinds(None), ("ball",))
-        self.assertEqual(rules.student_kinds(50.99), ("ball",))
-        self.assertEqual(rules.student_kinds(51), ("ball", "bell", "cane"))
-        self.assertEqual(rules.student_kinds(80.5), ("ball", "bell", "cane", "snowflake", "gift"))
+        first = ("ball", "heart", "cone")
+        second = first + ("bell", "cane", "candle", "mitten")
+        self.assertEqual(rules.student_kinds(None), first)
+        self.assertEqual(rules.student_kinds(50.99), first)
+        self.assertEqual(rules.student_kinds(51), second)
+        self.assertEqual(rules.student_kinds(80.5), second + ("snowflake", "gift", "snowman"))
         self.assertIn("pomegranate", rules.student_kinds(81))
         self.assertNotIn("crystal", rules.student_kinds(90.99))
         self.assertEqual(set(rules.student_kinds(91)), set(rules.KINDS))
@@ -184,9 +186,9 @@ class TierTests(YolkaBase):
         me = res.json()["state"]["me"]
         self.assertEqual((me["student"], me["average"], set(me["kinds"])), (True, "93.40", set(rules.KINDS)))
 
-    def test_staff_get_the_neutral_set(self):
+    def test_staff_get_every_ornament_without_an_average(self):
         self.average(self.teacher, 99.0)  # əməkdaşın «ortalaması» nəzərə alınmır
-        self.assertEqual(self.hang(self.teacher, kind="crystal").status_code, 403)
+        self.assertEqual(self.hang(self.teacher, kind="crystal").status_code, 200)
         res = self.hang(self.teacher, kind="snowflake")
         me = res.json()["state"]["me"]
         self.assertEqual((me["student"], me["average"], tuple(me["kinds"])), (False, None, rules.STAFF_KINDS))
@@ -381,3 +383,34 @@ class HomeBlockTests(YolkaBase):
             service.scene(self.org, SEASON)
         self.assertTrue(queries.captured_queries)
         self.assertFalse([q["sql"] for q in queries.captured_queries if '"wish"' in q["sql"]])
+
+    def test_winter_mode_switch_hides_the_block_only_for_that_user(self):
+        from apps.labs.templatetags.yolka import winter_cookie
+
+        def html(user, cookies):
+            request = RequestFactory().get("/")
+            request.user, request.organization = user, self.org
+            request.COOKIES.update(cookies)
+            source = "{% load yolka %}{% winter_toggle %}|{% yolka_teaser %}"
+            return Template(source).render(Context({"request": request})).split("|", 1)
+
+        off = {winter_cookie(self.s1): "off"}
+        toggle, block = html(self.s1, {})
+        self.assertIn('aria-checked="true"', toggle)
+        self.assertIn("data-yolka-teaser", block)
+        with self.assertNumQueries(0):
+            toggle, block = html(self.s1, off)
+        self.assertIn('aria-checked="false"', toggle)
+        self.assertNotIn("data-yolka-teaser", block)
+        # Eyni brauzerdə başqa istifadəçinin seçiminə toxunmur.
+        self.assertIn("data-yolka-teaser", html(self.s2, off)[1])
+        # Yolka ümumiyyətlə söndürülübsə açar da görünmür.
+        with mock.patch("apps.labs.yolka.rules.current_season", return_value=None):
+            self.assertNotIn("data-winter-toggle", html(self.s1, {})[0])
+
+    def test_staff_may_hang_every_ornament(self):
+        for user in (self.teacher, self.dean, self.rim):
+            for kind in rules.KINDS:
+                self.assertEqual(self.hang(user, kind=kind).status_code, 200, kind)
+        self.assertEqual({k for _f, _l, kinds in rules.TIERS for k in kinds}, set(rules.KINDS))
+        self.assertEqual(set(rules.KIND_LABELS), set(rules.KINDS))

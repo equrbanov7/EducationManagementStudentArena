@@ -16,6 +16,7 @@ class AnnouncementAdmin(admin.ModelAdmin):
         "priority",
         "show_as_popup",
         "requires_ack",
+        "home_style",
         "publish_at",
     )
     list_filter = ("status", "is_deleted", "category", "show_as_popup", "requires_ack")

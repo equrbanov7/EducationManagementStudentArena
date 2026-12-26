@@ -20,11 +20,20 @@ def _season(context):
     return rules.current_season(), organization, user
 
 
+def winter_cookie(user) -> str:
+    return f"ems_winter_{user.pk}"
+
+
+def _winter_on(request, user) -> bool:
+    """İstifadəçi «Qış rejimi»ni söndürməyibsə. Seçim brauzerin kukisindədir (winter.js), sorğu getmir."""
+    return getattr(request, "COOKIES", {}).get(winter_cookie(user)) != "off"
+
+
 def _teaser(context) -> dict | None:
     from apps.labs.yolka import rules, service
 
     season, organization, user = _season(context)
-    if season is None:
+    if season is None or not _winter_on(context.get("request"), user):
         return None
     scene = service.scene(organization, season, service.TEASER_LIMIT)
     mine = service.mine(user, organization, season, with_wish=False)
@@ -45,7 +54,13 @@ def _teaser(context) -> dict | None:
         "art": rules.tree_art(),
         "last_name": scene["items"][0][4] if scene["items"] else "",
         # Brauzerə gedən: yer, növ, rəng və asanın adı. Arzu YOXDUR.
-        "scene": {"items": scene["items"], "total": scene["total"], "mine": own},
+        "scene": {
+            "items": scene["items"],
+            "total": scene["total"],
+            "mine": own,
+            "star": scene["star"] is not None,
+            "geometry": rules.geometry(),
+        },
     }
 
 
@@ -57,6 +72,19 @@ def yolka_teaser(context) -> dict:
     except Exception:
         logger.exception("yolka teaser failed")
         return {"yolka": None}
+
+
+@register.inclusion_tag("labs/yolka/_winter_toggle.html", takes_context=True)
+def winter_toggle(context) -> dict:
+    """İstifadəçi menyusundakı «Qış rejimi» açarı; mövsüm deyilsə və ya yolka söndürülübsə görünmür."""
+    try:
+        season, _organization, user = _season(context)
+        if season is None:
+            return {"winter": None}
+        return {"winter": {"cookie": winter_cookie(user), "on": _winter_on(context.get("request"), user)}}
+    except Exception:
+        logger.exception("winter toggle failed")
+        return {"winter": None}
 
 
 @register.simple_tag(takes_context=True)

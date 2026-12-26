@@ -32,12 +32,13 @@ from ..constants import (
     ApplyMode,
     Audience,
     Category,
+    HomeStyle,
     PopupMode,
     Priority,
 )
 from ..forms import AnnouncementForm, language_choices
 from ..models import Announcement
-from ..services import access, images, manage, recipients, snapshot
+from ..services import access, home, images, manage, recipients, snapshot
 from ..services.queries import decorate
 from ._base import error, ok
 
@@ -134,6 +135,7 @@ def _form_options(organization, scope, announcement=None):
         "priorities": Priority.choices,
         "families": Audience.choices,
         "popup_modes": PopupMode.choices,
+        "home_styles": HomeStyle.choices,
         "apply_modes": ApplyMode.choices,
         "kinds": [
             {"id": str(kind.pk), "label": kind.label, "unit": kind.target_unit.name, "families": kind.families}
@@ -185,6 +187,7 @@ def _initial(announcement):
         "is_pinned": announcement.is_pinned,
         "show_as_popup": announcement.show_as_popup,
         "popup_mode": _popup_mode(announcement),
+        "home_style": announcement.home_style,
         "publish_at": _local(announcement.publish_at),
         "expires_at": _local(announcement.expires_at),
         "deadline_at": _local(announcement.deadline_at),
@@ -324,7 +327,9 @@ def manage_preview(request, announcement_id):
     """İstifadəçinin görəcəyi detal kartı (qaralama da) — yazı yoxdur."""
     organization, scope = _gate(request)
     announcement = _load(request, organization, scope, announcement_id)
-    decorate(announcement, timezone.now())
+    now = timezone.now()
+    decorate(announcement, now)
+    home.decorate_block(announcement, now)
     context = _page_context(request, item=announcement, preview=True)
     return render(request, "announcements/manage/preview.html", context)
 
