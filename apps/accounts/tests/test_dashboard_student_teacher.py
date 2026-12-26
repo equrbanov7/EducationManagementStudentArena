@@ -333,7 +333,8 @@ class StudentDashboardContentTest(DashboardContentBase):
         html = self.panel_html("student_many")
         self.assertNotIn('style="', html)
         self.assertNotIn("<style", html)
-        self.assertNotIn("<script", html)
+        # Xarici fayl və JSON data bloku olar (CLAUDE.md); inline icra olunan skript — yox.
+        self.assertNotRegex(html, r'<script(?![^>]*(?:\ssrc=|type="application/json"))')
         self.assertIn("dashboard_cards.css", html)
         self.assertIn('data-dash-widget="student-attendance"', html)
 
