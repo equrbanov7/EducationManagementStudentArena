@@ -29,7 +29,7 @@ from ..models import (
     RevocationCause,
     SigningCertificate,
 )
-from . import access, browser_keys, keyvault, x509_build
+from . import access, browser_keys, keyvault, notify, x509_build
 from .errors import PersonalSignatureError
 from .identity import SigningProof
 from .tenant import organization_context
@@ -171,6 +171,7 @@ def submit_enrolment(
             reason="Şəxsi elektron imza üçün müraciət edildi.",
             values={"fingerprint": row.public_key_fingerprint},
         )
+        notify.request_submitted(row)
     return row
 
 
@@ -289,6 +290,7 @@ def suspend_own(*, user, organization, cause: str, suspected_from=None, request=
                 "suspected_from": suspected_from.isoformat() if suspected_from else None,
             },
         )
+        notify.suspended_by_owner(row)
     return row
 
 

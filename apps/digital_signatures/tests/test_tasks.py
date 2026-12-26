@@ -49,6 +49,7 @@ class NoCentreTest(TestCase):
         empty = {"organizations": 0, "done": 0, "failed": []}
         self.assertEqual(tasks.refresh_revocation_lists(), empty)
         self.assertEqual(tasks.remind_seal_expiry(), empty)
+        self.assertEqual(tasks.remind_personal_expiry(), empty)
         with bypass_rls():
             self.assertFalse(RevocationList.objects.exists())
         self.assertEqual(notified(), {})
@@ -192,5 +193,6 @@ def test_beat_runs_each_task():
     entries = {entry["task"]: entry["schedule"] for entry in base.CELERY_BEAT_SCHEDULE.values()}
     weekly = entries["digital_signatures.refresh_revocation_lists"]
     assert len(weekly.day_of_week) == 1
-    daily = entries["digital_signatures.remind_seal_expiry"]
-    assert (len(daily.day_of_week), len(daily.hour)) == (7, 1)
+    for name in ("remind_seal_expiry", "remind_personal_expiry"):
+        daily = entries[f"digital_signatures.{name}"]
+        assert (len(daily.day_of_week), len(daily.hour)) == (7, 1)

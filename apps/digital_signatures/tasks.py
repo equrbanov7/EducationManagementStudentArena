@@ -1,4 +1,4 @@
-"""Celery tapşırıqları — ləğv siyahısının həftəlik yenilənməsi və möhürün bitmə xatırlatması.
+"""Celery tapşırıqları — ləğv siyahısının həftəlik yenilənməsi, möhürün və şəxsi imzaların bitmə xatırlatması.
 
 Beat cədvəli: ``config/settings/components/celery_cache.py`` (``CELERY_TIMEZONE`` = Asia/Baku). İmza mərkəzi
 qurulmamış təşkilat siyahıya düşmür — heç bir mərkəz yoxdursa tapşırıqlar heç nə etmir. Bir təşkilatın xətası
@@ -18,6 +18,7 @@ from celery import shared_task
 logger = logging.getLogger(__name__)
 
 SEAL_WARNING_DAYS = 30
+PERSON_WARNING_DAYS = 30
 REMINDER_EVENT = "esd_seal_expiry"
 
 
@@ -165,3 +166,37 @@ def _notify(organization, seal, recipients, *, needs_root: bool, today: dt.date,
         organization=organization,
     )
     return len(recipients)
+
+
+@shared_task(name="digital_signatures.remind_personal_expiry")
+def remind_personal_expiry():
+    """Şəxsi imzası 30 gün ərzində bitən işçiyə — hər sertifikat üçün bir dəfə."""
+    return _for_each("Şəxsi imza xatırlatması", _remind_people)
+
+
+def _remind_people(organization) -> int:
+    from .models import OPEN_STATUSES, CertificateKind, CertificateStatus, PersonalSignatureRequest, SigningCertificate
+    from .services import access, notify
+    from .services.tenant import organization_context
+
+    now = timezone.now()
+    with organization_context(organization):
+        # Yenisi üçün artıq müraciət edənə xatırlatmaq lazım deyil.
+        waiting = PersonalSignatureRequest.objects.filter(
+            organization=organization, status__in=OPEN_STATUSES, applicant__isnull=False
+        )
+        rows = list(
+            SigningCertificate.objects.select_related("owner", "organization")
+            .filter(
+                organization=organization,
+                kind=CertificateKind.PERSON,
+                status=CertificateStatus.ACTIVE,
+                owner__is_active=True,
+                not_after__gt=now,
+                not_after__lte=now + dt.timedelta(days=PERSON_WARNING_DAYS),
+            )
+            .exclude(owner__in=waiting.values("applicant"))
+            .order_by("not_after", "pk")
+        )
+        rows = [row for row in rows if access.is_staff_member(row.owner, organization)]
+    return sum(notify.signature_expiring(row) for row in rows)
