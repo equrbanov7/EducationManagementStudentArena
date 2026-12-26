@@ -264,6 +264,32 @@
     color: var(--ems-danger-700, #b91c1c);
 }
 
+.dv-seal {
+    display: grid;
+    gap: 2px;
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    border-radius: var(--ems-r-md, 10px);
+    font-size: var(--ems-fs-sm, 13px);
+    background: var(--ems-slate-100, #f1f5f9);
+    color: var(--ems-slate-700, #334155);
+}
+
+.dv-seal--ok {
+    background: var(--ems-success-bg, #ecfdf5);
+    color: var(--ems-success-700, #047857);
+}
+
+.dv-seal--warn {
+    background: var(--ems-warning-bg, #fffbeb);
+    color: var(--ems-warning-800, #92400e);
+}
+
+.dv-seal--bad {
+    background: var(--ems-danger-bg, #fef2f2);
+    color: var(--ems-danger-700, #b91c1c);
+}
+
 .dv-again {
     margin: 18px 0 0;
     font-size: var(--ems-fs-sm, 13px);

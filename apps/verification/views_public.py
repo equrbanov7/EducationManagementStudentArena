@@ -34,7 +34,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from core.rate_limit import is_rate_limited, record_rate_limit_hit
 from core.utils import get_client_ip
 
-from . import codes, facts, upload
+from . import codes, facts, seal_check, upload
 from .lookup import STATUS_REVOKED, find_by_code
 from .models import DocType
 
@@ -119,7 +119,7 @@ def _record_miss(request) -> None:
     logger.info("verification: unknown code lookup ip_hash=%s", ip_hash(request))
 
 
-def _audit_lookup(request, seal, result: str) -> None:
+def _audit_lookup(request, seal, result: str, **extra) -> None:
     """Tapılmış möhür üzrə publik baxış/müqayisə — kod + nəticə + İP həşi (``request`` ötürülmür: tam İP yox)."""
     from core.audit import log_action
     from core.constants import AuditAction
@@ -134,7 +134,7 @@ def _audit_lookup(request, seal, result: str) -> None:
                 resource_id=seal.code,
                 resource_repr=f"{seal.doc_type_label} — {seal.code}"[:200],
                 reason="public_lookup",
-                new_values={"result": result, "ip_hash": ip_hash(request)},
+                new_values={"result": result, "ip_hash": ip_hash(request), **extra},
             )
     except Exception:  # noqa: BLE001 — audit publik səhifəni sındırmasın
         logger.exception("verification: lookup audit yazılmadı")
@@ -232,8 +232,10 @@ def _upload_result(request, code, *, forced=None):
         result = forced or upload.RESULT_TOO_LARGE
     else:
         result = upload.compare(uploaded, seal.file_sha256)
-    _audit_lookup(request, seal, f"upload_{result}")
+    checked = seal_check.check(uploaded, organization=seal.organization_id, compare_result=result)
+    _audit_lookup(request, seal, f"upload_{result}", **({"signature": checked.verdict} if checked else {}))
     context = _seal_context(request, seal)
+    context["seal_check"] = checked
     context["compare_result"] = result
     context["compare_revoked"] = seal.status == STATUS_REVOKED
     return _page(request, context)
