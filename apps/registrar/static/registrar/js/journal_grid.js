@@ -360,7 +360,7 @@
                 draftAt = Date.now();
             }
             if (!Object.keys(data).length) return window.localStorage.removeItem(draftKey);
-            data.__at = draftAt;
+            Object.assign(data, store.stamp(draftAt));
             window.localStorage.setItem(draftKey, JSON.stringify(data));
         } catch (err) { /* localStorage bağlı ola bilər */ }
     }
@@ -386,8 +386,7 @@
                 return ((b.data && b.data.__at) || 0) - ((a.data && a.data.__at) || 0); // ən yenisi qalib gəlir
             });
         if (!drafts.length) return;
-        var taken = {};
-        var changed = 0;
+        var taken = {}, changed = 0;
         drafts.forEach(function (item) {
             if (item.data) changed += applyDraft(item.data, taken);
         });
@@ -396,6 +395,7 @@
             painting = true;
             repaintFromState();
             painting = false;
+            store.announce(draftForms());
             saveDraft(); // alınan xanalar ƏVVƏLCƏ öz açarımıza yazılır…
         }
         // …yalnız sonra köhnə açarlar silinir. 2026-12-23: bu vərəqdə görünməyən (başqa bölmə / süzgəc, kilidlənmiş)
@@ -405,7 +405,7 @@
             drafts.forEach(function (item) {
                 var vault = window.EMSJournalUnsent;
                 if (item.data && vault && !vault.adoptDraft(offeringKey, item.data, item.key)) return;
-                if (item.data && store.foreign(draftForms(), item.data)) return; // başqa bölmənin qaralaması
+                if (item.data && store.foreign(draftForms(), item.data, item.key)) return; // başqa bölmənin qaralaması
                 window.localStorage.removeItem(item.key);
             });
         } catch (err) { /* ignore */ }

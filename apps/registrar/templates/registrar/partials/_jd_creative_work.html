@@ -11,7 +11,7 @@ Kontekst: `creative_work` = creative_work.tab_context (+ bölünmüş jurnalda `
         <span class="jd2-crw-summary">{% blocktrans with n=cw.entered total=cw.rows|length context "registrar.creative_work" %}Yazılıb: {{ n }} / {{ total }}{% endblocktrans %}{% if cw.mean is not None %} · {% trans "Orta" context "registrar.creative_work" %}: {{ cw.mean|floatformat:"-2" }}{% endif %}</span>
     </div>
     <p class="jd2-crw-note">{% trans "Bu fəndə imtahana qədər bal = davamiyyət 10 + midterm 30 + fərdi yaradıcılıq işi 10. Seminar / laboratoriya balları giriş balına düşmür." context "registrar.creative_work" %}</p>
-    {% if can_edit and not correction_mode and not cw.readonly %}<form autocomplete="off" method="post" action="{% url 'registrar:journal_creative_work_save' offering.id %}" class="jd2-crw-form" data-ems-draft="creative-work" data-ems-draft-cells>{% csrf_token %}{% endif %}
+    {% if can_edit and not correction_mode and not cw.readonly %}<form autocomplete="off" method="post" action="{% url 'registrar:journal_creative_work_save' offering.id %}" class="jd2-crw-form" data-ems-draft="creative-work" data-ems-draft-cells>{% csrf_token %}<input type="hidden" name="page_user" value="{{ request.user.pk }}">{% endif %}
     <table class="jd2-cw-table jd2-crw-table">
         <thead>
             <tr>
@@ -59,7 +59,7 @@ Kontekst: `creative_work` = creative_work.tab_context (+ bölünmüş jurnalda `
                     {% endwith %}
                     {% else %}
                     <span{% if row.score is not None %} data-ems-draft-now="{{ row.enrollment.id }}" data-crscore="{{ row.score|floatformat:'-2u' }}"{% endif %} class="jd2-ro {% if row.score is not None %}jd2-ro--ie{% else %}jd2-ro--empty{% endif %}{% if row.corrected %} corr-fixed{% endif %}">{% if row.score is not None %}{{ row.score|floatformat:'-2' }}{% else %}—{% endif %}{% if row.corrected %}<button type="button" class="corr-fixed-badge" data-corr-history="{{ row.corr_key }}" data-corr-type="component" title="{% trans 'Düzəliş olunub — tarixçəni gör' context 'registrar.correction' %}">✎</button>{% endif %}</span>
-                    {% if row.locked and can_edit %}<i class="fas fa-lock jcell-lock" title="{% blocktrans with w=mark_edit_window_label context 'registrar.journal' %}Redaktə pəncərəsi ({{ w }}) bağlanıb{% endblocktrans %}"></i>{% endif %}
+                    {% if row.locked and can_edit %}<i class="fas fa-lock jcell-lock" title="{% if row.corrected %}{% trans 'Bu xanaya rəsmi düzəliş edilib və dəyişdirilə bilməz. Dəyişiklik üçün RİM-ə müraciət edib təqdimat yazın.' context 'registrar.journal_timing' %}{% else %}{% blocktrans with w=mark_edit_window_label context 'registrar.journal' %}Redaktə pəncərəsi ({{ w }}) bağlanıb{% endblocktrans %}{% endif %}"></i>{% endif %}
                     {% endif %}
                 </td>
             </tr>

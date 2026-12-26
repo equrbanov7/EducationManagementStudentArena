@@ -38,6 +38,7 @@
     // hər cavabı ilə dəqiqləşir; qeydin yazıldığı an (`s`) və yaşı bu saatla hesablanır.
     // Kompüterin saatı geri çəkilsə də vaxt geri getmir (brauzerin öz sayğacı, sahib 2026-12-24).
     var clock = 0;
+    var known = false; // server saatı heç olmasa bir dəfə ölçülüb
     var steady = null; // server anı − performance.now()
 
     function ticks() {
@@ -45,6 +46,7 @@
     }
 
     function setClock(offset) {
+        known = true;
         clock = offset;
         steady = ticks() === null ? null : Date.now() + clock - ticks();
     }
@@ -425,6 +427,7 @@
         if (!tries) document.dispatchEvent(new CustomEvent("jd:unwritten-closed", { detail: { kind: kind, cells: cells } }));
         var body = new FormData();
         body.append("csrfmiddlewaretoken", (window.EMSCore.getCsrfToken && window.EMSCore.getCsrfToken()) || "");
+        body.append("page_user", user()); // hesab dəyişibsə server bağlamır, imtina öz hesabı ilə gedir
         body.append("offering", off);
         body.append("kind", kind);
         body.append("age", String(Math.max(0, Math.floor((Date.now() - at) / 1000))));
@@ -531,6 +534,9 @@
 
     window.EMSJournalUnsent = {
         now: serverNow,
+        known: function () {
+            return known;
+        },
         sync: syncClock,
         peek: peek,
         keep: keep,

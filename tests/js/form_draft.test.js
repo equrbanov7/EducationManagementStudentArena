@@ -3,7 +3,7 @@
 
    * Yazdıqca qaralama `localStorage`-a düşür (istifadəçi + yol + açar); fayl/parol/gizli/CSRF düşmür.
    * Açılışda serverin dəyərindən fərqli qaralama bərpa olunur + «bərpa olundu» zolağı; «Ləğv et» server dəyərini
-     qaytarır. Eyni / 7 gündən köhnə qaralama silinir.
+     qaytarır. Eyni / 7 gündən (server saatı ilə) köhnə qaralama silinir.
    * Silinir YALNIZ `ems:draft-clear` (AJAX uğuru) və ya server göndərişin nömrəsini `data-saved`-də təsdiqləyəndə
      (core/form_drafts.py, 2026-12-23): giriş səhifəsi / xəta səhifəsi / başqa səhifə qaralamanı silmir.
    * Sonradan açılan modal (`scan`), bir formada çox obyekt (`data-ems-draft-item` + `restore`).
@@ -20,7 +20,7 @@ const { JSDOM, VirtualConsole } = require("jsdom");
 const ROOT = path.resolve(__dirname, "..", "..");
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const INIT = read("static/js/ems_ajax_init.js");
-const DRAFT = read("static/js/core/form_draft.js");
+const DRAFT = read("static/js/core/form_draft_fields.js") + read("static/js/core/form_draft.js");
 
 const URL = "http://localhost/appeals/create/7/";
 const KEY = "ems-draft:u1:/appeals/create/7/:appeal-create-7";
@@ -41,7 +41,7 @@ const FORM =
     '<button type="submit">send</button>' +
     "</form>";
 
-function load({ body = FORM, url = URL, local = {}, saved = "" } = {}) {
+function load({ body = FORM, url = URL, local = {}, saved = "", now = 0 } = {}) {
     const virtualConsole = new VirtualConsole(); // jsdom «form submission not implemented» səsini susdur
     const dom = new JSDOM("<!doctype html><html><body>" + i18n(saved) + body + "</body></html>", {
         runScripts: "outside-only",
@@ -50,6 +50,7 @@ function load({ body = FORM, url = URL, local = {}, saved = "" } = {}) {
     });
     const { window } = dom;
     Object.entries(local).forEach(([k, v]) => window.localStorage.setItem(k, JSON.stringify(v)));
+    if (now) window.EMSJournalUnsent = { known: () => true, now: () => now }; // server saatı (journal_unsent.js)
     window.eval(INIT);
     window.eval(DRAFT);
     return window;
@@ -127,7 +128,8 @@ test("a draft equal to what the server shows, or older than 7 days, is dropped w
     same.close();
 
     const old = load({
-        local: { [KEY]: { values: { "comment#0": "ancient" }, at: Date.now() - 8 * 24 * 3600 * 1000 } },
+        local: { [KEY]: { values: { "comment#0": "ancient" }, at: Date.now(), seen: Date.now() - 8 * 24 * 3600 * 1000 } },
+        now: Date.now(),
     });
     await settle();
     assert.equal($(old, '[name="comment"]').value, "server comment");

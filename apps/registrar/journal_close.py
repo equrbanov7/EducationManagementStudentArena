@@ -33,6 +33,8 @@ from django.db import transaction
 from apps.registrar import journal_scope
 from apps.registrar.models import ApprovalStatus, AssessmentScheme, CourseOffering
 
+from .journal_write_race import hold_open_offerings
+
 # Domen hadisəsi — `apps.registrar.public.journal_close.journal_closed` kimi abunə olunur.
 from .signals import journal_closed  # noqa: F401
 
@@ -182,6 +184,8 @@ def close_journals(*, organization, period, by_user, unit=None, reason="", reque
     if period is None:
         raise JournalCloseError("Dövr (semestr) seçilməlidir.")
 
+    # Yolda olan yazı ya bağlamadan əvvəl bitir, ya da bağlı jurnalı görür (QA 2026-12-26; kilid sxemdən ƏVVƏL).
+    hold_open_offerings(offerings_in_scope(organization=organization, period=period, unit=unit))
     created = _ensure_schemes(organization=organization, period=period, unit=unit)
     schemes = schemes_in_scope(organization=organization, period=period, unit=unit)
     total = schemes.count()

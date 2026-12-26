@@ -79,7 +79,9 @@ def _to_decimal(raw):
 
 
 @transaction.atomic
-def save_course_work(*, enrollment, topic, score, submitted_on=None, by_user=None, allow_locked=False) -> bool:
+def save_course_work(
+    *, enrollment, topic, score, submitted_on=None, by_user=None, allow_locked=False, request=None
+) -> bool:
     """Kurs işini yaz/yenilə — mövcud qeyd yalnız 2 saat içində (İKT keçir)."""
     if not Enrollment.objects.filter(pk=enrollment.pk, status=Enrollment.Status.ENROLLED).exists():
         return False
@@ -109,7 +111,9 @@ def save_course_work(*, enrollment, topic, score, submitted_on=None, by_user=Non
     if old_topic and old_topic != new_topic:  # əvəz olunan mövzu tarixçədə qalır (sahib 2026-12-23)
         change = {"item": "Kurs işi · mövzu", "old": old_topic, "new": new_topic or "—"}
         change["student"] = grade_audit.student_label(enrollment)
-        grade_audit.log_grade_changes(offering=offering, by_user=by_user, kind="component", changes=[change])
+        grade_audit.log_grade_changes(
+            offering=offering, by_user=by_user, kind="component", changes=[change], request=request
+        )
     if old != value:
         grade_audit.log_grade_changes(
             offering=offering,
@@ -123,6 +127,7 @@ def save_course_work(*, enrollment, topic, score, submitted_on=None, by_user=Non
                     "new": grade_audit.score_repr(value),
                 }
             ],
+            request=request,
         )
         if value is not None:
             from django.db import transaction as _tx

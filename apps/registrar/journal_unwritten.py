@@ -123,7 +123,7 @@ def watch(request, offering, kind) -> None:
     # View-as rejimində yazan ƏSL şəxsdir (audit damğası ilə eyni qayda) — sətir təqlid edilən müəllimin adına düşmür.
     author = getattr(request, "real_user", None) if getattr(request, "is_view_as", False) else None
     now = timezone.now()
-    typed = {ids: mark_version.typed_at(request.POST, cell[0]) or now for ids, cell in cells.items()}
+    typed = {ids: mark_version.written_at(request.POST, cell[0], now) for ids, cell in cells.items()}
     user = author or request.user
     # Birinci göndəriş yolda ikən seçilən ikinci dəyər həqiqi düzəliş ola bilər.
     # Vaxtlar üst-üstə düşəndə onu avtomatik «əvəz edilib» kimi bağlama.
@@ -139,7 +139,8 @@ def taught_here(user, offering) -> bool:
     from .models import JournalShare, TeachingHandover
 
     return own.eligible(user, offering.organization) and (
-        JournalShare.objects.filter(offering=offering, teacher=user).exists()
+        offering.instructor_id == user.pk  # açılış ləğv olunub, təyinat qalıb
+        or JournalShare.objects.filter(offering=offering, teacher=user).exists()
         or TeachingHandover.objects.filter(offering=offering, from_instructor=user).exists()
         or own.recorded_lessons(user).filter(offering=offering).exists()
     )
@@ -156,16 +157,22 @@ def removed_teacher_gate(request, offering):
 
 
 def midterm_gate(request, offering):
-    """``kollokvium_save``-in girişi: başqa hesabın vərəqi → rədd (``JsonResponse``); əks halda :func:`watch`.
-
-    Yalnız jurnalı aça bilən aktorun göndərişi saxlanır — tələbənin uydurma POST-u siyahıya düşmür."""
+    """Midterm POST-u: başqa hesabın vərəqi → rədd (``JsonResponse``); əks halda :func:`watch`. Hüququ çağıran yoxlayır."""
     from . import journal_autosave
-    from .journal_access import can_open_journal
 
     denied = journal_autosave.denial(request)
-    if denied is None and (can_open_journal(request, offering) or taught_here(request.user, offering)):
+    if denied is None:
         watch(request, offering, "midterm")
     return denied
+
+
+def removed_midterm_gate(request, offering):
+    """Jurnala daha yaza bilməyən aktorun Midterm POST-u: yalnız KEÇMİŞ müəllimin balları siyahıda qalır."""
+    from .journal_access import staff_self_conflict
+
+    if staff_self_conflict(request.user, offering) or not taught_here(request.user, offering):
+        return None
+    return midterm_gate(request, offering)
 
 
 def _reasons(response) -> tuple[dict | None, dict, str, str]:
@@ -214,17 +221,6 @@ def _in_db(offering, kind, cells) -> set:
         if ids in cells and kollokvium_version._same(cells[ids][1], row.score):
             found.add(ids)
     return found
-
-
-def _labels(offering, kind, targets) -> dict:
-    from .models import AssessmentComponent, Lesson
-
-    if kind == "mark":
-        lessons = Lesson.objects.filter(offering=offering, pk__in=targets)
-        return {row.pk: f"{row.date:%d.%m.%Y} · {row.get_kind_display()}"[:120] for row in lessons}
-    return {
-        row.pk: str(row.name)[:120] for row in AssessmentComponent.objects.filter(offering=offering, pk__in=targets)
-    }
 
 
 def _uncleared(offering, kind, cleared) -> list:
@@ -314,7 +310,8 @@ def _settle(user, offering, kind, cells, cleared, typed, response, autosave=Fals
                     user.pk,
                     {cells[ids][0]: cells[ids][1] for ids in gone[:50]},
                 )
-            labels = _labels(offering, kind, {ids[0] for ids in lost})
+            labels, deleted = notes.labels(offering, kind, {ids[0] for ids in lost})
+            each.update({cells[ids][0]: (notes.LESSON_DELETED, "") for ids in lost if ids[0] in deleted})
             stale = notes.outdated(
                 offering,
                 kind,
@@ -519,7 +516,7 @@ def value_text(kind, value) -> str:
 
 
 def reason_label(row) -> str:
-    return notes.reason_text(row.reason, row.reason_text)
+    return notes.listed_reason(row.reason, row.reason_text)
 
 
 # ── RİM bərpası ───────────────────────────────────────────────────────────────
@@ -534,10 +531,14 @@ def restore(rows, *, by_user, request) -> dict:
     from . import gradebook, journal_access, journal_full_edit
     from .models import LessonMark, UnwrittenKind, UnwrittenResolution
 
-    result = {"restored": 0, "occupied": 0, "refused": 0}
+    result = {"restored": 0, "occupied": 0, "refused": 0, "deleted": 0}
     by_offering: dict = {}
+    rows = [row for row in rows if row.resolved_at is None and row.kind == UnwrittenKind.MARK]
+    deleted = notes.deleted_lessons({row.target_id for row in rows})
     for row in rows:
-        if row.resolved_at is None and row.kind == UnwrittenKind.MARK:
+        if row.target_id in deleted:
+            result["deleted"] += 1  # yazılacaq xana yoxdur — sətir açıq qalır
+        else:
             by_offering.setdefault(row.offering_id, []).append(row)
     for group in by_offering.values():
         offering = group[0].offering

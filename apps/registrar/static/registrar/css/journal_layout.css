@@ -94,7 +94,8 @@
    sıxırdı. Planşetdə/telefonda əvvəlcə grid, sonra mövzu siyahısı gəlir. */
 @media (max-width: 1100px) {
     .jd2-split,
-    .jd2-split--cw { grid-template-columns: 1fr; }
+    /* `minmax(0, …)`: sadə `1fr` cədvəlin tam eninə açılırdı və cədvəl yana sürüşmürdü (QA 2026-12-26). */
+    .jd2-split--cw { grid-template-columns: minmax(0, 1fr); }
     .jd2-gridcol { order: 1; }
     .jd2-topics {
         order: 2;

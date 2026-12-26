@@ -111,3 +111,6 @@ html.ese-full-page .ese-fullpage__exit {
         transition: background-color 0.12s ease;
     }
 }
+
+/* Yazılmış bal boşaldılıb — «bal silinmir» qeydi (exam_score_entry_blank.js) */
+.ese-blank-note { display: block; max-width: 140px; margin-top: 4px; font-size: 11px; line-height: 1.3; color: var(--ems-danger-700, #b91c1c); }

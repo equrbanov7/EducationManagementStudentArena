@@ -31,13 +31,13 @@
     <link rel="stylesheet" href="{% static 'registrar/css/journal_history_card.css' %}?v=20261201-joint">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_activation.css' %}?v=20261017-room">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_cell_hint.css' %}?v=20261014-notip">
-    <link rel="stylesheet" href="{% static 'registrar/css/journal_autosave.css' %}?v=20261225-4">
+    <link rel="stylesheet" href="{% static 'registrar/css/journal_autosave.css' %}?v=20261226-web">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_mark_lock.css' %}?v=20261224-1">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_lab_groups.css' %}?v=20261107-sem1">
     {% if not correction_mode %}<link rel="stylesheet" href="{% static 'registrar/css/journal_idle_close.css' %}?v=20261224-1">{% endif %}
     {% comment %}Sakit düzüm qatı — HƏMİŞƏ SONUNCU yüklənir ki, yuxarıdakı
     fayllardakı düzüm fərqlərini üstələsin; rəng palitrasına toxunmur.{% endcomment %}
-    <link rel="stylesheet" href="{% static 'registrar/css/journal_layout.css' %}?v=20261223-2">
+    <link rel="stylesheet" href="{% static 'registrar/css/journal_layout.css' %}?v=20261226-web">
     <link rel="stylesheet" href="{% static 'registrar/css/journal_topics_sidebar.css' %}?v=20261215-slide">{# mövzu paneli açılıb-bağlanır (sahib 2026-12-10) #}
     {# Dərs modalı: korpus/otaq cütünün sarınması + mövzu seçicisinin «keçirilib / növbəti» görünüşü (2026-10-25). #}
     <link rel="stylesheet" href="{% static 'registrar/css/journal_lesson_modal.css' %}?v=20261025-1">
@@ -395,8 +395,8 @@
     <script src="{% static 'registrar/js/journal_lesson_room.js' %}?v=20261223-1"></script>
     <script src="{% static 'registrar/js/journal_lesson_modal_guard.js' %}?v=20260920-guard"></script>
     {# journal_grid 2 hissədə, SIRA VACİBDİR: çiplər/qaralama/təsdiq → dərs modalı (2026-09-21 bölgüsü). #}
-    <script src="{% static 'registrar/js/journal_grid_draft_store.js' %}?v=20261225-1"></script>
-    <script src="{% static 'registrar/js/journal_grid.js' %}?v=20261225-5"></script>
+    <script src="{% static 'registrar/js/journal_grid_draft_store.js' %}?v=20261226-1"></script>
+    <script src="{% static 'registrar/js/journal_grid.js' %}?v=20261226-1"></script>
     <script src="{% static 'registrar/js/journal_grid_lesson_modal.js' %}?v=20261223-1"></script>
     <script src="{% static 'registrar/js/journal_lesson_prefill.js' %}?v=20261201-bell"></script>{# «Yeni dərs» dolu açılır (sahib 2026-10-10) #}
     <script src="{% static 'registrar/js/journal_lesson_topic.js' %}?v=20261025-topic"></script>{# plan seçimi ↔ sərbəst mövzu (2026-10-25) #}
@@ -411,18 +411,18 @@
     <script src="{% static 'registrar/js/journal_cell_lock_timer.js' %}?v=20261224-2"></script>
     <script src="{% static 'registrar/js/journal_cell_freeze.js' %}?v=20261224-1"></script>
     {# Bir neçə vərəqdə açıq jurnal: kilidə düşməzdən əvvəl təzə məlumat, digər vərəqlər yenilənir (sahib 2026-12-08). #}
-    <script src="{% static 'registrar/js/journal_form_guard.js' %}?v=20261223-2"></script>{# avtomatik yazılmayan formalar (sahib 2026-12-23) #}
+    <script src="{% static 'registrar/js/journal_form_guard.js' %}?v=20261226-1"></script>{# avtomatik yazılmayan formalar (sahib 2026-12-23) #}
     <script src="{% static 'registrar/js/journal_tab_sync.js' %}?v=20261223-2"></script>
     {# Yapışqan başlıq sətri — daxili şaquli scroll olmadan (journal_layout.css §8, 2026-10-19). #}
     <script src="{% static 'registrar/js/journal_sticky_head.js' %}?v=20261019-1"></script>
     <script src="{% static 'registrar/js/journal_topics_sidebar.js' %}?v=20261215-slide"></script>{# mövzu paneli sidebar (sahib 2026-12-10) #}
     {# Avtomatik yadda saxlama — journal_grid.js-dən SONRA (qaralama bərpası + `EMSJournalGrid.clearDraft`), sahib 2026-10-14. #}
     <script src="{% static 'registrar/js/journal_cell_state.js' %}?v=20261225-7"></script>
-    <script src="{% static 'registrar/js/journal_vault_link.js' %}?v=20261225-10"></script>
+    <script src="{% static 'registrar/js/journal_vault_link.js' %}?v=20261226-web"></script>
     <script src="{% static 'registrar/js/journal_change_review.js' %}?v=20261225-8"></script>
     <script src="{% static 'registrar/js/journal_leave_beacon.js' %}?v=20261224-1"></script>
     <script src="{% static 'registrar/js/journal_grid_autosave.js' %}?v=20261225-6"></script>
-    <script src="{% static 'registrar/js/journal_savebar.js' %}?v=20261225-6"></script>
+    <script src="{% static 'registrar/js/journal_savebar.js' %}?v=20261226-web"></script>
     <script src="{% static 'registrar/js/journal_export_guard.js' %}?v=20261224-1"></script>
     {% if full_edit_active %}<script src="{% static 'registrar/js/journal_full_edit.js' %}?v=20261224-1"></script><script src="{% static 'registrar/js/journal_reason_gate.js' %}?v=20261224-5"></script><script src="{% static 'registrar/js/journal_unwritten_banner.js' %}?v=20261224-1"></script>{% endif %}
     {# İkiqat göndəriş qapısı — ayrı fayl (QA P3-11). #}

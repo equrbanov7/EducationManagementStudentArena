@@ -216,8 +216,14 @@ def cell_locks(offering, components, entries) -> dict:
 
 def autosave_extra(offering, components, closed, kept) -> dict:
     """``kollokvium_save`` avtomatik yazı cavabına: yazılmayan xanalar + yazılmış xanaların son anı (QA 2026-12-18)."""
+    from . import rim_item_locks
+
     return {
-        "locked_cells": refused_cells(offering, closed, kept, closed_message=""),
+        # RİM-in rəsmi düzəliş etdiyi xanalar da bağlanır (bütün fənlər, QA 2026-12-26).
+        "locked_cells": [
+            *refused_cells(offering, closed, kept, closed_message=""),
+            *rim_item_locks.locked_cells(kept),
+        ],
         # Yalnız pəncərəsiz müəllim yolu ilə yazılan sətirlər: açıq pəncərədə server 15 dəq. qaydasını tətbiq etmir.
         "cell_locks": cell_locks(offering, components, [e for e in kept if id(e) in {id(c) for c in closed}]),
     }

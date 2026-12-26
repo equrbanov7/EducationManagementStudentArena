@@ -24,7 +24,7 @@ ENTRIES = {
             "Ihr Schmuck hängt am Baum. Ziehen Sie ihn auf einen anderen Zweig: Das wird automatisch gespeichert.",
         ),
         "Paneli gizlət": ("Hide panel", "Скрыть панель", "Paneli gizle", "Leiste ausblenden"),
-        "Paneli aç": ("Show panel", "Показать панель", "Paneli aç", "Leiste einblenden"),
+        "Paneli aç": ("Show panel", "Показать панель", "Paneli göster", "Leiste einblenden"),
         "Ad qeyd olunmayıb": ("No name given", "Имя не указано", "Ad belirtilmemiş", "Kein Name angegeben"),
         "Yolkada hələ oyuncaq yoxdur.": (
             "There are no ornaments on the tree yet.",

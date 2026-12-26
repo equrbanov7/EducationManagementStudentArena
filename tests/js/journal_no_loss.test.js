@@ -817,7 +817,7 @@ test("a self-work draft waits for its own section; a view-as page touches no dra
     const store = { [key]: JSON.stringify({ sw__T1__E1: "1", __at: Date.now() }) };
     const p = open({ body: grid(cell("E1")), store });
     assert.ok(key in p.dump());
-    const old = open({ body: grid(cell("E1")), store: { [key]: JSON.stringify({ sw__T1__E1: "1", __at: Date.now() - 8 * 86400000 }) } });
+    const old = open({ body: grid(cell("E1")), store: { [key]: JSON.stringify({ sw__T1__E1: "1", __seen: Date.now() - 8 * 86400000 }) }, now: Math.floor(Date.now() / 1000) }); // 7 gün server saatı ilə
     assert.ok(!(key in old.dump()));
 });
 

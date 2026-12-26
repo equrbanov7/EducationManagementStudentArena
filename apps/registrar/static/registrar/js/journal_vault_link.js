@@ -50,6 +50,7 @@
     }
 
     function settled(form, sentValues, data) {
+        noteMissed(sentValues, data);
         var store = safe();
         if (store && data) store.sync(data.server_now_ms);
         if (!store || !data || data.safe !== true) return;
@@ -84,18 +85,55 @@
         else C.cell(select).removeAttribute("data-jd-why");
     }
 
+    // Müəllim bu səhifədə ÖZ əli ilə i/e seçib, xanada isə başqasının yazdığı bal var: bal qalır (sahib 2026-12-25), amma
+    // «Yadda saxlanıldı» deyilmir — nə yazılmadığı deyilir. Seyfdən / qaralamadan qayıdan köhnə nüsxə susur (QA 2026-12-26).
+    var hand = new WeakMap(); // xana → bu səhifədə əl ilə seçilmiş dəyər
+    var missed = new WeakMap(); // serverin cavabı → yazılmayan belə seçimlər
+
+    function noteMissed(sentValues, data) {
+        var old = (data && data.outdated_cells) || [];
+        if (!old.length) return;
+        missed.set(data, sentValues.filter(function (pair) {
+            return pair[1] === "ie" && hand.get(pair[0]) === "ie" && old.indexOf(C.key(pair[0])) >= 0;
+        }));
+    }
+
+    function label(value) {
+        return value === "ie" ? "i/e" : value === "qb" ? "q/b" : value || "—";
+    }
+
+    // «Soyad Ad: …» — şablon və ya ad yoxdursa "".
+    function sentence(form, attr, select, current, rejected) {
+        var box = form.querySelector("[data-jd-save-why]");
+        var row = select.closest("tr");
+        var name = row && row.querySelector("[data-jd-hint-name], .jd2-stu-name");
+        var student = name ? name.textContent.replace(/\s+/g, " ").trim() : "";
+        var tpl = (box && box.getAttribute(attr)) || "";
+        if (!tpl || !student) return "";
+        var values = { "{student}": student, "{current}": label(current), "{rejected}": label(rejected) };
+        return tpl.replace(/\{(student|current|rejected)\}/g, function (token) { return values[token]; });
+    }
+
+    function missedText(form, data) {
+        var own = missed.get(data) || [];
+        var box = form.querySelector("[data-jd-save-why]");
+        var one = own.length === 1 && sentence(form, "data-ie-tpl", own[0][0], C.selectValue(own[0][0], (data.conflict_values || {})[C.key(own[0][0])]), "ie");
+        return own.length ? one || ((box && box.getAttribute("data-ie-many")) || "").replace("{n}", String(own.length)) : "";
+    }
+
     // Başqa yerdə dəyişdirilmiş xanaların sayı — müəllimin öz köhnə nüsxəsi sayılmır.
     function conflicts(data) {
         var old = data.outdated_cells || [];
         return (data.conflict_cells || []).filter(function (key) {
             return old.indexOf(key) < 0;
-        }).length;
+        }).length + (missed.get(data) || []).length;
     }
 
     // Bir xana toqquşubsa, müəllim həm yazmaq istədiyini, həm bazada qalanı görsün.
     function conflictText(form, sentValues, data) {
         var box = form.querySelector("[data-jd-save-why]");
         var count = conflicts(data);
+        if (count && count === (missed.get(data) || []).length) return missedText(form, data) || C.message(form, "partial").replace("{n}", String(count));
         var fallback = C.message(form, "conflict").replace("{n}", String(count));
         if (count !== 1 || !box || !box.dataset.current || !box.dataset.rejected) return fallback;
         var key = (data.conflict_cells || []).find(function (id) {
@@ -104,11 +142,8 @@
         var sent = sentValues.find(function (pair) { return C.key(pair[0]) === key; });
         if (!sent || !data.unwritten_notes || !data.unwritten_notes[key] ||
             !Object.prototype.hasOwnProperty.call(data.conflict_values || {}, key)) return fallback;
-        function label(value) {
-            return value === "ie" ? "i/e" : value === "qb" ? "q/b" : value || "—";
-        }
         var current = C.selectValue(sent[0], data.conflict_values[key]);
-        return box.dataset.current + " · " + label(current) + "  /  " + box.dataset.rejected + " · " + label(sent[1]);
+        return sentence(form, "data-one-tpl", sent[0], current, sent[1]) || box.dataset.current + " · " + label(current) + "  /  " + box.dataset.rejected + " · " + label(sent[1]);
     }
 
     // Server yazmayıb, siyahıya salıb və xana bazadakı dəyərə qayıdıb — zolaq «hamısı yazılıb» deməsin.
@@ -126,6 +161,9 @@
             }
             else st.refused.delete(pair[0]);
         });
+        var form = sentValues.length && sentValues[0][0].closest(FORM);
+        var text = form && data ? missedText(form, data) : "";
+        if (text && window.EMSToast && typeof window.EMSToast.show === "function") window.EMSToast.show(text, "warning", 9000);
     }
 
     function owns(entry) {
@@ -323,6 +361,8 @@
         var bulk = gestureBulk || document.documentElement.hasAttribute("data-jd-bulk-fill");
         var own = !bulk && !(locks && locks.reverting && locks.reverting()) && (event.isTrusted || ticks() - gestureAt <= GESTURE_MS);
         C.picked(select, own ? Math.round(now()) : "");
+        if (own) hand.set(select, select.value);
+        else hand.delete(select);
     }, true);
 
     window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, conflicts: conflicts, conflictText: conflictText, refused: refused, age: age, kept: kept, stampAge: stampAge, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };

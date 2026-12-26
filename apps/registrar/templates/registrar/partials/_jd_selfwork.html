@@ -27,7 +27,7 @@ göstərilir (dəyişiklik yalnız sənədli düzəlişlə). Mövzu əlavə olun
     <span>{% blocktrans with label=sw.label context "registrar.selfwork" %}Təsdiqlənmiş sillabus sərbəst işi {{ label }} bal kimi müəyyən edir — struktur hələ jurnala tətbiq olunmayıb.{% endblocktrans %}</span>
     {% if can_edit %}
     <form method="post" action="{% url 'registrar:journal_selfwork_action' offering.id %}" class="jd-swp-banner-form">
-        {% csrf_token %}
+        {% csrf_token %}<input type="hidden" name="page_user" value="{{ request.user.pk }}">
         <input type="hidden" name="action" value="ensure_structure">
         <button type="submit" class="jd-swp-banner-btn">{% trans "Strukturu tətbiq et" context "registrar.selfwork" %}</button>
     </form>
@@ -59,7 +59,7 @@ göstərilir (dəyişiklik yalnız sənədli düzəlişlə). Mövzu əlavə olun
                 {% if can_edit and not slot.has_folder_marks %}
                 <form method="post" action="{% url 'registrar:journal_selfwork_action' offering.id %}" class="jd-sw2-del"
                       data-jd-sw-del data-topic-title="{{ slot.topic.title }}">
-                    {% csrf_token %}
+                    {% csrf_token %}<input type="hidden" name="page_user" value="{{ request.user.pk }}">
                     <input type="hidden" name="action" value="delete_topic">
                     <input type="hidden" name="topic_id" value="{{ slot.topic.id }}">
                     <button type="submit" aria-label="{% trans 'Sil' context 'registrar.journal' %}"><i class="fas fa-times"></i></button>
@@ -76,7 +76,7 @@ göstərilir (dəyişiklik yalnız sənədli düzəlişlə). Mövzu əlavə olun
         </ol>
         {% if can_edit and selfwork_board.can_add_topic %}
         <form method="post" action="{% url 'registrar:journal_selfwork_action' offering.id %}" class="jd-sw2-add" data-ems-draft="selfwork-topic">
-            {% csrf_token %}
+            {% csrf_token %}<input type="hidden" name="page_user" value="{{ request.user.pk }}">
             <input type="hidden" name="action" value="add_topic">
             <input type="text" name="topic_title" maxlength="255"
                    placeholder="{% trans 'Yeni mövzu daxil edin…' context 'registrar.journal' %}" aria-label="{% trans 'Yeni mövzu daxil edin…' context 'registrar.journal' %}">
@@ -87,7 +87,7 @@ göstərilir (dəyişiklik yalnız sənədli düzəlişlə). Mövzu əlavə olun
 
     {# ── Sağ: slot sütunlu grid + canlı CƏMİ ─────────────────────────────── #}
     <form autocomplete="off" method="post" action="{% url 'registrar:journal_selfwork_action' offering.id %}" class="jd-sw2-gridcol" data-jd-draft="selfwork">
-        {% csrf_token %}
+        {% csrf_token %}<input type="hidden" name="page_user" value="{{ request.user.pk }}">
         <div class="journal-grid-wrap jd-grid-wrap jd2-grid-wrap" data-journal-grid data-ems-hscroll=".jd-save-bar">
             <table class="jd2-table jd-sw2-table{% if selfwork_board.points_mode %} jd-swp-table{% endif %}" data-jd-hint>
                 <thead>

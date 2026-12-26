@@ -268,6 +268,18 @@ def _apply_period_rules(plan, policy):
     return plan
 
 
+def _apply_change_rules(plan, request, *, roster, offering, policy):
+    """Yazıcının dəyişiklik qaydası (vaxt pəncərəsi / RİM düzəlişi / apellyasiya) — ön baxış = tətbiq (2026-12-26)."""
+    return importer.apply_change_rules(
+        _apply_period_rules(plan, policy),
+        roster=roster,
+        offering=offering,
+        user=request.user,
+        policy=policy,
+        assessment=service.exam_score_assessment.clean_assessment(request.POST.get("assessment")),
+    )
+
+
 def _needs_submission(plan, policy) -> bool:
     """Tətbiq təqdimat (səbəb + qeyd + skan) tələb edirmi — JS paneli və server eyni qaydadan."""
     if policy.every_write_needs_submission:
@@ -289,7 +301,7 @@ def exam_score_import_preview(request):
     roster, plan, error = _plan_from_request(request, offering)
     if error is not None:
         return error
-    plan = _apply_period_rules(plan, policy)
+    plan = _apply_change_rules(plan, request, roster=roster, offering=offering, policy=policy)
     data = _payload(plan, roster)
     data["needs_justification"] = _needs_submission(plan, policy)
     return JsonResponse(data)
@@ -349,7 +361,8 @@ def exam_score_import_apply(request):
     roster, plan, error = _plan_from_request(request, offering)
     if error is not None:
         return error
-    plan = _apply_period_rules(plan, policy)
+    plan = _apply_change_rules(plan, request, roster=roster, offering=offering, policy=policy)
+    plan = importer.refuse_changed(plan, request.POST.get(importer.SEEN_FIELD))  # ön baxışdan sonra dəyişən bal
     error = _justification_error(plan, request, policy)
     if error is not None:
         return error

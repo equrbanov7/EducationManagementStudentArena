@@ -27,6 +27,10 @@ Mətnlər JS-ə data-atributla ötürülür (xarici .js şablondan keçmir; CSP 
 <button type="button" class="jd2-autosave-retry" data-jd-autosave-retry hidden>
     <i class="fas fa-rotate-right" aria-hidden="true"></i> {% trans "Yenidən cəhd et" context "registrar.journal_autosave" %}
 </button>
+<button type="button" class="jd2-savewhy-toggle" data-jd-save-why-toggle aria-expanded="false" hidden>{% trans "Səbəbə bax" context "registrar.journal_autosave" %}</button>
 <span class="jd2-savewhy" data-jd-save-why
+      data-one-tpl="{% trans '{student}: jurnalda «{current}» qalır, yazdığınız «{rejected}» yazılmadı — bu xana başqa yerdə dəyişdirilib.' context 'registrar.journal_autosave' %}"
+      data-ie-tpl="{% trans '{student}: i/e yazılmadı, xanada artıq {current} balı var.' context 'registrar.journal_autosave' %}"
+      data-ie-many="{% trans '{n} xanada i/e yazılmadı: orada artıq bal var.' context 'registrar.journal_autosave' %}"
       data-current="{% trans 'Jurnal' context 'registrar.journal_unwritten' %}"
       data-rejected="{% trans 'Yazılmayıb' context 'registrar.journal_unwritten' %}" role="status" hidden></span>

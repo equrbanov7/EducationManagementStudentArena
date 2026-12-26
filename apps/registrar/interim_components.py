@@ -252,6 +252,12 @@ def get_kollokvium_grid(offering):
     if teacher_write:
         open_by_comp[components[0].id] = None  # «müəllim yazısı» — xana səviyyəsində həll olunur
 
+    options = score_options(offering)
+
+    def _extra_option(score):
+        """Siyahıda olmayan yazılmış bal (məs. 7,5) — ayrıca seçim: yoxsa adi «Yadda saxla» onu silirdi (QA 2026-12-26)."""
+        return score if score is not None and score not in options else None
+
     def _cell_open(enrollment_id, component):
         state = open_by_comp[component.id]
         if state is None:
@@ -266,6 +272,7 @@ def get_kollokvium_grid(offering):
                 {
                     "component": c,
                     "score": score_map.get((e.id, c.id)),
+                    "extra_option": _extra_option(score_map.get((e.id, c.id))),
                     "editable": _cell_open(e.id, c)
                     and (e.id, c.id) not in auto_map
                     and not (level_policy and (score_map.get((e.id, c.id)) or 0) > MIDTERM_MAX),

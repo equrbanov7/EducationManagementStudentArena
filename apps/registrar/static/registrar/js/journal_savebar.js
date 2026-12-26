@@ -14,7 +14,7 @@
     var MARKS = ["jd-cell--pending", "jd-cell--unwritten"];
     var asked = new WeakSet(); // «Yadda saxla» basılıb, nəticə gözlənilir
     var listed = new Set(); // səhifə açılanda «Yazılmamış qeydlər»də olan xanalar (müəllim yenidən yazanadək sayılır)
-    var before = new WeakMap(); // form → əvvəlki anda yazılmamış xanalar («indicə yazıldı» işarəsi üçün)
+    var before = new WeakMap(); // form → əvvəlki anda yazılmamış [xana, dəyər] («indicə yazıldı» işarəsi üçün)
     var listedValue = new WeakMap(); // siyahıdakı xana → sətirdəki dəyər
 
     function auto() {
@@ -93,13 +93,15 @@
     function paint(form, open, held) {
         var api = window.EMSJournalCell;
         var last = before.get(form) || [];
-        last.forEach(function (select) {
+        last.forEach(function (pair) {
+            var select = pair[0];
             var cell = api.cell(select);
             if (!cell) return;
             MARKS.forEach(function (name) {
                 cell.classList.remove(name);
             });
-            if (open.indexOf(select) < 0 && held.indexOf(select) < 0 && !select.disabled && !cell.classList.contains("jd-cell--conflict")) {
+            // Rədd olunub bazadakı dəyərə qayıdan xana «yazıldı» deyil: yaşıl yalnız seçilən dəyər yerində qalanda.
+            if (select.value === pair[1] && open.indexOf(select) < 0 && held.indexOf(select) < 0 && !select.disabled && !cell.classList.contains("jd-cell--conflict")) {
                 cell.classList.add("jd-cell--written");
                 window.setTimeout(function () {
                     cell.classList.remove("jd-cell--written");
@@ -113,7 +115,7 @@
         held.forEach(function (select) {
             api.cell(select).classList.add("jd-cell--unwritten");
         });
-        before.set(form, open.concat(held));
+        before.set(form, open.concat(held).map(function (select) { return [select, select.value]; }));
     }
 
     // Qırmızı xanaların izahı ekranda (sahib 2026-12-25: «müəllim başa düşmür niyə belə olur») — hər səbəb bir dəfə, sayla.
@@ -130,6 +132,8 @@
         });
         if (box.textContent !== lines.join("\n")) box.textContent = lines.join("\n");
         box.hidden = !lines.length;
+        var toggle = form.querySelector("[data-jd-save-why-toggle]");
+        if (toggle) toggle.hidden = !lines.length;
     }
 
     function update(form) {
@@ -188,6 +192,13 @@
         Array.prototype.forEach.call(document.querySelectorAll(FORM), update);
     }
 
+    // Telefonda izah yığılıb (journal_autosave.css) — müəllim özü açır.
+    function onToggle(event) {
+        var button = event.target && event.target.closest ? event.target.closest("[data-jd-save-why-toggle]") : null;
+        var box = button && button.closest(FORM) && button.closest(FORM).querySelector("[data-jd-save-why]");
+        if (box) button.setAttribute("aria-expanded", String(box.classList.toggle("is-open")));
+    }
+
     // CAPTURE: digər «submit» işləyiciləri (qaralama, ikiqat göndəriş qapısı, avtomatik yazını dayandıran) işə düşmür.
     function onSubmit(event) {
         var form = event.target;
@@ -207,6 +218,7 @@
     });
     var wire = function () {
         document.addEventListener("submit", onSubmit, true);
+        document.addEventListener("click", onToggle);
         ["jd:autosave-state", "jd:autosave-refused"].forEach(function (name) {
             document.addEventListener(name, function (event) {
                 var form = event.target && event.target.closest ? event.target.closest(FORM) : null;

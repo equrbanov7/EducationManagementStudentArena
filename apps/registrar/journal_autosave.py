@@ -20,7 +20,9 @@ import json
 import time
 from collections import Counter
 
+from django.contrib import messages
 from django.http import JsonResponse
+from django.shortcuts import redirect
 from django.utils.translation import pgettext
 
 FIELD = "autosave"
@@ -42,6 +44,7 @@ def saved(
     unchanged: int = 0,
     cell_locks=None,
     conflict_values=None,
+    removed: int = 0,
 ) -> JsonResponse:
     """Yazı getdi. ``skipped`` — server qaydası ilə ötürülən xanalar (kilid / dərs günü / pəncərə).
 
@@ -56,7 +59,10 @@ def saved(
 
     ``cell_locks`` (sahib 2026-12-18) — YAZILMIŞ xananın serverdəki yeni kilid anı (``journal_cell_locks.saved_cells``):
     klient xananı həmin anda bağlayır (q/b 15 dəq. sonra ekranda da kilidli olsun, server rəddinə qədər açıq qalmasın).
+
+    ``removed`` (QA 2026-12-26) — silinən balların sayı: onsuz da ``unchanged``-dədir, yalnız adi formanın mesajına lazımdır.
     """
+    del removed
     conflict_cells = list(conflict_cells or [])
     locked_cells = list(locked_cells or [])
     # ``unchanged`` (2026-12-08) — bazadakı ilə eyni dəyər (cavabı itən sorğunun təkrarı): yazılmalı bir şey yox idi,
@@ -160,13 +166,22 @@ def denial(request):
 def wrong_user(request):
     """QA 2026-12-19 (I/B5): açıq qalmış tab başqa istifadəçi daxil olandan sonra XANALARI ONUN ADI ilə yazırdı.
     Autosave səhifəni açan istifadəçini (``page_user``) göndərir; sessiyadakı istifadəçi fərqlidirsə heç nə yazılmır —
-    yazılmamış xanalar əvvəlki istifadəçinin qaralamasında qalır."""
+    yazılmamış xanalar əvvəlki istifadəçinin qaralamasında qalır.
+
+    2026-12-26: bütün jurnal formaları bu sahəni daşıyır (sərbəst iş, kurs işi, yaradıcılıq, birgə jurnal, dərs) —
+    AJAX olmayan göndərişə JSON yox, bildiriş + profil səhifəsi qaytarılır. Sahə yoxdursa (köhnə açıq səhifə) yoxlanmır.
+    """
     page_user = str(request.POST.get("page_user") or "").strip()
-    if not requested(request) or not page_user or page_user == str(request.user.pk):
+    if request.method != "POST" or not page_user or page_user == str(request.user.pk):
         return None
     message = pgettext(
         "registrar.journal",
         "Bu səhifə başqa hesabla açılıb — hesab dəyişib. Səhifəni yeniləyin; yazılmamış xanalar əvvəlki hesabın "
         "qaralamasında qalır.",
     )
-    return refused(message, code="user_changed")
+    if requested(request) or request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return refused(message, code="user_changed")
+    if not getattr(request, "_page_user_told", False):  # qapı bir sorğuda bir neçə yerdən çağırılır
+        request._page_user_told = True
+        messages.error(request, message)
+    return redirect("accounts:profile")

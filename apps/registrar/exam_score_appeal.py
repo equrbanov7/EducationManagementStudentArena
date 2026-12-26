@@ -285,7 +285,14 @@ def _stale_filter(rows, *, offering, assessment, sheet) -> tuple:
     if not guarded:
         return rows, {}
     current = exam_score_stale.current_exam_scores(offering, assessment, [row.get("enrollment_id") for row in guarded])
-    return exam_score_stale.filter_rows(rows, current=current, sheet=sheet, cap=cap_for(offering, assessment))
+    split_ids = [row.get("enrollment_id") for row in guarded if exam_score_stale.guards_split(row)]
+    return exam_score_stale.filter_rows(
+        rows,
+        current=current,
+        sheet=sheet,
+        cap=cap_for(offering, assessment),
+        splits=exam_score_stale.current_splits(assessment, split_ids) if split_ids else {},
+    )
 
 
 def merge_results(first, second, *, rejected=None, offering=None) -> dict:

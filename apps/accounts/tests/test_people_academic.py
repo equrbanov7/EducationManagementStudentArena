@@ -464,8 +464,10 @@ class TransferActionTest(TestCase):
         self.assertEqual(old.status, Enrollment.Status.DROPPED)
         self.assertIsNotNone(old.superseded_by_id)
         self.assertEqual(successors.count(), 2)
-        # Yeni sətir TƏMİZ başlayır (ön baxışın xəbərdarlığı doğru idi).
-        self.assertEqual({row.absence_hours for row in successors}, {0})
+        # Köhnə jurnaldakı q/b (2 saat) yeni sətrin sayğacında dərhal görünür (QA 2026-12-26); köhnə sayğac dəyişmir.
+        hours = {row.offering.subject.code: row.absence_hours for row in successors.select_related("offering__subject")}
+        self.assertEqual(hours, {"MAT101": 2, "TAR101": 0})
+        self.assertEqual(old.absence_hours, 10)
 
     def test_transfer_requires_a_reason(self):
         with bypass_rls(), self.assertRaises(RimAccessError) as ctx:

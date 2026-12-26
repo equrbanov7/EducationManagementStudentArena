@@ -11,8 +11,9 @@ from dataclasses import dataclass
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 
-from . import gradebook, journal_access, journal_shares, schedule
+from . import gradebook, joint_journal_cells, journal_access, journal_shares, schedule
 from .journal_assignment_sources import joint_journal_candidates
+from .journal_cell_locks import LOCK_REJECTED
 from .models import CourseOffering, Enrollment, Lesson, LessonMark, ScheduleSlot
 
 
@@ -186,6 +187,17 @@ def create_lessons(*, organization, user, source_row_id, kind, date, topic="", s
     return created
 
 
+def _cell_key(entry) -> tuple:
+    return str(entry.get("lesson_id")), str(entry.get("enrollment_id"))
+
+
+def _rejected(entries, report) -> list:
+    """Yazıcının qəbul etmədiyi xanalar; açarı bilinmirsə (silinmiş dərs) qrupun bütün göndərişi."""
+    keys = {cell["key"] for cell in report.get("locked_cells") or [] if cell.get("code") == LOCK_REJECTED}
+    keys |= set(report.get("reason_cells") or ())
+    return [entry for entry in entries if "__".join(_cell_key(entry)) in keys] or entries
+
+
 @transaction.atomic
 def save_marks(*, organization, user, source_row_id, kind, entries, request=None):
     """Fan out real cell IDs atomically, preserving all canonical mark policies.
@@ -201,7 +213,7 @@ def save_marks(*, organization, user, source_row_id, kind, entries, request=None
     ``gradebook.save_marks``; stale cells come back as ``conflict_cells``.
     """
     joint = _locked_joint(organization, user, source_row_id, kind)
-    entries = list(entries)
+    entries = [entry for entry in entries if not joint_journal_cells.untouched(entry)]
     lessons = {
         str(lesson.pk): lesson
         for lesson in Lesson.objects.filter(organization=organization, offering_id__in=joint.offering_ids, kind=kind)
@@ -224,7 +236,7 @@ def save_marks(*, organization, user, source_row_id, kind, entries, request=None
             or pair in seen
             or entry.get("status") not in ("present", "absent")
         ):
-            raise JointJournalError("Xana birgə jurnalın dərs və tələbə əhatəsinə aid deyil.")
+            raise JointJournalError(joint_journal_cells.outside_message(joint.offering_ids, [entry]))
         seen.add(pair)
         batches[offering_id].append(entry)
     protected = LessonMark.objects.filter(
@@ -232,15 +244,19 @@ def save_marks(*, organization, user, source_row_id, kind, entries, request=None
         lesson_id__in=[pair[0] for pair in seen],
         enrollment_id__in=[pair[1] for pair in seen],
     ).values_list("lesson_id", "enrollment_id", "status", "score")
-    if any(
-        (str(lesson_id), str(enrollment_id)) in seen
+    closed = {
+        (str(lesson_id), str(enrollment_id))
+        for lesson_id, enrollment_id, status, score in protected
+        if (str(lesson_id), str(enrollment_id)) in seen
         and (
             status not in ("present", "absent")
             or (score is not None and not gradebook.lesson_allows_score(lessons[str(lesson_id)]))
         )
-        for lesson_id, enrollment_id, status, score in protected
-    ):
-        raise JointJournalError("Üzrlü və digər qorunan davamiyyət qeydləri burada dəyişdirilə bilməz.")
+    }
+    if closed:
+        raise JointJournalError(
+            joint_journal_cells.protected_message(joint.offering_ids, [e for e in entries if _cell_key(e) in closed])
+        )
     written, locked_cells, conflict_cells = 0, [], []
     for offering in joint.offerings:
         if not batches[offering.pk]:
@@ -249,7 +265,9 @@ def save_marks(*, organization, user, source_row_id, kind, entries, request=None
             offering=offering, entries=batches[offering.pk], by_user=user, request=request, report=True
         )
         if any(report.get(key) for key in ("rejected", "reason_required", "missing")):  # passiv dərs / çıxan tələbə
-            raise JointJournalError("Birgə jurnalın xanası yazılmadı; bütün dəyişikliklər geri alındı.")
+            raise JointJournalError(
+                joint_journal_cells.rejected_message(joint.offering_ids, _rejected(batches[offering.pk], report))
+            )
         written += report["written"]
         locked_cells += report.get("locked_cells") or []
         conflict_cells += report.get("conflict_cells") or []

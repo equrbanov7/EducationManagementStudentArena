@@ -29,7 +29,9 @@
 
     /* Sahib 2026-12-18: «15 dəq. olar-olmaz bloklansın — UI-da da dəyişə bilməsin». Xananın son anı (server —
        journal_cell_locks.grid_cell `lock_at`) çatanda (3 san. erkən) xana bazadakı dəyərə qayıdır və bağlanır;
-       bağlı sahə formada göndərilmir — server rəddi və «dəyişmişəm» təəssüratı olmur. Saat serverdəndir. */
+       bağlı sahə formada göndərilmir — server rəddi və «dəyişmişəm» təəssüratı olmur. Saat serverdəndir.
+       QA 2026-12-26: müəllimin yazıb hələ yadda saxlamadığı qeyd istisnadır — xana yenə bağlanır, amma dəyər görünür
+       və formada qalır: server onu yazır, ya da səbəbi ilə «Yazılmamış qeydlər»də saxlayır (əvvəl səssiz itirdi). */
     const form = root.querySelector('[data-joint-marks-form]');
     if (!form) return;
     const EARLY_MS = 3000;
@@ -49,14 +51,26 @@
         const at = Date.parse(editor.getAttribute('data-joint-lock-at') || '');
         return !!at && at - EARLY_MS <= now();
     };
+    const text = (status, score) => status === 'absent' ? 'q/b' : status === 'present' ? (score ? 'i/e · ' + score : 'i/e') : '—';
+    /* Xanada bazadakından fərqli, yadda saxlanmamış dəyər; yoxdursa «». */
+    const unsaved = (bits, attendance, score) => {
+        const status = attendance ? attendance.value : '';
+        const typed = score && status !== 'absent' ? score.value.trim() : '';
+        const before = bits[0] === 'present' ? bits[1] || '' : '';
+        const sameScore = !score || (typed === '' || before === '' ? typed === before : Number(typed) === Number(before));
+        return status === '' || (status === bits[0] && sameScore) ? '' : text(status, typed);
+    };
     const lockEditor = (editor) => {
         const td = editor.closest('td');
         const orig = td && td.querySelector('input[name^="orig__"]');
         const bits = (orig ? orig.value : '').split('|');
         const attendance = editor.querySelector('[data-joint-attendance]');
         const score = editor.querySelector('[data-joint-score]');
-        const label = bits[0] === 'absent' ? 'q/b' : bits[0] === 'present' ? (bits[1] ? 'i/e · ' + bits[1] : 'i/e') : '—';
-        [attendance, score].forEach(field => { if (field) field.disabled = true; });
+        const label = text(bits[0], bits[1]);
+        const pending = unsaved(bits, attendance, score);
+        // Düzgün olmayan bal (məs. 11) göndərilmir: gizli xanada düzəltmək olmur, bütün göndərişi dayandırardı — yalnız görünür.
+        const keep = pending && (!score || score.disabled || score.validity.valid);
+        if (!keep) [attendance, score].forEach(field => { if (field) field.disabled = true; });
         editor.removeAttribute('data-joint-lock-at');
         editor.hidden = true;
         const span = document.createElement('span');
@@ -67,6 +81,13 @@
         icon.className = 'fas fa-lock';
         icon.setAttribute('aria-hidden', 'true');
         span.appendChild(icon);
+        if (pending) {
+            const note = document.createElement('span');
+            note.className = 'joint-unsaved-mark';
+            note.setAttribute('role', 'status');
+            note.textContent = (form.getAttribute('data-joint-unsaved') || '') + ' ' + pending;
+            span.appendChild(note);
+        }
         editor.parentNode.insertBefore(span, editor.nextSibling);
     };
     let timer = 0;

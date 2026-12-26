@@ -14,7 +14,7 @@ from django.utils.translation import gettext as _
 
 from core import form_drafts
 
-from . import gradebook, joint_journal, journal_mark_version, schedule
+from . import gradebook, joint_journal, joint_journal_cells, journal_autosave, journal_mark_version, schedule
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .journal_shares import journal_scope
 from .models import Lesson, ScheduleSlot
@@ -129,6 +129,8 @@ def detail(request, source_row_id, kind):
         if teacher.isascii() and teacher.isdigit() and 0 < len(teacher) <= 19:
             url += "?" + urlencode({"teacher": teacher})
         return redirect(url)
+    if (denied := journal_autosave.wrong_user(request)) is not None:
+        return denied
     organization = getattr(request, "organization", None)
     if organization is None:
         raise Http404
@@ -170,8 +172,10 @@ def detail(request, source_row_id, kind):
 
                 # Sahib 2026-12-25: birgə jurnal da bir yerdən yazılır — açar mənbə sətri + dərs növüdür.
                 target = f"joint:{source_row_id}:{kind}"
-                if (denied := journal_sheet.gate(request, target, back=url, joint=True)) is not None:
-                    return denied
+                denied = journal_sheet.gate(request, target, back=url, joint=True)
+                joint_journal_cells.watch(request, joint)  # yazılmayan qeyd serverdə də qalsın (QA 2026-12-26)
+                if denied is not None:
+                    return journal_sheet.refused(denied)
                 report = joint_journal.save_marks(**args, entries=_entries(request.POST), request=request)
                 refused = report["locked_cells"]
                 if not (refused or report["conflict_cells"]):

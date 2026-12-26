@@ -15,6 +15,7 @@ ekranda vaxtı bitib bağlanan xana internet qayıdanda yenidən 15 dəqiqəlik 
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import timedelta
 
 from django.utils import timezone
@@ -53,6 +54,16 @@ def fresh(mark, entry, lesson, *, now):
     if entry.get("seen_at") is None and typed < now - LATE_LIMIT:
         return now
     return min(now, max(typed, lesson.created_at)) if lesson.created_at else typed
+
+
+def block_reason(rule, lesson, moment) -> str:
+    """Boş xananın yazı qadağası SEÇİLMƏ anına görə (QA 2026-12-26): müəllim vaxtında yazıb, internet kəsildiyi üçün
+    qeyd müddət bitəndən sonra çatıb. Hədd dolu xanadakı ilə eynidir — ən çox :data:`LATE_LIMIT` gecikmə."""
+    reason = rule.block_reason(lesson)
+    if not reason or moment >= rule.now or rule.now - moment > LATE_LIMIT:
+        return reason
+    chosen = replace(rule, now=moment, today=timezone.localdate(moment))
+    return reason if chosen.block_reason(lesson) else ""
 
 
 def backdate(marks, cells, *, now) -> None:

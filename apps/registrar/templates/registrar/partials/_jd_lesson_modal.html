@@ -37,7 +37,7 @@ varsa o növ yalnız DEFOLTDUR (sahib 2026-11-15 — tip kilidi yoxdur).
         <form autocomplete="off" method="post" enctype="multipart/form-data" class="jd-modal-form" data-jd-lesson-form data-add-url="{% url 'registrar:journal_detail' offering.id %}"
               data-ems-draft="jd-lesson-{{ offering.id }}" data-ems-draft-manual
               data-ems-draft-fields="lesson_topic lesson_topic_custom off_schedule_reason full_edit_reason correction_note">
-            {% csrf_token %}
+            {% csrf_token %}<input type="hidden" name="page_user" value="{{ request.user.pk }}">
             <input type="hidden" name="action" value="add_lesson" data-jd-lesson-action>
             {# Cədvəl slotundan doldurulmuş YENİ dərs: tarix + saat + tip slotla eyni qaldıqca JS doldurur, dəyişən kimi boşaldır. #}
             <input type="hidden" name="slot_id" value="" data-jd-lesson-slot>

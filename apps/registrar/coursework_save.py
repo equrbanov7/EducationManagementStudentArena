@@ -16,11 +16,12 @@ from decimal import Decimal, InvalidOperation
 from django.db import transaction
 from django.utils.dateparse import parse_date
 
-from . import grade_audit
+from . import grade_audit, rim_item_locks
 from .models import CourseWork
 
 SEEN_PREFIX = "cwseen__"
-SAVED, KEPT, LOCKED, CLOSED, GONE, INVALID, CONFLICT = (
+SCORE_MAX = Decimal("100")
+SAVED, KEPT, LOCKED, CLOSED, GONE, INVALID, CONFLICT, CORRECTED = (
     "saved",
     "kept",
     "locked",
@@ -28,6 +29,7 @@ SAVED, KEPT, LOCKED, CLOSED, GONE, INVALID, CONFLICT = (
     "gone",
     "invalid",
     "conflict",
+    "corrected",
 )
 
 
@@ -44,9 +46,9 @@ def _number(raw):
         value = Decimal(text)
     except InvalidOperation as exc:
         raise ValueError("score") from exc
-    if not value.is_finite():
-        raise ValueError("score")
-    return min(max(Decimal("0"), value), Decimal("100"))
+    if not value.is_finite() or not 0 <= value <= SCORE_MAX:
+        raise ValueError("score")  # 850 səssiz 100 olmur (QA 2026-12-26)
+    return value
 
 
 def _date(raw):
@@ -72,7 +74,7 @@ def describe(work) -> str:
 
 
 @transaction.atomic
-def save(*, enrollment, topic, score, date, by_user, seen=None, filled=False) -> tuple[str, str]:
+def save(*, enrollment, topic, score, date, by_user, seen=None, filled=False, request=None) -> tuple[str, str]:
     """Bir tələbənin kurs işi → ``(nəticə, cari dəyərin mətni)``. ``seen=None`` — gördüyünü deməyən
     göndəriş: yalnız boş sahəni doldurur, dolu dəyəri əvəz etmir."""
     from . import journal_extras
@@ -94,6 +96,9 @@ def save(*, enrollment, topic, score, date, by_user, seen=None, filled=False) ->
     if work is not None:
         if (work.topic, work.score, work.submitted_on) == (topic, value, submitted):
             return SAVED, ""  # cavabı itən göndərişin təkrarı — onsuz da bazadadır
+    if rim_item_locks.coursework_corrected(enrollment):
+        return CORRECTED, describe(work) if work is not None else "—"  # RİM-in rəsmi düzəlişi (QA 2026-12-26)
+    if work is not None:
         if seen is not None and seen != version(work):
             return CONFLICT, describe(work)
         if seen is None:
@@ -115,6 +120,7 @@ def save(*, enrollment, topic, score, date, by_user, seen=None, filled=False) ->
         score=value,
         submitted_on=submitted,
         by_user=by_user,
+        request=request,
         allow_locked=False,  # pəncərə bitibsə — yalnız sənədli düzəliş (2026-08 auditi)
     )
     if not ok:

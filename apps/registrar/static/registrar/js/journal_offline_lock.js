@@ -218,6 +218,10 @@
     function greet() {
         try {
             var at = Number(window.sessionStorage.getItem(flag()) || 0);
+            if (at && !window.EMSToast && document.readyState !== "complete") {
+                window.addEventListener("load", greet, { once: true }); // toast.js bu fayldan SONRA yüklənir (base.html)
+                return;
+            }
             window.sessionStorage.removeItem(flag());
             var listed = document.getElementById("jd-unwritten-cells"); // serverin yazmayıb siyahıda saxladığı xanalar
             var none = !listed || /^\s*(\[\s*\]|\{\s*\}|null|"")?\s*$/.test(listed.textContent);

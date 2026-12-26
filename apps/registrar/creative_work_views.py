@@ -12,7 +12,7 @@ from django.http import Http404
 from django.utils.translation import pgettext
 from django.views.decorators.http import require_POST
 
-from . import cell_save_report, creative_work, journal_share_guard
+from . import cell_save_report, creative_work, journal_autosave, journal_share_guard
 from .journal_actions import _back, _corrector_direct_write_blocked, _offering_or_404
 
 _CTX = "registrar.creative_work"
@@ -21,6 +21,8 @@ _CTX = "registrar.creative_work"
 @login_required
 @require_POST
 def creative_work_save(request, offering_id):
+    if (denied := journal_autosave.wrong_user(request)) is not None:
+        return denied
     offering = _offering_or_404(request, offering_id)
     if not creative_work.is_creative(offering):
         raise Http404
@@ -30,7 +32,7 @@ def creative_work_save(request, offering_id):
     denied = journal_share_guard.rows_post_guard(request, offering)  # bölünmüş jurnal: yalnız öz sətirləri
     if denied is not None:
         return denied
-    result = creative_work.save(offering=offering, post=request.POST, by_user=request.user)
+    result = creative_work.save(offering=offering, post=request.POST, by_user=request.user, request=request)
     cell_save_report.notify(
         request,
         offering,

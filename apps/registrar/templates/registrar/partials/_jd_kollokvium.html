@@ -10,7 +10,7 @@ qalığı (nəzəri hal) oxu-rejimli əlavə sütun kimi görünür.
 müəllimə açıqdır (0–10; yazılmış bal jurnal balının redaktə müddəti ərzində) — any_writable saxlama panelini açır.
 {% endcomment %}
 <form autocomplete="off" method="post" action="{% url 'registrar:journal_kollokvium_save' offering.id %}" class="jd-kollokvium-form" data-jd-seen="{{ request.jd_seen_ms }}" data-jd-draft="kollokvium"{% if can_edit and kollokvium_grid.any_writable and not correction_mode %} data-jd-autosave data-jd-autosave-url="{% url 'registrar:journal_kollokvium_save' offering.id %}"{% if kollokvium_grid.teacher_write %} data-jd-lock-timer data-jd-now="{% jd_now_ts %}" data-jd-win="{% jd_mark_minutes %}" data-jd-lock-msg-pending="{% trans 'Seçiminiz yadda saxlanılıb və internet qayıdanda göndəriləcək.' context 'registrar.journal_timing' %}" data-jd-lock-msg-time="{{ mark_lock_messages.time }}"{% endif %}{% endif %}>
-    {% csrf_token %}<input type="hidden" name="sheet_ms" value="{{ request.jd_seen_ms }}" data-jd-autosave-extra><input type="hidden" name="sheet_place" value="" data-jd-autosave-extra data-jd-sheet-place>{# vərəq — «jurnal bir yerdən yazılır» (journal_sheet.py, sahib 2026-12-25) #}
+    {% csrf_token %}<input type="hidden" name="page_user" value="{{ request.user.pk }}"><input type="hidden" name="sheet_ms" value="{{ request.jd_seen_ms }}" data-jd-autosave-extra><input type="hidden" name="sheet_place" value="" data-jd-autosave-extra data-jd-sheet-place>{# vərəq — «jurnal bir yerdən yazılır» (journal_sheet.py, sahib 2026-12-25) #}
     <p class="jd2-panel-hint">
         {% if kollokvium_grid.spec.is_midterm %}
         {% blocktrans with max=kollokvium_grid.primary_max context "registrar.journal" %}Midterm — aralıq imtahandır, 0–{{ max }} bal. Bal-yazma aralığını İmtahan Mərkəzi təyin edir. Pəncərə açıq olduqca balı sərbəst yaza/dəyişə bilərsiniz; bağlanandan sonra kilidlənir. Boş buraxılan bal 0 sayılır.{% endblocktrans %}
@@ -31,7 +31,7 @@ müəllimə açıqdır (0–10; yazılmış bal jurnal balının redaktə müdd�
     </p>
     {% endif %}
 
-    <div class="journal-grid-wrap jd2-grid-wrap" data-journal-grid data-ems-hscroll=".jd2-savebar">
+    <div class="journal-grid-wrap jd2-grid-wrap" data-journal-grid data-live-search-inputmode="numeric" data-ems-hscroll=".jd2-savebar">
         <table class="jd2-table" data-jd-hint>
             <thead>
                 <tr>
@@ -93,6 +93,7 @@ müəllimə açıqdır (0–10; yazılmış bal jurnal balının redaktə müdd�
                                 {% for s in kollokvium_score_options %}
                                 <option value="{{ s }}" {% if cell.score is not None and cell.score|floatformat:'-2' == s|floatformat:'-2' %}selected{% endif %}>{{ s }}</option>
                                 {% endfor %}
+                                {% if cell.extra_option is not None %}<option value="{{ cell.extra_option|floatformat:'-2u' }}" selected>{{ cell.extra_option|floatformat:'-2' }}</option>{% endif %}
                             </select>
                         </div>
                         {% else %}

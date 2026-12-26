@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 from django.test import RequestFactory, SimpleTestCase
 
@@ -35,4 +36,11 @@ class WrongUserAutosaveTest(SimpleTestCase):
     def test_same_account_or_no_marker_passes(self):
         self.assertIsNone(journal_autosave.wrong_user(self._request("7")))
         self.assertIsNone(journal_autosave.wrong_user(self._request("")))
-        self.assertIsNone(journal_autosave.wrong_user(self._request("3", autosave=False)))
+
+    def test_plain_form_of_another_account_is_refused_with_a_message(self):
+        """2026-12-26: adi forma da başqa hesabın adına yazmır — bildiriş + profil səhifəsi, mesaj bir dəfə."""
+        request = self._request("3", autosave=False)
+        request._messages = Mock()
+        self.assertEqual(journal_autosave.wrong_user(request).status_code, 302)
+        self.assertEqual(journal_autosave.wrong_user(request).status_code, 302)
+        request._messages.add.assert_called_once()

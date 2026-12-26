@@ -22,7 +22,7 @@ from django.db.models import Q
 from django.db.models.deletion import ProtectedError
 from django.utils import timezone
 
-from apps.registrar import final_results_store, grade_audit
+from apps.registrar import final_results_store, grade_audit, rim_item_locks
 from apps.registrar import selfwork_points as rules
 from apps.registrar import selfwork_structure as structure
 from apps.registrar import selfwork_version
@@ -92,7 +92,7 @@ def topic_delete_block_reason(topic) -> str:
 
 
 @transaction.atomic
-def delete_selfwork_topic(*, topic, by_user=None) -> bool:
+def delete_selfwork_topic(*, topic, by_user=None, request=None) -> bool:
     """Mövzunu sil. İşarələr də silinir (CASCADE) → giriş balı düşür, yəni akademik
     nəticə dəyişir; itən təhvillər/ballar audit izinə yazılır (2026-08 auditi).
 
@@ -120,6 +120,7 @@ def delete_selfwork_topic(*, topic, by_user=None) -> bool:
             }
             for mark in losing
         ],
+        request=request,
     )
     return True
 
@@ -176,6 +177,10 @@ def set_selfwork_mark(
         return False
     new_done, new_points = target
     now = timezone.now()
+    current = (bool(mark.done), mark.points) if mark is not None else (False, None)
+    if not allow_locked and current != (new_done, new_points):
+        if (topic.pk, enrollment.pk) in rim_item_locks.selfwork_keys(offering, [enrollment.pk]):
+            return False  # RİM-in rəsmi düzəlişi — müəllim yolu dəyişmir (QA 2026-12-26)
     if mark is None:
         if not new_done:
             return True  # onsuz da yoxdur
@@ -221,7 +226,9 @@ def set_selfwork_mark(
 
 
 @transaction.atomic
-def set_selfwork_marks(*, offering, cells, by_user=None, allow_locked=False, report=None) -> tuple[int, int]:
+def set_selfwork_marks(
+    *, offering, cells, by_user=None, allow_locked=False, report=None, request=None
+) -> tuple[int, int]:
     """Lövhə POST-u: bütün xanalar BİR paketdə — ``(qəbul olunan, qəbul olunmayan)``.
 
     Hər xananın qaydası ``set_selfwork_mark`` ilə EYNİDİR (çeklist/bal, «ikinci bal
@@ -262,15 +269,16 @@ def set_selfwork_marks(*, offering, cells, by_user=None, allow_locked=False, rep
         if topics and enrollments
         else {}
     )
+    corrected = rim_item_locks.selfwork_keys(offering, enrollments) if topics and not allow_locked else set()
     now = timezone.now()
     created, updated, changes = {}, {}, []
     accepted = rejected = 0
 
-    def refuse(cell, reason):
+    def refuse(cell, reason, **extra):
         nonlocal rejected
         rejected += 1
         if report is not None:
-            report["skipped"].append({"enrollment_id": cell.get("enrollment_id"), "reason": reason})
+            report["skipped"].append({"enrollment_id": cell.get("enrollment_id"), "reason": reason, **extra})
 
     for topic_pk, enrollment_pk, cell in parsed:
         topic, enrollment = topics.get(topic_pk), enrollments.get(enrollment_pk)
@@ -287,8 +295,13 @@ def set_selfwork_marks(*, offering, cells, by_user=None, allow_locked=False, rep
                 report["rejected"] += 1  # bal etibarsızdır
             continue
         new_done, new_points = target
+        decision = selfwork_version.verdict(cell, topic, mark, new_done, new_points) if report is not None else None
+        if key in corrected and decision != selfwork_version.UNCHANGED:
+            stored = (bool(mark.done), mark.points) if mark is not None else (False, None)
+            if stored != (new_done, new_points):
+                refuse(cell, rim_item_locks.REASON, typed=str(cell.get("points") or ("1" if new_done else "0")))
+                continue
         if report is not None:
-            decision = selfwork_version.verdict(cell, topic, mark, new_done, new_points)
             if decision == selfwork_version.CONFLICT:
                 current = selfwork_version.current_text(mark, topic)
                 report["conflicts"].append({"enrollment_id": cell.get("enrollment_id"), "current": current})
@@ -349,7 +362,9 @@ def set_selfwork_marks(*, offering, cells, by_user=None, allow_locked=False, rep
             list(updated.values()), ["done", "points", "graded_at", "entered_by", "updated_at"]
         )
     final_results_store.touch_enrollments({mark.enrollment_id for mark in [*created.values(), *updated.values()]})
-    grade_audit.log_grade_changes(offering=offering, by_user=by_user, kind="component", changes=changes)
+    grade_audit.log_grade_changes(
+        offering=offering, by_user=by_user, kind="component", changes=changes, request=request
+    )
     if report is not None:
         report["changed"] = len(changes)
     return accepted, rejected

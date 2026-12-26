@@ -59,6 +59,13 @@
         if (correctionMode(root)) data.set(root.dataset.correctionField || "correction_mode", "1");
         return data;
     }
+    function seenScores(rows) {
+        var seen = {};
+        (rows || []).forEach(function (item) {
+            if (item.enrollment_id) seen[item.enrollment_id] = item.seen;
+        });
+        return seen;
+    }
     function correctionMode(root) {
         return root.dataset.correctionMode === "1";
     }
@@ -95,8 +102,11 @@
         var file = root.querySelector("[data-esi-file]").files[0];
         if (!file) return error(root, t("import-nofile"));
         if (root.dataset.busy === "1") return;
-        if (apply && previews.get(root) !== file) return error(root, t("import-preview-title"));
+        var preview = previews.get(root);
+        if (apply && (!preview || preview.file !== file)) return error(root, t("import-preview-title"));
         var form = payload(root, file);
+        // Ön baxışda görünən ballar: arada başqası bal yazıbsa server həmin sətri əvəz etmir (QA 2026-12-26).
+        if (apply) form.set("preview_seen", JSON.stringify(preview.seen));
         // Superadmin (`data-doc-optional`, sahib 2026-10-27) — təqdimat istəyə bağlıdır.
         if (apply && !root.querySelector("[data-esi-just]").hidden && root.dataset.docOptional !== "1" &&
                 (!form.get("reason") || !form.get("note").trim() || (root.dataset.docRequired === "1" && !hasScan(form)))) {
@@ -116,7 +126,7 @@
             var data = await response.json();
             if (!response.ok || !data.ok) throw new Error(data.message || t("import-failed"));
             if (!root.isConnected || root.querySelector("[data-esi-file]").files[0] !== file) return;
-            if (apply) previews.delete(root); else previews.set(root, file);
+            if (apply) previews.delete(root); else previews.set(root, {file: file, seen: seenScores(data.rows)});
             render(root, data);
         } catch (problem) {
             error(root, problem.message || t("import-failed"));

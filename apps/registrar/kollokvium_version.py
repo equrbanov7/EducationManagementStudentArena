@@ -93,20 +93,41 @@ def verdict(entry, score) -> str:
     return UNCHANGED if _same(raw, score) else CONFLICT
 
 
-def screen(offering, entries):
+def _confirm(row, entry) -> None:
+    """Bazadakı bal təkrar SEÇİLİB («10 → 15 → 10», 15 hələ yoldadır): xananın vaxtı bu seçimə çəkilir.
+
+    Əvvəl yazı olmadığı üçün vaxt köhnə qalırdı və gec çatan «15» son seçimin üstünə yazılırdı (QA 2026-12-26)."""
+    from django.utils import timezone
+
+    from core.rls import journal_unlock
+
+    from .models import ComponentScore
+
+    now = timezone.now()
+    at = min(entry.get("typed_at") or now, now)
+    if at > row.updated_at:
+        with journal_unlock():  # bal dəyişmir — yalnız vaxtı; redaktə müddəti ``created_at``-dan sayılır
+            ComponentScore.objects.filter(pk=row.pk).update(updated_at=at)
+
+
+def screen(offering, entries, *, skipped=None):
     """Kilid altında (açılış ``FOR UPDATE``): ``(yazılacaq sətirlər, toqquşan xanalar, dəyişməyən say)``.
 
-    Çağıran eyni tranzaksiyada ``save_component_scores``-u çağırır — yoxlama ilə yazı arasında başqa yazı girmir."""
+    Çağıran eyni tranzaksiyada ``save_component_scores``-u çağırır — yoxlama ilə yazı arasında başqa yazı girmir.
+    RİM-in rəsmi düzəliş etdiyi xana (``rim_item_locks``) yazılmır: ``skipped``-ə düşür, sətrə bazadakı bal
+    (``corrected_value``) yazılır."""
+    from . import rim_item_locks
     from .models import ComponentScore
 
     type(offering).objects.select_for_update().filter(pk=offering.pk).exists()
     rows = {
         (str(row.component_id), str(row.enrollment_id)): row
         for row in ComponentScore.objects.filter(component__offering=offering, enrollment__offering=offering).only(
-            "component_id", "enrollment_id", "score", "updated_at"
+            "component_id", "enrollment_id", "score", "updated_at", "exam_source"
         )
     }
     scores = {ids: row.score for ids, row in rows.items()}
+    corrected = rim_item_locks.component_keys(offering, {entry["enrollment_id"] for entry in entries})
     kept, conflicts, unchanged = [], {}, 0
     for entry in entries:
         target = (str(entry["component_id"]), str(entry["enrollment_id"]))
@@ -118,16 +139,36 @@ def screen(offering, entries):
                 decision = UNCHANGED
             elif stale(entry, rows.get(target), own=own):
                 decision = CONFLICT  # vərəq görəndən SONRA başqa cihazda yazılıb (2026-12-23/24)
+        if decision != UNCHANGED and target in corrected:
+            entry["corrected_value"] = _text(scores.get(target))
+            if skipped is not None:
+                skipped.append(
+                    {
+                        "enrollment_id": target[1],
+                        "reason": rim_item_locks.REASON,
+                        "typed": str(entry.get("score") or "").strip(),
+                    }
+                )
+            continue
         if decision == OK:
             kept.append(entry)
         elif decision == CONFLICT:
             conflicts["__".join(target)] = _text(scores.get(target))
         else:
             unchanged += 1
+            row = rows.get(target)
+            if (
+                row is not None
+                and target not in corrected
+                and not row.exam_source
+                and str(entry.get("expected_sent") or "").strip()
+                and _same(entry.get("score"), row.score)
+            ):
+                _confirm(row, entry)
     return kept, conflicts, unchanged
 
 
-def save(offering, entries, *, by_user, skipped=None) -> dict:
+def save(offering, entries, *, by_user, skipped=None, request=None) -> dict:
     """``kollokvium_save``-in yazısı: :func:`screen` + ``save_component_scores`` BİR tranzaksiyada.
 
     Qaytarır ``journal_autosave.saved``-in açarları: ``sent``, ``written``, ``rejected``, ``conflict_cells``,
@@ -137,11 +178,21 @@ def save(offering, entries, *, by_user, skipped=None) -> dict:
 
     from . import gradebook
 
+    removed = []
+    skipped = [] if skipped is None else skipped
     with transaction.atomic():
-        kept, conflicts, unchanged = screen(offering, entries)
+        kept, conflicts, unchanged = screen(offering, entries, skipped=skipped)
         kept, conflicts = _drop_center_decided(offering, kept, conflicts)
         result = gradebook.save_component_scores(
-            offering=offering, entries=kept, by_user=by_user, bypass_edit_window=True, report=True, skipped=skipped
+            offering=offering,
+            entries=kept,
+            by_user=by_user,
+            bypass_edit_window=True,
+            report=True,
+            skipped=skipped,
+            strict_range=True,
+            removed=removed,
+            request=request,
         )
     return {
         "sent": len(entries),
@@ -151,6 +202,7 @@ def save(offering, entries, *, by_user, skipped=None) -> dict:
         "conflict_values": conflicts,
         # Silinən bal da yerinə yetirilib — «yazılmadı» sayılmasın (2026-12-24).
         "unchanged": unchanged + result.get("settled", 0),
+        "removed": len(removed),  # forma mesajı üçün: silinən bal «dəyişiklik yoxdur» deyil (QA 2026-12-26)
     }
 
 

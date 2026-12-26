@@ -26,6 +26,7 @@ from . import (
     cell_save_report,
     corrections,
     gradebook,
+    journal_autosave,
     journal_extras,
     journal_full_edit,
     journal_share_guard,
@@ -33,6 +34,7 @@ from . import (
     lesson_kind_options,
 )
 from .audit_write import AuditWriteFailed, audit_failure_message
+from .journal_access import offering_accepts_writes
 from .journal_access import offering_or_404 as scoped_offering_or_404
 from .journal_access import writable_offering_or_404
 from .journal_lesson_prefill import lesson_url
@@ -124,6 +126,8 @@ def _resolve_instructor(offering, raw_id):
 @require_POST
 def lesson_action(request, offering_id, lesson_id):
     """Dərs sütunu: redaktə və ya silmə — yalnız yaranışdan 2 saat içində."""
+    if (denied := journal_autosave.wrong_user(request)) is not None:
+        return denied
     offering = _offering_or_404(request, offering_id)
     lesson = get_object_or_404(Lesson, pk=lesson_id, offering=offering)
     # Sahib 2026-12-23: toxunulmamış sahələr POST-dan çıxır, başqa vərəqdə dəyişən sahə toqquşmadır.
@@ -214,7 +218,7 @@ def lesson_action(request, offering_id, lesson_id):
         # Bura yalnız pəncərə AÇIQ olanda çatılır → `allow_locked` lazım deyil.
         count = lesson.marks.count()
         try:
-            deleted = gradebook.delete_lesson(lesson=lesson, by_user=request.user, allow_locked=False)
+            deleted = gradebook.delete_lesson(lesson=lesson, by_user=request.user, allow_locked=False, request=request)
         except AuditWriteFailed:
             messages.error(request, audit_failure_message())
             return _back(offering)
@@ -352,6 +356,7 @@ def lesson_action(request, offering_id, lesson_id):
                     # Pəncərə açıqdır (yuxarıda yoxlanıb) — kilid keçidi lazım deyil; data bərpası öz yolu ilə.
                     allow_locked=False,
                     by_user=request.user,
+                    request=request,
                     audit=not full_bypass,
                     full_edit=full_bypass,
                     day_rule=True,  # sahib 2026-12-19: tarix bazar / bayram gününə köçürülmür
@@ -389,12 +394,17 @@ def kollokvium_save(request, offering_id):
 
     Açıq pəncərədə 2 saat kilidi bypass olunur; Midterm rejimində tək sütun (tavan — ``max_score``). 2026-12-09: köhnə
     vərəq / qaralama daha yeni balı silmir və üzərinə yazmır — «gördüyüm dəyər» ``korig__`` (``kollokvium_version``)."""
-    from apps.registrar import interim_assessment, journal_autosave, journal_sheet, journal_unwritten
+    from apps.registrar import interim_assessment, journal_sheet, journal_unwritten
     from apps.registrar import kollokvium_version as kv
     from apps.registrar import kollokvium_windows as kw
     from apps.registrar import language_business_grading
 
-    offering = _offering_or_404(request, offering_id)
+    offering = scoped_offering_or_404(request, offering_id)
+    if not (_can_edit_journal(request.user, offering) and offering_accepts_writes(offering)):
+        # Vərəq açıq ikən jurnal başqasına keçib / ləğv olunub: yazı yenə 404-dür, bal siyahıda qalır (2026-12-26).
+        if (denied := journal_unwritten.removed_midterm_gate(request, offering)) is not None:
+            return denied
+        raise Http404
     # Sahib 2026-12-25: jurnal başqa yerdə yazılıb — köhnə səhifə yazmır; xanalar «Yazılmamış qeydlər»də və brauzer
     # seyfində qalır. Başqa hesabın / vaxtı keçmiş göndəriş növbəni götürmür (``denial`` əvvəl).
     moved = None
@@ -459,7 +469,7 @@ def kollokvium_save(request, offering_id):
     skipped = []
     # «gördüyüm dəyər» yoxlaması + yazı, bir kilid altında
     since = timezone.now()
-    result = kv.save(offering, entries, by_user=request.user, skipped=skipped)
+    result = kv.save(offering, entries, by_user=request.user, skipped=skipped, request=request)
     own = [entry for entry in entries if entry in teacher]
     if own:
         language_business_grading.backdate(offering, components[0], own, since=since)
@@ -488,6 +498,8 @@ def selfwork_action(request, offering_id):
     from apps.registrar import selfwork_marks, selfwork_structure, selfwork_version
     from core.academic_rules import selfwork_active_for_offering
 
+    if (denied := journal_autosave.wrong_user(request)) is not None:
+        return denied
     offering = _offering_or_404(request, offering_id)
     # Sahib 2026-10-10: sərbəst iş ləğv olunan dövrdə (RİM tənzimləməsi) bu səth YOXDUR — gizli tabdan yan
     # keçən birbaşa POST da 404 alır (struktur, mövzu, bal yazılmır; mövcud data toxunulmur).
@@ -546,7 +558,7 @@ def selfwork_action(request, offering_id):
                     "Mövzu silinmədi — ona «Fənn qovluğu»ndan bal yazılıb (dəyişiklik yalnız sənədli düzəlişlə).",
                 ),
             )
-        elif journal_extras.delete_selfwork_topic(topic=topic, by_user=request.user):
+        elif journal_extras.delete_selfwork_topic(topic=topic, by_user=request.user, request=request):
             messages.success(request, _("Mövzu (və üzrə balları) silindi."))
         else:
             messages.error(request, _("Mövzu silinmədi — jurnal bağlıdır."))
@@ -556,7 +568,7 @@ def selfwork_action(request, offering_id):
     cell_save_report.notify(
         request,
         offering,
-        selfwork_version.save(offering, request.POST, by_user=request.user),
+        selfwork_version.save(offering, request.POST, by_user=request.user, request=request),
         lambda _n: _("Sərbəst iş işarələri yadda saxlanıldı."),
     )
     return _back(offering, "serbest")

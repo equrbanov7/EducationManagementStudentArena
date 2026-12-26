@@ -41,10 +41,24 @@
         return body.keys().next().done === true;
     }
 
+    /* Brauzerdə başqa hesaba daxil olunub (core/session_keepalive.js): sorğu onun adı ilə getməsin. Server cavabının
+       forması ilə eynidir (`user_changed`, apps/registrar/journal_autosave.py) — jurnal yazını saxlayır. */
+    function userChanged() {
+        return !!(window.EMSSession && typeof window.EMSSession.userChanged === "function" && window.EMSSession.userChanged());
+    }
+
+    function userChangedError(url) {
+        var error = new Error("HTTP 409 — " + url);
+        error.status = 409;
+        error.payload = { ok: false, code: "user_changed", message: window.EMSSession.changedMessage() };
+        return error;
+    }
+
     function retryWithFreshToken(url, options) {
         var session = window.EMSSession;
         if (!session || typeof session.refreshToken !== "function") return null;
         return session.refreshToken().then(function (token) {
+            if (userChanged()) throw userChangedError(url);
             token = token || EMSCore.getCsrfToken() || "";
             var body = options.body;
             // Gövdədəki `csrfmiddlewaretoken` başlıqdan ÜSTÜNDÜR (Django əvvəl POST sahəsinə baxır) — onu da yenilə.
@@ -111,6 +125,12 @@
             return Promise.reject(offline);
         }
         var method = (options.method || "GET").toUpperCase();
+        if (UNSAFE_METHOD.test(method) && userChanged()) {
+            return window.EMSSession.recheck().then(function () {
+                if (userChanged()) throw userChangedError(url);
+                return EMSCore.fetchJSON(url, options);
+            });
+        }
         var headers = Object.assign(
             { "X-Requested-With": "XMLHttpRequest", Accept: "application/json" },
             options.headers || {}

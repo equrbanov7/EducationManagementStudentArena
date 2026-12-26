@@ -115,9 +115,11 @@ def parse_points(raw):
         return None
     try:
         value = Decimal(str(raw).replace(",", ".").strip())
+        # «1e30» kimi nəhəng rəqəmi ``quantize`` də rədd edir — server xətası yox, etibarsız bal (QA 2026-12-26).
+        exact = value.is_finite() and value == value.quantize(POINTS_STEP)
     except (InvalidOperation, TypeError, ValueError) as exc:
         raise ValueError("points") from exc
-    if not value.is_finite() or value != value.quantize(POINTS_STEP):
+    if not exact:
         raise ValueError("points")
     return normalize(value)
 

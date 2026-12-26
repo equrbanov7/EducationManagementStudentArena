@@ -177,6 +177,19 @@ def apply_correction(
         correction.old_status = "" if was_empty else mark.status
         correction.new_status = new_status
         mark.status = new_status
+        if new_status in (AttendanceStatus.ABSENT, AttendanceStatus.EXCUSED) and mark.score is not None:
+            # QA 2026-12-26: q/b və üq xanasında bal olmur (``save_marks`` ilə eyni) — əvvəl gizli bal giriş balına
+            # düşürdü. Köhnə bal düzəliş qeydində qalır, geri alma onu qaytarır (``correction_reversals``).
+            if mark.score != int(mark.score):
+                raise ValidationError(
+                    pgettext(
+                        "registrar.correction",
+                        "Bu xanada kəsr bal var (%(score)s). Əvvəlcə balı tam ədədə düzəldin, sonra davamiyyəti dəyişin.",
+                    )
+                    % {"score": grade_audit.score_repr(mark.score)}
+                )
+            correction.old_score = int(mark.score)
+            mark.score = None
     else:  # SCORE
         if not lesson_allows_score(lesson):
             raise ValidationError(
@@ -220,10 +233,17 @@ def apply_correction(
             request=request,
         )
 
+    # Müəllimin yazıla bilməyən eyni qeydi varsa, «Yazılmamış qeydlər»də açıq qalmır (QA 2026-12-26).
+    from . import journal_cell_locks, journal_unwritten
+
+    journal_unwritten.resolve_written(
+        lesson.offering, "mark", {(lesson.pk, enrollment.pk): journal_cell_locks.mark_value(mark)}, by_user=by_user
+    )
+
     recompute_absence_hours(enrollment=enrollment)
 
     old_repr = (
-        _ATT_LABELS.get(correction.old_status, correction.old_status)
+        _status_with_score(_ATT_LABELS.get(correction.old_status, correction.old_status), correction.old_score)
         if field == CorrectionField.ATTENDANCE
         else str(correction.old_score if correction.old_score is not None else "—")
     )
@@ -485,6 +505,7 @@ def apply_lesson_deletion(*, lesson, reason, note, document, by_user, request=No
         kind="lesson-deletion",
         changes=changes,
         fail_closed=True,
+        request=request,
     )
     log_action(
         action=AuditAction.DELETE,
@@ -496,7 +517,7 @@ def apply_lesson_deletion(*, lesson, reason, note, document, by_user, request=No
         changes=[{"field": c["item"], "old": c["old"], "new": c["new"]} for c in changes],
     )
     # Dərsi sil — SET_NULL sayəsində yuxarıdakı correction (PDF ilə) qalır.
-    delete_lesson(lesson=lesson, by_user=by_user, allow_locked=True)
+    delete_lesson(lesson=lesson, by_user=by_user, allow_locked=True, request=request)
     return correction
 
 
@@ -508,6 +529,11 @@ from .correction_reversals import (  # noqa: E402,F401 — public compatibility 
 # ── Oxu köməkçiləri (grid/tələbə annotasiyası) ───────────────────────────────
 
 
+def _status_with_score(label, score) -> str:
+    """Davamiyyət düzəlişi balı da silibsə, köhnə dəyər «i/e · 10» kimi görünür."""
+    return label if score is None else f"{label} · {score}"
+
+
 def _entry(c: JournalCorrection, *, include_document: bool) -> dict:
     data = {
         "id": str(c.id),
@@ -517,7 +543,7 @@ def _entry(c: JournalCorrection, *, include_document: bool) -> dict:
         and AttendanceStatus.EXCUSED in (c.old_status, c.new_status),
         "field_display": c.get_field_display(),
         "old": (
-            _att_display(c.old_status)
+            _status_with_score(_att_display(c.old_status), c.old_score)
             if c.field == CorrectionField.ATTENDANCE
             else (c.old_score if c.old_score is not None else "—")
         ),

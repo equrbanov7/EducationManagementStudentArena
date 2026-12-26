@@ -33,6 +33,22 @@ from core import audit as audit_service
 from core.constants import AuditAction, OrgUnitType
 
 
+def _recount_absences(sources) -> None:
+    """Köhnə jurnaldakı q/b yeni sətrin sayğacına dərhal düşür (2026-12-26): əvvəl növbəti yazıya qədər 0 qalırdı.
+
+    Hər köçən sətirin əvəzləmə zənciri boyu varisləri (bölmədə ana jurnalın sətri də) hesablanır; köhnə sətirlərin
+    öz sayğacına toxunulmur (köhnə sistemdən gələn sayğacın arxasında xana olmaya bilər)."""
+    from apps.registrar.gradebook_marks import recompute_absence_hours_many
+
+    old = {row.pk for row in sources}
+    found, ids = {}, old
+    while ids:
+        rows = list(Enrollment.objects.filter(pk__in=ids))
+        found.update((row.pk, row) for row in rows)
+        ids = {row.superseded_by_id for row in rows if row.superseded_by_id} - set(found)
+    recompute_absence_hours_many([row for pk, row in found.items() if pk not in old])
+
+
 def _validate_scope(record, new_group, period):
     """Reject cross-tenant references before any academic row is changed."""
     organization_id = record.organization_id
@@ -329,6 +345,7 @@ def transfer_student_group(
         redirects=redirects,
         carried=carried,
     )
+    _recount_absences([*old_enrollments, *carried])
     # QA 2026-12-19 (``sync_journals`` — istifadəçi yolları: qrup reyestri, hərəkət əmri, çekmecə): köhnə qrupun
     # SONRAKI semestr jurnallarındakı boş sətirlər də köçür və tələbə yeni qrupun mövcud jurnallarına qoşulur (bax
     # ``transfer_future``). Dəqiq vəziyyət yoxlayan birdəfəlik təmir əmrləri bunu açmır (yeni sətir gözləmirlər).

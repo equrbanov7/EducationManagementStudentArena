@@ -19,6 +19,7 @@ from django.utils.translation import pgettext
 from apps.registrar import (
     grade_audit,
     journal_edit_windows,
+    journal_write_race,
     lesson_day_rules,
     lesson_hours_cap,
     lesson_update_audit,
@@ -357,6 +358,7 @@ def update_lesson(
     allow_past=False,
     allow_locked=False,
     by_user=None,
+    request=None,
     audit=True,
     full_edit=False,
     lab_group=UNSET,
@@ -375,11 +377,11 @@ def update_lesson(
     izinə yazılır (``by_user``; öz auditini yazan sənədli düzəliş yolları ``audit=False``
     ötürür). Əvvəl ``hours=0`` qayıb saatını silir, dublikat slot
     yaranır və heç bir iz qalmırdı."""
-    if not full_edit and (journal_is_locked(lesson.offering) or (not can_edit_lesson(lesson) and not allow_locked)):
-        return False  # ``full_edit`` — «Data bərpası»: bağlı jurnal + pəncərə keçilir, tarix semestr aralığında
     offering = lesson.offering
-    # «yoxla → yaz» yarışı: create_lesson ilə eyni kilid (açılış sətri) — dublikat yoxlaması seriyalaşır.
+    # «yoxla → yaz» yarışı: create_lesson ilə eyni kilid (açılış sətri) — dublikat və bağlılıq yoxlaması seriyalaşır.
     CourseOffering.objects.select_for_update().filter(pk=offering.pk).values_list("pk", flat=True).first()
+    if not full_edit and (journal_is_locked(offering) or (not can_edit_lesson(lesson) and not allow_locked)):
+        return False  # ``full_edit`` — «Data bərpası»: bağlı jurnal + pəncərə keçilir, tarix semestr aralığında
     before = lesson_update_audit.snapshot(lesson)
     slot_before = lesson_update_audit.slot_key(lesson)
     fields = []
@@ -495,7 +497,7 @@ def update_lesson(
             marks = LessonMark.objects.filter(lesson=lesson).select_related("enrollment")
             recompute_absence_hours_many([mark.enrollment for mark in marks])
         if audit:
-            lesson_update_audit.log(offering, lesson, before, by_user)
+            lesson_update_audit.log(offering, lesson, before, by_user, request)
         if lesson.off_schedule_reason:
             # 2026-11-03: «cədvəldən kənar» işarəsi yaradılanda qoyulur — dərs indi cədvələ uyğundursa təmizlənir.
             from .off_schedule_flags import reevaluate_lesson
@@ -559,15 +561,15 @@ def _validate_seminar_group(offering, *, kind, seminar_group, lesson=None) -> No
 
 
 @transaction.atomic
-def delete_lesson(*, lesson, by_user=None, allow_locked=False, full_edit=False) -> bool:
+def delete_lesson(*, lesson, by_user=None, allow_locked=False, full_edit=False, request=None) -> bool:
     """Səhv açılmış dərsi sil (``lesson_edit_window`` içində; ``allow_locked`` İKT/superuser üçün keçir).
-    İşarələr kaskadla silinir; əməliyyat audit tarixçəsinə düşür."""
-    if not full_edit and (journal_is_locked(lesson.offering) or (not can_edit_lesson(lesson) and not allow_locked)):
+    İşarələr kaskadla silinir; əməliyyat audit tarixçəsinə düşür. Qeydlər açılış kilidindən SONRA oxunur."""
+    held = journal_write_race.hold_lesson(lesson) and (full_edit or not journal_is_locked(lesson.offering))
+    if not held or not (full_edit or allow_locked or can_edit_lesson(lesson)):
         return False  # ``full_edit`` — «Data bərpası» (səbəb + xanaların köhnə dəyəri: journal_full_edit.delete_lesson)
-    offering = lesson.offering
-    label = f"{lesson.date} · {lesson.get_kind_display()}"
+    offering, label = lesson.offering, f"{lesson.date} · {lesson.get_kind_display()}"
     marks = list(LessonMark.objects.filter(lesson=lesson).select_related("enrollment__student"))
-    changes = [{"student": "—", "item": label, "old": "dərs sütunu", "new": "silindi"}]
+    changes = [{"student": "—", "item": label, "old": "dərs sütunu", "new": "silindi", "lesson_id": str(lesson.pk)}]
     if not full_edit:  # 2026-12-24: hər xananın köhnə dəyəri tarixçədə qalır (tam bərpa rejimi özü yazır)
         changes += [
             {
@@ -581,12 +583,8 @@ def delete_lesson(*, lesson, by_user=None, allow_locked=False, full_edit=False) 
     passive_autofill.delete_lesson_row(lesson)  # sahib 2026-12-05: + rəsmi saata qədər passiv balans (commit-dən sonra)
     for mark in marks:
         recompute_absence_hours(enrollment=mark.enrollment)
-    grade_audit.log_grade_changes(
-        offering=offering,
-        by_user=by_user,
-        kind="mark",
-        changes=changes,
-        fail_closed=bool(marks),  # tarixçə yazılmırsa qeydli dərs silinmir
+    grade_audit.log_grade_changes(  # ``fail_closed`` — tarixçə yazılmırsa qeydli dərs silinmir
+        offering=offering, by_user=by_user, kind="mark", changes=changes, fail_closed=bool(marks), request=request
     )
     return True
 

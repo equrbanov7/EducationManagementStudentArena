@@ -17,7 +17,10 @@ Sətir (``row["orig"]``) üçün:
   təkrarı — idempotent); əks halda sətir RƏDD olunur: «balı başqası dəyişib — səhifəni yeniləyin». Qalan sətirlər
   yazılır.
 
-``orig`` göndərilməyibsə (fayl idxalı, köhnə klient) qoruyucu tətbiq olunmur — davranış əvvəlki kimidir.
+Sual bölgüsü (QA 2026-12-26): ``orig__q__<id>`` — səhifə açılandakı «S1,S2…». Cəm eyni qalsa da bölgü başqa yerdə
+dəyişibsə köhnə səhifənin bölgüsü yazılmır (:func:`_decide_split`).
+
+``orig`` göndərilməyibsə (köhnə klient) qoruyucu tətbiq olunmur — davranış əvvəlki kimidir.
 """
 
 from __future__ import annotations
@@ -153,7 +156,51 @@ def _has_questions(row) -> bool:
     return bool(values) and any(str(value or "").strip() for value in values)
 
 
-def filter_rows(rows, *, current, sheet=None, cap=None) -> tuple:
+def _split(values) -> list:
+    """Müqayisə üçün bölgü: boş xana 0-dır (yazıcı ilə eyni), sondakı sıfırlar sayılmır; rəqəm deyilsə olduğu kimi."""
+    cleaned = [str(value if value is not None else "").strip() or "0" for value in values or ()]
+    cleaned = [str(int(value)) if value.isdecimal() else value for value in cleaned]
+    while cleaned and cleaned[-1] == "0":
+        cleaned.pop()
+    return cleaned
+
+
+def current_splits(assessment, enrollment_ids) -> dict:
+    """``{str(enrollment_id): [S1, …]}`` — imtahan sətrinin sonuncu bölgüsü (siyahıdakı ilə eyni qayda, BİR sorğu)."""
+    from .models import ExamScoreEntry, ExamScoreEntryKind
+
+    ids = [value for value in (_uuid(raw) for raw in enrollment_ids) if value is not None]
+    if not ids:
+        return {}
+    rows = (
+        ExamScoreEntry.objects.filter(enrollment_id__in=ids, assessment=assessment)
+        .exclude(kind__in=(ExamScoreEntryKind.APPEAL, ExamScoreEntryKind.CONCESSION))
+        .order_by("enrollment_id", "-created_at")
+        .distinct("enrollment_id")
+        .values_list("enrollment_id", "question_scores")
+    )
+    return {str(enrollment_id): scores or [] for enrollment_id, scores in rows}
+
+
+def guards_split(row) -> bool:
+    return bool(row.get("orig_questions")) and _has_questions(row)
+
+
+def _decide_split(row, current) -> str:
+    """Bölgüsü olan sətrin qərarı: toxunulmayıb / artıq yazılıb → ``skip``; başqa yerdə dəyişib → rədd."""
+    seen, submitted, now = (
+        _split(row["orig_questions"].split(",")),
+        _split(row["question_scores"]),
+        _split(current),
+    )
+    if now == seen:
+        return "write"
+    if submitted in (seen, now):
+        return "skip"
+    raise ValidationError(stale_message())
+
+
+def filter_rows(rows, *, current, sheet=None, cap=None, splits=None) -> tuple:
     """``(yazılacaq sətirlər, rədd olunan {enrollment_id: mesaj})`` — ``current`` = :func:`current_exam_scores`
     (imtahan xanaları) və ya ``latest_appeals`` (apellyasiya xanaları)."""
     kept, rejected = [], {}
@@ -165,6 +212,8 @@ def filter_rows(rows, *, current, sheet=None, cap=None) -> tuple:
             verdict = decide(
                 orig=row.get("orig"), submitted=submitted, current=current.get(key), has_questions=has_questions
             )
+            if verdict == "write" and splits is not None and guards_split(row):
+                verdict = _decide_split(row, splits.get(key))
         except ValidationError as exc:
             rejected[key] = " ".join(exc.messages)
             continue
@@ -176,8 +225,10 @@ def filter_rows(rows, *, current, sheet=None, cap=None) -> tuple:
 __all__ = [
     "PREFIX",
     "current_exam_scores",
+    "current_splits",
     "decide",
     "filter_rows",
+    "guards_split",
     "orig_from_post",
     "recheck_locked",
     "same",

@@ -35,6 +35,7 @@ DƏRS SONU: ``Lesson.date`` + ``Lesson.end_time`` (təşkilatın saat qurşağı
 from __future__ import annotations
 
 import datetime as _dt
+from decimal import Decimal
 
 from django.utils import timezone, translation
 from django.utils.translation import npgettext, pgettext
@@ -304,7 +305,7 @@ def mark_value(mark) -> str:
         return ""
     score = ""
     if mark.score is not None:
-        q = mark.score.quantize(type(mark.score)("0.01"))
+        q = Decimal(mark.score).quantize(Decimal("0.01"))  # rəsmi düzəlişdə bal hələ ``int``-dir
         score = str(int(q)) if q == q.to_integral_value() else f"{q:.2f}"
     return f"{mark.status}|{score}"
 

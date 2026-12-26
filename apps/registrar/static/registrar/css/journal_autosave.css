@@ -24,6 +24,13 @@
 .jd2-autosave-retry:hover { background: var(--ems-neutral-100); }
 .jd2-autosave-retry:focus-visible { outline: 2px solid var(--ems-primary-300); outline-offset: 2px; }
 .jd2-autosave-retry[hidden] { display: none; }
+/* «Səbəbə bax» — yalnız dar ekranda (aşağıda). */
+.jd2-savewhy-toggle {
+    display: none; align-items: center; min-height: 36px; padding: 0 12px;
+    border: 1px solid var(--ems-danger-600, #dc2626); border-radius: var(--ems-r-pill);
+    background: var(--ems-neutral-0); color: var(--ems-danger-700, #b91c1c); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.jd2-savewhy-toggle:focus-visible { outline: 2px solid var(--ems-primary-300); outline-offset: 2px; }
 @media (max-width: 640px) {
     .jd2-savebar { justify-content: space-between; }
 }
@@ -41,6 +48,8 @@
 }
 /* `overflow: hidden` sürüşmə qabı yaradır və zolaq cədvəlin sonunda qalırdı (müəllim qırmızını görmürdü); `clip` — yox. */
 .jd2-window:has([data-jd-save-summary]), .jd2-gridcol:has([data-jd-save-summary]) { overflow: clip; }
+/* `clip` sürüşmə qabı deyil: sütun cədvəlin eninə açılmasın, cədvəl öz qutusunda (`.jd2-grid-wrap`) sürüşsün. */
+.jd2-gridcol { min-width: 0; }
 .jd2-savebar:has([data-jd-save-summary]) [data-jd-autosave-status] { flex: 0 1 auto; min-width: 0; max-width: 44ch; }
 /* Kömək düyməsi (sağ-aşağı) «Yadda saxla»nın üstünə düşməsin. */
 body:has(.ai-bot-btn) .jd2-savebar:has([data-jd-save-summary]) { padding-right: 84px; }
@@ -57,7 +66,11 @@ body:has(.ai-bot-btn) .jd2-savebar:has([data-jd-save-summary]) { padding-right: 
         position: static; order: 3; flex: 1 1 100%; max-width: none; min-height: 0; padding: 0;
         border: 0; border-radius: 0; box-shadow: none; font-size: 0.74rem; line-height: 1.3;
     }
-    .jd2-savebar:has([data-jd-save-summary]) .jd2-autosave[data-jd-autosave-status]:is(:empty, .is-saving, .is-saved) { display: none; }
+    .jd2-savebar:has([data-jd-save-summary]) .jd2-autosave[data-jd-autosave-status]:is(:empty, .is-saving) { display: none; }
+    .jd2-savebar:has([data-jd-save-summary]) .jd2-autosave.is-saved[data-jd-autosave-status] { animation: none; }
+    /* Uzun izah ekranın üçdə birini tuturdu — düymə ilə açılır. */
+    .jd2-savewhy:not(.is-open) { display: none; }
+    .jd2 .jd2-savewhy-toggle:not([hidden]) { display: inline-flex; }
 }
 .jd2-savesum {
     display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 3px 12px;
@@ -79,6 +92,8 @@ body:has(.ai-bot-btn) .jd2-savebar:has([data-jd-save-summary]) { padding-right: 
     font-size: 0.8rem; font-weight: 600; line-height: 1.4; color: var(--ems-danger-700, #b91c1c);
 }
 .jd2-savewhy[hidden] { display: none; }
+/* Nəticəni jurnalın öz bildirişi deyir — ümumi yaşıl «davam edin» zolağı onunla ziddiyyət yaratmasın. */
+body:has(form[data-jd-autosave]):has([data-jd-offline]) .ems-net.is-back { display: none; }
 
 .jd-cell--pending { box-shadow: inset 0 0 0 2px var(--ems-primary-300); }
 .jd-cell--written { box-shadow: inset 0 0 0 2px var(--ems-success-600); }

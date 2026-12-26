@@ -46,6 +46,7 @@ from core.runtime_settings_appeals import score_change_document_required
 from . import exam_score_entry as service
 from . import exam_score_import_reader as reader
 from . import exam_score_questions as questions
+from .exam_score_import_guard import SEEN_FIELD, apply_change_rules, refuse_changed, seen_token
 from .exam_score_import_reader import (  # noqa: F401 — re-eksport (çağıranlar `importer.read_rows` / sabitlər)
     ALLOWED_SUFFIXES,
     AZ_TRANSLIT,
@@ -362,6 +363,9 @@ def build_plan(*, roster, rows, question_count=None, question_max=None, exam_kin
             "current": None,
             "score": None,
             "question_scores": None,
+            "current_questions": [],
+            "seen": "",  # ön baxışda görünən hal — tətbiqdə tutuşdurulur (``exam_score_import_guard``)
+            "kind": "",
             "status": STATUS_ERROR,
             "message": "",
             "warning": "",
@@ -378,7 +382,9 @@ def build_plan(*, roster, rows, question_count=None, question_max=None, exam_kin
             username=student.username,
             current=_score_text(roster_row.get("exam_score")) or None,
             warning=warning,
+            current_questions=[int(value) for value in roster_row.get("question_scores") or ()],
         )
+        item["seen"] = seen_token(item["current"], item["current_questions"])
         if item["enrollment_id"] in seen:
             item["message"] = _ERROR_MESSAGES["duplicate"]()
             continue
@@ -446,6 +452,10 @@ def rows_for_service(plan, *, reason="", note="") -> list:
             "enrollment_id": item["enrollment_id"],
             "score": item["score"],
             "question_scores": item.get("question_scores"),
+            "kind": item.get("kind") or "",
+            # Plan qurulandan yazıya qədər dəyişən bal əvəz olunmur (``exam_score_stale``).
+            "orig": item.get("current") or "",
+            "orig_questions": ",".join(str(value) for value in item.get("current_questions") or ()),
             "reason": reason,
             "note": note,
         }
@@ -497,6 +507,7 @@ def enrollment_ids_for(plan) -> set:
 
 
 __all__ = [
+    "SEEN_FIELD",
     "ALLOWED_SUFFIXES",
     "MAX_ROWS",
     "MAX_UPLOAD_BYTES",
@@ -510,7 +521,9 @@ __all__ = [
     "build_plan",
     "build_template",
     "exam_kind_label",
+    "apply_change_rules",
     "needs_justification",
+    "refuse_changed",
     "question_count_in",
     "read_rows",
     "rows_for_service",

@@ -230,7 +230,7 @@ def _create(request, offering, bypass, full_reason, *, allow_past, **fields):
             offering=offering, lesson=lesson, by_user=request.user, reason=full_reason, request=request
         )
     elif allow_past:  # geriyə-dönük sütun audit izinə düşür (2026-08 auditi)
-        grade_audit.log_backdated_lesson(offering=offering, lesson=lesson, by_user=request.user)
+        grade_audit.log_backdated_lesson(offering=offering, lesson=lesson, by_user=request.user, request=request)
     return lesson
 
 
@@ -381,6 +381,12 @@ def handle_save_marks(request, offering):
         return redirect(reverse("registrar:journal_detail", args=[offering.pk]))
     written, rejected = result["written"], result["rejected"]
     if cleared:
+        if journal_full_edit.rim_override(request.user, offering):  # RİM-in özünə «RİM-ə müraciət edin» deyilmir
+            text = pgettext(
+                "registrar.journal_autosave",
+                "Yazılmış qeydi «—» ilə silmək olmaz — xananı q/b, i/e və ya bala dəyişin.",
+            )
+            cleared = [{**cell, "message": text} for cell in cleared]
         result["locked_cells"] = [*result.get("locked_cells", []), *cleared]
         result["locked"] = result.get("locked", 0) + len(cleared)
         result["locked_reason"] = result.get("locked_reason") or cleared[0]["message"]

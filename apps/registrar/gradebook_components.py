@@ -305,6 +305,9 @@ def save_component_scores(
     fail_closed_audit=False,
     report=False,
     skipped=None,
+    request=None,
+    strict_range=False,
+    removed=None,
 ):
     """Persist per-(component, enrollment) scores. ``entries`` = list of
     ``{"component_id", "enrollment_id", "score"}``. Lock-aware + tenant-safe.
@@ -324,6 +327,9 @@ def save_component_scores(
 
     ``skipped`` (siyahı, 2026-12-23) — qayda ilə YAZILMAYAN dəyişikliklər bura əlavə olunur
     (``{"enrollment_id", "reason"}``, bax ``component_score_rows.skip``) ki, çağıran «uğurlu» deməsin.
+
+    ``strict_range`` (müəllim formaları, QA 2026-12-26) — həddən kənar bal kəsilmir, ``rejected`` sayılır.
+    ``removed`` (siyahı) — silinən balların qeydiyyatları.
     """
     from contextlib import nullcontext
 
@@ -460,6 +466,8 @@ def save_component_scores(
                         fresh.discard(target)
                     else:
                         to_delete.add(existing.pk)
+                        if removed is not None:
+                            removed.append(str(enrollment.id))
                         to_update.pop(target, None)
                     state[target] = None
                     audit_changes.append(_component_change(component, enrollment, old_score, None))
@@ -480,7 +488,7 @@ def save_component_scores(
                     )
             else:
                 score = _parse_finite(raw)
-                if score is None:
+                if score is None or (strict_range and not 0 <= score <= Decimal(component.max_score)):
                     rejected += 1
                     continue
                 score = max(Decimal("0"), min(score, Decimal(component.max_score)))
@@ -524,6 +532,7 @@ def save_component_scores(
         kind="component",
         changes=audit_changes,
         fail_closed=fail_closed_audit,
+        request=request,
     )
 
     if notify_events:

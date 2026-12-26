@@ -25,7 +25,7 @@ from core.audit import log_action
 
 from . import exam_score_assessment as rules_module
 from . import exam_score_period_lock as period_lock
-from . import exempt_final, grade_audit
+from . import exam_score_stale, exempt_final, grade_audit
 from .corrections import correction_author_name
 from .exam_score_entry import _clean_score, entry_log
 from .models import Enrollment, ExamScoreEntry, ExamScoreEntryKind
@@ -54,6 +54,7 @@ def collect_rows(post, files) -> list:
                 "enrollment_id": enrollment_id,
                 "score": raw,
                 "evidence": files.get(f"{DOC_PREFIX}{enrollment_id}") if files is not None else None,
+                "orig": exam_score_stale.orig_from_post(post, key),  # köhnə səhifə qoruyucusu (QA 2026-12-26)
             }
         )
     return rows
@@ -89,6 +90,8 @@ def _write_one(*, offering, row, by_user, request, rules, policy, can_unlock, el
     old_score = latest.new_score if latest is not None else None
     if old_score is not None and old_score == score:
         return None
+    if exam_score_stale.decide(orig=row.get("orig"), submitted=row.get("score"), current=old_score) == "skip":
+        return None  # toxunulmayıb — başqasının sonradan yazdığı bal köhnə səhifə ilə geri qaytarılmır
     kind = _decide_kind(
         old_score=old_score, enrollment_id=enrollment.pk, rules=rules, policy=policy, can_unlock=can_unlock
     )

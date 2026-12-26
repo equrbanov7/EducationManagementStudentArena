@@ -37,6 +37,13 @@ _ZEBRA_FILL = "F1F5F9"  # növbələnən sətir
 _SUBTLE = "64748B"
 
 
+def _absences(row):
+    """«Qayıb (q/b)» — jurnal ekranındakı ədəd: qayıb saatı ÷ 2 (1 saatlıq dərs → 0,5; QA 2026-12-26)."""
+    count = (row.get("eligibility") or {}).get("absence_count")
+    count = float(row.get("absence_count", 0) if count is None else count)
+    return int(count) if count == int(count) else count
+
+
 def build_journal_workbook(*, offering, journal, finals, lesson_timing: bool = False) -> bytes:
     """Offering jurnalı → xlsx bytes. ``journal``/`finals`` — mövcud servis
     strukturları (gradebook.get_offering_journal / finals.get_offering_results).
@@ -140,11 +147,13 @@ def build_journal_workbook(*, offering, journal, finals, lesson_timing: bool = F
                 values.append("—")
             elif mark.status == "absent":
                 values.append("q/b")
+            elif mark.status == "excused":
+                values.append("üq")  # ekrandakı kimi (QA 2026-12-26: əvvəl «i/e» çıxırdı)
             elif mark.score is not None:
                 values.append(float(mark.score))
             else:
                 values.append("i/e")
-        values.append(int(row.get("absence_count", 0)))
+        values.append(_absences(row))
         values.append(float(row["entry_score"]))
         sheet_append(ws, values)
         excel_row = ws.max_row
@@ -164,7 +173,7 @@ def build_journal_workbook(*, offering, journal, finals, lesson_timing: bool = F
             if mark.status == "absent":
                 c.fill = absent_fill
                 c.font = absent_font
-            elif mark.score is None:
+            elif mark.score is None and mark.status != "excused":
                 c.fill = present_fill
                 c.font = present_font
         if row["barred"]:
@@ -182,7 +191,11 @@ def build_journal_workbook(*, offering, journal, finals, lesson_timing: bool = F
     legend = ws.cell(
         row=ws.max_row + 1,
         column=1,
-        value=_("Əfsanə:  i/e — iştirak edib   ·   q/b — qayıb   ·   Qayıb sütunu q/b sayını göstərir"),
+        value=pgettext(
+            "registrar.journal_export",
+            "Əfsanə:  i/e — iştirak edib   ·   q/b — qayıb   ·   üq — üzrlü qayıb   ·   "
+            "Qayıb sütunu q/b sayını göstərir",
+        ),
     )
     legend.font = Font(color=_SUBTLE, italic=True, size=10)
     ws.merge_cells(start_row=ws.max_row, start_column=1, end_row=ws.max_row, end_column=total_cols)

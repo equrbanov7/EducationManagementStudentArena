@@ -156,9 +156,13 @@ def _report(request, *, refused_scores, errors):
 
 
 def warn_rejected_scores(request, rejected) -> None:
-    """J-03: rəqəm olmayan / sonsuz bal xanaları yazılmadı — istifadəçiyə xəbər ver."""
+    """J-03: rəqəm olmayan / sonsuz / həddən kənar (QA 2026-12-26) bal xanaları yazılmadı — istifadəçiyə xəbər ver."""
     if rejected:
         messages.warning(
             request,
-            pgettext(_CTX, "%(n)s xana yazılmadı — bal rəqəm olmalıdır; mövcud bal dəyişdirilmədi.") % {"n": rejected},
+            pgettext(
+                _CTX,
+                "%(n)s xana yazılmadı — bal icazə verilən hədd daxilində rəqəm olmalıdır; mövcud bal dəyişdirilmədi.",
+            )
+            % {"n": rejected},
         )

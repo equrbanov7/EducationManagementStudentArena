@@ -59,7 +59,8 @@ def message(*, joint: bool = False) -> str:
     return pgettext(
         _CTX,
         "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — "
-        "yeniləyin; yazdığınız qeydlər itmir, səhifə yenilənəndə özü göndəriləcək.",
+        "yeniləyin. Yazdığınız qeydlər itmir: səhifə yenilənəndə göndərilir. Eyni xana orada da dəyişdirilibsə, oradakı "
+        "qeyd qala bilər — yazılmayan qeydiniz jurnalda qırmızı xana ilə göstərilir.",
     )
 
 

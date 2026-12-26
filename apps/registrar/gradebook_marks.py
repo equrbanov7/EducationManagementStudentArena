@@ -52,8 +52,9 @@ from apps.registrar import final_results_store, grade_audit, journal_cell_locks
 from apps.registrar import journal_cleared_cells as cleared_cells
 from apps.registrar import journal_edit_windows
 from apps.registrar import journal_mark_version as mark_version
-from apps.registrar import lab_groups, rim_cell_locks, semester_start
+from apps.registrar import journal_write_race, lab_groups, rim_cell_locks, semester_start
 from apps.registrar.journal_late_change import backdate as late_backdate
+from apps.registrar.journal_late_change import block_reason as late_block_reason
 from apps.registrar.journal_late_change import check as late_check
 from apps.registrar.journal_late_change import fresh as late_fresh
 from apps.registrar.journal_late_change import note as late_note
@@ -184,14 +185,13 @@ def save_marks(
             group_id=offering.group_id,
             cached_only=True,
         )
-    journal_locked = gradebook.journal_is_locked(offering)
-    if journal_locked and not full_edit:
-        return {"written": 0, "rejected": 0} if report else 0
-
     # Codex audit §14 (2026-09-13): «oxu → yaz» naxışı. Açılış sətri `FOR UPDATE`
     # ilə kilidlənir — eyni açılışın yazıları tranzaksiya səviyyəsində ardıcıllaşır
     # (kilid sırası: açılış → qeydiyyat → xana; bax `correction_target_locks`).
     type(offering).objects.select_for_update().filter(pk=offering.pk).exists()
+    journal_locked = gradebook.journal_is_locked(offering)  # kiliddən SONRA: növbədə ikən RİM bağlaya bilər
+    if journal_locked and not full_edit:
+        return journal_write_race.closed_answer(entries, report)
 
     cells = _requested_cells(entries)
     lessons, enrollments, existing = _load_targets(offering, cells) if cells else ({}, {}, {})
@@ -300,9 +300,8 @@ def save_marks(
             conflict_cells[f"{lesson.id}__{enrollment.id}"] = journal_cell_locks.mark_value(mark)
             continue
         if entry_rule is not None and mark is None:
-            reason = entry_rule.block_reason(lesson)
-            if reason and not full_edit:
-                # YENİ işarə yalnız dərs günü (+ ``late_entry_days``) və aktivləşdirmə pəncərəsində yazılır.
+            reason = late_block_reason(entry_rule, lesson, moment)
+            if reason and (not full_edit or lesson.date > entry_rule.today):  # gələcək dərs — səbəblə də yox
                 blocked += 1
                 blocked_reason = blocked_reason or reason
                 refused.add(lesson, enrollment, mark, entry, refused.entry_code(entry_rule, lesson), message=reason)
@@ -398,6 +397,7 @@ def save_marks(
             prior_hours[enrollment.id] = enrollment.absence_hours
         written += 1
 
+    journal_write_race.keep_last_choice(cells, existing, corrected_ids | rim_ids)
     if to_create:
         LessonMark.objects.bulk_create(to_create, batch_size=_BULK_BATCH)
         late_backdate(to_create, cells, now=now)

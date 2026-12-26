@@ -27,7 +27,11 @@
  *   uğur sayılırdı, yazılan itirdi). Tam səhifə göndərişi: forma gizli `ems_draft_id` aparır, view yazandan sonra
  *   `core.form_drafts.mark_saved(request)` çağırır, növbəti səhifə nömrəni `data-saved`-də verir. AJAX uğuru:
  *   `ems:draft-clear` hadisəsi (konteynerdən, bubbles). Yeni qaralamalı formanın view-u bunlardan birini ETMƏLİDİR.
- * * 7 gündən köhnə qaralamalar silinir. `ems:offline-blocked` (session_keepalive.js) — dərhal yazılır.
+ * * 7 gün SERVER saatı ilə sayılır (`seen`; mənbə — jurnal seyfi). Saat bilinmirsə heç nə silinmir (sahib 2026-12-26).
+ * * Cədvəl formasında iki vərəq bir açarı paylaşır: hər vərəq yalnız ÖZ xanalarını yazır / silir (`mine`), server təsdiqi
+ *   də xana üzrədir (`marks`). `data-ems-draft-version="<seçim> <prefiks>"` — tək qeydli forma: `<prefiks><seçim>` gizli
+ *   sahəsi qaralamadakından fərqlidirsə qeyd başqa yerdə dəyişib, bərpa olunmur (kurs işi).
+ * * `ems:offline-blocked` (session_keepalive.js) — dərhal yazılır; «İmtina et» (`type="reset"`) qaralamanı da silir.
  * CSP: inline yoxdur. Bir dəfə yüklənir (base.html); sənəd dinləyiciləri bir dəfə, skan EMSReady ilə.
  */
 (function (window, document) {
@@ -37,9 +41,10 @@
 
     var PREFIX = "ems-draft:";
     var ID_FIELD = "ems_draft_id";
+    var BAR = "data-ems-draft-bar";
+    var LOST = "data-ems-draft-lost";
     var TTL_MS = 7 * 24 * 3600 * 1000;
     var SAVE_DELAY_MS = 600;
-    var SKIP_TYPES = /^(file|password|hidden|submit|button|reset|image)$/i;
     var timers = {};
     var restoring = false;
 
@@ -60,110 +65,54 @@
         return null;
     }
 
-    function baseKey(el) {
-        return PREFIX + (i18n("user") || "anon") + ":" + window.location.pathname + ":" + el.getAttribute("data-ems-draft");
-    }
-
     function storageKey(el) {
         var item = el.getAttribute("data-ems-draft-item");
-        return baseKey(el) + (item ? ":" + item : "");
+        var base = PREFIX + (i18n("user") || "anon") + ":" + window.location.pathname + ":" + el.getAttribute("data-ems-draft");
+        return base + (item ? ":" + item : "");
+    }
+
+    /* Server saatı (registrar/js/journal_unsent.js) və ya 0 — kompüterin saatına görə heç nə silinmir. */
+    function serverNow() {
+        var vault = window.EMSJournalUnsent;
+        return vault && typeof vault.known === "function" && vault.known() ? vault.now() : 0;
+    }
+
+    function expired(draft) {
+        var now = serverNow();
+        return !!now && !!draft.seen && now - draft.seen > TTL_MS;
     }
 
     /* Vaxtı bitmiş və serverin «yazıldı» dediyi (`data-saved`) qaralamalar. */
     function purge() {
         try {
-            var now = Date.now();
             var saved = i18n("saved").split(/\s+/).filter(Boolean);
-            var stale = [];
-            for (var i = 0; i < window.localStorage.length; i += 1) {
-                var key = window.localStorage.key(i);
-                if (!key || key.indexOf(PREFIX) !== 0) continue;
+            Object.keys(window.localStorage).forEach(function (key) {
+                if (key.indexOf(PREFIX) !== 0) return;
                 var item = store("get", key);
-                if (!item || !item.at || now - item.at > TTL_MS || (item.sent && saved.indexOf(item.sent) !== -1)) stale.push(key);
-            }
-            stale.forEach(function (key) {
-                var item = store("get", key);
-                if (item && item.at && now - item.at <= TTL_MS) settle(key);
-                else window.localStorage.removeItem(key);
+                if (!item || !item.values || expired(item)) return void store("remove", key);
+                var marks = item.marks || {};
+                if (item.sent && saved.indexOf(item.sent) !== -1) settle(key);
+                else if (Object.keys(marks).length)
+                    drop(key, function (name) {
+                        return saved.indexOf(marks[groupOf(name)]) !== -1;
+                    });
+                item = store("get", key);
+                if (!item || item.seen || !serverNow()) return;
+                item.seen = serverNow(); // yazılanda saat bilinmirdi — müddət indidən sayılır
+                store("set", key, item);
             });
         } catch (err) {
             /* yaddaş bağlıdır */
         }
     }
 
-    // ── Sahələr ───────────────────────────────────────────────────────────────
-    function patterns(el) {
-        var raw = el.getAttribute("data-ems-draft-fields") || "";
-        return raw.split(/[\s,]+/).filter(Boolean);
-    }
-
-    function allowed(ident, list) {
-        if (!list.length) return true;
-        return list.some(function (p) {
-            return p.charAt(p.length - 1) === "*" ? ident.indexOf(p.slice(0, -1)) === 0 : ident === p;
-        });
-    }
-
-    /* [{field, key}] — sahə + qaralamadakı açarı (ad#sıra; checkbox/radio üçün ad=dəyər). */
-    function fields(el) {
-        var list = patterns(el);
-        var seen = {};
-        var out = [];
-        Array.prototype.forEach.call(el.querySelectorAll("input, textarea, select"), function (field) {
-            var ident = field.name || field.id;
-            if (!ident || ident === "csrfmiddlewaretoken" || field.hasAttribute("data-ems-draft-skip")) return;
-            if (field.tagName === "INPUT" && SKIP_TYPES.test(field.type || "")) return;
-            if (!allowed(ident, list)) return;
-            var key;
-            if (field.type === "checkbox" || field.type === "radio") {
-                key = ident + "=" + field.value;
-            } else {
-                seen[ident] = (seen[ident] || 0) + 1;
-                key = ident + "#" + (seen[ident] - 1);
-            }
-            out.push({ field: field, key: key });
-        });
-        return out;
-    }
-
-    function readField(field) {
-        if (field.type === "checkbox" || field.type === "radio") return !!field.checked;
-        if (field.tagName === "SELECT" && field.multiple) {
-            return Array.prototype.filter.call(field.options, function (o) {
-                return o.selected;
-            }).map(function (o) {
-                return o.value;
-            });
-        }
-        return field.value;
-    }
-
-    /* Serverin render etdiyi dəyər (HTML atributları) — istifadəçi bağlanmadan əvvəl yazmağa başlasa da düzgün baza. */
-    function readDefault(field) {
-        if (field.type === "checkbox" || field.type === "radio") return !!field.defaultChecked;
-        if (field.tagName === "SELECT") {
-            var picked = Array.prototype.filter.call(field.options, function (o) {
-                return o.defaultSelected;
-            }).map(function (o) {
-                return o.value;
-            });
-            if (field.multiple) return picked;
-            return picked.length ? picked[picked.length - 1] : field.options.length ? field.options[0].value : "";
-        }
-        return field.defaultValue;
-    }
-
-    function snapshot(el, defaults) {
-        var values = {};
-        fields(el).forEach(function (entry) {
-            if (!entry.field.disabled) values[entry.key] = defaults ? readDefault(entry.field) : readField(entry.field);
-        });
-        return values;
-    }
-
-    function same(a, b) {
-        return JSON.stringify(a) === JSON.stringify(b);
-    }
+    // Sahələrin oxunması: core/form_draft_fields.js (ölçü büdcəsi, 2026-12-26) — bu fayldan ƏVVƏL yüklənir.
+    var Fields = window.EMSFormDraftFields;
+    var fields = Fields.fields;
+    var readField = Fields.readField;
+    var readDefault = Fields.readDefault;
+    var snapshot = Fields.snapshot;
+    var same = Fields.same;
 
     /* Ortaq sahələrin hamısı eynidirsə — fərq yoxdur (sonradan əlavə/silinmiş sahə nəzərə alınmır). */
     function sameValues(a, b) {
@@ -173,14 +122,7 @@
     }
 
     function fire(field, type) {
-        var event;
-        try {
-            event = new window.Event(type, { bubbles: true });
-        } catch (err) {
-            event = document.createEvent("Event");
-            event.initEvent(type, true, false);
-        }
-        field.dispatchEvent(event);
+        field.dispatchEvent(new window.Event(type, { bubbles: true }));
     }
 
     /* Qaytarır: dəyişən sahə sayı. */
@@ -222,13 +164,6 @@
         return changed;
     }
 
-    // ── Zolaq ─────────────────────────────────────────────────────────────────
-    function removeBanner(el) {
-        Array.prototype.forEach.call(el.querySelectorAll("[data-ems-draft-bar]"), function (bar) {
-            bar.parentNode.removeChild(bar);
-        });
-    }
-
     // ── Cədvəl forması (`data-ems-draft-cells`) ───────────────────────────────
     function groupOf(key) {
         var name = key.replace(/#\d+$/, "");
@@ -252,23 +187,58 @@
         return out;
     }
 
-    /* Göndəriş yazılıb və ya ləğv edilib: qaralama silinir, yeri olmayan xanalar (`lost`) isə qalır. */
-    function settle(key) {
+    /* `gone(ad, itənmi)` deyən xanalar silinir; heç nə qalmırsa açar da. */
+    function drop(key, gone) {
         var draft = store("get", key);
+        if (!draft) return;
+        var lost = draft.lost || [];
         var keep = {};
-        ((draft && draft.lost) || []).forEach(function (group) {
-            keep[group] = true;
+        Object.keys(draft.values || {}).forEach(function (name) {
+            if (!gone(name, lost.indexOf(groupOf(name)) !== -1)) keep[groupOf(name)] = true;
         });
-        if (Object.keys(keep).length) store("set", key, keepOnly(draft, keep));
-        else store("remove", key);
+        if (!Object.keys(keep).length) return void store("remove", key);
+        draft.values = pick(draft.values, keep);
+        draft.base = pick(draft.base || {}, keep);
+        draft.notes = only(draft.notes, keep);
+        draft.marks = only(draft.marks, keep);
+        draft.lost = lost.filter(function (group) {
+            return keep[group];
+        });
+        store("set", key, draft);
     }
 
-    function keepOnly(draft, keep) {
-        var notes = {};
-        Object.keys(draft.notes || {}).forEach(function (group) {
-            if (keep[group]) notes[group] = draft.notes[group];
+    function only(map, keep) {
+        var out = {};
+        Object.keys(map || {}).forEach(function (group) {
+            if (keep[group]) out[group] = map[group];
         });
-        return { values: pick(draft.values, keep), base: pick(draft.base || {}, keep), notes: notes, lost: Object.keys(keep), at: draft.at };
+        return out;
+    }
+
+    /* Göndəriş yazılıb: qaralama silinir, yeri olmayan xanalar (`lost`) isə qalır. */
+    function settle(key) {
+        drop(key, function (name, lost) {
+            return !lost;
+        });
+    }
+
+    /* Başqa açıq vərəqin yazdığı xana: bu vərəq onu nə göstərib, nə dəyişib — toxunmur. */
+    function foreign(el, name) {
+        return el.hasAttribute("data-ems-draft-cells") && name.indexOf("__") > 0 && !el.__emsDraft.mine[groupOf(name)];
+    }
+
+    function dropOwn(el) {
+        drop(el.__emsDraft.key, function (name, lost) {
+            return !lost && !foreign(el, name);
+        });
+    }
+
+    /* Tək qeydli formada (`data-ems-draft-version`) seçilmiş qeydin bu səhifədəki versiyası; bilinmirsə null. */
+    function versionOf(el, values) {
+        var rule = (el.getAttribute("data-ems-draft-version") || "").split(" ");
+        var id = values[rule[0] + "#0"];
+        var field = id && el.elements ? el.elements.namedItem(rule[1] + id) : null;
+        return field ? field.value : null;
     }
 
     /* Xananın istifadəçiyə göstərilən adı və yazılan dəyəri — xana sonra səhifədən yox olanda lazımdır. */
@@ -292,9 +262,11 @@
     function lostGroups(el, draft) {
         var open = {};
         var shut = {};
+        var alive = {}; // xananın heç olmasa bir sahəsi açıqdır (q/b-də bal sahəsi müvəqqəti bağlı olur)
         fields(el).forEach(function (entry) {
             var closed = entry.field.disabled || entry.field.readOnly;
             (closed ? shut : open)[entry.key] = readDefault(entry.field);
+            if (!closed) alive[groupOf(entry.key)] = true;
         });
         var now = {};
         Array.prototype.forEach.call(el.querySelectorAll("[data-ems-draft-now]"), function (node) {
@@ -302,7 +274,7 @@
         });
         var lost = {};
         Object.keys(draft.values).forEach(function (key) {
-            if (key in open || same(draft.values[key], draft.base[key])) return;
+            if (key in open || (key in shut && alive[groupOf(key)]) || same(draft.values[key], draft.base[key])) return;
             var node = now[groupOf(key)];
             var shown = key in shut ? shut[key] : node ? node.getAttribute("data-" + key.split("__")[0]) : null;
             if (!same(shown, draft.values[key])) lost[groupOf(key)] = true;
@@ -310,82 +282,88 @@
         return lost;
     }
 
-    function button(hook, label) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "ems-draft-bar__discard";
-        btn.setAttribute(hook, "");
-        btn.textContent = i18n(label);
-        return btn;
+    // ── Zolaq ─────────────────────────────────────────────────────────────────
+    function make(tag, name, text, hook) {
+        var node = document.createElement(tag);
+        node.className = "ems-draft-bar" + name;
+        if (text) node.textContent = text;
+        if (hook) node.setAttribute(hook, "");
+        return node;
     }
 
-    function removeLost(el) {
-        Array.prototype.forEach.call(el.querySelectorAll("[data-ems-draft-lost]"), function (bar) {
+    function removeBar(el, hook) {
+        Array.prototype.forEach.call(el.querySelectorAll("[" + hook + "]"), function (bar) {
             bar.parentNode.removeChild(bar);
         });
     }
 
-    function place(el, bar) {
+    function showBar(el, hook, text, action, label) {
+        removeBar(el, hook);
+        var bar = make("div", hook === LOST ? " ems-draft-bar--lost" : "", "", hook);
+        bar.setAttribute("role", "status");
+        if (hook === BAR) {
+            var icon = make("i", "__icon fas fa-clock-rotate-left");
+            icon.setAttribute("aria-hidden", "true");
+            bar.appendChild(icon);
+        }
+        bar.appendChild(make("span", "__text", text));
+        var btn = make("button", "__discard", i18n(label), action);
+        btn.type = "button";
+        bar.appendChild(btn);
         var slot = el.querySelector("[data-ems-draft-banner]");
         if (slot) slot.appendChild(bar);
         else el.insertBefore(bar, el.firstChild);
+        return bar;
     }
 
     function showLost(el, draft) {
-        removeLost(el);
-        var bar = document.createElement("div");
-        bar.className = "ems-draft-bar ems-draft-bar--lost";
-        bar.setAttribute("data-ems-draft-lost", "");
-        bar.setAttribute("role", "status");
-        var text = document.createElement("span");
-        text.className = "ems-draft-bar__text";
-        text.textContent = i18n("msg-lost");
-        var list = document.createElement("ul");
-        list.className = "ems-draft-bar__list";
+        var list = make("ul", "__list");
         draft.lost.forEach(function (group) {
             var note = (draft.notes || {})[group] || {};
             var item = document.createElement("li");
             item.textContent = [note.label, note.text || "—"].filter(Boolean).join(": ");
             list.appendChild(item);
         });
-        bar.appendChild(text);
-        bar.appendChild(button("data-ems-draft-lost-close", "msg-lost-close"));
-        bar.appendChild(list);
-        place(el, bar);
+        showBar(el, LOST, i18n("msg-lost"), "data-ems-draft-lost-close", "msg-lost-close").appendChild(list);
     }
 
     function showBanner(el, changed, skipped) {
-        removeBanner(el);
-        var bar = document.createElement("div");
-        bar.className = "ems-draft-bar";
-        bar.setAttribute("data-ems-draft-bar", "");
-        bar.setAttribute("role", "status");
-        var icon = document.createElement("i");
-        icon.className = "fas fa-clock-rotate-left ems-draft-bar__icon";
-        icon.setAttribute("aria-hidden", "true");
-        var text = document.createElement("span");
-        text.className = "ems-draft-bar__text";
         var note = skipped ? i18n("msg-skipped").replace("{n}", String(skipped)) : "";
-        text.textContent = [changed ? i18n("msg-restored") : "", note].filter(Boolean).join(". ");
-        bar.appendChild(icon);
-        bar.appendChild(text);
-        bar.appendChild(button("data-ems-draft-discard", "msg-discard"));
-        place(el, bar);
+        showBar(el, BAR, [changed ? i18n("msg-restored") : "", note].filter(Boolean).join(". "), "data-ems-draft-discard", "msg-discard");
+    }
+
+    /* Qeyd arada başqa yerdə dəyişib: yazılan bərpa olunmur, amma mətni göstərilir. */
+    function showChanged(el, draft) {
+        var typed = Object.keys(draft.notes || {}).map(function (group) {
+            return draft.notes[group].text;
+        });
+        var text = i18n("msg-changed").replace("{text}", function () {
+            return typed.filter(Boolean).join(" · ");
+        });
+        showBar(el, BAR, text, "data-ems-draft-discard", "msg-lost-close");
     }
 
     // ── Bağlama / bərpa ───────────────────────────────────────────────────────
     function attach(el, withRestore) {
         var key = storageKey(el);
         // JS ilə doldurulan (manual) konteynerdə baza — açılışdakı cari dəyərlər; qalanlarında server HTML-i.
-        el.__emsDraft = { key: key, base: snapshot(el, !el.hasAttribute("data-ems-draft-manual")) };
+        el.__emsDraft = { key: key, base: snapshot(el, !el.hasAttribute("data-ems-draft-manual")), mine: {} };
         if (!withRestore) return 0;
         var draft = store("get", key);
-        if (!draft || !draft.values) return 0;
+        if (!draft || !draft.values || expired(draft)) return 0;
         var values = draft.values;
+        Object.keys(values).forEach(function (name) {
+            el.__emsDraft.mine[groupOf(name)] = true; // bərpa olunan xana bundan sonra bu vərəqindir
+        });
+        var version = versionOf(el, values);
+        if (version !== null && typeof draft.version === "string" && version !== draft.version) {
+            showChanged(el, draft);
+            return 0;
+        }
         var skipped = 0;
-        var lost = {};
+        var lost;
         if (draft.base && el.hasAttribute("data-ems-draft-cells")) {
-            if (Date.now() - (draft.at || 0) <= TTL_MS) lost = lostGroups(el, draft);
+            lost = lostGroups(el, draft);
             draft.lost = Object.keys(lost);
             store("set", key, draft);
             if (draft.lost.length) showLost(el, draft);
@@ -398,11 +376,11 @@
             skipped = Object.keys(differing(pick(values, stale), el.__emsDraft.base)).length;
             values = pick(values, fresh);
         }
-        var changed = Date.now() - (draft.at || 0) > TTL_MS ? 0 : apply(el, values);
+        var changed = apply(el, values);
         if (changed || skipped) showBanner(el, changed, skipped);
-        // Köhnəlib və ya artıq yazılıb (server eyni dəyəri göstərir). Göndərilib, amma təsdiqlənməyibsə server YAZILMAMIŞ
+        // Artıq yazılıb (server eyni dəyəri göstərir). Göndərilib, amma təsdiqlənməyibsə server YAZILMAMIŞ
         // mətni xəta ilə geri göstərə bilər — qalır, təsdiq gələndə `purge` silir (cədvəl formasında belə hal yoxdur).
-        else if (!draft.sent || draft.base || Date.now() - (draft.at || 0) > TTL_MS) settle(key);
+        else if (!draft.sent || draft.base) settle(key);
         return changed;
     }
 
@@ -426,26 +404,37 @@
         var keep = sending && !cells && !el.hasAttribute("data-ems-draft-manual");
         var previous = store("get", key);
         if (!keep && sameValues(values, el.__emsDraft.base)) {
-            settle(key);
+            dropOwn(el);
             return;
         }
-        var draft = { values: values, at: Date.now() };
-        if (cells) {
-            var edited = differing(values, el.__emsDraft.base);
-            draft.values = pick(values, edited);
-            draft.base = pick(el.__emsDraft.base, edited);
-            draft.notes = describe(el, edited);
-            draft.lost = (previous && previous.lost) || [];
-            draft.lost.forEach(function (group) {
-                var only = Object.fromEntries([[group, true]]); // yeri olmayan xananın yazısı da keçir
-                Object.assign(draft.values, pick(previous.values, only));
-                Object.assign(draft.base, pick(previous.base || {}, only));
-                if ((previous.notes || {})[group]) draft.notes[group] = previous.notes[group];
-            });
-        }
+        var draft = { values: values, at: Date.now(), seen: serverNow() || undefined };
+        if (cells) mergeCells(el, draft, previous || { values: {} });
         // Məzmun dəyişməyibsə göndərişin nömrəsi qalır (iki klik, `pagehide`); dəyişibsə köhnə təsdiq onu silmir.
-        if (previous && previous.sent && previous.values && sameValues(previous.values, draft.values)) draft.sent = previous.sent;
+        else if (previous && previous.sent && previous.values && sameValues(previous.values, values)) draft.sent = previous.sent;
         store("set", key, draft);
+    }
+
+    /* Yalnız bu vərəqdə dəyişən xanalar + yaddaşdakı yeri olmayan və başqa vərəqin xanaları (2026-12-26: silinirdi). */
+    function mergeCells(el, draft, previous) {
+        var values = draft.values;
+        var edited = differing(values, el.__emsDraft.base);
+        var carried = {};
+        draft.lost = previous.lost || [];
+        Object.keys(previous.values || {}).forEach(function (name) {
+            var group = groupOf(name);
+            if (!edited[group] && (draft.lost.indexOf(group) !== -1 || foreign(el, name))) carried[group] = true;
+        });
+        Object.assign(el.__emsDraft.mine, edited);
+        draft.version = versionOf(el, values);
+        draft.values = Object.assign(pick(values, edited), pick(previous.values || {}, carried));
+        draft.base = Object.assign(pick(el.__emsDraft.base, edited), pick(previous.base || {}, carried));
+        draft.notes = Object.assign(describe(el, edited), only(previous.notes, carried));
+        // Göndərişin nömrəsi yalnız dəyəri dəyişməyən xanada qalır — köhnə təsdiq yeni yazını silməsin.
+        var changed = differing(draft.values, previous.values || {});
+        draft.marks = {};
+        Object.keys(previous.marks || {}).forEach(function (group) {
+            if ((edited[group] || carried[group]) && !changed[group]) draft.marks[group] = previous.marks[group];
+        });
     }
 
     function schedule(el) {
@@ -458,11 +447,11 @@
 
     function clear(el) {
         if (!el) return;
-        var key = el.__emsDraft ? el.__emsDraft.key : storageKey(el);
-        window.clearTimeout(timers[key]);
-        settle(key);
-        removeBanner(el);
-        el.__emsDraft = { key: storageKey(el), base: snapshot(el) };
+        if (!el.__emsDraft) el.__emsDraft = { key: storageKey(el), mine: {} };
+        window.clearTimeout(timers[el.__emsDraft.key]);
+        dropOwn(el);
+        removeBar(el, BAR);
+        el.__emsDraft = { key: storageKey(el), base: snapshot(el), mine: {} };
     }
 
     function containerOf(node) {
@@ -489,11 +478,20 @@
             field.name = ID_FIELD;
             form.appendChild(field);
         }
-        if (draft && !draft.sent) {
-            draft.sent = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12) + "x";
-            store("set", form.__emsDraft.key, draft);
-        }
-        field.value = draft ? draft.sent : "";
+        var id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12) + "x";
+        if (!draft) id = "";
+        else if (form.hasAttribute("data-ems-draft-cells")) {
+            var own = Object.keys(draft.values).filter(function (name) {
+                return draft.lost.indexOf(groupOf(name)) === -1 && !foreign(form, name);
+            }).map(groupOf);
+            var known = own.length ? draft.marks[own[0]] : "";
+            if (known !== undefined && own.every(function (group) { return draft.marks[group] === known; })) id = known;
+            own.forEach(function (group) {
+                draft.marks[group] = id;
+            });
+        } else id = draft.sent = draft.sent || id;
+        if (id) store("set", form.__emsDraft.key, draft);
+        field.value = id;
     }
 
     // ── Hadisələr (bir dəfə) ──────────────────────────────────────────────────
@@ -516,29 +514,29 @@
         var el = btn ? containerOf(btn) : null;
         if (!el) return;
         event.preventDefault();
-        var key = el.__emsDraft ? el.__emsDraft.key : storageKey(el);
-        if (el.__emsDraft) apply(el, el.__emsDraft.base);
-        window.clearTimeout(timers[key]);
-        settle(key);
-        removeBanner(el);
+        if (!el.__emsDraft) return;
+        apply(el, el.__emsDraft.base);
+        window.clearTimeout(timers[el.__emsDraft.key]);
+        dropOwn(el);
+        removeBar(el, BAR);
+    });
+    // Yalnız istifadəçinin basdığı «İmtina et»: skriptlər də pəncərəni açanda `form.reset()` çağırır.
+    document.addEventListener("click", function (event) {
+        var btn = event.target && event.target.closest ? event.target.closest('button[type="reset"], input[type="reset"]') : null;
+        var el = btn ? containerOf(btn) : null;
+        if (el) window.setTimeout(function () {
+            if (!event.defaultPrevented) clear(el);
+        }, 0);
     });
     document.addEventListener("click", function (event) {
         var btn = event.target && event.target.closest ? event.target.closest("[data-ems-draft-lost-close]") : null;
         var el = btn ? containerOf(btn) : null;
         if (!el) return;
         event.preventDefault();
-        var key = el.__emsDraft ? el.__emsDraft.key : storageKey(el);
-        var draft = store("get", key);
-        if (draft && draft.lost) {
-            var keep = {};
-            Object.keys(draft.values).forEach(function (name) {
-                if (draft.lost.indexOf(groupOf(name)) === -1) keep[groupOf(name)] = true;
-            });
-            var rest = Object.assign(keepOnly(draft, keep), { lost: [] });
-            if (draft.sent) rest.sent = draft.sent;
-            store(Object.keys(rest.values).length ? "set" : "remove", key, rest);
-        }
-        removeLost(el);
+        drop(el.__emsDraft ? el.__emsDraft.key : storageKey(el), function (name, lost) {
+            return lost;
+        });
+        removeBar(el, LOST);
     });
     document.addEventListener("ems:draft-clear", function (event) {
         clear(containerOf(event.target));
@@ -582,7 +580,7 @@
         /* JS ilə doldurulan modal: cari dəyərlər yeni «server» dəyəridir; qaralama varsa bərpa olunur. */
         restore: function (el) {
             if (!el) return 0;
-            removeBanner(el);
+            removeBar(el, BAR);
             return attach(el, true);
         },
         clear: clear,

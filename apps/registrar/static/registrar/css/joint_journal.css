@@ -35,6 +35,7 @@
 .joint-cell.is-absent { color: var(--ems-danger-700, #b91c1c); }
 .joint-locked-mark { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; font-size: 11px; }
 .joint-locked-mark .fa-lock { color: var(--j-soft); font-size: 8px; }
+.joint-unsaved-mark { flex-basis: 100%; color: var(--ems-danger-700, #b91c1c); font-weight: 600; }
 .joint-unavailable { color: var(--ems-text-muted, #64748b); }
 .joint-footbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
 .joint-grid-legend { display: flex; flex-wrap: wrap; gap: 6px; color: var(--j-muted); font-size: 11px; }

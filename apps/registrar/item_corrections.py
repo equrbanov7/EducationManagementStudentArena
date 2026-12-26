@@ -256,6 +256,7 @@ def apply_coursework_correction(
 
     enrollment, existing = lock_coursework(enrollment)
     offering = enrollment.offering
+    new_score = None if str(new_score if new_score is not None else "").strip() == "" else _to_decimal(new_score)
     old_score = existing.score if existing else None
     old_topic = existing.topic if existing else ""
     old_date = existing.submitted_on if existing else None
@@ -376,7 +377,11 @@ def apply_component_correction(*, component, enrollment, new_score, reason, note
 
 
 def _to_decimal(raw):
-    return journal_extras._to_decimal(raw)
+    """Düzəliş balı: «7,5» = 7.5; rəqəm olmayan dəyər aydın xəta verir (əvvəl bal silinir / 500 olurdu, QA 2026-12-26)."""
+    value = journal_extras._to_decimal(str(raw).strip().replace(",", "."))
+    if value is None or not value.is_finite():
+        raise ValidationError(pgettext("registrar.finals", "Bal rəqəm olmalıdır."))
+    return value
 
 
 def _cm_entry(c, include_document):
@@ -410,7 +415,7 @@ def component_corrections_map(offering, *, include_document=False):
 
 
 def annotate_kollokvium_grid(grid, cmap):
-    """Kollokvium grid xanalarına `corr_key` + `corrected` (sarı) əlavə et."""
+    """Kollokvium grid xanalarına `corr_key` + `corrected` (sarı) əlavə et; düzəlişli xana müəllimə bağlıdır."""
     for row in grid.get("rows", []):
         for cell in row.get("cells", []):
             comp = cell.get("component")
@@ -418,6 +423,8 @@ def annotate_kollokvium_grid(grid, cmap):
                 key = f"{comp.id}:{row['enrollment'].id}"
                 cell["corr_key"] = key
                 cell["corrected"] = key in cmap
+                if cell["corrected"]:
+                    cell["editable"] = False  # ``rim_item_locks`` — yazı da rədd edir
     return grid
 
 
@@ -466,6 +473,8 @@ def annotate_selfwork_board(board, cmap):
                 key = f"{topic.id}:{row['enrollment'].id}"
                 cell["corr_key"] = key
                 cell["corrected"] = key in cmap
+                if cell["corrected"]:
+                    cell["locked"] = True  # ``rim_item_locks`` — yazı da rədd edir
     return board
 
 
@@ -475,6 +484,8 @@ def annotate_coursework_rows(rows, cmap):
         key = str(row["enrollment"].id)
         row["corr_key"] = key
         row["corrected"] = key in cmap
+        if row["corrected"]:
+            row["locked"] = True  # ``rim_item_locks`` — yazı da rədd edir
     return rows
 
 

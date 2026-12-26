@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 
 from core import form_drafts
 
-from . import cell_save_report, coursework_save, grade_audit, journal_share_guard
+from . import cell_save_report, coursework_save, grade_audit, journal_autosave, journal_share_guard
 from .journal_actions import _back, _corrector_direct_write_blocked, _offering_or_404
 
 _CTX = "registrar.coursework"
@@ -41,14 +41,20 @@ def _refusal(outcome, name, current) -> str:
             "%(name)s — kurs işi başqa vərəqdə artıq dəyişdirilib, yazdığınız saxlanılmadı. İndi: %(current)s. "
             "Yoxlayıb lazım olsa yenidən yazın.",
         ) % {"name": name, "current": current}
+    if outcome == coursework_save.CORRECTED:
+        return pgettext(
+            _CTX,
+            "%(name)s — kurs işi dəyişdirilmədi: bu qeydə RİM rəsmi düzəliş edib. İndi: %(current)s. "
+            "Dəyişiklik lazımdırsa, RİM-ə müraciət edin.",
+        ) % {"name": name, "current": current}
     if outcome == coursework_save.LOCKED:
         return pgettext(
             _CTX, "%(name)s — kurs işi dəyişdirilmədi: redaktə müddəti bitib. Düzəliş üçün RİM-ə müraciət edin."
         ) % {"name": name}
     if outcome == coursework_save.INVALID:
-        return pgettext(_CTX, "%(name)s — kurs işi yazılmadı: bal rəqəm, tarix isə düzgün tarix olmalıdır.") % {
-            "name": name
-        }
+        return pgettext(
+            _CTX, "%(name)s — kurs işi yazılmadı: bal 0–100 arasında rəqəm, tarix isə düzgün tarix olmalıdır."
+        ) % {"name": name}
     return pgettext(_CTX, "%(name)s artıq bu jurnalda yoxdur — kurs işi yazılmadı.") % {"name": name}
 
 
@@ -58,6 +64,8 @@ def coursework_save_view(request, offering_id):
     """Kurs işi: mockup forması (``cw_enrollment``/``cw_topic``/``cw_score``/``cw_date``) və toplu ``cwtopic__<id>``."""
     from core.academic_rules import coursework_active_for_offering
 
+    if (denied := journal_autosave.wrong_user(request)) is not None:
+        return denied
     offering = _offering_or_404(request, offering_id)
     # Sahib 2026-10-11: kurs işi söndürülən dövrdə gizli UI-dan yan keçən yazı da yoxdur (data toxunulmur).
     if not coursework_active_for_offering(offering):
@@ -85,6 +93,7 @@ def coursework_save_view(request, offering_id):
             by_user=request.user,
             seen=request.POST.get(coursework_save.SEEN_PREFIX + enrollment_id),
             filled=filled,
+            request=request,
         )
         if outcome == coursework_save.CLOSED:
             cell_save_report.closed(request)

@@ -6,8 +6,8 @@
 <link rel="stylesheet" href="{% static 'registrar/css/journal_detail.css' %}?v=20260928-1">
 <link rel="stylesheet" href="{% static 'registrar/css/jd2.css' %}?v=20261025-topic">
 <link rel="stylesheet" href="{% static 'registrar/css/jd2_theme.css' %}?v=20261126-taken">
-<link rel="stylesheet" href="{% static 'registrar/css/journal_layout.css' %}?v=20261019-head">
-<link rel="stylesheet" href="{% static 'registrar/css/joint_journal.css' %}?v=20261101-layout1">
+<link rel="stylesheet" href="{% static 'registrar/css/journal_layout.css' %}?v=20261226-web">
+<link rel="stylesheet" href="{% static 'registrar/css/joint_journal.css' %}?v=20261226-unsaved">
 <link rel="stylesheet" href="{% static 'css/ems_datetime.css' %}?v=20261114-date">
 {% endblock %}
 {% block content %}
@@ -62,8 +62,8 @@
 <script src="{% static 'js/ems_datetime.js' %}?v=20261114-date"></script>
 <script src="{% static 'js/ems_datetime_picker.js' %}?v=20261114-date"></script>
 {% endif %}
-<script src="{% static 'registrar/js/journal_form_guard.js' %}?v=20261223-2"></script>
+<script src="{% static 'registrar/js/journal_form_guard.js' %}?v=20261226-1"></script>
 <script src="{% static 'registrar/js/journal_sheet_moved.js' %}?v=20261225-3"></script>{# brauzer nişanı — jurnal bir yerdən yazılır (2026-12-25) #}
-<script src="{% static 'registrar/js/joint_journal.js' %}?v=20261218-lock" defer></script>
+<script src="{% static 'registrar/js/joint_journal.js' %}?v=20261226-unsaved" defer></script>
 <script src="{% static 'registrar/js/journal_change_review.js' %}?v=20261225-8"></script>
 {% endblock %}

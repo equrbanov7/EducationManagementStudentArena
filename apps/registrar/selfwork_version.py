@@ -71,7 +71,7 @@ def current_text(mark, topic) -> str:
     return rules.display(_stored(mark, topic))
 
 
-def save(offering, post, *, by_user) -> dict:
+def save(offering, post, *, by_user, request=None) -> dict:
     """Lövhə POST-u → ``cell_save_report`` açarları (toqquşan və qayda ilə yazılmayan xanalar tələbə üzrə)."""
     from . import cell_save_report, selfwork_marks
     from .gradebook import journal_is_locked
@@ -82,7 +82,7 @@ def save(offering, post, *, by_user) -> dict:
     report = cell_save_report.empty(sent=len(cells))
     # allow_locked=False — pəncərə bitibsə → sənədli düzəliş rejimi
     selfwork_marks.set_selfwork_marks(
-        offering=offering, cells=cells, by_user=by_user, allow_locked=False, report=report
+        offering=offering, cells=cells, by_user=by_user, allow_locked=False, report=report, request=request
     )
     return report
 

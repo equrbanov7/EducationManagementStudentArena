@@ -159,7 +159,34 @@ def _request_fields(request) -> dict:
     return fields
 
 
-def log_backdated_lesson(*, offering, lesson, by_user):
+def deleted_lesson_labels(offering, lesson_ids) -> dict:
+    """``{dərs id: «26.12.2026 · Seminar»}`` — silinmə sətrindən (``gradebook_lessons.delete_lesson``)."""
+    from datetime import date
+
+    from django.apps import apps as django_apps
+
+    AuditLog = django_apps.get_model("audit", "AuditLog")
+    found = {}
+    for lesson_id in lesson_ids:
+        changes = (
+            AuditLog.objects.filter(
+                organization=offering.organization,
+                resource_type=f"{_RESOURCE_PREFIX}.mark",
+                resource_id=str(offering.pk),
+                changes__contains=[{"lesson_id": str(lesson_id)}],
+            )
+            .order_by("-created_at")
+            .values_list("changes", flat=True)
+            .first()
+        )
+        item = next((row["item"] for row in changes or () if row.get("lesson_id") == str(lesson_id)), "")
+        day, _sep, rest = item.partition(" · ")
+        if item:
+            found[lesson_id] = f"{date.fromisoformat(day):%d.%m.%Y} · {rest}"[:120]
+    return found
+
+
+def log_backdated_lesson(*, offering, lesson, by_user, request=None):
     """Keçmiş tarixə açılan dərs sütununu audit izinə yaz (override əməliyyatı).
 
     2026-08 auditi: İKT/RİM rəhbəri və superuser ``allow_past`` ilə geriyə-dönük
@@ -181,6 +208,7 @@ def log_backdated_lesson(*, offering, lesson, by_user):
                 "new": "keçmiş tarixə dərs açıldı (override)",
             }
         ],
+        request=request,
     )
 
 

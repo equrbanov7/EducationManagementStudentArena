@@ -543,7 +543,7 @@ def _handle_save_component_scores(request, offering):
     cell_save_report.notify(
         request,
         offering,
-        cell_save_report.save_scores(offering, entries, by_user=request.user),
+        cell_save_report.save_scores(offering, entries, by_user=request.user, request=request),
         lambda n: _("Komponent balları yadda saxlanıldı (%(n)s xana).") % {"n": n},
     )
     return redirect(reverse("registrar:journal_detail", args=[offering.pk]))

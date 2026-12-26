@@ -10,6 +10,8 @@
  * * Cavabdakı TƏZƏ CSRF tokeni səhifədəki bütün `csrfmiddlewaretoken` sahələrinə və `meta[name=csrf-token]`-ə
  *   yazılır — başqa tabda yenidən daxil olandan sonra köhnə tabın formaları «Səhifə köhnəlib» vermir.
  * * Kompüter yuxudan oyananda (taymer boşluğu), tab görünəndə, şəbəkə qayıdanda — dərhal ping.
+ * * Ping başqa istifadəçini qaytarırsa (`user_id` ≠ `data-user`) onun tokeni yazılmır və POST getmir: yazılan başqa
+ *   hesabın adına düşməsin. Əvvəlki hesab qayıdanda səhifə özü açılır.
  * * Sessiya bitibsə (401 `session_expired` və ya `authenticated:false`) — lokallaşdırılmış pəncərə; sonrakı POST
  *   formaları göndərilmir (məlumat itməsin), pəncərə yenidən açılır. Brauzer uzun yatıbsa POST-dan ƏVVƏL ping.
  * * `EMSCore.fetchJSON` (core/http.js) 403 `csrf_failed` alanda `EMSSession.refreshToken()` ilə BİR dəfə
@@ -39,7 +41,7 @@
     var TICK_MS = 30000;
     var MIN_PING_GAP_MS = 45000;
 
-    var state = { active: false, expired: false, offline: false, lastOk: Date.now(), lastPing: 0, lastTick: Date.now(), inflight: null };
+    var state = { active: false, expired: false, changed: false, offline: false, lastOk: Date.now(), lastPing: 0, lastTick: Date.now(), inflight: null };
 
     // ── Fəaliyyət ─────────────────────────────────────────────────────────────
     function markActive() {
@@ -76,11 +78,26 @@
         return window.location.pathname + window.location.search;
     }
 
+    /* Səhifə başqa hesabla açılıb (ortaq kompüter, sahib 2026-12-26). `data-user` yoxdursa — yoxlanmır. */
+    function otherUser(payload) {
+        var owner = root.getAttribute("data-user") || "";
+        return !!owner && !!payload.user_id && String(payload.user_id) !== owner;
+    }
+
+    function label(selector, text) {
+        var node = root.querySelector(selector);
+        if (!node || !text) return;
+        if (!node.__emsText) node.__emsText = node.textContent;
+        node.textContent = state.changed ? text : node.__emsText;
+    }
+
     function showDialog(message) {
         var text = root.querySelector("[data-ems-session-text]");
-        if (text) text.textContent = message || root.getAttribute("data-msg-expired") || "";
+        if (text) text.textContent = message || root.getAttribute(state.changed ? "data-msg-changed" : "data-msg-expired") || "";
+        label(".ems-session__title", root.getAttribute("data-title-changed"));
+        label("[data-ems-session-login-label]", root.getAttribute("data-label-changed"));
         var login = root.querySelector("[data-ems-session-login]");
-        if (login) login.setAttribute("href", loginUrl + (loginUrl.indexOf("?") === -1 ? "?" : "&") + "next=" + encodeURIComponent(nextUrl()));
+        if (login) login.setAttribute("href", state.changed ? nextUrl() : loginUrl + (loginUrl.indexOf("?") === -1 ? "?" : "&") + "next=" + encodeURIComponent(nextUrl()));
         root.hidden = false;
         document.documentElement.classList.add("ems-session-locked");
         if (login && typeof login.focus === "function") login.focus({ preventScroll: true });
@@ -156,6 +173,9 @@
                             return null;
                         }
                         if (!response.ok || !payload) return null;
+                        // Başqa hesab: onun tokeni bu səhifəyə yazılmır, «bitib» kilidi açılmır.
+                        state.changed = otherUser(payload);
+                        if (state.changed) return null;
                         if (payload.authenticated === true) restored();
                         state.lastOk = Date.now();
                         applyToken(payload.csrf_token);
@@ -204,13 +224,17 @@
         return !!(window.navigator && window.navigator.onLine === false);
     }
 
-    function blockOffline(form) {
-        var message = root.getAttribute("data-msg-offline") || "";
+    function keepDraft(form) {
         try {
             form.dispatchEvent(new CustomEvent("ems:offline-blocked", { bubbles: true }));
         } catch (err) {
             /* köhnə brauzer — qaralama növbəti yazıda saxlanılır */
         }
+    }
+
+    function blockOffline(form) {
+        var message = root.getAttribute("data-msg-offline") || "";
+        keepDraft(form);
         if (window.EMSToast && typeof window.EMSToast.show === "function") window.EMSToast.show(message, "warning", 9000);
         else if (message) window.alert(message);
     }
@@ -232,12 +256,13 @@
             }
             var own = form.hasAttribute("data-ems-offline-own");
             var submitter = event.submitter || null;
-            if (state.expired) {
+            if (state.expired || state.changed) {
                 // Əvvəl server soruşulur: başqa tabda yenidən daxil olubsa eyni forma göndərilir (J/B3).
                 event.preventDefault();
                 event.stopImmediatePropagation();
                 ping(true).then(function () {
-                    if (state.expired) {
+                    if (state.expired || state.changed) {
+                        keepDraft(form);
                         showDialog();
                         return;
                     }
@@ -258,6 +283,11 @@
             event.stopImmediatePropagation();
             ping(true).then(function () {
                 if (state.expired) return; // pəncərə açıqdır; forma məlumatı səhifədə qalır
+                if (state.changed) {
+                    keepDraft(form);
+                    showDialog();
+                    return;
+                }
                 if (state.offline && !own) {
                     blockOffline(form); // yoxlama pingi serverə çatmadı — göndərilsə xəta səhifəsi açılardı
                     return;
@@ -274,6 +304,13 @@
         expired: expired,
         isExpired: function () {
             return state.expired;
+        },
+        /* Brauzerdə başqa hesaba daxil olunub — bu səhifədən heç nə göndərilməməlidir (`recheck` yenidən soruşur). */
+        userChanged: function () {
+            return state.changed;
+        },
+        changedMessage: function () {
+            return root.getAttribute("data-msg-changed") || "";
         },
         /* Bitmiş sessiya serverdə yenidən varmı — `Promise<boolean>` (true: sessiya var, kilid açıldı). */
         recheck: function () {

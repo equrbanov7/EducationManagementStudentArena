@@ -144,7 +144,8 @@ def tab_context(offering) -> dict:
                 "enrollment": enrollment,
                 "student": enrollment.student,
                 "score": row.score if row is not None else None,
-                "locked": bool(row is not None and (row.exam_source or (now - row.created_at) > window)),
+                "locked": key in corrected
+                or bool(row is not None and (row.exam_source or (now - row.created_at) > window)),
                 "corr_key": key,
                 "corrected": key in corrected,
             }
@@ -161,7 +162,7 @@ def tab_context(offering) -> dict:
     }
 
 
-def save(*, offering, post, by_user):
+def save(*, offering, post, by_user, request=None):
     """POST ``crscore__<enrollment_id>`` + ``crorig__`` («gördüyüm dəyər») → ``cell_save_report.save_scores``.
 
     Qaytarır ``cell_save_report.empty`` açarları. Boş xana balı yalnız vərəq həmin xanada DOLU dəyər görübsə silir
@@ -190,7 +191,7 @@ def save(*, offering, post, by_user):
         if seen is not None:
             entry["expected"] = seen
         entries.append(entry)
-    return cell_save_report.save_scores(offering, entries, by_user=by_user)
+    return cell_save_report.save_scores(offering, entries, by_user=by_user, request=request)
 
 
 __all__ = [

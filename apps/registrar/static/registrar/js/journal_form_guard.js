@@ -48,6 +48,9 @@
 
     window.EMSJournalFormGuard = { dirty: dirty, clean: clean, mark: function (form) { if (guarded(form)) changed.add(form); } };
 
+    // Qaralamadan qayıdan sərbəst iş balları yazılmayıb (journal_grid_draft_store.js `announce` bu fayldan əvvəl işləyir).
+    document.querySelectorAll("form[data-jd-restored]").forEach(window.EMSJournalFormGuard.mark);
+
     ["pointerdown", "keydown"].forEach(function (type) {
         document.addEventListener(type, touched, true);
     });

@@ -17,7 +17,7 @@ from django.utils.translation import pgettext
 
 from core import form_drafts
 
-from . import kollokvium_version
+from . import kollokvium_version, rim_item_locks
 
 _CTX = "registrar.cell_save"
 #: Mesajda sadalanan tələbələrin sayı (555 nəfərlik açılış bildirişi doldurmasın).
@@ -25,10 +25,19 @@ NAMES_SHOWN = 10
 
 
 def empty(**extra) -> dict:
-    return {"sent": 0, "changed": 0, "rejected": 0, "conflicts": [], "skipped": [], "closed": False, **extra}
+    return {
+        "sent": 0,
+        "changed": 0,
+        "removed": 0,
+        "rejected": 0,
+        "conflicts": [],
+        "skipped": [],
+        "closed": False,
+        **extra,
+    }
 
 
-def save_scores(offering, entries, *, by_user) -> dict:
+def save_scores(offering, entries, *, by_user, request=None) -> dict:
     """``save_component_scores`` + «gördüyüm dəyər» yoxlaması BİR kilid altında (:func:`empty` açarları).
 
     ``changed`` — bazada həqiqətən dəyişən xanalar (silinən bal da daxil), ``conflicts`` —
@@ -38,18 +47,26 @@ def save_scores(offering, entries, *, by_user) -> dict:
     entries = list(entries)
     if gradebook.journal_is_locked(offering):
         return empty(sent=len(entries), closed=True)
-    skipped = []
+    skipped, corrected, removed = [], [], []
     with transaction.atomic():
-        kept, conflicts, _unchanged = kollokvium_version.screen(offering, entries)
+        kept, conflicts, _unchanged = kollokvium_version.screen(offering, entries, skipped=corrected)
         result = gradebook.save_component_scores(
-            offering=offering, entries=kept, by_user=by_user, report=True, skipped=skipped
+            offering=offering,
+            entries=kept,
+            by_user=by_user,
+            report=True,
+            skipped=skipped,
+            strict_range=True,
+            removed=removed,
+            request=request,
         )
     return empty(
         sent=len(entries),
         changed=len(kept) - result["rejected"] - len(skipped),
+        removed=len(removed),
         rejected=result["rejected"],
         conflicts=[{"enrollment_id": key.split("__", 1)[1], "current": value} for key, value in conflicts.items()],
-        skipped=skipped,
+        skipped=[*corrected, *skipped],
     )
 
 
@@ -58,7 +75,13 @@ def from_versioned(result, skipped) -> dict:
     values = result["conflict_values"]
     return empty(
         sent=result["sent"],
-        changed=result["sent"] - result["unchanged"] - len(values) - result["rejected"] - len(skipped),
+        changed=result["sent"]
+        - result["unchanged"]
+        - len(values)
+        - result["rejected"]
+        - len(skipped)
+        + result["removed"],
+        removed=result["removed"],
         rejected=result["rejected"],
         conflicts=[{"enrollment_id": key.split("__", 1)[1], "current": value} for key, value in values.items()],
         skipped=skipped,
@@ -82,6 +105,8 @@ def _labels(offering, rows) -> str:
             continue
         if "current" in row:
             label = pgettext(_CTX, "%(name)s (indi: %(value)s)") % {"name": label, "value": row["current"] or "—"}
+        elif row.get("typed"):
+            label = pgettext(_CTX, "%(name)s (yazdığınız: %(value)s)") % {"name": label, "value": row["typed"]}
         if label not in labels:
             labels.append(label)
     shown = ", ".join(labels[:NAMES_SHOWN])
@@ -112,7 +137,18 @@ def notify(request, offering, result, success) -> bool:
             )
             % {"n": len(conflicts), "names": _labels(offering, conflicts)},
         )
-    locked = [row for row in skipped if row["reason"] != "gone"]
+    corrected = [row for row in skipped if row["reason"] == rim_item_locks.REASON]
+    if corrected:
+        messages.warning(
+            request,
+            pgettext(
+                _CTX,
+                "%(n)s xana dəyişdirilmədi — bu bala RİM rəsmi düzəliş edib: %(names)s. "
+                "Dəyişiklik lazımdırsa, RİM-ə müraciət edin.",
+            )
+            % {"n": len(corrected), "names": _labels(offering, corrected)},
+        )
+    locked = [row for row in skipped if row["reason"] not in ("gone", rim_item_locks.REASON)]
     if locked:
         messages.warning(
             request,
@@ -131,9 +167,12 @@ def notify(request, offering, result, success) -> bool:
             % {"n": len(gone), "names": _labels(offering, gone) or "—"},
         )
     complete = not (conflicts or skipped or result["rejected"])
-    if result["changed"]:
-        messages.success(request, success(result["changed"]))
-    elif complete:
+    removed = result["removed"]
+    if result["changed"] > removed:
+        messages.success(request, success(result["changed"] - removed))
+    if removed:
+        messages.success(request, pgettext(_CTX, "Silinən bal: %(n)s.") % {"n": removed})
+    if not result["changed"] and complete:
         messages.info(request, pgettext(_CTX, "Dəyişiklik yoxdur — yazılacaq yeni dəyər tapılmadı."))
     if complete:
         form_drafts.mark_saved(request)

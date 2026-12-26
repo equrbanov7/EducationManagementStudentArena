@@ -174,10 +174,12 @@ def revert_last_grade_correction(
     mark, lesson, enrollment = lock_grade_for_reversal(correction)
     actor = _real_actor(by_user, request)
     if correction.field == CorrectionField.ATTENDANCE:
-        if mark.status != correction.new_status:
+        if mark.status != correction.new_status or (correction.old_score is not None and mark.score is not None):
             raise _stale_error()
         old_repr = _ATTENDANCE_LABELS.get(correction.new_status, correction.new_status)
         new_repr = _ATTENDANCE_LABELS.get(correction.old_status, correction.old_status) or "—"
+        if correction.old_score is not None:
+            new_repr = f"{new_repr} · {correction.old_score}"
     else:
         if mark.score != correction.new_score:
             raise _stale_error()
@@ -196,6 +198,8 @@ def revert_last_grade_correction(
     else:
         if correction.field == CorrectionField.ATTENDANCE:
             mark.status = correction.old_status
+            if correction.old_score is not None:
+                mark.score = correction.old_score  # q/b düzəlişinin sildiyi bal (QA 2026-12-26)
         else:
             mark.score = correction.old_score
         with journal_unlock():

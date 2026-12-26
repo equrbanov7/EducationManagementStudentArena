@@ -35,6 +35,8 @@ def session_ping(request):
     }
     if user.is_authenticated:
         presence = session_policy.presence_seconds(request, user)
+        # Səhifəni açan hesabla müqayisə olunur: dəyişibsə JS yeni tokeni yazmır və POST-u dayandırır (sahib 2026-12-26).
+        payload["user_id"] = str(user.pk)
         payload.update(presence_seconds=presence, heartbeat_seconds=session_policy.heartbeat_seconds(presence))
     else:
         payload["message"] = session_policy.ended_message(session_policy.REASON_IDLE)

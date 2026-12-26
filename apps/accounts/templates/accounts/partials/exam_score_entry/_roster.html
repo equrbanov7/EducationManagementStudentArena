@@ -183,6 +183,7 @@ sətirdə də var — dialoq «əvvəlcə balı yadda saxlayın» deyir.{% endco
                        value="{{ row.exam_display }}"
                        data-ese-score data-initial="{{ row.exam_display }}">
                 <input type="hidden" name="orig__score__{{ row.enrollment.id }}" value="{{ row.exam_display }}">
+                {% if s.question_count and row.question_scores %}<input type="hidden" name="orig__q__{{ row.enrollment.id }}" value="{{ row.question_scores|join:',' }}">{% endif %}
                 <output class="ems-input ese-score ese-effective is-readonly" data-ese-effective aria-live="polite"
                         title="{{ ese_appeal_aria }}">{{ row.appeal_display }}</output>
               </td>

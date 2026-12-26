@@ -2,6 +2,9 @@
    Hər tabın öz açarı var (`jdDraft:<istifadəçi>:<açılış>:t:<tab>`); burada yalnız saf köməkçilər:
      otherKeys({own, base, legacy, user}) — bu istifadəçi+jurnal üzrə başqa açarlar;
      read(key)                            — açarın JSON-u (pozuqdursa null);
+     stamp(at)                            — qaralamanın vaxtları (redaktə anı + server saatı ilə saxlanma anı);
+     foreign(forms, data, key)            — qaralama hələ qalmalıdır (başqa bölmə / kilidlənmiş sərbəst iş xanası);
+     announce(forms)                      — bərpa olunan sərbəst iş balları hələ yazılmayıb: bildiriş;
      apply(forms, data, taken)            — qaralamanı formalara tətbiq edir, dəyişən sahə sayını qaytarır. */
 (function () {
     "use strict";
@@ -63,8 +66,13 @@
         var untouched = {};
         Object.keys(data).forEach(function (name) {
             var mark = name.indexOf("orig__") === 0;
-            if (!mark && name.indexOf("korig__") !== 0) return;
+            var self = name.indexOf("sworig__") === 0; // 2026-12-26: ikinci vərəqin toxunmadığı xana birincinin balını silirdi
+            if (!mark && !self && name.indexOf("korig__") !== 0) return;
             var key = name.slice(name.indexOf("__") + 2);
+            if (self) {
+                if (selfworkValue(data, key) === data[name]) untouched[key] = true;
+                return;
+            }
             var att = data["att__" + key];
             var now = mark ? (att ? att + "|" + (data["score__" + key] || "") : "") : data["kscore__" + key] || "";
             if (now === data[name]) untouched[key] = true;
@@ -83,6 +91,7 @@
                 if (field.value !== data[field.name]) {
                     field.value = data[field.name];
                     changed += 1;
+                    if (form.getAttribute("data-jd-draft") === "selfwork") form.setAttribute("data-jd-restored", "");
                 }
             });
         });
@@ -92,13 +101,60 @@
         return changed;
     }
 
-    // Qaralamada bu səhifədə olmayan bölmənin (sərbəst iş) sahələri var — açar həmin bölmə açılanadək qalır (≤ 7 gün).
-    function foreign(forms, data) {
-        if (Date.now() - (data.__at || 0) > 7 * 86400000) return false;
-        return Object.keys(data).some(function (name) {
-            return /^swp?__/.test(name) && !forms.some(function (form) {
-                return form.elements.namedItem(name);
-            });
+    function selfworkValue(data, key) {
+        return "swp__" + key in data ? data["swp__" + key] : data["sw__" + key];
+    }
+
+    // Server saatı (journal_unsent.js); bilinmirsə 0 — kompüterin saatına görə qaralama silinmir (2026-12-26).
+    function serverNow() {
+        var vault = window.EMSJournalUnsent;
+        return vault && vault.known && vault.known() ? vault.now() : 0;
+    }
+
+    function stamp(at) {
+        return { __at: at, __seen: serverNow() || undefined };
+    }
+
+    // Sərbəst iş yalnız öz bölməsində yazılır: qaralama həmin bölmə açılanadək qalır. Bölmə açıqdırsa yalnız burada yeri
+    // olmayan (kilidlənmiş) DƏYİŞMİŞ xanalar qalır — əvvəl bir kilidli xanaya görə bütün qaralama qalırdı və geri
+    // götürülmüş bal hər açılışda qayıdırdı. Müddət: server saatı ilə 7 gün.
+    function foreign(forms, data, key) {
+        var now = serverNow();
+        if (now && data.__seen && now - data.__seen > 7 * 86400000) return false;
+        var board = forms.some(function (form) {
+            return form.getAttribute("data-jd-draft") === "selfwork";
+        });
+        var rest = Object.assign({}, data);
+        var found = false;
+        Object.keys(data).forEach(function (name) {
+            if (name.indexOf("__") === 0) return;
+            var cell = name.slice(name.indexOf("__") + 2);
+            var waits = /^sw(p|orig)?__/.test(name) && selfworkValue(data, cell) !== data["sworig__" + cell] && !(board && forms.some(function (form) {
+                return form.elements.namedItem("swp__" + cell) || form.elements.namedItem("sw__" + cell);
+            }));
+            if (waits) found = true;
+            else delete rest[name];
+        });
+        if (!found) return false;
+        if (now && !rest.__seen) rest.__seen = now;
+        if (key) window.localStorage.setItem(key, JSON.stringify(rest));
+        return true;
+    }
+
+    // Sərbəst iş avtomatik yazılmır: ekrana qayıdan bal yazılmış kimi görünməsin (journal_form_guard.js çıxışda soruşur).
+    function announce(forms) {
+        var texts = document.querySelector("[data-ems-draft-i18n]");
+        var text = texts ? texts.getAttribute("data-msg-unwritten") || "" : "";
+        forms.forEach(function (form) {
+            if (!form.hasAttribute("data-jd-restored")) return;
+            if (window.EMSJournalFormGuard) window.EMSJournalFormGuard.mark(form);
+            if (!text || form.querySelector("[data-jd-restored-bar]")) return;
+            var bar = document.createElement("div");
+            bar.className = "ems-draft-bar";
+            bar.setAttribute("data-jd-restored-bar", "");
+            bar.setAttribute("role", "status");
+            bar.textContent = text;
+            form.insertBefore(bar, form.firstChild);
         });
     }
 
@@ -108,5 +164,5 @@
         return !!vault && vault.enabled() && !vault.failed();
     }
 
-    window.EMSJournalDraftStore = { otherKeys: otherKeys, read: read, apply: apply, foreign: foreign, vaultWorks: vaultWorks };
+    window.EMSJournalDraftStore = { otherKeys: otherKeys, read: read, apply: apply, foreign: foreign, stamp: stamp, announce: announce, vaultWorks: vaultWorks };
 })();

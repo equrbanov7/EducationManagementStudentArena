@@ -62,7 +62,7 @@ def _text(lesson, field, value) -> str:
     return str(value)
 
 
-def log(offering, lesson, before, by_user) -> None:
+def log(offering, lesson, before, by_user, request=None) -> None:
     after = snapshot(lesson)
     item = f"{lesson.date} · {lesson.get_kind_display()}"
     changes = [
@@ -76,7 +76,7 @@ def log(offering, lesson, before, by_user) -> None:
         if before.get(field) != after[field]
     ]
     if changes:
-        grade_audit.log_grade_changes(offering=offering, by_user=by_user, kind="mark", changes=changes)
+        grade_audit.log_grade_changes(offering=offering, by_user=by_user, kind="mark", changes=changes, request=request)
 
 
 __all__ = ["log", "snapshot"]

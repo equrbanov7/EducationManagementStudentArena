@@ -25,6 +25,7 @@ AGE_PREFIX = "age__"  # brauzer seyfindən gec gələn qeydin yaşı (typed_at)
 SEEN_PREFIX = "seen__"  # vərəqin xananın dəyərini serverdən aldığı an (seen_at)
 PICKED_PREFIX = "picked__"  # müəllimin xananı ÖZ əli ilə seçdiyi an, server saatı ilə (picked_at; sahib 2026-12-25)
 MAX_AGE_SECONDS = 180 * 86400
+SLOW_LIMIT = timedelta(seconds=45)  # brauzer cavabı ən çox bu qədər gözləyir (journal_unsent.js ``TIMEOUT_MS``)
 
 
 def field_name(lesson_id, enrollment_id) -> str:
@@ -107,6 +108,13 @@ def timing(post, key) -> dict:
     return {name: value for name, value in found.items() if value}
 
 
+def written_at(post, key, now):
+    """Qeydin yazıldığı an — «sonra kim yazıb» sualı üçün. Açıq vərəqin yolda gecikən sorğusunda ``age__`` yoxdur: onda
+    seçilmə anı (``picked__``) götürülür (QA 2026-12-26); heç biri yoxdursa ``now``."""
+    found = timing(post, key)
+    return found.get("typed_at") or found.get("picked_at") or now
+
+
 def unversioned(entry, mark, rim_override):
     # Forma həmişə «expected» açarını verir. Versiyasız köhnə forma mövcud
     # qeydi (i/e, q/b, 0 daxil) dəyişə bilməz. Daxili servis və ayrıca RİM bərpası öz qaydalarını tətbiq edir.
@@ -144,7 +152,10 @@ def accepts(mark, entry, actor_id=None) -> bool:
     if own and not matches(mark, entry.get("expected")) and entry.get("picked_at") is not None:
         # Yavaş şəbəkə: A göndərilib (cavabı gəlməyib), müəllim B seçib; A gec çatıb yazıldı (``updated_at`` B-dən sonra).
         # B-ni həmin vərəqdə, A-nı göndərəndən SONRA müəllim öz əli ilə seçib — son seçim odur (2026-12-25).
-        if actor_id is not None and mark.entered_by_id == actor_id:
+        # QA 2026-12-26: A yalnız sorğunun ömrü (``SLOW_LIMIT``) qədər gecikə bilər; bazadakı yazı ondan da sonradırsa
+        # müəllim həmin dəyəri başqa cihazda YENİDƏN seçib — seyfdə qalmış B onu əvəz etmir.
+        in_flight = mark.updated_at <= entry["picked_at"] + SLOW_LIMIT
+        if in_flight and actor_id is not None and mark.entered_by_id == actor_id:
             return True
     picked = entry.get("picked_at")
     if picked is not None and actor_id is not None and mark is not None and mark.entered_by_id == actor_id:

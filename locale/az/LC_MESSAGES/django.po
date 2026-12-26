@@ -140797,3 +140797,187 @@ msgstr "Üçüncü addımdır: əvvəlcə e-poçt kodunu qoşun."
 msgctxt "accounts.two_step"
 msgid "Əlavə kod yalnız universitet şəbəkəsindən kənardan girəndə soruşulur. Parolunuzu bilən kənar şəxs hesabınıza girə bilməyəcək."
 msgstr "Əlavə kod yalnız universitet şəbəkəsindən kənardan girəndə soruşulur. Parolunuzu bilən kənar şəxs hesabınıza girə bilməyəcək."
+
+msgctxt "labs.yolka"
+msgid "Oyuncaq asanlar"
+msgstr "Oyuncaq asanlar"
+
+msgctxt "labs.yolka"
+msgid "Buraya köçür"
+msgstr "Buraya köçür"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağın yeri"
+msgstr "Oyuncağın yeri"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızın yeri dəyişdi."
+msgstr "Oyuncağınızın yeri dəyişdi."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadadır. Yerini dəyişmək üçün onu tutub başqa budağa sürüşdürün — özü yadda qalır."
+msgstr "Oyuncağınız yolkadadır. Yerini dəyişmək üçün onu tutub başqa budağa sürüşdürün — özü yadda qalır."
+
+msgctxt "labs.yolka"
+msgid "Paneli gizlət"
+msgstr "Paneli gizlət"
+
+msgctxt "labs.yolka"
+msgid "Paneli aç"
+msgstr "Paneli aç"
+
+msgctxt "labs.yolka"
+msgid "Ad qeyd olunmayıb"
+msgstr "Ad qeyd olunmayıb"
+
+msgctxt "labs.yolka"
+msgid "Yolkada hələ oyuncaq yoxdur."
+msgstr "Yolkada hələ oyuncaq yoxdur."
+
+msgctxt "labs.yolka"
+msgid "Bu adla oyuncaq asan tapılmadı."
+msgstr "Bu adla oyuncaq asan tapılmadı."
+
+msgctxt "labs.yolka"
+msgid "{count} nəfər tapıldı"
+msgstr "{count} nəfər tapıldı"
+
+msgctxt "labs.yolka"
+msgid "Yolkada göstər"
+msgstr "Yolkada göstər"
+
+msgctxt "labs.yolka"
+msgid "Yüklənir…"
+msgstr "Yüklənir…"
+
+msgctxt "labs.yolka"
+msgid "Ad və ya soyad yazın"
+msgstr "Ad və ya soyad yazın"
+
+msgctxt "labs.yolka"
+msgid "Daha çox göstər"
+msgstr "Daha çox göstər"
+
+msgctxt "accounts.people.academic"
+msgid "Qayıb saatı yeni qrupun jurnalına keçir, giriş balı isə SIFIRDAN başlayır."
+msgstr "Qayıb saatı yeni qrupun jurnalına keçir, giriş balı isə SIFIRDAN başlayır."
+
+msgctxt "accounts.people.academic"
+msgid "Tələbə qayıb limitinə görə imtahana buraxılmır. Qayıb saatı köçürmədə saxlanır — məhdudiyyət yeni qrupda da qala bilər."
+msgstr "Tələbə qayıb limitinə görə imtahana buraxılmır. Qayıb saatı köçürmədə saxlanır — məhdudiyyət yeni qrupda da qala bilər."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Dərs silinib"
+msgstr "Dərs silinib"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Qeyd lazımdırsa, dərsi yenidən açıb qeydi orada yazın."
+msgstr "Qeyd lazımdırsa, dərsi yenidən açıb qeydi orada yazın."
+
+msgctxt "registrar.journal_unwritten"
+msgid "%(n)s qeydin dərsi silinib — jurnala yazılmadı. Lazımdırsa, dərs yenidən açılıb qeyd orada yazılmalıdır."
+msgstr "%(n)s qeydin dərsi silinib — jurnala yazılmadı. Lazımdırsa, dərs yenidən açılıb qeyd orada yazılmalıdır."
+
+msgctxt "accounts.session"
+msgid "Başqa hesaba daxil olunub"
+msgstr "Başqa hesaba daxil olunub"
+
+msgctxt "accounts.session"
+msgid "Səhifəni yenilə"
+msgstr "Səhifəni yenilə"
+
+msgctxt "accounts.session"
+msgid "Bu brauzerdə başqa hesaba daxil olunub, ona görə məlumat göndərilmədi — davam etmək üçün öz hesabınızla yenidən daxil olun."
+msgstr "Bu brauzerdə başqa hesaba daxil olunub, ona görə məlumat göndərilmədi — davam etmək üçün öz hesabınızla yenidən daxil olun."
+
+msgctxt "core.offline"
+msgid "Bu qeyd jurnalda artıq dəyişib, ona görə yazdığınız bərpa olunmadı: {text}"
+msgstr "Bu qeyd jurnalda artıq dəyişib, ona görə yazdığınız bərpa olunmadı: {text}"
+
+msgctxt "core.offline"
+msgid "Yazdığınız ballar bərpa olundu, amma hələ jurnala yazılmayıb — «Yadda saxla» düyməsini basın."
+msgstr "Yazdığınız ballar bərpa olundu, amma hələ jurnala yazılmayıb — «Yadda saxla» düyməsini basın."
+
+msgctxt "registrar.exam_score_import"
+msgid "Fayl yoxlanandan sonra bu tələbənin balı dəyişib — faylı yenidən yoxlayın."
+msgstr "Fayl yoxlanandan sonra bu tələbənin balı dəyişib — faylı yenidən yoxlayın."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Boş xana balı silmir — əvvəlki bal qalır."
+msgstr "Boş xana balı silmir — əvvəlki bal qalır."
+
+msgctxt "registrar.exempt_final"
+msgid "Yazılmış yekun balı təsdiqdən sonra %(w)s ərzində dəyişə bilərsiniz; sonra yalnız İmtahan Mərkəzinin rəhbəri / işçisi və ya RİM rəhbəri."
+msgstr "Yazılmış yekun balı təsdiqdən sonra %(w)s ərzində dəyişə bilərsiniz; sonra yalnız İmtahan Mərkəzinin rəhbəri / işçisi və ya RİM rəhbəri."
+
+msgctxt "registrar.joint_journal"
+msgid "Vaxtı bitib, yadda saxlanmayıb:"
+msgstr "Vaxtı bitib, yadda saxlanmayıb:"
+
+msgctxt "registrar.joint_journal"
+msgid "Birgə jurnalda heç bir xana yazılmadı. Bu qeydlər qəbul olunmadı: %(cells)s. Onları düzəldib yenidən yadda saxlayın."
+msgstr "Birgə jurnalda heç bir xana yazılmadı. Bu qeydlər qəbul olunmadı: %(cells)s. Onları düzəldib yenidən yadda saxlayın."
+
+msgctxt "registrar.joint_journal"
+msgid "Birgə jurnalda heç bir xana yazılmadı. Üzrlü və ya qorunan davamiyyət qeydi burada dəyişmir: %(cells)s. Səhifəni yeniləyib qalan qeydləri yazın."
+msgstr "Birgə jurnalda heç bir xana yazılmadı. Üzrlü və ya qorunan davamiyyət qeydi burada dəyişmir: %(cells)s. Səhifəni yeniləyib qalan qeydləri yazın."
+
+msgctxt "registrar.joint_journal"
+msgid "Birgə jurnalda heç bir xana yazılmadı. Bu tələbə və ya dərs artıq bu jurnalda deyil: %(cells)s. Səhifəni yeniləyib qalan qeydləri yazın."
+msgstr "Birgə jurnalda heç bir xana yazılmadı. Bu tələbə və ya dərs artıq bu jurnalda deyil: %(cells)s. Səhifəni yeniləyib qalan qeydləri yazın."
+
+msgctxt "registrar.correction"
+msgid "Bu xanada kəsr bal var (%(score)s). Əvvəlcə balı tam ədədə düzəldin, sonra davamiyyəti dəyişin."
+msgstr "Bu xanada kəsr bal var (%(score)s). Əvvəlcə balı tam ədədə düzəldin, sonra davamiyyəti dəyişin."
+
+msgctxt "registrar.cell_save"
+msgid "%(name)s (yazdığınız: %(value)s)"
+msgstr "%(name)s (yazdığınız: %(value)s)"
+
+msgctxt "registrar.cell_save"
+msgid "%(n)s xana dəyişdirilmədi — bu bala RİM rəsmi düzəliş edib: %(names)s. Dəyişiklik lazımdırsa, RİM-ə müraciət edin."
+msgstr "%(n)s xana dəyişdirilmədi — bu bala RİM rəsmi düzəliş edib: %(names)s. Dəyişiklik lazımdırsa, RİM-ə müraciət edin."
+
+msgctxt "registrar.cell_save"
+msgid "Silinən bal: %(n)s."
+msgstr "Silinən bal: %(n)s."
+
+msgctxt "registrar.journal_finals"
+msgid "%(n)s xana yazılmadı — bal icazə verilən hədd daxilində rəqəm olmalıdır; mövcud bal dəyişdirilmədi."
+msgstr "%(n)s xana yazılmadı — bal icazə verilən hədd daxilində rəqəm olmalıdır; mövcud bal dəyişdirilmədi."
+
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi dəyişdirilmədi: bu qeydə RİM rəsmi düzəliş edib. İndi: %(current)s. Dəyişiklik lazımdırsa, RİM-ə müraciət edin."
+msgstr "%(name)s — kurs işi dəyişdirilmədi: bu qeydə RİM rəsmi düzəliş edib. İndi: %(current)s. Dəyişiklik lazımdırsa, RİM-ə müraciət edin."
+
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi yazılmadı: bal 0–100 arasında rəqəm, tarix isə düzgün tarix olmalıdır."
+msgstr "%(name)s — kurs işi yazılmadı: bal 0–100 arasında rəqəm, tarix isə düzgün tarix olmalıdır."
+
+msgctxt "registrar.journal_export"
+msgid "Əfsanə:  i/e — iştirak edib   ·   q/b — qayıb   ·   üq — üzrlü qayıb   ·   Qayıb sütunu q/b sayını göstərir"
+msgstr "Əfsanə:  i/e — iştirak edib   ·   q/b — qayıb   ·   üq — üzrlü qayıb   ·   Qayıb sütunu q/b sayını göstərir"
+
+msgctxt "registrar.journal_autosave"
+msgid "Yazılmış qeydi «—» ilə silmək olmaz — xananı q/b, i/e və ya bala dəyişin."
+msgstr "Yazılmış qeydi «—» ilə silmək olmaz — xananı q/b, i/e və ya bala dəyişin."
+
+msgctxt "registrar.journal_autosave"
+msgid "Səbəbə bax"
+msgstr "Səbəbə bax"
+
+msgctxt "registrar.journal_autosave"
+msgid "{student}: jurnalda «{current}» qalır, yazdığınız «{rejected}» yazılmadı — bu xana başqa yerdə dəyişdirilib."
+msgstr "{student}: jurnalda «{current}» qalır, yazdığınız «{rejected}» yazılmadı — bu xana başqa yerdə dəyişdirilib."
+
+msgctxt "registrar.journal_autosave"
+msgid "{student}: i/e yazılmadı, xanada artıq {current} balı var."
+msgstr "{student}: i/e yazılmadı, xanada artıq {current} balı var."
+
+msgctxt "registrar.journal_autosave"
+msgid "{n} xanada i/e yazılmadı: orada artıq bal var."
+msgstr "{n} xanada i/e yazılmadı: orada artıq bal var."
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin. Yazdığınız qeydlər itmir: səhifə yenilənəndə göndərilir. Eyni xana orada da dəyişdirilibsə, oradakı qeyd qala bilər — yazılmayan qeydiniz jurnalda qırmızı xana ilə göstərilir."
+msgstr "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin. Yazdığınız qeydlər itmir: səhifə yenilənəndə göndərilir. Eyni xana orada da dəyişdirilibsə, oradakı qeyd qala bilər — yazılmayan qeydiniz jurnalda qırmızı xana ilə göstərilir."

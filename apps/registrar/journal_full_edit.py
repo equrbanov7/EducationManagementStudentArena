@@ -107,7 +107,8 @@ def locked_lesson_refusal(user, offering, lesson, action, data) -> str:
 
     Tarix/növ/saat yalnız POST-da FƏRQLİ dəyər gələndə sayılır; mövzu, otaq, müəllim dəyişikliyi sərbəstdir.
     Təhlükəsizlik auditi 2026-12-12 (JOURNAL-03): saat dəyişikliyi kilidli q/b-nin qayıb saatını (25% həddini)
-    yenidən hesablayırdı — kilidli xanası olan dərsin saatı da yalnız RİM-dədir."""
+    yenidən hesablayırdı — kilidli xanası olan dərsin saatı da yalnız RİM-dədir.
+    QA 2026-12-26: balın kilidi dərsin SONUNDAN sayılır — bitmə vaxtını irəli çəkmək kilidli balı açırdı."""
     if rim_override(user, offering):
         return ""
     if action == "delete_lesson":
@@ -119,6 +120,7 @@ def locked_lesson_refusal(user, offering, lesson, action, data) -> str:
             (posted_date is not None and posted_date != lesson.date)
             or (posted_kind is not None and posted_kind != lesson.kind)
             or _hours_changing(data.get("lesson_hours"), lesson)
+            or _ends_later(data.get("lesson_time"), lesson)
         )
     else:
         changing = False
@@ -138,6 +140,18 @@ def _hours_changing(raw, lesson) -> bool:
         return int(str(raw).strip()) != int(lesson.hours or 0)
     except (TypeError, ValueError):
         return False
+
+
+def _ends_later(raw, lesson) -> bool:
+    """POST-dakı «başlama|bitmə» dərsi indikindən GEC bitirirmi (tezləşdirmək kilidi açmır — sərbəstdir). Silinən saat
+    da «gec»dir: saatsız dərs günün sonunda bitir (``journal_cell_locks.lesson_end``)."""
+    from .journal_lesson_prefill import own_lesson_time
+    from .schedule import parse_time_slot
+
+    if raw is None or lesson.end_time is None:
+        return False
+    end = parse_time_slot(raw)[1] or own_lesson_time(lesson, raw)[1]
+    return end is None or end > lesson.end_time
 
 
 def clean_reason(raw) -> str:
@@ -297,10 +311,11 @@ def delete_lesson(*, offering, lesson, by_user, reason, request=None) -> int:
     """Dərsi xanaları ilə birlikdə sil (səbəb + hər xananın köhnə dəyəri auditə). Silinən xana sayı."""
     from django.db import transaction
 
-    from . import grade_audit, gradebook
+    from . import grade_audit, gradebook, journal_write_race
     from .models import LessonMark
 
     with transaction.atomic():
+        journal_write_race.hold_lesson(lesson)  # qeydlər kiliddən SONRA oxunur — arada yazılan da tarixçəyə düşür
         marks = list(LessonMark.objects.filter(lesson=lesson).select_related("enrollment__student"))
         changes = [{"student": "—", "item": lesson_item(lesson), "old": "dərs sütunu", "new": "silindi"}]
         changes += [
@@ -313,7 +328,7 @@ def delete_lesson(*, offering, lesson, by_user, reason, request=None) -> int:
             for mark in marks
         ]
         log(offering=offering, by_user=by_user, reason=reason, action="lesson-delete", changes=changes, request=request)
-        gradebook.delete_lesson(lesson=lesson, by_user=by_user, full_edit=True)
+        gradebook.delete_lesson(lesson=lesson, by_user=by_user, full_edit=True, request=request)
     return len(marks)
 
 

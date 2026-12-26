@@ -15,8 +15,7 @@ qoyur (``actions.py``-dakı naxışın eynisi):
    tələbəni köçürə bilməməsi məhz burada təmin olunur.
 2. **NƏTİCƏNİN ÖN BAXIŞI** — sahibin açıq tələbi: «semestr ortasında köçürmə
    sürpriz olmasın». Köçürmə köhnə qeydiyyatı ``dropped`` edir və yeni qrupda
-   TƏMİZ sətir açır; yəni qayıb saatı, giriş balı və buraxılış (barred) statusu
-   SIFIRDAN başlayır. Köhnə bal DB-də qalır, amma heç bir UI səthində görünmür
+   yeni sətir açır: giriş balı SIFIRDAN başlayır, qayıb saatı isə keçir. Köhnə bal DB-də qalır, amma heç bir UI səthində görünmür
    (jurnal grid-i, transkript, analitika, kabinet — hamısı ``dropped``-ı istisna
    edir). :func:`preview_group_transfer` bunu ƏMƏLDƏN ƏVVƏL rəqəmlə göstərir.
 
@@ -409,7 +408,7 @@ def preview_group_transfer(*, actor, record_id, new_group_id, request=None) -> d
 
     warnings = []
     if totals["marks"] or totals["absence_hours"]:
-        # Yeni sətir TƏMİZ açılır: qayıb 0, giriş balı 0 — köhnəsi yalnız audit
+        # Yeni sətrin giriş balı 0-dır, qayıb saatı isə keçir (``transfer._recount_absences``, 2026-12-26) — köhnə bal yalnız audit
         # və DB tarixçəsində qalır (heç bir UI səthində görünmür).
         warnings.append("attendance_resets")
     if totals["barred_now"]:

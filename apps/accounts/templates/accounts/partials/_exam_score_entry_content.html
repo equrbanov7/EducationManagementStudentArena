@@ -43,7 +43,7 @@ yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_appeal.css' %}?v=20261118-1">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_exempt.css' %}?v=20261208-1">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_concession.css' %}?v=20261224-1">
-<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_table.css' %}?v=20261213-hover">
+<link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_table.css' %}?v=20261226-blank">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_retake.css' %}?v=20261213-r6">
 <link rel="stylesheet" href="{% static 'accounts/css/exam_score_entry_verify.css' %}?v=20261212-1">
 
@@ -232,6 +232,7 @@ yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.
      data-save-session="{% trans 'Sessiya başa çatıb — ballar sistemə yazılmadı. Daxil etdikləriniz qaralama kimi saxlanılıb; yeni vərəqdə yenidən daxil olun, sonra bu səhifəni yeniləyib «Təsdiq et» düyməsini basın.' context 'registrar.exam_score_entry' %}"
      data-draft-hidden="{% trans 'Siyahıda görünməyən %(n)s tələbənin yazılmamış balı qaralamada qalır' context 'registrar.exam_score_entry' %}"
      data-msg-over-max="{% trans 'Bu xanaya ən çox %(max)s bal yazmaq olar.' context 'registrar.exam_score_entry' %}"
+     data-blank-kept="{% trans 'Boş xana balı silmir — əvvəlki bal qalır.' context 'registrar.exam_score_entry' %}"
      data-draft-discard="{% trans 'Qaralamanı sil' context 'registrar.exam_score_entry' %}"
      data-leave-title="{% trans 'Yadda saxlamamısınız' context 'registrar.exam_score_entry' %}"
      data-leave-body="{% trans 'Daxil etdiyiniz ballar hələ sistemə yazılmayıb (qaralama saxlanılıb). Səhifədən çıxmaq istəyirsiniz?' context 'registrar.exam_score_entry' %}"
@@ -239,6 +240,7 @@ yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.
      data-leave-cancel="{% trans 'Qal' context 'registrar.exam_score_entry' %}"></div>
 {% include "accounts/partials/exam_score_entry/_offline_lock.html" %}
 <script defer src="{% static 'accounts/js/exam_score_entry.js' %}?v=20261225-1"></script>
+<script defer src="{% static 'accounts/js/exam_score_entry_blank.js' %}?v=20261226-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_keys.js' %}?v=20261224-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_columns.js' %}?v=20261219-cols"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_appeal.js' %}?v=20261219-old"></script>
@@ -257,4 +259,4 @@ yapışan tələbə sütunu və zebradan fərqli hover (`exam_score_entry_table.
 <script defer src="{% static 'accounts/js/exam_score_entry_offline_lock.js' %}?v=20261224-1"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_verify.js' %}?v=20261219-apl"></script>
 <script defer src="{% static 'accounts/js/exam_score_entry_hover.js' %}?v=20261213-1"></script>
-<script defer src="{% static 'accounts/js/profile/exam_score_import.js' %}?v=20261117-1"></script>
+<script defer src="{% static 'accounts/js/profile/exam_score_import.js' %}?v=20261226-1"></script>

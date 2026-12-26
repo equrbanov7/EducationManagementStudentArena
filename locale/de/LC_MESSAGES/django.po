@@ -143577,3 +143577,187 @@ msgstr "Das ist der dritte Schritt: Aktivieren Sie zuerst den E-Mail-Code."
 msgctxt "accounts.two_step"
 msgid "Əlavə kod yalnız universitet şəbəkəsindən kənardan girəndə soruşulur. Parolunuzu bilən kənar şəxs hesabınıza girə bilməyəcək."
 msgstr "Der zusätzliche Code wird nur bei Anmeldung von außerhalb des Universitätsnetzes abgefragt. Wer nur Ihr Passwort kennt, kommt nicht in Ihr Konto."
+
+msgctxt "labs.yolka"
+msgid "Oyuncaq asanlar"
+msgstr "Wer Schmuck aufgehängt hat"
+
+msgctxt "labs.yolka"
+msgid "Buraya köçür"
+msgstr "Hierher hängen"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağın yeri"
+msgstr "Platz des Schmucks"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızın yeri dəyişdi."
+msgstr "Ihr Schmuck hängt jetzt woanders."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadadır. Yerini dəyişmək üçün onu tutub başqa budağa sürüşdürün — özü yadda qalır."
+msgstr "Ihr Schmuck hängt am Baum. Ziehen Sie ihn auf einen anderen Zweig: Das wird automatisch gespeichert."
+
+msgctxt "labs.yolka"
+msgid "Paneli gizlət"
+msgstr "Leiste ausblenden"
+
+msgctxt "labs.yolka"
+msgid "Paneli aç"
+msgstr "Leiste einblenden"
+
+msgctxt "labs.yolka"
+msgid "Ad qeyd olunmayıb"
+msgstr "Kein Name angegeben"
+
+msgctxt "labs.yolka"
+msgid "Yolkada hələ oyuncaq yoxdur."
+msgstr "Am Baum hängt noch kein Schmuck."
+
+msgctxt "labs.yolka"
+msgid "Bu adla oyuncaq asan tapılmadı."
+msgstr "Unter diesem Namen wurde kein Schmuck gefunden."
+
+msgctxt "labs.yolka"
+msgid "{count} nəfər tapıldı"
+msgstr "{count} gefunden"
+
+msgctxt "labs.yolka"
+msgid "Yolkada göstər"
+msgstr "Am Baum zeigen"
+
+msgctxt "labs.yolka"
+msgid "Yüklənir…"
+msgstr "Wird geladen…"
+
+msgctxt "labs.yolka"
+msgid "Ad və ya soyad yazın"
+msgstr "Vor- oder Nachnamen eingeben"
+
+msgctxt "labs.yolka"
+msgid "Daha çox göstər"
+msgstr "Mehr anzeigen"
+
+msgctxt "accounts.people.academic"
+msgid "Qayıb saatı yeni qrupun jurnalına keçir, giriş balı isə SIFIRDAN başlayır."
+msgstr "Die Fehlstunden gehen in das Journal der neuen Gruppe über, die Vorpunktzahl beginnt bei NULL."
+
+msgctxt "accounts.people.academic"
+msgid "Tələbə qayıb limitinə görə imtahana buraxılmır. Qayıb saatı köçürmədə saxlanır — məhdudiyyət yeni qrupda da qala bilər."
+msgstr "Der Student ist wegen Fehlzeiten nicht zur Prüfung zugelassen. Die Fehlstunden bleiben beim Wechsel erhalten, die Sperre kann daher auch in der neuen Gruppe gelten."
+
+msgctxt "registrar.journal_unwritten"
+msgid "Dərs silinib"
+msgstr "Die Stunde wurde gelöscht"
+
+msgctxt "registrar.journal_unwritten"
+msgid "Qeyd lazımdırsa, dərsi yenidən açıb qeydi orada yazın."
+msgstr "Falls der Eintrag benötigt wird, legen Sie die Stunde neu an und tragen Sie ihn dort ein."
+
+msgctxt "registrar.journal_unwritten"
+msgid "%(n)s qeydin dərsi silinib — jurnala yazılmadı. Lazımdırsa, dərs yenidən açılıb qeyd orada yazılmalıdır."
+msgstr "%(n)s Einträge wurden nicht geschrieben: Die Stunde wurde gelöscht. Legen Sie sie bei Bedarf neu an und tragen Sie die Einträge dort ein."
+
+msgctxt "accounts.session"
+msgid "Başqa hesaba daxil olunub"
+msgstr "Ein anderes Konto ist angemeldet"
+
+msgctxt "accounts.session"
+msgid "Səhifəni yenilə"
+msgstr "Seite neu laden"
+
+msgctxt "accounts.session"
+msgid "Bu brauzerdə başqa hesaba daxil olunub, ona görə məlumat göndərilmədi — davam etmək üçün öz hesabınızla yenidən daxil olun."
+msgstr "In diesem Browser ist ein anderes Konto angemeldet, daher wurde nichts gesendet — melden Sie sich wieder mit Ihrem eigenen Konto an, um fortzufahren."
+
+msgctxt "core.offline"
+msgid "Bu qeyd jurnalda artıq dəyişib, ona görə yazdığınız bərpa olunmadı: {text}"
+msgstr "Dieser Eintrag wurde im Journal bereits geändert, daher wurde Ihre Eingabe nicht wiederhergestellt: {text}"
+
+msgctxt "core.offline"
+msgid "Yazdığınız ballar bərpa olundu, amma hələ jurnala yazılmayıb — «Yadda saxla» düyməsini basın."
+msgstr "Ihre eingegebenen Punkte wurden wiederhergestellt, stehen aber noch nicht im Journal — klicken Sie auf „Speichern“."
+
+msgctxt "registrar.exam_score_import"
+msgid "Fayl yoxlanandan sonra bu tələbənin balı dəyişib — faylı yenidən yoxlayın."
+msgstr "Die Punkte dieser Person haben sich nach der Prüfung der Datei geändert — prüfen Sie die Datei erneut."
+
+msgctxt "registrar.exam_score_entry"
+msgid "Boş xana balı silmir — əvvəlki bal qalır."
+msgstr "Ein leeres Feld löscht die Punkte nicht — der bisherige Wert bleibt."
+
+msgctxt "registrar.exempt_final"
+msgid "Yazılmış yekun balı təsdiqdən sonra %(w)s ərzində dəyişə bilərsiniz; sonra yalnız İmtahan Mərkəzinin rəhbəri / işçisi və ya RİM rəhbəri."
+msgstr "Gespeicherte Endpunkte können Sie innerhalb von %(w)s nach der Bestätigung ändern; danach nur noch die Leitung oder Mitarbeitende des Prüfungszentrums oder die RİM-Leitung."
+
+msgctxt "registrar.joint_journal"
+msgid "Vaxtı bitib, yadda saxlanmayıb:"
+msgstr "Zeit abgelaufen, nicht gespeichert:"
+
+msgctxt "registrar.joint_journal"
+msgid "Birgə jurnalda heç bir xana yazılmadı. Bu qeydlər qəbul olunmadı: %(cells)s. Onları düzəldib yenidən yadda saxlayın."
+msgstr "Im gemeinsamen Journal wurde nichts gespeichert. Diese Einträge wurden nicht angenommen: %(cells)s. Korrigieren Sie sie und speichern Sie erneut."
+
+msgctxt "registrar.joint_journal"
+msgid "Birgə jurnalda heç bir xana yazılmadı. Üzrlü və ya qorunan davamiyyət qeydi burada dəyişmir: %(cells)s. Səhifəni yeniləyib qalan qeydləri yazın."
+msgstr "Im gemeinsamen Journal wurde nichts gespeichert. Entschuldigte oder geschützte Anwesenheitseinträge lassen sich hier nicht ändern: %(cells)s. Laden Sie die Seite neu und tragen Sie die übrigen Einträge ein."
+
+msgctxt "registrar.joint_journal"
+msgid "Birgə jurnalda heç bir xana yazılmadı. Bu tələbə və ya dərs artıq bu jurnalda deyil: %(cells)s. Səhifəni yeniləyib qalan qeydləri yazın."
+msgstr "Im gemeinsamen Journal wurde nichts gespeichert. Diese Person oder Stunde gehört nicht mehr zu diesem Journal: %(cells)s. Laden Sie die Seite neu und tragen Sie die übrigen Einträge ein."
+
+msgctxt "registrar.correction"
+msgid "Bu xanada kəsr bal var (%(score)s). Əvvəlcə balı tam ədədə düzəldin, sonra davamiyyəti dəyişin."
+msgstr "Diese Zelle enthält eine gebrochene Punktzahl (%(score)s). Korrigieren Sie zuerst die Punktzahl auf eine ganze Zahl und ändern Sie dann die Anwesenheit."
+
+msgctxt "registrar.cell_save"
+msgid "%(name)s (yazdığınız: %(value)s)"
+msgstr "%(name)s (Ihre Eingabe: %(value)s)"
+
+msgctxt "registrar.cell_save"
+msgid "%(n)s xana dəyişdirilmədi — bu bala RİM rəsmi düzəliş edib: %(names)s. Dəyişiklik lazımdırsa, RİM-ə müraciət edin."
+msgstr "%(n)s Zellen wurden nicht geändert – RİM hat diese Punktzahl offiziell korrigiert: %(names)s. Wenden Sie sich bei Änderungsbedarf an RİM."
+
+msgctxt "registrar.cell_save"
+msgid "Silinən bal: %(n)s."
+msgstr "Gelöschte Punktzahlen: %(n)s."
+
+msgctxt "registrar.journal_finals"
+msgid "%(n)s xana yazılmadı — bal icazə verilən hədd daxilində rəqəm olmalıdır; mövcud bal dəyişdirilmədi."
+msgstr "%(n)s Zellen wurden nicht gespeichert – die Punktzahl muss eine Zahl im zulässigen Bereich sein; die vorhandene Punktzahl blieb unverändert."
+
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi dəyişdirilmədi: bu qeydə RİM rəsmi düzəliş edib. İndi: %(current)s. Dəyişiklik lazımdırsa, RİM-ə müraciət edin."
+msgstr "%(name)s – die Kursarbeit wurde nicht geändert: RİM hat diesen Eintrag offiziell korrigiert. Aktuell: %(current)s. Wenden Sie sich bei Änderungsbedarf an RİM."
+
+msgctxt "registrar.coursework"
+msgid "%(name)s — kurs işi yazılmadı: bal 0–100 arasında rəqəm, tarix isə düzgün tarix olmalıdır."
+msgstr "%(name)s – die Kursarbeit wurde nicht gespeichert: Die Punktzahl muss zwischen 0 und 100 liegen und das Datum gültig sein."
+
+msgctxt "registrar.journal_export"
+msgid "Əfsanə:  i/e — iştirak edib   ·   q/b — qayıb   ·   üq — üzrlü qayıb   ·   Qayıb sütunu q/b sayını göstərir"
+msgstr "Legende:  i/e – anwesend   ·   q/b – abwesend   ·   üq – entschuldigt   ·   Die Spalte „Fehlzeit“ zeigt die Anzahl q/b"
+
+msgctxt "registrar.journal_autosave"
+msgid "Yazılmış qeydi «—» ilə silmək olmaz — xananı q/b, i/e və ya bala dəyişin."
+msgstr "Ein gespeicherter Eintrag kann nicht mit „—“ gelöscht werden — ändern Sie die Zelle auf q/b, i/e oder eine Punktzahl."
+
+msgctxt "registrar.journal_autosave"
+msgid "Səbəbə bax"
+msgstr "Grund anzeigen"
+
+msgctxt "registrar.journal_autosave"
+msgid "{student}: jurnalda «{current}» qalır, yazdığınız «{rejected}» yazılmadı — bu xana başqa yerdə dəyişdirilib."
+msgstr "{student}: Im Journal bleibt „{current}“, Ihr Eintrag „{rejected}“ wurde nicht gespeichert — diese Zelle wurde an anderer Stelle geändert."
+
+msgctxt "registrar.journal_autosave"
+msgid "{student}: i/e yazılmadı, xanada artıq {current} balı var."
+msgstr "{student}: i/e wurde nicht gespeichert, die Zelle enthält bereits die Punktzahl {current}."
+
+msgctxt "registrar.journal_autosave"
+msgid "{n} xanada i/e yazılmadı: orada artıq bal var."
+msgstr "i/e wurde in {n} Zellen nicht gespeichert: Dort steht bereits eine Punktzahl."
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin. Yazdığınız qeydlər itmir: səhifə yenilənəndə göndərilir. Eyni xana orada da dəyişdirilibsə, oradakı qeyd qala bilər — yazılmayan qeydiniz jurnalda qırmızı xana ilə göstərilir."
+msgstr "Das Journal wurde an anderer Stelle (anderer Computer, Telefon oder Browser) geöffnet und bearbeitet. Diese Seite ist veraltet — laden Sie sie neu. Ihre Einträge gehen nicht verloren: Sie werden beim Neuladen gesendet. Wurde dieselbe Zelle auch dort geändert, kann der dortige Eintrag bleiben — Ihr nicht gespeicherter Eintrag wird im Journal als rote Zelle angezeigt."

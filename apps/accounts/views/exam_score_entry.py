@@ -206,6 +206,7 @@ def _collect_rows(request):
                 "question_scores": _question_fields(request, enrollment_id, question_count),
                 "kind": batch_kind,
                 "orig": exam_score_stale.orig_from_post(request.POST, key),  # köhnə səhifə qoruyucusu
+                "orig_questions": exam_score_stale.orig_from_post(request.POST, f"q__{enrollment_id}"),
                 "reason": (request.POST.get(f"reason__{enrollment_id}") or "").strip() or batch_reason,
                 "note": (request.POST.get(f"note__{enrollment_id}") or "").strip() or batch_note,
                 "evidence": request.FILES.get(f"evidence__{enrollment_id}"),
@@ -337,12 +338,12 @@ def _verify_saved(request, offering, assessment, rows, refused, sheet, result) -
         assessment=assessment,
         unsaved=unsaved,
         refused=result["failed_by_enrollment"],
-        problems=_refused_problems(rows, result),
+        problems=_refused_problems(rows, result, request.POST, refused),
     )
     return unsaved
 
 
-def _refused_problems(rows, result) -> list:
+def _refused_problems(rows, result, post, refused) -> list:
     """Rədd olunan sətirlər: ad + yazılan bal + səbəb (QA 2026-12-19 E/B3 — toast 3 s-də itirdi, bal izsiz qalırdı)."""
     from apps.registrar.public import exam_score_labels
 
@@ -352,6 +353,12 @@ def _refused_problems(rows, result) -> list:
         if key and str(row.get("score") or "").strip() and (key not in typed or not row.get("appeal_cell")):
             typed[key] = str(row.get("score")).strip()
     failed = result.get("failed_by_enrollment") or {}
+    for key in failed:
+        if (
+            key not in refused
+        ):  # rədd 25 % xanasındandır — imtahan balı yox, həmin xananın dəyəri göstərilir (2026-12-26)
+            cells = (post.get(f"{prefix}{key}") for prefix in ("retake__", "retake_appeal__"))
+            typed[key] = " / ".join(text for text in (str(raw or "").strip() for raw in cells) if text)
     if failed:
         return [
             {"name": exam_score_labels.inactive_label(key), "value": typed.get(str(key), ""), "message": message}

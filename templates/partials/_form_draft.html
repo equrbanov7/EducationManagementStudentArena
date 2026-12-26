@@ -12,6 +12,9 @@ Mətnlər data-atributlardadır (xarici JS şablondan keçmir; CSP — inline yo
      data-msg-skipped="{% trans '{n} xananın dəyəri bu müddətdə başqa yerdə dəyişdirilib — həmin xanalara yazdığınız bərpa olunmadı, yoxlayın' context 'core.offline' %}"
      data-msg-lost="{% trans 'Bu xanalar artıq bağlıdır, yazdığınız jurnala düşməyib. Dəyərlər itməsin deyə burada saxlanılıb:' context 'core.offline' %}"
      data-msg-lost-close="{% trans 'Oxudum, bağla' context 'core.offline' %}"
+     data-msg-changed="{% trans 'Bu qeyd jurnalda artıq dəyişib, ona görə yazdığınız bərpa olunmadı: {text}' context 'core.offline' %}"
+     data-msg-unwritten="{% trans 'Yazdığınız ballar bərpa olundu, amma hələ jurnala yazılmayıb — «Yadda saxla» düyməsini basın.' context 'core.offline' %}"
      data-msg-discard="{% trans 'Ləğv et' context 'core.offline' %}"
      data-msg-offline-request="{% trans 'İnternet bağlantısı yoxdur — məlumat göndərilmədi. Yazdıqlarınız bu cihazda saxlanılıb; bağlantı bərpa olunanda yenidən cəhd edin.' context 'core.offline' %}"></div>
-<script src="{% static 'js/core/form_draft.js' %}?v=20261226-1"></script>
+<script src="{% static 'js/core/form_draft_fields.js' %}?v=20261226-2"></script>
+<script src="{% static 'js/core/form_draft.js' %}?v=20261226-2"></script>

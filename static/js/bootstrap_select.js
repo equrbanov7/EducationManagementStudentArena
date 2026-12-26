@@ -44,7 +44,8 @@
         var openUp = spaceBelow < needed && spaceAbove > spaceBelow;
 
         var holder = toggle.closest(".bootstrap-single-select");
-        var minWidth = holder ? Number(holder.getAttribute("data-menu-min-width")) || 0 : 0;
+        var cssMin = window.getComputedStyle(menu).minWidth || ""; // CSS eni düymədən böyükdürsə menyu sağdan kəsilməsin
+        var minWidth = Math.max((holder && Number(holder.getAttribute("data-menu-min-width"))) || 0, /px$/.test(cssMin) ? parseFloat(cssMin) : 0);
         var menuWidth = Math.min(Math.max(rect.width, minWidth), window.innerWidth - 16);
         var menuLeft = Math.max(8, Math.min(rect.left, window.innerWidth - menuWidth - 8));
 
@@ -128,10 +129,7 @@
         var menu = document.createElement("div");
         menu.className = "dropdown-menu bootstrap-single-select__menu";
 
-        // Search controls are built only when needed.
-        var searchWrap = null;
-        var searchInput = null;
-        var searchEmpty = null;
+        var searchWrap = null, searchInput = null, searchEmpty = null; // built only when needed
 
         function wantsSearch() {
             var mode = select.getAttribute("data-live-search");
@@ -163,6 +161,8 @@
             searchInput.autocomplete = "off";
             searchInput.setAttribute("aria-label", placeholder);
             searchInput.placeholder = placeholder;
+            var keys = select.closest("[data-live-search-inputmode]"); // telefon klaviaturası (bal cədvəli — rəqəm)
+            if (keys) searchInput.setAttribute("inputmode", keys.getAttribute("data-live-search-inputmode"));
             searchWrap.appendChild(searchInput);
             searchEmpty = document.createElement("div");
             searchEmpty.className = "bootstrap-single-select__search-empty";

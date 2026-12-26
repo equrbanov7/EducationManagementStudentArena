@@ -17,6 +17,7 @@ from core.audit import log_action
 from core.constants import AuditAction
 from core.tenancy import get_request_organization, request_has_active_organization_context
 
+from . import journal_autosave
 from . import journal_unwritten as service
 
 _CTX = "registrar.journal_unwritten"
@@ -109,6 +110,8 @@ def withdraw(request):
     """Müəllim səbəb pəncərəsində «İmtina et» seçib və ya xananı geri qaytarıb — öz açıq sətri bağlanır.
 
     Əks halda ləğv etdiyi qeyd RİM-in bərpa siyahısında qalıb jurnala yazıla bilərdi. Başqasının sətrinə toxunmur."""
+    if (denied := journal_autosave.wrong_user(request)) is not None:
+        return denied
     organization = _organization(request)
     offering, kind = request.POST.get("offering") or "", request.POST.get("kind") or ""
     age = request.POST.get("age") or ""
@@ -151,6 +154,16 @@ def action(request):
         if result["refused"]:
             messages.warning(
                 request, pgettext(_CTX, "%(n)s qeyd jurnal qaydası ilə yazılmadı.") % {"n": result["refused"]}
+            )
+        if result["deleted"]:
+            messages.warning(
+                request,
+                pgettext(
+                    _CTX,
+                    "%(n)s qeydin dərsi silinib — jurnala yazılmadı. Lazımdırsa, dərs yenidən açılıb qeyd orada "
+                    "yazılmalıdır.",
+                )
+                % {"n": result["deleted"]},
             )
         if not any(result.values()):
             messages.warning(request, pgettext(_CTX, "Midterm balını İmtahan Mərkəzi yazır."))

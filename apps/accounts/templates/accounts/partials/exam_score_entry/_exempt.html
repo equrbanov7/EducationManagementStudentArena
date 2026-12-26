@@ -14,7 +14,7 @@ göstərilir. Yazı: apps/registrar/exempt_final_write.py.{% endcomment %}
       <p class="ems-card__sub">{% trans "Bu tələbələrin giriş və imtahan balı yoxdur — yekun balı 100 üzərindən yazın. Sənəd opsionaldır; boş xana toxunulmur." context "registrar.exempt_final" %}</p>
     </div>
   </div>
-  <form autocomplete="off" method="post" action="{% url 'accounts:exam_score_entry' %}" enctype="multipart/form-data" class="ese-exempt__form" data-ese-exempt-form novalidate>
+  <form autocomplete="off" method="post" action="{% url 'accounts:exam_score_entry' %}" enctype="multipart/form-data" class="ese-exempt__form" data-ese-exempt-form data-ems-draft="ese-exempt:{{ s.offering.id }}" data-ems-draft-cells data-ems-draft-fields="exempt__*" novalidate>
     {% csrf_token %}
     <input type="hidden" name="action" value="save_exempt">
     <input type="hidden" name="next" value="{{ s.post_next_url }}">
@@ -53,7 +53,8 @@ göstərilir. Yazı: apps/registrar/exempt_final_write.py.{% endcomment %}
                 {% else %}
                 <input type="number" class="ems-input ese-score ese-exempt__score" name="exempt__{{ row.enrollment_id }}"
                        aria-label="{{ exf_score_aria }} — {{ row.name }}" min="0" max="100" step="1" inputmode="numeric"
-                       autocomplete="off" value="{{ row.score_display }}">
+                       autocomplete="off" value="{{ row.score_display }}" data-ems-draft-label="{{ row.name }}">
+                <input type="hidden" name="orig__exempt__{{ row.enrollment_id }}" value="{{ row.score_display }}">
                 {% endif %}
               </td>
               <td class="ese-td--num">{% if row.letter %}<span class="ems-badge {% if row.passed %}ems-badge--success{% else %}ems-badge--danger{% endif %}">{{ row.letter }}</span>{% else %}<span class="ems-badge ems-badge--muted">—</span>{% endif %}</td>
@@ -71,7 +72,7 @@ göstərilir. Yazı: apps/registrar/exempt_final_write.py.{% endcomment %}
       </div>
     </div>
     <div class="ese-actions">
-      <p class="ese-actions__summary">{% trans "Yazılmış yekun balı təsdiqdən sonra 15 dəqiqə ərzində dəyişə bilərsiniz; sonra yalnız İmtahan Mərkəzinin rəhbəri / işçisi və ya RİM rəhbəri." context "registrar.exempt_final" %}</p>
+      <p class="ese-actions__summary">{% blocktrans with w=s.edit_window_label context "registrar.exempt_final" %}Yazılmış yekun balı təsdiqdən sonra {{ w }} ərzində dəyişə bilərsiniz; sonra yalnız İmtahan Mərkəzinin rəhbəri / işçisi və ya RİM rəhbəri.{% endblocktrans %}</p>
       <div class="ese-actions__btns">
         <button type="submit" class="ems-btn ems-btn--primary">
           <i class="fas fa-floppy-disk" aria-hidden="true"></i> {% trans "Yekun balları yadda saxla" context "registrar.exempt_final" %}
