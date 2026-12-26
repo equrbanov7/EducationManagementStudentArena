@@ -176,8 +176,9 @@ class OwnSectionTest(CabinetCase):
         response = self.client.post(url("suspend"), "x" * 30_000, content_type="application/json")
         self.assertError(response, 400, "field.body")
 
-    @override_settings(MICROSOFT_CLARITY_PROJECT_ID="abc123")
+    @override_settings(MICROSOFT_CLARITY_PROJECT_ID="abc123", MICROSOFT_CLARITY_AUTHENTICATED=True)
     def test_no_session_recording_on_these_pages(self):
+        self.assertContains(self.page(self.person, "dashboard"), "abc123")  # başqa bölmələrdə yazılır
         self.assertNotContains(self.page(self.person, "my-esign"), "abc123")
         self.assertNotContains(self.page(self.checker, "esign-centre"), "abc123")
 
