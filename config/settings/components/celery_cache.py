@@ -247,4 +247,19 @@ CELERY_BEAT_SCHEDULE = {
         "task": "hr_contracts.send_contract_reminders",
         "schedule": crontab(hour=8, minute=30),
     },
+    # Elektron sənəd dövriyyəsi və imza mərkəzi (2026-12-26). İmza mərkəzi qurulmayıbsa üçü də heç nə etmir.
+    # Günlük həş gün bitən kimi yazılır: növbəti gecəlik baza nüsxəsinə, onunla da serverdən kənar nüsxəyə düşür.
+    "esd-store-daily-digest": {
+        "task": "esd.store_daily_digest",
+        "schedule": crontab(hour=0, minute=20),
+    },
+    # Hər ləğv siyahısı 30 gün qüvvədədir. Əl ilə: `python manage.py esd_ca_crl --organization <slug>`.
+    "digital-signatures-refresh-crl": {
+        "task": "digital_signatures.refresh_revocation_lists",
+        "schedule": crontab(day_of_week=1, hour=4, minute=15),
+    },
+    "digital-signatures-remind-seal-expiry": {
+        "task": "digital_signatures.remind_seal_expiry",
+        "schedule": crontab(hour=8, minute=40),
+    },
 }
