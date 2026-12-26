@@ -78,6 +78,16 @@ class DocumentStatus(models.TextChoices):
 #: Müəllifin məzmunu dəyişə bildiyi statuslar.
 EDITABLE_STATUSES = frozenset({DocumentStatus.DRAFT.value, DocumentStatus.RETURNED.value})
 
+#: Göndərilmiş və hələ bitməmiş sənəd — açıq addımın icraçısı dəyişdirilə bilər.
+RUNNING_STATUSES = frozenset(
+    {
+        DocumentStatus.IN_ROUTE.value,
+        DocumentStatus.SIGNED.value,
+        DocumentStatus.REGISTERED.value,
+        DocumentStatus.IN_EXECUTION.value,
+    }
+)
+
 
 class StepAction(models.TextChoices):
     APPROVE = "approve", pgettext_lazy("esd.step.action", "Razılaşdırma")
@@ -106,6 +116,7 @@ class EventKind(models.TextChoices):
     SUBMITTED = "submitted", pgettext_lazy("esd.event", "Marşruta göndərildi")
     RESUBMITTED = "resubmitted", pgettext_lazy("esd.event", "Düzəlişdən sonra yenidən göndərildi")
     STEP_ACTIVATED = "step_activated", pgettext_lazy("esd.event", "Addım növbəyə alındı")
+    STEP_REASSIGNED = "step_reassigned", pgettext_lazy("esd.event", "Addım başqa şəxsə keçirildi")
     APPROVED = "approved", pgettext_lazy("esd.event", "Razılaşdırıldı")
     SIGNED = "signed", pgettext_lazy("esd.event", "İmzalandı")
     ACKNOWLEDGED = "acknowledged", pgettext_lazy("esd.event", "Tanış olundu")

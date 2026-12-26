@@ -15,6 +15,7 @@ urlpatterns = [
     path("api/people/", views.people_search, name="people"),
     path("api/digest/", views.digest_view, name="digest"),
     path("api/steps/<uuid:step_id>/decide/", views.step_decide, name="step_decide"),
+    path("api/steps/<uuid:step_id>/reassign/", views.step_reassign, name="step_reassign"),
     path(_DOCUMENT, views.document_view, name="detail"),
     path(f"{_DOCUMENT}update/", views.document_update, name="update"),
     path(f"{_DOCUMENT}file/", views.main_file_upload, name="main_file"),

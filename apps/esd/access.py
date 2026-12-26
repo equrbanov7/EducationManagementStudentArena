@@ -1,6 +1,8 @@
 """Kim hansı sənədi görür və kim qeydiyyata alır (FAIL-CLOSED).
 
 * Müəllif — həmişə; marşrut iştirakçısı — sənəd qaralama olmayanda (heç göndərilməmiş qaralama yalnız müəllifindir).
+  İştirakçı: cari versiyada addımı olan və ya istənilən versiyada qərar vermiş şəxs. Qərar vermədən əvəz olunan
+  (:mod:`services.reassign`) sənədi daha görmür — köhnə versiyadakı «keçilib» sətri giriş vermir.
 * ``esd.view_all`` — əhatəsi sənədin ``scope_path``-ını örtürsə; məxfi sənəd üçün əlavə olaraq ``esd.view_confidential``.
 * «Başqasının adından» (view-as) rejimi yalnız oxuyur və məxfi sənədləri heç görmür.
 * Görünməyən sənəd mövcud olmayan kimidir (404).
@@ -88,6 +90,12 @@ def can_create(user, organization) -> bool:
     )
 
 
+def is_registrar(user, organization) -> bool:
+    """Hər hansı əhatədə qeydiyyat icazəsi (konkret sənəd üçün :func:`can_register`)."""
+    scope = permission_scope(user, organization, PERM_REGISTER)
+    return bool(scope.is_org_wide or (scope.is_unit_scoped and any(scope.unit_paths)))
+
+
 def can_register(user, document) -> bool:
     return scope_covers(permission_scope(user, document.organization, PERM_REGISTER), document.scope_path)
 
@@ -101,7 +109,9 @@ def visible_documents(user, organization, request=None):
     base = Document.objects.filter(organization=organization)
     if not _usable(user, organization):
         return base.none()
-    participant = RouteStep.objects.filter(document=OuterRef("pk"), assignee=user)
+    participant = RouteStep.objects.filter(document=OuterRef("pk"), assignee=user).filter(
+        Q(version=OuterRef("current_version")) | Q(decided_at__isnull=False)
+    )
     condition = Q(author=user) | (Q(Exists(participant)) & ~Q(status=DocumentStatus.DRAFT))
     overview = _scope_filter(permission_scope(user, organization, PERM_VIEW_ALL, request))
     if overview is not None:
@@ -121,6 +131,7 @@ __all__ = [
     "can_manage",
     "can_register",
     "is_read_only",
+    "is_registrar",
     "is_staff_member",
     "permission_scope",
     "scope_covers",

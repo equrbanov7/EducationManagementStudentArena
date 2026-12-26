@@ -67,8 +67,8 @@ def kind_list(request, *, organization):
 
 @read_endpoint
 def people_search(request, *, organization):
-    """Marşrut üçün əməkdaş axtarışı — yalnız sənəd yarada bilən şəxsə, yalnız heyət üzvləri."""
-    if not access.can_create(request.user, organization):
+    """Marşrut üçün əməkdaş axtarışı — sənəd yaradan və ya qeydiyyat aparan şəxsə, yalnız heyət üzvləri."""
+    if not (access.can_create(request.user, organization) or access.is_registrar(request.user, organization)):
         return error(pgettext("esd.error", "Bu əməl üçün səlahiyyətiniz yoxdur."), status=403, code="permission.denied")
     words = request.GET.get("q", "").split()[:4]
     if len("".join(words)) < 2:

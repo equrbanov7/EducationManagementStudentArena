@@ -11,7 +11,7 @@ from apps.notifications.models import NotificationType
 from apps.notifications.public import create_notification
 from core.cache import invalidate_profile_badge_counts_cache
 
-from ..constants import Confidentiality
+from ..constants import Confidentiality, StepStatus
 
 logger = logging.getLogger(__name__)
 
@@ -44,9 +44,27 @@ def step_activated(document, step):
     _send_after_commit(document, step.assignee, title)
 
 
+def step_handed_over(document, step, *, previous_id, inform_author):
+    """Yeni şəxsə (növbəsi çatmayıbsa da) və başqası əvəz edibsə müəllifə; köhnə şəxsin yalnız sayğacı yenilənir."""
+    if step.status == StepStatus.ACTIVE:
+        step_activated(document, step)
+    else:
+        title = pgettext("esd.notification", "Marşrut addımı sizə keçirildi: {action}")
+        _send_after_commit(document, step.assignee, title.format(action=step.get_action_display()))
+    if inform_author:
+        title = pgettext("esd.notification", "Sənədinizin marşrutunda şəxs dəyişdirildi: {name}")
+        _send_after_commit(document, document.author, title.format(name=step.assignee_name))
+    refresh_counter(document, previous_id)
+
+
+def refresh_counter(document, user_id):
+    organization_id = document.organization_id
+    transaction.on_commit(lambda: invalidate_profile_badge_counts_cache(user_id, organization_id))
+
+
 def author_informed(document):
     title = pgettext("esd.notification", "Sənədinizin statusu: {status}").format(status=document.get_status_display())
     _send_after_commit(document, document.author, title)
 
 
-__all__ = ["author_informed", "step_activated"]
+__all__ = ["author_informed", "refresh_counter", "step_activated", "step_handed_over"]

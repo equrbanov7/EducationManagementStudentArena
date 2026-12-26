@@ -244,6 +244,14 @@ def _invalid_route(message) -> EsdError:
     return EsdError("route.invalid", message)
 
 
+def validate_assignee(document, action, person) -> None:
+    """Bir addımın şəxsi: aktiv heyət üzvü; qeydiyyat addımında üstəlik həmin sənədi qeydiyyata ala bilən."""
+    if not access.is_staff_member(person, document.organization):
+        raise _invalid_route(pgettext("esd.error", "Marşruta yalnız universitetin aktiv əməkdaşı əlavə olunur."))
+    if action == StepAction.REGISTER and not access.can_register(person, document):
+        raise _invalid_route(pgettext("esd.error", "Qeydiyyat addımına təyin olunan şəxsin qeydiyyat icazəsi yoxdur."))
+
+
 def validate_route(document, plans) -> list[StepPlan]:
     """Marşrutun qaydaları; sıra nömrələri 1..n şəklinə salınır."""
     if not plans or len(plans) > MAX_ROUTE_STEPS:
@@ -254,8 +262,7 @@ def validate_route(document, plans) -> list[StepPlan]:
     for plan in plans:
         if plan.action not in StepAction.values or not isinstance(plan.order, int) or plan.order < 1:
             raise _invalid_route(pgettext("esd.error", "Marşrut addımı düzgün deyil."))
-        if not access.is_staff_member(plan.assignee, document.organization):
-            raise _invalid_route(pgettext("esd.error", "Marşruta yalnız universitetin aktiv əməkdaşı əlavə olunur."))
+        validate_assignee(document, plan.action, plan.assignee)
         key = (plan.order, plan.action, plan.assignee.pk)
         if key in seen:
             raise _invalid_route(pgettext("esd.error", "Eyni şəxs eyni addımda təkrarlanır."))
@@ -264,10 +271,6 @@ def validate_route(document, plans) -> list[StepPlan]:
     if len(register) > 1:
         raise _invalid_route(pgettext("esd.error", "Marşrutda yalnız bir qeydiyyat addımı ola bilər."))
     if register:
-        if not access.can_register(register[0].assignee, document):
-            raise _invalid_route(
-                pgettext("esd.error", "Qeydiyyat addımına təyin olunan şəxsin qeydiyyat icazəsi yoxdur.")
-            )
         if any(p.order >= register[0].order for p in plans if p.action in (StepAction.APPROVE, StepAction.SIGN)):
             raise _invalid_route(pgettext("esd.error", "Razılaşdırma və imza qeydiyyatdan əvvəl olmalıdır."))
     if any(not register or p.order <= register[0].order for p in plans if p.action == StepAction.EXECUTE):
@@ -319,5 +322,6 @@ __all__ = [
     "route_payload",
     "set_route",
     "update_draft",
+    "validate_assignee",
     "validate_route",
 ]

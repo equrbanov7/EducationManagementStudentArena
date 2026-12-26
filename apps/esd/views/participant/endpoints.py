@@ -8,6 +8,8 @@ from django.utils.translation import pgettext
 from ...constants import StepAction
 from ...errors import EsdError
 from ...services import workflow
+from ...services.people import active_person
+from ...services.reassign import reassign_step
 from ...services.reauth import confirm_identity
 from ..shared._base import body, ok, visible_or_404, write_endpoint
 from ..shared.payloads import document_detail
@@ -61,4 +63,30 @@ def step_decide(request, step_id, *, organization):
     return ok({"document": document_detail(document, request)})
 
 
-__all__ = ["step_decide"]
+@write_endpoint
+def step_reassign(request, step_id, *, organization):
+    """Gövdə: ``assignee`` (id) və ``reason``. Kimin edə bildiyini servis yoxlayır (müəllif / qeydiyyat icazəsi)."""
+    step = workflow.find_step(step_id=step_id, organization=organization)
+    if step is None:
+        raise Http404
+    visible_or_404(request, organization, step.document_id)
+    data = body(request)
+    person = active_person(data.get("assignee"))
+    if person is None:
+        raise EsdError("route.invalid", pgettext("esd.error", "Yeni şəxsi seçin."))
+    reassign_step(
+        step_id=step_id,
+        organization=organization,
+        actor=request.user,
+        assignee=person,
+        reason=data.get("reason", ""),
+    )
+    try:
+        document = visible_or_404(request, organization, step.document_id)
+    except Http404:
+        # Məxfi sənədi yalnız öz addımına görə görən qeydiyyatçı onu başqasına keçirdi — əməl olub, baxış bağlanıb.
+        return ok({"document": None})
+    return ok({"document": document_detail(document, request)})
+
+
+__all__ = ["step_decide", "step_reassign"]

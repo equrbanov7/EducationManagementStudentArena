@@ -177,6 +177,7 @@ def _complete(*, step_id, organization, actor, action, idempotency_key, comment,
         key=idempotency_key,
         signature_ref=reference,
     )
+    notify.refresh_counter(document, actor.pk)
     record_event(document, DONE_EVENT[str(action)], actor=actor, payload=_step_payload(document, step, **extra))
     if action == StepAction.SIGN and document.status == DocumentStatus.IN_ROUTE:
         if not document.current_version.steps.filter(action=StepAction.SIGN, status__in=_UNFINISHED).exists():
@@ -278,6 +279,7 @@ def _refuse(*, step_id, organization, actor, idempotency_key, comment, outcome, 
         raise EsdError("step.action", pgettext("esd.error", "Bu addımda qaytarma və ya rədd mümkün deyil."))
     ensure_transition(document.status, status)
     _close_step(step, outcome=outcome, comment=clean_comment(comment, required=True), key=idempotency_key)
+    notify.refresh_counter(document, actor.pk)
     _skip_unfinished(document)
     _set_status(document, status)
     record_event(document, event, actor=actor, payload=_step_payload(document, step))
@@ -287,9 +289,10 @@ def _refuse(*, step_id, organization, actor, idempotency_key, comment, outcome, 
 
 def _skip_unfinished(document) -> None:
     if document.current_version_id:
-        document.current_version.steps.filter(status__in=_UNFINISHED).update(
-            status=StepStatus.SKIPPED, updated_at=timezone.now()
-        )
+        steps = document.current_version.steps.filter(status__in=_UNFINISHED)
+        for user_id in steps.filter(status=StepStatus.ACTIVE).values_list("assignee_id", flat=True):
+            notify.refresh_counter(document, user_id)
+        steps.update(status=StepStatus.SKIPPED, updated_at=timezone.now())
 
 
 @transaction.atomic

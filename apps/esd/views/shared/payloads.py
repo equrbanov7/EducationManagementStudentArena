@@ -85,6 +85,13 @@ def step_row(step, user) -> dict:
     }
 
 
+def _change(payload) -> dict | None:
+    """Əvəz olunmada köhnə və yeni şəxsin adı."""
+    if not isinstance(payload.get("from"), dict) or not isinstance(payload.get("to"), dict):
+        return None
+    return {"from": payload["from"].get("name", ""), "to": payload["to"].get("name", "")}
+
+
 def event_row(event) -> dict:
     return {
         "sequence": event.sequence,
@@ -93,6 +100,7 @@ def event_row(event) -> dict:
         "role": event.actor_role,
         "created_at": _stamp(event.created_at),
         "comment": event.payload.get("comment") or event.payload.get("reason") or "",
+        "change": _change(event.payload),
         "hash": event.hash,
     }
 
