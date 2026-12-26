@@ -117,6 +117,45 @@ class IssueTest(TestCase):
         self.assertEqual(data, make_pdf(first.code))
         self.assertEqual(first.pk, second.pk)
 
+    def _unsealed_records(self, seal):
+        with bypass_rls():
+            rows = AuditLog.objects.filter(resource_type=services.AUDIT_SEAL, resource_id=seal.code)
+            return [row.new_values["seal_problem"] for row in rows if "seal_problem" in (row.new_values or {})]
+
+    @override_settings(ESD_PDF_SEAL_ENABLED=True)
+    def test_an_expired_or_revoked_seal_is_reported(self):
+        """Möhür işləməyəndə sənəd verilir, amma bu, log və audit-də görünür."""
+        centre, _key = make_centre(self.w["org"])
+        later = timezone.now() + dt.timedelta(days=400)
+        with patch("django.utils.timezone.now", return_value=later):
+            with self.assertLogs("verification", "ERROR"):
+                data, expired = self._issue()
+        self.assertEqual(data, make_pdf(expired.code))
+        self.assertEqual(self._unsealed_records(expired), ["no_active_seal"])
+        authority.revoke_certificate(organization=self.w["org"], serial=centre.seal.serial, reason=REASON)
+        with self.assertLogs("verification", "ERROR"):
+            data, revoked = self._issue()
+        self.assertEqual(data, make_pdf(revoked.code))
+        self.assertEqual(self._unsealed_records(revoked), ["no_active_seal"])
+
+    @override_settings(ESD_PDF_SEAL_ENABLED=True)
+    def test_an_unloadable_seal_key_is_reported(self):
+        make_centre(self.w["org"])
+        with patch("apps.digital_signatures.services.keyvault.load_private_key", side_effect=KeyError):
+            with self.assertLogs("verification", "ERROR"):
+                data, seal = self._issue()
+        self.assertEqual(data, make_pdf(seal.code))
+        self.assertEqual(self._unsealed_records(seal), ["sealing_failed"])
+
+    @override_settings(ESD_PDF_SEAL_ENABLED=True)
+    def test_nothing_is_reported_when_all_is_well_or_there_is_no_centre(self):
+        with self.assertNoLogs("verification", "ERROR"):
+            _data, without_centre = self._issue()
+            make_centre(self.w["org"])
+            _data, sealed = self._issue()
+        self.assertNotEqual(without_centre.pk, sealed.pk)
+        self.assertEqual(self._unsealed_records(without_centre) + self._unsealed_records(sealed), [])
+
     @override_settings(ESD_PDF_SEAL_ENABLED=True)
     def test_course_certificate_is_not_sealed(self):
         """Sertifikatı ``courses`` hər yükləmədə özü qurur — möhürlənsəydi həş uyğun gəlməzdi."""
