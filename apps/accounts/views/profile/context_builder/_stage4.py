@@ -10,6 +10,7 @@ from ....services.rim.profile_edit import can_edit_own_position as _can_edit_own
 from .._sections.labels import DIRECT_PROFILE_SECTION_TEMPLATES, build_section_titles
 from ..constants import PROFILE_EXAM_NAV_SECTIONS
 from ..contact_inbox import build_contact_inbox_context
+from ..faq_signature import SECTIONS_WITHOUT_FILM
 from ..password_otp import mask_email
 
 
@@ -62,6 +63,7 @@ class _Stage4Mixin:
             ),
             "active_main_nav": "exams" if self.active_section in PROFILE_EXAM_NAV_SECTIONS else "",
             "allowed_sections": self.allowed_sections,
+            "sections_without_film": SECTIONS_WITHOUT_FILM,
             "profile_base_url": reverse("accounts:profile"),
             "shortcut_sections": self.shortcut_sections,
             "role_capabilities": self.capabilities,
