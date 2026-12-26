@@ -14,9 +14,11 @@ from apps.accounts import totp
 from apps.accounts.totp_models import TOTPDevice
 from apps.audit.models import AuditLog
 from apps.esd import views
+from apps.esd.services import workflow
+from apps.organizations.models import Membership, Role
 from core.constants import AuditAction
 
-from .factories import PASSWORD, PDF, EsdTestCase, key, pdf
+from .factories import PASSWORD, PDF, EsdTestCase, key, make_user, pdf
 
 
 class ApiTestCase(EsdTestCase):
@@ -149,6 +151,72 @@ class GateTest(ApiTestCase):
 
     def test_anonymous_client(self):
         self.assertIn(self.client.get(reverse("esd:list")).status_code, (302, 401, 403))
+
+
+class TrusteeTest(ApiTestCase):
+    """Real «trustee» rol şablonu ilə: qeydiyyatlı adi sənədi oxuyur, qalanı bağlıdır."""
+
+    def setUp(self):
+        super().setUp()
+        self.trustee = make_user("trustee-user")
+        role = Role.objects.get(organization=self.org, name="trustee")
+        Membership.objects.create(organization=self.org, user=self.trustee, role=role, is_active=True)
+
+    def registered(self, **options):
+        document = self.submitted((1, "sign", self.signer), (2, "register", self.registrar), **options)
+        self.decide(document, self.signer, workflow.sign_step)
+        self.decide(document, self.registrar, workflow.register_step)
+        self.assertEqual(document.status, "registered")
+        return document
+
+    def test_reads_and_downloads_a_registered_document(self):
+        document = self.registered()
+        self.json(self.call(self.trustee, "detail", document.pk, method="get"))
+        response = self.call(self.trustee, "version_download", document.pk, document.current_version_id, method="get")
+        self.assertEqual(b"".join(response.streaming_content), PDF)
+        self.assertEqual(self.audit(AuditAction.EXPORT).get().user_id, self.trustee.pk)
+
+    def test_drafts_and_confidential_documents_are_404(self):
+        for document in (self.draft(), self.registered(confidentiality="confidential")):
+            with self.subTest(status=document.status):
+                self.json(self.call(self.trustee, "detail", document.pk, method="get"), 404)
+                args = ("version_download", document.pk, document.current_version_id)
+                self.json(self.call(self.trustee, *args, method="get"), 404)
+        self.assertFalse(self.audit(AuditAction.EXPORT).exists())
+
+    def test_no_write_action_passes(self):
+        document = self.registered()
+        document_events = document.event_count
+        unknown = "00000000-0000-0000-0000-000000000000"
+        step = self.step(document, self.signer).pk
+        self.json(self.call(self.trustee, "create", data={"kind": str(self.kind().pk), "subject": "Mövzu"}), 403)
+        steps = [{"order": 1, "action": "sign", "assignee": str(self.signer.pk)}]
+        for name, args, options in (
+            ("update", (), {"data": {"subject": "Başqa mövzu"}}),
+            ("main_file", (), {"files": {"file": pdf()}}),
+            ("attachment_add", (), {"files": {"file": pdf()}}),
+            ("attachment_remove", (unknown,), {}),
+            ("route", (), {"data": {"steps": steps}}),
+            ("submit", (), {}),
+            ("register", (), {"data": {"idempotency_key": key()}}),
+            ("close", (), {}),
+            ("cancel", (), {"data": {"reason": "Səbəb var"}}),
+        ):
+            with self.subTest(name=name):
+                self.json(self.call(self.trustee, name, document.pk, *args, **options), 403)
+        data = {"decision": "sign", "idempotency_key": key(), "password": PASSWORD}
+        self.json(self.call(self.trustee, "step_decide", step, data=data), 403)
+        self.json(self.call(self.trustee, "verify", document.pk, method="get"), 403)
+        document.refresh_from_db()
+        self.assertEqual((document.status, document.event_count), ("registered", document_events))
+
+    def test_decides_only_its_own_step(self):
+        document = self.submitted((1, "sign", self.signer), (2, "acknowledge", self.trustee))
+        self.decide(document, self.signer, workflow.sign_step)
+        data = {"decision": "acknowledge", "idempotency_key": key()}
+        step = self.step(document, self.trustee).pk
+        self.json(self.call(self.trustee, "step_decide", step, data=data))
+        self.assertEqual(self.step(document, self.trustee).status, "done")
 
 
 class DownloadTest(ApiTestCase):

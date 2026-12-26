@@ -36,6 +36,8 @@ UNIT_VIEW_MIGRATION = importlib.import_module("apps.organizations.migrations.007
 TUTOR_CIRCLE_MIGRATION = importlib.import_module("apps.organizations.migrations.0086_tutor_group_circle")
 TUTOR_MOVEMENT_MIGRATION = importlib.import_module("apps.organizations.migrations.0093_tutor_student_movement")
 FACULTY_WORKLOAD_MIGRATION = importlib.import_module("apps.organizations.migrations.0097_faculty_workload_distribution")
+#: 2026-12-26: elektron sənəd yaratmaq (``esd.create``) — öz miqrasiyası ilə (esd 0003, ``permissions_esd``).
+ESD_MIGRATION = importlib.import_module("apps.esd.migrations.0003_seed_kinds_and_permissions")
 
 
 def _seed(name):
@@ -149,6 +151,7 @@ class MigrationParityTest(TestCase):
             TUTOR_CIRCLE_MIGRATION.forward(django_apps, None)
             TUTOR_MOVEMENT_MIGRATION.forward(django_apps, None)
             FACULTY_WORKLOAD_MIGRATION.forward(django_apps, None)
+            ESD_MIGRATION.forward(django_apps, None)
         migrated = set(self._role("tutor").permissions)
         self.assertEqual(migrated, set(self._role("program_coordinator").permissions))
         tutor = self._role("tutor")

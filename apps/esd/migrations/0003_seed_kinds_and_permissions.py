@@ -40,20 +40,22 @@ _CREATE_ROLES = (
 _GRANTS = {
     "esd.create": _CREATE_ROLES,
     "esd.register": ("hr",),
-    "esd.view_all": ("vice_rector", "hr", "dean", "chair_head"),
+    # ``trustee``: sahib 2026-12-26 — 2026-10-17 «hər şeyi görür, heç nəyi dəyişmir» qaydası (yalnız bu açar).
+    "esd.view_all": ("vice_rector", "hr", "dean", "chair_head", "trustee"),
 }
+_ROLES = tuple(sorted({name for names in _GRANTS.values() for name in names}))
 _ALL = {"esd.create", "esd.register", "esd.view_all", "esd.view_confidential", "esd.manage"}
 
 
 def _bypass(schema_editor):
-    if schema_editor.connection.vendor == "postgresql":
+    if schema_editor is not None and schema_editor.connection.vendor == "postgresql":
         schema_editor.execute("SELECT set_config('app.bypass_rls', 'on', true)")
 
 
 def forward(apps, schema_editor):
     _bypass(schema_editor)
     Role = apps.get_model("organizations", "Role")
-    for role in Role.objects.filter(name__in=_CREATE_ROLES).iterator():
+    for role in Role.objects.filter(name__in=_ROLES).iterator():
         permissions = list(role.permissions or [])
         if {"*", "esd.*"} & set(permissions):
             continue
@@ -70,7 +72,7 @@ def forward(apps, schema_editor):
 def backward(apps, schema_editor):
     _bypass(schema_editor)
     Role = apps.get_model("organizations", "Role")
-    for role in Role.objects.filter(name__in=_CREATE_ROLES).iterator():
+    for role in Role.objects.filter(name__in=_ROLES).iterator():
         permissions = list(role.permissions or [])
         kept = [key for key in permissions if key not in _ALL]
         if kept != permissions:

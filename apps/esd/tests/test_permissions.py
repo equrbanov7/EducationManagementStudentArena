@@ -15,7 +15,7 @@ from apps.organizations.public import get_all_permissions
 from .factories import EsdTestCase
 
 MIGRATION = import_module("apps.esd.migrations.0003_seed_kinds_and_permissions")
-NO_KEYS = {"student", "lead_student", "alumni", "member", "trustee", "monitoring_head", "monitoring_staff"}
+NO_KEYS = {"student", "lead_student", "alumni", "member", "monitoring_head", "monitoring_staff"}
 
 
 class PermissionTest(EsdTestCase):
@@ -32,6 +32,19 @@ class PermissionTest(EsdTestCase):
         granted = {name for names in ESD_GRANTS.values() for name in names}
         self.assertFalse(granted & NO_KEYS)
         self.assertFalse({"esd.manage", "esd.view_confidential"} & set(ESD_GRANTS))
+
+    def test_trustee_gets_only_the_overview_key(self):
+        """Sahib 2026-12-26: qəyyum bütün oxu açarlarını daşıyır, yazı və məxfi sənəd açarını yox."""
+        self.assertEqual([key for key, names in ESD_GRANTS.items() if "trustee" in names], ["esd.view_all"])
+        role = Role.objects.get(organization=self.org, name="trustee")
+        with connection.schema_editor() as editor:
+            MIGRATION.backward(django_apps, editor)
+            role.refresh_from_db()
+            self.assertFalse([key for key in role.permissions if key.startswith("esd.")])
+            for _ in range(2):
+                MIGRATION.forward(django_apps, editor)
+        role.refresh_from_db()
+        self.assertEqual([key for key in role.permissions if key.startswith("esd.")], ["esd.view_all"])
 
     def test_migration_is_idempotent_and_reversible(self):
         role = Role.objects.get(organization=self.org, name="hr")

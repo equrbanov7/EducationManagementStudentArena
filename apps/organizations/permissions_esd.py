@@ -51,7 +51,8 @@ ESD_GRANTS = {
         "teaching_office_staff",
     ),
     "esd.register": ("hr",),
-    "esd.view_all": ("vice_rector", "hr", "dean", "chair_head"),
+    # ``trustee``: sahib 2026-12-26 — 2026-10-17 «hər şeyi görür, heç nəyi dəyişmir» qaydası (yalnız bu açar).
+    "esd.view_all": ("vice_rector", "hr", "dean", "chair_head", "trustee"),
 }
 
 
