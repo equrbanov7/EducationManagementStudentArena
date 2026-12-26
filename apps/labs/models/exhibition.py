@@ -1,9 +1,10 @@
 """Virtual sərgi zalı (2026-12-25) — laboratoriya dəhlizinin «Dizayn» otağı.
 
 * :class:`Exhibition` — bir zal: müəllim, kafedra və ya dekanlıq yaradır; bölmə (``unit``) idarə əhatəsini verir.
+* :class:`ExhibitionMusic` — zalın fon musiqisi: istifadəçi zalının (``exhibition``) və ya hazır zalın (``builtin``).
 * :class:`ExhibitionWork` — divardakı əsər. Hər əsər yalnız kafedra müdiri / dekan / RİM təsdiqindən sonra hamıya görünür.
 
-Hər iki cədvəldə ``organization_id`` var və RLS ``rls_tenant_isolation`` siyasəti ilə qorunur (miqrasiya 0008).
+Hər cədvəldə ``organization_id`` var və RLS ``rls_tenant_isolation`` siyasəti ilə qorunur (miqrasiya 0008, 0021).
 Şəkil faylları yalnız icazə qapılı uçla verilir; diskdə orijinal ad və metadata saxlanılmır.
 """
 
@@ -24,6 +25,11 @@ VIDEO_MAX = 300
 
 def work_image_path(instance, filename: str) -> str:
     return f"exhibitions/{instance.organization_id}/{instance.exhibition_id}/{uuid.uuid4().hex}.jpg"
+
+
+def music_path(instance, filename: str) -> str:
+    suffix = filename.rsplit(".", 1)[-1].lower() if "." in filename else "bin"
+    return f"exhibitions/{instance.organization_id}/music/{uuid.uuid4().hex}.{suffix}"
 
 
 class Exhibition(UUIDModel, TimeStampedModel):
@@ -106,4 +112,33 @@ class ExhibitionWork(UUIDModel, TimeStampedModel):
         return self.title
 
 
-__all__ = ["Exhibition", "ExhibitionWork", "SHORT_MAX", "TEXT_MAX", "TITLE_MAX", "VIDEO_MAX"]
+class ExhibitionMusic(UUIDModel, TimeStampedModel):
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="lab_exhibition_music"
+    )
+    exhibition = models.OneToOneField(
+        Exhibition, null=True, blank=True, on_delete=models.CASCADE, related_name="music"
+    )
+    #: Hazır zalın açarı (``heroes``, ``history`` …) — yalnız ``exhibition`` boş olanda.
+    builtin = models.CharField(max_length=12, blank=True, default="")
+    title = models.CharField(max_length=TITLE_MAX)
+    #: İfaçı, bəstəkar və ya icazənin mənbəyi — hamıya göstərilir.
+    source = models.CharField(max_length=SHORT_MAX, blank=True, default="")
+    file = models.FileField(max_length=255, upload_to=music_path)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "builtin"], condition=~models.Q(builtin=""), name="labs_exhmusic_builtin"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(exhibition__isnull=True) ^ models.Q(builtin=""), name="labs_exhmusic_one_hall"
+            ),
+        ]
+
+    def __str__(self):
+        return self.title
+
+
+__all__ = ["Exhibition", "ExhibitionMusic", "ExhibitionWork", "SHORT_MAX", "TEXT_MAX", "TITLE_MAX", "VIDEO_MAX"]

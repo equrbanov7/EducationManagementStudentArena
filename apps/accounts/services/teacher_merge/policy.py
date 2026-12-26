@@ -121,6 +121,7 @@ _REPOINT = (
     # labs
     # Virtual sərgi (2026-12-25) — müəllimin zalı, göndərdiyi əsərlər və kurator qərarları yeni hesabla qalır.
     "labs.Exhibition.created_by",
+    "labs.ExhibitionMusic.uploaded_by",
     "labs.ExhibitionWork.reviewed_by",
     "labs.ExhibitionWork.submitted_by",
     "labs.Lab.created_by",

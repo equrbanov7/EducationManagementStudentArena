@@ -162,7 +162,7 @@ def _halls(viewer: Viewer):
     if viewer.organization is None:
         return Exhibition.objects.none()
     return Exhibition.objects.filter(organization=viewer.organization, is_archived=False).select_related(
-        "unit", "created_by"
+        "unit", "created_by", "music"
     )
 
 
@@ -199,6 +199,8 @@ def get_work(viewer: Viewer, pk) -> tuple[ExhibitionWork, bool]:
 
 
 def hall_data(viewer: Viewer, hall: Exhibition) -> dict:
+    from .music import music_data  # dövrəvi import: music bu modula söykənir
+
     return {
         "id": str(hall.pk),
         "title": hall.title,
@@ -210,6 +212,7 @@ def hall_data(viewer: Viewer, hall: Exhibition) -> dict:
         "is_open": hall.is_open,
         "is_approved": hall.is_approved,
         "accepts_works": hall.accepts_works,
+        "music": music_data(getattr(hall, "music", None)),
         "can_manage": viewer.manages(hall),
         "can_approve": viewer.approves(hall),
         "works": getattr(hall, "approved_count", None),
@@ -233,6 +236,7 @@ def work_data(viewer: Viewer, work: ExhibitionWork, managed: bool) -> dict:
         "ratio": round(work.image_height / max(1, work.image_width), 4),
         "status": work.status,
         "own": own,
+        "version": int(work.updated_at.timestamp()),  # şəkil dəyişəndə brauzer köhnə nüsxəni göstərməsin
         "review_note": work.review_note if own or managed else "",
         "submitted_by": (work.submitted_by.get_full_name() or "") if managed and work.submitted_by else "",
     }
@@ -246,7 +250,9 @@ def list_halls(viewer: Viewer) -> dict:
     halls = [hall_data(viewer, hall) for hall in rows if (hall.is_open and hall.is_approved) or viewer.manages(hall)]
     units = [{"id": str(pk), "name": name} for pk, name in viewer.unit_options().values_list("pk", "name")[:300]]
     me = viewer.user.get_full_name() or ""
-    return {"halls": halls, "can_create": viewer.holds_key, "units": units, "me": me}
+    from .music import builtin_music
+
+    return {"halls": halls, "can_create": viewer.holds_key, "units": units, "me": me, **builtin_music(viewer)}
 
 
 def open_hall(viewer: Viewer, pk) -> dict:
@@ -331,6 +337,15 @@ def update_hall(viewer: Viewer, pk, data: dict) -> Exhibition:
         _ask_for_hall(viewer, hall)
     _audit(viewer, AuditAction.UPDATE, hall, title=hall.title, is_open=hall.is_open)
     return hall
+
+
+def content_changed(viewer: Viewer, hall: Exhibition) -> None:
+    """Hamının gördüyü / eşitdiyi məzmun dəyişdi: təsdiqləyən deyilsə, açıq zal yenidən təsdiqə düşür."""
+    if viewer.approves(hall) or not hall.is_approved:
+        return
+    hall.is_approved = False
+    hall.save(update_fields=["is_approved", "updated_at"])
+    _ask_for_hall(viewer, hall)
 
 
 def _ask_for_hall(viewer: Viewer, hall: Exhibition) -> None:
@@ -468,10 +483,7 @@ def add_work(viewer: Viewer, hall_pk, data, upload) -> ExhibitionWork:
     work = ExhibitionWork(organization=viewer.organization, exhibition=hall, submitted_by=viewer.user)
     _apply_work(work, data)
     _check_room(viewer, hall, managed, approver)  # şəkil açılmazdan əvvəl; kilid altında təkrar yoxlanır
-    try:
-        full, thumb, work.image_width, work.image_height = images.encode(upload)
-    except images.ImageRefused as exc:
-        raise Refused(str(exc), 429 if isinstance(exc, images.ImageBusy) else 400) from exc
+    full, thumb, work.image_width, work.image_height = _encode(upload)
     with transaction.atomic():
         Exhibition.objects.select_for_update().get(pk=hall.pk)  # say həddi paralel yükləmədə aşılmasın
         _check_room(viewer, hall, managed, approver)
@@ -492,11 +504,19 @@ def add_work(viewer: Viewer, hall_pk, data, upload) -> ExhibitionWork:
     return work
 
 
-def update_work(viewer: Viewer, pk, data: dict) -> tuple[ExhibitionWork, bool]:
+def _encode(upload):
+    try:
+        return images.encode(upload)
+    except images.ImageRefused as exc:
+        raise Refused(str(exc), 429 if isinstance(exc, images.ImageBusy) else 400) from exc
+
+
+def update_work(viewer: Viewer, pk, data, upload=None) -> tuple[ExhibitionWork, bool]:
     work, managed = get_work(viewer, pk)
     own_pending = work.submitted_by_id == viewer.user.pk and work.status == Status.PENDING
     if viewer.read_only or not (managed or own_pending):
         raise _forbidden()
+    picture = _encode(upload) if upload is not None else None  # kiliddən əvvəl: şəkil açmaq uzun çəkir
     with transaction.atomic():
         # Bu arada qərar verilə bilər: status kilid altında yenidən oxunur; buradan yalnız «gözləyir»ə qayıda bilər.
         fresh = ExhibitionWork.objects.select_for_update().get(pk=work.pk)
@@ -505,6 +525,12 @@ def update_work(viewer: Viewer, pk, data: dict) -> tuple[ExhibitionWork, bool]:
         fresh.exhibition = work.exhibition
         _apply_work(fresh, data)
         fields = [*WORK_FIELDS, "updated_at"]
+        if picture:
+            images.delete_on_commit(fresh.image, fresh.thumb)
+            full, thumb, fresh.image_width, fresh.image_height = picture
+            fresh.image.save("work.jpg", full, save=False)
+            fresh.thumb.save("thumb.jpg", thumb, save=False)
+            fields += ["image", "thumb", "image_width", "image_height"]
         if not viewer.approves(work.exhibition):
             fresh.status = Status.PENDING  # məzmun dəyişdi — yenidən təsdiq lazımdır
             fields.append("status")

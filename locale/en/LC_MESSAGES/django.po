@@ -141936,3 +141936,31 @@ msgstr "Only the head of the Digital Development Centre can hide a wish."
 msgctxt "labs.yolka"
 msgid "Bu arzu artıq yolkada yoxdur."
 msgstr "This wish is no longer on the tree."
+
+msgctxt "labs.science_room"
+msgid "Bu zalın öz musiqisi yoxdur."
+msgstr "This hall has no music of its own."
+
+msgctxt "labs.science_room"
+msgid "Hazır zalın musiqisini yalnız RİM dəyişir."
+msgstr "Only the digital centre changes the music of a ready-made hall."
+
+msgctxt "labs.science_room"
+msgid "Musiqi MP3, M4A və ya OGG formatında olmalıdır."
+msgstr "The music must be an MP3, M4A or OGG file."
+
+msgctxt "labs.science_room"
+msgid "Musiqinin həcmi %(mb)s MB-dan çox olmamalıdır."
+msgstr "The music file must not exceed %(mb)s MB."
+
+msgctxt "labs.science_room"
+msgid "Fayl musiqi kimi oxunmadı."
+msgstr "The file could not be read as music."
+
+msgctxt "labs.science_room"
+msgid "Musiqi faylını seçin."
+msgstr "Choose a music file."
+
+msgctxt "labs.science_room"
+msgid "Musiqinin adını yazın."
+msgstr "Enter the title of the music."

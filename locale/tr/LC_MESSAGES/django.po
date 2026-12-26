@@ -140948,3 +140948,31 @@ msgstr "Dileği yalnızca Dijital Gelişim Merkezi başkanı gizleyebilir."
 msgctxt "labs.yolka"
 msgid "Bu arzu artıq yolkada yoxdur."
 msgstr "Bu dilek artık ağaçta yok."
+
+msgctxt "labs.science_room"
+msgid "Bu zalın öz musiqisi yoxdur."
+msgstr "Bu salonun kendi müziği yok."
+
+msgctxt "labs.science_room"
+msgid "Hazır zalın musiqisini yalnız RİM dəyişir."
+msgstr "Hazır salonun müziğini yalnızca dijital merkez değiştirir."
+
+msgctxt "labs.science_room"
+msgid "Musiqi MP3, M4A və ya OGG formatında olmalıdır."
+msgstr "Müzik MP3, M4A veya OGG biçiminde olmalıdır."
+
+msgctxt "labs.science_room"
+msgid "Musiqinin həcmi %(mb)s MB-dan çox olmamalıdır."
+msgstr "Müzik dosyası %(mb)s MB boyutunu aşmamalıdır."
+
+msgctxt "labs.science_room"
+msgid "Fayl musiqi kimi oxunmadı."
+msgstr "Dosya müzik olarak okunamadı."
+
+msgctxt "labs.science_room"
+msgid "Musiqi faylını seçin."
+msgstr "Müzik dosyasını seçin."
+
+msgctxt "labs.science_room"
+msgid "Musiqinin adını yazın."
+msgstr "Müziğin adını yazın."

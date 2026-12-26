@@ -142158,3 +142158,31 @@ msgstr "Скрыть желание может только руководите
 msgctxt "labs.yolka"
 msgid "Bu arzu artıq yolkada yoxdur."
 msgstr "Этого желания на ёлке уже нет."
+
+msgctxt "labs.science_room"
+msgid "Bu zalın öz musiqisi yoxdur."
+msgstr "У этого зала нет своей музыки."
+
+msgctxt "labs.science_room"
+msgid "Hazır zalın musiqisini yalnız RİM dəyişir."
+msgstr "Музыку готового зала меняет только цифровой центр."
+
+msgctxt "labs.science_room"
+msgid "Musiqi MP3, M4A və ya OGG formatında olmalıdır."
+msgstr "Музыка должна быть в формате MP3, M4A или OGG."
+
+msgctxt "labs.science_room"
+msgid "Musiqinin həcmi %(mb)s MB-dan çox olmamalıdır."
+msgstr "Размер музыкального файла не должен превышать %(mb)s МБ."
+
+msgctxt "labs.science_room"
+msgid "Fayl musiqi kimi oxunmadı."
+msgstr "Файл не удалось прочитать как музыку."
+
+msgctxt "labs.science_room"
+msgid "Musiqi faylını seçin."
+msgstr "Выберите музыкальный файл."
+
+msgctxt "labs.science_room"
+msgid "Musiqinin adını yazın."
+msgstr "Введите название музыки."

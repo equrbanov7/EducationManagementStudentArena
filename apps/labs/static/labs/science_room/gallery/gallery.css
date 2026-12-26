@@ -151,6 +151,9 @@
 .gx-drop span { display: grid; }
 .gx-drop img { max-width: 100%; max-height: 15rem; margin-bottom: .6rem; box-shadow: 0 10px 24px -14px rgba(40, 25, 5, .8); }
 .gx-drop.has-image { border-style: solid; }
+.gx-drop.is-small { min-height: 5rem; }
+.gx-player { width: 100%; }
+.gx-player[hidden], .gx-two[hidden] { display: none; }
 .gx-units { display: grid; gap: .15rem; max-height: 12rem; padding: .3rem; border: 1px solid var(--gx-line); border-radius: .6rem; overflow: auto; }
 .gx-app button.gx-unit { min-height: 2.3rem; padding: .3rem .7rem; border: 0; border-radius: .45rem; background: transparent; text-align: left; font-size: .9rem; }
 .gx-app button.gx-unit:hover { background: var(--gx-soft); }

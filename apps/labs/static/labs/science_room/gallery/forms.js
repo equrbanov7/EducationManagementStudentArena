@@ -1,6 +1,7 @@
 // Sərginin pəncərələri: zalların siyahısı, yeni zal / redaktə, əsər əlavə etmək. Mətn həmişə textContent ilə yazılır.
 import {el} from "../shared/dom.js";
 import {shrink} from "../shared/image.js";
+import {musicField} from "./music_form.js";
 import {THEMES} from "./themes.js";
 
 /** Pəncərə (native <dialog>: fokus tələsi və Esc hazırdır, tam ekranda da üstdə qalır). */
@@ -55,8 +56,19 @@ function unitPicker(units, value) {
     return {node: el("div.gx-field", {}, el("span", {}, "Bölmə"), find, list, el("small", {}, "Bölmənin rəhbəri də bu zalı idarə edə bilir.")), get value() { return picked; }};
 }
 
-export function hallForm(root, {hall, units, onSave}) {
+/** Hazır zalın musiqisi (RİM): ad və lövhələr burada dəyişmir. */
+export function musicSheet(root, {hall, music, url, onSave}) {
+    sheet(root, `Zalın musiqisi: ${hall.title}`, (body, close) => {
+        const field = musicField(music, url);
+        body.closest("dialog").addEventListener("close", field.free);
+        submitForm(body, close, "Yadda saxla", [field.node], () => { const change = field.change(); return change ? onSave(change) : null; });
+    });
+}
+
+export function hallForm(root, {hall, units, musicUrl = "", onSave}) {
     sheet(root, hall ? "Zalı redaktə et" : "Yeni sərgi zalı", (body, close) => {
+        const music = musicField(hall?.music, musicUrl);
+        body.closest("dialog").addEventListener("close", music.free);
         const title = el("input", {value: hall?.title || "", maxLength: 120, required: true, placeholder: "Məsələn: Buraxılış işləri 2026"});
         const about = el("textarea", {rows: 4, maxLength: 1500, value: hall?.description || "", placeholder: "Sərgi nə haqqındadır? Bu mətn girişdəki divarda görünür."});
         let theme = hall?.theme || "plaster";
@@ -67,15 +79,15 @@ export function hallForm(root, {hall, units, onSave}) {
         submitForm(body, close, hall ? "Yadda saxla" : "Zalı yarat", [
             field("Sərginin adı", title), field("Haqqında", about),
             el("div.gx-field", {}, el("span", {}, "Zalın görünüşü"), el("div.gx-looks", {role: "radiogroup", "aria-label": "Zalın görünüşü"}, looks)),
-            unit.node, open.node, accept.node,
-        ], () => onSave({title: title.value, description: about.value, theme, unit: unit.value, is_open: open.input.checked, accepts_works: accept.input.checked}));
+            music.node, unit.node, open.node, accept.node,
+        ], () => { const change = music.change(); return onSave({title: title.value, description: about.value, theme, unit: unit.value, is_open: open.input.checked, accepts_works: accept.input.checked}, change); });
         setTimeout(() => title.focus(), 30);
     });
 }
 
 const TECHNIQUES = ["Yağlı boya", "Akvarel", "Karandaş", "Qrafika", "Rəqəmsal", "Fotoqrafiya", "Plakat", "Keramika", "Maket", "3D model"];
 
-export function workForm(root, {work, managed, approver, me, onSave}) {
+export function workForm(root, {work, photo = "", managed, approver, me, onSave}) {
     sheet(root, work ? "Əsərin məlumatı" : managed ? "Əsər əlavə et" : "Sərgiyə əsər göndər", (body, close) => {
         let picked = null, preview = "";
         const title = el("input", {value: work?.title || "", maxLength: 120, required: true});
@@ -88,13 +100,14 @@ export function workForm(root, {work, managed, approver, me, onSave}) {
         const size = el("small", {}, "Divardakı ölçü buna görə seçilir.");
         const showSize = () => { const w = Number(width.value); size.textContent = picked && w ? `Əsərin ölçüsü: ${w} × ${Math.round((w * picked.height) / picked.width)} sm` : "Divardakı ölçü buna görə seçilir."; };
         width.addEventListener("input", showSize);
-        const image = el("img", {alt: "", hidden: true}), hint = el("span", {}, el("b", {}, "Şəkli bura atın və ya seçin"), el("small", {}, "JPG, PNG, WEBP. Böyük foto avtomatik kiçildilir."));
+        const image = el("img", {alt: "", hidden: !photo, ...(photo ? {src: photo} : {})}), hint = el("span", {}, el("b", {}, work ? "Şəkli dəyişmək üçün basın və ya yenisini bura atın" : "Şəkli bura atın və ya seçin"), el("small", {}, "JPG, PNG, WEBP. Böyük foto avtomatik kiçildilir."));
         const wrong = el("p.gx-error", {role: "alert"});
         const input = el("input", {type: "file", accept: "image/jpeg,image/png,image/webp", "aria-label": "Əsərin şəkli", onchange: () => take(input.files[0])});
         const drop = el("label.gx-drop", {
             ondragover: e => { e.preventDefault(); drop.classList.add("is-over"); }, ondragleave: () => drop.classList.remove("is-over"),
             ondrop: e => { e.preventDefault(); drop.classList.remove("is-over"); take(e.dataTransfer.files[0]); },
         }, input, image, hint);
+        if (photo) drop.classList.add("has-image");
         async function take(file) {
             if (!file) return;
             wrong.textContent = "";
@@ -105,7 +118,7 @@ export function workForm(root, {work, managed, approver, me, onSave}) {
             showSize();
         }
         submitForm(body, () => { if (preview) URL.revokeObjectURL(preview); close(); }, work ? "Yadda saxla" : approver ? "Divara as" : "Yoxlamaya göndər", [
-            work ? null : drop, work ? null : wrong,
+            drop, wrong,
             el("div.gx-two", {}, field("Əsərin adı", title), field("Müəllif", author)),
             field("Texnika", technique), el("div.gx-chips", {}, TECHNIQUES.map(t => el("button.gx-chip", {onclick: () => { technique.value = t; }}, t))),
             el("div.gx-two", {}, field("İl", year), el("label.gx-field", {}, el("span", {}, "Eni, sm"), width, size)),

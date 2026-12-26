@@ -141049,3 +141049,31 @@ msgstr "Arzunu yalnız RİM rəhbəri gizlədə bilər."
 msgctxt "labs.yolka"
 msgid "Bu arzu artıq yolkada yoxdur."
 msgstr "Bu arzu artıq yolkada yoxdur."
+
+msgctxt "labs.science_room"
+msgid "Bu zalın öz musiqisi yoxdur."
+msgstr "Bu zalın öz musiqisi yoxdur."
+
+msgctxt "labs.science_room"
+msgid "Hazır zalın musiqisini yalnız RİM dəyişir."
+msgstr "Hazır zalın musiqisini yalnız RİM dəyişir."
+
+msgctxt "labs.science_room"
+msgid "Musiqi MP3, M4A və ya OGG formatında olmalıdır."
+msgstr "Musiqi MP3, M4A və ya OGG formatında olmalıdır."
+
+msgctxt "labs.science_room"
+msgid "Musiqinin həcmi %(mb)s MB-dan çox olmamalıdır."
+msgstr "Musiqinin həcmi %(mb)s MB-dan çox olmamalıdır."
+
+msgctxt "labs.science_room"
+msgid "Fayl musiqi kimi oxunmadı."
+msgstr "Fayl musiqi kimi oxunmadı."
+
+msgctxt "labs.science_room"
+msgid "Musiqi faylını seçin."
+msgstr "Musiqi faylını seçin."
+
+msgctxt "labs.science_room"
+msgid "Musiqinin adını yazın."
+msgstr "Musiqinin adını yazın."

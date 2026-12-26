@@ -77,6 +77,22 @@ science_room_urlpatterns = [
         material_views.exhibition_approve,
         name="science_exhibition_approve",
     ),
+    # Zalın fon musiqisi (2026-12-26): ``place`` — zalın id-si və ya hazır zalın açarı.
+    path(
+        "profile/api/science-room/exhibitions/music/<slug:place>/",
+        exhibition_views.hall_music,
+        name="science_hall_music",
+    ),
+    path(
+        "profile/api/science-room/exhibitions/music/<slug:place>/delete/",
+        exhibition_views.hall_music_delete,
+        name="science_hall_music_delete",
+    ),
+    path(
+        "profile/api/science-room/exhibitions/music/<slug:place>/file/",
+        exhibition_views.hall_music_file,
+        name="science_hall_music_file",
+    ),
     # Əlavə materiallar (2026-12-25) — təcrübə, zal və lövhələr üçün; təsdiqdən sonra görünür.
     path("profile/api/science-room/materials/", material_views.materials, name="science_materials"),
     path("profile/api/science-room/materials/<uuid:pk>/", material_views.material_update, name="science_material"),

@@ -16,7 +16,9 @@ from django.utils.translation import pgettext
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.labs.public import exhibition as service
+from apps.labs.public import exhibition_music as music_service
 
+from .profile.faq_media import _stream
 from .science_room_saves import _CTX, _error, _payload, _section_denied, _write_blocked
 
 WRITES_PER_MINUTE = 40
@@ -103,7 +105,13 @@ def work_add(request, viewer, pk):
 @require_POST
 @_endpoint
 def work_update(request, viewer, pk):
-    work, managed = service.update_work(viewer, pk, _body(request))
+    """Mətn JSON ilə, yeni şəkil isə (istəyə bağlı) multipart ilə gəlir."""
+    if request.content_type != "multipart/form-data":
+        work, managed = service.update_work(viewer, pk, _body(request))
+    elif (limited := _limited(request, "upload", UPLOADS_PER_MINUTE)) is not None:
+        return limited
+    else:
+        work, managed = service.update_work(viewer, pk, request.POST, request.FILES.get("image"))
     return _ok(work=service.work_data(viewer, work, managed))
 
 
@@ -127,6 +135,44 @@ def work_move(request, viewer, pk):
 def work_delete(request, viewer, pk):
     service.delete_work(viewer, pk)
     return _ok()
+
+
+@require_POST
+@_endpoint
+def hall_music(request, viewer, place):
+    """Zalın musiqisi: fayl (istəyə bağlı), ad, ifaçı."""
+    if (limited := _limited(request, "upload", UPLOADS_PER_MINUTE)) is not None:
+        return limited
+    row = music_service.save_music(viewer, place, request.POST, request.FILES.get("file"))
+    return _ok(music=music_service.music_data(row))
+
+
+@require_POST
+@_endpoint
+def hall_music_delete(request, viewer, place):
+    music_service.delete_music(viewer, place)
+    return _ok()
+
+
+@require_GET
+@_endpoint
+def hall_music_file(request, viewer, place):
+    """Hissə-hissə (Range) verilir: Safari onsuz audio açmır."""
+    row = music_service.get_music(viewer, place)
+
+    def opened(start, _end, _has_range):
+        handle = row.file.storage.open(row.file.name, "rb")
+        handle.seek(start)
+        return handle
+
+    try:
+        response = _stream(
+            request, size=row.file.size, open_stream=opened, content_type=music_service.content_type(row)
+        )
+    except (OSError, ValueError) as exc:
+        raise Http404 from exc
+    response["Content-Disposition"] = "inline"
+    return response
 
 
 @require_GET

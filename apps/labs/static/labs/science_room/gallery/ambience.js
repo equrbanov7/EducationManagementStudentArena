@@ -200,11 +200,12 @@ function createVoice(ac, out, profile, seed, onGone) {
 /**
  * createAmbience({el, calm, sound}) → {button, watch(root), setHall(hall), setPaused(bool), destroy(), on, playing}
  * el — shared/dom.js qurucusu; sound — laboratoriyanın səs dəsti (ümumi səs bağlıdırsa musiqi də susur; «Musiqi» düyməsi onu da açır).
+ * track — zalın öz yazısını səsləndirən qurucu (track.js); zalda `music.url` varsa ab-hava əvəzinə o səslənir.
  */
-export function createAmbience({el, calm = false, sound = null} = {}) {
-    const fade = fadeTime(calm), voices = new Set();
+export function createAmbience({el, calm = false, sound = null, track = null} = {}) {
+    const fade = fadeTime(calm), voices = new Set(), broken = new Set();
     let on = readChoice(globalThis.localStorage), armed = false, paused = false, dead = false;
-    let profile = PROFILES.demo, ac = null, exit = null, voice = null, watched = null, seed = (Date.now() % 9973) + 1;
+    let profile = PROFILES.demo, place = null, ac = null, exit = null, voice = null, watched = null, seed = (Date.now() % 9973) + 1;
     const muted = () => !!sound && sound.enabled === false;
     const button = el("button.gx-btn.gx-music", {onclick: toggle, "aria-pressed": "false"});
 
@@ -226,6 +227,12 @@ export function createAmbience({el, calm = false, sound = null} = {}) {
             : muted() ? "Zalın fon musiqisini açır. Laboratoriyanın səsi bağlıdır — o da açılacaq."
                 : "Zalın fon musiqisini açır. Musiqi brauzerdə yaradılır, səsi alçaqdır.";
     }
+    function choose(hall) {
+        place = hall;
+        const own = hall?.music;
+        if (!track || !own?.url || broken.has(own.url)) profile = profileFor(hall);
+        else if (profile.url !== own.url) profile = {id: hall.id, label: [own.title, own.source].filter(Boolean).join(", "), level: MUSIC_CAP, url: own.url};
+    }
     function drop() {
         if (!voice) return;
         const leaving = voice;
@@ -240,7 +247,10 @@ export function createAmbience({el, calm = false, sound = null} = {}) {
         if (ctx.state === "suspended") ctx.resume().catch(() => {});
         if (voice?.profile === profile) return;
         drop();                                             // köhnə zal sönür, yenisi eyni anda yüksəlir
-        const fresh = createVoice(ctx, exit, profile, seed++, () => { voices.delete(fresh); rest(); });
+        const gone = () => { voices.delete(fresh); rest(); };
+        // Yazı açılmadı (format, şəbəkə): bu zal açıq olduqca öz ab-havası səslənir — sükut yox.
+        const failed = () => { broken.add(fresh.profile.url); if (voice !== fresh) return; voice = null; if (!dead) { choose(place); sync(); } };
+        const fresh = profile.url ? track(ctx, exit, profile, gone, failed) : createVoice(ctx, exit, profile, seed++, gone);
         voices.add(fresh); voice = fresh; fresh.start(fade);
     }
     function toggle() {
@@ -268,7 +278,7 @@ export function createAmbience({el, calm = false, sound = null} = {}) {
         get on() { return on; },
         get playing() { return !!voice; },
         watch(root) { unwatch(); if (!on || dead) return; watched = root; EVENTS.forEach(name => root.addEventListener(name, gesture, true)); },
-        setHall(hall) { profile = profileFor(hall); sync(); },
+        setHall(hall) { choose(hall); sync(); },
         setPaused(value) { paused = !!value; sync(); },
         destroy() {
             dead = true; unwatch();
