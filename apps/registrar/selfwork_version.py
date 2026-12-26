@@ -54,8 +54,11 @@ def verdict(cell, topic, mark, done, points) -> str:
     stored = _stored(mark, topic)
     wanted = (points if points is not None else topic.max_points) if done else None
     if "expected" not in cell:
-        # Köhnə açıq qalmış vərəq: boş dəyər heç vaxt silmir, dolu dəyər əvvəlki kimi yazılır.
-        return UNCHANGED if wanted is None else OK
+        # Gördüyünü deməyən göndəriş (köhnə açıq vərəq, gecikmiş sorğu): boş dəyər heç vaxt silmir, dolu dəyər yalnız
+        # BOŞ xanaya yazılır. Bazada başqa bal varsa — əvəz olunmur, toqquşma kimi göstərilir (sahib 2026-12-25).
+        if wanted is None or stored == wanted:
+            return UNCHANGED
+        return OK if stored is None else CONFLICT
     seen = _seen(cell, topic)
     if wanted == seen:
         return UNCHANGED

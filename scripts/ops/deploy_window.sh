@@ -15,6 +15,9 @@
 #   2) scripts/ops/deploy_window.sh
 #      skript: pəncərəni açır → main-i push edir → CI+deploy-u gözləyir → bağlayır.
 #
+# PR-ı squash merge etmək üçün (push əvəzinə, pəncərənin içində):
+#      EMS_PR=801 EMS_PR_HEAD=<yoxlanmış commit> scripts/ops/deploy_window.sh
+#
 # TƏHLÜKƏSİZLİK: trap EXIT — skript necə bitirsə bitsin (xəta, Ctrl-C, timeout),
 # repo HƏR HALDA yenidən private edilir və CI_RUNS_ON bərpa olunur. Pəncərə qısa
 # saxlanılır ki, kod minimal müddət açıq qalsın.
@@ -59,7 +62,8 @@ gh repo edit "$REPO" --visibility public --accept-visibility-change-consequences
 # 2) Deploy tətiyi: main-i push et
 PUSH_SRC="${EMS_PUSH_SRC:-main}"   # məs. EMS_PUSH_SRC=HEAD (worktree-dən)
 SHA=$(git rev-parse "$PUSH_SRC") || { log "$PUSH_SRC tapılmadı"; exit 1; }
-log "$PUSH_SRC → main push olunur..."
+[ -z "${EMS_PR:-}" ] || [ -n "${EMS_PR_HEAD:-}" ] || { log "EMS_PR üçün EMS_PR_HEAD (yoxlanmış commit) lazımdır"; exit 1; }
+if [ -n "${EMS_PR:-}" ]; then log "PR $EMS_PR → main squash merge olunur..."; else log "$PUSH_SRC → main push olunur..."; fi
 # Görünürlük dəyişəndən dərhal sonra GitHub repo-nu qısa müddət «disabled» göstərir (push 403 alır) —
 # repo yenidən əlçatan olana qədər gözlə və push-u bir neçə dəfə təkrarla (2026-12-22 hadisəsi).
 for i in $(seq 1 12); do
@@ -69,7 +73,12 @@ for i in $(seq 1 12); do
 done
 PUSHED=""
 for i in 1 2 3 4 5 6; do
-  if git push origin "$PUSH_SRC:refs/heads/main"; then PUSHED=1; break; fi
+  if [ -n "${EMS_PR:-}" ]; then
+    # Yalnız yoxlanmış commit birləşir; cavab itsə də PR-ın öz vəziyyətinə baxılır (iki dəfə birləşməsin).
+    gh pr merge "$EMS_PR" -R "$REPO" --squash --admin --match-head-commit "$EMS_PR_HEAD" || true
+    SHA=$(gh pr view "$EMS_PR" -R "$REPO" --json state,mergeCommit -q 'select(.state=="MERGED")|.mergeCommit.oid' 2>/dev/null || echo "")
+    if [ -n "$SHA" ]; then PUSHED=1; break; fi
+  elif git push origin "$PUSH_SRC:refs/heads/main"; then PUSHED=1; break; fi
   log "push alınmadı (cəhd $i) — 20 s sonra yenidən"; sleep 20
 done
 [ -n "$PUSHED" ] || { log "push alınmadı — pəncərə bağlanır"; exit 1; }

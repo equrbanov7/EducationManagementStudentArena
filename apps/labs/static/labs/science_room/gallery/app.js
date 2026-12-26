@@ -1,5 +1,6 @@
 // Virtual sərgi — idarəedici: hansı zal açıqdır, gəzinti / siyahı görünüşü, əsər kartı, yükləmə və təsdiq.
 import {copyText, el, segmented} from "../shared/dom.js";
+import {createAmbience} from "./ambience.js";
 import {BUILTIN, DEMO_ID, demoCanvas} from "./demo.js";
 import {confirmSheet, hallForm, hallsSheet, workForm} from "./forms.js";
 import {createExtras} from "./extras.js";
@@ -10,7 +11,7 @@ import {creditOf, loadPhotos, wikiUrl} from "./photos.js";
 
 const STATUS = {pending: "Yoxlanılır", rejected: "Qəbul olunmayıb"};
 /** Hazır zalların zolaqdakı sırası: hər biri bir toxunuşla açılır (siyahı pəncərəsi olmadan). */
-const TABS = ["heroes", "history", "it", "demo"];
+const TABS = ["heroes", "history", "it", "ai", "demo"];
 const fold = s => String(s || "").toLocaleLowerCase("az");
 
 export function mountGallery(ctx) {
@@ -37,7 +38,8 @@ export function mountGallery(ctx) {
     const moreBtn = el("button.gx-btn", {onclick: () => extras.openHall(), hidden: true});
     const openBtn = el("button.gx-btn.is-primary", {onclick: approveHall, hidden: true}, "Zalı təsdiqlə");
     const toolsBtn = el("button.gx-btn.gx-tools-toggle", {"aria-expanded": "false", onclick: () => toolsBtn.setAttribute("aria-expanded", String(root.classList.toggle("show-tools")))}, "Seçimlər");
-    const bar = el("header.gx-bar", {}, hallBtn, toolsBtn, mode.node, el("span.gx-gap"), huntBtn, moreBtn, linkBtn, copyBtn, checkBtn, editBtn, addBtn, openBtn);
+    const music = createAmbience({el, calm, sound: ctx.sound});     // fon musiqisi: yalnız düymə basılandan sonra səslənir
+    const bar = el("header.gx-bar", {}, hallBtn, toolsBtn, mode.node, el("span.gx-gap"), music.button, huntBtn, moreBtn, linkBtn, copyBtn, checkBtn, editBtn, addBtn, openBtn);
     const tabs = TABS.map(id => el("button.gx-tab", {onclick: () => { if (hall.id !== id) openHall(id); }}, BUILTIN[id].hall.title));
     bar.append(el("nav.gx-tabs", {"aria-label": "Sərgi zalları"}, ...tabs, el("button.gx-tab", {onclick: openHalls}, "Bütün zallar")));
     const stage = el("div.gx-stage"), tip = el("span.gx-tip", {hidden: true, "aria-hidden": "true"}, "Yaxından bax");
@@ -55,7 +57,7 @@ export function mountGallery(ctx) {
     const list = el("div.gx-list"), card = el("aside.gx-card", {hidden: true, "aria-label": "Əsər haqqında"});
     const main = el("div.gx-main", {}, stage, list, tip, help, controls, hunt.panel, card);
     const root = el("div.gx-app", {}, bar, main);
-    ctx.viewport.append(root);
+    ctx.viewport.append(root); music.watch(root);
     const extras = createExtras({ctx, root, reload: () => openHall(hall.id, {place: scene?.place ?? lastPlace, focus: works[at]?.id})});
 
     // ── server ────────────────────────────────────────────────────────────
@@ -120,7 +122,7 @@ export function mountGallery(ctx) {
         addBtn.hidden = !canSubmit; openBtn.hidden = !(managed && hall.can_approve && hall.is_open && !hall.is_approved); moreBtn.hidden = !extras.hallButton; moreBtn.textContent = extras.hallButton;
         addBtn.textContent = managed ? "+ Əsər əlavə et" : "+ Əsər göndər";
         checkBtn.hidden = !waiting; checkBtn.textContent = `Yoxla (${waiting})`; editBtn.hidden = !managed; copyBtn.hidden = !(hall.builtin && canCreate);
-        root.dataset.theme = hall.theme; huntBtn.hidden = !!hall.solemn || !hunt.ready();
+        root.dataset.theme = hall.theme; music.setHall(hall); huntBtn.hidden = !!hall.solemn || !hunt.ready();
         hide();
         scene?.destroy(); scene = null;
         drawList();
@@ -191,7 +193,7 @@ export function mountGallery(ctx) {
             STATUS[work.status] ? el(`p.gx-state.is-${work.status}`, {}, STATUS[work.status], work.review_note ? `: ${work.review_note}` : "") : "",
             el("h3", {}, work.title), work.role ? el("p.gx-who", {}, [work.role, work.years].join(" · ")) : "", work.embed ? el("button.gx-btn.is-primary", {onclick: () => play(work)}, "▶ Videoya bax") : "", work.description ? el("p.gx-text", {}, work.description) : "",
             work.wiki ? el("p.gx-credit", {}, "Mənbə: ", link(wikiUrl(work.wiki), "Vikipediya")) : "",
-            credit ? el("p.gx-credit", {}, `Şəkil: ${credit.text}`, ...(credit.url ? [". Lisenziya: ", credit.licenseUrl ? link(credit.licenseUrl, credit.license) : credit.license, ". ", link(credit.url, "Wikimedia Commons")] : [])) : "",
+            credit ? el("p.gx-credit", {}, `Şəkil: ${credit.text}`, ...(credit.url ? [". Lisenziya: ", credit.licenseUrl ? link(credit.licenseUrl, credit.license) : credit.license, ". ", link(credit.url, credit.label || "Wikimedia Commons")] : [])) : "",
             el("dl", {}, facts.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))])),
             hunt.active() ? el("button.gx-btn.is-primary", {onclick: () => hunt.search(index)}, "Butanı burada axtar") : "",
             el("button.gx-btn", {onclick: () => zoom(work)}, "Böyüt və detallara bax"), extras.section(work, managed),
@@ -333,6 +335,7 @@ export function mountGallery(ctx) {
     return {
         save: () => ({hunt: hunt.save(), hall: hall.id, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
         reset() { view = "walk"; mode.set("walk"); openHall(hall.id); },
-        destroy() { dead = true; stopTour(); scene?.destroy(); root.querySelectorAll("dialog").forEach(d => d.close()); root.remove(); },
+        onPause: paused => music.setPaused(paused),
+        destroy() { dead = true; stopTour(); music.destroy(); scene?.destroy(); root.querySelectorAll("dialog").forEach(d => d.close()); root.remove(); },
     };
 }

@@ -34,12 +34,20 @@ class JournalSlotSelectionTest(_Base):
                 lesson_id = target.fragment.removeprefix("jd-lesson-")
                 field = f"att__{lesson_id}__{self.enrollment.pk}"
                 self.assertEqual(len(document.xpath("//input[@name=$name]", name=field)), 1)
-                result = self.client_for(self.teacher).post(self.url(), {field: "present", "autosave": "1"})
+                orig = f"orig__{lesson_id}__{self.enrollment.pk}"
+                seen = document.xpath("//input[@name=$name]/@value", name=orig)
+                self.assertEqual(seen, ["absent|"])
+                result = self.client_for(self.teacher).post(
+                    self.url(), {field: "present", orig: seen[0], "autosave": "1"}
+                )
                 self.assertEqual(result.json()["written"], 1)
                 with bypass_rls():
                     present = LessonMark.objects.filter(enrollment=self.enrollment, status="present")
                     self.assertEqual(list(present.values_list("lesson_id", flat=True)), [lesson.pk])
-                self.autosave(lesson, self.enrollment, status="absent")
+                reset = self.client_for(self.teacher).post(
+                    self.url(), {field: "absent", orig: "present|", "autosave": "1"}
+                )
+                self.assertEqual(reset.json()["written"], 1)
         self.assertEqual(len(self.lessons()), 3)
 
     def test_wrong_kind_in_prefilled_slot_keeps_marks_and_returns_to_journal(self):

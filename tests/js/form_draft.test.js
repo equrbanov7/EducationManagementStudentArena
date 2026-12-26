@@ -25,7 +25,7 @@ const DRAFT = read("static/js/core/form_draft.js");
 const URL = "http://localhost/appeals/create/7/";
 const KEY = "ems-draft:u1:/appeals/create/7/:appeal-create-7";
 const i18n = (saved) =>
-    '<div hidden data-ems-draft-i18n data-user="u1" data-msg-restored="restored" data-msg-discard="discard"' +
+    '<div hidden data-ems-draft-i18n data-user="u1" data-msg-restored="restored" data-msg-discard="discard" data-msg-lost="lost" data-msg-lost-close="close"' +
     ` data-msg-offline-request="offline" data-saved="${saved}"></div>`;
 
 const FORM =
@@ -322,4 +322,71 @@ test("a table form keeps only edited cells and never puts an old value over a ne
     await settle();
     assert.equal($(c, "[name=score__L__E1]").value, "5");
     assert.ok($(c, "[data-ems-draft-bar]"), "the teacher is told");
+});
+
+/* Dərs passiv edilib / xana kilidlənib / tələbə çıxıb: xana səhifədən yox olur (birgə jurnal, sahib 2026-12-26). */
+const joint = (cells) => '<form method="post" data-ems-draft="appeal-create-7" data-ems-draft-cells>' + cells + "</form>";
+const editor = (id, att = "", score = "") =>
+    `<div data-ems-draft-label="Student ${id} — 25.12.2026"><select name="att__${id}">` +
+    [["", "—"], ["present", "i/e"], ["absent", "q/b"]]
+        .map(([v, t]) => `<option value="${v}"${v === att ? " selected" : ""}>${t}</option>`)
+        .join("") +
+    `</select><input name="score__${id}" value="${score}"></div>`;
+
+async function typedJoint() {
+    const page = load({ body: joint(editor("L__E1") + editor("L__E2")) });
+    await settle();
+    type(page, "[name=att__L__E1]", "present");
+    type(page, "[name=score__L__E1]", "7");
+    await settle(700);
+    return stored(page);
+}
+
+test("a typed cell that is no longer editable stays in the draft and is shown until it is dismissed", async () => {
+    const draft = await typedJoint();
+    const a = load({ body: joint(editor("L__E2")), local: { [KEY]: draft } });
+    await settle();
+    assert.match($(a, "[data-ems-draft-lost]").textContent, /lost.*Student L__E1 — 25\.12\.2026: i\/e · 7/);
+    assert.equal($(a, "[data-ems-draft-bar]"), null, "nothing was restored");
+    type(a, "[name=score__L__E2]", "5"); // başqa xana yazılır və ləğv olunur — itən yazı qalır
+    await settle(700);
+    assert.equal(stored(a).values["score__L__E1#0"], "7");
+    type(a, "[name=score__L__E2]", "");
+    await settle(700);
+    assert.deepEqual(stored(a).lost, ["L__E1"]);
+    const b = load({ body: joint(editor("L__E2")), local: { [KEY]: stored(a) } }); // səhifə yenə yenilənir
+    await settle();
+    $(b, "[data-ems-draft-lost-close]").click();
+    assert.equal($(b, "[data-ems-draft-lost]"), null);
+    assert.equal(stored(b), null);
+});
+
+test("the server's «saved» for the other cells does not delete the lost cell", async () => {
+    const a = load({ body: joint(editor("L__E2")), local: { [KEY]: await typedJoint() } });
+    await settle();
+    type(a, "[name=score__L__E2]", "5");
+    $(a, "form").dispatchEvent(new a.Event("submit", { bubbles: true, cancelable: true }));
+    const sent = $(a, "[name=ems_draft_id]").value;
+    const b = load({ body: joint(editor("L__E2", "present", "5")), local: { [KEY]: stored(a) }, saved: sent });
+    await settle();
+    assert.deepEqual(Object.keys(stored(b).values).sort(), ["att__L__E1#0", "score__L__E1#0"]);
+    assert.ok($(b, "[data-ems-draft-lost]"));
+});
+
+test("a lost cell that becomes editable again is restored; one already in the journal is not called lost", async () => {
+    const draft = await typedJoint();
+    const gone = load({ body: joint(editor("L__E2")), local: { [KEY]: draft } });
+    await settle();
+    const back = load({ body: joint(editor("L__E1") + editor("L__E2")), local: { [KEY]: stored(gone) } });
+    await settle();
+    assert.equal($(back, "[name=score__L__E1]").value, "7");
+    assert.equal($(back, "[data-ems-draft-lost]"), null);
+    const cell = (score) => `<span data-ems-draft-now="L__E1" data-att="present" data-score="${score}">x</span>`;
+    const same = load({ body: joint(cell("7")), local: { [KEY]: draft } });
+    await settle();
+    assert.equal($(same, "[data-ems-draft-lost]"), null);
+    assert.equal(stored(same), null);
+    const other = load({ body: joint(cell("4")), local: { [KEY]: draft } });
+    await settle();
+    assert.ok($(other, "[data-ems-draft-lost]"));
 });

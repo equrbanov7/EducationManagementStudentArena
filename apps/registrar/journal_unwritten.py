@@ -68,6 +68,8 @@ def _mark_cells(post) -> dict:
             status = "present"  # bal yazılıb — iştirak bəllidir (handle_save_marks ilə eyni)
         value = f"{status}|{'' if status == 'absent' else score}"
         seen = post.get(f"orig__{key}")
+        if status == "present" and f"score__{key}" not in post and (seen or "").startswith("present|"):
+            value = seen  # Bal sahəsi yoxdursa, save_marks əvvəlki balı qoruyur.
         if seen is not None and _same_mark(value, seen) and not post.get(f"origsent__{key}"):
             continue  # toxunulmayıb; cavabı itmiş öz göndərişi varsa «geri qaytarma»dır — yoxlanılır
         cells[ids] = (key, value[:40], (seen or "")[:40])
@@ -123,7 +125,10 @@ def watch(request, offering, kind) -> None:
     now = timezone.now()
     typed = {ids: mark_version.typed_at(request.POST, cell[0]) or now for ids, cell in cells.items()}
     user = author or request.user
-    run_after_view(lambda response: _settle(user, offering, kind, cells, cleared, typed, response, autosave))
+    # Birinci göndəriş yolda ikən seçilən ikinci dəyər həqiqi düzəliş ola bilər.
+    # Vaxtlar üst-üstə düşəndə onu avtomatik «əvəz edilib» kimi bağlama.
+    pending = {ids for ids, cell in cells.items() if request.POST.get(f"origsent__{cell[0]}")}
+    run_after_view(lambda response: _settle(user, offering, kind, cells, cleared, typed, response, autosave, pending))
 
 
 def taught_here(user, offering) -> bool:
@@ -278,7 +283,7 @@ def _store(rows, kind) -> None:
     )
 
 
-def _settle(user, offering, kind, cells, cleared, typed, response, autosave=False) -> None:
+def _settle(user, offering, kind, cells, cleared, typed, response, autosave=False, pending=()) -> None:
     from core.rls import bypass_rls
 
     from .models import CourseOffering, Enrollment, JournalUnwrittenCell, UnwrittenResolution
@@ -310,7 +315,14 @@ def _settle(user, offering, kind, cells, cleared, typed, response, autosave=Fals
                     {cells[ids][0]: cells[ids][1] for ids in gone[:50]},
                 )
             labels = _labels(offering, kind, {ids[0] for ids in lost})
-            stale = notes.outdated(offering, kind, lost, typed, lambda ids: each.get(cells[ids][0], (code,))[0], user)
+            stale = notes.outdated(
+                offering,
+                kind,
+                {ids: cells[ids][1] for ids in lost if ids not in pending},
+                typed,
+                lambda ids: each.get(cells[ids][0], (code,))[0],
+                user,
+            )
             rows = []
             for ids in lost:
                 if ids[1] not in known:
@@ -480,7 +492,7 @@ def open_cells(user, offering) -> list[dict]:
             "text": value_text(row.kind, row.value),
             "author": (row.author.get_full_name() or row.author.username) if row.author else "",
             "reason": reason_label(row),
-            "note": notes.note(row.reason, row.reason_text),
+            "note": notes.listed_note(row.reason, row.reason_text),
             "at": timezone.localtime(row.last_at).strftime("%d.%m.%Y %H:%M"),
             "label": row.target_label,
             "student": journal_student_name(row.enrollment.student),
@@ -550,11 +562,9 @@ def restore(rows, *, by_user, request) -> dict:
             for row in sorted(group, key=lambda item: item.last_at):  # eyni xana: ən son yazılan qalib gəlir
                 ids = (row.target_id, row.enrollment_id)
                 mark = marks.get(ids)
-                newer = mark is not None and mark.updated_at > row.last_at
-                if not mark_version.matches(mark, row.value) and (
-                    newer or not mark_version.matches(mark, row.seen_value)
-                ):
-                    # Başqa qeyd yazılıb, müəllimin gördüyü qeyd təmizlənib və ya sonradan yenidən ona qaytarılıb.
+                # Boş xana dolu sayılmır: RİM siyahıda «Jurnalda indi: —» görür və sətri özü seçir (sahib 2026-12-26).
+                differs = mark is not None and not mark_version.matches(mark, row.value)
+                if differs and (mark.updated_at > row.last_at or not mark_version.matches(mark, row.seen_value)):
                     result["occupied"] += 1
                     continue
                 status, _sep, score = row.value.partition("|")

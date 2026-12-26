@@ -356,7 +356,10 @@ class BusinessProfileTests(TestCase):
 
     def post_midterm(self, value):
         key = f"kscore__{self.midterm.pk}__{self.enrollment.pk}"
-        return self._client(self.teacher).post(self.save_url(), {key: str(value)})
+        seen = self.cell()
+        return self._client(self.teacher).post(
+            self.save_url(), {key: str(value), key.replace("kscore__", "korig__"): "" if seen is None else str(seen)}
+        )
 
     def cell(self):
         with bypass_rls():

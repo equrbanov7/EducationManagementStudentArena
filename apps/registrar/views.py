@@ -163,8 +163,13 @@ def journal_detail(request, offering_id):
 
         if (denied := journal_autosave.denial(request)) is not None:
             return denied
-        if action == "save_marks":  # yazılmayan hər xana serverdə də qalsın (sahib 2026-12-23)
-            journal_unwritten.watch(request, offering, "mark")
+        if action == "save_marks":
+            from . import journal_sheet
+
+            moved = journal_sheet.gate(request, offering)  # jurnal başqa yerdə yazılıb — köhnə səhifə yazmır
+            journal_unwritten.watch(request, offering, "mark")  # yazılmayan hər xana serverdə də qalsın (2026-12-23)
+            if moved is not None:
+                return journal_sheet.refused(moved)
         if not is_direct_editor:
             raise Http404
         if (denied := _share_guard.detail_post_guard(request, offering)) is not None:

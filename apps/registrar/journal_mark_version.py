@@ -5,8 +5,7 @@ brauzer qaralaması həmin xanaları balsız göndərdi və server üzərinə ya
 
 Qayda: grid hər yazıla bilən xanada serverin render etdiyi dəyəri gizli ``orig__<dərs>__<qeydiyyat>`` sahəsində
 saxlayır (``"status|bal"``, xana boşdursa ``""``); göndəriş onu da aparır. Server bazadakı dəyər HƏMİN deyilsə xananı
-YAZMIR (``conflict``) — başqa yerdə edilmiş daha yeni dəyişiklik köhnə vərəqlə silinmir. Sahə göndərilməyibsə (köhnə
-klient, API, seed) davranış dəyişmir.
+YAZMIR (``conflict``) — başqa yerdə edilmiş daha yeni dəyişiklik köhnə vərəqlə silinmir. Versiyasız jurnal forması mövcud balı əvəz edə bilməz.
 """
 
 from __future__ import annotations
@@ -24,6 +23,7 @@ SENT_LIMIT = 5
 CHOSEN_PREFIX = "chosen__"  # seçilmə anı, server saatı ilə (ms) — yolda keçən vaxt yaşa düşmür (sahib 2026-12-24)
 AGE_PREFIX = "age__"  # brauzer seyfindən gec gələn qeydin yaşı (typed_at)
 SEEN_PREFIX = "seen__"  # vərəqin xananın dəyərini serverdən aldığı an (seen_at)
+PICKED_PREFIX = "picked__"  # müəllimin xananı ÖZ əli ilə seçdiyi an, server saatı ilə (picked_at; sahib 2026-12-25)
 MAX_AGE_SECONDS = 180 * 86400
 
 
@@ -101,22 +101,58 @@ def seen_at(post, key, prefix=SEEN_PREFIX):
 
 def timing(post, key) -> dict:
     """Göndərişin zaman sahələri (``typed_at``, ``seen_at``) — yalnız gələnlər."""
+    picked = seen_at(post, key, prefix=PICKED_PREFIX)
     found = {"typed_at": typed_at(post, key), "seen_at": seen_at(post, key)}
+    found["picked_at"] = min(picked, timezone.now()) if picked else None
     return {name: value for name, value in found.items() if value}
 
 
-def accepts(mark, entry) -> bool:
+def unversioned(entry, mark, rim_override):
+    # Forma həmişə «expected» açarını verir. Versiyasız köhnə forma mövcud
+    # qeydi (i/e, q/b, 0 daxil) dəyişə bilməz. Daxili servis və ayrıca RİM bərpası öz qaydalarını tətbiq edir.
+    return "expected" in entry and entry["expected"] is None and mark is not None and not rim_override
+
+
+def later_pick(mark, entry, actor_id) -> bool:
+    """Köhnə vərəqdən gələn, amma müəllimin ÖZ əvvəlki qeydindən SONRA əl ilə seçdiyi dəyər (sahib 2026-12-25).
+
+    «Yazılmamış qeydlər»də eyni xananın iki dəyəri qalırdı: jurnalda i/e, müəllimin sonra yazdığı q/b / bal isə siyahıda.
+    İndi belə qeyd toqquşma sayılmır və jurnala yazılır — yalnız bu şərtlərlə:
+
+    * bazadakı qeydi HƏMİN müəllim yazıb və orada BAL YOXDUR (bal köhnə vərəqdən heç vaxt əvəz olunmur);
+    * gələn dəyər q/b və ya baldır (balsız i/e heç nəyi əvəz etmir — o, toplu doldurmanın və köhnə nüsxənin dəyəridir);
+    * seçilmə anı (``picked__`` — yalnız müəllimin öz kliki / klaviaturası, server saatı) bazadakı yazıdan sonradır.
+    Kilid qaydaları (15 dəq., 24 saat, RİM yazısı) bundan sonra əvvəlki kimi yoxlanılır."""
+    picked = entry.get("picked_at")
+    if mark is None or picked is None or actor_id is None or mark.entered_by_id != actor_id:
+        return False
+    if mark.score is not None or picked <= mark.updated_at:
+        return False
+    return entry.get("status") == "absent" or str(entry.get("score") or "").strip() != ""
+
+
+def accepts(mark, entry, actor_id=None) -> bool:
     """Xana yazıla bilərmi: vərəqin gördüyü dəyər bazadadır və qeyd bazadakından SONRA yazılıb.
 
     Sahib 2026-12-23: auditoriya kompüterində seyfdə qalmış köhnə q/b, müəllim telefonda i/e-yə qaytarandan sonra
     gəlirdi — «gördüyüm dəyər» yenə üst-üstə düşür. Yazılma vaxtı köhnədirsə toqquşmadır (siyahıda qalır)."""
     if not matches_any(mark, entry.get("expected"), entry.get("expected_sent")):
-        return False
-    if not matches(mark, entry.get("expected")):
-        return True  # öz cavabı itmiş yazımız bazadadır
-    return not stale(
-        entry, mark, own=bool(entry.get("expected_sent")) and matches_any(mark, None, entry["expected_sent"])
-    )
+        return later_pick(mark, entry, actor_id)
+    # Cavabsız göndərişin dəyəri sonradan başqa cihazda da seçilə bilər.
+    sent = entry.get("expected_sent")
+    own = bool(sent) and any(part.strip() and matches(mark, part) for part in str(sent).split(";")[:SENT_LIMIT])
+    if own and not matches(mark, entry.get("expected")) and entry.get("picked_at") is not None:
+        # Yavaş şəbəkə: A göndərilib (cavabı gəlməyib), müəllim B seçib; A gec çatıb yazıldı (``updated_at`` B-dən sonra).
+        # B-ni həmin vərəqdə, A-nı göndərəndən SONRA müəllim öz əli ilə seçib — son seçim odur (2026-12-25).
+        if actor_id is not None and mark.entered_by_id == actor_id:
+            return True
+    picked = entry.get("picked_at")
+    if picked is not None and actor_id is not None and mark is not None and mark.entered_by_id == actor_id:
+        # Vərəq məhz bazadakı dəyəri göstərir və müəllim yeni dəyəri öz yazısından SONRA əl ilə seçib: görmədiyi heç
+        # nə yoxdur (səhifə yenilənərkən çıxış göndərişinin `seen`-dən sonra yazılması yalançı toqquşma verirdi).
+        if picked > mark.updated_at and matches(mark, entry.get("expected")):
+            return True
+    return not stale(entry, mark, own=own)
 
 
 def stale(entry, row, *, own=False) -> bool:
@@ -126,7 +162,13 @@ def stale(entry, row, *, own=False) -> bool:
     seen = entry.get("seen_at")
     if row is None:
         return False
-    if seen is None or own:
+    if own:
+        # Təkcə dəyər uyğunluğu balı əvəz etmək üçün kifayət deyil.
+        # Vaxtı naməlum nüsxəni konflikt kimi saxla, təkrar eyni yazı ayrıca tanınır.
+        if entry.get("typed_at") is None:
+            return True
+        return _older(entry, row)
+    if seen is None:
         return _older(entry, row)
     return row.updated_at > seen + timedelta(milliseconds=1)  # brauzerə ms gedir — kəsilən hissə
 

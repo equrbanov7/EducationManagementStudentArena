@@ -8,6 +8,7 @@ from unittest.mock import patch
 from django.contrib.messages.storage.fallback import FallbackStorage
 from django.shortcuts import render
 from django.test import RequestFactory, TestCase
+from django.utils import timezone
 
 from apps.registrar import joint_journal, joint_journal_views
 from apps.registrar.journal_shares import Scope
@@ -77,6 +78,30 @@ class JointJournalLayoutTests(TestCase):
             lesson.refresh_from_db()
             self.assertIsNone(lesson.instructor_id)
         self.assertEqual(LessonMark.objects.get(lesson=lessons[0]).score, Decimal(0))
+
+    def test_closed_cell_carries_its_value_and_open_cell_its_name_for_the_browser_draft(self):
+        """Passiv / kilidli xanaya yazılan qaralama itmir: brauzer onu bu atributlarla tanıyır (2026-12-26)."""
+        lessons = self.history()
+        response, _context = self.render()
+        key = f"{lessons[0].pk}__{self.enrollments[0].pk}"
+        self.assertContains(response, f'data-ems-draft-now="{key}" data-att="present" data-score="0"')
+        fresh = Lesson.objects.create(
+            organization=self.org,
+            offering=self.offerings[0],
+            date=timezone.localdate(),
+            kind="lecture",
+            hours=2,
+            topic="Bugünkü",
+            instructor=self.teacher,
+        )
+        cell = f'name="att__{fresh.pk}__{self.enrollments[0].pk}"'
+        response, _context = self.render()
+        self.assertContains(response, cell)
+        self.assertContains(response, "data-ems-draft-label=")
+        Lesson.objects.filter(pk=fresh.pk).update(is_passive=True)
+        response, _context = self.render()
+        self.assertNotContains(response, cell)
+        self.assertContains(response, 'data-ems-draft="joint-marks"')
 
     def test_anonymous_equal_full_headers_align_without_authorship_change(self):
         lessons = [

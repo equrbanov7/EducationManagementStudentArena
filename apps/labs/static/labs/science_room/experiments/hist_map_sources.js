@@ -28,7 +28,8 @@ const EVENT_SRC = {
     1813: "az:Gülüstan müqaviləsi", 1828: "az:Türkmənçay müqaviləsi", 1918: "az:Azərbaycanın İstiqlal Bəyannaməsi", 1920: "az:Aprel işğalı",
     1991: "az:Azərbaycan Respublikasının Dövlət Müstəqilliyi haqqında Konstitusiya Aktı",
 };
-function link(ref) {
+/** «dil:məqalə» → keçid. Dünya tarixi təcrübəsi də bunu işlədir. */
+export function link(ref) {
     if (!ref) return null;
     const lang = ref.slice(0, 2), title = ref.slice(3);
     return {lang, title, label: lang === "az" ? "Mənbə: Vikipediya" : "Mənbə: Vikipediya (ingiliscə)", url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replaceAll(" ", "_"))}`};

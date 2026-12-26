@@ -141322,6 +141322,25 @@ msgctxt "registrar.journal_unwritten"
 msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
 msgstr "Если отметку нужно изменить, отправьте обращение в RİM."
 
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə açılıb"
+msgstr "Журнал открыт в другом месте"
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin; yazdığınız qeydlər itmir, səhifə yenilənəndə özü göndəriləcək."
+msgstr "Журнал открыт в другом месте (на другом компьютере, телефоне или в другом браузере), и там внесены записи. Эта страница устарела — обновите её; ваши отметки не потеряны и будут отправлены автоматически после обновления."
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb, ona görə bu göndəriş yazılmadı. Səhifə yeniləndi: yazdığınız qeydlər formaya qaytarılır — yoxlayın və «Yadda saxla» düyməsini basın."
+msgstr "Журнал открыт в другом месте (на другом компьютере, телефоне или в другом браузере), и там внесены записи, поэтому эта отправка не сохранена. Страница обновлена: ваши отметки возвращаются в форму — проверьте их и нажмите «Сохранить»."
+
+msgctxt "core.offline"
+msgid "Bu xanalar artıq bağlıdır, yazdığınız jurnala düşməyib. Dəyərlər itməsin deyə burada saxlanılıb:"
+msgstr "Эти ячейки уже закрыты, введённое вами не попало в журнал. Значения сохранены здесь, чтобы не потеряться:"
+
+msgctxt "core.offline"
+msgid "Oxudum, bağla"
+msgstr "Прочитано, закрыть"
 msgctxt "core.runtime_settings"
 msgid "Yeni il yolkası"
 msgstr "Новогодняя ёлка"
@@ -141681,6 +141700,29 @@ msgstr "Имя не указано"
 msgctxt "labs.yolka"
 msgid "Son oyuncağı asdı: %(name)s"
 msgstr "Последнюю игрушку повесил(а): %(name)s"
+msgctxt "labs.science_room"
+msgid "Dünya tarixi"
+msgstr "Всемирная история"
+
+msgctxt "labs.science_room"
+msgid "Qədim dünyadan bu günə səkkiz dövr: lenti çəkin, dövlətlər və hadisələr dəyişsin; eyni vaxtda Azərbaycanda nə baş verdiyini görün."
+msgstr "Восемь эпох от древнего мира до наших дней: двигайте ленту — меняются государства и события; смотрите, что в это же время происходило в Азербайджане."
+
+msgctxt "labs.science_room"
+msgid "Fırça emalatxanası"
+msgstr "Мастерская кисти"
+
+msgctxt "labs.science_room"
+msgid "Fırçanı boyaya batırıb çəkin: iz təzyiqdən və sürətdən dəyişir, boya qurtarır, sarı ilə göy qabda yaşıl verir. Altı vərəq, sonra sərbəst rəsm."
+msgstr "Обмакните кисть и рисуйте: след меняется от нажима и скорости, краска заканчивается, жёлтая с синей дают в чашке зелёную. Шесть листов, затем свободный рисунок."
+
+msgctxt "labs.science_room"
+msgid "Süni intellektin yolu"
+msgstr "Путь искусственного интеллекта"
+
+msgctxt "labs.science_room"
+msgid "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
+msgstr "Выставочный зал: путь искусственного интеллекта с 1956 года до наших дней — первая программа-собеседник, Siri, ChatGPT и что меняла каждая новая модель."
 
 msgctxt "announcements.model"
 msgid "Göstərilmir"

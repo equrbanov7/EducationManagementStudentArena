@@ -111,7 +111,7 @@ test("hərəkəti azalt rejimi: yırğalanma və sürüşmə yoxdur, zalın ucun
 
 test("hazır sərgilər: id-lər fərqlidir, hər lövhənin adı, izahı, ölçüsü və çəkilişi var", async () => {
     const {BUILTIN} = await load("demo.js"), {THEMES} = await load("themes.js");
-    assert.deepEqual(Object.keys(BUILTIN), ["demo", "history", "heroes", "it"]);
+    assert.deepEqual(Object.keys(BUILTIN), ["demo", "history", "heroes", "it", "ai"]);
     const all = Object.values(BUILTIN).flatMap(b => b.works);
     assert.equal(new Set(all.map(w => w.id)).size, all.length);
     for (const {hall, works: list} of Object.values(BUILTIN)) {
@@ -148,7 +148,7 @@ test("qayda: istifadəçi mətni HTML kimi yazılmır, native select və xarici 
     for (const file of FILES) {
         const code = fs.readFileSync(path.join(DIR, file), "utf8");
         // Şəkillərin mənbə keçidləri (photos.js) istisnadır: onlar yalnız keçiddir, şəkil öz serverimizdən gəlir.
-        const own = file === "photos.js" ? code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\//g, "") : code;
+        const own = file === "photos.js" ? code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\/|https:\/\/wcu\.edu\.az\//g, "") : code;
         assert.doesNotMatch(own, /innerHTML|insertAdjacentHTML|\beval\(|https?:\/\/|"select"/, file);
         assert.ok(code.split("\n").length <= 600, file);
     }
@@ -162,6 +162,8 @@ test("portretlər: hər açarın faylı, mənbəyi və lisenziyası var; artıq 
     assert.deepEqual(fs.readdirSync(path.join(DIR, "portraits")).sort(), photoKeys.map(k => `${k}.webp`).sort());
     for (const key of photoKeys) {
         const c = creditOf(key);
+        // Universitetin şəhidləri: şəkil universitetin öz plakatındandır, keçid universitetin səhifəsinədir.
+        if (key.startsWith("wcu")) { assert.ok(c.text && c.license && c.url.startsWith("https://wcu.edu.az/") && c.label, key); continue; }
         assert.ok(c.text && c.license && c.url.startsWith("https://commons.wikimedia.org/wiki/File:"), key);
         if (c.license.startsWith("CC")) assert.ok(c.licenseUrl, key);
     }
@@ -170,12 +172,16 @@ test("portretlər: hər açarın faylı, mənbəyi və lisenziyası var; artıq 
 
 test("hazır zallar: sabit id, Vikipediya mənbəyi; xatirə zalında oyun yoxdur və adlar lövhəsi tamdır", async () => {
     const {BUILTIN} = await load("demo.js"), {wikiUrl} = await load("photos.js");
-    for (const id of ["history", "heroes", "it"]) for (const w of BUILTIN[id].works) {
-        assert.match(`exhibit:${w.id}`, /^exhibit:(history|it|heroes)-[a-z0-9-]{1,40}$/);
+    for (const id of ["history", "heroes", "it", "ai"]) for (const w of BUILTIN[id].works) {
+        assert.match(`exhibit:${w.id}`, /^exhibit:(history|it|heroes|ai)-[a-z0-9-]{1,40}$/);
         assert.match(wikiUrl(w.wiki), /^https:\/\/(az|en)\.wikipedia\.org\/wiki\/\S+$/, w.title);
     }
-    assert.deepEqual(BUILTIN.history.works.slice(0, 3).map(w => w.id), ["history-heydar", "history-ilham", "history-mehseti"], "girişdə həmişə bu iki lövhə");
-    assert.equal(BUILTIN.history.works.length, 15);
+    assert.deepEqual(BUILTIN.history.works.slice(0, 3).map(w => w.id), ["history-heydar", "history-ilham", "history-tomris"], "girişdə həmişə bu iki lövhə");
+    assert.ok(BUILTIN.history.works.length >= 34, "15 əvvəlki + yeni simalar");
+    assert.ok(BUILTIN.history.works.some(w => w.id === "history-resulzade"), "Məhəmməd Əmin Rəsulzadə zaldadır");
+    assert.deepEqual(BUILTIN.heroes.works.slice(0, 5).map(w => w.id), ["wcuroyad", "wcualirza", "wcupervin", "wcuilkin", "wcucelal"].map(k => `heroes-${k}`), "universitetin şəhidləri ən öndədir");
+    const order = fs.readFileSync(path.join(DIR, "exhibit_history.js"), "utf8").match(/const ORDER = \[([^\]]+)\]/)[1];
+    for (const w of BUILTIN.history.works.slice(2)) assert.ok(order.includes(`"${w.photo}"`), `${w.photo}: tarix sırasında yeri yoxdur`);
     assert.equal(BUILTIN.heroes.hall.solemn, true);
     assert.equal(wikiUrl("en:ARPANET"), "https://en.wikipedia.org/wiki/ARPANET");
     const rows = fs.readFileSync(path.join(DIR, "exhibit_heroes.js"), "utf8").match(/\["[^"]+", "\d\d\.\d\d\.\d{4} – \d\d\.\d\d\.2020"\]/g);
@@ -239,6 +245,6 @@ test("telefon: girişdəki ilk iki lövhə zal açılanda kadrdadır; geniş ekr
     for (const aspect of [0.5, 0.62, 0.8]) {
         const {spots, length} = arrange(works, "vault", leadFor(aspect, 66, half)), reach = Math.tan((33 * Math.PI) / 180) * aspect;
         for (const spot of spots.slice(0, 2)) assert.ok((spot.s - spot.w / 2 - 0.9) * reach > half, `${works[spot.index].title}, ${aspect}`);
-        assert.ok(length < 60);
+        assert.ok(length < 60 + works.length * 2, "zal əsərlərin sayına görə uzanır, boş yerə yox");
     }
 });

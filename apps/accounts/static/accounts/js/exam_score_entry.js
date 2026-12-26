@@ -374,7 +374,8 @@
         var dirty = value !== "" && value !== initial;
         var max = Number(input.getAttribute("max") || 0);
         var num = value === "" ? null : Number(value);
-        var invalid = value !== "" && (isNaN(num) || num < 0 || num > max || Math.floor(num) !== num);
+        // 2026-12-25: brauzerin rəqəm saymadığı yazı («7,5», «12-») `value`-nu BOŞ qaytarır — «toxunulmayıb» yox, XƏTA.
+        var invalid = !!(input.validity && input.validity.badInput) || (value !== "" && (isNaN(num) || num < 0 || num > max || Math.floor(num) !== num));
         var overCap = false;
         if (q) {
             // Sual bölgüsü dəyişibsə cəm eyni qalsa da DƏYİŞİKLİKDİR (server eyni qaydanı tətbiq edir).

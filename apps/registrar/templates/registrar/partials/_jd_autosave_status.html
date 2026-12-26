@@ -2,6 +2,9 @@
 {% comment %}Avtomatik yadda saxlamanın kiçik vəziyyət mətni (sahib 2026-10-14) — modal YOX, düymənin yanında.
 Mətnlər JS-ə data-atributla ötürülür (xarici .js şablondan keçmir; CSP — inline yoxdur).
 `{n}` — yazılmayan xana sayı (journal_grid_autosave.js əvəz edir).{% endcomment %}
+<button type="button" class="btn btn-sm btn-outline-secondary" data-jd-empty-next hidden>
+    {% trans "Boş" %} · <b>0</b> · {% trans "Növbəti" %} <i class="fas fa-arrow-right" aria-hidden="true"></i>
+</button>
 <span class="jd2-savesum" data-jd-save-summary data-state="loading"
       data-msg-clean="{% trans 'Hamısı jurnala yazılıb' context 'registrar.journal_autosave' %}"
       data-msg-pending="{% trans '{n} qeyd yazılır…' context 'registrar.journal_autosave' %}"
@@ -24,4 +27,6 @@ Mətnlər JS-ə data-atributla ötürülür (xarici .js şablondan keçmir; CSP 
 <button type="button" class="jd2-autosave-retry" data-jd-autosave-retry hidden>
     <i class="fas fa-rotate-right" aria-hidden="true"></i> {% trans "Yenidən cəhd et" context "registrar.journal_autosave" %}
 </button>
-<span class="jd2-savewhy" data-jd-save-why role="status" hidden></span>
+<span class="jd2-savewhy" data-jd-save-why
+      data-current="{% trans 'Jurnal' context 'registrar.journal_unwritten' %}"
+      data-rejected="{% trans 'Yazılmayıb' context 'registrar.journal_unwritten' %}" role="status" hidden></span>

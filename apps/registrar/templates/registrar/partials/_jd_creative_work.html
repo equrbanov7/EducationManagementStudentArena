@@ -58,7 +58,7 @@ Kontekst: `creative_work` = creative_work.tab_context (+ bölünmüş jurnalda `
                     </div>
                     {% endwith %}
                     {% else %}
-                    <span class="jd2-ro {% if row.score is not None %}jd2-ro--ie{% else %}jd2-ro--empty{% endif %}{% if row.corrected %} corr-fixed{% endif %}">{% if row.score is not None %}{{ row.score|floatformat:'-2' }}{% else %}—{% endif %}{% if row.corrected %}<button type="button" class="corr-fixed-badge" data-corr-history="{{ row.corr_key }}" data-corr-type="component" title="{% trans 'Düzəliş olunub — tarixçəni gör' context 'registrar.correction' %}">✎</button>{% endif %}</span>
+                    <span{% if row.score is not None %} data-ems-draft-now="{{ row.enrollment.id }}" data-crscore="{{ row.score|floatformat:'-2u' }}"{% endif %} class="jd2-ro {% if row.score is not None %}jd2-ro--ie{% else %}jd2-ro--empty{% endif %}{% if row.corrected %} corr-fixed{% endif %}">{% if row.score is not None %}{{ row.score|floatformat:'-2' }}{% else %}—{% endif %}{% if row.corrected %}<button type="button" class="corr-fixed-badge" data-corr-history="{{ row.corr_key }}" data-corr-type="component" title="{% trans 'Düzəliş olunub — tarixçəni gör' context 'registrar.correction' %}">✎</button>{% endif %}</span>
                     {% if row.locked and can_edit %}<i class="fas fa-lock jcell-lock" title="{% blocktrans with w=mark_edit_window_label context 'registrar.journal' %}Redaktə pəncərəsi ({{ w }}) bağlanıb{% endblocktrans %}"></i>{% endif %}
                     {% endif %}
                 </td>

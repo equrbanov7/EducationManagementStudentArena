@@ -141100,6 +141100,25 @@ msgctxt "registrar.journal_unwritten"
 msgid "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin."
 msgstr "If the entry needs to be changed, send a request to RİM."
 
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə açılıb"
+msgstr "The journal was opened elsewhere"
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb. Bu səhifə köhnədir — yeniləyin; yazdığınız qeydlər itmir, səhifə yenilənəndə özü göndəriləcək."
+msgstr "The journal was opened elsewhere (another computer, phone or browser) and written there. This page is out of date — reload it; the entries you made are not lost and will be sent automatically once the page reloads."
+
+msgctxt "registrar.journal_sheet"
+msgid "Jurnal başqa yerdə (başqa kompüter, telefon və ya brauzerdə) açılıb və orada yazılıb, ona görə bu göndəriş yazılmadı. Səhifə yeniləndi: yazdığınız qeydlər formaya qaytarılır — yoxlayın və «Yadda saxla» düyməsini basın."
+msgstr "The journal was opened elsewhere (another computer, phone or browser) and written there, so this submission was not saved. The page has been reloaded: the entries you made are put back into the form — check them and press “Save”."
+
+msgctxt "core.offline"
+msgid "Bu xanalar artıq bağlıdır, yazdığınız jurnala düşməyib. Dəyərlər itməsin deyə burada saxlanılıb:"
+msgstr "These cells are now closed, so what you typed was not saved to the journal. The values are kept here so they are not lost:"
+
+msgctxt "core.offline"
+msgid "Oxudum, bağla"
+msgstr "Got it, close"
 msgctxt "core.runtime_settings"
 msgid "Yeni il yolkası"
 msgstr "New Year tree"
@@ -141459,6 +141478,29 @@ msgstr "The name is not recorded"
 msgctxt "labs.yolka"
 msgid "Son oyuncağı asdı: %(name)s"
 msgstr "Latest ornament hung by: %(name)s"
+msgctxt "labs.science_room"
+msgid "Dünya tarixi"
+msgstr "World history"
+
+msgctxt "labs.science_room"
+msgid "Qədim dünyadan bu günə səkkiz dövr: lenti çəkin, dövlətlər və hadisələr dəyişsin; eyni vaxtda Azərbaycanda nə baş verdiyini görün."
+msgstr "Eight eras from the ancient world to today: drag the timeline to see states and events change, and what was happening in Azerbaijan at the same time."
+
+msgctxt "labs.science_room"
+msgid "Fırça emalatxanası"
+msgstr "Brush workshop"
+
+msgctxt "labs.science_room"
+msgid "Fırçanı boyaya batırıb çəkin: iz təzyiqdən və sürətdən dəyişir, boya qurtarır, sarı ilə göy qabda yaşıl verir. Altı vərəq, sonra sərbəst rəsm."
+msgstr "Dip the brush and paint: the stroke changes with pressure and speed, the paint runs out, yellow and blue mix to green in the dish. Six sheets, then free painting."
+
+msgctxt "labs.science_room"
+msgid "Süni intellektin yolu"
+msgstr "The path of artificial intelligence"
+
+msgctxt "labs.science_room"
+msgid "Sərgi zalı: 1956-cı ildən bu günə süni intellektin yolu — ilk söhbət proqramı, Siri, ChatGPT və hər yeni modelin nəyi dəyişdiyi."
+msgstr "Exhibition hall: the path of AI from 1956 to today — the first chat program, Siri, ChatGPT and what each new model changed."
 
 msgctxt "announcements.model"
 msgid "Göstərilmir"

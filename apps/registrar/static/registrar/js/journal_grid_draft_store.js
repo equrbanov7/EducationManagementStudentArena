@@ -55,7 +55,7 @@
                 if (!(field.name in data) || data[field.name] === field.value) return;
                 var key = field.name.slice(field.name.indexOf("__") + 2);
                 var sent = String(data[field.name.replace("orig__", "origsent__")] || "").split(";");
-                if (!field.value || sent.indexOf(field.value) < 0) stale[index + ":" + key] = true;
+                if (field.value ? sent.indexOf(field.value) < 0 : sent.indexOf("-") < 0) stale[index + ":" + key] = true;
             });
         });
         // 2026-12-23: bu qaralamada TOXUNULMAMIŞ xana (dəyər = o anda görünən `orig__`) daha köhnə qaralamadakı əsl qeydi

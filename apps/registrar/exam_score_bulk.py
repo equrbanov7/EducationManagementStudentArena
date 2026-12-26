@@ -46,7 +46,7 @@ from core.audit import log_actions
 
 from . import exam_score_entry as entry_service
 from . import exam_score_questions as questions
-from . import final_results_store, finals, finals_batch, grade_audit, gradebook
+from . import exam_score_stale, final_results_store, finals, finals_batch, grade_audit, gradebook
 from .audit_write import AuditWriteFailed, audit_failure_message, create_audit_rows
 from .corrections import correction_author_name
 from .exam_score_labels import inactive_label
@@ -205,6 +205,10 @@ class _BulkSave:
                     enrollment, self.scheme.entry_score_max, **batch.entry_kwargs(enrollment)
                 )
                 questions.assert_total_within_hundred(entry_score, slot["score"])
+                # 2026-12-25: köhnə səhifə yoxlaması KİLİD ALTINDA təkrarlanır (aradakı yazı üstələnməsin).
+                if not exam_score_stale.recheck_locked(row, locked=old_score, new_score=slot["score"]):
+                    slot["state"] = _SKIPPED
+                    continue
                 entry_kind = entry_service.change_decision(
                     old_score=old_score,
                     new_score=slot["score"],

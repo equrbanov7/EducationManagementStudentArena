@@ -34,19 +34,39 @@ _ADVICE = {
 def reason_text(code, text="") -> str:
     if code in _REASONS and (code != "locked" or not text):
         return str(_REASONS[code])
+    if code == "moved":  # journal_sheet: köhnə səhifədən göndəriş — qeyd səhifə yenilənəndə özü göndərilir
+        return pgettext("registrar.journal_sheet", "Jurnal başqa yerdə açılıb")
     return text or pgettext(_CTX, "Qayda ilə yazılmayıb")
 
 
 def note(code, text="") -> str:
     """«Niyə yazılmayıb. Nə etməli.» — bir sətir mətn."""
+    if code == "moved":
+        from . import journal_sheet
+
+        return text or journal_sheet.message()
     advice = _ADVICE.get(code) or pgettext(_CTX, "Qeydi dəyişmək lazımdırsa, RİM-ə müraciət göndərin.")
     return f"{reason_text(code, text).rstrip(' .')}. {advice}"
 
 
-def outdated(offering, kind, lost, typed, reasons, user) -> set:
-    """``lost``-dan köhnəlmiş nüsxələr: toqquşub, bazadakı qeydi HƏMİN müəllim ondan SONRA yazıb.
+def listed_note(code, text="") -> str:
+    """Siyahıdakı sətrin izahı TƏZƏ açılan səhifədə (QA 2026-12-25).
 
-    Yazılma vaxtı bilinmirsə (``typed`` = indi) və ya qeydi başqası yazıbsa xana əvvəlki kimi qırmızı qalır."""
+    ``moved`` sətrinin saxlanmış mətni köhnə səhifəyə deyilib («bu səhifə köhnədir — yeniləyin»); yenilənmiş səhifədə
+    bu artıq doğru deyil. Burada səbəb qalır, məsləhət isə xananın indiki vəziyyətinə uyğundur (yeni mətn yoxdur —
+    toqquşmanın məsləhəti). Qeyd bu brauzerin seyfindədirsə özü göndərilir və zolaq «yazılır» deyir (journal_savebar.js).
+    """
+    if code == "moved":
+        return f"{reason_text(code).rstrip(' .')}. {_ADVICE['conflict']}"
+    return note(code, text)
+
+
+def outdated(offering, kind, lost, typed, reasons, user) -> set:
+    """``lost``-dan (``{xana: göndərilən dəyər}``) köhnəlmiş nüsxələr — jurnaldakı qeyd düzgündür, xana qırmızı olmur.
+
+    * toqquşub, bazadakı qeydi HƏMİN müəllim ondan SONRA yazıb (yazılma vaxtı bilinmirsə — ``typed`` = indi — yox);
+    * gələn dəyər balsız «i/e»dir, jurnalda isə həmin xanada BAL var: bal iştirakı onsuz da bildirir, «i/e» nüsxəsi
+      heç nə əlavə etmir (sahib 2026-12-25: «bir xananın iki fərqli dəyəri görünməsin»)."""
     from .models import LessonMark
 
     ids = [item for item in lost if reasons(item) == "conflict"] if kind == "mark" else []
@@ -54,12 +74,19 @@ def outdated(offering, kind, lost, typed, reasons, user) -> set:
         return set()
     rows = LessonMark.objects.filter(
         lesson__offering=offering,
-        entered_by_id=user.pk,
         lesson_id__in={item[0] for item in ids},
         enrollment_id__in={item[1] for item in ids},
-    ).values_list("lesson_id", "enrollment_id", "updated_at")
-    written = {(lesson, enrollment): at for lesson, enrollment, at in rows}
-    return {item for item in ids if item in written and written[item] > typed[item]}
+    ).values_list("lesson_id", "enrollment_id", "updated_at", "entered_by_id", "status", "score")
+    old = set()
+    for lesson, enrollment, at, author, status, score in rows:
+        item = (lesson, enrollment)
+        if item not in lost or reasons(item) != "conflict":
+            continue
+        if (author == user.pk and at > typed[item]) or (
+            lost[item] == "present|" and status == "present" and score is not None
+        ):
+            old.add(item)
+    return old
 
 
-__all__ = ["note", "outdated", "reason_text"]
+__all__ = ["listed_note", "note", "outdated", "reason_text"]

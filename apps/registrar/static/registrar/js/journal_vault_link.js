@@ -30,7 +30,7 @@
         var store = safe();
         var locks = window.EMSJournalCellLock;
         // Kilid / toqquşma xananı bazadakı dəyərə QAYTARIR — bu, müəllimin qərarı deyil, seyfdəki qeyd qalır.
-        if (!store || select.disabled || (locks && locks.reverting && locks.reverting())) return;
+        if (!store || showing || select.disabled || (locks && locks.reverting && locks.reverting())) return;
         var value = C.value(select);
         var orig = C.orig(select);
         var was = orig && store.peek(offering(), kindOf(form), C.key(select));
@@ -92,6 +92,25 @@
         }).length;
     }
 
+    // Bir xana toqquşubsa, müəllim həm yazmaq istədiyini, həm bazada qalanı görsün.
+    function conflictText(form, sentValues, data) {
+        var box = form.querySelector("[data-jd-save-why]");
+        var count = conflicts(data);
+        var fallback = C.message(form, "conflict").replace("{n}", String(count));
+        if (count !== 1 || !box || !box.dataset.current || !box.dataset.rejected) return fallback;
+        var key = (data.conflict_cells || []).find(function (id) {
+            return (data.outdated_cells || []).indexOf(id) < 0;
+        });
+        var sent = sentValues.find(function (pair) { return C.key(pair[0]) === key; });
+        if (!sent || !data.unwritten_notes || !data.unwritten_notes[key] ||
+            !Object.prototype.hasOwnProperty.call(data.conflict_values || {}, key)) return fallback;
+        function label(value) {
+            return value === "ie" ? "i/e" : value === "qb" ? "q/b" : value || "—";
+        }
+        var current = C.selectValue(sent[0], data.conflict_values[key]);
+        return box.dataset.current + " · " + label(current) + "  /  " + box.dataset.rejected + " · " + label(sent[1]);
+    }
+
     // Server yazmayıb, siyahıya salıb və xana bazadakı dəyərə qayıdıb — zolaq «hamısı yazılıb» deməsin.
     function refused(st, sentValues, data) {
         var kept = (data && data.unwritten_cells) || [];
@@ -122,6 +141,7 @@
     }
 
     var placing = false;
+    var showing = false;
 
     // Qeydi ekrandakı xanaya qoyur (`true` — xana artıq bu dəyərdədir). Bazada dəyər arada dəyişibsə toxunulmur.
     function place(entry) {
@@ -131,7 +151,7 @@
         var orig = C.orig(select);
         var seen = String(entry.f[orig.name] || "");
         var sent = String(entry.f[orig.name.replace("orig__", "origsent__")] || "").split(";");
-        if (orig.value !== seen && (!orig.value || sent.indexOf(orig.value) < 0)) return false;
+        if (orig.value !== seen && (orig.value ? sent.indexOf(orig.value) < 0 : sent.indexOf("-") < 0)) return false; // «-» = cavabı itən öz silməyim (Midterm)
         var target = C.selectValue(select, entry.v);
         var known = Array.prototype.some.call(select.options, function (option) {
             return option.value === target;
@@ -139,6 +159,10 @@
         if (!known) return false;
         select.value = target;
         C.sawAs(select, entry.f);
+        C.pickedAs(select, entry.f); // müəllimin seçdiyi an qeydlə birlikdə qayıdır
+        // Səhifə arada ilk göndərişin dəyərini alıb. İkinci seçimin vaxtı
+        // və cavabsız göndəriş birlikdə getməlidir (eyni dəyər başqa cihazdan da gələ bilər).
+        if (orig.value !== seen) C.rememberSent(select, orig.value);
         var att = entry.v.indexOf("clear") === 0 && C.cell(select).querySelector("[data-jd-sem-att]");
         if (att) att.value = "clear";
         placing = true; // müəllimin yeni seçimi deyil (journal_reason_gate.js)
@@ -214,9 +238,38 @@
                 C.refreshOrig(select, entry.v, entry.seen);
                 C.forgetSent(select);
                 auto.state(select.closest(FORM)).saved.set(select, select.value);
+            } else if (C.value(select) === C.orig(select).value) {
+                // Xana bu səhifədə toxunulmayıb: çatdırılan qeyd ekrana gəlir. Seçimdə belə dəyər yoxdursa xana olduğu
+                // kimi qalır — «cavabsız göndəriş» izi qoyulmur ki, köhnə ekran dəyəri yeni seçim kimi getməsin.
+                shown(select, entry, auto);
             } else C.rememberSent(select, entry.v);
         });
     });
+
+    // Seyf qeydi jurnala çatdırıb, ekranda isə hələ bazanın əvvəlki dəyəri durur (qeyd xanaya qoyula bilməmişdi).
+    // Ekran çatdırılan dəyərə çəkilir: köhnə dəyər «müəllimin yeni seçimi» kimi geri göndərilməsin (QA 2026-12-25).
+    function shown(select, entry, auto) {
+        var target = C.selectValue(select, entry.v);
+        var known = Array.prototype.some.call(select.options, function (option) {
+            return option.value === target;
+        });
+        if (!known) return false;
+        var st = auto.state(select.closest(FORM));
+        select.value = target;
+        st.saved.set(select, target);
+        placing = showing = true; // ekranın düzəlişidir: seyfə toxunulmur (orada daha yeni qeyd ola bilər)
+        try {
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+        } finally {
+            placing = showing = false;
+        }
+        C.refreshOrig(select, entry.v, entry.seen);
+        C.forgetSent(select);
+        st.saved.set(select, select.value);
+        st.refused.delete(select);
+        C.cell(select).classList.remove("jd-cell--conflict", "jd-cell--unwritten"); // qeyd jurnaldadır — qırmızı çərçivə qalmasın
+        return true;
+    }
 
     function age(form, select) {
         var store = safe();
@@ -235,7 +288,7 @@
         var lock = window.EMSJournalCellLock;
         var entry = store && store.peek(offering(), kindOf(form), C.key(select));
         var late = age(form, select);
-        if (!entry || !(late > 60 || (lock && typeof lock.soon === "function" && lock.soon(select)))) return;
+        if (!entry || !(C.unanswered(select) || late > 60 || (lock && typeof lock.soon === "function" && lock.soon(select)))) return;
         body.append("age__" + C.key(select), String(late));
         if (entry.s) body.append("chosen__" + C.key(select), String(Math.round(entry.s)));
     }
@@ -245,5 +298,32 @@
         return store ? store.now() : Date.now();
     }
 
-    window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, conflicts: conflicts, refused: refused, age: age, kept: kept, stampAge: stampAge, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
+    // SEÇİLMƏ ANI (sahib 2026-12-25): dəyişiklik müəllimin öz hərəkətindən (toxunuş / klaviatura) dərhal sonra gəlibsə
+    // xanaya server saatı ilə yazılır. Toplu doldurma (`jdBulkFill`), seyfin / qaralamanın bərpası və kilidin
+    // qaytardığı dəyər seçim sayılmır — onlar köhnə vərəqdən gəlib mövcud qeydi əvəz edə bilməz.
+    var GESTURE_MS = 1500;
+    var gestureAt = -GESTURE_MS;
+    var gestureBulk = false;
+
+    function ticks() {
+        return window.performance && typeof window.performance.now === "function" ? window.performance.now() : Date.now();
+    }
+
+    ["pointerdown", "mousedown", "touchstart", "keydown"].forEach(function (name) {
+        document.addEventListener(name, function (event) {
+            gestureAt = ticks();
+            gestureBulk = !!(event.target && event.target.closest && event.target.closest("[data-jd-bulk]"));
+        }, true);
+    });
+
+    document.addEventListener("change", function (event) {
+        var select = event.target;
+        if (!select || !select.matches || !select.matches(CONTROL) || placing) return;
+        var locks = window.EMSJournalCellLock;
+        var bulk = gestureBulk || document.documentElement.hasAttribute("data-jd-bulk-fill");
+        var own = !bulk && !(locks && locks.reverting && locks.reverting()) && (event.isTrusted || ticks() - gestureAt <= GESTURE_MS);
+        C.picked(select, own ? Math.round(now()) : "");
+    }, true);
+
+    window.EMSJournalVaultLink = { placing: function () { return placing; }, now: now, offering: offering, selectOf: selectOf, place: place, elsewhere: elsewhere, conflicts: conflicts, conflictText: conflictText, refused: refused, age: age, kept: kept, stampAge: stampAge, touch: touch, waiting: waiting, undone: undone, remember: remember, settled: settled, owns: owns, restore: restore };
 })();

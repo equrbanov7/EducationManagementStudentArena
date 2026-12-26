@@ -106,18 +106,34 @@ def _slots(stored) -> dict:
     return {}
 
 
+def _row_times(previous, payload, saved_at) -> dict:
+    """``{qeydiyyat: sətrin SON DƏYİŞDİYİ an}`` — bu yuvanın əvvəlki yazısı ilə eyni qalan sətir öz vaxtını saxlayır.
+
+    2026-12-25: birləşmə yuvanın (cihazın) vaxtına görə idi — A cihazı X-i 10:00-da, B cihazı 10:05-də yazıb, A 10:10-da
+    BAŞQA tələbəyə bal yazanda A-nın köhnə X-i «ən təzə» sayılır, B-nin sonra yazdığı X yenilənəndə əvəz olunurdu."""
+    values = payload.get("values") if isinstance(payload.get("values"), dict) else {}
+    before = previous.get("payload", {}).get("values") if isinstance(previous, dict) else None
+    before = before if isinstance(before, dict) else {}
+    times = previous.get("row_at") if isinstance(previous, dict) and isinstance(previous.get("row_at"), dict) else {}
+    kept = str(previous.get("saved_at") or saved_at) if isinstance(previous, dict) else saved_at
+    return {pk: str(times.get(pk) or kept) if before.get(pk) == item else saved_at for pk, item in values.items()}
+
+
 def _merged(slots):
-    """Bütün yuvaları sətir-sətir birləşdirir: eyni tələbə üçün ƏN TƏZƏ qaralama qalib gəlir, digər sətirlər itmir."""
+    """Bütün yuvaları sətir-sətir birləşdirir: eyni tələbə üçün ƏN SON YAZILAN sətir qalib gəlir, digərləri itmir."""
     ordered = sorted(slots.values(), key=lambda slot: str(slot.get("saved_at") or ""))
     if not ordered:
         return None, ""
     newest = ordered[-1]
     payload = dict(newest["payload"])
-    values, lost = {}, {}
+    values, stamps, lost = {}, {}, {}
     for slot in ordered:
         part = slot["payload"]
-        if isinstance(part.get("values"), dict):
-            values.update(part["values"])
+        row_at = slot.get("row_at") if isinstance(slot.get("row_at"), dict) else {}
+        for pk, item in (part["values"] if isinstance(part.get("values"), dict) else {}).items():
+            stamp = str(row_at.get(pk) or slot.get("saved_at") or "")
+            if pk not in values or stamp >= stamps[pk]:
+                values[pk], stamps[pk] = item, stamp
         for item in part.get("lost") or []:
             if isinstance(item, dict):
                 lost[str(item.get("row") or item.get("id") or len(lost))] = item
@@ -212,7 +228,11 @@ def exam_score_draft(request):
         if not isinstance(payload, dict):
             return _bad("invalid_payload")
         saved_at = timezone.now().isoformat()
-        slots[device] = {"payload": payload, "saved_at": saved_at}
+        slots[device] = {
+            "payload": payload,
+            "saved_at": saved_at,
+            "row_at": _row_times(slots.get(device), payload, saved_at),
+        }
         newest = sorted(slots, key=lambda k: str(slots[k].get("saved_at") or ""))[-MAX_DEVICES:]
         cache.set(key, {"devices": {k: slots[k] for k in newest}}, TTL_SECONDS)
         return _json({"ok": True, "saved_at": saved_at})

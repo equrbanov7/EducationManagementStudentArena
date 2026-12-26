@@ -29,6 +29,10 @@
     var state = { failed: false, busy: false, paused: false };
     var delivered = []; // seyfin jurnala çatdırdığı xanalar (növbəti `jd:vault-changed`ə qədər)
     var memory = {}; // yaddaşa yazılmayan xanalar (açar → qeyd); yazılan kimi silinir
+    var told = []; // serverin yazmayıb siyahıda saxladığı xanalar və izahı (növbəti `jd:vault-changed`ə qədər)
+    var atLoad = {}; // açar → dəyər: səhifə açılanda seyfdə OLAN qeydlər (əvvəlki səhifədən qalıb)
+    var hurried = {}; // bu səhifədən artıq bir dəfə növbəsiz göndərilən qeydlər
+    var flying = {}; // sorğusu yolda olan qeydlər
 
     // SERVER SAATI (2026-12-24): kompüterin saatı səhv ola və iş vaxtı düzələ bilər. Fərq səhifə açılanda ölçülür, serverin
     // hər cavabı ilə dəqiqləşir; qeydin yazıldığı an (`s`) və yaşı bu saatla hesablanır.
@@ -236,9 +240,34 @@
         return !!(link && link.owns(entry));
     }
 
+    // ƏVVƏLKİ SƏHİFƏDƏN QALAN, bu səhifənin xanaya qoya bilmədiyi qeydlər (QA 2026-12-25). «Jurnal başqa yerdə açılıb»dan
+    // sonra yenilənən səhifədə belə qeyd 60 san. (hər avtomatik yenilənmədə yenidən 60 san.) gözləyir, xana isə köhnə
+    // dəyəri göstərirdi. Yaş həddi vərəqin öz avtomatik yazısı ilə yarışmamaq üçündür; bu qeydləri isə vərəq aparmır
+    // (xanada deyil), yazan səhifə də artıq yoxdur — ilk göndərişdə gedir. Bir dəfə: alınmasa adi fasilə qaydası işləyir.
+    function strays() {
+        var out = {};
+        var link = window.EMSJournalVaultLink;
+        if (!link || typeof link.waiting !== "function" || link.elsewhere()) return out;
+        link.waiting().forEach(function (entry) {
+            if (!hurried[entry.key] && atLoad[entry.key] === entry.v) out[entry.key] = true;
+        });
+        return out;
+    }
+
+    // Növbəti göndərişdə gedəcək və ya artıq yolda olan qeydlər — vəziyyət zolağı onlara «yazılır» deyir.
+    function soon() {
+        var out = {};
+        if (state.paused || (window.navigator && window.navigator.onLine === false)) return out;
+        Object.keys(strays()).concat(Object.keys(flying)).forEach(function (key) {
+            out[key] = true;
+        });
+        return out;
+    }
+
     function due(now) {
+        var early = strays();
         return list().filter(function (entry) {
-            if (state.force) return !live(entry);
+            if (state.force || early[entry.key]) return !live(entry);
             // Kompüterin saatı irəlidə olub, sonra düzəlibsə «gələcəkdəki» qeyd gözləmir.
             var ripe = entry.at > now || now - entry.at >= AGE_MS;
             return ripe && (now >= entry.next || entry.next > now + MAX_WAIT_MS) && !live(entry);
@@ -253,6 +282,14 @@
         write(entry.key, now);
     }
 
+    // Bu səhifədə AÇIQ olan jurnalın vərəqi və brauzer nişanı (journal_sheet.py: jurnal bir yerdən yazılır). Başqa
+    // jurnalın yetim xanaları vərəqsiz gedir — bu səhifə həmin jurnalın səhifəsi deyil, orada `orig__` yoxlaması işləyir.
+    function sheet(off, name) {
+        var page = document.querySelector(".jd-page[data-offering-id]");
+        var field = page && page.getAttribute("data-offering-id") === off ? page.querySelector("input[name='" + name + "']") : null;
+        return field ? field.value : "";
+    }
+
     // `extra` — bütün sorğuya qoşulan sahələr (journal_unwritten_banner.js: yazılan səbəb).
     function send(entries, done, extra) {
         var body = new FormData();
@@ -261,10 +298,14 @@
         body.append("autosave", "1");
         body.append("page_user", user());
         body.append("until_ms", String(serverNow() + TIMEOUT_MS)); // gec çatan göndəriş yazılmasın (journal_autosave.py)
+        ["sheet_ms", "sheet_place"].forEach(function (name) {
+            if (sheet(entries[0].off, name)) body.append(name, sheet(entries[0].off, name));
+        });
         Object.keys(extra || {}).forEach(function (name) {
             body.append(name, extra[name]);
         });
         entries.forEach(function (entry) {
+            hurried[entry.key] = flying[entry.key] = true;
             Object.keys(entry.f).forEach(function (name) {
                 body.append(name, entry.f[name]);
             });
@@ -272,16 +313,22 @@
             if (entry.s) body.append("chosen__" + entry.cell, String(Math.round(entry.s)));
         });
         var settle = function (data) {
+            entries.forEach(function (entry) {
+                delete flying[entry.key];
+            });
             if (data) syncClock(data.server_now_ms);
             if (!data || typeof data !== "object" || data.safe !== true) {
                 entries.forEach(later);
                 return done(0, 0, 0, null);
             }
             var unkept = data.unkept_cells || []; // heç yerdə saxlanmayıb — brauzerdə qalır
-            var open = (data.unwritten_cells || []).concat(unkept, data.uncleared_cells || []);
+            // Köhnəlmiş nüsxə (`outdated_cells`) YAZILMAYIB — jurnaldakı daha yeni qeyd düzgündür, ekrana çatdırılmış kimi gəlmir.
+            var open = (data.unwritten_cells || []).concat(unkept, data.uncleared_cells || [], data.outdated_cells || []);
+            var notes = data.unwritten_notes || {};
             entries.forEach(function (entry) {
                 entry.seen = data.server_now_ms; // xananın dəyəri bu anda serverdədir
                 if (open.indexOf(entry.cell) < 0) delivered.push(entry);
+                else if (notes[entry.cell]) told.push({ kind: entry.kind, cell: entry.cell, note: notes[entry.cell] });
                 if (unkept.indexOf(entry.cell) < 0) drop(entry.off, entry.kind, entry.cell, entry.v);
                 else later(entry);
             });
@@ -299,6 +346,10 @@
         }
         window.EMSCore.fetchJSON(url(entries[0]), options).then(settle, function (err) {
             if (err && err.status === 401) state.paused = true; // sessiya bitib — `ems:session-restored` davam etdirir
+            // Jurnal başqa yerdə yazılıb: qeydlər seyfdə qalır, səhifə örtülüb yenilənir (journal_sheet_moved.js).
+            if (err && err.status === 409 && err.payload && err.payload.code === "moved") {
+                document.dispatchEvent(new CustomEvent("jd:autosave-refused", { detail: { code: "moved", status: 409 } }));
+            }
             settle(err && err.payload);
         });
     }
@@ -452,7 +503,7 @@
             state.busy = false;
             warnStuck();
             // journal_vault_link.js çatan dəyərləri xanaya deyir, journal_savebar.js sayları yeniləyir
-            document.dispatchEvent(new CustomEvent("jd:vault-changed", { detail: { delivered: delivered.splice(0) } }));
+            document.dispatchEvent(new CustomEvent("jd:vault-changed", { detail: { delivered: delivered.splice(0), told: told.splice(0) } }));
         };
         var locks = window.navigator && window.navigator.locks;
         if (!locks || typeof locks.request !== "function") {
@@ -474,6 +525,9 @@
     }
 
     startClock();
+    list().forEach(function (entry) {
+        atLoad[entry.key] = entry.v;
+    });
 
     window.EMSJournalUnsent = {
         now: serverNow,
@@ -488,6 +542,7 @@
         flush: flush,
         withdraw: withdraw,
         deliver: deliver,
+        soon: soon,
         busy: function () {
             return state.busy;
         },

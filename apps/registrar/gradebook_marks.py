@@ -79,11 +79,7 @@ def _as_uuid(value):
 
 
 def _requested_cells(entries) -> dict:
-    """``{(lesson_id, enrollment_id): entry}`` — eyni xana iki dəfə gəlsə sonuncusu qalır.
-
-    Əvvəl təkrar xana ikinci ``INSERT``-də ``uniq_lesson_enrollment_mark``-a
-    çırpılıb bütün partiyanı 500 ilə çökdürürdü.
-    """
+    """``{(lesson_id, enrollment_id): entry}`` — eyni xana iki dəfə gəlsə sonuncusu qalır."""
     cells: dict = {}
     for entry in entries or []:
         lesson_id = _as_uuid(entry.get("lesson_id"))
@@ -234,8 +230,7 @@ def save_marks(
             continue
         mark = existing.get((lesson.id, enrollment.id))
         clearing = entry.get("status") == CLEAR
-        expected = entry.get("expected")
-        if expected is not None and not mark_version.accepts(mark, entry):
+        if entry.get("expected") is not None and not mark_version.accepts(mark, entry, by_user_id):
             if mark is not None and not clearing and not _differs(mark, entry, lesson):
                 unchanged += 1  # göndərilən dəyər onsuz da bazadakıdır (cavabı itən sorğunun təkrarı) — problem deyil
                 continue
@@ -299,6 +294,11 @@ def save_marks(
                 locked_reason = locked_reason or refused.add(lesson, enrollment, mark, entry, lock)
                 continue
             bypass = True
+        if mark_version.unversioned(entry, mark, full_edit and override_locks) and (
+            clearing or _differs(mark, entry, lesson)
+        ):
+            conflict_cells[f"{lesson.id}__{enrollment.id}"] = journal_cell_locks.mark_value(mark)
+            continue
         if entry_rule is not None and mark is None:
             reason = entry_rule.block_reason(lesson)
             if reason and not full_edit:
@@ -361,7 +361,7 @@ def save_marks(
                     entered_by=by_user,
                 )
             )
-        elif mark.status != status or mark.score != score or (mark.entered_by_id != by_user_id and not reopened):
+        elif mark.status != status or mark.score != score or (mark.entered_by_id is None and not reopened):
             # Dəyişməyən xana yenidən yazılmır; köçürülmüş açıq i/e də eyni dəyərlə «sahib» dəyişmir.
             # Sahib 2026-12-07: müəllimin YENİ dəyəri öz saatını alır (10:14-də yazılan q/b 10:29-dək) — RİM / data
             # bərpası yazısı saatı sıfırlamır (müəllimə pəncərə açılmasın).

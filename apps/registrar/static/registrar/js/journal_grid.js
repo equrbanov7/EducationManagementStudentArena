@@ -88,6 +88,8 @@
     // qalanlarına i/e getsin».
     function bulkSemSelect(select, mode) {
         if (select.disabled || select.value !== "") return; // yerində kilidlənmiş xana yazılmır (2026-12-24)
+        const original = select.closest("td")?.querySelector("[data-jd-orig]");
+        if (original && original.value) return; // hələ təsdiqlənməmiş təmizləmə toplu seçimlə əvəz olunmur
         setSelectValue(select, mode === "absent" ? "qb" : "ie");
     }
 
@@ -142,14 +144,15 @@
         if (bulk) {
             var lessonId = bulk.getAttribute("data-lesson");
             var value = bulk.getAttribute("data-jd-bulk");
-            document
+            var scope = bulk.closest("table") || document;
+            scope
                 .querySelectorAll('[data-jd-chip][data-lesson="' + lessonId + '"]')
                 .forEach(function (cellChip) {
                     var cellInput = cellChip.parentElement.querySelector("[data-jd-att]");
                     if (cellInput && cellInput.value !== "") return; // yazılmış qeyd qalır
                     setCell(cellChip, value);
                 });
-            document
+            scope
                 .querySelectorAll('[data-jd-semselect][data-lesson="' + lessonId + '"]')
                 .forEach(function (sel) {
                     bulkSemSelect(sel, value);

@@ -34,7 +34,7 @@ from django.utils.translation import pgettext
 from core.audit import log_actions
 
 from . import exam_score_entry as entry_service
-from . import final_results_store, grade_audit, interim_components
+from . import exam_score_stale, final_results_store, grade_audit, interim_components
 from .audit_write import AuditWriteFailed, audit_failure_message
 from .corrections import correction_author_name
 from .exam_score_labels import inactive_label
@@ -178,6 +178,8 @@ class _MidtermSave:
         )
         if new_score is None:
             return None  # boş sahə = toxunma
+        if not exam_score_stale.recheck_locked(row, locked=old_score, new_score=new_score):
+            return None  # 2026-12-25: kilid altında təkrar yoxlama — göndərilən bal artıq bazadadır
         # Müəllimin jurnalda əl ilə yazdığı (mənbəsiz) midterm balı və kağız tarixçəsi yoxdur → bu, kağız
         # nəticənin İLK köçürülməsidir (köhnə bal audit üçün ``old_score``-da qalır, təsdiq sərbəstdir).
         teacher_written = score_row is not None and not score_row.exam_source and not self._has_paper(enrollment)

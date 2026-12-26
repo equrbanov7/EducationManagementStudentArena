@@ -110,6 +110,8 @@ test("experiment sources keep the CSP rules (no inline handlers / style attribut
         assert.doesNotMatch(src, /innerHTML\s*=.*(style=|on\w+=)/, file);
         // SVG ad fəzası («http://www.w3.org/2000/svg») şəbəkə sorğusu deyil; hist_map_sources.js-də yalnız klik keçidi var.
         const own = file === "hist_map_sources.js" ? src.replace(/https:\/\/\$\{[^}]+\}\.wikipedia\.org\/|https:\/\/(az|en)\.wikipedia\.org\//g, "") : src;
+        // hist_world_load.js yalnız eyni qovluqdakı statik hist_world_data.json faylını oxuyur (öz serverimiz).
+        if (file === "hist_world_load.js") { assert.equal((src.match(/\bfetch\(/g) || []).length, 1, file); assert.match(src, /hist_world_data\.json/); assert.doesNotMatch(src, /XMLHttpRequest|https?:\/\//, file); continue; }
         assert.doesNotMatch(own, /\bfetch\(|XMLHttpRequest|https?:\/\/(?!www\.w3\.org\/)/, file);
         assert.doesNotMatch(src, /createElement\(["']select["']\)/, file);
         assert.ok(src.split("\n").length <= 600, file + " 600 sətirdən uzundur");

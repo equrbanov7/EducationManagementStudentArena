@@ -103,6 +103,7 @@ SCIENCE_EXPERIMENTS = (
     # v6, 2026-12-25: tədris planındakı fənlərə uyğun təcrübələr və Dizayn otağı
     "design_gallery",
     "design_color",
+    "design_brush",
     "design_perspective",
     "design_interior",
     "design_poster",
@@ -144,6 +145,7 @@ SCIENCE_EXPERIMENTS = (
     "hist_talks",
     "hist_votes",
     "hist_map",
+    "hist_world",
     # Turizm və coğrafiya otağı, 2026-12-25
     "tour_route",
     "tour_hotel",

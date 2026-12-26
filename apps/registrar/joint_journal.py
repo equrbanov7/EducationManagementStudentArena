@@ -248,7 +248,7 @@ def save_marks(*, organization, user, source_row_id, kind, entries, request=None
         report = gradebook.save_marks(
             offering=offering, entries=batches[offering.pk], by_user=user, request=request, report=True
         )
-        if any(report.get(key) for key in ("rejected", "reason_required")):
+        if any(report.get(key) for key in ("rejected", "reason_required", "missing")):  # passiv dərs / çıxan tələbə
             raise JointJournalError("Birgə jurnalın xanası yazılmadı; bütün dəyişikliklər geri alındı.")
         written += report["written"]
         locked_cells += report.get("locked_cells") or []

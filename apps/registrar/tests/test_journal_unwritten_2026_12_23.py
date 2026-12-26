@@ -150,15 +150,18 @@ class UnwrittenCellTests(TestCase):
             self.assertEqual(LessonMark.objects.get(lesson=self.today).status, "absent")
         self.assertEqual(self._open(), ["present|7"])
 
-    def test_restore_does_not_fill_a_cell_cleared_later(self):
+    def test_restore_fills_a_cell_cleared_later_when_rim_selects_the_row(self):
+        """Boş xana «başqa qeyd var» deyil: RİM sətri seçirsə müəllimin balı yazılır (sahib 2026-12-26)."""
         self._post([(self.old, "present", "7", "absent|")])  # müəllim q/b görürdü, RİM sonra təmizləyib
         (row,) = self._rows()
         self._client(self.owner).post(
             reverse("registrar:journal_unwritten_action"), {"action": "restore", "row": str(row.pk)}
         )
         with bypass_rls():
-            self.assertFalse(LessonMark.objects.filter(lesson=self.old).exists())
-        self.assertEqual(self._open(), ["present|7"])
+            mark = LessonMark.objects.get(lesson=self.old)
+        self.assertEqual((mark.status, int(mark.score)), ("present", 7))
+        self.assertEqual(self._open(), [])
+        self.assertEqual(self._rows()[0].resolution, "restored")
 
     def test_old_vault_value_does_not_overwrite_a_correction_made_later(self):
         """Kompüterdə q/b (çatıb), telefonda i/e-yə qaytarılıb; kompüter açılanda köhnə q/b yenidən gəlir."""
@@ -214,12 +217,27 @@ class UnwrittenCellTests(TestCase):
         self.assertContains(page, f'<p class="jd-unwritten__why">{note}</p>', html=True)
         self.assertContains(page, "data-jd-save-why")
 
+    def test_overlapping_sends_leave_the_uncertain_correction_visible(self):
+        key = f"{self.today.pk}__{self.enrollment.pk}"
+        self._post([(self.today, "present", "7", "")])
+        body = self._post(
+            [(self.today, "present", "9", "")], **{f"origsent__{key}": "present|7", f"age__{key}": "15"}
+        ).json()
+        self.assertEqual((body["conflict"], body["unwritten_cells"], self._open()), (1, [key], ["present|9"]))
+        self.assertNotIn(key, body.get("outdated_cells", []))
+        with bypass_rls():
+            self.assertEqual(LessonMark.objects.get(lesson=self.today).score, 7)
+        self._post([(self.today, "present", "9", "present|7")])
+        self.assertEqual(self._open(), [])
+
     def test_change_back_after_a_lost_answer_is_written(self):
         """q/b yazılıb, cavab itib; müəllim i/e-yə qaytarır — jurnalda q/b qalmır."""
         key = f"{self.today.pk}__{self.enrollment.pk}"
         self._post([(self.today, "present", "", "")])
         self._post([(self.today, "absent", "", "present|")])
-        body = self._post([(self.today, "present", "", "present|")], **{f"origsent__{key}": "absent|"}).json()
+        body = self._post(
+            [(self.today, "present", "", "present|")], **{f"origsent__{key}": "absent|", f"age__{key}": "0"}
+        ).json()
         self.assertEqual((body["written"], body["unwritten_cells"]), (1, []))
         with bypass_rls():
             self.assertEqual(LessonMark.objects.get(lesson=self.today).status, "present")

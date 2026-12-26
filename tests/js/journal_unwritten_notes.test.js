@@ -6,7 +6,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { cell, grid, ok, open } = require("./journal_harness.js");
 
-const WHY = '<span data-jd-save-why hidden></span>';
+const WHY = '<span data-jd-save-why data-current="Jurnal" data-rejected="Yazılmayıb" hidden></span>';
 const body = () => grid(cell("E1")).replace("</form>", WHY + "</form>");
 const answer = (extra) =>
     ok({ written: 0, conflict: 1, conflict_cells: ["L1__E1"], conflict_values: { L1__E1: "present|9" }, ...extra });
@@ -44,5 +44,6 @@ test("a cell that really was not written stays red and says why and what to do",
     assert.ok(s.td.classList.contains("jd-cell--unwritten"));
     assert.equal(s.bar.getAttribute("data-state"), "held");
     assert.equal(s.why.hidden, false);
+    assert.equal(s.status.textContent, "Jurnal · 9  /  Yazılmayıb · i/e");
     assert.equal(s.why.textContent, "1 × Səbəb. Nə etməli.");
 });
