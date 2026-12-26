@@ -5,6 +5,58 @@ from .base import section
 QUESTIONS = (
     *section(
         "design",
+        "dt-",
+        (
+            (
+                "Tipoqrafikada «kerninq» nədir?",
+                (
+                    "Ayrı-ayrı hərf cütlərinin arasındakı məsafənin düzəldilməsi",
+                    "Sətirlərin arasındakı məsafənin seçilməsi",
+                    "Mətnin iki kənara düzləndirilməsi",
+                    "Hərflərin qalınlığının dəyişdirilməsi",
+                ),
+                "Kerninq AV, To kimi cütlərin arasını düzəldir ki, aralar gözə bərabər görünsün.",
+            ),
+            (
+                "Azərbaycan dilində «ildırım» sözü böyük hərflərlə necə yazılır?",
+                ("İLDIRIM", "ILDIRIM", "İLDİRİM", "ILDİRİM"),
+                "Kiçik i böyüyəndə İ, kiçik ı isə böyüyəndə I olur.",
+            ),
+            (
+                "Sözləri sətirdən sətrə keçirmədən dar sütunu iki kənara düzləndirəndə adətən hansı qüsur yaranır?",
+                (
+                    "Sözlərin arasında geniş boşluqlar açılır",
+                    "Hərflər maili olur",
+                    "Sətirlər bir-birinin üstünə düşür",
+                    "Mətnin rəngi solğunlaşır",
+                ),
+                "Sətri doldurmaq üçün söz araları genişlənir; sözləri sətirdən sətrə keçirmək bunu azaldır.",
+            ),
+        ),
+    ),
+    *section(
+        "design",
+        "dl-",
+        (
+            (
+                "«Üçdə bir» bölgüsündə kadr neçə bərabər hissəyə ayrılır?",
+                ("9", "3", "4", "6"),
+                "İki şaquli və iki üfüqi xətt kadrı 3 × 3 = 9 bərabər hissəyə bölür.",
+            ),
+            (
+                "Qızıl nisbətin təqribi qiyməti hansıdır?",
+                ("1,618", "1,414", "1,333", "3,142"),
+                "Qızıl nisbət (1 + √5) / 2 ≈ 1,618-dir.",
+            ),
+            (
+                "Bir-birinə yaxın yerləşən elementləri gözün bir qrup kimi qəbul etməsi necə adlanır?",
+                ("Yaxınlıq prinsipi", "Kontrast prinsipi", "Simmetriya prinsipi", "Perspektiva prinsipi"),
+                "Geştalt psixologiyasındakı yaxınlıq prinsipinə görə göz yaxın duranları bir yerdə görür.",
+            ),
+        ),
+    ),
+    *section(
+        "design",
         "dm-",
         (
             (
@@ -57,6 +109,63 @@ QUESTIONS = (
                     "Çərçivəni tamamilə silmək",
                 ),
                 "WCAG məlumatın yalnız rənglə verilməməsini tələb edir: işarə və yazı rəngdən asılı deyil.",
+            ),
+        ),
+    ),
+    *section(
+        "design",
+        "db-",
+        (
+            (
+                "Nişanın «qoruyucu sahəsi» nədir?",
+                (
+                    "Nişanın ətrafında boş saxlanan yer",
+                    "Nişanın üstünə çəkilən şəffaf lak",
+                    "Nişanın qeydiyyat sənədi",
+                    "Nişanın ən tünd rəngli hissəsi",
+                ),
+                "Qoruyucu sahəyə mətn, şəkil və başqa nişan girmir, ona görə nişan aydın seçilir.",
+            ),
+            (
+                "Çox xırda və nazik cizgili nişan 16 piksellik ölçüdə niyə pis oxunur?",
+                (
+                    "Nazik cizgi pikseldən kiçik olur və fonla qarışır",
+                    "Ekran kiçik şəkilləri ağ-qara göstərir",
+                    "16 pikseldə yalnız dairə çəkmək olur",
+                    "Kiçik nişanın rəngi həmişə tərsinə çevrilir",
+                ),
+                "Piksel bir rəng göstərir: ondan nazik cizgi fonla ortalanıb solğunlaşır.",
+            ),
+            (
+                "Nişanı böyüdəndə tanınması üçün nə dəyişməməlidir?",
+                ("Eninin hündürlüyünə nisbəti", "Santimetrlə eni", "Fayldakı piksellərin sayı", "Lövhədən məsafəsi"),
+                "Ölçü dəyişə bilər, nisbət isə saxlanır, yoxsa forma uzanır və ya basılır.",
+            ),
+        ),
+    ),
+    *section(
+        "design",
+        "dc-",
+        (
+            (
+                "Sütunlu qrafikdə şaquli ox niyə sıfırdan başlamalıdır?",
+                (
+                    "Oxucu sütunların uzunluğunu tutuşdurur",
+                    "Sıfırsız ox çap olunmur",
+                    "Sütunların sayı azalır",
+                    "Rənglər daha parlaq görünür",
+                ),
+                "Ox kəsiləndə sütunların uzunluq nisbəti datadakı nisbətdən fərqlənir.",
+            ),
+            (
+                "İkonun hündürlüyü və eni 2 dəfə böyüdüləndə sahəsi neçə dəfə artır?",
+                ("4 dəfə", "2 dəfə", "3 dəfə", "8 dəfə"),
+                "Sahə xətti ölçünün kvadratı ilə artır: 2 × 2 = 4.",
+            ),
+            (
+                "İki kəmiyyətin (məsələn, istilik və satış) əlaqəsini görmək üçün hansı qrafik uyğundur?",
+                ("Nöqtəli qrafik", "Dairə qrafiki", "Bir kəmiyyətin histoqramı", "Piktoqram"),
+                "Nöqtəli qrafikdə hər nöqtə iki ölçünü birlikdə göstərir.",
             ),
         ),
     ),

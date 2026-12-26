@@ -203,6 +203,7 @@ export function setupRoom(root) {
             renderTasks();
             announceLab(id);
             cur.inst = meta.mount(ctx) || {};
+            hintEl.parentElement.toggleAttribute("data-nohint", hintEl.hidden);   // göstərişsiz təcrübədə boş sıra qalmır
             dirty = false;
             feedback.textContent = "";
             $("[data-title]").focus({preventScroll: true});

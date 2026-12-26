@@ -142674,3 +142674,35 @@ msgstr "Ткань и обои"
 msgctxt "labs.science_room"
 msgid "Plitədə motivləri düzün, kənardan keçəni o biri tərəfdə davam etdirin, rulonu az itki ilə kəsib naxışı pərdədə və divarda görün."
 msgstr "Расставьте мотивы на плитке, продолжите выходящие за край с другой стороны, раскроите рулон с малыми отходами и посмотрите узор на шторе и стене."
+
+msgctxt "labs.science_room"
+msgid "Brend kitabçası"
+msgstr "Брендбук"
+
+msgctxt "labs.science_room"
+msgid "Uydurma şirkətə nişan, palitra və şrift qurun, onları kartda, stəkanda, lövhədə və telefonda sınayın."
+msgstr "Создайте знак, палитру и шрифты для вымышленной компании и проверьте их на визитке, стакане, вывеске и телефоне."
+
+msgctxt "labs.science_room"
+msgid "İnfoqrafika"
+msgstr "Инфографика"
+
+msgctxt "labs.science_room"
+msgid "Cədvələ uyğun qrafik seçin, yanıldıcı qrafikləri düzəldin və oxucunun gördüyünü həqiqətlə tutuşdurun."
+msgstr "Подберите график к таблице, исправьте вводящие в заблуждение графики и сравните увиденное читателем с истиной."
+
+msgctxt "labs.science_room"
+msgid "Kompozisiya və tor"
+msgstr "Композиция и сетка"
+
+msgctxt "labs.science_room"
+msgid "Şəkli, başlığı və düyməni kadrda sürüşdürün: tərəzi vizual çəkini göstərir, üçdə bir və qızıl xətlər diqqətin yerini tapır."
+msgstr "Двигайте изображение, заголовок и кнопку в кадре: весы показывают визуальный вес, а линии третей и золотого сечения помогают найти место для точки внимания."
+
+msgctxt "labs.science_room"
+msgid "Şrift emalatxanası"
+msgstr "Шрифтовая мастерская"
+
+msgctxt "labs.science_room"
+msgid "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın."
+msgstr "Выровняйте на глаз расстояния между буквами, сделайте текстовый блок удобочитаемым, приведите в порядок запутанное объявление и правильно наберите буквы ə, ğ, ı, İ."

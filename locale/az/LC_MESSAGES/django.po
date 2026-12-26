@@ -141565,3 +141565,35 @@ msgstr "Parça və divar kağızı"
 msgctxt "labs.science_room"
 msgid "Plitədə motivləri düzün, kənardan keçəni o biri tərəfdə davam etdirin, rulonu az itki ilə kəsib naxışı pərdədə və divarda görün."
 msgstr "Plitədə motivləri düzün, kənardan keçəni o biri tərəfdə davam etdirin, rulonu az itki ilə kəsib naxışı pərdədə və divarda görün."
+
+msgctxt "labs.science_room"
+msgid "Brend kitabçası"
+msgstr "Brend kitabçası"
+
+msgctxt "labs.science_room"
+msgid "Uydurma şirkətə nişan, palitra və şrift qurun, onları kartda, stəkanda, lövhədə və telefonda sınayın."
+msgstr "Uydurma şirkətə nişan, palitra və şrift qurun, onları kartda, stəkanda, lövhədə və telefonda sınayın."
+
+msgctxt "labs.science_room"
+msgid "İnfoqrafika"
+msgstr "İnfoqrafika"
+
+msgctxt "labs.science_room"
+msgid "Cədvələ uyğun qrafik seçin, yanıldıcı qrafikləri düzəldin və oxucunun gördüyünü həqiqətlə tutuşdurun."
+msgstr "Cədvələ uyğun qrafik seçin, yanıldıcı qrafikləri düzəldin və oxucunun gördüyünü həqiqətlə tutuşdurun."
+
+msgctxt "labs.science_room"
+msgid "Kompozisiya və tor"
+msgstr "Kompozisiya və tor"
+
+msgctxt "labs.science_room"
+msgid "Şəkli, başlığı və düyməni kadrda sürüşdürün: tərəzi vizual çəkini göstərir, üçdə bir və qızıl xətlər diqqətin yerini tapır."
+msgstr "Şəkli, başlığı və düyməni kadrda sürüşdürün: tərəzi vizual çəkini göstərir, üçdə bir və qızıl xətlər diqqətin yerini tapır."
+
+msgctxt "labs.science_room"
+msgid "Şrift emalatxanası"
+msgstr "Şrift emalatxanası"
+
+msgctxt "labs.science_room"
+msgid "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın."
+msgstr "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın."

@@ -68,12 +68,38 @@ CONTEXTS = {
             "Metro haritasına, grafiğe ve forma renkleri farklı gören birinin gözüyle bakın, kaybolan farkları bulup düzeltin.",
             "Betrachten Sie einen U-Bahn-Plan, ein Diagramm und ein Formular mit den Augen eines Menschen, der Farben anders sieht, und beheben Sie verschwindende Unterschiede.",
         ),
+        "Brend kitabçası": ("Brand book", "Брендбук", "Marka kitapçığı", "Markenhandbuch"),
+        "Uydurma şirkətə nişan, palitra və şrift qurun, onları kartda, stəkanda, lövhədə və telefonda sınayın.": (
+            "Build a logo, palette and typefaces for a fictional company, then try them on a card, a cup, a sign and a phone.",
+            "Создайте знак, палитру и шрифты для вымышленной компании и проверьте их на визитке, стакане, вывеске и телефоне.",
+            "Hayali bir şirket için amblem, renk paleti ve yazı tipleri kurun; kartta, bardakta, tabelada ve telefonda deneyin.",
+            "Entwerfen Sie Logo, Farbpalette und Schriften für eine erfundene Firma und testen Sie sie auf Karte, Becher, Schild und Handy.",
+        ),
+        "İnfoqrafika": ("Infographics", "Инфографика", "İnfografik", "Infografik"),
+        "Cədvələ uyğun qrafik seçin, yanıldıcı qrafikləri düzəldin və oxucunun gördüyünü həqiqətlə tutuşdurun.": (
+            "Choose the right chart for a table, fix misleading charts and compare what the reader sees with the truth.",
+            "Подберите график к таблице, исправьте вводящие в заблуждение графики и сравните увиденное читателем с истиной.",
+            "Tabloya uygun grafiği seçin, yanıltıcı grafikleri düzeltin ve okurun gördüğünü gerçekle karşılaştırın.",
+            "Wählen Sie das passende Diagramm zur Tabelle, korrigieren Sie irreführende Diagramme und vergleichen Sie den Eindruck des Lesers mit der Wahrheit.",
+        ),
         "Əvvəl və sonra": ("Before and after", "До и после", "Önce ve sonra", "Vorher und nachher"),
         "Zəif hazırlanmış elanın, menyunun və vizit kartının problemlərini tapıb düzəldin, pərdəni çəkərək əvvəlki halı ilə müqayisə edin.": (
             "Find and fix the problems of a poorly made poster, menu and business card, then drag the curtain to compare with the original.",
             "Найдите и исправьте ошибки в слабо сделанных афише, меню и визитке, затем сдвигайте шторку и сравнивайте с исходным видом.",
             "Zayıf hazırlanmış afişin, menünün ve kartvizitin sorunlarını bulup düzeltin, perdeyi çekerek önceki hâliyle karşılaştırın.",
             "Finden und beheben Sie die Fehler eines schwachen Plakats, einer Speisekarte und einer Visitenkarte und vergleichen Sie mit dem Schieberegler vorher und nachher.",
+        ),
+        "Kompozisiya və tor": (
+            "Composition and grid",
+            "Композиция и сетка",
+            "Kompozisyon ve ızgara",
+            "Komposition und Raster",
+        ),
+        "Şəkli, başlığı və düyməni kadrda sürüşdürün: tərəzi vizual çəkini göstərir, üçdə bir və qızıl xətlər diqqətin yerini tapır.": (
+            "Move the picture, title and button around the frame: the scales show visual weight, while the thirds and golden lines help place the point of attention.",
+            "Двигайте изображение, заголовок и кнопку в кадре: весы показывают визуальный вес, а линии третей и золотого сечения помогают найти место для точки внимания.",
+            "Görseli, başlığı ve düğmeyi çerçevede kaydırın: terazi görsel ağırlığı gösterir, üçte bir ve altın oran çizgileri dikkat noktasının yerini bulmaya yardım eder.",
+            "Verschieben Sie Bild, Titel und Schaltfläche im Rahmen: Die Waage zeigt das visuelle Gewicht, Drittel- und Goldene-Schnitt-Linien helfen, den Blickpunkt zu setzen.",
         ),
         "İnterfeys dizaynı": ("Interface design", "Дизайн интерфейса", "Arayüz tasarımı", "Interface-Design"),
         "Telefon ekranını komponentlərdən yığın, istifadəçinin yolunu qısaldın və maketi şərti istifadəçilərlə sınayın.": (
@@ -88,6 +114,13 @@ CONTEXTS = {
             "Расставьте мотивы на плитке, продолжите выходящие за край с другой стороны, раскроите рулон с малыми отходами и посмотрите узор на шторе и стене.",
             "Motifleri karoya yerleştirin, kenardan taşanı öbür tarafta sürdürün, ruloyu az fireyle kesip deseni perdede ve duvarda görün.",
             "Ordnen Sie Motive auf einer Kachel an, setzen Sie über den Rand ragende auf der anderen Seite fort, schneiden Sie die Rolle mit wenig Verschnitt zu und sehen Sie das Muster an Vorhang und Wand.",
+        ),
+        "Şrift emalatxanası": ("Type workshop", "Шрифтовая мастерская", "Yazı tipi atölyesi", "Schriftwerkstatt"),
+        "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın.": (
+            "Even out letter spacing by eye, make a text block readable, tidy up a jumbled notice and set the letters ə, ğ, ı, İ correctly.",
+            "Выровняйте на глаз расстояния между буквами, сделайте текстовый блок удобочитаемым, приведите в порядок запутанное объявление и правильно наберите буквы ə, ğ, ı, İ.",
+            "Harf aralarını gözle eşitleyin, metin bloğunu okunaklı yapın, karışık duyuruyu düzenleyin, ə, ğ, ı, İ harflerini doğru dizin.",
+            "Gleichen Sie Buchstabenabstände nach Augenmaß aus, machen Sie einen Textblock lesbar, ordnen Sie einen unübersichtlichen Aushang und setzen Sie die Buchstaben ə, ğ, ı, İ richtig.",
         ),
     }
 }

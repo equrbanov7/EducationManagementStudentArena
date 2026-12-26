@@ -141464,3 +141464,35 @@ msgstr "Kumaş ve duvar kâğıdı"
 msgctxt "labs.science_room"
 msgid "Plitədə motivləri düzün, kənardan keçəni o biri tərəfdə davam etdirin, rulonu az itki ilə kəsib naxışı pərdədə və divarda görün."
 msgstr "Motifleri karoya yerleştirin, kenardan taşanı öbür tarafta sürdürün, ruloyu az fireyle kesip deseni perdede ve duvarda görün."
+
+msgctxt "labs.science_room"
+msgid "Brend kitabçası"
+msgstr "Marka kitapçığı"
+
+msgctxt "labs.science_room"
+msgid "Uydurma şirkətə nişan, palitra və şrift qurun, onları kartda, stəkanda, lövhədə və telefonda sınayın."
+msgstr "Hayali bir şirket için amblem, renk paleti ve yazı tipleri kurun; kartta, bardakta, tabelada ve telefonda deneyin."
+
+msgctxt "labs.science_room"
+msgid "İnfoqrafika"
+msgstr "İnfografik"
+
+msgctxt "labs.science_room"
+msgid "Cədvələ uyğun qrafik seçin, yanıldıcı qrafikləri düzəldin və oxucunun gördüyünü həqiqətlə tutuşdurun."
+msgstr "Tabloya uygun grafiği seçin, yanıltıcı grafikleri düzeltin ve okurun gördüğünü gerçekle karşılaştırın."
+
+msgctxt "labs.science_room"
+msgid "Kompozisiya və tor"
+msgstr "Kompozisyon ve ızgara"
+
+msgctxt "labs.science_room"
+msgid "Şəkli, başlığı və düyməni kadrda sürüşdürün: tərəzi vizual çəkini göstərir, üçdə bir və qızıl xətlər diqqətin yerini tapır."
+msgstr "Görseli, başlığı ve düğmeyi çerçevede kaydırın: terazi görsel ağırlığı gösterir, üçte bir ve altın oran çizgileri dikkat noktasının yerini bulmaya yardım eder."
+
+msgctxt "labs.science_room"
+msgid "Şrift emalatxanası"
+msgstr "Yazı tipi atölyesi"
+
+msgctxt "labs.science_room"
+msgid "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın."
+msgstr "Harf aralarını gözle eşitleyin, metin bloğunu okunaklı yapın, karışık duyuruyu düzenleyin, ə, ğ, ı, İ harflerini doğru dizin."

@@ -142452,3 +142452,35 @@ msgstr "Fabric and wallpaper"
 msgctxt "labs.science_room"
 msgid "Plitədə motivləri düzün, kənardan keçəni o biri tərəfdə davam etdirin, rulonu az itki ilə kəsib naxışı pərdədə və divarda görün."
 msgstr "Arrange motifs on a tile, continue the ones that cross the edge on the other side, cut the roll with little waste and see the pattern on a curtain and a wall."
+
+msgctxt "labs.science_room"
+msgid "Brend kitabçası"
+msgstr "Brand book"
+
+msgctxt "labs.science_room"
+msgid "Uydurma şirkətə nişan, palitra və şrift qurun, onları kartda, stəkanda, lövhədə və telefonda sınayın."
+msgstr "Build a logo, palette and typefaces for a fictional company, then try them on a card, a cup, a sign and a phone."
+
+msgctxt "labs.science_room"
+msgid "İnfoqrafika"
+msgstr "Infographics"
+
+msgctxt "labs.science_room"
+msgid "Cədvələ uyğun qrafik seçin, yanıldıcı qrafikləri düzəldin və oxucunun gördüyünü həqiqətlə tutuşdurun."
+msgstr "Choose the right chart for a table, fix misleading charts and compare what the reader sees with the truth."
+
+msgctxt "labs.science_room"
+msgid "Kompozisiya və tor"
+msgstr "Composition and grid"
+
+msgctxt "labs.science_room"
+msgid "Şəkli, başlığı və düyməni kadrda sürüşdürün: tərəzi vizual çəkini göstərir, üçdə bir və qızıl xətlər diqqətin yerini tapır."
+msgstr "Move the picture, title and button around the frame: the scales show visual weight, while the thirds and golden lines help place the point of attention."
+
+msgctxt "labs.science_room"
+msgid "Şrift emalatxanası"
+msgstr "Type workshop"
+
+msgctxt "labs.science_room"
+msgid "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın."
+msgstr "Even out letter spacing by eye, make a text block readable, tidy up a jumbled notice and set the letters ə, ğ, ı, İ correctly."
