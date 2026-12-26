@@ -92,7 +92,7 @@
         var art = S.sprigs(still ? 72 : 152), toys = [], own = null, star = false, list = [], shown = [];
         var yaw = 0, pitch = 0.13, zoom = 1, lift = 0, goal = null, speed = 0, spin = 0, time = 0, last = 0, raf = 0, timer = 0;
         var w = 1, h = 1, ratio = 1, scale = 1, cx = 0, cy = 0, seen = true, dead = false, slow = 0, step = 1, drag = null, moved = false;
-        var cw = 1, sw = 0, cp = 1, sp = 0;
+        var cw = 1, sw = 0, cp = 1, sp = 0, arrived = null;
 
         function aim() { cw = Math.cos(yaw); sw = Math.sin(yaw); cp = Math.cos(pitch); sp = Math.sin(pitch); }
         /* Fəza nöqtəsi (x, y, z) → [ekran x, ekran y, miqyas, dərinlik]. */
@@ -299,10 +299,11 @@
             var dt = clamp((now - last) / 1000, 0, 0.12);
             last = now;
             time += dt;
+            var there = null;
             if (goal !== null) {
                 var turn = Math.atan2(Math.sin(goal - yaw), Math.cos(goal - yaw));
                 yaw += turn * (calm ? 1 : Math.min(1, dt * 5));
-                if (Math.abs(turn) < 0.004) goal = null;
+                if (Math.abs(turn) < 0.004) { goal = null; there = arrived; arrived = null; }
             } else if (!drag) {
                 yaw += speed * dt;
                 speed *= Math.exp(-dt * 2.6);
@@ -310,6 +311,7 @@
             }
             var began = window.performance.now();
             draw();
+            if (there) there();
             // Zəif cihaz: kadr ağırdırsa əvvəl dəqiqlik, sonra budaqların sayı azaldılır.
             slow = window.performance.now() - began > 24 ? slow + 1 : Math.max(0, slow - 1);
             if (slow > 8) {
@@ -331,21 +333,29 @@
         }
 
         // ── barmaq, siçan ───────────────────────────────────────────────────
-        var fingers = {}, pinch = 0;
+        var fingers = {}, pinch = 0, held = null;
         function spread() {
             var k = Object.keys(fingers);
             return k.length < 2 ? 0 : Math.hypot(fingers[k[0]].x - fingers[k[1]].x, fingers[k[0]].y - fingers[k[1]].y);
         }
         function down(e) {
             fingers[e.pointerId] = {x: e.clientX, y: e.clientY};
+            if (held) return;
+            if (opts.grab && Object.keys(fingers).length === 1 && api.onOwn(e) && opts.grab.start()) {
+                held = {id: e.pointerId, x: e.clientX, y: e.clientY};
+                moved = false; goal = null; speed = 0; spin = 0;
+                if (box.setPointerCapture) { try { box.setPointerCapture(e.pointerId); } catch (err) { /* göstərici artıq buraxılıb */ } }
+                return;
+            }
             pinch = spread();
             drag = pinch ? null : {x: e.clientX, y: e.clientY, far: 0, at: e.timeStamp};
             moved = !!pinch;
-            goal = null; speed = 0; spin = 0;
+            arrived = null; goal = null; speed = 0; spin = 0;
         }
         function move(e) {
             if (!fingers[e.pointerId]) return;
             fingers[e.pointerId] = {x: e.clientX, y: e.clientY};
+            if (held) return held.id === e.pointerId ? carry(e) : undefined;
             if (pinch) { var next = spread(); if (next) { api.zoom(next / pinch); pinch = next; } return; }
             if (!drag) return;
             var dx = e.clientX - drag.x, dy = e.clientY - drag.y, dt = Math.max(8, e.timeStamp - drag.at) / 1000, k = 4.4 / Math.max(320, w);
@@ -359,9 +369,27 @@
             speed = calm ? 0 : clamp((-dx * k) / dt, -4, 4);
             poke();
         }
+        /* Öz oyuncağımı aparıram: budaqdan-budağa gedir, yolkanın kənarına çatanda yolka özü dönür. */
+        function carry(e) {
+            if (!moved && Math.hypot(e.clientX - held.x, e.clientY - held.y) < 5) return;
+            moved = true;
+            var spot = api.pick(e);
+            if (!spot) return;
+            var side = Math.atan2(Math.sin(angleOf(geo, spot.x, spot.y) - yaw), Math.cos(angleOf(geo, spot.x, spot.y) - yaw));
+            if (Math.abs(side) > 1.1) yaw += side > 0 ? 0.045 : -0.045;
+            opts.grab.move(spot);
+        }
+        /* Oyuncağın üstündən başlayan toxunuş səhifəni sürüşdürmür. */
+        function touchStart(e) { if (opts.grab && e.touches.length === 1 && api.onOwn(e.touches[0]) && e.cancelable) e.preventDefault(); }
         function liftMax() { return 0.62 * (1 - 1 / zoom); }
         function up(e) {
             delete fingers[e.pointerId];
+            if (held) {
+                if (held.id !== e.pointerId) return;
+                held = null;
+                opts.grab.end(moved && e.type !== "pointercancel");
+                return poke();
+            }
             if (drag && e.timeStamp - drag.at > 90) speed = 0;
             drag = null;
             if (!Object.keys(fingers).length) pinch = 0;
@@ -384,12 +412,21 @@
             if (sight) sight.disconnect();
             Object.keys(events).forEach(function (n) { box.removeEventListener(n, events[n]); });
             box.removeEventListener("wheel", wheel);
+            box.removeEventListener("touchstart", touchStart);
             document.removeEventListener("visibilitychange", wake);
         }
         function local(e) { var r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
         function node(x, y, item) {
             var a = angleOf(geo, x, y), g = level(y), v = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
             return {type: 3, sin: Math.sin(a), cos: Math.cos(a), r: radius(g) * 1.05 + 0.006, y: height(g), item: item, k: 0.88 + 0.24 * v};
+        }
+
+        function touch(at, wide, over) {
+            for (var d = 0.6; d > -0.6; d -= 0.008) {
+                var s = (scale * FAR) / (FAR - d), X = (at[0] - cx) / s, Yp = (cy - at[1]) / s, y = Yp * cp + d * sp + MID, Z = d * cp - Yp * sp, g = (TOP - y) / (TOP - LOW);
+                if (g >= 0.06 - over && g <= 1 + over && Math.hypot(X, Z) <= radius(g) * wide) return spotOf(geo, Math.atan2(X, Z) + yaw, MIN_Y + g * SPAN_Y);
+            }
+            return null;
         }
 
         var api = {
@@ -410,11 +447,20 @@
             pick: function (e) {
                 var at = local(e);
                 aim();
-                for (var d = 0.6; d > -0.6; d -= 0.008) {
-                    var s = (scale * FAR) / (FAR - d), X = (at[0] - cx) / s, Yp = (cy - at[1]) / s, y = Yp * cp + d * sp + MID, Z = d * cp - Yp * sp, g = (TOP - y) / (TOP - LOW);
-                    if (g >= 0.03 && g <= 1.03 && Math.hypot(X, Z) <= radius(g) * 1.06) return spotOf(geo, Math.atan2(X, Z) + yaw, MIN_Y + g * SPAN_Y);
-                }
-                return null;
+                // Budaqların ucu yolkanın gövdəsindən kənara çıxır: dəqiq tapılmasa, ən yaxın budaq götürülür.
+                return touch(at, 1.06, 0.03) || touch(at, 1.38, 0.06);
+            },
+            /* Göstərici öz oyuncağımın üstündədirmi. */
+            onOwn: function (e) {
+                aim();
+                var o = own && point(own, 0.1), at = local(e), r = o && Math.max(o.s * toySize() * 1.35, 10);
+                return !!o && o.C1 > 0.02 && Math.hypot(o.x - at[0], o.y + r * 0.5 - at[1]) <= Math.max(r * 1.8, 24);
+            },
+            /* Torun yeri → adın lövhəsi üçün ekrandakı yer (faizlə). */
+            where: function (x, y) {
+                aim();
+                var p = node(x, y, null), o = point(p, 0);
+                return o && {left: (o.x / w) * 100, top: (o.y / h) * 100};
             },
             /* Göstəricinin altındakı oyuncaq: {item, left, top} və ya null. */
             itemAt: function (e, wide) {
@@ -425,9 +471,9 @@
                 });
                 return best && {item: best.p.item, left: (best.x / w) * 100, top: (best.y / h) * 100};
             },
-            /* Kameranı həmin yerə döndərir. */
-            focus: function (x, y) { goal = angleOf(geo, x, y); speed = 0; spin = 0; if (still) { yaw = goal; goal = null; } poke(); },
-            turn: function (by) { goal = (goal === null ? yaw : goal) + by; spin = 0; poke(); },
+            /* Kameranı həmin yerə döndərir; `then` — yolka çatanda (istifadəçi özü fırlatsa, çağırılmır). */
+            focus: function (x, y, then) { goal = angleOf(geo, x, y); arrived = then || null; speed = 0; spin = 0; if (still) { yaw = goal; goal = null; } poke(); },
+            turn: function (by) { arrived = null; goal = (goal === null ? yaw : goal) + by; spin = 0; poke(); },
             zoom: function (times) {
                 zoom = clamp(zoom * times, 1, 5);
                 lift = clamp(lift, -liftMax(), liftMax());
@@ -447,6 +493,7 @@
         if (still) return api;
         Object.keys(events).forEach(function (n) { box.addEventListener(n, events[n]); });
         box.addEventListener("wheel", wheel, {passive: false});
+        box.addEventListener("touchstart", touchStart, {passive: false});
         document.addEventListener("visibilitychange", wake);
         if (window.IntersectionObserver) {
             sight = new window.IntersectionObserver(function (entries) { seen = entries[entries.length - 1].isIntersecting; if (seen) poke(); });

@@ -1,0 +1,40 @@
+{% load i18n %}
+{# Yolka otağının pəncərələri: «Oyuncaq asanlar» (hamı görür) və «Arzular» (yalnız RİM rəhbəri). Davranış: ems_ui/overlay.js + labs/yolka/lists.js. #}
+<div class="ems-overlay ems-overlay--dialog" id="yolka-people" data-people hidden>
+    <div class="ems-dialog ems-dialog--wide yk-dialog" role="dialog" aria-modal="true" aria-labelledby="yolka-people-title">
+        <div class="ems-dialog__head">
+            <div>
+                <h2 class="ems-dialog__title" id="yolka-people-title">{% translate "Oyuncaq asanlar" context "labs.yolka" %}</h2>
+                <p class="ems-dialog__sub" data-people-count role="status"></p>
+            </div>
+            <button type="button" class="ems-dialog__x" data-ems-overlay-close aria-label="{% translate 'Bağla' context 'ui.dialog' %}">×</button>
+        </div>
+        <div class="yk-dialog-search">
+            <input type="search" class="ems-input" data-people-search autocomplete="off"
+                   placeholder="{% translate 'Ad və ya soyad yazın' context 'labs.yolka' %}" aria-label="{% translate 'Ad və ya soyad yazın' context 'labs.yolka' %}">
+        </div>
+        <div class="ems-dialog__body">
+            <ul class="yk-people" data-people-list></ul>
+            <button type="button" class="ems-btn yk-more" data-people-more hidden>{% translate "Daha çox göstər" context "labs.yolka" %}</button>
+        </div>
+    </div>
+</div>
+{% if yolka_reads_wishes %}
+<div class="ems-overlay ems-overlay--dialog" id="yolka-wishes" data-wishes hidden>
+    <div class="ems-dialog ems-dialog--wide yk-dialog" role="dialog" aria-modal="true" aria-labelledby="yolka-wishes-title">
+        <div class="ems-dialog__head">
+            <div>
+                <h2 class="ems-dialog__title" id="yolka-wishes-title">{% translate "Arzular" context "labs.yolka" %}</h2>
+                <p class="ems-dialog__sub"><span data-wishes-count role="status"></span> {% translate "Bu siyahını yalnız RİM rəhbəri görür." context "labs.yolka" %}</p>
+            </div>
+            <button type="button" class="ems-dialog__x" data-ems-overlay-close aria-label="{% translate 'Bağla' context 'ui.dialog' %}">×</button>
+        </div>
+        <div class="ems-dialog__body"><ol class="yk-wishes-list" data-wishes-list></ol></div>
+        <div class="ems-dialog__foot" data-wishes-pager hidden>
+            <button type="button" class="ems-btn ems-btn--sm" data-wishes-prev>{% translate "Əvvəlki" context "labs.yolka" %}</button>
+            <span data-wishes-page></span>
+            <button type="button" class="ems-btn ems-btn--sm" data-wishes-next>{% translate "Növbəti" context "labs.yolka" %}</button>
+        </div>
+    </div>
+</div>
+{% endif %}

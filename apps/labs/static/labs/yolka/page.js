@@ -1,5 +1,5 @@
 /* «Yeni il yolkası» — böyük otaq: yer seçimi (toxunuş / klaviatura), oyuncağı asmaq, götürmək, ulduz və RİM rəhbəri
-   üçün arzular. Vəziyyət serverdən gəlir (#yolka-state); başqalarının arzusu brauzerə ümumiyyətlə göndərilmir.
+   üçün arzular (siyahılar: lists.js). Vəziyyət serverdən gəlir (#yolka-state); başqalarının arzusu brauzerə ümumiyyətlə göndərilmir.
    AJAX-safe: EMSReady + `data-yolka-bound` (idempotent). */
 (function (window, document) {
     "use strict";
@@ -23,7 +23,12 @@
         var wish = q("[data-wish]"), spotStatus = q("[data-spot-status]"), starBtn = q("[data-star-button]");
         var tip = q("[data-tip]"), readOnly = root.dataset.viewAs === "1";
         // Fırlanan yolka; kətan yoxdursa null — onda düz rəsm qalır və hər şey əvvəlki kimi işləyir.
-        var D3 = window.EMSYolka3D, view = D3 ? D3.create(tree, {geo: geo, back: q("[data-night]")}) : null;
+        var D3 = window.EMSYolka3D, view = D3 ? D3.create(tree, {geo: geo, back: q("[data-night]"), grab: {
+            start: function () { return !!state.mine && !readOnly && !busy; },
+            move: function (spot) { place(spot.x, spot.y, true); bar.hidden = true; tip.hidden = true; },
+            end: function (done) { if (done) moveHere(); else home(); }
+        }}) : null;
+        var bar = q("[data-move-bar]"), barSave = q("[data-move-save]");
         // Qaralama: formada seçilən, hələ saxlanmamış oyuncaq. Yer seçilməyibsə x/y boşdur.
         var draft = {kind: null, color: null, x: null, y: null}, busy = false;
 
@@ -37,9 +42,10 @@
         }
 
         /* Oyuncağı kimin asdığını hamı görür: siçan üstünə gələndə, toxunanda və ox düymələri ilə üstündən keçəndə. */
-        function showName(x, y) {
-            var item = Y.find(state, x, y);
-            Y.label(tree, tip, item, item && (item[4] ? fill(t.hungBy, {name: item[4]}) : t.hungByNobody));
+        function showName(x, y, exact) {
+            var item = exact || Y.find(state, x, y), at = exact && view ? view.where(x, y) : undefined;
+            if (at === null) return;
+            Y.label(tree, tip, item, item && (item[4] ? fill(t.hungBy, {name: item[4]}) : t.hungByNobody), at);
         }
         /* Göstəricinin altındakı oyuncağın adı (fırlanan yolkada oyuncağın ekrandakı yeri görünüşdən gəlir). */
         function nameUnder(event, wide) {
@@ -73,11 +79,7 @@
         function icons() {
             var color = draft.color === null ? 0 : draft.color;
             root.querySelectorAll("[data-kind-icon]").forEach(function (node) {
-                var ctx = node.getContext && node.getContext("2d");
-                if (!ctx) return;
-                ctx.clearRect(0, 0, node.width, node.height);
-                if (view) return ctx.drawImage(window.EMSYolkaSprites.toy(Number(node.dataset.kindIcon), color, 128), -6, -4, node.width + 12, node.height + 12);
-                Y.draw(ctx, Number(node.dataset.kindIcon), color, node.width / 2, node.height / 2 + 3, node.width * 0.3);
+                toyIcon(node, Number(node.dataset.kindIcon), color);
             });
         }
 
@@ -97,6 +99,7 @@
                     ? t.starMine
                     : fill(t.starBy, {name: who}) + ", " + fill(t.starAverage, {average: state.star.average});
             }
+            offer();
             starBtn.hidden = !(state.me && state.me.can_star) || readOnly;
             paint();
         }
@@ -117,7 +120,7 @@
             x = Math.round(Math.max(0, Math.min(GRID, x)));
             y = Math.round(Math.max(0, Math.min(GRID, y)));
             if (!Y.onTree(geo, x, y)) {
-                if (!quiet) fail(t.offTree);
+                if (!quiet && draft.x === null) fail(t.offTree);
                 return false;
             }
             draft.x = x;
@@ -125,7 +128,32 @@
             fail("");
             spotStatus.textContent = t.spot;
             paint();
+            offer();
             return true;
+        }
+
+        /* Seçilən yer hələ saxlanmayıbsa yolkanın üstündə düymə görünür — panelə qayıtmaq lazım deyil. */
+        function offer() {
+            var mine = state.mine;
+            bar.hidden = readOnly || draft.x === null || !!(mine && mine.x === draft.x && mine.y === draft.y);
+            barSave.textContent = mine ? t.moveHere : t.hang;
+        }
+        function home() {
+            draft.x = state.mine ? state.mine.x : null;
+            draft.y = state.mine ? state.mine.y : null;
+            spotStatus.textContent = "";
+            offer();
+            paint();
+        }
+        /* Asılmış oyuncaq yalnız YERİNİ dəyişir: formada saxlanmamış növ, rəng və arzu göndərilmir. */
+        function moveHere() {
+            var mine = state.mine;
+            if (!mine || (mine.x === draft.x && mine.y === draft.y)) return offer();
+            bar.hidden = true;
+            send(root.dataset.hangUrl, {kind: mine.kind, color: mine.color, x: draft.x, y: draft.y, wish: mine.wish || ""}, function () {
+                spotStatus.textContent = "";
+                toast(t.moved);
+            }, home);
         }
 
         function randomSpot() {
@@ -142,10 +170,13 @@
         tree.addEventListener("click", function (event) {
             if (view && view.dragged()) return;
             nameUnder(event, 16);
-            if (readOnly) return;
+            if (readOnly || (view && view.onOwn(event))) return;
+            // Oyuncağım asılıbsa başqasının oyuncağına toxunmaq yalnız adını göstərir.
+            if (view && state.mine && view.itemAt(event)) return;
             if (view) {
                 var spot = view.pick(event);
-                return spot ? place(spot.x, spot.y) : fail(t.offTree);
+                // Yer artıq seçilibsə yolkadan kənara toxunmaq onu pozmur — xəta da göstərilmir.
+                return spot ? place(spot.x, spot.y) : draft.x === null && fail(t.offTree);
             }
             var at = spotOf(event);
             place(at[0], at[1]);
@@ -161,6 +192,7 @@
         tree.addEventListener("keydown", function (event) {
             var moves = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
             var move = moves[event.key];
+            if (event.key === "Enter" && !bar.hidden) { event.preventDefault(); return barSave.click(); }
             if (readOnly || !move) return;
             event.preventDefault();
             if (draft.x === null) return randomSpot();
@@ -193,8 +225,8 @@
             paint();
         });
 
-        function send(url, data, done) {
-            if (busy || readOnly) return;
+        function send(url, data, done, undo) {
+            if (busy || readOnly) return undo && undo();
             busy = true;
             submit.disabled = true;
             window.EMSCore.fetchJSON(url, {method: "POST", data: data || {}})
@@ -207,7 +239,11 @@
                     render();
                 })
                 .catch(function (err) {
-                    fail((err && err.payload && err.payload.message) || t.failed);
+                    var text = (err && err.payload && err.payload.message) || t.failed;
+                    if (undo) undo();
+                    fail(text);
+                    // Panel yığılıbsa və ya aşağıdadırsa xəta yenə görünsün.
+                    if (undo || root.classList.contains("is-wide")) toast(text, "error");
                 })
                 .then(function () {
                     busy = false;
@@ -217,6 +253,11 @@
 
         form.addEventListener("submit", function (event) {
             event.preventDefault();
+            hang();
+        });
+        barSave.addEventListener("click", function () { if (state.mine) moveHere(); else hang(); });
+        q("[data-move-cancel]").addEventListener("click", home);
+        function hang() {
             syncDraft();
             var kind = checked("kind"), color = checked("color");
             if (!kind || !color) return fail(t.pickKind);
@@ -225,7 +266,7 @@
             send(root.dataset.hangUrl, {kind: kind.value, color: color.value, x: draft.x, y: draft.y, wish: wish.value}, function () {
                 toast(had ? t.changed : t.hung);
             });
-        });
+        }
 
         removeBtn.addEventListener("click", function () {
             window.EMSConfirm.open({body: t.confirmRemove, danger: true}).then(function (ok) {
@@ -243,7 +284,26 @@
             send(root.dataset.starUrl, {}, function () { toast(t.starPlaced); });
         });
 
-        wishes(root, t);
+        /* Oyuncağın kiçik şəkli — seçim düymələrində və siyahılarda eynidir. */
+        function toyIcon(node, kind, color) {
+            var ctx = node.getContext && node.getContext("2d");
+            if (!ctx) return;
+            ctx.clearRect(0, 0, node.width, node.height);
+            if (view) ctx.drawImage(window.EMSYolkaSprites.toy(kind, color, 128), -6, -4, node.width + 12, node.height + 12);
+            else Y.draw(ctx, kind, color, node.width / 2, node.height / 2 + 3, node.width * 0.3);
+        }
+        if (window.EMSYolkaLists) {
+            window.EMSYolkaLists.bind(root, {
+                text: t, fill: fill, icon: toyIcon, kinds: geo.kinds, colors: geo.colors,
+                items: function () { return state.items; },
+                total: function () { return state.total; },
+                show: function (item) {
+                    function name() { showName(item[0], item[1], item); }
+                    if (view) view.focus(item[0], item[1], name); else name();
+                    if (tree.scrollIntoView) tree.scrollIntoView({block: "nearest"});
+                }
+            });
+        }
 
         // İlk vəziyyət: öz oyuncağım formaya; yoxdursa birinci açıq oyuncaq və birinci rəng seçilir.
         loadMine();
@@ -261,44 +321,6 @@
         var small = window.matchMedia && window.matchMedia("(max-width: 900px)").matches;
         Y.snow(q("[data-snow-back]"), {count: small ? 70 : 150, alpha: 0.85, size: 3.2});
         Y.snow(q("[data-snow-front]"), {count: small ? 8 : 16, alpha: 0.4, size: 2});
-    }
-
-    /* Arzular — blok yalnız RİM rəhbərinin səhifəsində var; server hər sorğuda icazəni yenidən yoxlayır. */
-    function wishes(root, t) {
-        var box = root.querySelector("[data-wishes]");
-        if (!box) return;
-        var list = box.querySelector("[data-wishes-list]"), pager = box.querySelector("[data-wishes-pager]");
-        var count = box.querySelector("[data-wishes-count]"), page = 1, pages = 1;
-        function load(next) {
-            window.EMSCore.fetchJSON(root.dataset.wishesUrl + "?page=" + next)
-                .then(function (data) {
-                    page = data.page;
-                    pages = data.pages;
-                    list.textContent = "";
-                    data.items.forEach(function (item) {
-                        var li = document.createElement("li"), who = document.createElement("span"), text = document.createElement("span");
-                        li.className = "yk-wish";
-                        who.className = "yk-wish-who";
-                        who.textContent = item.name + " · " + item.username;
-                        text.className = "yk-wish-text";
-                        text.textContent = item.wish;
-                        li.appendChild(who);
-                        li.appendChild(text);
-                        list.appendChild(li);
-                    });
-                    count.textContent = data.total ? fill(t.wishesCount, {count: data.total}) : t.wishesEmpty;
-                    pager.hidden = pages < 2;
-                    box.querySelector("[data-wishes-page]").textContent = fill(t.pageOf, {page: page, pages: pages});
-                    box.querySelector("[data-wishes-prev]").disabled = page <= 1;
-                    box.querySelector("[data-wishes-next]").disabled = page >= pages;
-                })
-                .catch(function (err) {
-                    count.textContent = (err && err.payload && err.payload.message) || t.failed;
-                });
-        }
-        box.querySelector("[data-wishes-load]").addEventListener("click", function () { load(1); });
-        box.querySelector("[data-wishes-prev]").addEventListener("click", function () { if (page > 1) load(page - 1); });
-        box.querySelector("[data-wishes-next]").addEventListener("click", function () { if (page < pages) load(page + 1); });
     }
 
     function boot() {

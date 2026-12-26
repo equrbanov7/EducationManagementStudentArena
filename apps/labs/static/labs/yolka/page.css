@@ -63,15 +63,42 @@ body:has(.yk-page) #main-content { padding-bottom: 0; }
 .yk-form textarea:focus-visible { outline: 3px solid rgba(31, 111, 214, .35); border-color: #1f6fd6; }
 .yk-feedback { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fde8e8; color: #8a1c1c; font-size: .92rem; }
 .yk-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.yk-starbox, .yk-wishes { margin-top: 22px; padding-top: 18px; border-top: 1px solid #dde4ed; }
-.yk-starbox h2, .yk-wishes h2 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; color: #12233b; }
+.yk-starbox { margin-top: 22px; padding-top: 18px; border-top: 1px solid #dde4ed; }
+.yk-starbox h2 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; color: #12233b; }
 .yk-starbox p { margin: 0 0 10px; font-size: .92rem; color: #43556d; }
-.yk-wishes-count { margin: 10px 0 6px; font-weight: 600; }
-.yk-wishes-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.yk-wish { padding: 10px 12px; border: 1px solid #dde4ed; border-radius: 10px; background: #fff; }
-.yk-wish-who { display: block; font-size: .82rem; font-weight: 600; color: #43556d; }
-.yk-wish-text { display: block; margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.yk-wishes-pager { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: .88rem; }
+/* Səhnənin üstündəki düymələr: siyahılar və panelin yığılması. */
+.yk-tools { position: absolute; z-index: 5; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.yk-tool { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px;
+    background: rgba(8, 21, 43, .78); color: #eaf2fb; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.yk-tool:hover { background: rgba(38, 72, 122, .95); }
+.yk-tool:focus-visible { outline: 3px solid #ffd84a; outline-offset: 2px; }
+.yk-tool svg { flex: 0 0 18px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.yk-movebar { position: absolute; z-index: 5; left: 50%; bottom: 70px; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px; border-radius: 14px;
+    background: rgba(8, 21, 43, .82); box-shadow: 0 6px 22px rgba(0, 0, 0, .4); white-space: nowrap; }
+.yk-movebar[hidden] { display: none; }
+.yk-page.is-wide { grid-template-columns: minmax(0, 1fr); }
+.yk-panel[hidden] { display: none; }
+
+/* Pəncərələr: oyuncaq asanlar və arzular. */
+.yk-dialog { color: #1c2a3d; }
+.yk-dialog-search { flex: none; padding: 14px 22px 0; }
+.yk-dialog-search .ems-input { width: 100%; min-height: 42px; }
+.yk-people, .yk-wishes-list { margin: 0; padding: 0; list-style: none; }
+.yk-toy { flex: 0 0 44px; width: 44px; height: 44px; }
+.yk-person { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e6ebf2; }
+.yk-person:last-child { border-bottom: 0; }
+.yk-person-name { flex: 1 1 auto; min-width: 0; font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.yk-person .ems-btn { flex: none; }
+.yk-empty { padding: 24px 0; text-align: center; color: #55667d; }
+.yk-more { display: block; margin: 14px auto 0; }
+.yk-more[hidden], .yk-dialog .ems-dialog__foot[hidden] { display: none; }
+.yk-wishes-list { display: grid; gap: 12px; }
+.yk-wish { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border: 1px solid #dde4ed; border-radius: 14px; background: #f9fbfe; }
+.yk-wish-body { flex: 1 1 auto; min-width: 0; }
+.yk-wish-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.yk-wish-who { font-size: 1rem; font-weight: 700; color: #12233b; }
+.yk-wish-meta { font-size: .84rem; color: #5a6b82; }
+.yk-wish-text { margin: 6px 0 0; font-size: 1.08rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .yk-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .yk-closed { max-width: 560px; margin: 12vh auto; padding: 0 20px; text-align: center; }
 
@@ -84,4 +111,8 @@ body:has(.yk-page) #main-content { padding-bottom: 0; }
     .yk-panel { max-height: none; padding: 16px 14px 28px; }
     .yk-option { width: calc(33.333% - 6px); }
     .yk-count { left: 8px; bottom: 6px; font-size: .78rem; }
+    .yk-tools { flex-flow: row wrap; justify-content: flex-end; top: 8px; right: 8px; left: 8px; gap: 6px; }
+    .yk-tool { min-height: 38px; padding: 0 11px; font-size: .82rem; }
+    .yk-page.is-wide .yk-stage { min-height: calc(100vh - 52px); min-height: calc(100svh - 52px); }
+    .yk-dialog-search { padding: 12px 16px 0; }
 }

@@ -14,6 +14,8 @@ const ROOT = path.resolve(__dirname, "..", "..");
 const read = file => fs.readFileSync(path.join(ROOT, file), "utf8");
 const INIT = read("static/js/ems_ajax_init.js");
 const DRAW = read("apps/labs/static/labs/yolka/draw.js");
+const LISTS = read("apps/labs/static/labs/yolka/lists.js");
+const OVERLAY = read("static/js/ems_ui/overlay.js");
 const PAGE = read("apps/labs/static/labs/yolka/page.js");
 const TEASER = read("apps/labs/static/labs/yolka/home.js");
 // apps/labs/yolka/rules.py ilə eyni: LAYERS və kənar boşluqları (rules.geometry()).
@@ -60,23 +62,27 @@ function pageHtml(state, wishes) {
     return (
         '<main data-yolka data-hang-url="/hang/" data-remove-url="/remove/" data-star-url="/star/" data-wishes-url="/wishes/" data-view-as="">' +
         '<script id="yolka-state" type="application/json">' + JSON.stringify({...state, geometry: GEO}) + "</script>" +
-        '<script id="yolka-i18n" type="application/json">{"pickSpot":"yer seçin","pickKind":"növ seçin","hang":"as","save":"saxla","hung":"asıldı","total":"{count} oyuncaq","mineYes":"var","mineNo":"yox","spot":"seçildi","hungBy":"Asdı: {name}","hungByNobody":"adsız","wishesCount":"{count} arzu","pageOf":"{page}/{pages}"}</script>' +
+        '<script id="yolka-i18n" type="application/json">{"pickSpot":"yer seçin","pickKind":"növ seçin","offTree":"kənar","hang":"as","save":"saxla","hung":"asıldı","total":"{count} oyuncaq","mineYes":"var","mineNo":"yox","spot":"seçildi","hungBy":"Asdı: {name}","hungByNobody":"adsız","wishesCount":"{count} arzu","pageOf":"{page}/{pages}","moveHere":"köçür","moved":"köçdü","panelHide":"gizlət","panelShow":"aç","peopleFound":"{count} nəfər","peopleNone":"tapılmadı","noName":"adsız","showOnTree":"göstər"}</script>' +
         '<canvas data-snow-back></canvas><div data-tree tabindex="0"><g data-yolka-star></g><canvas data-ornaments></canvas><span data-tip hidden></span></div><canvas data-snow-front></canvas>' +
         "<p data-total></p><p data-mine-status></p>" +
         "<form data-form>" + radio("kind", "ball", 0) + radio("kind", "crystal", 7, " disabled") + radio("color", "red", 0) + radio("color", "blue", 2) +
         '<button type="button" data-random>r</button><span data-spot-status></span><textarea data-wish></textarea>' +
         '<p data-feedback hidden></p><button type="submit" data-submit>as</button><button type="button" data-remove hidden>g</button></form>' +
         '<p data-star-status></p><button type="button" data-star-button hidden>u</button>' +
-        (wishes ? '<section data-wishes><button data-wishes-load>g</button><p data-wishes-count></p><ol data-wishes-list></ol>' +
-            '<div data-wishes-pager hidden><button data-wishes-prev></button><span data-wishes-page></span><button data-wishes-next></button></div></section>' : "") +
-        "</main>"
+        '<div data-move-bar hidden><button data-move-save></button><button data-move-cancel></button></div><button data-people-open></button><button data-wishes-load></button><button data-panel-toggle><span data-panel-label></span></button><aside data-panel></aside>' +
+        "</main>" +
+        '<div class="ems-overlay" data-people hidden><p data-people-count></p><input data-people-search><ul data-people-list></ul><button data-people-more hidden></button><button data-ems-overlay-close></button></div>' +
+        (wishes ? '<div class="ems-overlay" data-wishes hidden><p data-wishes-count></p><div><ol data-wishes-list></ol></div>' +
+            '<div data-wishes-pager hidden><button data-wishes-prev></button><span data-wishes-page></span><button data-wishes-next></button></div></div>' : "")
     );
 }
 
-async function openPage(state, {wishes = false, respond} = {}) {
-    const d = dom(pageHtml(state, wishes));
+async function openPage(state, {wishes = false, respond, make = dom} = {}) {
+    const d = make(pageHtml(state, wishes));
     const calls = [];
     d.window.EMSCore = {fetchJSON: (url, options) => { calls.push([url, options && options.data]); return Promise.resolve(respond(url)); }};
+    d.window.eval(OVERLAY);
+    d.window.eval(LISTS);
     d.window.eval(PAGE);
     await sleep(20); // EMSReady sənəd hazır olanda işə düşür
     const $ = sel => d.window.document.querySelector(sel);
@@ -119,7 +125,9 @@ test("arzular siyahısı mətn kimi yazılır (HTML kimi yox)", async () => {
     assert.equal($("[data-wishes-list] img"), null);
     assert.equal($(".yk-wish-text").textContent, evil);
     assert.equal(d.window.hacked, undefined);
-    assert.equal($("[data-wishes-count]").textContent, "1 arzu");
+    assert.equal($("[data-wishes-count]").textContent, "1 arzu.");
+    assert.equal($("[data-wishes]").hidden, false);
+    assert.match($(".yk-wish-meta").textContent, /^u1/);
 });
 
 test("oyuncağın üstünə gələndə asanın adı mətn kimi görünür, kənarda gizlənir", async () => {
@@ -182,4 +190,97 @@ test("3D yolka: toxunulan yer görünən tərəfdədir, fırlananda dəyişir, o
     still.focus(GEO.layers[3][2] / 2 + 500, 800);
     assert.equal(still.itemAt(middle, 25), null);
     assert.notEqual(V.angleOf(GEO, still.pick(middle).x, still.pick(middle).y).toFixed(1), "0.0");
+});
+
+test("oyuncaq asanlar: hamı siyahını görür, adla axtarır (ə/e fərqi olmadan), adlar mətn kimi yazılır", async () => {
+    const items = [[500, 300, 0, 0, "Şəbnəm <b>Əliyeva</b>"], [500, 700, 7, 2, "İlqar Məmmədov"], [500, 800, 0, 0, ""]];
+    for (let i = 0; i < 70; i++) items.push([500, 600, 0, 0, "Tələbə " + i]);
+    const {d, $, calls} = await openPage({...EMPTY, items, total: 73}, {respond: () => ({})});
+    const rows = () => [...d.window.document.querySelectorAll(".yk-person-name")].map(n => n.textContent);
+    const type = text => { $("[data-people-search]").value = text; $("[data-people-search]").dispatchEvent(new d.window.Event("input")); };
+    $("[data-people-open]").click();
+    assert.equal($("[data-people]").hidden, false);
+    assert.deepEqual([rows().length, rows()[0], rows()[2], $("[data-people-more]").hidden], [60, "Şəbnəm <b>Əliyeva</b>", "adsız", false]);
+    $("[data-people-more]").click();
+    assert.deepEqual([rows().length, $("[data-people-more]").hidden, $("[data-people-list] b")], [73, true, null]);
+    type("sebnem eliyeva");
+    assert.deepEqual([rows().length, $("[data-people-count]").textContent], [1, "1 nəfər"]);
+    type("ILQAR");
+    assert.deepEqual(rows(), ["İlqar Məmmədov"]);
+    $(".yk-person button").click();
+    await sleep(10);
+    assert.equal($("[data-people]").hidden, true);
+    assert.equal($("[data-tip]").textContent, "Asdı: İlqar Məmmədov");
+    type("yoxdur belə ad");
+    assert.equal($("[data-people-list]").textContent, "tapılmadı");
+    assert.equal(calls.length, 0);
+});
+
+test("sağ panel yığılır və seçim yadda qalır", async () => {
+    const {d, $} = await openPage(EMPTY, {respond: () => ({})});
+    const button = $("[data-panel-toggle]");
+    button.click();
+    assert.deepEqual([$("[data-panel]").hidden, button.textContent, button.getAttribute("aria-expanded")], [true, "aç", "false"]);
+    assert.ok($("[data-yolka]").classList.contains("is-wide"));
+    assert.equal(d.window.localStorage.getItem("ems-yolka-panel"), "0");
+    button.click();
+    assert.deepEqual([$("[data-panel]").hidden, button.textContent], [false, "gizlət"]);
+});
+
+test("budağın ucuna toxunmaq da yer seçir; yer seçiləndən sonra kənara toxunmaq xəta göstərmir", async () => {
+    const d = dom3d('<div id="b"></div>'), {EMSYolka: Y, EMSYolka3D: V} = d.window;
+    const view = V.create(d.window.document.getElementById("b"), {geo: GEO, still: true});
+    let edge = null;
+    for (let x = 400; x < 800; x += 2) { const at = view.pick({clientX: x, clientY: 480}); if (at) edge = {x, at}; }
+    assert.ok(edge.x < 790 && Y.onTree(GEO, edge.at.x, edge.at.y));
+    assert.equal(view.pick({clientX: edge.x + 40, clientY: 480}), null);
+    const page = await openPage(EMPTY, {respond: () => ({})}), tree = page.$("[data-tree]");
+    tree.getBoundingClientRect = () => ({left: 0, top: 0, width: 1000, height: 1000});
+    const tap = (x, y) => tree.dispatchEvent(new page.d.window.MouseEvent("click", {clientX: x, clientY: y, bubbles: true}));
+    tap(20, 20);
+    assert.equal(page.$("[data-feedback]").hidden, false);
+    tap(500, 300);
+    tap(20, 20);
+    assert.equal(page.$("[data-feedback]").hidden, true);
+});
+
+test("asılmış oyuncaq tutulub sürüşdürülür və özü yadda qalır; formada saxlanmamış seçim göndərilmir", async () => {
+    const mine = {kind: "ball", color: "red", x: 500, y: 600, has_wish: true, wish: "arzum"};
+    const answer = body => ({success: true, state: {...EMPTY, total: 1, mine: {...mine, x: body.x, y: body.y}}});
+    const {d, $, calls} = await openPage({...EMPTY, total: 1, mine}, {make: dom3d, respond: () => answer(calls[calls.length - 1][1])});
+    const tree = $("[data-tree]"), V = d.window.EMSYolka3D;
+    const pointer = (type, x, y) => {
+        const e = new d.window.MouseEvent(type, {clientX: x, clientY: y, bubbles: true});
+        Object.defineProperty(e, "pointerId", {value: 1});
+        tree.dispatchEvent(e);
+    };
+    // Oyuncağın ekrandakı yeri: həmin yeri qaytaran nöqtə (kamera onun üstünə dönəcək — indi bucaq 0-dır).
+    const probe = V.create(d.window.document.createElement("div"), {geo: GEO, still: true}).where(500, 600);
+    const x = probe.left * 8, y = probe.top * 8;
+    pointer("pointerdown", x, y);
+    pointer("pointermove", x + 60, y + 90);
+    pointer("pointerup", x + 60, y + 90);
+    await sleep(5);
+    assert.equal(calls.length, 1);
+    const last = calls[0][1];
+    assert.deepEqual([last.kind, last.color, last.wish], ["ball", "red", "arzum"]);
+    assert.ok(last.y > 600 && last.x > 500 && d.window.EMSYolka.onTree(GEO, last.x, last.y));
+    assert.equal($("[data-move-bar]").hidden, true);
+    // Başqa budağa toxunmaq: düymə çıxır, ləğv edilsə heç nə göndərilmir.
+    const tap = (a, b) => { pointer("pointerdown", a, b); pointer("pointerup", a, b); tree.dispatchEvent(new d.window.MouseEvent("click", {clientX: a, clientY: b, bubbles: true})); };
+    tap(400, 250);
+    assert.deepEqual([$("[data-move-bar]").hidden, $("[data-move-save]").textContent, calls.length], [false, "köçür", 1]);
+    $("[data-move-cancel]").click();
+    assert.deepEqual([$("[data-move-bar]").hidden, calls.length], [true, 1]);
+    tap(400, 250);
+    $("[data-wish]").value = "yarımçıq yazı";
+    $("[data-move-save]").click();
+    await sleep(5);
+    assert.deepEqual([calls.length, calls[1][1].wish, $("[data-wish]").value], [2, "arzum", "yarımçıq yazı"]);
+    // Rədd olunsa oyuncaq əvvəlki yerinə qayıdır.
+    d.window.EMSCore.fetchJSON = (url, options) => { calls.push([url, options.data]); return Promise.reject({payload: {message: "rədd"}}); };
+    tap(400, 640);
+    $("[data-move-save]").click();
+    await sleep(5);
+    assert.deepEqual([calls.length, $("[data-feedback]").textContent, $("[data-move-bar]").hidden], [3, "rədd", true]);
 });
