@@ -223,6 +223,23 @@ OPERATIONS += (
         ("is_teacher",),
     ),
     (
+        "lab-material",
+        "Laboratoriyaya və sərgiyə materialı necə yükləyim və o necə təsdiq olunur?",
+        "Laboratoriya otağı",
+        "science-room",
+        "Laboratoriya otağını aç",
+        "lab-material",
+        (
+            "«Laboratoriya otağı»nda «Materiallar» zolağında «Materialları aç» düyməsini basın və «Yeni material» vərəqinə keçin.",
+            "Yeri seçin: bir təcrübə və ya sərgi zalının lövhəsi. Sonra növü seçin (şəkil, mətn, video keçidi və ya fayl), ad və izah yazıb «Göndər»i basın.",
+            "«Yüklədiklərim»də material «Təsdiq gözləyir» nişanı ilə dayanır: təsdiqə qədər onu yalnız siz və təsdiq edənlər görür.",
+            "Kafedra müdiri, dekan və ya Rəqəmsal İnkişaf Mərkəzi «Təsdiq gözləyənlər»də materiala baxır. «Təsdiqlə» onu hamıya açır, «Qəbul etmə» isə rəylə sizə qaytarır.",
+            "Təsdiqdən sonra material təcrübənin «Materiallar» düyməsində və ya sərgi zalındakı lövhədə görünür.",
+        ),
+        "laboratoriya sərgi material yükləmək şəkil fayl video keçidi təsdiq gözləyir kafedra müdiri dekan lövhə",
+        ("is_teacher",),
+    ),
+    (
         "language-place",
         "Tələbəni xarici dil səviyyə qrupuna necə yerləşdirim?",
         "Xarici dil səviyyə qrupları",
