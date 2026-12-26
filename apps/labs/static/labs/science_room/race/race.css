@@ -5,7 +5,7 @@
 /* ── zolaq ── */
 .rc-strip { display: grid; grid-template-columns: 1fr 1.15fr 1.6fr; margin: 0 0 1rem; border: 1px solid var(--sr-line); border-radius: var(--sr-radius); background: var(--sr-paper); }
 .rc-strip.is-staff { grid-template-columns: 1.3fr 1.6fr; }
-.rc-cell { display: flex; align-items: center; gap: .9rem; min-width: 0; min-height: 5.2rem; padding: .8rem 1.1rem; }
+.rc-cell { display: flex; align-items: center; gap: .9rem; min-width: 0; min-height: 4.4rem; padding: .6rem 1rem; }
 .rc-cell[hidden] { display: none; }
 .rc-cell + .rc-cell { border-left: 1px solid var(--sr-line); }
 .rc-strip[aria-busy] .rc-cell::before { content: ""; width: 60%; height: .8rem; border-radius: .4rem; background: var(--sr-soft); }

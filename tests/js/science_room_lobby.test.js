@@ -102,12 +102,19 @@ async function mount({reduced = true, attrs = {}, autosaves = []} = {}) {
     return {dom, root, $, visibleCards, links, key, openCard};
 }
 
-test("corridor: twenty doors with experiment counts and summed task progress; cards stay hidden", async () => {
+test("corridor: doors grouped into wings with experiment counts and summed task progress; cards stay hidden", async () => {
     const {root, $} = await mount({autosaves: [
         {experiment: "pendulum", tasks_done: 3}, {experiment: "circuit", tasks_done: 2}, {experiment: "it_lan", tasks_done: 99},
     ]});
     const doors = [...root.querySelectorAll("[data-door]")];
-    assert.deepEqual(doors.map(d => d.dataset.door), ["physics", "chemistry", "mathematics", "biology", "astronomy", "it", "code", "ctf", "engineering", "economics", "psychology", "linguistics", "design", "ecology", "robotics", "medicine", "architecture", "detective", "history", "tourism", "business", "politics", "philosophy", "literature", "agro", "ai", "social"]);
+    assert.deepEqual(doors.map(d => d.dataset.door), ["physics", "chemistry", "mathematics", "biology", "astronomy", "ecology", "medicine", "agro", "it", "code", "ctf", "engineering", "robotics", "ai", "linguistics", "design", "architecture", "history", "philosophy", "literature", "economics", "psychology", "detective", "tourism", "business", "politics", "social"]);
+    // İstiqamətlər: hər qapı bir bölmədədir, bölmənin adı var, sıranın sütun sayı qapı sayına bərabərdir.
+    const wings = [...root.querySelectorAll("[data-wing]")];
+    assert.deepEqual(wings.map(w => w.querySelectorAll("[data-door]").length), [8, 6, 6, 7]);
+    for (const w of wings) {
+        assert.ok(w.querySelector("h3").textContent.trim());
+        assert.equal(Number(w.querySelector("ol").dataset.count), w.querySelectorAll("[data-door]").length);
+    }
     assert.ok(doors.every(d => d.tagName === "BUTTON" && d.type === "button"), "qapılar düymədir");
     const physics = $('[data-door="physics"]');
     assert.equal(physics.querySelector("[data-door-count]").textContent, "11 təcrübə");

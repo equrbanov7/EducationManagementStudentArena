@@ -25,7 +25,7 @@ export function createLobby(root, {t, cards, fill, getSound}) {
     // Görünüş dəyişəndə hədəf ekrandan kənardadırsa (mobil: aşağıdakı qapı) — ona sürüşdür.
     function reveal(el, block) {
         const r = el.getBoundingClientRect?.();
-        if (r && (r.top < 0 || r.top > window.innerHeight - 80)) el.scrollIntoView?.({block, behavior: "auto"});
+        if (r && (r.top < 0 || r.top > window.innerHeight - 80 || r.left < 0 || r.right > window.innerWidth)) el.scrollIntoView?.({block, inline: "center", behavior: "auto"});
     }
     function announce(text) {
         // Eyni mətn ardıcıl gələndə də oxunsun deyə əvvəl boşaldılır.
