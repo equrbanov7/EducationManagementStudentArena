@@ -6,7 +6,7 @@
     <h2 class="esd-title">{% if doc %}{% trans "Sənədin düzəlişi" context "esd.ui" %}{% else %}{% trans "Yeni sənəd" context "esd.ui" %}{% endif %}</h2>
 </div>
 
-<form class="esd-form" data-esd-document-form novalidate
+<form class="esd-form" method="post" data-esd-document-form novalidate
       data-id="{% if doc %}{{ doc.pk }}{% endif %}" data-placeholder-id="{{ esd.placeholder_id }}"
       data-url-create="{% url 'esd:create' %}"
       data-url-update="{% url 'esd:update' esd.placeholder_id %}"
@@ -161,9 +161,10 @@
     </template>
 
     <p class="ems-msg ems-msg--warning" data-esd-pdf-warning role="status" hidden>{% trans "Marşrutda imza addımı var, amma əsas fayl PDF deyil. Faylı PDF kimi saxlayıb yenidən seçin." context "esd.ui" %}</p>
+    {# Skript qoşulana qədər sönülüdür: brauzerin öz göndərişi mövzunu ünvan sətrinə yaza bilərdi. #}
     <div class="esd-actions">
-        <button type="submit" class="ems-btn" value="save" data-esd-save>{% trans "Qaralama kimi saxla" context "esd.ui" %}</button>
-        <button type="submit" class="ems-btn ems-btn--primary" value="send" data-esd-send>{% trans "Göndər" context "esd.ui" %}</button>
+        <button type="submit" class="ems-btn" value="save" data-esd-save disabled>{% trans "Qaralama kimi saxla" context "esd.ui" %}</button>
+        <button type="submit" class="ems-btn ems-btn--primary" value="send" data-esd-send disabled>{% trans "Göndər" context "esd.ui" %}</button>
     </div>
 </form>
 {{ esd.state|json_script:"esdFormState" }}

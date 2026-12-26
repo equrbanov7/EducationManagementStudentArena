@@ -201,4 +201,8 @@
     }
 
     window.EsdRoute = { attach: attach };
+
+    if (window.EsdFormStart) {
+        window.EMSReady(window.EsdFormStart);
+    }
 })(window);

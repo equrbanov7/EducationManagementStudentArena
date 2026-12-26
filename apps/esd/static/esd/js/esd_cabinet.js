@@ -83,4 +83,8 @@
                 window.EMSToast.show(errorText(error), "error");
             });
     });
+
+    if (window.EsdFormStart) {
+        window.EMSReady(window.EsdFormStart);
+    }
 })(window);

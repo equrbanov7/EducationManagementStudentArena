@@ -210,6 +210,16 @@ class MaskTest(CabinetTestCase):
                     argument, r"^(text\(\"[a-z]+\"\)|errorText\(error\)|form\.getAttribute\(\"data-text-done\"\))$"
                 )
 
+    def test_forms_never_put_their_fields_into_the_address(self):
+        """Skript gec qoşulsa da brauzer sahələri ünvan sətrinə yazmamalıdır."""
+        for name in ("_form.html", "_list.html", "_decision_dialog.html", "_sign_dialog.html"):
+            source = (APP / "templates/esd/cabinet" / name).read_text(encoding="utf-8")
+            for tag in re.findall(r"<form[^>]*>", source):
+                self.assertIn('method="post"', tag, name)
+        html = self.page(self.author, new="1")
+        for name in ("data-esd-save", "data-esd-send"):
+            self.assertRegex(html, rf"<button[^>]*{name} disabled>")
+
     def test_password_is_not_in_the_page(self):
         document = self.submitted((1, "sign", self.signer))
         html = self.page(self.signer, doc=str(document.pk))

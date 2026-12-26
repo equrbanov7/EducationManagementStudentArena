@@ -275,13 +275,19 @@
             field("direction").addEventListener("change", sync);
         }
         sync();
+        form.querySelectorAll("[data-esd-save], [data-esd-send]").forEach(function (button) {
+            button.disabled = false;
+        });
     }
 
-    window.EMSReady(function () {
+    /* Bölmə yerində dəyişəndə skriptlərin yüklənmə sırası qarantiyalı deyil: hansı asılılıq sonuncu gəlsə,
+     * formanı o başladır (`esd_route.js` / `esd_cabinet.js`). Ona qədər düymələr sönülüdür. */
+    window.EsdFormStart = function () {
         var form = document.querySelector("form[data-esd-document-form]");
-        if (form && !form.hasAttribute("data-esd-ready")) {
+        if (form && window.EsdRoute && window.EsdCabinet && !form.hasAttribute("data-esd-ready")) {
             form.setAttribute("data-esd-ready", "1");
             setup(form);
         }
-    });
+    };
+    window.EMSReady(window.EsdFormStart);
 })(window);

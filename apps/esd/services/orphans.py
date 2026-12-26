@@ -33,6 +33,11 @@ def _walk(folder):
         yield from _walk(f"{folder}/{name}")
 
 
+def any_reference() -> bool:
+    """Bazada ən azı bir fayl sətri görünürmü (``False`` — ya sistem boşdur, ya da sətirlər bizdən gizlidir)."""
+    return any(model.objects.exists() for model in (DocumentVersion, DocumentAttachment))
+
+
 def is_referenced(name: str) -> bool:
     return any(model.objects.filter(storage_name=name).exists() for model in (DocumentVersion, DocumentAttachment))
 
@@ -62,4 +67,4 @@ def delete_orphan(orphan: Orphan) -> bool:
     return True
 
 
-__all__ = ["MIN_AGE", "Orphan", "delete_orphan", "find_orphans", "is_referenced"]
+__all__ = ["MIN_AGE", "Orphan", "any_reference", "delete_orphan", "find_orphans", "is_referenced"]

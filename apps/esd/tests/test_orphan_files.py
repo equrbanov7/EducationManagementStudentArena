@@ -3,10 +3,11 @@
 import io
 import os
 import time
+from unittest import mock
 
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 
 from .factories import EsdTestCase
 
@@ -37,3 +38,15 @@ class OrphanFilesTest(EsdTestCase):
         self.assertTrue(default_storage.exists(self.old))
         self.assertIn("silindi: 1", self.run_command("--delete"))
         self.assertEqual([default_storage.exists(n) for n in (self.old, self.fresh, self.used)], [False, True, True])
+
+    def test_nothing_is_deleted_when_the_rows_are_hidden(self):
+        with (
+            mock.patch("apps.esd.services.orphans.DocumentVersion.objects") as versions,
+            mock.patch("apps.esd.services.orphans.DocumentAttachment.objects") as attachments,
+        ):
+            for manager in (versions, attachments):
+                manager.values_list.return_value = []
+                manager.exists.return_value = False
+            with self.assertRaises(CommandError):
+                self.run_command("--delete")
+        self.assertEqual([default_storage.exists(n) for n in (self.old, self.used)], [True, True])

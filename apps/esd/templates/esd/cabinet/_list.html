@@ -14,7 +14,7 @@
     {% endfor %}
 </nav>
 
-<form class="esd-search" data-esd-search data-url="{% url 'esd:search' %}" data-next="{{ esd.search_url }}" role="search">
+<form method="post" class="esd-search" data-esd-search data-url="{% url 'esd:search' %}" data-next="{{ esd.search_url }}" role="search">
     <label class="esd-sr" for="esdSearch">{% trans "Axtarış" context "esd.ui" %}</label>
     <input class="ems-input" type="search" id="esdSearch" name="q" maxlength="100" autocomplete="off" value="{{ esd.search }}" placeholder="{% trans 'Nömrə, mövzu və ya müxbir' context 'esd.ui' %}">
     <button type="submit" class="ems-btn">{% trans "Axtar" context "esd.ui" %}</button>

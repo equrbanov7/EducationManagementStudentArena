@@ -2,7 +2,7 @@
 {% comment %}Qərar dialoqu (`cabinet/dialogs.Dialog`). Ünvan və qərar açan düymədən gəlir (`js/esd_document.js`).{% endcomment %}
 <div class="ems-overlay ems-overlay--dialog" id="{{ dialog.id }}" data-clarity-mask="True" hidden>
     <div class="ems-dialog" role="dialog" aria-modal="true" aria-labelledby="{{ dialog.id }}-title">
-        <form data-esd-decision data-text-done="{{ dialog.done }}" novalidate>
+        <form method="post" data-esd-decision data-text-done="{{ dialog.done }}" novalidate>
             <div class="ems-dialog__head">
                 <h2 class="ems-dialog__title" id="{{ dialog.id }}-title">{{ dialog.title }}</h2>
                 <button type="button" class="ems-dialog__x" data-ems-overlay-close aria-label="{% trans 'Bağla' context 'ui.dialog' %}">×</button>
