@@ -1,0 +1,11 @@
+{% load i18n %}
+{% trans "Şəxsiyyəti yoxladım" context "esign.centre" as esign_t %}{% trans "Təsdiqlə" context "esign.centre" as esign_s %}
+{% include "partials/ems_ui/_form_dialog.html" with form_dialog_id="esignCheckDialog" form_dialog_title=esign_t form_dialog_submit_label=esign_s form_dialog_body_include="digital_signatures/cabinet/_dlg_check.html" %}
+{% trans "Vəzifəni təsdiqlə və imzanı ver" context "esign.centre" as esign_t %}{% trans "İmzanı ver" context "esign.centre" as esign_s %}
+{% include "partials/ems_ui/_form_dialog.html" with form_dialog_id="esignApproveDialog" form_dialog_title=esign_t form_dialog_submit_label=esign_s form_dialog_body_include="digital_signatures/cabinet/_dlg_approve.html" %}
+{% trans "Müraciətə imtina" context "esign.centre" as esign_t %}{% trans "İmtina et" context "esign.centre" as esign_s %}{% trans "Səbəbi müraciət edən görəcək." context "esign.centre" as esign_h %}
+{% include "partials/ems_ui/_reason_dialog.html" with reason_id="esignRefuseDialog" reason_title=esign_t reason_submit_label=esign_s reason_submit_tone="danger" reason_hint=esign_h reason_extra_include="digital_signatures/cabinet/_dlg_refuse.html" %}
+{% if ec.can_revoke %}
+{% trans "Elektron imzanı ləğv et" context "esign.centre" as esign_t %}{% trans "İmzanı ləğv et" context "esign.centre" as esign_s %}{% trans "Nə baş verdiyini qısa yazın" context "esign.centre" as esign_l %}{% trans "Yazdığınız mərkəzin jurnalında qalır." context "esign.centre" as esign_h %}
+{% include "partials/ems_ui/_reason_dialog.html" with reason_id="esignRevokeDialog" reason_title=esign_t reason_submit_label=esign_s reason_submit_tone="danger" reason_label=esign_l reason_hint=esign_h reason_extra_include="digital_signatures/cabinet/_dlg_revoke.html" %}
+{% endif %}

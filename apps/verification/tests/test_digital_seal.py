@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import time
 from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -11,9 +12,18 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.audit.models import AuditLog
-from apps.digital_signatures.public import SealingError, Verdict, inspect_pdf, seal_pdf
+from apps.digital_signatures.public import (
+    SealingError,
+    Verdict,
+    complete_person_signature,
+    inspect_pdf,
+    prepare_person_signature,
+    seal_pdf,
+)
 from apps.digital_signatures.services import authority
-from apps.digital_signatures.tests.world import BASE_URL, REASON, edit_pdf, make_centre, make_pdf
+from apps.digital_signatures.services.pdf_sandbox import SandboxBusy
+from apps.digital_signatures.tests.people import add_member, issue_signature, proof_for
+from apps.digital_signatures.tests.world import BASE_URL, REASON, edit_pdf, endless_pdf, make_centre, make_pdf
 from apps.verification import services
 from apps.verification.models import DocType, DocumentSeal
 from core.rate_limit import _rate_limit_cache
@@ -107,6 +117,45 @@ class IssueTest(TestCase):
         self.assertEqual(data, make_pdf(first.code))
         self.assertEqual(first.pk, second.pk)
 
+    def _unsealed_records(self, seal):
+        with bypass_rls():
+            rows = AuditLog.objects.filter(resource_type=services.AUDIT_SEAL, resource_id=seal.code)
+            return [row.new_values["seal_problem"] for row in rows if "seal_problem" in (row.new_values or {})]
+
+    @override_settings(ESD_PDF_SEAL_ENABLED=True)
+    def test_an_expired_or_revoked_seal_is_reported(self):
+        """Möhür işləməyəndə sənəd verilir, amma bu, log və audit-də görünür."""
+        centre, _key = make_centre(self.w["org"])
+        later = timezone.now() + dt.timedelta(days=400)
+        with patch("django.utils.timezone.now", return_value=later):
+            with self.assertLogs("verification", "ERROR"):
+                data, expired = self._issue()
+        self.assertEqual(data, make_pdf(expired.code))
+        self.assertEqual(self._unsealed_records(expired), ["no_active_seal"])
+        authority.revoke_certificate(organization=self.w["org"], serial=centre.seal.serial, reason=REASON)
+        with self.assertLogs("verification", "ERROR"):
+            data, revoked = self._issue()
+        self.assertEqual(data, make_pdf(revoked.code))
+        self.assertEqual(self._unsealed_records(revoked), ["no_active_seal"])
+
+    @override_settings(ESD_PDF_SEAL_ENABLED=True)
+    def test_an_unloadable_seal_key_is_reported(self):
+        make_centre(self.w["org"])
+        with patch("apps.digital_signatures.services.keyvault.load_private_key", side_effect=KeyError):
+            with self.assertLogs("verification", "ERROR"):
+                data, seal = self._issue()
+        self.assertEqual(data, make_pdf(seal.code))
+        self.assertEqual(self._unsealed_records(seal), ["sealing_failed"])
+
+    @override_settings(ESD_PDF_SEAL_ENABLED=True)
+    def test_nothing_is_reported_when_all_is_well_or_there_is_no_centre(self):
+        with self.assertNoLogs("verification", "ERROR"):
+            _data, without_centre = self._issue()
+            make_centre(self.w["org"])
+            _data, sealed = self._issue()
+        self.assertNotEqual(without_centre.pk, sealed.pk)
+        self.assertEqual(self._unsealed_records(without_centre) + self._unsealed_records(sealed), [])
+
     @override_settings(ESD_PDF_SEAL_ENABLED=True)
     def test_course_certificate_is_not_sealed(self):
         """Sertifikatı ``courses`` hər yükləmədə özü qurur — möhürlənsəydi həş uyğun gəlməzdi."""
@@ -115,6 +164,7 @@ class IssueTest(TestCase):
         self.assertEqual(data, make_pdf(seal.code))
 
 
+@override_settings(ESD_PDF_SEAL_ENABLED=True)
 class PublicSealCheckTest(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -173,6 +223,74 @@ class PublicSealCheckTest(TestCase):
 
     def test_broken_pdf(self):
         self._check(b"%PDF-1.7 garbage", "mismatch", "unreadable", "yoxlamaq mümkün olmadı")
+
+    def test_no_parsing_when_the_flag_is_off_or_there_is_no_centre(self):
+        with patch("apps.digital_signatures.services.inspection.run") as parser:
+            with override_settings(ESD_PDF_SEAL_ENABLED=False):
+                self.assertIsNone(self._upload(self.pdf).context["seal_check"])
+            with patch("apps.verification.seal_check.has_certificate_centre", return_value=False):
+                response = self._upload(self.pdf)
+            self.assertIsNone(response.context["seal_check"])
+        self.assertEqual(response.context["compare_result"], "match")
+        parser.assert_not_called()
+
+    def test_hostile_file_is_cut_off(self):
+        started = time.monotonic()
+        self._check(endless_pdf(50_000_000), "mismatch", "unreadable", "yoxlamaq mümkün olmadı")
+        self.assertLess(time.monotonic() - started, 15)
+
+    def test_full_house_asks_to_come_back_later(self):
+        with patch("apps.digital_signatures.services.inspection.run", side_effect=SandboxBusy):
+            response = self._check(self.pdf, "match", "busy", "hazırda yoxlanılmadı")
+        self.assertContains(response, "Bir az sonra yenidən")
+        self.assertNotContains(response, "yoxlamaq mümkün olmadı")
+
+    def _person(self):
+        org = self.w["org"]
+        users = [
+            add_member(org, "qkudp_imza", level=60),
+            add_member(org, "qkudp_yoxla", permissions=["esign.issue"]),
+            add_member(org, "qkudp_tesdiq", permissions=["esign.approve"]),
+        ]
+        with bypass_rls():
+            certificate, key = issue_signature(users[0], org, users[1], users[2])
+        return users[0], certificate, key
+
+    def _sign(self, data, user, key):
+        org, reference = self.w["org"], "sinaq:1"
+        prepared = prepare_person_signature(
+            pdf_bytes=data, organization=org, user=user, reference=reference, proof=proof_for(user, reference)
+        )
+        return complete_person_signature(
+            transaction_id=prepared.transaction_id,
+            pdf_bytes=data,
+            organization=org,
+            user=user,
+            reference=reference,
+            signature=key.sign(prepared.to_sign),
+        ).pdf_bytes
+
+    def test_a_personal_signature_is_never_called_the_university_seal(self):
+        """Saxta transkriptə əməkdaşın öz etibarlı imzası — səhifə onu universitetin möhürü kimi göstərməməlidir."""
+        user, certificate, key = self._person()
+        forged = self._sign(make_pdf("SAXTA TRANSKRIPT"), user, key)
+        response = self._check(forged, "mismatch", "valid", "əməkdaşın şəxsi elektron imzası")
+        self.assertNotContains(response, "elektron möhürü həqiqidir")
+        self.assertNotContains(response, "Möhür vurulub:")
+        self.assertContains(response, "universitetin möhürü deyil")
+        self.assertEqual(response.context["seal_check"].tone, "warn")
+        self._check(edit_pdf(forged), "mismatch", "modified", "əməkdaşın imzasından sonra dəyişdirilib")
+        # Möhürlü faylın üstünə atılmış şəxsi imza da «möhür həqiqidir» demir: faylın hamısını möhür əhatə etmir.
+        on_top = self._check(self._sign(self.pdf, user, key), "mismatch", "valid", "əməkdaşın şəxsi elektron imzası")
+        self.assertNotContains(on_top, "elektron möhürü həqiqidir")
+        authority.revoke_certificate(organization=self.w["org"], serial=certificate.serial, reason=REASON)
+        self._check(forged, "mismatch", "revoked", "şəxsi elektron imza ləğv edilib")
+
+    def test_the_seal_on_top_of_a_personal_signature_is_the_university_seal(self):
+        user, _certificate, key = self._person()
+        sealed = seal_pdf(self._sign(make_pdf(), user, key), organization=self.w["org"], reason="r")
+        response = self._check(sealed, "mismatch", "valid", "elektron möhürü həqiqidir")
+        self.assertContains(response, "kodla verilmiş sənəd deyil")
 
     def test_other_inputs_are_not_inspected(self):
         with patch("apps.verification.seal_check.inspect_pdf") as inspector:

@@ -19,3 +19,18 @@ class SealingError(DigitalSignatureError):
 
 class NoActiveSealError(SealingError):
     """Təşkilatın işlək möhür sertifikatı yoxdur."""
+
+
+class PersonalSignatureError(DigitalSignatureError):
+    """Şəxsi imza əməliyyatı rədd edildi. ``str()`` — istifadəçiyə göstərilən mətn, ``code`` — sabit açar.
+
+    Açarın birinci hissəsi növdür: ``permission``, ``limit``, ``conflict``, ``field``, ``not_found``, ``setup``.
+    """
+
+    def __init__(self, code: str, message: str):
+        super().__init__(code, message)
+        self.code = code
+        self.message = message
+
+    def __str__(self) -> str:
+        return str(self.message)

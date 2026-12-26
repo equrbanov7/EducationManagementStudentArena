@@ -17,7 +17,7 @@ from apps.digital_signatures.public import Verdict, inspect_pdf, seal_pdf
 from apps.digital_signatures.services import authority
 from core.rls import bypass_rls
 
-from .world import BASE_URL, REASON, make_centre, make_organization, make_pdf
+from .world import BASE_URL, REASON, make_approved_request, make_centre, make_organization, make_pdf
 
 pytestmark = pytest.mark.postgres
 
@@ -25,6 +25,12 @@ TABLES = (
     "digital_signatures_certificateauthority",
     "digital_signatures_signingcertificate",
     "digital_signatures_revocationlist",
+)
+PERSONAL_TABLES = (
+    "digital_signatures_personalsignaturerequest",
+    "digital_signatures_keychallenge",
+    "digital_signatures_signingtransaction",
+    "digital_signatures_personsignature",
 )
 RLS_ROLE = "rls_app_role"
 
@@ -62,9 +68,9 @@ class RlsTest(_PostgresCase):
         with connection.cursor() as cursor:
             cursor.execute(
                 "SELECT relname FROM pg_class WHERE relname = ANY(%s) AND relrowsecurity AND relforcerowsecurity",
-                [list(TABLES)],
+                [list(TABLES + PERSONAL_TABLES)],
             )
-            self.assertEqual({row[0] for row in cursor.fetchall()}, set(TABLES))
+            self.assertEqual({row[0] for row in cursor.fetchall()}, set(TABLES + PERSONAL_TABLES))
 
     def test_the_services_work_under_the_restricted_role(self):
         """Production rolu RLS-i keçmir: qurulma və yeniləmə yalnız tenant konteksti ilə işləməlidir."""
@@ -135,6 +141,7 @@ class GuardTest(_PostgresCase):
 
     def test_account_deletion_keeps_the_evidence(self):
         owner = self.a.owner.__class__.objects.create_user("dsig_doomed", "dsig_doomed@example.org", "x")
+        make_approved_request(self.a, owner)
         with bypass_rls():
             person = SigningCertificate.objects.create(
                 organization=self.a,

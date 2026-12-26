@@ -15,6 +15,7 @@ from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID, ObjectIdentifier
 ROOT_DAYS = 3652
 ISSUING_DAYS = 1096
 SEAL_DAYS = 365
+PERSON_DAYS = 365
 #: Kiçik saat fərqinə görə yeni sertifikat dərhal «hələ qüvvədə deyil» sayılmasın.
 CLOCK_SKEW = dt.timedelta(minutes=5)
 
@@ -55,6 +56,10 @@ def fingerprint(public_key) -> str:
     digest = hashes.Hash(hashes.SHA256())
     digest.update(public_key.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo))
     return digest.finalize().hex()
+
+
+def public_key_of(certificate_pem: str):
+    return x509.load_pem_x509_certificate(certificate_pem.encode()).public_key()
 
 
 def to_pem(certificate: x509.Certificate) -> str:
@@ -163,6 +168,35 @@ def build_seal(*, organization_name: str, issuer, issuer_key, crl_url: str, now:
     return certificate, key
 
 
+def build_person(
+    *, organization_name: str, full_name: str, public_key, issuer, issuer_key, crl_url: str, now: dt.datetime
+) -> x509.Certificate:
+    """Şəxsin sertifikatı: ad + təşkilat. Vəzifə yazılmır (dəyişir). Gizli açar burada YOXDUR — brauzerdədir."""
+    subject = x509.Name(
+        [
+            x509.NameAttribute(NameOID.COUNTRY_NAME, "AZ"),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, _fit(organization_name) or "—"),
+            x509.NameAttribute(NameOID.COMMON_NAME, _fit(full_name)),
+        ]
+    )
+    return (
+        _builder(
+            subject=subject,
+            issuer=issuer.subject,
+            public_key=public_key,
+            issuer_public_key=issuer_key.public_key(),
+            now=now,
+            days=PERSON_DAYS,
+            not_after_limit=issuer.not_valid_after_utc,
+        )
+        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .add_extension(_key_usage(ca=False), critical=True)
+        .add_extension(x509.ExtendedKeyUsage(_DOCUMENT_SIGNING_USAGES), critical=False)
+        .add_extension(_crl_distribution(crl_url), critical=False)
+        .sign(issuer_key, hashes.SHA256())
+    )
+
+
 def build_crl(*, issuer, issuer_key, number: int, revoked, this_update: dt.datetime, next_update: dt.datetime) -> bytes:
     """``revoked`` — ``(seriya hex, ləğv anı)`` cütləri. Səbəb mətni daxili məlumatdır, siyahıya düşmür."""
     builder = (
@@ -184,9 +218,11 @@ def build_crl(*, issuer, issuer_key, number: int, revoked, this_update: dt.datet
 __all__ = [
     "build_crl",
     "build_issuing",
+    "build_person",
     "build_root",
     "build_seal",
     "fingerprint",
+    "public_key_of",
     "serial_hex",
     "to_pem",
 ]

@@ -6,6 +6,9 @@ from ._stage2 import _Stage2Mixin
 from ._stage3 import _Stage3Mixin
 from ._stage4 import _Stage4Mixin
 
+#: Elektron imza bölmələri: səhifə davranışını yazan kənar skript (Clarity) burada yüklənmir.
+_UNRECORDED_SECTIONS = frozenset({"my-esign", "esign-centre"})
+
 
 class _ProfileResponseBuilder(_Stage1Mixin, _Stage2Mixin, _Stage3Mixin, _Stage4Mixin):
     """Profil context/response yığımı (köhnə 1243-sətirlik god-func; ~130 lokal
@@ -33,6 +36,8 @@ class _ProfileResponseBuilder(_Stage1Mixin, _Stage2Mixin, _Stage3Mixin, _Stage4M
         if early is not None:
             return early
         context["grades_notice"] = self._grades_notice_due()
+        if context.get("active_section") in _UNRECORDED_SECTIONS:
+            context["microsoft_clarity_enabled"] = False
         return render(self.request, "accounts/profile.html", context)
 
     def _grades_notice_due(self) -> bool:

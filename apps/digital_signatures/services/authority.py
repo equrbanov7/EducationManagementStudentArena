@@ -25,6 +25,7 @@ from ..models import (
     CertificateAuthority,
     CertificateKind,
     CertificateStatus,
+    KeyWrap,
     SigningCertificate,
 )
 from . import keyvault, x509_build
@@ -284,8 +285,59 @@ def _clean_reason(reason: str) -> str:
     return text[:MAX_REVOKE_REASON]
 
 
-def revoke_certificate(*, organization, serial: str, reason: str, actor=None, now=None) -> SigningCertificate:
-    """Sertifikatı birdəfəlik ləğv edir (dərhal qüvvəyə minir) və yeni ləğv siyahısı buraxır."""
+def issue_person_certificate(*, organization, applicant, full_name, public_key, key_blob, key_params, actor, now):
+    """Təsdiqlənmiş müraciətin sertifikatı. Kilidlər və iki nəfər qaydası ``services.approval``-dadır (DB də yoxlayır)."""
+    issuing = _active_issuing(_locked_authorities(organization))
+    issuer_certificate = load_certificate(issuing)
+    if issuer_certificate.not_valid_after_utc <= now:
+        raise AuthorityError("Buraxan mərkəzin müddəti bitib — əvvəlcə onu kök açarla yeniləyin.")
+    certificate = x509_build.build_person(
+        organization_name=organization.name,
+        full_name=full_name,
+        public_key=public_key,
+        issuer=issuer_certificate,
+        issuer_key=keyvault.load_private_key(issuing),
+        crl_url=_crl_url(_validated_base(None), organization, issuer_certificate),
+        now=now,
+    )
+    row = SigningCertificate(
+        organization=organization,
+        kind=CertificateKind.PERSON,
+        owner=applicant,
+        issuer=issuing,
+        created_by=_user(actor),
+        key_blob=key_blob,
+        key_wrap=KeyWrap.PASSPHRASE,
+        key_params=key_params,
+        **_certificate_columns(certificate),
+    )
+    row.save(force_insert=True)
+    _audit(
+        AuditAction.CREATE,
+        row,
+        resource_type=AUDIT_CERTIFICATE,
+        actor=actor,
+        reason="Şəxsi imza sertifikatı buraxıldı.",
+    )
+    return row
+
+
+def revoke_certificate(
+    *,
+    organization,
+    serial: str,
+    reason: str,
+    actor=None,
+    now=None,
+    revocation_type: str = "",
+    cause: str = "",
+    compromised_from: dt.datetime | None = None,
+) -> SigningCertificate:
+    """Sertifikatı birdəfəlik ləğv edir (dərhal qüvvəyə minir) və yeni ləğv siyahısı buraxır.
+
+    ``revocation_type`` / ``cause`` / ``compromised_from`` yalnız şəxsi sertifikata aiddir. Növ verilməsə qayda
+    sərtdir: həmin sertifikatla atılmış heç bir imza etibarlı sayılmır.
+    """
     text = _clean_reason(reason)
     now = now or timezone.now()
     with organization_context(organization):
@@ -301,11 +353,29 @@ def revoke_certificate(*, organization, serial: str, reason: str, actor=None, no
             raise AuthorityError("Bu seriya nömrəli sertifikat tapılmadı.")
         if row.status == CertificateStatus.REVOKED:
             raise AuthorityError("Bu sertifikat artıq ləğv edilib.")
+        if (revocation_type or cause or compromised_from) and row.kind != CertificateKind.PERSON:
+            raise AuthorityError("Ləğvin növü yalnız şəxsi sertifikat üçün göstərilir.")
         row.status = CertificateStatus.REVOKED
         row.revoked_at, row.revoked_by, row.revoke_reason = now, _user(actor), text
+        row.revocation_type, row.revocation_cause, row.compromised_from = revocation_type, cause, compromised_from
         keyvault.destroy_key(row)
-        row.save(update_fields=["status", "revoked_at", "revoked_by", "revoke_reason", *keyvault.KEY_FIELDS])
-        _audit(AuditAction.UPDATE, row, resource_type=AUDIT_CERTIFICATE, actor=actor, reason=text)
+        row.save(
+            update_fields=[
+                "status",
+                "revoked_at",
+                "revoked_by",
+                "revoke_reason",
+                "revocation_type",
+                "revocation_cause",
+                "compromised_from",
+                *keyvault.KEY_FIELDS,
+            ]
+        )
+        extra = {}
+        if revocation_type:
+            since = compromised_from.isoformat() if compromised_from else None
+            extra = {"revocation_type": revocation_type, "cause": cause, "compromised_from": since}
+        _audit(AuditAction.UPDATE, row, resource_type=AUDIT_CERTIFICATE, actor=actor, reason=text, extra=extra)
         if row.issuer.has_key:
             issue_crl(row.issuer, now=now)
     return row
@@ -338,6 +408,7 @@ def rewrap_keys(*, organization, actor=None) -> int:
 __all__ = [
     "AuthoritySet",
     "bootstrap",
+    "issue_person_certificate",
     "load_certificate",
     "reissue_issuing",
     "renew_seal",

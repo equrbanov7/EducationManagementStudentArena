@@ -1,0 +1,18 @@
+{% load i18n %}
+<p class="esign-who" data-esign-who></p>
+<p class="ems-msg ems-msg--warning">{% trans "Ləğv geri qaytarılmır. İşçi yeni imza üçün təzədən müraciət edə bilər." context "esign.centre" %}</p>
+<fieldset class="esign-causes">
+    <legend>{% trans "Adi ləğv: indiyədək atılmış imzalar qüvvədə qalır" context "esign.centre" %}</legend>
+    {% for value, label in ec.ordinary_causes %}
+    <label class="esign-check"><input type="radio" name="esign_cause" value="{{ value }}"> <span>{{ label }}</span></label>
+    {% endfor %}
+</fieldset>
+<fieldset class="esign-causes">
+    <legend>{% trans "Təhlükəli hal: imzaların bir hissəsi və ya hamısı etibarsız olur" context "esign.centre" %}</legend>
+    <label class="esign-check"><input type="radio" name="esign_cause" value="misuse"> <span>{% trans "İmzanı başqası istifadə edə bilərdi" context "esign.centre" %}</span></label>
+    <div class="ems-field" data-esign-misuse hidden>
+        <label class="ems-field__label" for="esignCompromisedFrom">{% trans "Hansı tarixdən?" context "esign.centre" %}</label>
+        <input class="ems-input ems-input--date" type="date" id="esignCompromisedFrom" data-esign-field="compromised_from" max="{{ ec.today|date:'Y-m-d' }}">
+        <p class="ems-field__hint">{% trans "Bu tarixdən əvvəlki imzalar qüvvədə qalır. Tarix yazmasanız, bu şəxsin həmin imza ilə imzaladığı BÜTÜN sənədlər etibarsız sayılır." context "esign.centre" %}</p>
+    </div>
+</fieldset>

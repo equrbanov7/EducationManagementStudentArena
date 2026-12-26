@@ -51,6 +51,22 @@ class AccountsConfig(AppConfig):
 
         register_inactive_freeze_provider(inactive_freeze)
 
+        # 2026-12-27: şəxsi elektron imza — hesab parolu + Authenticator yoxlaması (digital_signatures → accounts
+        # importu modul dövrü yaradardı; qeydiyyat olmasa imza bağlıdır).
+        from apps.digital_signatures.public import IdentityChecks, register_identity_checks
+
+        from . import public_exports as exports
+
+        register_identity_checks(
+            IdentityChecks(
+                confirmed_device=exports.confirmed_device,
+                check_device_code=exports.check_device_code,
+                rate_limited=exports.reauth_rate_limited,
+                record_failure=exports.record_reauth_failure,
+                clear_failures=exports.clear_reauth_failures,
+            )
+        )
+
         # 2026-10-01: «Akademik fəaliyyət» qoşmaları — məxfi media prefiksinin
         # icazə siyasəti (core deny-by-default-dur) + qeyd silinəndə faylların
         # təmizlənməsi (istifadəçi kaskadı da daxil).

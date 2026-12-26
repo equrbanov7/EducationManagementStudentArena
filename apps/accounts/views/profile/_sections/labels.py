@@ -191,6 +191,8 @@ def build_section_titles() -> dict:
         "hr-contracts": pgettext_lazy("profile.sidebar", "Əmək müqavilələri"),
         "my-contracts": pgettext_lazy("profile.sidebar", "Müqavilələrim"),
         "esd-documents": pgettext_lazy("profile.sidebar", "Sənəd dövriyyəsi"),
+        "my-esign": pgettext_lazy("profile.sidebar", "Mənim elektron imzam"),
+        "esign-centre": pgettext_lazy("profile.sidebar", "Elektron imza mərkəzi"),
         "syllabus-list": pgettext_lazy("profile.sidebar", "Sillabuslar"),
         "syllabus-editor": pgettext_lazy("profile.sidebar", "Sillabus redaktoru"),
         "syllabus-review": pgettext_lazy("profile.sidebar", "Sillabus təsdiqi"),

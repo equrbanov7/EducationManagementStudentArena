@@ -97,6 +97,7 @@ TEACHER_ORDER = [
     "surveys-inbox",
     "announcements",
     "profile-info",
+    "my-esign",  # «Mənim elektron imzam» (2026-12-27)
     "edit-profile",
     "change-password",
     "account-password-reset",

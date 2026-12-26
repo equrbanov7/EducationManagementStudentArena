@@ -1,0 +1,9 @@
+{% load i18n %}
+<div class="ems-field">
+    <label class="ems-field__label" for="{{ prefix }}Account">{% trans "Hesab parolu (sistemə giriş üçün)" context "esign.cabinet" %}</label>
+    <input class="ems-input" type="password" id="{{ prefix }}Account" data-esign-field="account" autocomplete="current-password" maxlength="200">
+</div>
+<div class="ems-field">
+    <label class="ems-field__label" for="{{ prefix }}Code">{% trans "Authenticator tətbiqindəki 6 rəqəmli kod" context "esign.cabinet" %}</label>
+    <input class="ems-input esign-otp" type="text" id="{{ prefix }}Code" data-esign-field="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+</div>

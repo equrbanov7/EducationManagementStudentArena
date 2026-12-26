@@ -1,0 +1,8 @@
+{% comment %}«Elektron imza mərkəzi» (apps.digital_signatures) — `esign.*`; data qapısı `services/centre_panel.py`.{% endcomment %}
+{% if 'esign-centre' in allowed_sections %}
+<section class="profile-section-panel profile-section--esign-centre {% if active_section == 'esign-centre' %}is-active{% endif %}"
+         data-profile-section-panel="esign-centre"
+         data-source-url="{{ profile_base_url }}?section=esign-centre">
+    {% include "digital_signatures/cabinet/_centre_panel.html" %}
+</section>
+{% endif %}

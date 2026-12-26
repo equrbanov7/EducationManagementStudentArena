@@ -1,0 +1,8 @@
+{% comment %}«Mənim elektron imzam» (apps.digital_signatures) — bütün məntiq və şablonlar orada; burada yalnız qabıq.{% endcomment %}
+{% if 'my-esign' in allowed_sections %}
+<section class="profile-section-panel profile-section--my-esign {% if active_section == 'my-esign' %}is-active{% endif %}"
+         data-profile-section-panel="my-esign"
+         data-source-url="{{ profile_base_url }}?section=my-esign">
+    {% include "digital_signatures/cabinet/_my_panel.html" %}
+</section>
+{% endif %}

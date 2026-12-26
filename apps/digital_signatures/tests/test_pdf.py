@@ -264,7 +264,7 @@ class HostileInputTest(_SealedCase):
 
     @override_settings(ESD_PDF_INSPECT_MAX_MB=1)
     def test_oversized_file_is_not_parsed(self):
-        with patch("apps.digital_signatures.services.inspection.PdfFileReader") as reader:
+        with patch("apps.digital_signatures.services.inspection.run") as reader:
             result = self.inspect(self.original + b" " * (1024 * 1024))
         self.assertEqual(result.verdict, Verdict.UNREADABLE)
         reader.assert_not_called()

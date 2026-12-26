@@ -143464,3 +143464,831 @@ msgstr "Earlier versions"
 msgctxt "profile.sidebar"
 msgid "Sənəd dövriyyəsi"
 msgstr "Document flow"
+
+msgctxt "esign.cabinet"
+msgid "(istəyə bağlı)"
+msgstr "(optional)"
+
+msgctxt "esign.cabinet"
+msgid "1. İmza parolunu seçin"
+msgstr "1. Choose a signature password"
+
+msgctxt "esign.cabinet"
+msgid "2. Özünüzü təsdiqləyin"
+msgstr "2. Confirm that it is you"
+
+msgctxt "esign.cabinet"
+msgid "Authenticator tətbiqindəki 6 rəqəmli kod"
+msgstr "6-digit code from the Authenticator app"
+
+msgctxt "esign.cabinet"
+msgid "Authenticator tətbiqini qoş"
+msgstr "Connect the Authenticator app"
+
+msgctxt "esign.cabinet"
+msgid "Baxış rejimi: başqasının imzası ilə heç nə etmək olmaz."
+msgstr "View mode: you cannot do anything with another person's signature."
+
+msgctxt "esign.cabinet"
+msgid "Başqası istifadə edə bilər"
+msgstr "Someone else may be able to use it"
+
+msgctxt "esign.cabinet"
+msgid "Bitir"
+msgstr "Valid until"
+
+msgctxt "esign.cabinet"
+msgid "Bu brauzer elektron imzanı dəstəkləmir. Brauzeri yeniləyin və ya başqasını açın."
+msgstr "This browser does not support the electronic signature. Update it or use another one."
+
+msgctxt "esign.cabinet"
+msgid "Bu imza ləğv edilib, onunla artıq imzalamaq olmaz."
+msgstr "This signature has been revoked and can no longer be used for signing."
+
+msgctxt "esign.cabinet"
+msgid "Bu parol çox sadədir. Ardıcıl və təkrar simvollar, öz adınız və tanış sözlər olmasın; bir neçə əlaqəsiz söz yazın."
+msgstr "This password is too simple. Avoid sequences, repeated characters, your own name and common words; use a few unrelated words."
+
+msgctxt "esign.cabinet"
+msgid "Bu, hesab parolunuz deyil. Hər dəfə sənəd imzalayanda onu yazacaqsınız."
+msgstr "This is not your account password. You will type it every time you sign a document."
+
+msgctxt "esign.cabinet"
+msgid "Bütün sahələri doldurun."
+msgstr "Fill in all fields."
+
+msgctxt "esign.cabinet"
+msgid "Davam et"
+msgstr "Continue"
+
+msgctxt "esign.cabinet"
+msgid "Elektron imza üçün hesabınıza telefondakı Authenticator tətbiqi qoşulmalıdır. Qoşandan sonra bu səhifəyə qayıdın."
+msgstr "To use an electronic signature, the Authenticator app on your phone must be connected to your account. Come back to this page afterwards."
+
+msgctxt "esign.cabinet"
+msgid "Elektron imza üçün müraciət"
+msgstr "Request an electronic signature"
+
+msgctxt "esign.cabinet"
+msgid "Geri"
+msgstr "Back"
+
+msgctxt "esign.cabinet"
+msgid "Gözləyin…"
+msgstr "Please wait…"
+
+msgctxt "esign.cabinet"
+msgid "Hazırkı imza parolu"
+msgstr "Current signature password"
+
+msgctxt "esign.cabinet"
+msgid "Hesab parolu (sistemə giriş üçün)"
+msgstr "Account password (for signing in)"
+
+msgctxt "esign.cabinet"
+msgid "Hüquqi qüvvəsi olmayan nümunə sənəd imzalanacaq. İmzanın işlədiyini belə yoxlaya bilərsiniz."
+msgstr "A sample document without legal force will be signed. This lets you check that the signature works."
+
+msgctxt "esign.cabinet"
+msgid "Hələ heç nə imzalamamısınız."
+msgstr "You have not signed anything yet."
+
+msgctxt "esign.cabinet"
+msgid "Müqayisə kodu"
+msgstr "Comparison code"
+
+msgctxt "esign.cabinet"
+msgid "Müraciət geri götürülsün? Yeni imza üçün hər şeyi yenidən etməli olacaqsınız."
+msgstr "Withdraw the request? You will have to do everything again to get a new signature."
+
+msgctxt "esign.cabinet"
+msgid "Müraciət göndərildi"
+msgstr "Request sent"
+
+msgctxt "esign.cabinet"
+msgid "Müraciəti geri götür"
+msgstr "Withdraw the request"
+
+msgctxt "esign.cabinet"
+msgid "Müraciəti göndər"
+msgstr "Send the request"
+
+msgctxt "esign.cabinet"
+msgid "Müraciətim baxılır"
+msgstr "My request is being reviewed"
+
+msgctxt "esign.cabinet"
+msgid "Müraciətin mərhələləri"
+msgstr "Stages of the request"
+
+msgctxt "esign.cabinet"
+msgid "Müraciətinizə imtina edilib"
+msgstr "Your request was refused"
+
+msgctxt "esign.cabinet"
+msgid "Mərkəz bu tarixə baxıb qərar verir. Dəqiq bilmirsinizsə, boş saxlayın."
+msgstr "The centre takes this date into account in its decision. If you are not sure, leave it empty."
+
+msgctxt "esign.cabinet"
+msgid "Nümunə sənəd"
+msgstr "Sample document"
+
+msgctxt "esign.cabinet"
+msgid "Nümunə sənədi imzala"
+msgstr "Sign a sample document"
+
+msgctxt "esign.cabinet"
+msgid "Nə vaxtdan şübhələnirsiniz?"
+msgstr "Since when do you suspect this?"
+
+msgctxt "esign.cabinet"
+msgid "Parolu dəyiş"
+msgstr "Change the password"
+
+msgctxt "esign.cabinet"
+msgid "Parolumu unutdum"
+msgstr "I forgot my password"
+
+msgctxt "esign.cabinet"
+msgid "Qeyd"
+msgstr "Note"
+
+msgctxt "esign.cabinet"
+msgid "Sertifikat"
+msgstr "Certificate"
+
+msgctxt "esign.cabinet"
+msgid "Sertifikatın nömrəsi"
+msgstr "Certificate number"
+
+msgctxt "esign.cabinet"
+msgid "Son %(n)s imza göstərilir."
+msgstr "The last %(n)s signatures are shown."
+
+msgctxt "esign.cabinet"
+msgid "Səbəb:"
+msgstr "Reason:"
+
+msgctxt "esign.cabinet"
+msgid "Səbəbi seçin."
+msgstr "Choose a reason."
+
+msgctxt "esign.cabinet"
+msgid "Sənəd imzalandı və yoxlamadan keçdi: imza etibarlıdır."
+msgstr "The document was signed and passed the check: the signature is valid."
+
+msgctxt "esign.cabinet"
+msgid "Sənədləri öz adınızdan imzalamaq üçün. Bu, universitetin daxili elektron imzasıdır və universitetin öz qaydaları ilə qüvvədədir."
+msgstr "For signing documents in your own name. This is the university's internal electronic signature and is valid under the university's own rules."
+
+msgctxt "esign.cabinet"
+msgid "Universitetin elektron imza mərkəzi hələ qurulmayıb. Müraciət etmək mümkün deyil."
+msgstr "The university's electronic signature centre has not been set up yet. Requests are not possible."
+
+msgctxt "esign.cabinet"
+msgid "Vaxt"
+msgstr "Time"
+
+msgctxt "esign.cabinet"
+msgid "Verilib"
+msgstr "Issued"
+
+msgctxt "esign.cabinet"
+msgid "Vəzifə təsdiqlənir"
+msgstr "Position is being confirmed"
+
+msgctxt "esign.cabinet"
+msgid "Vəzifəni təsdiqləyən"
+msgstr "Position confirmed by"
+
+msgctxt "esign.cabinet"
+msgid "Yeni elektron imza üçün müraciət"
+msgstr "Request a new electronic signature"
+
+msgctxt "esign.cabinet"
+msgid "Yeni imza parolu"
+msgstr "New signature password"
+
+msgctxt "esign.cabinet"
+msgid "Yeni imza parolu, bir daha"
+msgstr "New signature password again"
+
+msgctxt "esign.cabinet"
+msgid "İki dəfə yazdığınız parol eyni deyil."
+msgstr "The two passwords are not the same."
+
+msgctxt "esign.cabinet"
+msgid "İmza parolu"
+msgstr "Signature password"
+
+msgctxt "esign.cabinet"
+msgid "İmza parolu dəyişdirildi."
+msgstr "The signature password has been changed."
+
+msgctxt "esign.cabinet"
+msgid "İmza parolu hesab parolunuzdan fərqli olmalıdır."
+msgstr "The signature password must differ from your account password."
+
+msgctxt "esign.cabinet"
+msgid "İmza parolu yalnız sizin brauzerinizdə işlədilir: sistem onu görmür və bərpa edə bilmir. Unutsanız, yeni imza üçün müraciət etməlisiniz."
+msgstr "The signature password is used only in your browser: the system does not see it and cannot restore it. If you forget it, you must request a new signature."
+
+msgctxt "esign.cabinet"
+msgid "İmza parolu yanlışdır."
+msgstr "The signature password is wrong."
+
+msgctxt "esign.cabinet"
+msgid "İmza parolu ən azı 12 simvol olmalıdır."
+msgstr "The signature password must have at least 12 characters."
+
+msgctxt "esign.cabinet"
+msgid "İmza parolunu dəyiş"
+msgstr "Change the signature password"
+
+msgctxt "esign.cabinet"
+msgid "İmzala"
+msgstr "Sign"
+
+msgctxt "esign.cabinet"
+msgid "İmzaladıqlarım"
+msgstr "What I have signed"
+
+msgctxt "esign.cabinet"
+msgid "İmzalanmış faylı yüklə"
+msgstr "Download the signed file"
+
+msgctxt "esign.cabinet"
+msgid "İmzalayan:"
+msgstr "Signed by:"
+
+msgctxt "esign.cabinet"
+msgid "İmzamın vəziyyəti"
+msgstr "Status of my signature"
+
+msgctxt "esign.cabinet"
+msgid "İmzanı dayandır"
+msgstr "Suspend the signature"
+
+msgctxt "esign.cabinet"
+msgid "İmzanı siz dayandırmısınız, onunla artıq imzalamaq olmaz. Əvvəlki imzalarınız barədə qərarı elektron imza mərkəzi verir."
+msgstr "You have suspended this signature and it can no longer be used for signing. The electronic signature centre decides about your earlier signatures."
+
+msgctxt "esign.cabinet"
+msgid "İmzanın müddəti bitib. Əvvəl imzaladığınız sənədlər qüvvədə qalır."
+msgstr "The signature has expired. Documents you signed earlier remain valid."
+
+msgctxt "esign.cabinet"
+msgid "İmzanız dərhal dayandırılacaq və geri qaytarılmayacaq. Yeni imza üçün təzədən müraciət etməlisiniz."
+msgstr "Your signature will be suspended immediately and cannot be restored. You must request a new signature."
+
+msgctxt "esign.cabinet"
+msgid "İmzanız və əvvəl imzaladığınız sənədlər olduğu kimi qalır."
+msgstr "Your signature and the documents you signed earlier stay as they are."
+
+msgctxt "esign.cabinet"
+msgid "İmzanızın müddəti %(days)s gündən sonra bitir. Aşağıda yenisi üçün müraciət edə bilərsiniz; köhnəsi yenisi veriləndək işləyir."
+msgstr "Your signature expires in %(days)s days. You can request a new one below; the old one works until the new one is issued."
+
+msgctxt "esign.cabinet"
+msgid "İndi dayandır"
+msgstr "Suspend now"
+
+msgctxt "esign.cabinet"
+msgid "Şəxsi elektron imza yalnız universitetin işçiləri üçündür."
+msgstr "The personal electronic signature is only for university staff."
+
+msgctxt "esign.cabinet"
+msgid "Şəxsiyyət vəsiqənizlə elektron imza mərkəzinə yaxınlaşın və bu kodu öz ekranınızda göstərin. Kodu iki əməkdaş ayrı-ayrılıqda yazır; o, müraciəti məhz sizin göndərdiyinizi göstərir."
+msgstr "Go to the electronic signature centre with your identity card and show this code on your own screen. Two members of staff type the code separately; it shows that the request was sent by you."
+
+msgctxt "esign.cabinet"
+msgid "Şəxsiyyət vəsiqəsi yoxlanılır"
+msgstr "Identity card is being checked"
+
+msgctxt "esign.cabinet"
+msgid "Şəxsiyyəti yoxlayan"
+msgstr "Identity checked by"
+
+msgctxt "esign.cabinet"
+msgid "Əməliyyat alınmadı. Səhifəni yeniləyib təkrar cəhd edin."
+msgstr "The operation failed. Refresh the page and try again."
+
+msgctxt "esign.cabinet"
+msgid "Ən azı 12 simvol, məsələn, bir neçə əlaqəsiz söz. Hesab parolunuzdan fərqli olmalıdır: bunu brauzer yoxlayır, çünki sistem imza parolunu görmür."
+msgstr "At least 12 characters, for example a few unrelated words. It must differ from your account password: the browser checks this, because the system does not see the signature password."
+
+msgctxt "esign.cabinet"
+msgid "Əvvəlcə Authenticator tətbiqini qoşun"
+msgstr "First connect the Authenticator app"
+
+msgctxt "esign.cause"
+msgid "Başqası istifadə edə bilərdi"
+msgstr "Someone else could have used it"
+
+msgctxt "esign.cause"
+msgid "Vəzifəsi dəyişib"
+msgstr "Position has changed"
+
+msgctxt "esign.cause"
+msgid "Yeni imza ilə əvəz olunub"
+msgstr "Replaced by a new signature"
+
+msgctxt "esign.cause"
+msgid "İmza parolu unudulub"
+msgstr "Signature password forgotten"
+
+msgctxt "esign.cause"
+msgid "İşdən ayrılıb"
+msgstr "Has left the university"
+
+msgctxt "esign.centre"
+msgid "30 günə bitənlər"
+msgstr "Expiring within 30 days"
+
+msgctxt "esign.centre"
+msgid "Ad üzrə axtarış"
+msgstr "Search by name"
+
+msgctxt "esign.centre"
+msgid "Adi ləğv: indiyədək atılmış imzalar qüvvədə qalır"
+msgstr "Ordinary revocation: signatures made so far remain valid"
+
+msgctxt "esign.centre"
+msgid "Axtar"
+msgstr "Search"
+
+msgctxt "esign.centre"
+msgid "Baxış rejimi: dəyişiklik bağlıdır."
+msgstr "View mode: changes are not allowed."
+
+msgctxt "esign.centre"
+msgid "Bu bölmə elektron imza mərkəzinin məsul şəxsləri üçündür."
+msgstr "This section is for the people responsible for the electronic signature centre."
+
+msgctxt "esign.centre"
+msgid "Bu siyahı boşdur"
+msgstr "This list is empty"
+
+msgctxt "esign.centre"
+msgid "Bu sizin öz müraciətinizdir, onu başqaları təsdiqləməlidir."
+msgstr "This is your own request; other people must approve it."
+
+msgctxt "esign.centre"
+msgid "Bu tarixdən sonrakı imzaları etibarsızdır:"
+msgstr "Signatures after this date are not valid:"
+
+msgctxt "esign.centre"
+msgid "Bu tarixdən əvvəlki imzalar qüvvədə qalır. Tarix yazmasanız, bu şəxsin həmin imza ilə imzaladığı BÜTÜN sənədlər etibarsız sayılır."
+msgstr "Signatures made before this date remain valid. If you leave the date empty, ALL documents this person signed with this signature are treated as not valid."
+
+msgctxt "esign.centre"
+msgid "Bütün imzaları etibarsızdır."
+msgstr "None of the signatures are valid."
+
+msgctxt "esign.centre"
+msgid "Dayandırılanlar"
+msgstr "Suspended"
+
+msgctxt "esign.centre"
+msgid "Elektron imza mərkəzi hələ qurulmayıb"
+msgstr "The electronic signature centre has not been set up yet"
+
+msgctxt "esign.centre"
+msgid "Elektron imzanı ləğv et"
+msgstr "Revoke the electronic signature"
+
+msgctxt "esign.centre"
+msgid "Gözləyənlər"
+msgstr "Waiting"
+
+msgctxt "esign.centre"
+msgid "Hadisə"
+msgstr "Event"
+
+msgctxt "esign.centre"
+msgid "Hansı tarixdən?"
+msgstr "From which date?"
+
+msgctxt "esign.centre"
+msgid "Jurnal"
+msgstr "Log"
+
+msgctxt "esign.centre"
+msgid "Kim edib"
+msgstr "Done by"
+
+msgctxt "esign.centre"
+msgid "Kodu işçinin öz ekranından oxuyub yazın. Telefonla və ya mesajla deyilən kodu qəbul etməyin."
+msgstr "Read the code from the employee's own screen and type it here. Do not accept a code given by phone or message."
+
+msgctxt "esign.centre"
+msgid "Ləğv edildi"
+msgstr "Revoked"
+
+msgctxt "esign.centre"
+msgid "Ləğv edilənlər və bitənlər"
+msgstr "Revoked and expired"
+
+msgctxt "esign.centre"
+msgid "Ləğv et"
+msgstr "Revoke"
+
+msgctxt "esign.centre"
+msgid "Ləğv geri qaytarılmır. İşçi yeni imza üçün təzədən müraciət edə bilər."
+msgstr "Revocation cannot be undone. The employee can request a new signature."
+
+msgctxt "esign.centre"
+msgid "Müddət"
+msgstr "Validity period"
+
+msgctxt "esign.centre"
+msgid "Müraciət"
+msgstr "Request"
+
+msgctxt "esign.centre"
+msgid "Müraciətə imtina"
+msgstr "Refuse the request"
+
+msgctxt "esign.centre"
+msgid "Mərhələ"
+msgstr "Stage"
+
+msgctxt "esign.centre"
+msgid "Mərkəzi sistem administratoru serverdə qurur. Bundan sonra işçilər imza üçün müraciət edə biləcək."
+msgstr "The system administrator sets up the centre on the server. After that, employees will be able to request a signature."
+
+msgctxt "esign.centre"
+msgid "Nə baş verdiyini qısa yazın"
+msgstr "Describe briefly what happened"
+
+msgctxt "esign.centre"
+msgid "Qüvvədə olanlar"
+msgstr "Active"
+
+msgctxt "esign.centre"
+msgid "Siyahılar"
+msgstr "Lists"
+
+msgctxt "esign.centre"
+msgid "Son %(n)s hadisə göstərilir."
+msgstr "The last %(n)s events are shown."
+
+msgctxt "esign.centre"
+msgid "Sonradan geri götürülüb"
+msgstr "Later withdrawn"
+
+msgctxt "esign.centre"
+msgid "Səbəbi müraciət edən görəcək."
+msgstr "The applicant will see the reason."
+
+msgctxt "esign.centre"
+msgid "Təhlükəli hal: imzaların bir hissəsi və ya hamısı etibarsız olur"
+msgstr "Dangerous case: some or all signatures become invalid"
+
+msgctxt "esign.centre"
+msgid "Təsdiqlə"
+msgstr "Confirm"
+
+msgctxt "esign.centre"
+msgid "Təsdiqləyənlər"
+msgstr "Approved by"
+
+msgctxt "esign.centre"
+msgid "Vəzifəni təsdiqlə və imzanı ver"
+msgstr "Confirm the position and issue the signature"
+
+msgctxt "esign.centre"
+msgid "Vəzifənin təsdiqini gözləyir"
+msgstr "Waiting for confirmation of the position"
+
+msgctxt "esign.centre"
+msgid "Vəziyyət"
+msgstr "Status"
+
+msgctxt "esign.centre"
+msgid "Yazdığınız mərkəzin jurnalında qalır."
+msgstr "What you write is kept in the centre's log."
+
+msgctxt "esign.centre"
+msgid "Yoxladığınızı təsdiqləyin."
+msgstr "Confirm that you have checked this."
+
+msgctxt "esign.centre"
+msgid "Özü bu tarixdən şübhələnir:"
+msgstr "The person suspects misuse since:"
+
+msgctxt "esign.centre"
+msgid "İmtina"
+msgstr "Refusal"
+
+msgctxt "esign.centre"
+msgid "İmtina et"
+msgstr "Refuse"
+
+msgctxt "esign.centre"
+msgid "İmza verildi"
+msgstr "Signature issued"
+
+msgctxt "esign.centre"
+msgid "İmzanı başqası istifadə edə bilərdi"
+msgstr "Someone else could have used the signature"
+
+msgctxt "esign.centre"
+msgid "İmzanı ləğv et"
+msgstr "Revoke the signature"
+
+msgctxt "esign.centre"
+msgid "İmzanı ver"
+msgstr "Issue the signature"
+
+msgctxt "esign.centre"
+msgid "İşçi"
+msgstr "Employee"
+
+msgctxt "esign.centre"
+msgid "İşçilərin şəxsi elektron imzası: müraciəti iki fərqli əməkdaş təsdiqləyir, sonra imza verilir."
+msgstr "Personal electronic signatures of staff: two different people approve the request, then the signature is issued."
+
+msgctxt "esign.centre"
+msgid "İşçinin bu vəzifədə olduğunu təsdiqləyirəm."
+msgstr "I confirm that the employee holds this position."
+
+msgctxt "esign.centre"
+msgid "İşçinin ekranındakı müqayisə kodu"
+msgstr "Comparison code on the employee's screen"
+
+msgctxt "esign.centre"
+msgid "Şəxs özü dayandırdı"
+msgstr "Suspended by the person"
+
+msgctxt "esign.centre"
+msgid "Şəxs özü dayandırıb:"
+msgstr "Suspended by the person:"
+
+msgctxt "esign.centre"
+msgid "Şəxsiyyət vəsiqəsinə üzbəüz baxdım, ad və soyad uyğundur."
+msgstr "I looked at the identity card in person; the name and surname match."
+
+msgctxt "esign.centre"
+msgid "Şəxsiyyət yoxlanıldı"
+msgstr "Identity checked"
+
+msgctxt "esign.centre"
+msgid "Şəxsiyyəti siz yoxlamısınız, vəzifəni başqa əməkdaş təsdiqləməlidir."
+msgstr "You checked the identity, so another member of staff must confirm the position."
+
+msgctxt "esign.centre"
+msgid "Şəxsiyyəti yoxladım"
+msgstr "I have checked the identity"
+
+msgctxt "esign.centre"
+msgid "Şəxsiyyəti yoxlayıb:"
+msgstr "Identity checked by:"
+
+msgctxt "esign.centre"
+msgid "Şəxsiyyətin yoxlanmasını gözləyir"
+msgstr "Waiting for the identity check"
+
+msgctxt "esign.centre"
+msgid "Əməllər"
+msgstr "Actions"
+
+msgctxt "esign.error"
+msgid "Authenticator kodu yanlışdır və ya köhnəlib."
+msgstr "The Authenticator code is wrong or has expired."
+
+msgctxt "esign.error"
+msgid "Açıq müraciət tapılmadı."
+msgstr "No open request was found."
+
+msgctxt "esign.error"
+msgid "Baxılmamış müraciətiniz artıq var."
+msgstr "You already have a request waiting for review."
+
+msgctxt "esign.error"
+msgid "Başqasının adından baxış rejimində dəyişiklik mümkün deyil."
+msgstr "You cannot make changes while viewing as someone else."
+
+msgctxt "esign.error"
+msgid "Başqasının adından imza atmaq olmaz."
+msgstr "You cannot sign on behalf of someone else."
+
+msgctxt "esign.error"
+msgid "Brauzerin göndərdiyi açar düzgün deyil."
+msgstr "The key sent by the browser is not correct."
+
+msgctxt "esign.error"
+msgid "Bu PDF faylını imzalamaq mümkün olmadı."
+msgstr "This PDF file could not be signed."
+
+msgctxt "esign.error"
+msgid "Bu imza əməliyyatı artıq istifadə olunub."
+msgstr "This signing operation has already been used."
+
+msgctxt "esign.error"
+msgid "Bu şəxsin əvvəlki imzasını başqası istifadə edə bilərdi. Əvvəlcə həmin sertifikatı ləğv edin."
+msgstr "Someone else could have used this person's previous signature. Revoke that certificate first."
+
+msgctxt "esign.error"
+msgid "Bu əməliyyat üçün icazəniz yoxdur."
+msgstr "You do not have permission for this action."
+
+msgctxt "esign.error"
+msgid "Fayl PDF deyil və ya həddindən böyükdür."
+msgstr "The file is not a PDF or is too large."
+
+msgctxt "esign.error"
+msgid "Fayl dəyişib. İmzanı yenidən başladın."
+msgstr "The file has changed. Start signing again."
+
+msgctxt "esign.error"
+msgid "Fayl oxunmur və ya içindəki əvvəlki imza etibarlı deyil — imzalamaq olmaz."
+msgstr "The file cannot be read, or an earlier signature in it is not valid, so it cannot be signed."
+
+msgctxt "esign.error"
+msgid "Giriş tələb olunur."
+msgstr "You need to sign in."
+
+msgctxt "esign.error"
+msgid "Hazırda çox sayda fayl yoxlanılır. Bir az sonra yenidən cəhd edin."
+msgstr "Many files are being checked right now. Try again shortly."
+
+msgctxt "esign.error"
+msgid "Hesab parolu yanlışdır."
+msgstr "The account password is wrong."
+
+msgctxt "esign.error"
+msgid "Hesab parolunu və Authenticator kodunu yenidən daxil edin."
+msgstr "Enter your account password and the Authenticator code again."
+
+msgctxt "esign.error"
+msgid "Kimlik yoxlaması hazırda mümkün deyil."
+msgstr "Identity confirmation is not available right now."
+
+msgctxt "esign.error"
+msgid "Kod uyğun gəlmir. Müraciət edənin ekranındakı kodu yenidən yazın."
+msgstr "The code does not match. Type the code on the applicant's screen again."
+
+msgctxt "esign.error"
+msgid "Müraciət edən artıq universitetin işçisi deyil."
+msgstr "The applicant is no longer a member of the university's staff."
+
+msgctxt "esign.error"
+msgid "Müraciət tapılmadı."
+msgstr "The request was not found."
+
+msgctxt "esign.error"
+msgid "Müraciətin vəziyyəti dəyişib. Səhifəni yeniləyin."
+msgstr "The status of the request has changed. Refresh the page."
+
+msgctxt "esign.error"
+msgid "Qüvvədə olan elektron imzanız artıq var."
+msgstr "You already have a valid electronic signature."
+
+msgctxt "esign.error"
+msgid "Qüvvədə olan elektron imzanız yoxdur."
+msgstr "You do not have a valid electronic signature."
+
+msgctxt "esign.error"
+msgid "Sertifikat tapılmadı."
+msgstr "The certificate was not found."
+
+msgctxt "esign.error"
+msgid "Sorğunun məzmunu oxunmur."
+msgstr "The content of the request cannot be read."
+
+msgctxt "esign.error"
+msgid "Səbəbi seçin."
+msgstr "Choose a reason."
+
+msgctxt "esign.error"
+msgid "Səbəbi ən azı 20 simvolla yazın."
+msgstr "Write the reason in at least 20 characters."
+
+msgctxt "esign.error"
+msgid "Tarix düzgün deyil."
+msgstr "The date is not correct."
+
+msgctxt "esign.error"
+msgid "Tarix gələcəkdə ola bilməz."
+msgstr "The date cannot be in the future."
+
+msgctxt "esign.error"
+msgid "Universitetin elektron imza mərkəzi hələ qurulmayıb."
+msgstr "The university's electronic signature centre has not been set up yet."
+
+msgctxt "esign.error"
+msgid "Vaxt bitdi. Hesab parolunu və kodu yenidən daxil edin."
+msgstr "Time has run out. Enter your account password and the code again."
+
+msgctxt "esign.error"
+msgid "Çox sayda imza cəhdi oldu. Bir az sonra yenidən yoxlayın."
+msgstr "There were too many signing attempts. Try again a little later."
+
+msgctxt "esign.error"
+msgid "Çox sayda uğursuz cəhd oldu. Bir az sonra yenidən yoxlayın."
+msgstr "There were too many failed attempts. Try again a little later."
+
+msgctxt "esign.error"
+msgid "Öz müraciətinizi özünüz təsdiqləyə bilməzsiniz."
+msgstr "You cannot approve your own request."
+
+msgctxt "esign.error"
+msgid "İmza bu şəxsin açarına uyğun gəlmir. Yenidən cəhd edin."
+msgstr "The signature does not match this person's key. Try again."
+
+msgctxt "esign.error"
+msgid "İmza üçün ayrılan vaxt bitdi. Yenidən başlayın."
+msgstr "The time allowed for signing has run out. Start again."
+
+msgctxt "esign.error"
+msgid "İmza əməliyyatı tapılmadı. Yenidən başlayın."
+msgstr "The signing operation was not found. Start again."
+
+msgctxt "esign.error"
+msgid "İmzanız dəyişib. İmzanı yenidən başladın."
+msgstr "Your signature has changed. Start signing again."
+
+msgctxt "esign.error"
+msgid "Şəxsi elektron imza yalnız işçilər üçündür."
+msgstr "The personal electronic signature is only for staff."
+
+msgctxt "esign.error"
+msgid "Şəxsi imza üçün əvvəlcə hesabınıza Authenticator tətbiqini qoşun."
+msgstr "To use a personal signature, first connect the Authenticator app to your account."
+
+msgctxt "esign.error"
+msgid "Şəxsiyyəti yoxlayan şəxs vəzifəni də təsdiqləyə bilməz."
+msgstr "The person who checked the identity cannot also confirm the position."
+
+msgctxt "esign.state"
+msgid "Dayandırılıb"
+msgstr "Suspended"
+
+msgctxt "esign.state"
+msgid "Ləğv edilib"
+msgstr "Revoked"
+
+msgctxt "esign.state"
+msgid "Müddəti bitib"
+msgstr "Expired"
+
+msgctxt "esign.state"
+msgid "Müddəti bitir"
+msgstr "Expiring soon"
+
+msgctxt "esign.state"
+msgid "Qüvvədədir"
+msgstr "Valid"
+
+msgctxt "organizations.permission.label"
+msgid "Elektron imza: müraciət edənin şəxsiyyətini yoxlamaq"
+msgstr "Electronic signature: check the applicant's identity"
+
+msgctxt "organizations.permission.label"
+msgid "Elektron imza: sertifikatı ləğv etmək"
+msgstr "Electronic signature: revoke a certificate"
+
+msgctxt "organizations.permission.label"
+msgid "Elektron imza: vəzifəni təsdiqləyib sertifikat vermək"
+msgstr "Electronic signature: confirm the position and issue a certificate"
+
+msgctxt "profile.sidebar"
+msgid "Elektron imza mərkəzi"
+msgstr "Electronic signature centre"
+
+msgctxt "profile.sidebar"
+msgid "Mənim elektron imzam"
+msgstr "My electronic signature"
+
+msgctxt "verification.audit"
+msgid "Sənəd elektron möhürsüz verildi: möhür işləmir və ya vaxtı bitib."
+msgstr "The document was issued without an electronic seal: the seal does not work or has expired."
+
+msgctxt "verification.public"
+msgid "Bu, universitetin möhürü deyil: sənədin həqiqiliyini yalnız yuxarıdakı müqayisə göstərir."
+msgstr "This is not the university's seal: only the comparison above shows whether the document is genuine."
+
+msgctxt "verification.public"
+msgid "Elektron möhür hazırda yoxlanılmadı"
+msgstr "The electronic seal could not be checked right now"
+
+msgctxt "verification.public"
+msgid "Eyni anda çox sayda fayl yoxlanılır. Bir az sonra yenidən cəhd edin."
+msgstr "Many files are being checked at the same time. Try again shortly."
+
+msgctxt "verification.public"
+msgid "Fayl əməkdaşın imzasından sonra dəyişdirilib"
+msgstr "The file was changed after the staff member signed it"
+
+msgctxt "verification.public"
+msgid "Fayl əməkdaşın şəxsi elektron imzası ilə imzalanıb"
+msgstr "The file is signed with a staff member's personal electronic signature"
+
+msgctxt "verification.public"
+msgid "Fayldakı şəxsi elektron imza ləğv edilib"
+msgstr "The personal electronic signature in the file has been revoked"
+
+msgctxt "verification.public"
+msgid "Şəxsi imzanın tarixi onun qüvvədə olduğu müddətə uyğun gəlmir"
+msgstr "The date of the personal signature is outside its validity period"

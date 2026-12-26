@@ -1,0 +1,19 @@
+{% load i18n %}
+<section class="ems-card" data-esign-request>
+    <div class="ems-card__head">
+        <h2 class="ems-card__title">{% trans "Müraciətim baxılır" context "esign.cabinet" %}</h2>
+    </div>
+    <div class="ems-card__body esign-stack">
+        {% trans "Müraciətin mərhələləri" context "esign.cabinet" as esign_steps_label %}
+        {% include "partials/ems_ui/_stepper.html" with steps=es.steps steps_label=esign_steps_label %}
+        <div class="esign-compare">
+            <span class="esign-compare__label">{% trans "Müqayisə kodu" context "esign.cabinet" %}</span>
+            <span class="esign-compare__code" data-esign-compare-code>{{ req.compare_code }}</span>
+        </div>
+        <p>{% trans "Şəxsiyyət vəsiqənizlə elektron imza mərkəzinə yaxınlaşın və bu kodu öz ekranınızda göstərin. Kodu iki əməkdaş ayrı-ayrılıqda yazır; o, müraciəti məhz sizin göndərdiyinizi göstərir." context "esign.cabinet" %}</p>
+        {% if not es.read_only %}
+        <div><button type="button" class="ems-btn" data-esign-withdraw data-url="{% url 'digital_signatures:enrol_withdraw' %}"
+                     data-confirm="{% trans 'Müraciət geri götürülsün? Yeni imza üçün hər şeyi yenidən etməli olacaqsınız.' context 'esign.cabinet' %}">{% trans "Müraciəti geri götür" context "esign.cabinet" %}</button></div>
+        {% endif %}
+    </div>
+</section>

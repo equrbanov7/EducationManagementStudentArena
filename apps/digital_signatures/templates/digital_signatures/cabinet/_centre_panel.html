@@ -1,0 +1,48 @@
+{% load i18n static esign_tags %}
+{% comment %}«Elektron imza mərkəzi» — `services/centre_panel.py`. Açarlar: `esign.issue`, `esign.approve`, `esign.revoke`.
+Müqayisə kodu siyahıda QƏSDƏN göstərilmir: onu müraciət edənin ekranından oxuyub yazmaq lazımdır.{% endcomment %}
+{% esign_centre_panel as ec %}
+<link rel="stylesheet" href="{% static 'digital_signatures/css/esign.css' %}?v=20261227-2">
+{% if not ec.has_access %}
+    {% trans "Bu bölmə elektron imza mərkəzinin məsul şəxsləri üçündür." context "esign.centre" as esign_denied %}
+    {% include "partials/ems_ui/_empty.html" with state_kind="error" state_icon="fa-lock" state_title=esign_denied %}
+{% elif not ec.ready %}
+    {% trans "Elektron imza mərkəzi hələ qurulmayıb" context "esign.centre" as esign_t %}
+    {% trans "Mərkəzi sistem administratoru serverdə qurur. Bundan sonra işçilər imza üçün müraciət edə biləcək." context "esign.centre" as esign_b %}
+    {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_icon="fa-stamp" state_title=esign_t state_body=esign_b %}
+{% else %}
+<div class="esign" data-esign-centre
+     data-msg-generic="{% trans 'Əməliyyat alınmadı. Səhifəni yeniləyib təkrar cəhd edin.' context 'esign.cabinet' %}"
+     data-msg-busy="{% trans 'Gözləyin…' context 'esign.cabinet' %}"
+     data-msg-confirm="{% trans 'Yoxladığınızı təsdiqləyin.' context 'esign.centre' %}"
+     data-msg-cause="{% trans 'Səbəbi seçin.' context 'esign.cabinet' %}">
+    {% trans "İşçilərin şəxsi elektron imzası: müraciəti iki fərqli əməkdaş təsdiqləyir, sonra imza verilir." context "esign.centre" as esign_sub %}
+    {% include "partials/ems_ui/_content_header.html" with header_subtitle=esign_sub %}
+    {% if ec.read_only %}<p class="ems-msg ems-msg--info">{% trans "Baxış rejimi: dəyişiklik bağlıdır." context "esign.centre" %}</p>{% endif %}
+    <nav class="ems-tabs ems-tabs--scroll" aria-label="{% trans 'Siyahılar' context 'esign.centre' %}">
+        {% for tab in ec.tabs %}
+        <a class="ems-tabs__btn" href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}>{{ tab.label }}{% if tab.count is not None %} <span class="ems-tabs__count">{{ tab.count }}</span>{% endif %}</a>
+        {% endfor %}
+    </nav>
+    <form class="esign-search" method="get" role="search">
+        <input type="hidden" name="section" value="esign-centre"><input type="hidden" name="esign_tab" value="{{ ec.tab }}">
+        <label class="visually-hidden" for="esignSearch">{% trans "Ad üzrə axtarış" context "esign.centre" %}</label>
+        <input class="ems-input" type="search" id="esignSearch" name="esign_q" value="{{ ec.query }}" placeholder="{% trans 'Ad üzrə axtarış' context 'esign.centre' %}">
+        <button type="submit" class="ems-btn">{% trans "Axtar" context "esign.centre" %}</button>
+    </form>
+    {% if not ec.rows %}
+        {% trans "Bu siyahı boşdur" context "esign.centre" as esign_t %}
+        {% include "partials/ems_ui/_empty.html" with state_kind="empty" state_title=esign_t %}
+    {% elif ec.tab == "waiting" %}
+        {% include "digital_signatures/cabinet/_centre_waiting.html" %}
+    {% elif ec.tab == "journal" %}
+        {% include "digital_signatures/cabinet/_centre_journal.html" %}
+    {% else %}
+        {% include "digital_signatures/cabinet/_centre_certificates.html" %}
+    {% endif %}
+    {% include "partials/_pagination.html" with page_obj=ec.page page_param="esign_page" base_url=request.path extra_query=ec.extra_query %}
+    {% if not ec.read_only %}{% include "digital_signatures/cabinet/_centre_dialogs.html" %}{% endif %}
+</div>
+<script src="{% static 'digital_signatures/js/esign_common.js' %}?v=20261227-2"></script>
+<script src="{% static 'digital_signatures/js/esign_centre.js' %}?v=20261227-2"></script>
+{% endif %}
