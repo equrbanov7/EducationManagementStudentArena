@@ -8,12 +8,12 @@ export const MATERIALS = {
     marble: {label: "Mərmər", rho: 2.7, color: "#e9e6df", note: "kristallaşmış əhəng daşı"}, limestone: {label: "Əhəng daşı", rho: 2.3, color: "#cdb78d", note: "məsaməli daş"},
     wood: {label: "Qoz ağacı", rho: 0.65, color: "#7a5236", note: "quru ağac"},
 };
-export const NEED = {strokes: 5, changed: 10, sym: 98, iou: 88, reach: 12, tip: 12, smooth: 90, keep: 85, mass: 5, name: 3, work: 8};
+export const NEED = {strokes: 5, changed: 10, sym: 98, iou: 88, reach: 12, tip: 12, smooth: 90, smoothVase: 80, keep: 85, mass: 5, name: 3, work: 8};
 export const TASKS = [
     {id: "guzgu-forma", text: `«Güzgü» açıq olanda ən azı ${NEED.strokes} cizgi ilə iki tərəfli forma qur: səthin ${NEED.changed} %-i dəyişsin, simmetriya ${NEED.sym} %-dən az olmasın`},
     {id: "amfora-siluet", text: `Hədəf kimi «Amfora gövdəsi» seç və siluetlə ən azı ${NEED.iou} % üst-üstə düş (dulus çarxı kömək edir)`},
     {id: "agirliq-dayaq", text: `Formanı bir tərəfə digərindən ən azı ${NEED.reach} sm çox uzat, amma aşma bucağı ${NEED.tip}°-dən az olmasın`},
-    {id: "hamar-seth", text: `Kələ-kötür özəyi hamarla: hamarlıq ən azı ${NEED.smooth} %, həcmin isə ən azı ${NEED.keep} %-i qalsın`},
+    {id: "hamar-seth", text: `Kələ-kötür özəyi hamarla: hamarlıq ən azı ${NEED.smooth} % (vazada ${NEED.smoothVase} %), həcmin isə ən azı ${NEED.keep} %-i qalsın`},
     {id: "kutle-proqnoz", text: `Gildən başqa material seç, həcm və sıxlıqdan kütləni hesabla və ±${NEED.mass} % dəqiqliklə yaz`},
     {id: "eser-lovhe", text: "Formanı dəyiş, əsərə ad ver və heykəl dayanıqlı olanda «Əsəri tamamla» düyməsini bas"},
 ];
@@ -107,7 +107,8 @@ export function judge(S, m, {iou = null, V0, smooth = smoothness(S), sym = symme
     if (S.mirrored >= NEED.strokes && share >= NEED.changed && sym >= NEED.sym) out.push("guzgu-forma");
     if (iou != null && iou >= NEED.iou) out.push("amfora-siluet");
     if (m.reach >= NEED.reach && m.tip >= NEED.tip) out.push("agirliq-dayaq");
-    if (smooth >= NEED.smooth && m.V >= V0 * NEED.keep / 100) out.push("hamar-seth");
+    // Vazanın ağız kənarı özü əyrilikdir: ideal hamar vaza da təxminən 84 % verir.
+    if (smooth >= (S.kind === "vase" ? NEED.smoothVase : NEED.smooth) && m.V >= V0 * NEED.keep / 100) out.push("hamar-seth");
     return out;
 }
 /** Kütlə proqnozu → {ok, ratio, why}. Düz cavab özü deyilmir, yalnız istiqamət. */

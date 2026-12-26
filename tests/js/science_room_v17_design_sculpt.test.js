@@ -83,7 +83,7 @@ test("balance task: a branch to one side with a wide base", () => {
     const B = clay("sphere"); for (let i = 0; i < 4; i++) { const h = G.raycast(B, ...from(Math.PI / 2, 1.2)), g = G.beginGrab(B, h.p, h.n, 1.1, false); G.moveGrab(B, g, 0.4, 0, 0); G.endGrab(B, g); } const n = M.measure(B); assert.ok(n.reach > 12 && n.tip < 12, `${n.reach} ${n.tip}`); assert.ok(!judge(B).includes("agirliq-dayaq"));
 });
 test("smoothing task: the smooth brush gets there without melting the form", () => {
-    for (const [k, l] of [["sphere", 5], ["bust", 6]]) { const S = clay(k, l); for (let n = 0; n < 4 && !judge(S).includes("hamar-seth"); n++) stroke(S, false, () => { for (let y = 0.05; y < 2.4; y += 0.27) for (let a = 0; a < 6.28; a += 0.4) at(S, "smooth", a, y, {R: 0.45}); }); assert.ok(judge(S).includes("hamar-seth"), `${k} ${M.smoothness(S)} ${M.measure(S).V / V0(S)}`); }
+    for (const [k, l] of [["sphere", 5], ["bust", 6], ["vase", 5]]) { const S = clay(k, l); for (let n = 0; n < 4 && !judge(S).includes("hamar-seth"); n++) stroke(S, false, () => { for (let y = 0.05; y < 2.4; y += 0.27) for (let a = 0; a < 6.28; a += 0.4) at(S, "smooth", a, y, {R: 0.45}); }); assert.ok(judge(S).includes("hamar-seth"), `${k} ${M.smoothness(S)} ${M.measure(S).V / V0(S)}`); }
 });
 test("mass task: litres × density, clay and wrong numbers are refused", () => {
     const m = M.measure(clay("bust")), want = m.litres * 8.8; near(M.mass(m, "bronze"), want, 1e-9); assert.ok(M.hollow(m, "bronze") < want / 2);
