@@ -416,6 +416,15 @@ def _notify(viewer, recipient, title: str, message: str, link: str = GALLERY_LIN
     )
 
 
+def notify_rim(viewer: Viewer, title: str, message: str, link: str = GALLERY_LINK) -> None:
+    """RİM rəhbəri: sərgi lövhəsi bütün universitetə görünür, ona görə xəbəri birbaşa alır."""
+    rows = Membership.objects.filter(
+        organization=viewer.organization, role__name="ikt_rehber", is_active=True, user__is_active=True
+    ).select_related("user")
+    for user in {row.user_id: row.user for row in rows[:5]}.values():
+        _notify(viewer, user, title, message, link)
+
+
 def notify_approvers(viewer: Viewer, unit, title: str, message: str, link: str = GALLERY_LINK) -> None:
     """Bölmənin kafedra müdiri, yoxdursa dekanı; bölmə bilinmirsə heç kim (növbə RİM-ə onsuz da görünür)."""
     if unit is None or viewer.approves_unit(unit):

@@ -32,4 +32,6 @@ const stops = [
 
 export const aiHall = {id: "ai", title: "Süni intellektin yolu", theme: "night", unit_name: "Hazır sərgi",
     description: "1956-cı ilin yay seminarından bu günün modellərinə qədər: süni intellekt necə doğuldu, nə vaxt məyus etdi, həyatımıza ilk dəfə necə girdi və hər yeni model nəyi dəyişdi. Lövhəyə yaxınlaşın və hekayəsini oxuyun."};
-export const aiWorks = stops.map(([key, title, years, role, description, wiki, hue, art]) => ({key, wiki, title, years, role, description, width_cm: 210, size: [1200, 900], draw: panel(title, years, hue, art)}));
+export const aiWorks = stops.map(([key, title, years, role, description, wiki, hue, art]) => ({
+    key, wiki, title, years, role, description, photo: `ai-${key}`, width_cm: 210, size: [1200, 900], draw: panel(title, years, hue, art, `ai-${key}`), remake: (t, y) => panel(t, y, hue, art, `ai-${key}`),   // şəkil yalnız səhifədən yüklənəndə görünür
+}));

@@ -4,7 +4,7 @@ import {endTexture, floorTexture, wallTexture} from "./themes.js";
 
 /** buildShell(THREE, {hall, theme, form, path, length, ribs, room, tex, basic, lambert, keep}) → {solids, floor} */
 export function buildShell(THREE, {hall, theme, form, path, length, ribs, room, tex, basic, keep}) {
-    const N = Math.ceil(length / 0.6), side2 = THREE.DoubleSide, id = form.id, dark = theme.dark, solids = [];
+    const cuts = path.samples(0.6), N = cuts.length - 1, side2 = THREE.DoubleSide, id = form.id, dark = theme.dark, solids = [];
     const mesh = (pos, uv, col, idx, material) => {
         const g = keep(new THREE.BufferGeometry());
         g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
@@ -14,12 +14,15 @@ export function buildShell(THREE, {hall, theme, form, path, length, ribs, room, 
         const m = new THREE.Mesh(g, material); room.add(m);
         return m;
     };
-    /** Zal boyu dartılmış zolaq; rows: [[yana, hündürlük, v, işıq]]. */
-    function strip(rows, material, uPerMetre) {
+    /** Zal boyu dartılmış zolaq; rows: [[yana, hündürlük, v, işıq]]. Naxış divarın öz uzunluğu ilə gedir; `level` — döşəmə: naxış döngədə dartılmır. */
+    function strip(rows, material, uPerMetre, level = false) {
         const pos = [], uv = [], col = [], idx = [], m = rows.length;
+        let run = 0, last = null;
         for (let i = 0; i <= N; i++) {
-            const s = (i / N) * length;
-            for (const [lat, y, v, light] of rows) { const p = path.point(s, lat); pos.push(p.x, y, p.z); uv.push(s * uPerMetre, v); col.push(light, light, light); }
+            const s = cuts[i], lead = path.wide(s, rows[0][0]);
+            if (last) run += Math.hypot(lead.x - last.x, lead.z - last.z);
+            last = lead;
+            for (const [lat, y, v, light] of rows) { const p = path.wide(s, lat); pos.push(p.x, path.high(s, y), p.z); if (level) uv.push(-p.z * uPerMetre, (p.x + rows.at(-1)[0]) * uPerMetre); else uv.push(run * uPerMetre, v); col.push(light, light, light); }
             if (i < N) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + m; idx.push(a, b, a + 1, b, b + 1, a + 1); }
         }
         return mesh(pos, uv, col, idx, material);
@@ -33,7 +36,7 @@ export function buildShell(THREE, {hall, theme, form, path, length, ribs, room, 
         strip([...walls].reverse().map(([lat, y]) => [side * lat, -y, y / 4, lightAt(y) * 0.86]), wallMat, 0.25);   // cilalı döşəmədə əks
     }
     const fw = line[0][0], floor = strip([[-fw, 0, 0, 0.7], [-fw + 0.7, 0, (0.7 * 0.25), 0.96], [0, 0, fw * 0.25, 1], [fw - 0.7, 0, (2 * fw - 0.7) * 0.25, 0.96], [fw, 0, fw * 0.5, 0.7]],
-        basic({map: tex(floorTexture(hall.theme), true), vertexColors: true, side: side2, transparent: true, opacity: theme.shine}), 0.25);
+        basic({map: tex(floorTexture(hall.theme), true), vertexColors: true, side: side2, transparent: true, opacity: theme.shine}), 0.25, true);
     floor.renderOrder = 2; solids.push(floor);
 
     // ── tavan ─────────────────────────────────────────────────────────────

@@ -87,7 +87,11 @@ def encode(upload) -> tuple[ContentFile, ContentFile, int, int]:
 
 
 def delete_on_commit(*fields) -> None:
-    files = [(field.storage, field.name) for field in fields if field and field.name]
+    delete_files_on_commit([(field.storage, field.name) for field in fields if field and field.name])
+
+
+def delete_files_on_commit(files: list) -> None:
+    """``[(storage, ad)]`` — əvəz olunan və ya silinən fayllar yalnız yazı təsdiqlənəndən sonra gedir."""
 
     def _remove():
         for storage, name in files:

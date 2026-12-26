@@ -213,3 +213,4 @@
     .gx-looks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .gx-tile :is(img, canvas) { transition: none; } }
+.gx-plaque-drop img { max-width: 100%; max-height: 13rem; }

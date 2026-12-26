@@ -24,7 +24,7 @@ from core.constants import AuditAction
 from core.upload_security import validate_uploaded_file
 
 from ..models.exhibition import VIDEO_MAX, ExhibitionWork
-from ..models.material import BODY_MAX, NAME_MAX, SOURCE_MAX, LabMaterial
+from ..models.material import BODY_MAX, NAME_MAX, ROLE_MAX, SOURCE_MAX, YEARS_MAX, LabMaterial
 from ..models.science_room import SCIENCE_EXPERIMENTS
 from . import images, service
 from .service import CTX, Refused, Viewer
@@ -118,6 +118,9 @@ def material_data(viewer: Viewer, row: LabMaterial) -> dict:
         "file_size": row.file_size,
         "ratio": round(row.image_height / max(1, row.image_width), 4),
         "is_main": row.is_main,
+        "years": row.years,
+        "role": row.role,
+        "after": row.after,
         "status": row.status,
         "own": own,
         "can_approve": approver,
@@ -125,6 +128,7 @@ def material_data(viewer: Viewer, row: LabMaterial) -> dict:
         "review_note": row.review_note if own or approver else "",
         "submitted_by": (row.submitted_by.get_full_name() or "") if (own or approver) and row.submitted_by else "",
         "unit_name": row.unit.name if (own or approver) and row.unit else "",
+        "version": int(row.updated_at.timestamp()),  # şəkil dəyişəndə brauzer köhnə nüsxəni göstərməsin
         "created": row.created_at.date().isoformat() if own or approver else "",
     }
 
@@ -146,7 +150,10 @@ def list_hall(viewer: Viewer, key: str) -> dict:
     if key not in HALLS:
         raise Refused(pgettext(CTX, "Materialın yerini seçin."))
     rows = _visible(viewer).filter(Q(place=f"hall:{key}") | Q(place__startswith=f"exhibit:{key}-"))
-    return _answer(viewer, rows[: MAX_PER_PLACE * 5])
+    data = _answer(viewer, rows[: MAX_PER_PLACE * 5])
+    # Formanın düyməsi: «Divara as», yoxsa «Təsdiqə göndər» — son qərar yenə yazı anında verilir.
+    home = service.home_unit(viewer.user, viewer.organization) if data["can_add"] else None
+    return {**data, "is_approver": data["can_add"] and viewer.is_approver and viewer.approves_unit(home)}
 
 
 def list_mine(viewer: Viewer) -> dict:
@@ -219,7 +226,9 @@ def _apply(row: LabMaterial, data) -> None:
         row.source = service._text(data["source"], SOURCE_MAX)
     if "is_main" in data:
         wanted = data["is_main"] in (True, "1", "true", "on")
-        row.is_main = wanted and row.kind == Kind.IMAGE and row.place.startswith("exhibit:")
+        row.is_main = wanted and row.kind in (Kind.IMAGE, Kind.TEXT) and row.place.startswith(("exhibit:", "hall:"))
+    if row.is_main:
+        _apply_plaque(row, data)
     if "url" in data and row.kind == Kind.VIDEO:
         row.url = service._text(data["url"], VIDEO_MAX)
         if video_embed_for(row.url) is None:
@@ -230,6 +239,19 @@ def _apply(row: LabMaterial, data) -> None:
         raise Refused(pgettext(CTX, "Materialın adını yazın."))
     if row.kind == Kind.TEXT and not row.body:
         raise Refused(pgettext(CTX, "Mətni yazın."))
+
+
+def _apply_plaque(row: LabMaterial, data) -> None:
+    """Lövhənin alt yazısı və zaldakı yeri."""
+    if "years" in data:
+        row.years = service._text(data["years"], YEARS_MAX)
+    if "role" in data:
+        row.role = service._text(data["role"], ROLE_MAX)
+    if "after" in data and row.place.startswith("hall:"):
+        after = str(data["after"] or "")
+        if after and not (_EXHIBIT.match(f"exhibit:{after}") and after.startswith(f"{row.place[5:]}-")):
+            raise Refused(pgettext(CTX, "Lövhənin yerini seçin."))
+        row.after = after
 
 
 def _attach(row: LabMaterial, upload) -> None:
@@ -282,28 +304,51 @@ def add_material(viewer: Viewer, data, upload=None) -> LabMaterial:
     # Növbə boş ikən gələn ilk material üçün bir bildiriş — göndərən üzrə saatda bir dəfə.
     if not approver and mine == 0 and cache.add(f"labs:material:notice:{viewer.user.pk}", 1, 3600):
         _ask(viewer, row)
+    if not approver:
+        _tell_rim(viewer, row)
     return row
 
 
-def _ask(viewer: Viewer, row: LabMaterial) -> None:
-    title = pgettext(CTX, "Laboratoriya materialı təsdiq gözləyir")
+def _notice(viewer: Viewer, row: LabMaterial) -> tuple[str, str]:
     author = viewer.user.get_full_name() or ""
-    service.notify_approvers(viewer, row.unit, title, " — ".join(filter(None, [author, row.title])), LINK)
+    title = pgettext(CTX, "Laboratoriya materialı təsdiq gözləyir")
+    return title, " — ".join(filter(None, [author, row.title]))
 
 
-def update_material(viewer: Viewer, pk, data: dict) -> LabMaterial:
+def _ask(viewer: Viewer, row: LabMaterial) -> None:
+    service.notify_approvers(viewer, row.unit, *_notice(viewer, row), LINK)
+
+
+def _tell_rim(viewer: Viewer, row: LabMaterial) -> None:
+    """Sərgi lövhəsi üçün RİM-ə bildiriş — göndərən üzrə saatda bir dəfə."""
+    if row.is_main and cache.add(f"labs:plaque:notice:{viewer.user.pk}", 1, 3600):
+        service.notify_rim(viewer, *_notice(viewer, row), LINK)
+
+
+def update_material(viewer: Viewer, pk, data: dict, upload=None) -> LabMaterial:
     row = get_material(viewer, pk)
     approver = _approves(viewer, row)
     if viewer.read_only or not (approver or (row.submitted_by_id == viewer.user.pk and _can_add(viewer))):
         raise _missing()
-    was = row.status
+    was, old = row.status, None
+    # Şəkilsiz lövhəyə sonradan şəkil qoyulur və ya şəkil dəyişir; fayl (PDF, Word) əvəz olunmur.
+    if upload is not None and row.kind == Kind.TEXT and row.is_main and row.place.startswith("hall:"):
+        row.kind = Kind.IMAGE
     _apply(row, data)
+    if upload is not None:
+        if row.kind != Kind.IMAGE:
+            raise Refused(pgettext(CTX, "Bu materialın şəkli yoxdur."))
+        old = [(field.storage, field.name) for field in (row.file, row.thumb) if field]
+        _attach(row, upload)
     if not approver:
         row.status, row.review_note = Status.PENDING, ""
-    row.save()
+    with transaction.atomic():
+        row.save()
+        images.delete_files_on_commit(old or [])
     service._audit(viewer, AuditAction.UPDATE, row, place=row.place, status=row.status)
     if row.status == Status.PENDING != was:
         _ask(viewer, row)
+        _tell_rim(viewer, row)
     return row
 
 

@@ -111,7 +111,7 @@ const KEYS = [["mehseti", "Məhsəti Gəncəvi"], ["nizami", "Nizami Gəncəvi"]
     ["axundzade", "Mirzə Fətəli Axundzadə"], ["zerdabi", "Həsən bəy Zərdabi"], ["tagiyev", "Zeynalabdin Tağıyev"], ["memmedquluzade", "Cəlil Məmmədquluzadə"], ["hacibeyli", "Üzeyir bəy Hacıbəyli"], ["resulzade", "Məhəmməd Əmin Rəsulzadə"], ["heydar", "Heydər Əliyev"], ["ilham", "İlham Əliyev"]];
 // Sahibin qaydası (2026-12-25): zalın girişində həmişə bu iki lövhə durur, qalanlar tarix sırası ilə gəlir.
 const LEAD = ["heydar", "ilham"], rank = w => (LEAD.indexOf(w.key) + 1) || LEAD.length + 1;
-const work = (key, wiki, [title, years, role, description, colors, art]) => ({key, wiki, title, years, role, description, photo: key, width_cm: 135, size: [W, H], draw: plaque(title, years, colors, art, key)});
+const work = (key, wiki, [title, years, role, description, colors, art]) => ({key, wiki, title, years, role, description, photo: key, width_cm: 135, size: [W, H], draw: plaque(title, years, colors, art, key), remake: (t, y) => plaque(t, y, colors, art, key)});
 // Zalın tarix sırası (doğum və ya fəaliyyət vaxtı ilə).
 const ORDER = ["tomris", "cavansir", "babek", "behmenyar", "xaqani", "mehseti", "nizami", "tusi", "nesimi", "uzunhesen", "xetai", "fuzuli", "shahabbas", "nadirshah", "vaqif", "bakixanov", "vazeh", "kazimbey", "axundzade", "elesger", "natavan", "tagiyev", "zerdabi",
     "mehmandarov", "sabir", "topcubashov", "huseynzade", "shixlinski", "memmedquluzade", "agaoglu", "nerimanov", "hemide", "xoyski", "cavid", "resulzade", "hacibeyli", "shovket", "bulbul", "memmedeliyev", "shehriyar", "vurgun", "landau", "aslanov", "qarayev", "zerife"];

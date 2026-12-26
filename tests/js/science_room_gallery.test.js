@@ -50,6 +50,30 @@ test("əsərlər üst-üstə düşmür, hamısı divardadır, tağ əsərin və 
     }
 });
 
+test("döngə və dairəvi salon: zal düz getmir, öz üstünə düşmür, salonun divarı həqiqi çevrədir", async () => {
+    const {arrange, createPath, formOf, stand} = await load("layout.js");
+    for (const form of [...FORM_IDS, "memorial"]) for (const n of [6, 13, 28, 41, 80]) {
+        const {spots, features, length, niches} = arrange(works(n), form), path = createPath(length, form, features), {half, wall, top} = formOf(form), where = `${form} ${n}`;
+        assert.ok(features.length >= (n > 20 ? 2 : 1), where);
+        features.slice(1).forEach((f, i) => assert.ok(f.from > features[i].to + 3, where));
+        const turns = features.filter(f => f.kind === "turn"); turns.slice(1).forEach((f, i) => assert.ok(f.angle * turns[i].angle < 0, where));
+        for (const f of turns) { assert.ok((f.to - f.from) / Math.abs(f.angle) > half + 2, "daxili divar bükülmür"); assert.ok(niches.some(x => x.turn && x.s > f.from && x.s < f.to && x.side === -Math.sign(f.angle))); assert.ok(!spots.some(p => p.s > f.from && p.s < f.to), "döngədə əsər yoxdur"); }
+        const cuts = path.samples(0.6); assert.ok(cuts[0] === 0 && cuts.at(-1) === length && cuts.every((s, i) => !i || s > cuts[i - 1]), where);
+        for (let a = 0; a < length; a += 1) for (let b = a + 24; b < length; b += 1) { const p = path.at(a), q = path.at(b); assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > half * (path.spread(a) + path.spread(b)) + 1, `${where}: ${a}/${b}`); }
+        for (const f of features.filter(f => f.kind === "round")) {
+            const c = path.at(f.c), here = spots.filter(p => p.round?.c === f.c); assert.ok(here.length >= 4 && here.length <= 6, where);
+            assert.ok(Math.abs(path.spread(f.from + 0.02) - 1) < 0.05 && path.spread(f.c) > 1.8 && path.high(f.c, wall) === wall && (top === wall || path.high(f.c, top) > top + 1));
+            for (const p of here) {
+                const w = path.onWall(p.s, p.side), at = stand(p, 52, 1.2, half), eye = path.point(at.s, at.lat);
+                assert.ok(Math.abs(Math.hypot(w.x - c.x, w.z - c.z) - f.r) < 1e-6, where);
+                assert.ok(Math.abs(w.x + Math.sin(w.ry) * f.r - c.x) < 1e-6 && Math.abs(w.z + Math.cos(w.ry) * f.r - c.z) < 1e-6, "lövhənin üzü mərkəzə baxır");
+                assert.ok(Math.abs(Math.hypot(w.x - eye.x, w.z - eye.z) - at.distance) < 1e-6 && Math.abs(eye.x + Math.sin(c.a + at.yaw) * at.distance - w.x) < 1e-6, "baxan lövhənin düz qarşısındadır");
+            }
+            for (const side of [-1, 1]) { const row = here.filter(p => p.side === side); row.slice(1).forEach((p, i) => assert.ok((p.round.t - row[i].round.t) * f.r - (p.w + row[i].w) / 2 > 1.2, where)); }
+        }
+    }
+});
+
 test("ölçü: nisbət dəyişmir, pozuq dəyər zalı sındırmır", async () => {
     const {wallSize} = await load("layout.js");
     for (const [w, r] of [[10, 1], [400, 5], [120, 0.66], ["x", null], [undefined, NaN]]) {
@@ -192,10 +216,39 @@ test("materiallar: lövhəyə yalnız təsdiqlənmiş əsas şəkil qoyulur, zal
     const {mainImages, wallImages} = await load("extras.js");
     const row = (id, place, more) => ({id, place, kind: "image", status: "approved", is_main: true, ratio: 1.4, title: id, body: "", source: "", ...more});
     const works = [{id: "heroes-elif", photo: "elif"}, {id: "heroes-riad", photo: "riad"}];
-    const rows = [row("a", "exhibit:heroes-elif", {status: "pending"}), row("b", "exhibit:heroes-elif"), row("c", "exhibit:heroes-riad", {is_main: false}), row("d", "hall:heroes"), row("e", "hall:heroes", {status: "pending"}), row("f", "hall:heroes", {kind: "file"})];
+    const rows = [row("a", "exhibit:heroes-elif", {status: "pending"}), row("b", "exhibit:heroes-elif"), row("c", "exhibit:heroes-riad", {is_main: false}), row("d", "hall:heroes", {is_main: false}), row("e", "hall:heroes", {status: "pending", is_main: false}), row("f", "hall:heroes", {kind: "file"})];
     assert.deepEqual(mainImages(works, rows).map(m => [m.key, m.row.id]), [["elif", "b"]]);
     const wall = wallImages({id: "heroes"}, rows, (id, thumb) => `/f/${id}${thumb ? "?t" : ""}`);
     assert.deepEqual(wall.map(w => [w.id, w.src, w.thumb]), [["m-d", "/f/d", "/f/d?t"]]);
+});
+
+test("lövhə səhifədən: düzəliş yalnız təsdiqdən sonra görünür, ən son olanı götürülür; ilkin lövhə dəyişmir", async () => {
+    const {withEdits, editOf} = await load("plaques.js"), {BUILTIN} = await load("demo.js");
+    const row = (id, more) => ({id, place: "exhibit:history-nizami", kind: "text", status: "approved", is_main: true, title: id, years: "1141", role: "Şair", body: "Mətn", source: "Kitab", version: 1, ...more});
+    const {works} = BUILTIN.history, at = works.findIndex(w => w.id === "history-nizami"), before = works[at].title;
+    const rows = [row("a"), row("b", {years: ""}), row("c", {status: "pending"}), row("d", {is_main: false}), row("e", {kind: "image"})];
+    const out = withEdits(works, rows);
+    assert.deepEqual([out[at].title, out[at].years, out[at].description, out[at].source, out[at].wiki], ["b", "", "Mətn", "Kitab", works[at].wiki]);
+    assert.equal(editOf(works[at], rows, "image").id, "e");
+    assert.equal(works[at].title, before); assert.equal(out.length, works.length);
+    assert.ok(out.every((w, i) => i === at || w === works[i]), "qalan lövhələr eynidir");
+    assert.ok(out[at].edited && out[at].draw !== works[at].draw, "köhnə kətan göstərilmir");
+    for (const id of ["history", "heroes", "it", "ai"]) for (const w of BUILTIN[id].works) { assert.ok(w.photo, w.id); assert.equal(typeof w.remake(w.title, w.years || ""), "function", w.id); }
+});
+
+test("lövhə səhifədən: yeni lövhə seçilən yerdə və zalın ölçüsündə asılır; girişdəki iki lövhə yerində qalır", async () => {
+    const {newPlaques, hang, spots} = await load("plaques.js"), {BUILTIN} = await load("demo.js"), {wallImages} = await load("extras.js");
+    const row = (id, after, more) => ({id, after, place: "hall:history", kind: "text", status: "approved", is_main: true, title: id, years: "", role: "", body: "Mətn", source: "", version: 1, ...more});
+    const {hall, works} = BUILTIN.history;
+    const rows = [row("son", ""), row("lider", "history-heydar"), row("x", "history-nizami", {kind: "image"}), row("y", "history-nizami"), row("itib", "history-yoxdur"), row("gözləyir", "", {status: "pending"}), row("başqa", "", {place: "hall:it"})];
+    const fresh = newPlaques(hall, rows), ids = hang(hall, works, fresh).map(w => w.id), n = ids.indexOf("history-nizami");
+    assert.deepEqual(ids.slice(0, 3), ["history-heydar", "history-ilham", "m-lider"]);
+    assert.deepEqual(ids.slice(n + 1, n + 3), ["m-x", "m-y"]); assert.deepEqual(ids.slice(-2), ["m-son", "m-itib"]);
+    assert.equal(ids.length, works.length + 5);
+    assert.ok(fresh.every(w => w.ratio === works[0].ratio && w.width_cm === 135 && typeof w.draw === "function"));
+    assert.deepEqual(wallImages(hall, rows, String), [], "lövhə iki dəfə asılmır");
+    assert.deepEqual(spots(hall, works).slice(0, 2).map(s => s.id), ["end", "history-ilham"]);
+    assert.deepEqual(newPlaques(BUILTIN.demo.hall, [row("z", "", {place: "hall:demo"})]), []);
 });
 
 test("materiallar: fayl növü və ad fayldan düzgün götürülür", async () => {
@@ -222,7 +275,7 @@ test("bəzək yerləri: əsərə, etiketə, tağa və giriş lövhəsinə dəymi
             for (const r of ribs) assert.ok(r < lo - 0.2 || r > hi + 0.2, `${where}: tağ`);
         }
     }
-    assert.ok(arrange(works(13), "vault").niches.length >= 4 && arrange(works(12), "hex").niches.length >= 4);
+    for (const form of ["vault", "hex"]) for (const n of [13, 20, 28, 42]) { const p = arrange(works(n), form); assert.ok(p.niches.length + p.features.filter(f => f.kind === "round").length >= (n > 13 ? 3 : 1), `${form} ${n}: bəzəksiz qalmır`); }
     const {half, wall, top} = formOf("memorial"), line = profile("memorial");
     assert.deepEqual([line[0], line.at(-1)], [[half, 0], [0, top]]);
     assert.ok(top > wall && createPath(60, "memorial").at(60).a === 0);
