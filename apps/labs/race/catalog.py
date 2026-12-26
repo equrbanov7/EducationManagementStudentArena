@@ -133,6 +133,7 @@ _TOTALS: dict[str, dict[str, int]] = {
     "politics": {"pol_budget": 6, "pol_game": 6, "pol_coalition": 6},
     "agro": {"agro_tree": 6, "agro_forest": 6, "agro_pond": 6},
     "literature": {"lit_meter": 6, "lit_translate": 6, "lit_syntax": 6},
+    "ai": {"ai_kmeans": 6, "ai_tree": 6, "ai_perceptron": 6},
 }
 #: Yalnız açıq təcrübələr: ``SCIENCE_EXPERIMENTS``-dən çıxarılan (gizlədilən) təcrübə yarışdan da özü çıxır.
 ROOMS = {

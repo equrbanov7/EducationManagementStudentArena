@@ -165,6 +165,9 @@ SCIENCE_EXPERIMENTS = (
     "lit_meter",
     "lit_translate",
     "lit_syntax",
+    "ai_kmeans",
+    "ai_tree",
+    "ai_perceptron",
 )
 
 #: Dəhlizdəki qapılar — kartların ``data-subject`` dəyərləri ilə eynidir (dərin keçid: ``?room=<fənn>``).
@@ -193,6 +196,7 @@ SCIENCE_ROOMS = (
     "politics",
     "agro",
     "literature",
+    "ai",
 )
 
 
