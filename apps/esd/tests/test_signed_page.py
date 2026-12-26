@@ -101,6 +101,13 @@ class SignedPageTest(Signers, ApiTestCase, CabinetTestCase):
         self.json(self.call(self.executor, "signed_download", self.document.pk, new.pk, method="get"), 404)
         self.json(self.call(self.executor, "signatures", self.document.pk, new.version_id, method="get"), 404)
 
+    def test_view_as_never_opens_a_confidential_copy(self):
+        self.document = self.real_document((1, "sign", self.signer), confidentiality="confidential")
+        copy = self.signed()
+        for name, pk in (("signed_download", copy.pk), ("signatures", copy.version_id)):
+            self.assertEqual(self.call(self.author, name, self.document.pk, pk, method="get").status_code, 200)
+            self.json(self.call(self.author, name, self.document.pk, pk, method="get", view_as=True), 404)
+
     def signed_again(self):
         self.sign(self.document, self.signer)
         return self.document.current_version.signed_copies.get()
@@ -111,7 +118,7 @@ class SignedPageTest(Signers, ApiTestCase, CabinetTestCase):
         data = self.json(self.call(self.author, *args, method="get"))["check"]
         self.assertEqual(data["verdict"]["value"], "valid")
         row = data["signatures"][0]
-        self.assertIn(self.signer.get_full_name(), row["signer"])
+        self.assertEqual(row["signer"], self.signer.get_full_name())
         self.assertEqual((row["kind"], row["verdict"]["label"], row["earlier"]), (PERSONAL, "Etibarlıdır", False))
         self.assertRegex(row["signed_label"], r"^\d\d\.\d\d\.\d{4} \d\d:\d\d$")
         with mock.patch.object(signature_check, "inspect_pdf", return_value=PdfInspection(Verdict.BUSY)):

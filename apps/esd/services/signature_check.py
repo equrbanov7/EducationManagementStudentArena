@@ -5,6 +5,9 @@ from __future__ import annotations
 from django.utils import timezone
 from django.utils.translation import pgettext, pgettext_lazy
 
+from cryptography import x509
+from cryptography.x509.oid import NameOID
+
 from apps.digital_signatures.public import Verdict, inspect_pdf
 from core.rate_limit import record_rate_limit_hit
 
@@ -29,6 +32,15 @@ _KINDS = {"org_seal": CopyKind.SEAL.label, "person": CopyKind.SIGNATURE.label}
 def _verdict(value) -> dict:
     tone, label = VERDICTS[value]
     return {"value": value.value, "tone": tone, "label": str(label)}
+
+
+def _name(subject: str) -> str:
+    """«CN=Nigar Həsənova,O=…» → «Nigar Həsənova»; başqa formatda olan ad olduğu kimi qalır."""
+    try:
+        names = x509.Name.from_rfc4514_string(subject).get_attributes_for_oid(NameOID.COMMON_NAME)
+    except ValueError:
+        return subject
+    return str(names[0].value) if names else subject
 
 
 def _moment(value) -> dict:
@@ -62,7 +74,7 @@ def check(version, *, organization, user) -> dict:
         "verdict": _verdict(report.verdict),
         "signatures": [
             {
-                "signer": row.signer,
+                "signer": _name(row.signer),
                 "kind": str(_KINDS.get(str(row.kind), "")),
                 **_moment(row.recorded_time or row.claimed_time),
                 "verdict": _verdict(row.verdict),

@@ -162,6 +162,7 @@ class GateTest(ApiTestCase):
         reads = {
             "document_list", "document_view", "kind_list", "people_search", "digest_view",
             "document_verify", "version_download", "attachment_download", "search_remember",
+            "signed_download", "version_signatures",
         }  # fmt: skip
         for name in set(views.__all__) - reads:
             request = RequestFactory().post("/")

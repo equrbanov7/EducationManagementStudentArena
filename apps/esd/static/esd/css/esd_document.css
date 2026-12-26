@@ -197,6 +197,19 @@
     background: var(--ems-success-bg, #f0fdf4);
 }
 
+[data-esd-identity]:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+#esdSignDialog .esd-sub a {
+    font-weight: 600;
+    color: var(--ems-primary, #2563eb);
+    text-decoration: underline;
+}
+
 .esd-progress {
     margin: 12px 0 0;
     font-size: var(--ems-fs-sm, 13px);
