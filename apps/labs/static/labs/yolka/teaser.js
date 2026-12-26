@@ -11,14 +11,24 @@
         var node = root.querySelector("#yolka-teaser-scene"), scene = null;
         try { scene = node ? JSON.parse(node.textContent) : null; } catch (err) { scene = null; }
         var canvas = root.querySelector("[data-teaser-ornaments]");
-        if (scene && canvas) {
+        var tree = root.querySelector("[data-teaser-tree]"), tip = root.querySelector("[data-tip]");
+        // Həcmli yolkanın bir kadrı (fırlanmır — ana səhifə yüngül qalsın); alınmasa düz rəsm qalır.
+        var view = scene && scene.geometry && tree && window.EMSYolka3D ? window.EMSYolka3D.create(tree, {geo: scene.geometry, still: true}) : null;
+        if (view) {
+            view.star(scene.star);
+            view.set(scene, scene.mine, scene.mine);
+            if (scene.mine) view.focus(scene.mine.x, scene.mine.y);
+        } else if (scene && canvas) {
             var paint = function () { if (canvas.isConnected) Y.paint(canvas, scene, scene.mine, scene.mine); };
             paint();
             if (window.ResizeObserver) new window.ResizeObserver(paint).observe(canvas);
         }
-        var tree = root.querySelector("[data-teaser-tree]"), tip = root.querySelector("[data-tip]");
         if (scene && tree && tip) {
             tree.addEventListener("pointermove", function (event) {
+                if (view) {
+                    var hit = view.itemAt(event, 7), named = hit && hit.item[4] ? hit.item : null;
+                    return Y.label(tree, tip, named, named && named[4], hit);
+                }
                 var box = tree.getBoundingClientRect(), k = Y.GRID / box.width;
                 var item = Y.find(scene, (event.clientX - box.left) * k, (event.clientY - box.top) * k, 40);
                 Y.label(tree, tip, item && item[4] ? item : null, item && item[4]);

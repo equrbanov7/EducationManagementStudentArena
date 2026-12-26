@@ -141725,3 +141725,27 @@ msgstr "Так это будет выглядеть на главной стра
 msgctxt "announcements.manage"
 msgid "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
 msgstr "Блок показывается вверху главной страницы только выбранной аудитории и в выбранное время. Заголовок, краткое описание, изображение и кнопка берутся из этой формы. Одновременно показывается не более 3 блоков."
+
+msgctxt "labs.yolka"
+msgid "Yolkanın görünüşü"
+msgstr "Вид ёлки"
+
+msgctxt "labs.yolka"
+msgid "Sola fırlat"
+msgstr "Повернуть влево"
+
+msgctxt "labs.yolka"
+msgid "Sağa fırlat"
+msgstr "Повернуть вправо"
+
+msgctxt "labs.yolka"
+msgid "Yaxınlaşdır"
+msgstr "Приблизить"
+
+msgctxt "labs.yolka"
+msgid "Uzaqlaşdır"
+msgstr "Отдалить"
+
+msgctxt "labs.yolka"
+msgid "Yolkanı barmaqla və ya siçanla fırladın, sonra istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+msgstr "Поверните ёлку пальцем или мышью, затем коснитесь любой ветки. С клавиатуры: выберите ёлку и меняйте место стрелками (с Shift шаг крупнее)."

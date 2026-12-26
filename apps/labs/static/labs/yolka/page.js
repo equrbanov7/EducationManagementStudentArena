@@ -22,6 +22,8 @@
         var feedback = q("[data-feedback]"), submit = q("[data-submit]"), removeBtn = q("[data-remove]");
         var wish = q("[data-wish]"), spotStatus = q("[data-spot-status]"), starBtn = q("[data-star-button]");
         var tip = q("[data-tip]"), readOnly = root.dataset.viewAs === "1";
+        // Fırlanan yolka; kətan yoxdursa null — onda düz rəsm qalır və hər şey əvvəlki kimi işləyir.
+        var D3 = window.EMSYolka3D, view = D3 ? D3.create(tree, {geo: geo, back: q("[data-night]")}) : null;
         // Qaralama: formada seçilən, hələ saxlanmamış oyuncaq. Yer seçilməyibsə x/y boşdur.
         var draft = {kind: null, color: null, x: null, y: null}, busy = false;
 
@@ -39,6 +41,15 @@
             var item = Y.find(state, x, y);
             Y.label(tree, tip, item, item && (item[4] ? fill(t.hungBy, {name: item[4]}) : t.hungByNobody));
         }
+        /* Göstəricinin altındakı oyuncağın adı (fırlanan yolkada oyuncağın ekrandakı yeri görünüşdən gəlir). */
+        function nameUnder(event, wide) {
+            if (!view) {
+                var flat = spotOf(event);
+                return showName(flat[0], flat[1]);
+            }
+            var hit = view.itemAt(event, wide), item = hit && hit.item;
+            Y.label(tree, tip, item, item && (item[4] ? fill(t.hungBy, {name: item[4]}) : t.hungByNobody), hit);
+        }
         function spotOf(event) {
             var box = tree.getBoundingClientRect();
             return [((event.clientX - box.left) / box.width) * GRID, ((event.clientY - box.top) / box.height) * GRID];
@@ -55,6 +66,7 @@
             if (mine) skip = {x: mine.x, y: mine.y, kind: geo.kinds.indexOf(mine.kind), color: geo.colors.indexOf(mine.color)};
             if (draft.x !== null && draft.kind !== null && draft.color !== null) own = draft;
             else if (skip) { own = skip; }
+            if (view) return view.set(state, own, skip);
             Y.paint(canvas, state, own, skip);
         }
 
@@ -64,6 +76,7 @@
                 var ctx = node.getContext && node.getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, node.width, node.height);
+                if (view) return ctx.drawImage(window.EMSYolkaSprites.toy(Number(node.dataset.kindIcon), color, 128), -6, -4, node.width + 12, node.height + 12);
                 Y.draw(ctx, Number(node.dataset.kindIcon), color, node.width / 2, node.height / 2 + 3, node.width * 0.3);
             });
         }
@@ -76,6 +89,7 @@
             removeBtn.hidden = !mine || readOnly;
             submit.disabled = readOnly;
             var starNode = root.querySelector("[data-yolka-star]"), starText = q("[data-star-status]");
+            if (view) view.star(state.star);
             if (state.star) {
                 if (starNode) starNode.classList.add("is-lit");
                 var who = state.star.name + (state.star.group ? " (" + state.star.group + ")" : "");
@@ -115,20 +129,31 @@
         }
 
         function randomSpot() {
+            if (view) {
+                // Baxılan tərəfdə, orta hissədə — seçilən yer dərhal görünsün.
+                var free = D3.spotOf(geo, view.angle() + (Math.random() - 0.5) * 1.8, 260 + Math.random() * 560);
+                return place(free.x, free.y, true);
+            }
             for (var i = 0; i < 400; i++) {
                 if (place(Math.random() * GRID, 120 + Math.random() * 780, true)) return;
             }
         }
 
         tree.addEventListener("click", function (event) {
+            if (view && view.dragged()) return;
+            nameUnder(event, 16);
+            if (readOnly) return;
+            if (view) {
+                var spot = view.pick(event);
+                return spot ? place(spot.x, spot.y) : fail(t.offTree);
+            }
             var at = spotOf(event);
-            showName(at[0], at[1]);
-            if (!readOnly) place(at[0], at[1]);
+            place(at[0], at[1]);
         });
         tree.addEventListener("pointermove", function (event) {
             if (event.pointerType === "touch") return;
-            var at = spotOf(event);
-            showName(at[0], at[1]);
+            if (event.buttons) tip.hidden = true;
+            else nameUnder(event);
         });
         tree.addEventListener("pointerleave", function (event) {
             if (event.pointerType !== "touch") tip.hidden = true;
@@ -139,6 +164,11 @@
             if (readOnly || !move) return;
             event.preventDefault();
             if (draft.x === null) return randomSpot();
+            if (view) {
+                var next = D3.step(geo, draft, move[0], move[1], event.shiftKey);
+                place(next.x, next.y, true);
+                return view.focus(next.x, next.y);
+            }
             var step = event.shiftKey ? 40 : 10;
             place(draft.x + move[0] * step, draft.y + move[1] * step, true);
             showName(draft.x, draft.y);
@@ -148,6 +178,14 @@
             randomSpot();
             /* Telefonda yolka formanın üstündədir — seçilən yer görünsün deyə ora qayıdırıq. */
             if (tree.getBoundingClientRect().bottom < 80 && tree.scrollIntoView) tree.scrollIntoView({block: "center"});
+        });
+        root.querySelectorAll("[data-turn], [data-zoom]").forEach(function (button) {
+            if (!view) { button.hidden = true; return; }
+            button.addEventListener("click", function () {
+                tip.hidden = true;
+                if (button.dataset.turn) view.turn(Number(button.dataset.turn));
+                else view.zoom(Number(button.dataset.zoom));
+            });
         });
         form.addEventListener("change", function () {
             syncDraft();
@@ -220,8 +258,9 @@
         syncDraft();
         icons();
         render();
+        if (view && state.mine) view.focus(state.mine.x, state.mine.y);
 
-        if (window.ResizeObserver) new window.ResizeObserver(paint).observe(tree);
+        if (!view && window.ResizeObserver) new window.ResizeObserver(paint).observe(tree);
         var small = window.matchMedia && window.matchMedia("(max-width: 900px)").matches;
         Y.snow(q("[data-snow-back]"), {count: small ? 70 : 150, alpha: 0.85, size: 3.2});
         Y.snow(q("[data-snow-front]"), {count: small ? 8 : 16, alpha: 0.4, size: 2});

@@ -141503,3 +141503,27 @@ msgstr "This is how it will look on the home page"
 msgctxt "announcements.manage"
 msgid "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
 msgstr "The block appears at the top of the home page, only to the audience and during the time you choose. The title, summary, image and button come from this form. At most 3 blocks are shown at once."
+
+msgctxt "labs.yolka"
+msgid "Yolkanın görünüşü"
+msgstr "Tree view"
+
+msgctxt "labs.yolka"
+msgid "Sola fırlat"
+msgstr "Rotate left"
+
+msgctxt "labs.yolka"
+msgid "Sağa fırlat"
+msgstr "Rotate right"
+
+msgctxt "labs.yolka"
+msgid "Yaxınlaşdır"
+msgstr "Zoom in"
+
+msgctxt "labs.yolka"
+msgid "Uzaqlaşdır"
+msgstr "Zoom out"
+
+msgctxt "labs.yolka"
+msgid "Yolkanı barmaqla və ya siçanla fırladın, sonra istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+msgstr "Rotate the tree with your finger or mouse, then tap any branch you like. With the keyboard: select the tree and move the spot with the arrow keys (hold Shift for bigger steps)."

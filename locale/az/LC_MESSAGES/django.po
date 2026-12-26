@@ -140616,3 +140616,27 @@ msgstr "Ana səhifədə belə görünəcək"
 msgctxt "announcements.manage"
 msgid "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
 msgstr "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
+
+msgctxt "labs.yolka"
+msgid "Yolkanın görünüşü"
+msgstr "Yolkanın görünüşü"
+
+msgctxt "labs.yolka"
+msgid "Sola fırlat"
+msgstr "Sola fırlat"
+
+msgctxt "labs.yolka"
+msgid "Sağa fırlat"
+msgstr "Sağa fırlat"
+
+msgctxt "labs.yolka"
+msgid "Yaxınlaşdır"
+msgstr "Yaxınlaşdır"
+
+msgctxt "labs.yolka"
+msgid "Uzaqlaşdır"
+msgstr "Uzaqlaşdır"
+
+msgctxt "labs.yolka"
+msgid "Yolkanı barmaqla və ya siçanla fırladın, sonra istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+msgstr "Yolkanı barmaqla və ya siçanla fırladın, sonra istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."

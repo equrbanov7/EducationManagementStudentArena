@@ -7,8 +7,8 @@
 {% block extraCss %}
 <link rel="stylesheet" href="{% static 'css/ems_ui/controls.css' %}?v=20260909-hover">
 <link rel="stylesheet" href="{% static 'labs/science_room/room_page.css' %}">
-<link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}?v=20261225-2">
-<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}?v=20261226-1">
+<link rel="stylesheet" href="{% static 'labs/yolka/yolka.css' %}?v=20261226-3d">
+<link rel="stylesheet" href="{% static 'labs/yolka/page.css' %}?v=20261226-3d">
 {% endblock %}
 
 {% block navbar %}
@@ -66,6 +66,7 @@
     }</script>
 
     <section class="yk-stage" aria-label="{% translate 'Yolka' context 'labs.yolka' %}">
+        <canvas class="yk-night" data-night aria-hidden="true"></canvas>
         <canvas class="yk-snow yk-snow--back" data-snow-back aria-hidden="true"></canvas>
         <div class="yk-tree" data-tree tabindex="0" role="application"
              aria-label="{% translate 'Yolka. Yer seçmək üçün budağa toxunun və ya ox düymələrindən istifadə edin.' context 'labs.yolka' %}" aria-describedby="yolka-spot-help">
@@ -74,6 +75,12 @@
             <span class="yk-tip" data-tip role="status" hidden></span>
         </div>
         <canvas class="yk-snow yk-snow--front" data-snow-front aria-hidden="true"></canvas>
+        <div class="yk-controls" role="group" aria-label="{% translate 'Yolkanın görünüşü' context 'labs.yolka' %}">
+            <button type="button" class="yk-control" data-turn="-0.8" aria-label="{% translate 'Sola fırlat' context 'labs.yolka' %}" title="{% translate 'Sola fırlat' context 'labs.yolka' %}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" class="yk-control" data-zoom="0.77" aria-label="{% translate 'Uzaqlaşdır' context 'labs.yolka' %}" title="{% translate 'Uzaqlaşdır' context 'labs.yolka' %}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button>
+            <button type="button" class="yk-control" data-zoom="1.3" aria-label="{% translate 'Yaxınlaşdır' context 'labs.yolka' %}" title="{% translate 'Yaxınlaşdır' context 'labs.yolka' %}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14"/></svg></button>
+            <button type="button" class="yk-control" data-turn="0.8" aria-label="{% translate 'Sağa fırlat' context 'labs.yolka' %}" title="{% translate 'Sağa fırlat' context 'labs.yolka' %}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
         <p class="yk-count" data-total role="status"></p>
     </section>
 
@@ -124,7 +131,7 @@
 
             <div class="yk-field">
                 <span class="yk-legend">{% translate "3. Yer" context "labs.yolka" %}</span>
-                <p class="yk-help" id="yolka-spot-help">{% translate "Yolkada istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)." context "labs.yolka" %}</p>
+                <p class="yk-help" id="yolka-spot-help">{% translate "Yolkanı barmaqla və ya siçanla fırladın, sonra istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)." context "labs.yolka" %}</p>
                 <button type="button" class="ems-btn ems-btn--sm" data-random>{% translate "Təsadüfi yer seç" context "labs.yolka" %}</button>
                 <span class="yk-spot" data-spot-status role="status"></span>
             </div>
@@ -172,8 +179,10 @@
 
 {% block extraJs %}
 {% if yolka_season %}
-<script src="{% static 'labs/yolka/draw.js' %}?v=20261225-2"></script>
-<script src="{% static 'labs/yolka/page.js' %}?v=20261225-2"></script>
+<script src="{% static 'labs/yolka/draw.js' %}?v=20261226-3d"></script>
+<script src="{% static 'labs/yolka/sprites.js' %}?v=20261226-3d"></script>
+<script src="{% static 'labs/yolka/view3d.js' %}?v=20261226-3d"></script>
+<script src="{% static 'labs/yolka/page.js' %}?v=20261226-3d"></script>
 {% endif %}
 {% endblock %}
 

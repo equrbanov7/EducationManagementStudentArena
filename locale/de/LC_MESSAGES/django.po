@@ -143396,3 +143396,27 @@ msgstr "So wird es auf der Startseite aussehen"
 msgctxt "announcements.manage"
 msgid "Blok ana səhifənin yuxarısında, yalnız seçdiyiniz auditoriyaya və seçdiyiniz vaxtda görünür. Başlıq, xülasə, şəkil və düymə bu formadan götürülür. Eyni anda ən çox 3 blok göstərilir."
 msgstr "Der Block erscheint oben auf der Startseite, nur für die gewählte Zielgruppe und im gewählten Zeitraum. Titel, Kurzfassung, Bild und Schaltfläche stammen aus diesem Formular. Es werden höchstens 3 Blöcke gleichzeitig angezeigt."
+
+msgctxt "labs.yolka"
+msgid "Yolkanın görünüşü"
+msgstr "Baumansicht"
+
+msgctxt "labs.yolka"
+msgid "Sola fırlat"
+msgstr "Nach links drehen"
+
+msgctxt "labs.yolka"
+msgid "Sağa fırlat"
+msgstr "Nach rechts drehen"
+
+msgctxt "labs.yolka"
+msgid "Yaxınlaşdır"
+msgstr "Vergrößern"
+
+msgctxt "labs.yolka"
+msgid "Uzaqlaşdır"
+msgstr "Verkleinern"
+
+msgctxt "labs.yolka"
+msgid "Yolkanı barmaqla və ya siçanla fırladın, sonra istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+msgstr "Drehen Sie den Baum mit dem Finger oder der Maus und tippen Sie dann auf einen beliebigen Zweig. Mit der Tastatur: Baum auswählen und die Stelle mit den Pfeiltasten ändern (mit Umschalt größere Schritte)."

@@ -243,13 +243,14 @@
         return best;
     }
 
-    /* Oyuncağın üstündə asanın adı; `box` — yolkanın qabı, `tip` — yazı. Ad mətn kimi yazılır. */
-    function label(box, tip, item, text) {
+    /* Oyuncağın üstündə asanın adı; `box` — yolkanın qabı, `tip` — yazı. Ad mətn kimi yazılır. `at` — fırlanan yolkada
+       oyuncağın ekrandakı yeri (faizlə); verilməyibsə yer torun özündən hesablanır. */
+    function label(box, tip, item, text, at) {
         tip.hidden = !item;
         if (!item) return;
         tip.textContent = text;
-        tip.style.left = Math.max(12, Math.min(88, item[0] / 10)) + "%";
-        tip.style.top = item[1] / 10 + "%";
+        tip.style.left = Math.max(12, Math.min(88, at ? at.left : item[0] / 10)) + "%";
+        tip.style.top = (at ? at.top : item[1] / 10) + "%";
     }
 
     /* Kətanı qabın ölçüsünə və ekranın sıxlığına uyğunlaşdırır; kontekst yoxdursa (köhnə brauzer / test) null. */

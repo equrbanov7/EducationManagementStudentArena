@@ -45,7 +45,13 @@ def _teaser(context) -> dict | None:
         "art": rules.tree_art(),
         "last_name": scene["items"][0][4] if scene["items"] else "",
         # Brauzerə gedən: yer, növ, rəng və asanın adı. Arzu YOXDUR.
-        "scene": {"items": scene["items"], "total": scene["total"], "mine": own},
+        "scene": {
+            "items": scene["items"],
+            "total": scene["total"],
+            "mine": own,
+            "star": scene["star"] is not None,
+            "geometry": rules.geometry(),
+        },
     }
 
 
