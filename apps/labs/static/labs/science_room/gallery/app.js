@@ -5,6 +5,7 @@ import {BUILTIN, demoCanvas} from "./demo.js";
 import {confirmSheet, hallForm, musicSheet, workForm} from "./forms.js";
 import {createCompare} from "./compare.js";
 import {createExtras} from "./extras.js";
+import {createFind} from "./find.js";
 import {createGuide} from "./guide.js";
 import {createHall} from "./hall3d.js";
 import {createHunt} from "./hunt.js";
@@ -79,7 +80,7 @@ export function mountGallery(ctx) {
         picture: thumb, imageUrl: (work, small) => imageUrl(work, small), duck: on => music.duck(on), changed: () => ctx.changed(),
         api: (url, {method, data} = {}) => ctx.api(url, method ? {method, data} : undefined),
     };
-    const features = [createCompare(host), createTimeline(host)];
+    const find = createFind(host), features = [find, createCompare(host), createTimeline(host)];
     features.forEach(f => { if (f.button instanceof Node) explore.add(f.button); });
     /** Əsərin kartındakı əlavə düymələr (modul bu əsərə aid deyilsə boş qaytarır). */
     const cardTools = work => features.flatMap(f => (typeof f.button === "function" ? f.button(work) || [] : f.cardButton?.(work) || []));
@@ -379,7 +380,7 @@ export function mountGallery(ctx) {
     })();
 
     return {
-        save: () => ({hunt: hunt.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
+        save: () => ({hunt: hunt.save(), find: find.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
         reset() { view = "walk"; mode.set("walk"); openLobby(); },
         onPause: paused => { if (paused) { stopTour(); guide.stop(); } music.setPaused(paused || lobby.open); },
         toggleSound: () => music.button.click(),       // sərgidə səsin tək düyməsi «Musiqi»dir

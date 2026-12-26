@@ -1,0 +1,61 @@
+/* «Detalı tap» oyunu (find.js): tam ekran pəncərə. Rənglər gallery.css-dəki --gx-* dəyişənləridir. */
+.gx-find { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: var(--gx-paper); color: var(--gx-ink); overflow: hidden; }
+.gx-find[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.gx-find-head { display: grid; gap: .1rem; padding: .7rem clamp(.9rem, 3vw, 2rem) .75rem; border-bottom: 1px solid var(--gx-line); }
+.gx-find-top { display: flex; align-items: center; gap: 1rem; color: var(--gx-muted); font-size: .92rem; }
+.gx-find-top .gx-x { margin-left: auto; color: var(--gx-ink); }
+.gx-find-head h3 { max-width: 60ch; font: 700 1.4rem/1.3 Georgia, "Times New Roman", serif; text-wrap: balance; outline: none; }
+.gx-find-art { color: var(--gx-muted); font-size: .88rem; }
+
+.gx-find-stage { position: relative; min-height: 0; background: #16130f; }
+.gx-find-view { position: absolute; inset: 0; overflow: hidden; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.gx-find-view.is-dragging { cursor: grabbing; }
+.gx-app .gx-find-view:focus-visible { outline: 3px solid #7db7f5; outline-offset: -3px; }
+.gx-find-pic { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform: translate(var(--x), var(--y)); }
+.gx-find-pic.is-gliding { transition: width .5s ease, height .5s ease, transform .5s ease; }
+.gx-find-pic > img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.gx-find-marks { position: absolute; inset: 0; pointer-events: none; }
+/* Hər işarənin forması və yazısı ayrıdır: ipucu qırıq xətt, səhv ×, tapılan bütöv dairə və «Tapıldı». */
+.gx-find-mark { position: absolute; left: var(--cx); top: var(--cy); width: var(--rw, 2rem); height: var(--rh, 2rem); transform: translate(-50%, -50%); border-radius: 50%; }
+.gx-find-mark b { position: absolute; left: 50%; font-size: .9rem; white-space: nowrap; }
+.gx-find-mark.is-area { border: 3px dashed #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, .65), 0 0 0 200vmax rgba(10, 8, 5, .45); }
+.gx-find-mark.is-miss { display: grid; place-items: center; background: rgba(22, 19, 15, .85); border: 2px solid #fff; color: #fff; }
+.gx-find-mark.is-miss b { position: static; font-size: 1.2rem; line-height: 1; }
+.gx-find-mark.is-found { border: 4px solid #ffd35c; box-shadow: 0 0 0 2px rgba(0, 0, 0, .7), 0 0 0 200vmax rgba(10, 8, 5, .5); }
+.gx-find-mark.is-found b { bottom: calc(100% + .6rem); padding: .2rem .7rem; transform: translateX(-50%); border-radius: 99px; background: #ffd35c; color: #23201b; }
+.gx-find-aim { position: absolute; left: var(--cx); top: var(--cy); width: 2.6rem; height: 2.6rem; transform: translate(-50%, -50%); border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #000; pointer-events: none; }
+.gx-find-aim::before { content: ""; position: absolute; left: 50%; top: 50%; width: .4rem; height: .4rem; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #000; }
+.gx-find-tools { position: absolute; right: .8rem; bottom: .8rem; display: flex; align-items: center; gap: .5rem; padding: .3rem; border-radius: 99px; background: var(--gx-paper); }
+.gx-find-zoom { min-width: 3.2rem; text-align: center; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.gx-app .gx-find-tools button:disabled { opacity: .4; cursor: default; }
+
+.gx-find-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .3rem 1.5rem; max-height: 45dvh; padding: .8rem clamp(.9rem, 3vw, 2rem); border-top: 1px solid var(--gx-line); overflow: auto; }
+.gx-find-text { display: grid; gap: .25rem; max-width: 72ch; }
+.gx-find-say { font-weight: 650; }
+.gx-find-extra { display: grid; gap: .25rem; }
+.gx-find-extra:empty { display: none; }
+.gx-find-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.gx-find-stars { color: #8a5a00; font-size: 1.15rem; letter-spacing: .08em; white-space: nowrap; }
+.gx-find-keys { grid-column: 1 / -1; color: var(--gx-muted); font-size: .82rem; }
+@media (pointer: coarse) { .gx-find-keys { display: none; } }
+
+.gx-find.is-over { grid-template-rows: auto minmax(0, 1fr); }
+.gx-find.is-over :is(.gx-find-stage, .gx-find-keys, .gx-find-art) { display: none; }
+.gx-find.is-over .gx-find-head h3 { font-size: 1.9rem; }
+.gx-find.is-over .gx-find-foot { grid-template-columns: minmax(0, 46rem); align-content: start; gap: 1.2rem; max-height: none; border-top: 0; }
+.gx-find.is-over .gx-find-text { max-width: none; gap: 1rem; }
+.gx-find.is-over .gx-find-acts { justify-content: flex-start; }
+.gx-find-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.gx-find-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .3rem 1rem; padding: .6rem 0; border-top: 1px solid var(--gx-line); }
+.gx-find-list li > span:nth-child(2) { display: grid; }
+
+@media (max-width: 760px) {
+    .gx-find-head { padding-block: .4rem .55rem; }
+    .gx-find-head h3 { font-size: 1.12rem; }
+    .gx-find-foot { grid-template-columns: minmax(0, 1fr); padding-block: .6rem; }
+    .gx-find-acts { justify-content: stretch; }
+    .gx-app .gx-find-acts button.gx-btn { flex: 1; min-height: 2.75rem; }
+    .gx-find-list li { grid-template-columns: minmax(0, 1fr) auto; }
+    .gx-find-list li > .gx-find-stars { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .gx-find-pic.is-gliding { transition: none; } }
