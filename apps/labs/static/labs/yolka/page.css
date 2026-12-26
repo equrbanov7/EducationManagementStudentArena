@@ -1,5 +1,7 @@
 /* «Yeni il yolkası» — böyük otaq (labs/yolka/page.html). Qar iki qatdadır: sıx qat yolkanın ARXASINDA, seyrək və
    şəffaf qat qabaqda — yolka hər tərəfdən görünür. */
+/* Ümumi şablonun altda saxladığı boş yer burada lazım deyil (otaq bütün pəncərəni tutur). */
+body:has(.yk-page) #main-content { padding-bottom: 0; }
 .yk-page { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr); min-height: calc(100vh - 52px); background: #0b1b33; color: #eaf2fb; }
 .yk-stage { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 16px;
     background: radial-gradient(120% 80% at 50% 0%, #1d3f73 0%, #10264a 46%, #08152b 100%); }

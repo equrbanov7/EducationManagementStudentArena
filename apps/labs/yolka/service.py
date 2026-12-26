@@ -1,7 +1,7 @@
 """Yolkanın əməlləri: səhnə (arzusuz), öz oyuncağım, asmaq / götürmək, ulduz və RİM rəhbəri üçün arzular.
 
-MƏXFİLİK. Səhnə sorğusu ``wish`` sütununu ümumiyyətlə YÜKLƏMİR (``values_list``) və kimin asdığını da vermir —
-brauzerə yalnız yer, növ və rəng gedir. Arzu iki yerdə oxunur: :func:`mine` (müəllif) və :func:`wishes`
+MƏXFİLİK. Səhnə sorğusu ``wish`` sütununu ümumiyyətlə YÜKLƏMİR (``values_list``): brauzerə yalnız yer, növ, rəng və
+asanın adı gedir (adı hamı görür). Arzu iki yerdə oxunur: :func:`mine` (müəllif) və :func:`wishes`
 (RİM rəhbəri; icazəni çağıran view ``access.can_read_wishes`` ilə yoxlayır). Audit jurnalına arzu yazılmır.
 """
 
