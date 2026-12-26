@@ -1,0 +1,31 @@
+// «Təbiət tarixi» zalının şəkilləri: [mənbə mətni, lisenziya, Wikimedia Commons faylı, [en, hündürlük]] — photos_museum.js ilə eyni format.
+// Fayl: museum/<açar>.webp. Lisenziya hər faylın Commons səhifəsində yoxlanıb. Qapının şəkli (museum/n_door.webp) n_sue-nun kəsimidir.
+const PD = "ictimai mülkiyyət", SA = "CC BY-SA 4.0", SA3 = "CC BY-SA 3.0", BY = "CC BY 4.0", BY25 = "CC BY 2.5";
+export const NATURE_PHOTOS = {
+    n_hoba: ["Olga Ernst", SA, "Hoba_meteorite,_Namibia_(2014).jpg", [1100, 729]],
+    n_hope: ["350z33 (kəsilib)", SA3, "HopeDiamondwithLighting2.JPG", [1100, 917]],
+    n_dickinsonia: ["Chris Woodrich", SA, "Dickinsonia_costata_(TMP_1993.140.0008),_Royal_Tyrrell_Museum,_Drumheller,_Alberta,_2025-07-13.jpg", [1100, 966]],
+    n_trilobite: ["Moussa Direct Ltd.", SA3, "Walliserops_trifurcatus.JPG", [1100, 1092]],
+    n_tiktaalik: ["Eduard Solà", SA3, "Tiktaalik_Chicago.JPG", [1100, 518]],
+    n_cryolopho: ["Jens Lallensack (kəsilib)", SA, "Cryolophosaurus_skeletal_mount.jpg", [1100, 660]],
+    n_ammonite: ["Llez (H. Zell)", SA3, "Pleuroceras_solare,_Little_Switzerland,_Bavaria,_Germany.jpg", [1029, 1100]],
+    n_dippy: ["Fernando Losada Rodríguez (kəsilib)", SA, "Diplodocus_(replica).001_-_London.JPG", [1100, 800]],
+    n_archaeo: ["Vesta (H. Raab)", SA3, "Archaeopteryx_lithographica_(Berlin_specimen).jpg", [814, 1100]],
+    n_amethyst: ["Jan Schaumann (kəsilib)", BY, "Amethyst_Geode.png", [627, 1100]],
+    n_microraptor: ["Jonathan Chen (kəsilib)", SA, "Microraptor-Beijing_Museum_of_Natural_History.jpg", [1100, 667]],
+    n_patagotitan: ["Zissoudisctrucker (kəsilib)", SA, "FMNH_Patagotitan.jpg", [1100, 937]],
+    n_sue: ["Evolutionnumber9 (kəsilib)", SA, "FMNH_SUE_Trex.jpg", [1100, 661]],
+    n_lucy: ["Wikimedia Commons istifadəçisi «120»", BY25, "Lucy_blackbg.jpg", [456, 1100]],
+    n_dmanisi: ["Gerbil", SA, "Dmanisi_fossils_D4500_+_D2600.jpg", [1100, 825]],
+    n_azix: ["Gulustan (kəsilib)", SA3, "Азых.jpg", [898, 1067]],
+    n_binagadi: ["Interfase", PD, "Rhinoceras_binagadiensis.jpg", [1100, 825]],
+    n_neander: ["Eunostos (kəsilib)", SA, "Crâne_et_mandibule_de_l'homme_de_La_Chapelle-aux-Saints.jpg", [806, 1100]],
+    n_mammoth: ["IJReid (kəsilib)", SA, "Lyuba_mummy_2.jpg", [1100, 838]],
+    n_megatherium: ["Håkan Svensson (Xauxa)", SA3, "Madrid_MNCN-Megatherium_americanum2.jpg", [823, 1100]],
+    n_dodo: ["FunkMonk", SA3, "Copenhagen_dodo.jpg", [1100, 626]],
+    n_whale: ["Diego Delso (kəsilib)", SA, "Museo_de_Historia_Natural,_Londres,_Inglaterra,_2022-11-25,_DD_50-52_HDR.jpg", [1100, 829]],
+    n_thylacine: ["Smitson İnstitutunun arxivi, foto: E. J. Keller", PD, "Thylacinus_cropped.png", [1100, 783]],
+    n_coelacanth: ["Bruce A. S. Henderson, 2019", BY, "Coelacanth_off_Pumula_on_the_KwaZulu-Natal_South_Coast,_South_Africa,_on_22_November_2019.png", [963, 578]],
+    n_volcano: ["Matheus Hobold Sovernigo", SA, "Gobustan_mud_volcano.jpg", [1100, 733]],
+    n_seal: ["Aboutaleb Nadri, Mehr News (kəsilib)", BY, "Caspian_seal_02.jpg", [820, 440]],
+};

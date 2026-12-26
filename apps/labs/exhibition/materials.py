@@ -42,6 +42,7 @@ HALLS = (
     "wonders",
     "architecture",
     "instruments",
+    "nature",
 )
 FILE_TYPES = {
     ".pdf": "application/pdf",
