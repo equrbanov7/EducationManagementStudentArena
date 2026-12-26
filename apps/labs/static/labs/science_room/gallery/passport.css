@@ -1,0 +1,61 @@
+/* «Muzey pasportu» (passport.js): vərəqlənən pasport, möhürlər və yeni möhür bildirişi. Rənglər gallery.css-dəki --gx-* dəyişənləridir. */
+.gx-pass { width: min(96vw, 62rem); max-width: none; max-height: 94vh; max-height: 94dvh; padding: 0; border: 0; border-radius: 1rem; background: var(--gx-paper); color: var(--gx-ink); box-shadow: 0 34px 80px -24px rgba(30, 18, 4, .65); overflow: hidden; }
+.gx-pass[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.gx-pass::backdrop { background: rgba(30, 22, 12, .55); }
+.gx-pass-head { display: flex; align-items: center; gap: 1.2rem; padding: 1rem 1.2rem .9rem 1.6rem; border-bottom: 1px solid var(--gx-line); }
+.gx-pass-head > div { flex: 1; min-width: 0; }
+.gx-pass-head h3 { font: 700 1.6rem/1.2 Georgia, "Times New Roman", serif; outline: none; }
+.gx-pass-head p { color: var(--gx-muted); }
+.gx-pass-count { display: grid; justify-items: center; font: 700 1.5rem/1.1 Georgia, "Times New Roman", serif; white-space: nowrap; }
+.gx-pass-count small { font: 400 .83rem/1.3 system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+.gx-app .gx-pass-head button.gx-x { flex: none; width: 2.75rem; height: 2.75rem; }
+
+.gx-pass-book { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 50%; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--gx-soft); }
+.gx-pass-book::-webkit-scrollbar { display: none; }
+.gx-app .gx-pass-book:focus-visible { outline: 3px solid #2f7fd8; outline-offset: -3px; }
+.gx-pass-page { position: relative; min-width: 0; padding: 1.4rem 1.2rem 2.2rem; background: linear-gradient(90deg, transparent 88%, rgba(70, 48, 18, .13)), var(--gx-paper); }
+.gx-pass-page:nth-child(odd) { scroll-snap-align: start; }
+.gx-pass-page:nth-child(even) { background: linear-gradient(270deg, transparent 88%, rgba(70, 48, 18, .13)), var(--gx-paper); }
+.gx-pass-page > i { position: absolute; left: 1.4rem; bottom: .7rem; color: var(--gx-muted); font: 400 .9rem/1 Georgia, "Times New Roman", serif; }
+.gx-pass-page:nth-child(even) > i { left: auto; right: 1.4rem; }
+.gx-pass-page ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem .8rem; margin: 0; padding: 0; list-style: none; }
+.gx-pass-entry { display: grid; grid-template-rows: auto minmax(2.5em, auto) auto auto; justify-items: center; gap: .15rem; min-width: 0; text-align: center; }
+.gx-pass-entry svg { width: 8.6rem; height: 8.6rem; margin-bottom: .35rem; }
+.gx-pass-entry strong { display: grid; align-items: center; font: 700 1.02rem/1.25 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; text-wrap: balance; }
+.gx-app .gx-pass-entry button.gx-btn, .gx-pass-here { min-height: 2.75rem; margin-top: .35rem; }
+.gx-pass-here { display: grid; align-items: center; color: var(--gx-accent); font-size: .88rem; font-weight: 650; }
+.gx-pass-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem 1.6rem; padding: .65rem 1.2rem; border-top: 1px solid var(--gx-line); }
+.gx-pass-foot:not(:has(> :not([hidden]))) { display: none; }
+.gx-pass-pager { display: flex; align-items: center; gap: .9rem; }
+.gx-pass-pager span { min-width: 6.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.gx-app .gx-pass-pager button.gx-round:disabled { opacity: .4; cursor: default; }
+
+/* ── yeni möhür: səhnəni örtmür, basmağa mane olmur ── */
+.gx-pass-note { position: absolute; z-index: 2; left: 1rem; top: 1rem; display: flex; align-items: center; gap: .8rem; max-width: min(24rem, calc(100% - 2rem)); padding: .6rem 1.1rem .6rem .7rem; border: 1px solid var(--gx-line); border-radius: .9rem; background: var(--gx-paper); box-shadow: 0 18px 36px -24px rgba(40, 25, 5, .7); pointer-events: none; animation: gx-pass-in .3s ease-out; }
+.gx-pass-note svg { flex: none; width: 5rem; height: 5rem; animation: gx-pass-hit .35s .15s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.gx-pass-note p { display: grid; font-size: .88rem; line-height: 1.4; }
+.gx-pass-note strong { font: 700 1.05rem/1.3 Georgia, "Times New Roman", serif; }
+.gx-app:is(.is-hunting, .is-touring) .gx-pass-note { top: auto; bottom: 5.2rem; }
+@keyframes gx-pass-in { from { opacity: 0; transform: translateY(-.6rem); } }
+@keyframes gx-pass-hit { from { opacity: 0; transform: scale(1.7) rotate(-14deg); } }
+
+@media (max-width: 760px) {
+    .gx-pass { width: 100vw; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; }
+    .gx-pass-head { gap: .8rem; padding: .7rem .7rem .7rem 1rem; }
+    .gx-pass-head h3 { font-size: 1.35rem; }
+    .gx-pass-head p { font-size: .86rem; line-height: 1.35; }
+    .gx-pass-book { grid-auto-columns: 100%; overflow: auto; }
+    .gx-app .gx-pass-page { scroll-snap-align: start; padding: 1.1rem .7rem 2.2rem; background: var(--gx-paper); }
+    .gx-pass-page.is-blank { display: none; }
+    .gx-pass-page > i { display: none; }
+    .gx-pass-page ul { gap: 1.8rem .6rem; }
+    .gx-pass-entry svg { width: 8.8rem; height: 8.8rem; }
+    .gx-pass-note, .gx-app:is(.is-hunting, .is-touring) .gx-pass-note { left: .6rem; top: .6rem; bottom: auto; gap: .6rem; max-width: calc(100% - 1.2rem); padding: .35rem .8rem .35rem .4rem; }
+    .gx-app:is(.is-hunting, .is-touring) .gx-pass-note { top: 6.5rem; }
+    .gx-app.is-night:not(.is-hunting, .is-touring) .gx-pass-note { max-width: calc(100% - 10.5rem); }
+    .gx-pass-note svg { width: 2.8rem; height: 2.8rem; }
+    .gx-pass-note strong { font-size: .92rem; }
+    .gx-pass-note span { font-size: .8rem; line-height: 1.3; }
+    .gx-app.is-night .gx-pass-note span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .gx-pass-note, .gx-pass-note svg { animation: none; } }

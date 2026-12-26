@@ -13,6 +13,8 @@ import {step} from "./layout.js";
 import {createLobby, createMenu, MEMORIAL} from "./lobby.js";
 import {creditOf, drawn, loadPhotos, photoOf, wikiUrl} from "./photos.js";
 import {themeOf} from "./themes.js";
+import {createNight} from "./night.js";
+import {createPassport} from "./passport.js";
 import {createSpin} from "./spin.js";
 import {createTimeline} from "./timeline.js";
 import {createTours} from "./tours.js";
@@ -83,8 +85,8 @@ export function mountGallery(ctx) {
         picture: thumb, imageUrl: (work, small) => imageUrl(work, small), duck: on => music.duck(on), changed: () => ctx.changed(),
         api: (url, {method, data} = {}) => ctx.api(url, method ? {method, data} : undefined),
     };
-    const find = createFind(host), vote = createVote(host), tours = createTours(host);
-    const features = [find, createCompare(host), createTimeline(host), tours, vote, createSpin(host)];
+    const find = createFind(host), vote = createVote(host), tours = createTours(host), passport = createPassport(host);
+    const features = [find, createCompare(host), createTimeline(host), tours, vote, createSpin(host), passport, createNight(host)];
     main.append(tours.panel);
     features.forEach(f => { if (f.button instanceof Node) explore.add(f.button); });
     /** Əsərin kartındakı əlavə düymələr (modul bu əsərə aid deyilsə boş qaytarır). */
@@ -391,7 +393,7 @@ export function mountGallery(ctx) {
     })();
 
     return {
-        save: () => ({hunt: hunt.save(), find: find.save(), tours: tours.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
+        save: () => ({hunt: hunt.save(), find: find.save(), tours: tours.save(), passport: passport.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
         reset() { view = "walk"; mode.set("walk"); openLobby(); },
         onPause: paused => { if (paused) { stopTour(); guide.stop(); } music.setPaused(paused || lobby.open); },
         toggleSound: () => music.button.click(),       // sərgidə səsin tək düyməsi «Musiqi»dir
