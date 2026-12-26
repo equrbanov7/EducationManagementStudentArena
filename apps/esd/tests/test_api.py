@@ -200,7 +200,7 @@ class SignReauthTest(ApiTestCase):
         return secret
 
     def denials(self):
-        return list(self.audit(AuditAction.DENY).order_by("pk").values_list("reason", flat=True))
+        return sorted(self.audit(AuditAction.DENY).values_list("reason", flat=True))
 
     def test_wrong_password_is_refused_and_audited(self):
         self.sign(403, password="yanlis")
@@ -229,7 +229,7 @@ class SignReauthTest(ApiTestCase):
             for _ in range(3):
                 self.sign(403, password="yanlis")
             self.sign(429)  # düz parol da gözləməlidir
-            self.assertEqual(self.denials()[-1], "esd_sign_rate_limited")
+            self.assertEqual(self.denials(), ["esd_sign_bad_password"] * 3 + ["esd_sign_rate_limited"])
             from apps.accounts.public import reauth_rate_limited
 
             request = RequestFactory().get("/")
