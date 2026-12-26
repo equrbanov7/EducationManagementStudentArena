@@ -10,7 +10,7 @@ import datetime as dt
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.x509.oid import NameOID, ObjectIdentifier
+from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID, ObjectIdentifier
 
 ROOT_DAYS = 3652
 ISSUING_DAYS = 1096
@@ -18,8 +18,13 @@ SEAL_DAYS = 365
 #: Kiçik saat fərqinə görə yeni sertifikat dərhal «hələ qüvvədə deyil» sayılmasın.
 CLOCK_SKEW = dt.timedelta(minutes=5)
 
-#: RFC 9336 «document signing» və Adobe-nin sənəd imzası təyinatı.
-_DOCUMENT_SIGNING_USAGES = (ObjectIdentifier("1.3.6.1.5.5.7.3.36"), ObjectIdentifier("1.2.840.113583.1.1.5"))
+#: RFC 9336 «document signing», Adobe-nin sənəd imzası təyinatı və ``emailProtection`` — sonuncusuz LibreOffice /
+#: Okular / pdfsig (NSS) sertifikatı «bu iş üçün deyil» deyə rədd edir.
+_DOCUMENT_SIGNING_USAGES = (
+    ObjectIdentifier("1.3.6.1.5.5.7.3.36"),
+    ObjectIdentifier("1.2.840.113583.1.1.5"),
+    ExtendedKeyUsageOID.EMAIL_PROTECTION,
+)
 _MAX_NAME_BYTES = 64  # X.520 ub-common-name
 
 

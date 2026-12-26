@@ -271,8 +271,8 @@
     padding: 10px 12px;
     border-radius: var(--ems-r-md, 10px);
     font-size: var(--ems-fs-sm, 13px);
-    background: var(--ems-slate-100, #f1f5f9);
-    color: var(--ems-slate-700, #334155);
+    background: var(--ems-bg-subtle, #f8fafc);
+    color: var(--ems-fg, #0f172a);
 }
 
 .dv-seal--ok {
