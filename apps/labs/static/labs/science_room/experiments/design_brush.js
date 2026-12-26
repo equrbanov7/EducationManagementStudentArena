@@ -153,6 +153,13 @@ export default {
         return {
             save: () => ({sheet: st.sheet, b: st.b, size: st.size, dish: st.dish.slice(), hold: {r: st.hold.r, l: Math.round(st.hold.load * 100), pure: st.hold.pure}, sheets: st.sheets, rows: table.rows().slice(-20)}),
             reset() { Object.assign(st, START(), {swirl: 0, last: -1, murky: null}); history.length = 0; finished.clear(); table.clear(); c.sheet.set(st.sheet); c.b.set(st.b); c.size.set(st.size); rebuild(); touch(); },
+            /** Çəkilmiş vərəq kağız fonu ilə; boş vərəqdə null. */
+            picture() {
+                if (!strokes().length) return null;
+                const c2 = document.createElement("canvas"), g = c2.getContext("2d"); c2.width = D.layer.width; c2.height = D.layer.height;
+                g.fillStyle = "#fbf8f1"; g.fillRect(0, 0, c2.width, c2.height); g.drawImage(D.layer, 0, 0);
+                return c2;
+            },
             destroy() { unfit(); },
         };
     },

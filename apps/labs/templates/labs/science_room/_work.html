@@ -7,7 +7,7 @@
       <span class="sr-chip" data-context></span>
       <button type="button" class="sr-task-pill" data-task-pill hidden><svg class="sr-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-task-pill-label></span></button>
     </div>
-    <div class="sr-heading"><h2 tabindex="-1" data-title lang="az"></h2><p data-goal lang="az"></p></div>
+    <div class="sr-heading"><h2 tabindex="-1" data-title lang="az"></h2><p data-goal lang="az"></p><button type="button" class="sr-goal-toggle" data-goal-toggle aria-expanded="false" aria-label="{% translate 'Təsvir' context 'labs.science_room' %}"><svg class="sr-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="sr-toolbar" role="toolbar" aria-label="{% translate 'Təcrübə idarəsi' context 'labs.science_room' %}">
       <div class="sr-tool-group">
         <button type="button" class="sr-tool is-primary" data-play aria-pressed="false" aria-keyshortcuts="Space" title="{% translate 'Fasilə / davam (Boşluq)' context 'labs.science_room' %}"><span class="sr-ico-pause" aria-hidden="true"></span><span data-play-label>{% translate "Fasilə" context "labs.science_room" %}</span></button>
@@ -29,6 +29,7 @@
           <div class="sr-menu-list" data-export-menu hidden>
             <button type="button" data-export-csv><strong>{% translate "Ölçmə cədvəli" context "labs.science_room" %}</strong><span>{% translate "CSV — Excel-də açılır" context "labs.science_room" %}</span></button>
             <button type="button" data-export-png><strong>{% translate "Təcrübənin şəkli" context "labs.science_room" %}</strong><span>{% translate "PNG — hesabata əlavə edin" context "labs.science_room" %}</span></button>
+            <button type="button" data-export-show hidden><strong>{% translate "Sərgiyə göndər" context "labs.science_room" %}</strong><span>{% translate "Təsdiqdən sonra virtual zalda asılır" context "labs.science_room" %}</span></button>
           </div>
         </div>
         <button type="button" class="sr-tool sr-tool-icon" data-sound aria-pressed="true" aria-keyshortcuts="M" aria-label="{% translate 'Səs' context 'labs.science_room' %}" title="{% translate 'Səsi aç / söndür (M)' context 'labs.science_room' %}"><svg class="sr-svg sr-sound-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="sr-svg sr-sound-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h3l5 4V6L7 10zM16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>

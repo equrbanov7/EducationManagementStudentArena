@@ -26,6 +26,8 @@
       <span class="sr-count" data-count role="status"></span>
     </div>
   </header>
+  {# Yolka, yarış və materiallar bir sətirdə — qapılar birinci ekranda görünsün (2026-12-26). #}
+  <div class="sr-extras">
   {# Bayram otağı (2026-12-25): «Yeni il yolkası» — ayrıca səhifədə açılır; mövsümdən kənar yazılmır. #}
   {% yolka_open as yolka_is_open %}
   {% if yolka_is_open %}
@@ -38,36 +40,58 @@
   {% endif %}
   {% include "labs/science_room/_race.html" %}
   {% include "labs/science_room/_materials.html" %}
+  </div>
   <div class="sr-lobby-stage" data-lobby-stage>
-    <ol class="sr-corridor" data-corridor aria-label="{% translate 'Laboratoriya otaqları' context 'labs.science_room' %}">
-      {% include "labs/science_room/doors/_physics.html" %}
-      {% include "labs/science_room/doors/_chemistry.html" %}
-      {% include "labs/science_room/doors/_mathematics.html" %}
-      {% include "labs/science_room/doors/_biology.html" %}
-      {% include "labs/science_room/doors/_astronomy.html" %}
-      {% include "labs/science_room/doors/_it.html" %}
-      {% include "labs/science_room/doors/_code.html" %}
-      {% include "labs/science_room/doors/_ctf.html" %}
-      {% include "labs/science_room/doors/_engineering.html" %}
-      {% include "labs/science_room/doors/_economics.html" %}
-      {% include "labs/science_room/doors/_psychology.html" %}
-      {% include "labs/science_room/doors/_linguistics.html" %}
-      {% include "labs/science_room/doors/_design.html" %}
-      {% include "labs/science_room/doors/_ecology.html" %}
-      {% include "labs/science_room/doors/_robotics.html" %}
-      {% include "labs/science_room/doors/_medicine.html" %}
-      {% include "labs/science_room/doors/_architecture.html" %}
-      {% include "labs/science_room/doors/_detective.html" %}
-      {% include "labs/science_room/doors/_history.html" %}
-      {% include "labs/science_room/doors/_tourism.html" %}
-      {% include "labs/science_room/doors/_business.html" %}
-      {% include "labs/science_room/doors/_politics.html" %}
-      {% include "labs/science_room/doors/_philosophy.html" %}
-      {% include "labs/science_room/doors/_literature.html" %}
-      {% include "labs/science_room/doors/_agro.html" %}
-      {% include "labs/science_room/doors/_ai.html" %}
-      {% include "labs/science_room/doors/_social.html" %}
-    </ol>
+    {# Qapılar istiqamətlərə bölünüb (2026-12-26): geniş ekranda hər istiqamət bir sıra, telefonda yana sürüşən sıradır. #}
+    <div class="sr-wings" data-corridor role="group" aria-label="{% translate 'Laboratoriya otaqları' context 'labs.science_room' %}">
+      <section class="sr-wing" data-wing="nature" aria-labelledby="sr-wing-nature">
+        <h3 class="sr-wing-title" id="sr-wing-nature">{% translate "Təbiət elmləri" context "labs.science_room" %}</h3>
+        <ol class="sr-corridor" data-count="8">
+          {% include "labs/science_room/doors/_physics.html" %}
+          {% include "labs/science_room/doors/_chemistry.html" %}
+          {% include "labs/science_room/doors/_mathematics.html" %}
+          {% include "labs/science_room/doors/_biology.html" %}
+          {% include "labs/science_room/doors/_astronomy.html" %}
+          {% include "labs/science_room/doors/_ecology.html" %}
+          {% include "labs/science_room/doors/_medicine.html" %}
+          {% include "labs/science_room/doors/_agro.html" %}
+        </ol>
+      </section>
+      <section class="sr-wing" data-wing="tech" aria-labelledby="sr-wing-tech">
+        <h3 class="sr-wing-title" id="sr-wing-tech">{% translate "Texnologiya və mühəndislik" context "labs.science_room" %}</h3>
+        <ol class="sr-corridor" data-count="6">
+          {% include "labs/science_room/doors/_it.html" %}
+          {% include "labs/science_room/doors/_code.html" %}
+          {% include "labs/science_room/doors/_ctf.html" %}
+          {% include "labs/science_room/doors/_engineering.html" %}
+          {% include "labs/science_room/doors/_robotics.html" %}
+          {% include "labs/science_room/doors/_ai.html" %}
+        </ol>
+      </section>
+      <section class="sr-wing" data-wing="culture" aria-labelledby="sr-wing-culture">
+        <h3 class="sr-wing-title" id="sr-wing-culture">{% translate "Humanitar elmlər və sənət" context "labs.science_room" %}</h3>
+        <ol class="sr-corridor" data-count="6">
+          {% include "labs/science_room/doors/_linguistics.html" %}
+          {% include "labs/science_room/doors/_design.html" %}
+          {% include "labs/science_room/doors/_architecture.html" %}
+          {% include "labs/science_room/doors/_history.html" %}
+          {% include "labs/science_room/doors/_philosophy.html" %}
+          {% include "labs/science_room/doors/_literature.html" %}
+        </ol>
+      </section>
+      <section class="sr-wing" data-wing="society" aria-labelledby="sr-wing-society">
+        <h3 class="sr-wing-title" id="sr-wing-society">{% translate "Biznes və cəmiyyət" context "labs.science_room" %}</h3>
+        <ol class="sr-corridor" data-count="7">
+          {% include "labs/science_room/doors/_economics.html" %}
+          {% include "labs/science_room/doors/_psychology.html" %}
+          {% include "labs/science_room/doors/_detective.html" %}
+          {% include "labs/science_room/doors/_tourism.html" %}
+          {% include "labs/science_room/doors/_business.html" %}
+          {% include "labs/science_room/doors/_politics.html" %}
+          {% include "labs/science_room/doors/_social.html" %}
+        </ol>
+      </section>
+    </div>
     <span class="sr-flood" data-flood aria-hidden="true"></span>
   </div>
 </div>

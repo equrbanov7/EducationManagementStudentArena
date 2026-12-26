@@ -1,0 +1,7 @@
+/* «Ayın tələbə işi»: əsər kartındakı səs bölməsi (vote.js). */
+.gx-vote { display: grid; gap: .35rem; padding: .75rem .85rem; border: 1px solid var(--gx-line); border-radius: .7rem; background: var(--gx-soft); }
+.gx-vote:focus-visible { outline: 3px solid #2f7fd8; outline-offset: 2px; }
+.gx-app .gx-vote button.gx-btn { min-height: 2.75rem; border-color: var(--gx-accent); color: var(--gx-accent); }
+.gx-app .gx-vote button.gx-btn:disabled { opacity: .7; }
+.gx-vote.is-mine { border-color: #2c6e49; }
+.gx-app .gx-vote.is-mine button.gx-btn:disabled { opacity: 1; border-color: #2c6e49; background: #e7f3ea; color: #1f5537; cursor: default; }

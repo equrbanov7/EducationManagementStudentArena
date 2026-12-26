@@ -8,6 +8,8 @@ export const MUSIC_KEY = "ems-gallery-music";
 /** Musiqinin ən yüksək ümumi səviyyəsi (effektlərinki 0.55-dir). 0.14 noutbuk dinamikində eşidilmirdi (ölçü: −27…−40 dB). */
 export const MUSIC_CAP = 0.26;
 export const FADE = 1.5;
+/** Səsli bələdçi danışanda musiqinin payı. */
+export const DUCK = 0.22;
 
 // Pərdələr tonikadan sentlə yazılır (1200 sent = bir oktava). Bunlar muğamın özü deyil, yalnız onun rəngidir.
 const SHUR = [0, 200, 300, 500, 700, 800, 1000];      // «Şur» rəngi: minor, kədərli
@@ -29,6 +31,16 @@ export const PROFILES = {
         drone: [{cents: -1200, gain: 0.38, type: "sine"}, {cents: 0, gain: 0.3, type: "triangle"}, {cents: 700, gain: 0.18, type: "sine"}], swell: 0.07,
         note: {type: "triangle", octave: 1, attack: 0.02, hold: 0.05, release: 3.2, peak: 0.4, vibrato: 0, partial: [2, 0.14]},
         gap: [2.4, 4.6], rest: 4, echo: {time: 0.38, feedback: 0.36, mix: 0.3}},
+    // Heykəl zalı: geniş, daş kimi soyuq əks-səda, uzun təmiz səslər.
+    sculpture: {id: "sculpture", label: "aydın, geniş", level: 0.21, root: 207.65, scale: RAST, span: [-2, 7], fall: 0.52, phrase: 5, bright: 1700,
+        drone: [{cents: -1200, gain: 0.36, type: "sine"}, {cents: 0, gain: 0.24, type: "sine"}, {cents: 500, gain: 0.12, type: "sine"}], swell: 0.05,
+        note: {type: "sine", octave: 1, attack: 0.25, hold: 0.4, release: 5, peak: 0.36, vibrato: 4, partial: [2, 0.1]},
+        gap: [3.6, 6.8], rest: 5, echo: {time: 0.56, feedback: 0.5, mix: 0.46}},
+    // Tablo zalı: qədim musiqi qutusu kimi isti, yumşaq səslər.
+    painting: {id: "painting", label: "isti, nəfis", level: 0.23, root: 233.08, scale: [0, 200, 400, 500, 700, 900, 1100], span: [-3, 7], fall: 0.5, phrase: 7, bright: 2400,
+        drone: [{cents: -1200, gain: 0.34, type: "sine"}, {cents: 0, gain: 0.2, type: "triangle"}, {cents: 700, gain: 0.14, type: "sine"}], swell: 0.08,
+        note: {type: "triangle", octave: 1, attack: 0.015, hold: 0.05, release: 2.6, peak: 0.36, vibrato: 0, partial: [3, 0.07]},
+        gap: [1.8, 3.8], rest: 4, echo: {time: 0.33, feedback: 0.34, mix: 0.28}},
     // İT tuneli: yüngül, bərabər addımlı zəngcik səsləri və nazik dəm.
     it: {id: "it", label: "yüngül, müasir", level: 0.22, root: 261.63, scale: PENTA, span: [-2, 6], fall: 0.48, phrase: 8, bright: 3200,
         drone: [{cents: -1200, gain: 0.3, type: "sine"}, {cents: -500, gain: 0.2, type: "sine"}, {cents: 400, gain: 0.1, type: "triangle"}], swell: 0.11,
@@ -45,7 +57,7 @@ export const PROFILES = {
         note: {type: "sine", octave: 1, attack: 0.7, hold: 0.4, release: 4.5, peak: 0.3, vibrato: 0, partial: null},
         gap: [6.5, 11], rest: 5, echo: {time: 0.45, feedback: 0.4, mix: 0.35}},
 };
-const BY_THEME = {memorial: "heroes", heritage: "history", brick: "history", wood: "history", tech: "it", night: "it"};
+const BY_THEME = {memorial: "heroes", heritage: "history", marble: "sculpture", museum: "painting", brick: "history", wood: "history", tech: "it", night: "it"};
 
 /** Zalın ab-havası: hazır zal öz adı ilə, başqaları mövzusuna görə; tanınmayan zal neytral qalır. */
 export function profileFor(hall) {
@@ -205,7 +217,7 @@ function createVoice(ac, out, profile, seed, onGone) {
 export function createAmbience({el, calm = false, sound = null, track = null} = {}) {
     const fade = fadeTime(calm), voices = new Set(), broken = new Set();
     let on = readChoice(globalThis.localStorage), armed = false, paused = false, dead = false;
-    let profile = PROFILES.demo, place = null, ac = null, exit = null, voice = null, watched = null, seed = (Date.now() % 9973) + 1;
+    let profile = PROFILES.demo, place = null, ac = null, exit = null, hush = null, ducked = false, voice = null, watched = null, seed = (Date.now() % 9973) + 1;
     const muted = () => !!sound && sound.enabled === false;
     const button = el("button.gx-btn.gx-music", {onclick: toggle, "aria-pressed": "false"});
 
@@ -216,7 +228,8 @@ export function createAmbience({el, calm = false, sound = null, track = null} = 
         try { ac = new AC(); } catch { return null; }
         exit = ac.createDynamicsCompressor();
         exit.threshold.value = -20; exit.ratio.value = 6; exit.attack.value = 0.01;
-        exit.connect(ac.destination);
+        hush = ac.createGain(); hush.gain.value = ducked ? DUCK : 1;
+        exit.connect(hush); hush.connect(ac.destination);
         return ac;
     }
     function paint() {
@@ -277,6 +290,7 @@ export function createAmbience({el, calm = false, sound = null, track = null} = 
         get playing() { return !!voice; },
         watch(root) { unwatch(); if (!on || dead) return; watched = root; EVENTS.forEach(name => root.addEventListener(name, gesture, true)); },
         setHall(hall) { choose(hall); sync(); },
+        duck(value) { ducked = !!value; if (hush) hush.gain.setTargetAtTime(ducked ? DUCK : 1, ac.currentTime, 0.25); },
         setPaused(value) { paused = !!value; sync(); },
         destroy() {
             dead = true; unwatch();

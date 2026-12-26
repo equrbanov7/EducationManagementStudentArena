@@ -1,0 +1,5 @@
+/* Səsli bələdçi: kartdakı «Dinlə» düyməsi (guide.js). Vəziyyət rənglə yanaşı mətnlə də görünür. */
+.gx-app button.gx-btn.gx-listen { justify-self: start; min-height: 2.75rem; min-width: 7.5rem; border-color: var(--gx-accent); color: var(--gx-accent); }
+.gx-app button.gx-btn.gx-listen:hover { background: var(--gx-soft); }
+.gx-app button.gx-btn.gx-listen.is-speaking { background: var(--gx-ink); border-color: var(--gx-ink); color: var(--gx-paper); }
+@media (max-width: 760px) { .gx-app button.gx-btn.gx-listen { justify-self: stretch; } }

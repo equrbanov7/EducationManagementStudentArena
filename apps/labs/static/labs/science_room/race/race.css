@@ -5,7 +5,7 @@
 /* ── zolaq ── */
 .rc-strip { display: grid; grid-template-columns: 1fr 1.15fr 1.6fr; margin: 0 0 1rem; border: 1px solid var(--sr-line); border-radius: var(--sr-radius); background: var(--sr-paper); }
 .rc-strip.is-staff { grid-template-columns: 1.3fr 1.6fr; }
-.rc-cell { display: flex; align-items: center; gap: .9rem; min-width: 0; min-height: 5.2rem; padding: .8rem 1.1rem; }
+.rc-cell { display: flex; align-items: center; gap: .9rem; min-width: 0; min-height: 4.4rem; padding: .6rem 1rem; }
 .rc-cell[hidden] { display: none; }
 .rc-cell + .rc-cell { border-left: 1px solid var(--sr-line); }
 .rc-strip[aria-busy] .rc-cell::before { content: ""; width: 60%; height: .8rem; border-radius: .4rem; background: var(--sr-soft); }
@@ -131,6 +131,17 @@
 .rc-season-head.is-over { background: var(--sr-accent-soft); }
 .rc-season-head div { display: grid; line-height: 1.3; }
 .rc-season-head small, .rc-season-head p { margin: 0; color: var(--sr-muted); font-size: .84rem; }
+.rc-cup { display: block; width: 3rem; height: 3rem; background: url("cup.svg") center / contain no-repeat; }
+.rc-bravo { display: flex; align-items: center; justify-content: center; gap: .8rem; padding: .8rem 1rem; border: 1px solid #ecd08a; border-radius: .9rem; background: #fffaf0; font-size: 1.05rem; text-align: center; }
+/* Pillələr: birinci ən hündürdür, ad pillənin üstündədir */
+.is-stairs .rc-step { align-content: end; gap: .25rem; min-height: 0; padding: .4rem 0 0; border-radius: .7rem .7rem 0 0; background: none; }
+.is-stairs .rc-step.is-me { box-shadow: none; }
+.is-stairs .rc-step.is-me .rc-block { box-shadow: inset 0 0 0 2px var(--sr-accent); }
+.is-stairs .rc-block { display: grid; justify-items: center; align-content: start; width: 100%; height: 3.4rem; margin-top: .3rem; padding-top: .5rem; border-radius: .7rem .7rem 0 0; background: linear-gradient(#f3dfb9, #ead0a0); }
+.is-stairs .is-1 .rc-block { height: 6.6rem; background: linear-gradient(#fbe08c, #efc14e); }
+.is-stairs .is-2 .rc-block { height: 4.9rem; background: linear-gradient(#e6ebf2, #ccd5e1); }
+.rc-faculties tbody td:first-child { border-left: .35rem solid hsl(var(--hue, 212) 62% 45%); }
+.rc-faculties .rc-meter i { background: hsl(var(--hue, 212) 62% 45%); }
 .rc-podium.is-short { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
 .rc-faculties td:nth-child(2) { width: 46%; }
 .rc-faculties .rc-meter { display: block; margin-top: .35rem; }

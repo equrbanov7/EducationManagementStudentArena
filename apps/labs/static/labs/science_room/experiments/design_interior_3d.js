@@ -52,6 +52,7 @@ export async function createView3d(ctx, host, rect) {
     el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); el.addEventListener("wheel", wheel, {passive: false});
     return {
         el, turn, sync(st, k) { if (k !== key) { key = k; build(st); } }, setInside(v) { cam.inside = v; cam.la = 0; cam.le = -0.12; dirty = true; }, get inside() { return cam.inside; },
+        canvas: () => { if (!state) return null; renderer.render(scene, camera); return el; },
         frame(on) { if (on !== visible) { visible = on; el.style.display = on ? "" : "none"; dirty = true; } if (!on) return; const r = rect(), s = [r.x, r.y, r.w, r.h].map(Math.round).join(); if (s !== size) { size = s; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(Math.max(1, r.w), Math.max(1, r.h)); el.style.left = `${r.x}px`; el.style.top = `${r.y}px`; camera.aspect = r.w / Math.max(1, r.h); dirty = true; } if (dirty) { dirty = false; look(); renderer.render(scene, camera); } },
         destroy() { trash.splice(0).forEach(x => x.dispose()); renderer.dispose(); renderer.forceContextLoss?.(); el.remove(); },
     };

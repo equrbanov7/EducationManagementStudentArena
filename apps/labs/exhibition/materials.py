@@ -30,7 +30,24 @@ from . import images, service
 from .service import CTX, Refused, Viewer
 
 Kind, Status = LabMaterial.Kind, LabMaterial.Status
-HALLS = ("history", "it", "heroes", "ai")
+HALLS = (
+    "history",
+    "it",
+    "heroes",
+    "ai",
+    "sculpture",
+    "painting",
+    "space",
+    "illusions",
+    "wonders",
+    "architecture",
+    "instruments",
+    "nature",
+    "ancient",
+    "inventions",
+    "cultures",
+    "carpet",
+)
 FILE_TYPES = {
     ".pdf": "application/pdf",
     ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

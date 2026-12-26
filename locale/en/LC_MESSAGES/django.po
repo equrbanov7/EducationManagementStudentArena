@@ -142385,6 +142385,278 @@ msgctxt "labs.science_room"
 msgid "Musiqinin adını yazın."
 msgstr "Enter the title of the music."
 
+msgctxt "labs.science_room"
+msgid "Təbriklər! Semestrin qalibi: {name}"
+msgstr "Congratulations! Winner of the semester: {name}"
+
+msgctxt "labs.science_room"
+msgid "Təbiət elmləri"
+msgstr "Natural sciences"
+
+msgctxt "labs.science_room"
+msgid "Texnologiya və mühəndislik"
+msgstr "Technology and engineering"
+
+msgctxt "labs.science_room"
+msgid "Humanitar elmlər və sənət"
+msgstr "Humanities and arts"
+
+msgctxt "labs.science_room"
+msgid "Biznes və cəmiyyət"
+msgstr "Business and society"
+
+msgctxt "labs.science_room"
+msgid "Təsvir"
+msgstr "Description"
+
+msgctxt "labs.science_room"
+msgid "Sərgiyə göndər"
+msgstr "Send to the exhibition"
+
+msgctxt "labs.science_room"
+msgid "Təsdiqdən sonra virtual zalda asılır"
+msgstr "Hung in the virtual hall after approval"
+
+msgctxt "labs.science_room"
+msgid "Sərgidəki işlərim"
+msgstr "My works in the exhibition"
+
+msgctxt "labs.science_room"
+msgid "Rəng əlçatanlığı"
+msgstr "Colour accessibility"
+
+msgctxt "labs.science_room"
+msgid "Metro xəritəsinə, qrafikə və formaya rəngi fərqli görən insanın gözü ilə baxın, itən fərqləri tapıb düzəldin."
+msgstr "Look at a metro map, a chart and a form through the eyes of a person who sees colour differently, then find and fix the differences that disappear."
+
+msgctxt "labs.science_room"
+msgid "Əvvəl və sonra"
+msgstr "Before and after"
+
+msgctxt "labs.science_room"
+msgid "Zəif hazırlanmış elanın, menyunun və vizit kartının problemlərini tapıb düzəldin, pərdəni çəkərək əvvəlki halı ilə müqayisə edin."
+msgstr "Find and fix the problems of a poorly made poster, menu and business card, then drag the curtain to compare with the original."
+
+msgctxt "labs.science_room"
+msgid "İnterfeys dizaynı"
+msgstr "Interface design"
+
+msgctxt "labs.science_room"
+msgid "Telefon ekranını komponentlərdən yığın, istifadəçinin yolunu qısaldın və maketi şərti istifadəçilərlə sınayın."
+msgstr "Build a phone screen from components, shorten the user’s path and try the mock-up with simulated users."
+
+msgctxt "labs.science_room"
+msgid "Parça və divar kağızı"
+msgstr "Fabric and wallpaper"
+
+msgctxt "labs.science_room"
+msgid "Plitədə motivləri düzün, kənardan keçəni o biri tərəfdə davam etdirin, rulonu az itki ilə kəsib naxışı pərdədə və divarda görün."
+msgstr "Arrange motifs on a tile, continue the ones that cross the edge on the other side, cut the roll with little waste and see the pattern on a curtain and a wall."
+
+msgctxt "labs.science_room"
+msgid "Brend kitabçası"
+msgstr "Brand book"
+
+msgctxt "labs.science_room"
+msgid "Uydurma şirkətə nişan, palitra və şrift qurun, onları kartda, stəkanda, lövhədə və telefonda sınayın."
+msgstr "Build a logo, palette and typefaces for a fictional company, then try them on a card, a cup, a sign and a phone."
+
+msgctxt "labs.science_room"
+msgid "İnfoqrafika"
+msgstr "Infographics"
+
+msgctxt "labs.science_room"
+msgid "Cədvələ uyğun qrafik seçin, yanıldıcı qrafikləri düzəldin və oxucunun gördüyünü həqiqətlə tutuşdurun."
+msgstr "Choose the right chart for a table, fix misleading charts and compare what the reader sees with the truth."
+
+msgctxt "labs.science_room"
+msgid "Kompozisiya və tor"
+msgstr "Composition and grid"
+
+msgctxt "labs.science_room"
+msgid "Şəkli, başlığı və düyməni kadrda sürüşdürün: tərəzi vizual çəkini göstərir, üçdə bir və qızıl xətlər diqqətin yerini tapır."
+msgstr "Move the picture, title and button around the frame: the scales show visual weight, while the thirds and golden lines help place the point of attention."
+
+msgctxt "labs.science_room"
+msgid "Şrift emalatxanası"
+msgstr "Type workshop"
+
+msgctxt "labs.science_room"
+msgid "Hərf aralarını gözlə bərabərləşdirin, mətn blokunu oxunaqlı edin, qarışıq elanı səliqəyə salın, ə, ğ, ı, İ hərflərini düzgün yığın."
+msgstr "Even out letter spacing by eye, make a text block readable, tidy up a jumbled notice and set the letters ə, ğ, ı, İ correctly."
+
+msgctxt "labs.science_room"
+msgid "Heykəl düzəltmə"
+msgstr "Sculpting"
+
+msgctxt "labs.science_room"
+msgid "Gil özəyi yonun, yapışdırın, dulus çarxında fırladın; material və işıq seçin, heykəlin kütləsini və dayanıqlığını ölçün."
+msgstr "Carve and build up a clay core, shape it on the potter's wheel, choose the material and light, and measure the sculpture's mass and stability."
+
+msgctxt "labs.science_room"
+msgid "Heykəllər muzeyi"
+msgstr "Sculpture museum"
+
+msgctxt "labs.science_room"
+msgid "Bakının abidələrindən və qədim daş qoçlardan Nike, Davud və «Mütəfəkkir»ə qədər otuz əsər: necə yonulub, nəyə baxmaq lazımdır."
+msgstr "Thirty works, from Baku's monuments and ancient stone rams to Nike, David and The Thinker: how they were carved and what to look at."
+
+msgctxt "labs.science_room"
+msgid "Məşhur tablolar"
+msgstr "Famous paintings"
+
+msgctxt "labs.science_room"
+msgid "Təbriz miniatürlərindən Van Qoq və Klimtə qədər otuz iki tablo. Yaxınlaşın, böyüdün, hər əsərin sirrini oxuyun."
+msgstr "Thirty-two paintings, from Tabriz miniatures to Van Gogh and Klimt. Step closer, zoom in and read the secret of each work."
+
+msgctxt "labs.science_room"
+msgid "Başqa istifadəçinin adından baxarkən səs vermək olmur."
+msgstr "You cannot vote while viewing as another user."
+
+msgctxt "labs.science_room"
+msgid "Yalnız tələbələr səs verə bilər."
+msgstr "Only students can vote."
+
+msgctxt "labs.science_room"
+msgid "Bu işə səs vermək olmur: yalnız divardakı tələbə işləri seçilir."
+msgstr "You cannot vote for this work: only student works on the wall can be chosen."
+
+msgctxt "labs.science_room"
+msgid "Öz işinizə səs vermək olmur."
+msgstr "You cannot vote for your own work."
+
+msgctxt "labs.science_room"
+msgid "Belə tur yoxdur və ya silinib."
+msgstr "This tour does not exist or has been deleted."
+
+msgctxt "labs.science_room"
+msgid "Tur hələ təsdiqlənməyib."
+msgstr "The tour has not been approved yet."
+
+msgctxt "labs.science_room"
+msgid "Tura 3–10 əsər seçin."
+msgstr "Choose 3–10 works for the tour."
+
+msgctxt "labs.science_room"
+msgid "Bir əsər turda iki dəfə ola bilməz."
+msgstr "A work cannot appear twice in a tour."
+
+msgctxt "labs.science_room"
+msgid "Turun adını yazın."
+msgstr "Enter the tour title."
+
+msgctxt "labs.science_room"
+msgid "Tur qurmaq icazəniz yoxdur."
+msgstr "You do not have permission to create tours."
+
+msgctxt "labs.science_room"
+msgid "Turu yalnız onu quran müəllim dəyişə bilər."
+msgstr "Only the teacher who created the tour can change it."
+
+msgctxt "labs.science_room"
+msgid "Çox tur qurmusunuz. Əvvəl lazım olmayanı silin."
+msgstr "You have created too many tours. Delete the ones you do not need first."
+
+msgctxt "labs.science_room"
+msgid "Xatirə zalının lövhəsinə sual yazılmır. Qeyd yaza bilərsiniz."
+msgstr "Questions cannot be added to a memorial hall panel. You can write a note."
+
+msgctxt "labs.science_room"
+msgid "Tura yalnız hamıya açıq zallardakı əsərləri əlavə etmək olar."
+msgstr "Only works in halls open to everyone can be added to a tour."
+
+msgctxt "labs.science_room"
+msgid "Sərgi turu təsdiq gözləyir"
+msgstr "An exhibition tour is awaiting approval"
+
+msgctxt "labs.science_room"
+msgid "Tur bu arada dəyişib. Yenidən açıb baxın."
+msgstr "The tour has changed in the meantime. Open it again and review it."
+
+msgctxt "labs.science_room"
+msgid "Sərgi turunuz təsdiqləndi"
+msgstr "Your exhibition tour has been approved"
+
+msgctxt "labs.science_room"
+msgid "Deyəsən, sizə indi çətindir. Tək qalmayın: yaxın bir adama deyin, universitetin psixoloquna və ya dekanlığınıza müraciət edin. Təhlükə varsa, dərhal təcili yardım çağırın. Bu yazı divara çıxmadı."
+msgstr "It seems things are hard for you right now. Do not stay alone with it: tell someone close to you, and contact the university psychologist or your dean's office. If there is danger, call emergency services at once. This text was not put on the wall."
+
+msgctxt "labs.science_room"
+msgid "Yazıda söyüş və ya təhqir var. Başqa sözlərlə yazın."
+msgstr "The text contains swearing or an insult. Write it in other words."
+
+msgctxt "labs.science_room"
+msgid "Yazıda insanları milləti, dini və ya cinsinə görə alçaldan söz var."
+msgstr "The text contains a word that demeans people for their ethnicity, religion or gender."
+
+msgctxt "labs.science_room"
+msgid "Yazıda hədə və ya zorakılığa çağırış var."
+msgstr "The text contains a threat or a call to violence."
+
+msgctxt "labs.science_room"
+msgid "Divara keçid (link) yazmaq olmaz."
+msgstr "Links are not allowed on the wall."
+
+msgctxt "labs.science_room"
+msgid "Divara telefon, e-poçt və ya hesab adı yazmaq olmaz."
+msgstr "Phone numbers, email addresses and account names are not allowed on the wall."
+
+msgctxt "labs.science_room"
+msgid "Yazı FİN və ya kart nömrəsinə oxşayır. Şəxsi məlumat yazmaq olmaz."
+msgstr "The text looks like an ID code or a card number. Personal data is not allowed."
+
+msgctxt "labs.science_room"
+msgid "Bu yazı artıq divarda yoxdur."
+msgstr "This text is no longer on the wall."
+
+msgctxt "labs.science_room"
+msgid "Bunu yalnız moderator edə bilər."
+msgstr "Only a moderator can do this."
+
+msgctxt "labs.science_room"
+msgid "Sərbəst otaq hazırda bağlıdır."
+msgstr "The free room is closed at the moment."
+
+msgctxt "labs.science_room"
+msgid "Belə həftə yoxdur."
+msgstr "There is no such week."
+
+msgctxt "labs.science_room"
+msgid "Rəngi və ölçünü siyahıdan seçin."
+msgstr "Choose the colour and size from the list."
+
+msgctxt "labs.science_room"
+msgid "Divarda yer seçin."
+msgstr "Choose a place on the wall."
+
+msgctxt "labs.science_room"
+msgid "Yazını daxil edin."
+msgstr "Enter the text."
+
+msgctxt "labs.science_room"
+msgid "Yazı ən çox 80 simvol ola bilər."
+msgstr "The text can have at most 80 characters."
+
+msgctxt "labs.science_room"
+msgid "Öz yazınızdan şikayət etmək olmur, onu silə bilərsiniz."
+msgstr "You cannot report your own text, but you can delete it."
+
+msgctxt "labs.science_room"
+msgid "Bu hərəkətin vəziyyəti artıq dəyişib. Jurnalı yeniləyin."
+msgstr "The state of this action has already changed. Refresh the log."
+
+msgctxt "labs.science_room"
+msgid "Bir az tez-tez oldu. Qısa fasilədən sonra davam edin."
+msgstr "That was a little too often. Continue after a short break."
+
+msgctxt "core.runtime_settings"
+msgid "Sərgidə «Sərbəst otaq»"
+msgstr "“Free room” in the exhibition"
+
+msgctxt "core.runtime_settings"
+msgid "Hamının birlikdə rənglədiyi və yazdığı divar. Yazılar söz süzgəcindən keçib dərhal görünür, hər hərəkətin müəllifi jurnalda qalır. Söndürüləndə otaq heç kimə açılmır; divar və jurnal silinmir."
+msgstr "A wall that everyone paints and writes on together. Texts pass the word filter and appear at once; the author of every action stays in the log. When switched off, the room opens for no one; the wall and the log are not deleted."
+
 msgctxt "esd.confidentiality"
 msgid "Adi"
 msgstr "Ordinary"
@@ -142836,30 +143108,6 @@ msgstr "Ask the university for a new copy of the document."
 msgctxt "verification.public"
 msgid "Universitetin elektron möhürü həqiqidir"
 msgstr "The university's electronic seal is genuine"
-
-msgctxt "digital_signatures.reminder"
-msgid "Universitetin elektron möhürünün müddəti bitib"
-msgstr "The university's electronic seal has expired"
-
-msgctxt "digital_signatures.reminder"
-msgid "Universitetin elektron möhürünün müddəti bitir"
-msgstr "The university's electronic seal is about to expire"
-
-msgctxt "digital_signatures.reminder"
-msgid "Möhür {date} tarixində bitib. Yeni sənədlərə elektron möhür vurulmur."
-msgstr "The seal expired on {date}. New documents are not being sealed."
-
-msgctxt "digital_signatures.reminder"
-msgid "Möhür {date} tarixinədək etibarlıdır ({days} gün qalıb)."
-msgstr "The seal is valid until {date} (days left: {days})."
-
-msgctxt "digital_signatures.reminder"
-msgid "İmza mərkəzinin öz müddəti də bitir: yeniləmək üçün seyfdəki kök açar lazımdır."
-msgstr "The signature centre itself is also expiring: the root key kept in the safe is needed to renew it."
-
-msgctxt "digital_signatures.reminder"
-msgid "RİM rəhbəri möhürü serverdə yeniləməlidir."
-msgstr "The head of the digital centre must renew the seal on the server."
 
 msgctxt "esd.error"
 msgid "Bu addım onsuz da həmin şəxsdədir."
@@ -143464,6 +143712,310 @@ msgstr "Earlier versions"
 msgctxt "profile.sidebar"
 msgid "Sənəd dövriyyəsi"
 msgstr "Document flow"
+
+msgctxt "digital_signatures.reminder"
+msgid "Universitetin elektron möhürünün müddəti bitib"
+msgstr "The university's electronic seal has expired"
+
+msgctxt "digital_signatures.reminder"
+msgid "Universitetin elektron möhürünün müddəti bitir"
+msgstr "The university's electronic seal is about to expire"
+
+msgctxt "digital_signatures.reminder"
+msgid "Möhür {date} tarixində bitib. Yeni sənədlərə elektron möhür vurulmur."
+msgstr "The seal expired on {date}. New documents are not being sealed."
+
+msgctxt "digital_signatures.reminder"
+msgid "Möhür {date} tarixinədək etibarlıdır ({days} gün qalıb)."
+msgstr "The seal is valid until {date} (days left: {days})."
+
+msgctxt "digital_signatures.reminder"
+msgid "İmza mərkəzinin öz müddəti də bitir: yeniləmək üçün seyfdəki kök açar lazımdır."
+msgstr "The signature centre itself is also expiring: the root key kept in the safe is needed to renew it."
+
+msgctxt "digital_signatures.reminder"
+msgid "RİM rəhbəri möhürü serverdə yeniləməlidir."
+msgstr "The head of the digital centre must renew the seal on the server."
+
+msgctxt "esd.check"
+msgid "Bu universitetin imzası deyil"
+msgstr "Not a signature of this university"
+
+msgctxt "esd.check"
+msgid "Etibarlıdır"
+msgstr "Valid"
+
+msgctxt "esd.check"
+msgid "Fayl oxunmur"
+msgstr "The file cannot be read"
+
+msgctxt "esd.check"
+msgid "Faylda imza yoxdur"
+msgstr "The file has no signature"
+
+msgctxt "esd.check"
+msgid "İmza ləğv edilib"
+msgstr "The signature has been revoked"
+
+msgctxt "esd.check"
+msgid "İmza müddətindən kənarda atılıb"
+msgstr "Signed outside the validity period"
+
+msgctxt "esd.check"
+msgid "İmzadan sonra dəyişdirilib"
+msgstr "Changed after signing"
+
+msgctxt "esd.copy"
+msgid "Universitetin möhürü"
+msgstr "University seal"
+
+msgctxt "esd.copy"
+msgid "Şəxsi elektron imza"
+msgstr "Personal electronic signature"
+
+msgctxt "esd.error"
+msgid "Bu sənədə möhür vurulmur."
+msgstr "This document is not sealed."
+
+msgctxt "esd.error"
+msgid "Bu versiyada elektron imza yoxdur."
+msgstr "This version has no electronic signature."
+
+msgctxt "esd.error"
+msgid "Faylın içindəki əvvəlki imza təsdiqlənmədi — üstünə möhür vurmaq olmaz."
+msgstr "An earlier signature in the file could not be confirmed, so the file cannot be sealed."
+
+msgctxt "esd.error"
+msgid "Hazırda çox sayda fayl yoxlanılır. Bir az sonra yenidən cəhd edin."
+msgstr "Many files are being checked right now. Please try again shortly."
+
+msgctxt "esd.error"
+msgid "Hazırda çox sayda fayl yoxlanılır. Bir az sonra yenidən yoxlayın."
+msgstr "Many files are being checked right now. Please check again shortly."
+
+msgctxt "esd.error"
+msgid "Möhür vurmaq alınmadı. Bir az sonra yenidən cəhd edin."
+msgstr "The document could not be sealed. Please try again shortly."
+
+msgctxt "esd.error"
+msgid "Qüvvədə olan şəxsi elektron imzanız yoxdur. Səhifəni yeniləyib yenidən yoxlayın."
+msgstr "You have no valid personal electronic signature. Refresh the page and check again."
+
+msgctxt "esd.error"
+msgid "Sənəd bu arada dəyişib. Yenidən cəhd edin."
+msgstr "The document has changed in the meantime. Please try again."
+
+msgctxt "esd.error"
+msgid "Sənədi bu arada başqa şəxs imzaladı, yenidən imzalayın."
+msgstr "Someone else has signed the document in the meantime. Please sign again."
+
+msgctxt "esd.error"
+msgid "Universitetin işlək elektron möhürü yoxdur. RİM-ə bildirin."
+msgstr "The university has no active electronic seal. Please inform the RIM."
+
+msgctxt "esd.error"
+msgid "İmzaya gedən PDF {limit} MB-dan böyük olmamalıdır."
+msgstr "A PDF sent for signature must not be larger than {limit} MB."
+
+msgctxt "esd.error"
+msgid "Şəxsi elektron imzanız var — sənəd yalnız onunla imzalanır. Səhifəni yeniləyib davam edin."
+msgstr "You have a personal electronic signature, so the document can only be signed with it. Refresh the page and continue."
+
+msgctxt "esd.event"
+msgid "Universitetin möhürü vuruldu"
+msgstr "University seal applied"
+
+msgctxt "esd.signature"
+msgid "Hesab təsdiqi ilə imza"
+msgstr "Signed by account confirmation"
+
+msgctxt "esd.signature"
+msgid "Şəxsi elektron imza"
+msgstr "Personal electronic signature"
+
+msgctxt "esd.ui"
+msgid "Bu brauzer elektron imzanı dəstəkləmir. Brauzeri yeniləyin və ya başqasını açın."
+msgstr "This browser does not support the electronic signature. Update it or use another one."
+
+msgctxt "esd.ui"
+msgid "Elektron imza alanda özünüz qoyduğunuz parol. O, bu cihazdan kənara çıxmır."
+msgstr "The password you chose when you got your electronic signature. It never leaves this device."
+
+msgctxt "esd.ui"
+msgid "Faylın yekun nəticəsi"
+msgstr "Overall result for the file"
+
+msgctxt "esd.ui"
+msgid "Hesab parolu və kod təsdiqləndi."
+msgstr "Account password and code confirmed."
+
+msgctxt "esd.ui"
+msgid "Hesab təsdiqi ilə imza: sistemdə sizin adınızdan, tarix və vaxtla yazılır və geri götürülmür."
+msgstr "Signing by account confirmation: it is recorded in the system in your name with the date and time and cannot be withdrawn."
+
+msgctxt "esd.ui"
+msgid "Hesabınızın parolunu yazın."
+msgstr "Enter your account password."
+
+msgctxt "esd.ui"
+msgid "Möhür son imzalanmış nüsxəyə vurulur, reyestr nömrəsi dəyişmir."
+msgstr "The seal is applied to the latest signed copy; the registration number does not change."
+
+msgctxt "esd.ui"
+msgid "Möhür vuruldu."
+msgstr "The seal has been applied."
+
+msgctxt "esd.ui"
+msgid "Möhür vurulmayıb. Sənəd qeydiyyata alınıb, nömrəsi qüvvədədir."
+msgstr "Not sealed. The document is registered and its number is valid."
+
+msgctxt "esd.ui"
+msgid "Möhürü vur"
+msgstr "Apply the seal"
+
+msgctxt "esd.ui"
+msgid "Mənim elektron imzam"
+msgstr "My electronic signature"
+
+msgctxt "esd.ui"
+msgid "Sistemə girəndə yazdığınız parol."
+msgstr "The password you use to sign in to the system."
+
+msgctxt "esd.ui"
+msgid "Sənədi faylın özünə yazılan şəxsi elektron imza ilə imzalamaq istəyirsinizsə:"
+msgstr "If you want to sign with a personal electronic signature that is written into the file itself:"
+
+msgctxt "esd.ui"
+msgid "Sənədə universitetin möhürü vurulsun?"
+msgstr "Apply the university seal to the document?"
+
+msgctxt "esd.ui"
+msgid "Telefonunuzdakı tətbiqin göstərdiyi 6 rəqəm."
+msgstr "The 6 digits shown by the app on your phone."
+
+msgctxt "esd.ui"
+msgid "Yoxlanılır…"
+msgstr "Checking…"
+
+msgctxt "esd.ui"
+msgid "fayl yüklənəndə içində idi"
+msgstr "already in the file when it was uploaded"
+
+msgctxt "esd.ui"
+msgid "imzalanmış"
+msgstr "signed"
+
+msgctxt "esd.ui"
+msgid "İmza bu cihazda hazırlanır…"
+msgstr "The signature is being prepared on this device…"
+
+msgctxt "esd.ui"
+msgid "İmza parolu yanlışdır. Yalnız onu yenidən yazın — hesab parolu və kod artıq təsdiqlənib."
+msgstr "The signature password is wrong. Enter only that again — the account password and code are already confirmed."
+
+msgctxt "esd.ui"
+msgid "İmza parolu yerinə hesab parolu yazılıb. Bu iki parol fərqlidir."
+msgstr "You entered the account password instead of the signature password. They are two different passwords."
+
+msgctxt "esd.ui"
+msgid "İmza parolu"
+msgstr "Signature password"
+
+msgctxt "esd.ui"
+msgid "İmza parolunu yazın."
+msgstr "Enter the signature password."
+
+msgctxt "esd.ui"
+msgid "İmza sənədə yazılır və yoxlanılır…"
+msgstr "The signature is being written to the document and checked…"
+
+msgctxt "esd.ui"
+msgid "İmza üçün ayrılan vaxt bitdi. Hesab parolunu və yeni kodu yazıb yenidən başlayın."
+msgstr "The time for signing has run out. Enter the account password and a new code to start again."
+
+msgctxt "esd.ui"
+msgid "İmzalanmış nüsxə"
+msgstr "Signed copy"
+
+msgctxt "esd.ui"
+msgid "İmzaları yoxla"
+msgstr "Check signatures"
+
+msgctxt "esd.ui"
+msgid "Şəxsi elektron imzanız faylın özünə yazılır və geri götürülmür."
+msgstr "Your personal electronic signature is written into the file itself and cannot be withdrawn."
+
+msgctxt "esd.ui"
+msgid "Şəxsi imza üçün əvvəlcə hesabınıza Authenticator tətbiqini qoşun."
+msgstr "To use a personal signature, first connect the Authenticator app to your account."
+
+msgctxt "esd.ui"
+msgid "Şəxsiyyətiniz təsdiqlənir…"
+msgstr "Confirming your identity…"
+
+msgctxt "esd.ui"
+msgid "Əsl fayl (imzasız)"
+msgstr "Original file (without signatures)"
+
+msgctxt "esign.notification"
+msgid "Elektron imza üçün yeni müraciət"
+msgstr "New request for an electronic signature"
+
+msgctxt "esign.notification"
+msgid "%(name)s şəxsi elektron imza istəyir. Şəxsiyyət vəsiqəsinə üzbəüz baxmaq lazımdır."
+msgstr "%(name)s is asking for a personal electronic signature. The identity card must be checked in person."
+
+msgctxt "esign.notification"
+msgid "Elektron imza müraciəti sizin təsdiqinizi gözləyir"
+msgstr "An electronic signature request is waiting for your approval"
+
+msgctxt "esign.notification"
+msgid "%(name)s: şəxsiyyəti yoxlanılıb, indi vəzifəsi təsdiqlənməlidir."
+msgstr "%(name)s: identity checked, the position must now be confirmed."
+
+msgctxt "esign.notification"
+msgid "İşçi öz elektron imzasını dayandırıb"
+msgstr "An employee has suspended their own electronic signature"
+
+msgctxt "esign.notification"
+msgid "%(name)s. Səbəb: %(cause)s. İmzanın ləğvi barədə qərar verin."
+msgstr "%(name)s. Reason: %(cause)s. Please decide on revoking the signature."
+
+msgctxt "esign.notification"
+msgid "Elektron imzanız hazırdır"
+msgstr "Your electronic signature is ready"
+
+msgctxt "esign.notification"
+msgid "İmza %(date)s tarixinədək universitetin daxilində qüvvədədir. İmza parolunu heç kimə verməyin."
+msgstr "The signature is valid inside the university until %(date)s. Do not give the signature password to anyone."
+
+msgctxt "esign.notification"
+msgid "Elektron imza müraciətinizə imtina edilib"
+msgstr "Your electronic signature request was refused"
+
+msgctxt "esign.notification"
+msgid "Səbəb: %(reason)s"
+msgstr "Reason: %(reason)s"
+
+msgctxt "esign.notification"
+msgid "Elektron imzanız ləğv edilib"
+msgstr "Your electronic signature has been revoked"
+
+msgctxt "esign.notification"
+msgid "Səbəb: %(cause)s. Bu imza ilə artıq sənəd imzalamaq olmaz."
+msgstr "Reason: %(cause)s. This signature can no longer be used to sign documents."
+
+msgctxt "esign.notification"
+msgid "Bu imza ilə artıq sənəd imzalamaq olmaz."
+msgstr "This signature can no longer be used to sign documents."
+
+msgctxt "esign.notification"
+msgid "Elektron imzanızın müddəti bitir"
+msgstr "Your electronic signature is about to expire"
+
+msgctxt "esign.notification"
+msgid "İmza %(date)s tarixinədək qüvvədədir. İmzalamağa davam etmək üçün yeni müraciət göndərin."
+msgstr "The signature is valid until %(date)s. To keep signing, send a new request."
 
 msgctxt "esign.cabinet"
 msgid "(istəyə bağlı)"
@@ -144292,223 +144844,3 @@ msgstr "The personal electronic signature in the file has been revoked"
 msgctxt "verification.public"
 msgid "Şəxsi imzanın tarixi onun qüvvədə olduğu müddətə uyğun gəlmir"
 msgstr "The date of the personal signature is outside its validity period"
-
-msgctxt "esd.check"
-msgid "Bu universitetin imzası deyil"
-msgstr "Not a signature of this university"
-
-msgctxt "esd.check"
-msgid "Etibarlıdır"
-msgstr "Valid"
-
-msgctxt "esd.check"
-msgid "Fayl oxunmur"
-msgstr "The file cannot be read"
-
-msgctxt "esd.check"
-msgid "Faylda imza yoxdur"
-msgstr "The file has no signature"
-
-msgctxt "esd.check"
-msgid "İmza ləğv edilib"
-msgstr "The signature has been revoked"
-
-msgctxt "esd.check"
-msgid "İmza müddətindən kənarda atılıb"
-msgstr "Signed outside the validity period"
-
-msgctxt "esd.check"
-msgid "İmzadan sonra dəyişdirilib"
-msgstr "Changed after signing"
-
-msgctxt "esd.copy"
-msgid "Universitetin möhürü"
-msgstr "University seal"
-
-msgctxt "esd.copy"
-msgid "Şəxsi elektron imza"
-msgstr "Personal electronic signature"
-
-msgctxt "esd.error"
-msgid "Bu sənədə möhür vurulmur."
-msgstr "This document is not sealed."
-
-msgctxt "esd.error"
-msgid "Bu versiyada elektron imza yoxdur."
-msgstr "This version has no electronic signature."
-
-msgctxt "esd.error"
-msgid "Faylın içindəki əvvəlki imza təsdiqlənmədi — üstünə möhür vurmaq olmaz."
-msgstr "An earlier signature in the file could not be confirmed, so the file cannot be sealed."
-
-msgctxt "esd.error"
-msgid "Hazırda çox sayda fayl yoxlanılır. Bir az sonra yenidən cəhd edin."
-msgstr "Many files are being checked right now. Please try again shortly."
-
-msgctxt "esd.error"
-msgid "Hazırda çox sayda fayl yoxlanılır. Bir az sonra yenidən yoxlayın."
-msgstr "Many files are being checked right now. Please check again shortly."
-
-msgctxt "esd.error"
-msgid "Möhür vurmaq alınmadı. Bir az sonra yenidən cəhd edin."
-msgstr "The document could not be sealed. Please try again shortly."
-
-msgctxt "esd.error"
-msgid "Qüvvədə olan şəxsi elektron imzanız yoxdur. Səhifəni yeniləyib yenidən yoxlayın."
-msgstr "You have no valid personal electronic signature. Refresh the page and check again."
-
-msgctxt "esd.error"
-msgid "Sənəd bu arada dəyişib. Yenidən cəhd edin."
-msgstr "The document has changed in the meantime. Please try again."
-
-msgctxt "esd.error"
-msgid "Sənədi bu arada başqa şəxs imzaladı, yenidən imzalayın."
-msgstr "Someone else has signed the document in the meantime. Please sign again."
-
-msgctxt "esd.error"
-msgid "Universitetin işlək elektron möhürü yoxdur. RİM-ə bildirin."
-msgstr "The university has no active electronic seal. Please inform the RIM."
-
-msgctxt "esd.error"
-msgid "İmzaya gedən PDF {limit} MB-dan böyük olmamalıdır."
-msgstr "A PDF sent for signature must not be larger than {limit} MB."
-
-msgctxt "esd.error"
-msgid "Şəxsi elektron imzanız var — sənəd yalnız onunla imzalanır. Səhifəni yeniləyib davam edin."
-msgstr "You have a personal electronic signature, so the document can only be signed with it. Refresh the page and continue."
-
-msgctxt "esd.event"
-msgid "Universitetin möhürü vuruldu"
-msgstr "University seal applied"
-
-msgctxt "esd.signature"
-msgid "Hesab təsdiqi ilə imza"
-msgstr "Signed by account confirmation"
-
-msgctxt "esd.signature"
-msgid "Şəxsi elektron imza"
-msgstr "Personal electronic signature"
-
-msgctxt "esd.ui"
-msgid "Bu brauzer elektron imzanı dəstəkləmir. Brauzeri yeniləyin və ya başqasını açın."
-msgstr "This browser does not support the electronic signature. Update it or use another one."
-
-msgctxt "esd.ui"
-msgid "Elektron imza alanda özünüz qoyduğunuz parol. O, bu cihazdan kənara çıxmır."
-msgstr "The password you chose when you got your electronic signature. It never leaves this device."
-
-msgctxt "esd.ui"
-msgid "Faylın yekun nəticəsi"
-msgstr "Overall result for the file"
-
-msgctxt "esd.ui"
-msgid "Hesab parolu və kod təsdiqləndi."
-msgstr "Account password and code confirmed."
-
-msgctxt "esd.ui"
-msgid "Hesab təsdiqi ilə imza: sistemdə sizin adınızdan, tarix və vaxtla yazılır və geri götürülmür."
-msgstr "Signing by account confirmation: it is recorded in the system in your name with the date and time and cannot be withdrawn."
-
-msgctxt "esd.ui"
-msgid "Hesabınızın parolunu yazın."
-msgstr "Enter your account password."
-
-msgctxt "esd.ui"
-msgid "Möhür son imzalanmış nüsxəyə vurulur, reyestr nömrəsi dəyişmir."
-msgstr "The seal is applied to the latest signed copy; the registration number does not change."
-
-msgctxt "esd.ui"
-msgid "Möhür vuruldu."
-msgstr "The seal has been applied."
-
-msgctxt "esd.ui"
-msgid "Möhür vurulmayıb. Sənəd qeydiyyata alınıb, nömrəsi qüvvədədir."
-msgstr "Not sealed. The document is registered and its number is valid."
-
-msgctxt "esd.ui"
-msgid "Möhürü vur"
-msgstr "Apply the seal"
-
-msgctxt "esd.ui"
-msgid "Mənim elektron imzam"
-msgstr "My electronic signature"
-
-msgctxt "esd.ui"
-msgid "Sistemə girəndə yazdığınız parol."
-msgstr "The password you use to sign in to the system."
-
-msgctxt "esd.ui"
-msgid "Sənədi faylın özünə yazılan şəxsi elektron imza ilə imzalamaq istəyirsinizsə:"
-msgstr "If you want to sign with a personal electronic signature that is written into the file itself:"
-
-msgctxt "esd.ui"
-msgid "Sənədə universitetin möhürü vurulsun?"
-msgstr "Apply the university seal to the document?"
-
-msgctxt "esd.ui"
-msgid "Telefonunuzdakı tətbiqin göstərdiyi 6 rəqəm."
-msgstr "The 6 digits shown by the app on your phone."
-
-msgctxt "esd.ui"
-msgid "Yoxlanılır…"
-msgstr "Checking…"
-
-msgctxt "esd.ui"
-msgid "fayl yüklənəndə içində idi"
-msgstr "already in the file when it was uploaded"
-
-msgctxt "esd.ui"
-msgid "imzalanmış"
-msgstr "signed"
-
-msgctxt "esd.ui"
-msgid "İmza bu cihazda hazırlanır…"
-msgstr "The signature is being prepared on this device…"
-
-msgctxt "esd.ui"
-msgid "İmza parolu yanlışdır. Yalnız onu yenidən yazın — hesab parolu və kod artıq təsdiqlənib."
-msgstr "The signature password is wrong. Enter only that again — the account password and code are already confirmed."
-
-msgctxt "esd.ui"
-msgid "İmza parolu yerinə hesab parolu yazılıb. Bu iki parol fərqlidir."
-msgstr "You entered the account password instead of the signature password. They are two different passwords."
-
-msgctxt "esd.ui"
-msgid "İmza parolu"
-msgstr "Signature password"
-
-msgctxt "esd.ui"
-msgid "İmza parolunu yazın."
-msgstr "Enter the signature password."
-
-msgctxt "esd.ui"
-msgid "İmza sənədə yazılır və yoxlanılır…"
-msgstr "The signature is being written to the document and checked…"
-
-msgctxt "esd.ui"
-msgid "İmza üçün ayrılan vaxt bitdi. Hesab parolunu və yeni kodu yazıb yenidən başlayın."
-msgstr "The time for signing has run out. Enter the account password and a new code to start again."
-
-msgctxt "esd.ui"
-msgid "İmzalanmış nüsxə"
-msgstr "Signed copy"
-
-msgctxt "esd.ui"
-msgid "İmzaları yoxla"
-msgstr "Check signatures"
-
-msgctxt "esd.ui"
-msgid "Şəxsi elektron imzanız faylın özünə yazılır və geri götürülmür."
-msgstr "Your personal electronic signature is written into the file itself and cannot be withdrawn."
-
-msgctxt "esd.ui"
-msgid "Şəxsi imza üçün əvvəlcə hesabınıza Authenticator tətbiqini qoşun."
-msgstr "To use a personal signature, first connect the Authenticator app to your account."
-
-msgctxt "esd.ui"
-msgid "Şəxsiyyətiniz təsdiqlənir…"
-msgstr "Confirming your identity…"
-
-msgctxt "esd.ui"
-msgid "Əsl fayl (imzasız)"
-msgstr "Original file (without signatures)"

@@ -141,6 +141,15 @@
 .itl-score header { display: flex; align-items: center; gap: 7px; }
 .itl-score h5 { font-size: 13.5px; margin-right: auto; }
 .itl-score header strong { color: var(--itl-text); font-size: 13px; }
+.itl-score-strip { display: grid; gap: 4px; }
+.itl-score-strip small { color: var(--itl-muted); font-size: 11.5px; }
+.itl-score-bar { display: flex; gap: 3px; height: 14px; }
+.itl-score-bar progress { flex: 1; min-width: 0; height: 100%; border: 0; border-radius: 3px; overflow: hidden; appearance: none; --rest: #26374c; background: var(--rest); }
+.itl-score-bar progress:is(.is-ok, .is-low) { --rest: repeating-linear-gradient(135deg, #51606f 0 3px, #26374c 3px 6px); --fill: var(--itl-ok); }
+.itl-score-bar progress.is-low { --fill: var(--itl-warn); }
+.itl-score-bar progress::-webkit-progress-bar { background: var(--rest); }
+.itl-score-bar progress::-webkit-progress-value { background: var(--fill, transparent); }
+.itl-score-bar progress::-moz-progress-bar { background: var(--fill, transparent); }
 .itl-score table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .itl-score :is(th, td) { padding: 4px 6px; border-bottom: 1px solid var(--itl-line); text-align: right; font-variant-numeric: tabular-nums; }
 .itl-score :is(th, td):first-child { padding-left: 0; text-align: left; }

@@ -38,6 +38,7 @@ science_room_urlpatterns = [
     path("profile/api/science-room/ctf/<slug:pk>/sim/", science_ctf_views.ctf_sim, name="science_ctf_sim"),
     # Virtual sərgi zalı (2026-12-25) — «Dizayn» otağı.
     path("profile/api/science-room/exhibitions/", exhibition_views.exhibitions, name="science_exhibitions"),
+    path("profile/api/science-room/exhibitions/mine/", exhibition_views.my_works, name="science_my_works"),
     path(
         "profile/api/science-room/exhibitions/<uuid:pk>/", exhibition_views.exhibition_detail, name="science_exhibition"
     ),

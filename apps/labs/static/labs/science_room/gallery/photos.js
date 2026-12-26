@@ -1,8 +1,21 @@
 // Hazır sərgilərin portretləri: Wikimedia Commons-dan götürülmüş açıq lisenziyalı şəkillər (kəsilib, ölçüsü dəyişib).
 // Şəkli dəyişmək üçün: portraits/<açar>.webp faylını əvəz edin və buradakı mənbə sətrini yeniləyin.
 import {FIGURE_PHOTOS} from "./photos_figures.js";
+import {MUSEUM_PHOTOS as ART_PHOTOS} from "./photos_museum.js";
+import {CARPET_PHOTOS} from "./photos_carpet.js";
+import {CULTURES_PHOTOS} from "./photos_cultures.js";
+import {INVENTION_PHOTOS} from "./photos_inventions.js";
+import {ANCIENT_PHOTOS} from "./photos_ancient.js";
+import {NATURE_PHOTOS} from "./photos_nature.js";
+import {INSTRUMENT_PHOTOS} from "./photos_instruments.js";
+import {ARCHITECTURE_PHOTOS} from "./photos_architecture.js";
+import {WONDER_PHOTOS} from "./photos_wonders.js";
+import {SPACE_PHOTOS} from "./photos_space.js";
 
-const COMMONS = "https://commons.wikimedia.org/wiki/File:", PD = "ictimai mülkiyyət", SA = "CC BY-SA 4.0", SA3 = "CC BY-SA 3.0", BY = "CC BY 4.0";
+// Muzey zallarının hər birinin öz şəkil siyahısı var. (ALL_MUSEUM)
+const MUSEUM_PHOTOS = {...ART_PHOTOS, ...CARPET_PHOTOS, ...CULTURES_PHOTOS, ...INVENTION_PHOTOS, ...ANCIENT_PHOTOS, ...NATURE_PHOTOS, ...INSTRUMENT_PHOTOS, ...ARCHITECTURE_PHOTOS, ...WONDER_PHOTOS, ...SPACE_PHOTOS};
+
+const COMMONS = "https://commons.wikimedia.org/wiki/File:", PD = "ictimai mülkiyyət", SA = "CC BY-SA 4.0", SA3 = "CC BY-SA 3.0", BY = "CC BY 4.0", BY3 = "CC BY 3.0", BY25 = "CC BY 2.5";
 // Universitetin şəhidləri: portretlər Qərbi Kaspi Universitetinin hazırladığı xatirə plakatlarından kəsilib; keçid universitetin öz səhifəsinədir.
 const WCU = "https://wcu.edu.az/az/page/our-heroes-of-the-patriotic-war", OWN = "universitetin öz materialı", POSTER = "Qərbi Kaspi Universitetinin xatirə plakatından";
 const PHOTOS = {
@@ -39,8 +52,9 @@ const PHOTOS = {
     zefer: ["Bakı, Bülbül prospekti, 10 noyabr 2020, foto: Toghrul Rahimli (kəsilib)", SA, "Azerbaijani_people_celebrating_victory_in_Karabakh._Bulbul_avenue2.jpg"],
 };
 const LICENSE = {
+    "CC BY-SA 3.0 IGO": "https://creativecommons.org/licenses/by-sa/3.0/igo/",
     [SA]: "https://creativecommons.org/licenses/by-sa/4.0/deed.az", [SA3]: "https://creativecommons.org/licenses/by-sa/3.0/deed.az",
-    [BY]: "https://creativecommons.org/licenses/by/4.0/deed.az", CC0: "https://creativecommons.org/publicdomain/zero/1.0/deed.az",
+    [BY]: "https://creativecommons.org/licenses/by/4.0/deed.az", [BY3]: "https://creativecommons.org/licenses/by/3.0/", [BY25]: "https://creativecommons.org/licenses/by/2.5/", CC0: "https://creativecommons.org/publicdomain/zero/1.0/deed.az",
 };
 /** az.wikipedia məqaləsi; «en:» ilə başlayan ad ingiliscə səhifədir. */
 export function wikiUrl(name) {
@@ -50,14 +64,31 @@ export function wikiUrl(name) {
 const loaded = new Map(), waiting = new Map(), replaced = new Map();   // replaced: «Materiallar»dan gələn əsas şəkil
 
 export const photoKeys = Object.keys(PHOTOS);
+const rowOf = key => PHOTOS[key] || MUSEUM_PHOTOS[key];
+/** «Materiallar»dan təsdiqlənmiş əsas şəkil qoyulubmu. */
+export const isReplaced = key => replaced.has(key);
+/** Əsər kətanda çəkilir (true), yoxsa hazır şəkil faylı birbaşa göstərilir. */
+export const drawn = work => Boolean(work.draw) && !(work.src && !isReplaced(work.photo));
+const museumUrl = key => new URL(`./museum/${key}.webp`, import.meta.url).href;
+/** Muzey zalının əsəri. row: [açar, məqalə, ad, müəllif, il, texnika, ölçü, divardakı eni, harada, izah]. `draw` yalnız şəkil dəyişəndə və nüsxə çıxaranda işləyir. */
+export function museumWork(prefix, [key, wiki, title, author, year, technique, dims, width_cm, place, description]) {
+    const photo = `${prefix}_${key}`, size = MUSEUM_PHOTOS[photo]?.[3], src = size ? museumUrl(photo) : "";
+    const draw = (g, w, h) => {
+        g.fillStyle = "#efeae0"; g.fillRect(0, 0, w, h);
+        const image = photoOf(photo); if (!image) return;
+        const k = Math.min(w / image.width, h / image.height), iw = image.width * k, ih = image.height * k; g.drawImage(image, (w - iw) / 2, (h - ih) / 2, iw, ih);
+    };
+    return {key, wiki, title, author, year, technique, dims, width_cm, place, description, photo, size, src, thumb: src, draw, remake: () => draw};
+}
 export const photoOf = key => replaced.get(key)?.image || loaded.get(key) || null;
 /** Hansı şəkil göstərilir (kətan keşi üçün); şəkil yoxdursa boş sətir. */
 export const photoVersion = key => replaced.get(key)?.id || (loaded.has(key) ? "foto" : "");
 /** Şəklin mənbəyi: mətn, lisenziya və mənbə səhifəsi (Commons və ya universitetin səhifəsi) (yüklənmiş şəkildə yalnız mətn). */
 export function creditOf(key) {
-    const own = replaced.get(key), row = PHOTOS[key];
+    const own = replaced.get(key), row = rowOf(key);
     if (own) return own.source ? {text: own.source, license: "", licenseUrl: "", url: ""} : null;
     if (row?.[2] === WCU) return {text: row[0], license: row[1], licenseUrl: "", url: WCU, label: "universitetin səhifəsi"};
+    if (/^https:/.test(row?.[2])) return {text: row[0], license: row[1], licenseUrl: LICENSE[row[1]] || "", url: row[2], label: "muzeyin səhifəsi"};
     return row ? {text: row[0], license: row[1], licenseUrl: LICENSE[row[1]] || "", url: COMMONS + encodeURIComponent(row[2]), label: "Wikimedia Commons"} : null;
 }
 /** Şəkli çərçivəni dolduracaq qədər kəsib çəkir (üz yuxarıda qalsın deyə artıq hissə əsasən altdan gedir). */
@@ -67,13 +98,13 @@ export function drawCover(g, image, x, y, w, h) {
 }
 const fetchImage = url => new Promise(done => { const image = new Image(); image.onload = () => done(image); image.onerror = () => done(null); image.src = url; });
 function load(key) {
-    if (!waiting.has(key)) waiting.set(key, fetchImage(new URL(`./portraits/${key}.webp`, import.meta.url).href).then(image => { if (image) loaded.set(key, image); else waiting.delete(key); }));
+    if (!waiting.has(key)) waiting.set(key, fetchImage(PHOTOS[key] ? new URL(`./portraits/${key}.webp`, import.meta.url).href : museumUrl(key)).then(image => { if (image) loaded.set(key, image); else waiting.delete(key); }));
     return waiting.get(key);
 }
 const capped = (jobs, limit) => (jobs.length ? Promise.race([Promise.all(jobs), new Promise(done => { setTimeout(done, limit); })]) : Promise.resolve());
 /** Zal açılmazdan əvvəl şəkilləri gətirir; ləngisə, gözləmir — lövhə simvolla çəkilir. */
 export function loadPhotos(works, limit = 5000) {
-    return capped(works.map(w => w.photo).filter(key => PHOTOS[key] && !loaded.has(key)).map(load), limit);
+    return capped(works.map(w => w.photo).filter(key => rowOf(key) && !loaded.has(key)).map(load), limit);
 }
 /** Təsdiqlənmiş əsas şəkilləri lövhələrə qoyur: [{key, id, url, source}]. Siyahıda olmayan lövhə öz şəklinə qayıdır. */
 export function replacePhotos(keys, rows, limit = 6000) {

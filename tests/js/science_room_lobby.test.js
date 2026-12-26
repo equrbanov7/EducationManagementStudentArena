@@ -47,6 +47,7 @@ before(async () => {
     fs.writeFileSync(path.join(tmp, "package.json"), '{"type":"module"}');
     copyTree(path.join(ROOM, "kit"), path.join(tmp, "kit"));
     for (const file of fs.readdirSync(ROOM).filter(f => /^room.*\.js$/.test(f))) fs.copyFileSync(path.join(ROOM, file), path.join(tmp, file));
+    fs.cpSync(path.join(ROOM, "shared"), path.join(tmp, "shared"), {recursive: true});
     fs.mkdirSync(path.join(tmp, "stubs"));
     fs.writeFileSync(path.join(tmp, "stubs/dom_lab.js"), DOM_STUB);
     fs.writeFileSync(path.join(tmp, "stubs/three_lab.js"), THREE_STUB);
@@ -102,12 +103,19 @@ async function mount({reduced = true, attrs = {}, autosaves = []} = {}) {
     return {dom, root, $, visibleCards, links, key, openCard};
 }
 
-test("corridor: twenty doors with experiment counts and summed task progress; cards stay hidden", async () => {
+test("corridor: doors grouped into wings with experiment counts and summed task progress; cards stay hidden", async () => {
     const {root, $} = await mount({autosaves: [
         {experiment: "pendulum", tasks_done: 3}, {experiment: "circuit", tasks_done: 2}, {experiment: "it_lan", tasks_done: 99},
     ]});
     const doors = [...root.querySelectorAll("[data-door]")];
-    assert.deepEqual(doors.map(d => d.dataset.door), ["physics", "chemistry", "mathematics", "biology", "astronomy", "it", "code", "ctf", "engineering", "economics", "psychology", "linguistics", "design", "ecology", "robotics", "medicine", "architecture", "detective", "history", "tourism", "business", "politics", "philosophy", "literature", "agro", "ai", "social"]);
+    assert.deepEqual(doors.map(d => d.dataset.door), ["physics", "chemistry", "mathematics", "biology", "astronomy", "ecology", "medicine", "agro", "it", "code", "ctf", "engineering", "robotics", "ai", "linguistics", "design", "architecture", "history", "philosophy", "literature", "economics", "psychology", "detective", "tourism", "business", "politics", "social"]);
+    // İstiqamətlər: hər qapı bir bölmədədir, bölmənin adı var, sıranın sütun sayı qapı sayına bərabərdir.
+    const wings = [...root.querySelectorAll("[data-wing]")];
+    assert.deepEqual(wings.map(w => w.querySelectorAll("[data-door]").length), [8, 6, 6, 7]);
+    for (const w of wings) {
+        assert.ok(w.querySelector("h3").textContent.trim());
+        assert.equal(Number(w.querySelector("ol").dataset.count), w.querySelectorAll("[data-door]").length);
+    }
     assert.ok(doors.every(d => d.tagName === "BUTTON" && d.type === "button"), "qapılar düymədir");
     const physics = $('[data-door="physics"]');
     assert.equal(physics.querySelector("[data-door-count]").textContent, "11 təcrübə");
@@ -328,7 +336,7 @@ test("view-as: nothing is written even after changes in a DOM experiment", async
 test("Tarix otağının sərgi kartları: zalı birbaşa açır, geri qayıdanda Tarix otağı qalır; keçid zalı da saxlayır", async () => {
     const page = await mount({attrs: {standalone: "1"}});
     const cards = [...page.root.querySelectorAll('.sr-card[data-hall]')];
-    assert.deepEqual(cards.map(c => `${c.dataset.subject}:${c.dataset.hall}`).sort(), ["history:heroes", "history:history", "it:ai"]);
+    assert.deepEqual(cards.map(c => `${c.dataset.subject}:${c.dataset.hall}`).sort(), ["design:painting", "design:sculpture", "history:heroes", "history:history", "it:ai"]);
     const button = cards.find(c => c.dataset.hall === "heroes").querySelector("[data-open]");
     button.dataset.src = page.root.querySelector('[data-experiment="it_lan"] [data-open]').dataset.src;
     button.click();

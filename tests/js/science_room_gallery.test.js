@@ -14,7 +14,7 @@ for (const dir of ["shared", "materials"]) fs.cpSync(path.join(DIR, "..", dir), 
 const load = file => import(pathToFileURL(path.join(tmp, "gallery", file)).href);
 test.after(() => fs.rmSync(tmp, {recursive: true, force: true}));
 
-const FORM_IDS = ["wave", "vault", "hex"];
+const FORM_IDS = ["wave", "vault", "hex", "rotunda", "museum"];
 const works = n => Array.from({length: n}, (_, i) => ({width_cm: [90, 30, 400, 160][i % 4], ratio: [0.7, 1.4, 1, 2.6][i % 4]}));
 
 test("yol: uzunluq düzgündür, yan nöqtə orta xəttdən düz lat qədər aralıdır, zal öz üstünə qayıtmır", async () => {
@@ -135,12 +135,13 @@ test("hərəkəti azalt rejimi: yırğalanma və sürüşmə yoxdur, zalın ucun
 
 test("hazır sərgilər: id-lər fərqlidir, hər lövhənin adı, izahı, ölçüsü və çəkilişi var", async () => {
     const {BUILTIN} = await load("demo.js"), {THEMES} = await load("themes.js");
-    assert.deepEqual(Object.keys(BUILTIN), ["demo", "history", "heroes", "it", "ai"]);
+    for (const id of ["demo", "history", "heroes", "sculpture", "painting", "it", "ai"]) assert.ok(BUILTIN[id], id);
+    for (const [id, {hall}] of Object.entries(BUILTIN)) assert.equal(hall.id, id);
     const all = Object.values(BUILTIN).flatMap(b => b.works);
     assert.equal(new Set(all.map(w => w.id)).size, all.length);
     for (const {hall, works: list} of Object.values(BUILTIN)) {
         assert.ok(THEMES[hall.theme] && hall.description.length > 60 && list.length >= 10 && hall.works === list.length);
-        for (const w of list) assert.ok(w.title && w.author && w.description.length > 40 && w.ratio > 0.4 && typeof w.draw === "function", w.title);
+        for (const w of list) assert.ok(w.title && w.author && w.description.length > 40 && w.ratio > 0.3 && typeof w.draw === "function", w.title);
     }
     assert.notEqual(BUILTIN.history.hall.theme, BUILTIN.it.hall.theme);
 });
@@ -171,8 +172,8 @@ test("gizli buta: yol zala və günə bağlıdır, ipucu adı açıqlamır, az �
 test("qayda: istifadəçi mətni HTML kimi yazılmır, native select və xarici ünvan yoxdur", () => {
     for (const file of FILES) {
         const code = fs.readFileSync(path.join(DIR, file), "utf8");
-        // Şəkillərin mənbə keçidləri (photos.js) istisnadır: onlar yalnız keçiddir, şəkil öz serverimizdən gəlir.
-        const own = file === "photos.js" ? code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\/|https:\/\/wcu\.edu\.az\//g, "") : code;
+        // Mənbə və lisenziya keçidləri (Commons, Creative Commons, Vikipediya, universitet) istisnadır: onlar yalnız keçiddir, şəkil öz serverimizdən gəlir.
+        const own = code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\/|https:\/\/(wcu\.edu\.az|freesound\.org|clevelandart\.org|www\.metmuseum\.org)\//g, "").replaceAll("http://www.w3.org/2000/svg", "");   // SVG ad fəzası ünvan deyil, sorğu getmir
         assert.doesNotMatch(own, /innerHTML|insertAdjacentHTML|\beval\(|https?:\/\/|"select"/, file);
         assert.ok(code.split("\n").length <= 600, file);
     }

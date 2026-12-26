@@ -112,7 +112,7 @@ export default {
         return {
             save: () => ({room: st.room, door: st.door, windows: st.windows, items: st.items, ceiling: st.ceiling, day: st.day, heatOn: st.heatOn, view: st.view, rows: table.rows().slice(-30)}),
             reset() { Object.assign(st, M.START(), {sel: -1, day: true, heatOn: false, looked: false}); table.clear(); c.w.set(st.room.w); c.d.set(st.room.d); c.day.set("day"); c.heat.set(false); c.ceil.set(true); three?.setInside(false); syncSel(); recount(); },
-            destroy() { dead = true; three?.destroy(); unfit(); },
+            picture: () => three?.canvas() || null, destroy() { dead = true; three?.destroy(); unfit(); },
         };
     },
 };

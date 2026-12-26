@@ -10,12 +10,25 @@ const PALETTES = [["#eaf0f4", "#1f2f42", "#3f6fb5"], ["#eef0e6", "#24352c", "#2f
 const TALL = {size: [900, 1200], width_cm: 135}, WIDE = {size: [1200, 900], width_cm: 210};
 const shade = text => [...text].reduce((sum, c) => sum + c.codePointAt(0), 0);
 const net = g => ART.net(g, 1);
+const MUSEUM = {...TALL, draw: (title, years, photo) => plaque(title, years, ["#efeae0", "#2c2a27", "#a8874a"], ornament, photo)};
 // Şəkil yoxdursa, lövhə zalın öz naxışı ilə çəkilir.
 const STYLE = {
     history: {...TALL, draw: (title, years, photo) => plaque(title, years, PALETTES[shade(title) % PALETTES.length], ornament, photo)},
     heroes: {...TALL, draw: (title, years, photo) => person(title, years, photo)},
+    sculpture: {...TALL, draw: (title, years, photo) => plaque(title, years, ["#efeae0", "#2c2a27", "#a8874a"], ornament, photo)},
+    painting: {...TALL, draw: (title, years, photo) => plaque(title, years, ["#1f3b33", "#f4ead2", "#c79a45"], ornament, photo)},
     it: {...WIDE, draw: (title, years, photo) => panel(title, years, shade(title) % 360, net, photo)},
     ai: {...WIDE, draw: (title, years, photo) => panel(title, years, shade(title) % 360, net, photo)},
+    space: MUSEUM,
+    illusions: MUSEUM,
+    wonders: MUSEUM,
+    architecture: MUSEUM,
+    instruments: MUSEUM,
+    nature: MUSEUM,
+    ancient: MUSEUM,
+    inventions: MUSEUM,
+    cultures: MUSEUM,
+    carpet: MUSEUM,
 };
 /** Sahibin qaydası: «Tariximizin simaları»nın girişində həmişə ilk iki lövhə durur, araya heç nə girmir. */
 const LEAD = {history: 2};
@@ -29,7 +42,7 @@ export const editOf = (work, rows, kind) => last(rows, r => approved(r) && r.kin
 export function withEdits(works, rows) {
     return works.map(work => {
         const row = work.remake && editOf(work, rows, "text");
-        return row ? {...work, title: row.title, years: row.years, year: row.years || null, role: row.role, author: row.role, description: row.body, source: row.source, edited: `${row.id}:${row.version}`, draw: work.remake(row.title, row.years)} : work;
+        return row ? {...work, title: row.title, year: row.years || null, author: row.role, ...("place" in work ? {} : {years: row.years, role: row.role}), description: row.body, source: row.source, edited: `${row.id}:${row.version}`, draw: work.remake(row.title, row.years)} : work;
     });
 }
 /** Zala əlavə olunan yeni lövhələr. */

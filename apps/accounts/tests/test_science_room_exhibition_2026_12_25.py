@@ -122,6 +122,16 @@ class ExhibitionApiTests(TestCase):
         self.assertEqual(self.call(self.teacher, "exhibitions", data={"title": "  "}).status_code, 400)
 
     # ── əsər ──
+    def test_portfolio_lists_only_own_works_of_reachable_halls(self):
+        hall = self.open_hall()
+        self.upload(self.student, hall["id"], title="Mənim işim")
+        self.upload(self.teacher3, hall["id"], title="Başqasının işi")
+        works = self.call(self.student, "my_works").json()["works"]
+        self.assertEqual([(w["title"], w["status"], w["hall"]) for w in works], [("Mənim işim", "pending", hall["id"])])
+        self.assertEqual(self.call(self.dean2, "my_works").json()["works"], [])
+        self.call(self.teacher, "exhibition_archive", hall["id"], data={})
+        self.assertEqual(self.call(self.student, "my_works").json()["works"], [])
+
     def test_teacher_hall_and_work_open_only_after_the_chair_head(self):
         hall = self.hall()
         self.assertEqual((hall["is_approved"], hall["can_approve"]), (False, False))

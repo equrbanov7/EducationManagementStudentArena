@@ -66,7 +66,8 @@ export default {
             measure(true); tasks(); if (passed === M.CHECKS.length) { fx.stamp = 0.001; stage.tween(fx, {stamp: 1}, 0.4); sound?.play("thud"); setTimeout(() => sound?.play("ding"), 260); stage.shake(3, 0.2); const {x, y, w, h} = L.brief; [["#c33b22", -1], ["#e2a42b", 1], ["#3f8a6b", 0]].forEach(([color, s]) => parts.emit({x: x + w / 2 + s * 70, y: y + h / 2, count: 26, kind: "shard", speed: 330, spread: 5.5, life: 1.7, size: 6, color, gravity: 520, drag: 0.8})); ctx.complete?.("brief"); log(); ctx.toast("Sifarişçi plakatı qəbul etdi. Onu şəkil kimi saxlaya bilərsiniz.", {kind: "ok"}); }
             else { sound?.play("error", {volume: 0.6}); const bad = M.CHECKS.find(k => !res.ok[k]); ctx.toast(`Hələ ${M.CHECKS.length - passed} şərt ödənmir. ${TIPS[bad]}`, {kind: "warn"}); }
         }
-        function exportPng() { const s = 4, c2 = offscreen(M.A2.w * s, M.A2.h * s), g = c2.getContext("2d"); g.scale(s, s); paintPoster(g, st, lay, kit.fx.mix); savePng(c2, "plakat.png", ctx); }
+        function picture() { const s = 4, c2 = offscreen(M.A2.w * s, M.A2.h * s), g = c2.getContext("2d"); g.scale(s, s); paintPoster(g, st, lay, kit.fx.mix); return c2; }
+        const exportPng = () => savePng(picture(), "plakat.png", ctx);
         function log() { measure(true); table.add([table.rows().length + 1, `${fmt(st.blocks.title.size, 0)} / ${fmt(st.blocks.body.size, 0)} pt`, fmt(st.ratio, 3), `${fmt(res.chars, 0)}; ${fmt(st.blocks.body.lead * 100, 0)} %`, `${fmt(Math.min(...Object.values(m.contrast)), 1)} : 1`, res.order.slice(0, 2).map(k => M.NAMES[k].toLowerCase()).join(", "), `${fmt(m.free * 100, 0)} %`, `${passed} / 9`]); ctx.changed(); }
 
         // ── səhnə ──
@@ -174,7 +175,7 @@ export default {
         for (const k in secs) show(secs[k], k === st.view); fx.squint = st.view === "squint" ? 1 : 0; relay(); measure(true); rows = checkRows(); syncAll(); panel(); dirty = false;
         return {
             save: () => ({...JSON.parse(pack()), view: st.view, sel: st.sel, snap: st.snap, guide: st.guide, rows: table.rows()}),
-            reset() { Object.assign(st, M.START(), {sel: "title", snap: true, guide: "third"}); undo = []; table.clear(); c.snap.set(true); syncAll(); setView("type"); relay(); fresh = true; user = false; }, destroy() { unfit(); },
+            reset() { Object.assign(st, M.START(), {sel: "title", snap: true, guide: "third"}); undo = []; table.clear(); c.snap.set(true); syncAll(); setView("type"); relay(); fresh = true; user = false; }, picture, destroy() { unfit(); },
         };
     },
 };

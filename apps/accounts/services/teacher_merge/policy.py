@@ -122,8 +122,11 @@ _REPOINT = (
     # Virtual sərgi (2026-12-25) — müəllimin zalı, göndərdiyi əsərlər və kurator qərarları yeni hesabla qalır.
     "labs.Exhibition.created_by",
     "labs.ExhibitionMusic.uploaded_by",
+    "labs.ExhibitionTour.approved_by",
+    "labs.ExhibitionTour.created_by",
     "labs.ExhibitionWork.reviewed_by",
     "labs.ExhibitionWork.submitted_by",
+    "labs.FreeWallRoom.closed_by",
     "labs.Lab.created_by",
     "labs.LabMaterial.reviewed_by",
     "labs.LabMaterial.submitted_by",
@@ -276,6 +279,12 @@ _KEEP_PERSONAL = (
     # hədəfdə toqquşardı, arzu isə məxfidir — mənbə hesabda qalır.
     "labs.YolkaOrnament.user",
     "labs.YolkaStar.user",
+    # «Ayın tələbə işi» səsi (2026-12-26) — yalnız tələbə verir, məxfidir; (təşkilat, ay, istifadəçi) unikaldır.
+    "labs.ExhibitionVote.user",
+    # «Sərbəst otaq» divarı (2026-12-27) — «kim yazıb» sübutudur, sonradan başqa hesabın adına keçmir; şikayət isə
+    # (yazı, istifadəçi) üzrə unikaldır.
+    "labs.FreeWallMark.author",
+    "labs.FreeWallReport.user",
     "monitoring.SecurityEvent.user",
     "notifications.PushDevice.user",
     # «Risk altında» bildiriş jurnalı (2026-12-08) — təkrar göndərməni bloklayan şəxsi iz; (təşkilat, alıcı, açar)

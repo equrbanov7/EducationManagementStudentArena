@@ -72,7 +72,7 @@ export function hallForm(root, {hall, units, musicUrl = "", onSave}) {
         const title = el("input", {value: hall?.title || "", maxLength: 120, required: true, placeholder: "Məsələn: Buraxılış işləri 2026"});
         const about = el("textarea", {rows: 4, maxLength: 1500, value: hall?.description || "", placeholder: "Sərgi nə haqqındadır? Bu mətn girişdəki divarda görünür."});
         let theme = hall?.theme || "plaster";
-        const looks = Object.entries(THEMES).map(([id, t]) => el(`button.gx-look.is-${id}`, {role: "radio", "aria-checked": String(id === theme), onclick: e => { theme = id; looks.forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); }}, el("i", {"aria-hidden": "true"}, el("b", {})), t.name));
+        const looks = Object.entries(THEMES).filter(([, t]) => !t.builtin).map(([id, t]) => el(`button.gx-look.is-${id}`, {role: "radio", "aria-checked": String(id === theme), onclick: e => { theme = id; looks.forEach(b => b.setAttribute("aria-checked", String(b === e.currentTarget))); }}, el("i", {"aria-hidden": "true"}, el("b", {})), t.name));
         const unit = unitPicker(units, hall?.unit ?? units[0]?.id);
         const open = check("Zal açıqdır", hall && !hall.can_approve && !hall.is_approved ? "Zal kafedra müdiri, dekan və ya RİM təsdiqləyəndən sonra hamıya açılır." : "Söndürsəniz, zalı yalnız onu idarə edənlər görür.", hall ? hall.is_open : true);
         const accept = check("Hamı əsər göndərə bilər", "Göndərilən əsər təsdiqdən sonra divarda görünür.", hall ? hall.accepts_works : true);
@@ -129,18 +129,5 @@ export function workForm(root, {work, photo = "", managed, approver, me, onSave}
             if (!work && !picked) throw new Error("Əsərin şəklini seçin.");
             return onSave(data, picked?.file);
         });
-    }, {wide: true});
-}
-
-/** Zalların siyahısı. */
-export function hallsSheet(root, {halls, builtin, current, canCreate, onOpen, onCreate}) {
-    sheet(root, "Sərgi zalları", (body, close) => {
-        const card = h => el(`button.gx-hall.is-${h.theme}${h.id === current ? ".is-current" : ""}`, {"aria-current": h.id === current ? "true" : null, onclick: () => { close(); onOpen(h.id); }},
-            el("i", {"aria-hidden": "true"}, el("b", {})),
-            el("span", {}, el("strong", {}, h.title), el("small", {}, [h.unit_name, h.curator].filter(Boolean).join(" · ") || "Ümumi zal"),
-                el("em", {}, `${h.works ?? 0} əsər`, h.is_open ? (h.is_approved === false ? " · təsdiq gözləyir" : "") : " · bağlıdır", h.pending ? el("u", {}, `${h.pending} yoxlanılmalı`) : null)));
-        body.append(...(canCreate ? [el("button.gx-btn.is-primary.gx-new", {onclick: () => { close(); onCreate(); }}, "+ Yeni zal")] : []),
-            el("div.gx-halls", {}, [...builtin, ...halls].map(card)),
-            halls.length ? "" : el("p.gx-note", {}, canCreate ? "Hələ sərgi yoxdur. İlk zalı siz aça bilərsiniz." : "Hələ açıq sərgi yoxdur. Müəllim və ya kafedra zal açanda burada görünəcək."));
     }, {wide: true});
 }
