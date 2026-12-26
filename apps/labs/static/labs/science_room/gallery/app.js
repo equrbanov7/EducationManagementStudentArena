@@ -36,7 +36,7 @@ export function mountGallery(ctx) {
     const copyBtn = el("button.gx-btn", {onclick: copyHall, hidden: true, title: "Redaktə olunan nüsxə yaradır: mətn, video və lövhə dəyişmək olur"}, "Öz zalım kimi köçür");
     const hunt = createHunt({
         works: () => works, hall: () => hall, scene: () => scene, sideOf: i => scene?.sideOf(i), toast: ctx.toast, announce: ctx.announce, changed: () => ctx.changed(),
-        sound: (id, options) => ctx.sound?.play(id, options), onFound: () => { if (at >= 0) hide(); },
+        sound: (id, options) => { if (music.on) ctx.sound?.play(id, options); }, onFound: () => { if (at >= 0) hide(); },
         onState: on => { root.classList.toggle("is-hunting", on); huntBtn.setAttribute("aria-pressed", String(on)); if (at >= 0) show(at); },
     }, saved.hunt);
     const huntBtn = el("button.gx-btn", {onclick: () => { if (hunt.on) hunt.end(); else { stopTour(); hide(); help.hidden = true; hunt.begin(); } }, "aria-pressed": "false", title: "Gizli buta: ipucunu oxuyun, əsəri tanıyın, yanındakı butanı tapın"}, "Gizli buta");
@@ -352,6 +352,7 @@ export function mountGallery(ctx) {
         save: () => ({hunt: hunt.save(), hall: hall.id, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
         reset() { view = "walk"; mode.set("walk"); openHall(hall.id); },
         onPause: paused => music.setPaused(paused),
+        toggleSound: () => music.button.click(),       // sərgidə səsin tək düyməsi «Musiqi»dir
         destroy() { dead = true; stopTour(); music.destroy(); scene?.destroy(); root.querySelectorAll("dialog").forEach(d => d.close()); root.remove(); },
     };
 }
