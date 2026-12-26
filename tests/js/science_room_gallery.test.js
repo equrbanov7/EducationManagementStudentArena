@@ -50,6 +50,30 @@ test("əsərlər üst-üstə düşmür, hamısı divardadır, tağ əsərin və 
     }
 });
 
+test("döngə və dairəvi salon: zal düz getmir, öz üstünə düşmür, salonun divarı həqiqi çevrədir", async () => {
+    const {arrange, createPath, formOf, stand} = await load("layout.js");
+    for (const form of [...FORM_IDS, "memorial"]) for (const n of [6, 13, 28, 41, 80]) {
+        const {spots, features, length, niches} = arrange(works(n), form), path = createPath(length, form, features), {half, wall, top} = formOf(form), where = `${form} ${n}`;
+        assert.ok(features.length >= (n > 20 ? 2 : 1), where);
+        features.slice(1).forEach((f, i) => assert.ok(f.from > features[i].to + 3, where));
+        const turns = features.filter(f => f.kind === "turn"); turns.slice(1).forEach((f, i) => assert.ok(f.angle * turns[i].angle < 0, where));
+        for (const f of turns) { assert.ok((f.to - f.from) / Math.abs(f.angle) > half + 2, "daxili divar bükülmür"); assert.ok(niches.some(x => x.turn && x.s > f.from && x.s < f.to && x.side === -Math.sign(f.angle))); assert.ok(!spots.some(p => p.s > f.from && p.s < f.to), "döngədə əsər yoxdur"); }
+        const cuts = path.samples(0.6); assert.ok(cuts[0] === 0 && cuts.at(-1) === length && cuts.every((s, i) => !i || s > cuts[i - 1]), where);
+        for (let a = 0; a < length; a += 1) for (let b = a + 24; b < length; b += 1) { const p = path.at(a), q = path.at(b); assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > half * (path.spread(a) + path.spread(b)) + 1, `${where}: ${a}/${b}`); }
+        for (const f of features.filter(f => f.kind === "round")) {
+            const c = path.at(f.c), here = spots.filter(p => p.round?.c === f.c); assert.ok(here.length >= 4 && here.length <= 6, where);
+            assert.ok(Math.abs(path.spread(f.from + 0.02) - 1) < 0.05 && path.spread(f.c) > 1.8 && path.high(f.c, wall) === wall && (top === wall || path.high(f.c, top) > top + 1));
+            for (const p of here) {
+                const w = path.onWall(p.s, p.side), at = stand(p, 52, 1.2, half), eye = path.point(at.s, at.lat);
+                assert.ok(Math.abs(Math.hypot(w.x - c.x, w.z - c.z) - f.r) < 1e-6, where);
+                assert.ok(Math.abs(w.x + Math.sin(w.ry) * f.r - c.x) < 1e-6 && Math.abs(w.z + Math.cos(w.ry) * f.r - c.z) < 1e-6, "lövhənin üzü mərkəzə baxır");
+                assert.ok(Math.abs(Math.hypot(w.x - eye.x, w.z - eye.z) - at.distance) < 1e-6 && Math.abs(eye.x + Math.sin(c.a + at.yaw) * at.distance - w.x) < 1e-6, "baxan lövhənin düz qarşısındadır");
+            }
+            for (const side of [-1, 1]) { const row = here.filter(p => p.side === side); row.slice(1).forEach((p, i) => assert.ok((p.round.t - row[i].round.t) * f.r - (p.w + row[i].w) / 2 > 1.2, where)); }
+        }
+    }
+});
+
 test("ölçü: nisbət dəyişmir, pozuq dəyər zalı sındırmır", async () => {
     const {wallSize} = await load("layout.js");
     for (const [w, r] of [[10, 1], [400, 5], [120, 0.66], ["x", null], [undefined, NaN]]) {
@@ -251,7 +275,7 @@ test("bəzək yerləri: əsərə, etiketə, tağa və giriş lövhəsinə dəymi
             for (const r of ribs) assert.ok(r < lo - 0.2 || r > hi + 0.2, `${where}: tağ`);
         }
     }
-    assert.ok(arrange(works(13), "vault").niches.length >= 4 && arrange(works(12), "hex").niches.length >= 4);
+    for (const form of ["vault", "hex"]) for (const n of [13, 20, 28, 42]) { const p = arrange(works(n), form); assert.ok(p.niches.length + p.features.filter(f => f.kind === "round").length >= (n > 13 ? 3 : 1), `${form} ${n}: bəzəksiz qalmır`); }
     const {half, wall, top} = formOf("memorial"), line = profile("memorial");
     assert.deepEqual([line[0], line.at(-1)], [[half, 0], [0, top]]);
     assert.ok(top > wall && createPath(60, "memorial").at(60).a === 0);

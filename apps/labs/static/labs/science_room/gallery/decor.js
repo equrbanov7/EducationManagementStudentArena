@@ -98,13 +98,19 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
 
     const turned = (s, lat, ry) => { const p = path.point(s, lat); return kit.frame(new THREE.Matrix4().makeRotationY(ry - p.a).setPosition(p.x, 0, p.z), Math.floor(s / CHUNK)); };
     /** Divar qarşısı: x — divar boyu (baxana görə sağa), z — zalın içinə. */
-    const atWall = (s, side, x = 0) => turned(s - side * x, side * half, (-side * Math.PI) / 2);
+    const atWall = (s, side, x = 0) => { const p = path.onWall(s, side, 0, x); return kit.frame(new THREE.Matrix4().makeRotationY(p.ry).setPosition(p.x, 0, p.z), Math.floor(s / CHUNK)); };
     const atEnd = () => turned(length, 0, 0);
-    /** Zal boyu düz xətt (rels, karniz, işıq xətti): əyri zalda qısa parçalarla. */
+    const straight = id === "vault" || id === "memorial";
+    /** Zal boyu xətt (rels, karniz, işıq xətti): əyri yerdə qısa parçalarla. lat — ədəd (salonda divarla genişlənir) və ya s → yana məsafə. */
     function run(lat, y, w, h, tint, mat, from = 0.05, to = length - 0.05) {
-        const n = Math.ceil((to - from) / (id === "vault" || id === "memorial" ? 6 : 0.9)), d = (to - from) / n;
-        for (let i = 0; i < n; i++) { const s = from + (i + 0.5) * d, a = path.point(s - d / 2, lat), b = path.point(s + d / 2, lat); turned(s, lat, 0).box(w, h, Math.hypot(a.x - b.x, a.z - b.z) + 0.012, 0, y, 0, tint, {mat}); }
+        const spot = s => (typeof lat === "function" ? path.point(s, lat(s)) : path.wide(s, lat)), cuts = [from, ...path.samples(straight ? 6 : 0.9).filter(s => s > from + 0.05 && s < to - 0.05), to];
+        for (let i = 1; i < cuts.length; i++) {
+            const a = spot(cuts[i - 1]), b = spot(cuts[i]), mid = (cuts[i - 1] + cuts[i]) / 2;
+            kit.frame(new THREE.Matrix4().makeRotationY(-Math.atan2(b.x - a.x, a.z - b.z)).setPosition((a.x + b.x) / 2, 0, (a.z + b.z) / 2), Math.floor(mid / CHUNK)).box(w, h, Math.hypot(a.x - b.x, a.z - b.z) + 0.012, 0, path.high(mid, y), 0, tint, {mat});
+        }
     }
+    /** Divardan `out` metr aralı xətt. */
+    const along = (side, out) => s => side * path.inset(s, out);
     const shadow = (o, w, d, z = 0) => o.quad(w * 1.45, d * 1.45, 0, 0.018, z, "#000000", {rx: -Math.PI / 2, mat: "blob"});
     /** Üz-üzə iki boş yerdən biri vitrindir, o biri pəncərə (şkaf); növbəti aralıqda tərəflər dəyişir. Tək boş yer həmişə vitrindir. */
     const rows = [...new Set(niches.map(n => n.s))], showy = n => niches.filter(m => m.s === n.s).length < 2 || (rows.indexOf(n.s) + (n.side > 0 ? 1 : 0)) % 2 === 0;
@@ -133,6 +139,41 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
     const once = make => { let value; return () => (value ??= make()); };
     const glowMap = once(() => tex(poolTexture()));
 
+    // ── dairəvi salon: döşəmədə medalyon, ortada yol açıq qalır, skamyalar yanlarda ──
+    const salon = {
+        vault(o, f) {
+            for (const r of [3.35, 3.6, 5.2]) o.ring(r, 0.014, 0, 0.006, 0, "#b98a3c", {rx: Math.PI / 2, seg: 72});
+            for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; o.box(0.3, 0.008, 0.3, 4.4 * Math.sin(a), 0.006, 4.4 * Math.cos(a), i % 2 ? "#7c1d20" : "#1f6f86", {ry: a + Math.PI / 4}); }
+            const y = path.high(f.c, top) - 4.1, c = o.shift(0, y, 0);              // çilçıraq
+            c.cyl(0.01, 0.01, 4.1, 0, 2.05, 0, "#7c5a1a", {seg: 6}); c.lathe([[0, -0.3], [0.1, -0.26], [0.2, -0.1], [0.1, 0.08], [0.05, 0.3], [0, 0.32]], 0, 0, 0, "#b98a3c", {mat: "metal"});
+            for (const [r, h, n] of [[1.5, 0, 16], [0.85, 0.5, 8]]) {
+                c.ring(r, 0.035, 0, h, 0, "#b98a3c", {rx: Math.PI / 2, seg: 56});
+                for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, x = r * Math.sin(a), z = r * Math.cos(a); c.cyl(0.022, 0.022, 0.16, x, h + 0.1, z, "#f4ead2", {seg: 8}); c.ball(0.034, x, h + 0.21, z, "#ffdf9c", {mat: "glow", sy: 1.6, seg: 8}); if (i % 4 === 0) c.box(r, 0.018, 0.018, x / 2, h, z / 2, "#8b6322", {ry: a - Math.PI / 2, mat: "metal"}); }
+            }
+            halo(f.c, 0, y + 0.2, 4.6, 0.3);
+        },
+        memorial(o, f) {
+            for (const r of [2.6, 4.6]) o.ring(r, 0.016, 0, 0.005, 0, "#a8834a", {rx: Math.PI / 2, seg: 72});
+            for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; o.box(0.03, 0.008, 1.7, 3.6 * Math.sin(a), 0.006, 3.6 * Math.cos(a), "#a8834a", {ry: a, mat: "metal"}); }
+            const y = path.high(f.c, top) - 2.3; o.ring(2.2, 0.05, 0, y, 0, "#ffd9a0", {rx: Math.PI / 2, seg: 72, mat: "glow"}); o.ring(2.28, 0.07, 0, y + 0.07, 0, "#2c2e33", {rx: Math.PI / 2, seg: 72});
+            for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + Math.PI / 4; o.cyl(0.008, 0.008, 2.2, 2.2 * Math.sin(a), y + 1.1, 2.2 * Math.cos(a), "#2c2e33", {seg: 6}); }
+        },
+        hex(o, f) {
+            for (const [r, c] of [[2.9, "#5fe6ff"], [3.05, "#a78bff"], [4.7, "#2f7fb4"]]) o.ring(r, 0.012, 0, 0.008, 0, c, {rx: Math.PI / 2, seg: 72, mat: "glow"});
+            for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; o.box(0.02, 0.006, i % 2 ? 0.5 : 1.1, 3.9 * Math.sin(a), 0.01, 3.9 * Math.cos(a), i % 3 ? "#2f7fb4" : "#5fe6ff", {ry: a, mat: "glow"}); }
+            const y = path.high(f.c, top) - 1.3; for (const [r, h, c] of [[2.4, 0, "#5fe6ff"], [1.7, 0.35, "#a78bff"], [1, 0.7, "#5fe6ff"]]) o.ring(r, 0.03, 0, y + h, 0, c, {rx: Math.PI / 2, seg: 72, mat: "glow"});
+        },
+        wave(o, f) {
+            for (const r of [2.9, 3.02]) o.ring(r, 0.012, 0, 0.005, 0, dark ? "#c8a25a" : "#8a7a62", {rx: Math.PI / 2, seg: 72});
+            const t = Math.asin((f.to - f.c) / f.r) - 0.9 / f.r;
+            for (const side of [-1, 1]) for (const way of [-1, 1]) { const p = atWall(f.c + way * f.r * Math.sin(t), side).shift(0, 0, 0.5); plant(p, 40 + way + side * 3, {plaster: "#f3efe6", wood: "#f6f1e8", brick: "#3b3732", night: "#b08d4f"}[look]); shadow(p, 0.55, 0.55); }
+        },
+    };
+    for (const f of path.features) if (f.kind === "round") {
+        const o = turned(f.c, 0, 0); salon[id](o, f);
+        if (id !== "memorial") for (const x of [-2.15, 2.15]) { const b = o.shift(x, 0, 0, Math.PI / 2); bench(b, look); shadow(b, 1.75, 0.55); }
+    }
+
     // ── hər əsərin önündə döşəməyə düşən işıq ─────────────────────────────
     for (const p of spots) atWall(p.s, p.side).quad(p.w + 1.7, 2.1, 0, 0.02, id === "hex" ? 1.75 : 1.15, "#ffffff", {rx: -Math.PI / 2, mat: "pool"});
 
@@ -140,7 +181,7 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
     const decorate = {
         vault() {
             niches.forEach(n => {
-                const o = atWall(n.s, n.side);
+                const o = atWall(n.s, n.side).shift(0, 0, n.out || 0);
                 if (showy(n)) {                                  // tağlı taxça və vitrin
                     o.arch(1.5, 2.05, 2.95, 0.13, 0.09, 0, 0, 0.002, "#f6e0b4"); o.arch(1.42, 2.05, 2.9, 0.03, 0.105, 0, 0, 0.002, "#b98a3c", {mat: "metal"});
                     o.leaf(1.5, 2.05, 2.95, 0, 0, 0.056, "#b98d58", {paint: (x, y) => 1.05 - 0.5 * Math.min(1, y / 2.9) - 0.35 * Math.abs(x)});
@@ -150,13 +191,14 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
                     o.box(1.86, 0.09, 0.2, 0, 0.47, 0.1, "#f6e0b4"); o.quad(1.9, 2.9, 0, 0.026, 1.75, "#ffffff", {rx: -Math.PI / 2, mat: "spill"});
                 }
             });
-            for (let i = 0; i + 1 < ribs.length; i += 2) { const s = (ribs[i] + ribs[i + 1]) / 2; lantern(turned(s, 0, 0).shift(0, top - 0.02, 0), 1.25); halo(s, 0, top - 1.52, 1.5); }
+            for (let i = 0; i + 1 < ribs.length; i += 2) { const s = (ribs[i] + ribs[i + 1]) / 2; if (path.roundAt(s)) continue; lantern(turned(s, 0, 0).shift(0, top - 0.02, 0), 1.25); halo(s, 0, top - 1.52, 1.5); }
             runner(1.9, 0.8, length - 3.3);
             const band = profile("vault").filter(p => p[1] >= wall).slice(0, 3), b = kit.bucket("frieze", 0);     // karnizin üstündə naxış zolağı
-            for (const side of [-1, 1]) for (let i = 0; i < 2; i++) for (const [a, c] of [[band[i], band[i + 1]]]) {
-                const at = b.pos.length / 3, d = 0.015;
-                for (const [s, q, v] of [[0.05, a, i / 2], [length - 0.05, a, i / 2], [length - 0.05, c, (i + 1) / 2], [0.05, c, (i + 1) / 2]]) { const p = path.point(s, side * (q[0] - d)); b.pos.push(p.x, q[1] - d, p.z); b.nor.push(-side, 0, 0); b.uv.push(s / 1.1, v); b.col.push(1, 1, 1); }
-                b.idx.push(...(side > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]).map(k => at + k));
+            const cuts = path.samples(6), d = 0.015;
+            for (const side of [-1, 1]) for (let i = 0; i < 2; i++) for (let j = 1, u = 0; j < cuts.length; j++) {
+                const at = b.pos.length / 3, ends = [cuts[j - 1], cuts[j]], [m, n] = ends.map(s => path.wide(s, side * half)), next = u + Math.hypot(m.x - n.x, m.z - n.z) / 1.1;
+                for (const [k, q, v] of [[0, band[i], i / 2], [1, band[i], i / 2], [1, band[i + 1], (i + 1) / 2], [0, band[i + 1], (i + 1) / 2]]) { const p = path.wide(ends[k], side * (q[0] - d)); b.pos.push(p.x, path.high(ends[k], q[1]) - d, p.z); b.nor.push(-side, 0, 0); b.uv.push(k ? next : u, v); b.col.push(1, 1, 1); }
+                b.idx.push(...(side > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]).map(k => at + k)); u = next;
             }
             const o = atEnd();
             o.box(4.5, 0.18, 1.1, 0, 0.09, 0.55, "#cbb080"); o.box(3.9, 0.18, 0.75, 0, 0.27, 0.375, "#dcc496");
@@ -170,7 +212,7 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
         },
         hex() {
             niches.forEach((n, i) => {
-                const o = atWall(n.s, n.side);
+                const o = atWall(n.s, n.side).shift(0, 0, n.out || 0);
                 if (showy(n)) {
                     o.box(1.7, 1.9, 0.03, 0, 2.05, 0.02, "#0d1730"); for (const x of [-0.85, 0.85]) o.box(0.025, 1.9, 0.02, x, 2.05, 0.04, "#a78bff", {mat: "glow"}); for (const y of [1.1, 3]) o.box(1.725, 0.025, 0.02, 0, y, 0.04, "#a78bff", {mat: "glow"});
                     for (let k = 0; k < 15; k++) { const h = 0.18 + ((k * 7) % 11) * 0.085; o.box(0.045, h, 0.012, (k - 7) * 0.1, 2.05, 0.042, k % 3 ? "#1f5f86" : "#5b4fa8", {mat: "glow"}); }
@@ -186,10 +228,13 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
         memorial() {
             const stone = "#b3aa99", granite = "#3a3c41", bronze = "#a8834a";
             for (const p of spots) {                             // hər lövhənin arxasında açıq daş, altında qərənfil yatağı
-                const o = atWall(p.s, p.side), w = p.w + 1.56, low = 0.5, high = wall - 0.32, y = (low + high) / 2, h = high - low;
+                const o = atWall(p.s, p.side).shift(0, 0, p.out || 0), w = p.w + 1.56, low = 0.5, high = wall - 0.32, y = (low + high) / 2, h = high - low;
                 o.quad(w, h, 0, y, 0.006, stone, {mat: "stone", rect: [0, 0, w / 3, h / 3]});
                 for (const x of [-w / 2, w / 2]) o.box(0.022, h, 0.03, x, y, 0.012, bronze, {mat: "metal"}); for (const e of [low, high]) o.box(w + 0.022, 0.022, 0.03, 0, e, 0.012, bronze, {mat: "metal"});
                 flowerbed(o, Math.min(p.w + 0.5, 2.3), p.y - p.h / 2, p.index);
+            }
+            for (const n of niches) if (n.turn) {                 // döngənin çöl divarı: işıqlı qranit lövhə və qərənfillər
+                const o = atWall(n.s, n.side).shift(0, 0, n.out); o.box(2.2, wall - 1, 0.1, 0, wall / 2 + 0.15, 0.02, granite, {mat: "metal"}); for (const x of [-0.85, 0, 0.85]) o.box(0.03, wall - 1.5, 0.02, x, wall / 2 + 0.2, 0.08, "#ffd9a0", {mat: "glow"}); flowerbed(o.shift(0, 0, 0.08), 2, 2, 5);
             }
             for (const s of ribs) {                              // qranit yarımsütunlar və tavan tirləri
                 const line = profile("memorial").slice(-3);
@@ -199,7 +244,7 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
                     for (let i = 0; i < 2; i++) { const [[a, b], [c, d]] = [line[i], line[i + 1]], m = turned(s, (side * (a + c)) / 2, 0); m.box(Math.hypot(a - c, b - d) + 0.05, 0.2, 0.34, 0, (b + d) / 2 - 0.09, 0, "#303238", {rz: -side * Math.atan2(d - b, a - c)}); }
                 }
             }
-            for (const side of [-1, 1]) { run(side * (half - 0.07), wall - 0.02, 0.14, 0.12, "#2c2e33", "matte"); run(side * 1.25, 0.012, 0.025, 0.006, bronze, "metal", 0.5, length - 3.2); }
+            for (const side of [-1, 1]) { run(along(side, 0.07), wall - 0.02, 0.14, 0.12, "#2c2e33", "matte"); run(side * 1.25, 0.012, 0.025, 0.006, bronze, "metal", 0.5, length - 3.2); }
             run(0, top - 0.02, 0.5, 0.02, "#e8c793", "glow", 0.1, length - 0.1);
             const o = atEnd(), z = 1.55;
             o.arch(1.9, 3.5, 5.1, 0.42, 0.42, 0, 0.3, 0.02, stone, {paint: (x, y) => 0.72 + 0.28 * Math.min(1, y / 3)}); o.arch(1.86, 3.5, 5.06, 0.04, 0.46, 0, 0.3, 0.02, bronze, {mat: "metal"});
@@ -213,16 +258,16 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
         wave() {
             const pots = {plaster: "#f3efe6", wood: "#f6f1e8", brick: "#3b3732", night: "#b08d4f"};
             niches.forEach((n, i) => {
-                const o = atWall(n.s, n.side);
+                const o = atWall(n.s, n.side).shift(0, 0, n.out || 0);
                 if (i % 2) { bench(o.shift(0, 0, 0.42), look); shadow(o, 1.75, 0.6, 0.42); } else for (const [x, z, k] of [[-0.35, 0.42, 0], [0.42, 0.36, 1]]) { plant(o.shift(x, 0, z), i * 9 + k + 2, pots[look]); shadow(o.shift(x, 0, z), 0.5, 0.5); }
             });
             const o = atEnd(); for (const x of [-2.6, 2.6]) { plant(o.shift(x, 0, 0.62), x > 0 ? 71 : 72, pots[look]); shadow(o.shift(x, 0, 0.62), 0.55, 0.55); }
-            for (const side of [-1, 1]) { run(side * (half - 1.25), wall - 0.02, 0.045, 0.04, dark ? "#c8a25a" : "#3b3732", "rail"); run(side * (half - 0.05), wall - 0.05, 0.1, 0.1, {brick: "#241f1c", night: "#c8a25a", wood: "#8a5f3a"}[look] || "#fbf9f4", "rail"); }
+            for (const side of [-1, 1]) { run(along(side, 1.25), wall - 0.02, 0.045, 0.04, dark ? "#c8a25a" : "#3b3732", "rail"); run(along(side, 0.05), wall - 0.05, 0.1, 0.1, {brick: "#241f1c", night: "#c8a25a", wood: "#8a5f3a"}[look] || "#fbf9f4", "rail"); }
             if (look === "wood") runner(1.7, 1, length - 3.4);
             if (look === "brick") for (let s = 4; s < length - 3; s += 5.2) {       // sənaye üslubunda asma lampalar
                 const p = turned(s, 0, 0); p.cyl(0.006, 0.006, 0.85, 0, wall - 0.42, 0, "#15120f", {seg: 6}); p.lathe([[0.26, 0], [0.24, 0.05], [0.1, 0.17], [0.045, 0.2], [0.04, 0.26], [0, 0.27]], 0, wall - 1.08, 0, "#1d1a18", {mat: "rim"}); p.ball(0.07, 0, wall - 1.04, 0, "#ffd58a", {mat: "glow"}); halo(s, 0, wall - 1.06, 1.3);
             }
-            if (look === "night") for (let s = 1, i = 0; s < length; s += 0.55, i++) for (const side of [-1, 1]) { const k = (i * 7 + (side > 0 ? 3 : 0)) % 11, r = 0.008 + (k % 4) * 0.004; turned(s, side * (0.8 + k * 0.21), 0).ball(r, 0, wall - 0.012, 0, k % 3 ? "#cfe0ff" : "#ffe2a8", {seg: 6, mat: "glow"}); }
+            if (look === "night") for (let s = 1, i = 0; s < length; s += 0.55, i++) for (const side of [-1, 1]) { const k = (i * 7 + (side > 0 ? 3 : 0)) % 11, r = 0.008 + (k % 4) * 0.004; turned(s, side * (0.8 + k * 0.21) * path.spread(s), 0).ball(r, 0, wall - 0.012, 0, k % 3 ? "#cfe0ff" : "#ffe2a8", {seg: 6, mat: "glow"}); }
         },
     };
 
@@ -260,7 +305,7 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
         const lanes = [[-0.95, 0.017, 1], [0.95, 0.017, -1], [-2.79, 0.075, 1], [2.79, 0.075, -1]], each = Math.max(2, Math.round(length / 16)), n = lanes.length * each;
         const m = new THREE.InstancedMesh(keep(new THREE.BoxGeometry(0.035, 0.012, 0.8)), basic({color: "#e9fcff"}), n), pose = new THREE.Object3D(); m.frustumCulled = false; group.add(m); keep(m);
         const step = t => {
-            for (let i = 0; i < n; i++) { const [lat, y, dir] = lanes[i % 4], track = length - 4, u = ((((Math.floor(i / 4) / each) * track + dir * t * 1.5 + i * 1.7) % track) + track) % track, p = path.point(0.8 + u, lat); pose.position.set(p.x, y, p.z); pose.rotation.y = -p.a; pose.updateMatrix(); m.setMatrixAt(i, pose.matrix); }
+            for (let i = 0; i < n; i++) { const [lat, y, dir] = lanes[i % 4], track = length - 4, u = ((((Math.floor(i / 4) / each) * track + dir * t * 1.5 + i * 1.7) % track) + track) % track, p = path.wide(0.8 + u, lat); pose.position.set(p.x, y, p.z); pose.rotation.y = -p.a; pose.updateMatrix(); m.setMatrixAt(i, pose.matrix); }
             m.instanceMatrix.needsUpdate = true;
         };
         step(0); movers.push({s: length / 2, far: Infinity, step});
@@ -269,7 +314,7 @@ export function createDecor(THREE, {hall, theme, form, path, plan, scene, room, 
     // ── orta skamyalar: tağlı zalda iki əsərin arasında, sadə zalda hər 13 metrdən bir ─
     if (id !== "memorial") {
         const seats = id === "wave" ? [] : ribs.filter((s, i) => i % 3 === 2 && s < length - 4.6);
-        if (id === "wave") for (let s = 9; s < length - 4; s += 13) seats.push(s);
+        if (id === "wave") for (let s = 9; s < length - 4; s += 13) if (!path.features.some(f => s > f.from - 1 && s < f.to + 1)) seats.push(s);
         seats.forEach((s, k) => { const o = turned(s, k % 2 ? 1.4 : -1.4, Math.PI / 2); bench(o, look); shadow(o, 1.75, 0.55); });
     }
     decorate[id]();

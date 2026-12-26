@@ -304,13 +304,25 @@ def add_material(viewer: Viewer, data, upload=None) -> LabMaterial:
     # Növbə boş ikən gələn ilk material üçün bir bildiriş — göndərən üzrə saatda bir dəfə.
     if not approver and mine == 0 and cache.add(f"labs:material:notice:{viewer.user.pk}", 1, 3600):
         _ask(viewer, row)
+    if not approver:
+        _tell_rim(viewer, row)
     return row
 
 
-def _ask(viewer: Viewer, row: LabMaterial) -> None:
-    title = pgettext(CTX, "Laboratoriya materialı təsdiq gözləyir")
+def _notice(viewer: Viewer, row: LabMaterial) -> tuple[str, str]:
     author = viewer.user.get_full_name() or ""
-    service.notify_approvers(viewer, row.unit, title, " — ".join(filter(None, [author, row.title])), LINK)
+    title = pgettext(CTX, "Laboratoriya materialı təsdiq gözləyir")
+    return title, " — ".join(filter(None, [author, row.title]))
+
+
+def _ask(viewer: Viewer, row: LabMaterial) -> None:
+    service.notify_approvers(viewer, row.unit, *_notice(viewer, row), LINK)
+
+
+def _tell_rim(viewer: Viewer, row: LabMaterial) -> None:
+    """Sərgi lövhəsi üçün RİM-ə bildiriş — göndərən üzrə saatda bir dəfə."""
+    if row.is_main and cache.add(f"labs:plaque:notice:{viewer.user.pk}", 1, 3600):
+        service.notify_rim(viewer, *_notice(viewer, row), LINK)
 
 
 def update_material(viewer: Viewer, pk, data: dict, upload=None) -> LabMaterial:
@@ -336,6 +348,7 @@ def update_material(viewer: Viewer, pk, data: dict, upload=None) -> LabMaterial:
     service._audit(viewer, AuditAction.UPDATE, row, place=row.place, status=row.status)
     if row.status == Status.PENDING != was:
         _ask(viewer, row)
+        _tell_rim(viewer, row)
     return row
 
 

@@ -162,6 +162,22 @@ class MaterialApiTests(TestCase):
         self.post(self.head, "material_review", row["id"], status="approved")
         self.assertEqual(self.titles(self.student, hall="history"), ["Xatirə"])
 
+    def test_new_plaque_is_announced_to_rim(self):
+        plaque = {"place": "hall:history", "is_main": "1"}
+        with mock.patch.object(service, "create_notification") as notify:
+            to = lambda: [call.kwargs["recipient"] for call in notify.call_args_list]  # noqa: E731
+            self.added(self.teacher)  # adi material: yalnız kafedra müdiri
+            self.assertEqual(to(), [self.head])
+            self.added(self.teacher, **plaque)
+            self.added(self.teacher, title="İkinci", **plaque)
+            self.assertEqual(to(), [self.head, self.rim])
+            self.assertEqual(notify.call_args.kwargs["link"], materials.LINK)
+            self.added(self.rim, **plaque)
+            self.added(self.head, **plaque)
+            self.assertEqual(notify.call_count, 2)  # təsdiqləyənin öz lövhəsi üçün xəbər getmir
+        rows = self.get(self.rim, hall="history").json()["materials"]
+        self.assertEqual(len([row for row in rows if row["status"] == "pending" and row["can_approve"]]), 2)
+
     def test_plaque_picture_is_added_and_replaced(self):
         row = self.added(self.head, place="hall:history", is_main="1", body="Mətn")
         url = self.url("material", row["id"])

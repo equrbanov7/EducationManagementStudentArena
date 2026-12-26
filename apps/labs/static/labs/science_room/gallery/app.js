@@ -37,10 +37,11 @@ export function mountGallery(ctx) {
     }, saved.hunt);
     const huntBtn = el("button.gx-btn", {onclick: () => { if (hunt.on) hunt.end(); else { stopTour(); hide(); help.hidden = true; hunt.begin(); } }, "aria-pressed": "false", title: "Gizli buta: ipucunu oxuyun, əsəri tanıyın, yanındakı butanı tapın"}, "Gizli buta");
     const moreBtn = el("button.gx-btn", {onclick: () => extras.openHall(), hidden: true});
+    const queueBtn = el("button.gx-btn.is-primary", {onclick: () => extras.openWaiting(works), hidden: true});
     const openBtn = el("button.gx-btn.is-primary", {onclick: approveHall, hidden: true}, "Zalı təsdiqlə");
     const toolsBtn = el("button.gx-btn.gx-tools-toggle", {"aria-expanded": "false", onclick: () => toolsBtn.setAttribute("aria-expanded", String(root.classList.toggle("show-tools")))}, "Seçimlər");
     const music = createAmbience({el, calm, sound: ctx.sound});     // fon musiqisi: yalnız düymə basılandan sonra səslənir
-    const bar = el("header.gx-bar", {}, hallBtn, toolsBtn, mode.node, el("span.gx-gap"), music.button, huntBtn, moreBtn, linkBtn, copyBtn, checkBtn, editBtn, addBtn, plaqueBtn, openBtn);
+    const bar = el("header.gx-bar", {}, hallBtn, toolsBtn, mode.node, el("span.gx-gap"), music.button, huntBtn, moreBtn, linkBtn, copyBtn, checkBtn, editBtn, addBtn, plaqueBtn, queueBtn, openBtn);
     const tabs = TABS.map(id => el("button.gx-tab", {onclick: () => { if (hall.id !== id) openHall(id); }}, BUILTIN[id].hall.title));
     bar.append(el("nav.gx-tabs", {"aria-label": "Sərgi zalları"}, ...tabs, el("button.gx-tab", {onclick: openHalls}, "Bütün zallar")));
     const stage = el("div.gx-stage"), tip = el("span.gx-tip", {hidden: true, "aria-hidden": "true"}, "Yaxından bax");
@@ -120,7 +121,7 @@ export function mountGallery(ctx) {
         name.textContent = hall.title;
         tabs.forEach((tab, i) => { if (TABS[i] === hall.id) { tab.setAttribute("aria-current", "true"); tab.scrollIntoView?.({block: "nearest", inline: "nearest"}); } else tab.removeAttribute("aria-current"); });
         under.textContent = [hall.unit_name, `${works.length} ${hall.solemn ? "lövhə" : "əsər"}`, hall.is_open ? (hall.is_approved === false ? "təsdiq gözləyir" : "") : "bağlı zal", waiting ? `${waiting} yoxlanılmalı` : ""].filter(Boolean).join(" · ");
-        addBtn.hidden = !canSubmit; plaqueBtn.hidden = !extras.canPlaque; openBtn.hidden = !(managed && hall.can_approve && hall.is_open && !hall.is_approved); moreBtn.hidden = !extras.hallButton; moreBtn.textContent = extras.hallButton;
+        addBtn.hidden = !canSubmit; plaqueBtn.hidden = !extras.canPlaque; openBtn.hidden = !(managed && hall.can_approve && hall.is_open && !hall.is_approved); moreBtn.hidden = !extras.hallButton; moreBtn.textContent = extras.hallButton; queueBtn.hidden = !extras.waitingButton; queueBtn.textContent = extras.waitingButton;
         addBtn.textContent = managed ? "+ Əsər əlavə et" : "+ Əsər göndər";
         checkBtn.hidden = !waiting; checkBtn.textContent = `Yoxla (${waiting})`; editBtn.hidden = !managed; copyBtn.hidden = !(hall.builtin && canCreate);
         root.dataset.theme = hall.theme; music.setHall(hall); huntBtn.hidden = !!hall.solemn || !hunt.ready();

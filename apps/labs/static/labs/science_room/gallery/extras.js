@@ -2,7 +2,7 @@
 import {el} from "../shared/dom.js";
 import {confirmSheet} from "./forms.js";
 import {createApi} from "../materials/api.js";
-import {materialList, placeSheet} from "../materials/ui.js";
+import {materialList, placeSheet, sheet} from "../materials/ui.js";
 import {replacePhotos} from "./photos.js";
 import {plaqueForm} from "./plaque_form.js";
 import {editOf, hang, newPlaques, withEdits} from "./plaques.js";
@@ -25,6 +25,7 @@ export function createExtras({ctx, root, reload}) {
     let rows = [], canAdd = false, approver = false, hall = null, turn = 0;
     const options = {toast: ctx.toast, onChange: () => reload()};
     const openPlace = (place, title) => placeSheet(root, api, place, title, {toast: ctx.toast, onClose: touched => { if (touched) reload(); }});
+    const waiting = () => (approver ? rows.filter(r => r.status === "pending" && r.can_approve) : []);
     const done = (row, focus) => { ctx.toast(row.status === "approved" ? "Lövhə divardadır" : "Təsdiqə göndərildi. Təsdiqlənəndən sonra hamı görəcək.", {kind: "ok"}); return reload(row.status === "approved" ? focus : ""); };
     return {
         /** Hazır zalın materiallarını gətirir və divara asılacaq əsərlərin tam siyahısını qaytarır. */
@@ -77,6 +78,18 @@ export function createExtras({ctx, root, reload}) {
                 row ? el("button.gx-link", {onclick: () => confirmSheet(root, "Lövhəni sil", `«${work.title}» zaldan və serverdən silinəcək. Bunu geri qaytarmaq olmur.`, "Sil", async () => { await api.remove(row.id); ctx.toast("Lövhə silindi", {kind: "ok"}); await reload(); })}, "Lövhəni sil") : "");
         },
         get hallButton() { const n = rows.filter(r => r.place === `hall:${hall?.id}` && !(r.is_main && r.status === "approved")).length; return !!api && !!hall?.builtin && hall.id !== "demo" && (n > 0 || canAdd) ? `Materiallar${n ? ` (${n})` : ""}` : ""; },
+        /** Təsdiqləyən üçün: bu zalın gözləyənləri, zaldan çıxmadan. */
+        get waitingButton() { const n = waiting().length; return n ? `Təsdiq gözləyir (${n})` : ""; },
+        openWaiting(works) {
+            const names = new Map(works.map(w => [`exhibit:${w.id}`, w.title])), title = hall.title;
+            let touched = false;
+            const {body} = sheet(root, `Təsdiq gözləyənlər: ${title}`, {wide: true, onClose: () => { if (touched) reload(); }});
+            const draw = () => {
+                const list = waiting();
+                body.replaceChildren(list.length ? materialList(root, api, list, {toast: ctx.toast, placeName: id => names.get(id) || title, onChange: async () => { touched = true; ({materials: rows} = await api.hall(hall.id)); draw(); }}) : el("p.mt-empty", {}, "Hamısı yoxlanıldı."));
+            };
+            draw();
+        },
         openHall: () => openPlace(`hall:${hall.id}`, `Materiallar: ${hall.title}`),
         /** Kartın bölməsi. Öz zalının əsəri üçün siyahı kart açılanda gəlir. */
         section(work, managed) {

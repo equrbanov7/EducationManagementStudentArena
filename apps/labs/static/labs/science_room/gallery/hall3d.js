@@ -12,7 +12,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 /** createHall(THREE, box, {hall, works, picture(work) → url | canvas, detail(work) → tam ölçülü url, onFocus, onMove, calm}) */
 export function createHall(THREE, box, {hall, works, picture, detail, onFocus, onMove, onHover, calm = false}) {
     const theme = themeOf(hall.theme), dark = Boolean(theme.dark), formId = theme.form || "wave", form = {...formOf(formId), id: formId};
-    const plan = arrange(works, formId, leadFor((box.clientWidth || 1) / (box.clientHeight || 1), PORTRAIT_FOV, form.half)), {spots, length, ribs, intro: introAt} = plan, path = createPath(length, formId), HALF = form.half;
+    const plan = arrange(works, formId, leadFor((box.clientWidth || 1) / (box.clientHeight || 1), PORTRAIT_FOV, form.half)), {spots, length, ribs, intro: introAt} = plan, path = createPath(length, formId, plan.features), HALF = form.half;
     const renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: "low-power"});
     const canvas = renderer.domElement;
     canvas.className = "gx-canvas";
@@ -43,9 +43,9 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
     const plane = (w, h, material, parent = room) => { const m = new THREE.Mesh(keep(new THREE.PlaneGeometry(w, h)), material); parent.add(m); return m; };
     /** Divara as: mərkəz s, hündürlük y; `out` — divardan aralıq. */
     function hang(object, s, side, y, out) {
-        const p = path.point(s, side * (HALF - out));
+        const p = path.onWall(s, side, out);
         object.position.set(p.x, y, p.z);
-        object.rotation.y = -p.a - (side * Math.PI) / 2;
+        object.rotation.y = p.ry;
     }
     const intro = plane(2.4, 2.4, basic({map: tex(introTexture(hall, theme, dark)), transparent: true}));
     hang(intro, introAt, -1, 1.95, 0.03);
@@ -59,14 +59,14 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
     function glow(s, side, w, h, y) {
         const g = keep(new THREE.PlaneGeometry(1, 1, 14, 1)), pos = g.attributes.position;
         for (let i = 0; i < pos.count; i++) {
-            const p = path.point(s + side * pos.getX(i) * w, side * (HALF - 0.012));
+            const p = path.onWall(s, side, 0.012, -pos.getX(i) * w);
             pos.setXYZ(i, p.x, y + pos.getY(i) * h, p.z);
         }
         g.computeBoundingSphere();
         art.add(new THREE.Mesh(g, poolMat));
     }
     const items = spots.map(spot => {
-        const work = works[spot.index], {w, h, s, side, y} = spot, sag = (w * w) / 140;
+        const work = works[spot.index], {w, h, s, side, y, round, out = 0} = spot, sag = out || (w * w) / (round ? 8 * round.r : 140);
         const holder = new THREE.Group();
         hang(holder, s, side, y, 0.02 + sag);
         const shadow = plane((w + 0.12) * 1.36, (h + 0.12) * 1.36, shadowMat, holder); shadow.position.set(0.015, -0.06, 0.004);
@@ -76,12 +76,15 @@ export function createHall(THREE, box, {hall, works, picture, detail, onFocus, o
         const label = plane(0.5, 0.281, basic({map: tex(labelTexture(work, theme)), transparent: true}), holder);
         label.renderOrder = 1;                                   // işıq ləkəsindən sonra çəkilir
         label.position.set(w / 2 + 0.38, Math.max(-h / 2 + 0.16, 1.05 - y), 0.012); label.userData.index = spot.index;
+        if (round && !out) {                                     // salonun divarı əyridir: etiket divara yatır
+            const t = label.position.x / round.r; label.position.set(round.r * Math.sin(t), label.position.y, round.r * (1 - Math.cos(t)) - sag + 0.004); label.rotation.y = -t;
+        }
         const mirror = new THREE.Mesh(pic.geometry, face); mirror.scale.y = -1; hang(mirror, s, side, -y, 0.08 + sag);
         art.add(holder, mirror);
         glow(s, side, w + 2.6, h + 2.6, Math.min(y + 0.2, form.wall - (h + 2.6) / 2));
         if (formId !== "hex") {                                  // lampa: tavandan, tağlı zalda karnizdən
-            const lamp = new THREE.Mesh(can, lampMat), lp = path.point(s, side * (HALF - (formId === "wave" ? 1.25 : 0.34)));
-            lamp.position.set(lp.x, form.wall - 0.1, lp.z); lamp.rotation.set(0, -lp.a, side * 0.45); art.add(lamp);
+            const lamp = new THREE.Mesh(can, lampMat), lp = path.onWall(s, side, formId === "wave" ? 1.25 : 0.34);
+            lamp.position.set(lp.x, form.wall - 0.1, lp.z); lamp.rotation.set(0, lp.ry + (side * Math.PI) / 2, side * 0.45); art.add(lamp);
         }
         return {spot, work, pic, face, state: "empty", texture: null, holder};
     });
