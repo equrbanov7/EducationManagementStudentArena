@@ -94,7 +94,12 @@ ENTRIES = {
             "Die Schritte laufen von oben nach unten. Sollen mehrere Personen gleichzeitig arbeiten, wählen Sie „Gleichzeitig mit dem vorherigen“.",
         ),
         "Addımı sil": ("Remove step", "Удалить шаг", "Adımı sil", "Schritt entfernen"),
-        "Authenticator kodu": ("Authenticator code", "Код Authenticator", "Authenticator kodu", "Authenticator-Code"),
+        "Authenticator kodu": (
+            "Authenticator code",
+            "Код Authenticator",
+            "Authenticator uygulama kodu",
+            "Authenticator-Code",
+        ),
         "Authenticator tətbiqindəki 6 rəqəmli kodu yazın.": (
             "Enter the 6-digit code from the Authenticator app.",
             "Введите 6-значный код из приложения Authenticator.",
@@ -109,7 +114,7 @@ ENTRIES = {
             "Aramanızla eşleşen belge bulunamadı.",
             "Zu Ihrer Suche wurden keine Dokumente gefunden.",
         ),
-        "Aşağı": ("Down", "Вниз", "Aşağı", "Nach unten"),
+        "Aşağı": ("Down", "Вниз", "Aşağı taşı", "Nach unten"),
         "Bax": ("View", "Открыть", "Görüntüle", "Ansehen"),
         "Baxış rejimi: dəyişiklik etmək mümkün deyil, məxfi sənədlər göstərilmir.": (
             "View mode: changes are not possible and confidential documents are hidden.",
@@ -170,7 +175,7 @@ ENTRIES = {
             "Die Datei ist zu groß.",
         ),
         "Fayllar": ("Files", "Файлы", "Dosyalar", "Dateien"),
-        "Geri": ("Back", "Назад", "Geri", "Zurück"),
+        "Geri": ("Back", "Назад", "Geri dön", "Zurück"),
         "Göndər": ("Send", "Отправить", "Gönder", "Senden"),
         "Göndərmək üçün marşruta ən azı bir addım əlavə edin.": (
             "Add at least one step to the route before sending.",
@@ -363,7 +368,7 @@ ENTRIES = {
             "Seçtiğiniz kişi henüz akışa eklenmedi: «Adım ekle» düğmesine basın veya seçimi silin.",
             "Die ausgewählte Person ist noch nicht im Umlauf: Klicken Sie auf „Schritt hinzufügen“ oder entfernen Sie die Auswahl.",
         ),
-        "Seçin": ("Select", "Выберите", "Seçin", "Auswählen"),
+        "Seçin": ("Select", "Выберите", "Seçim yapın", "Auswählen"),
         "Siyahıya qayıt": ("Back to the list", "Назад к списку", "Listeye dön", "Zurück zur Liste"),
         "Siz bu sənədin əvvəlki versiyasında iştirak etmisiniz. Sonrakı dəyişikliklər sizə göstərilmir.": (
             "You took part in an earlier version of this document. Later changes are not shown to you.",
@@ -378,7 +383,7 @@ ENTRIES = {
             "Von Ihnen: %(action)s",
         ),
         "Son tarix": ("Due date", "Срок", "Son tarih", "Frist"),
-        "Status": ("Status", "Статус", "Durum", "Status"),
+        "Status": ("State", "Статус", "Durum", "Stand"),
         "Səbəb": ("Reason", "Причина", "Neden", "Grund"),
         "Səbəbi yazın (ən azı %(n)s simvol).": (
             "Enter the reason (at least %(n)s characters).",
@@ -521,7 +526,7 @@ ENTRIES = {
             "İmza sistemde sizin adınıza, tarih ve saatle kaydedilir ve geri alınamaz.",
             "Die Unterschrift wird im System in Ihrem Namen mit Datum und Uhrzeit gespeichert und kann nicht zurückgenommen werden.",
         ),
-        "İmzala": ("Sign", "Подписать", "İmzala", "Unterschreiben"),
+        "İmzala": ("Sign", "Подписать", "Belgeyi imzala", "Unterschreiben"),
         "İnternet bağlantısı yoxdur.": (
             "There is no internet connection.",
             "Нет подключения к интернету.",

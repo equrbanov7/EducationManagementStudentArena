@@ -142860,3 +142860,607 @@ msgstr "The signature centre itself is also expiring: the root key kept in the s
 msgctxt "digital_signatures.reminder"
 msgid "RİM rəhbəri möhürü serverdə yeniləməlidir."
 msgstr "The head of the digital centre must renew the seal on the server."
+
+msgctxt "esd.error"
+msgid "Bu addım onsuz da həmin şəxsdədir."
+msgstr "This step is already assigned to that person."
+
+msgctxt "esd.error"
+msgid "Mətndə yararsız simvol var."
+msgstr "The text contains an invalid character."
+
+msgctxt "esd.error"
+msgid "Razılaşdırma və imza addımını özünüzə keçirə bilməzsiniz."
+msgstr "You cannot reassign an approval or signature step to yourself."
+
+msgctxt "esd.error"
+msgid "Sənəd hazırda marşrutda deyil."
+msgstr "The document is not on a route right now."
+
+msgctxt "esd.error"
+msgid "Yeni şəxsi seçin."
+msgstr "Select the new person."
+
+msgctxt "esd.event"
+msgid "Addım başqa şəxsə keçirildi"
+msgstr "Step reassigned to another person"
+
+msgctxt "esd.notification"
+msgid "Marşrut addımı sizə keçirildi: {action}"
+msgstr "A route step was reassigned to you: {action}"
+
+msgctxt "esd.notification"
+msgid "Sənədinizin marşrutunda şəxs dəyişdirildi: {name}"
+msgstr "A person on your document's route was changed: {name}"
+
+msgctxt "esd.ui"
+msgid "Ad və ya soyad yazın"
+msgstr "Type a first or last name"
+
+msgctxt "esd.ui"
+msgid "Ad və ya soyadın ən azı 2 hərfini yazın. Şəxs çıxmırsa, yazılışı yoxlayın."
+msgstr "Type at least 2 letters of the first or last name. If the person does not appear, check the spelling."
+
+msgctxt "esd.ui"
+msgid "Addım başqasına keçirilsin?"
+msgstr "Reassign this step?"
+
+msgctxt "esd.ui"
+msgid "Addım hazırkı şəxsdən götürülür; marşrutda başqa addımı yoxdursa, sənədi daha görməyəcək."
+msgstr "The step is taken from the current person; if they have no other step on the route, they will no longer see the document."
+
+msgctxt "esd.ui"
+msgid "Addım əlavə et"
+msgstr "Add step"
+
+msgctxt "esd.ui"
+msgid "Addımlar yuxarıdan aşağı icra olunur. Eyni vaxtda işləməli şəxsləri «Əvvəlki ilə eyni vaxtda» ilə birləşdirin."
+msgstr "Steps run from top to bottom. To have people act at the same time, tick “At the same time as the previous step”."
+
+msgctxt "esd.ui"
+msgid "Addımı sil"
+msgstr "Remove step"
+
+msgctxt "esd.ui"
+msgid "Authenticator kodu"
+msgstr "Authenticator code"
+
+msgctxt "esd.ui"
+msgid "Authenticator tətbiqindəki 6 rəqəmli kodu yazın."
+msgstr "Enter the 6-digit code from the Authenticator app."
+
+msgctxt "esd.ui"
+msgid "Axtar"
+msgstr "Search"
+
+msgctxt "esd.ui"
+msgid "Axtarış"
+msgstr "Search"
+
+msgctxt "esd.ui"
+msgid "Axtarışa uyğun sənəd tapılmadı."
+msgstr "No documents match your search."
+
+msgctxt "esd.ui"
+msgid "Aşağı"
+msgstr "Down"
+
+msgctxt "esd.ui"
+msgid "Bax"
+msgstr "View"
+
+msgctxt "esd.ui"
+msgid "Baxış rejimi: dəyişiklik etmək mümkün deyil, məxfi sənədlər göstərilmir."
+msgstr "View mode: changes are not possible and confidential documents are hidden."
+
+msgctxt "esd.ui"
+msgid "Bağlanmış sənəddə daha heç bir əməl olmur."
+msgstr "Nothing more can be done with a closed document."
+
+msgctxt "esd.ui"
+msgid "Başqasına keçir"
+msgstr "Reassign"
+
+msgctxt "esd.ui"
+msgid "Bitmiş sənəd yoxdur."
+msgstr "There are no finished documents."
+
+msgctxt "esd.ui"
+msgid "Bitmiş"
+msgstr "Finished"
+
+msgctxt "esd.ui"
+msgid "Bu bölməyə girişiniz yoxdur."
+msgstr "You do not have access to this section."
+
+msgctxt "esd.ui"
+msgid "Bu şəxs həmin addımda artıq var."
+msgstr "This person is already in that step."
+
+msgctxt "esd.ui"
+msgid "Bölmə açılmadı. Səhifəni yeniləyin."
+msgstr "The section did not open. Refresh the page."
+
+msgctxt "esd.ui"
+msgid "Düzəliş et"
+msgstr "Edit"
+
+msgctxt "esd.ui"
+msgid "Dəyişiklik yadda saxlanıldı."
+msgstr "The change has been saved."
+
+msgctxt "esd.ui"
+msgid "Eyni vaxtda"
+msgstr "At the same time"
+
+msgctxt "esd.ui"
+msgid "Fayl hələ yüklənməyib."
+msgstr "No file has been uploaded yet."
+
+msgctxt "esd.ui"
+msgid "Fayl çox böyükdür."
+msgstr "The file is too large."
+
+msgctxt "esd.ui"
+msgid "Fayllar"
+msgstr "Files"
+
+msgctxt "esd.ui"
+msgid "Geri"
+msgstr "Back"
+
+msgctxt "esd.ui"
+msgid "Göndər"
+msgstr "Send"
+
+msgctxt "esd.ui"
+msgid "Göndərmək üçün marşruta ən azı bir addım əlavə edin."
+msgstr "Add at least one step to the route before sending."
+
+msgctxt "esd.ui"
+msgid "Göndərmək üçün əsas faylı seçin."
+msgstr "Select the main file before sending."
+
+msgctxt "esd.ui"
+msgid "Göndərəndən sonra məzmun və fayllar dəyişmir. Düzəliş yalnız sənəd sizə qaytarılanda mümkündür."
+msgstr "After sending, the content and files cannot be changed. You can edit only if the document is returned to you."
+
+msgctxt "esd.ui"
+msgid "Hamısı"
+msgstr "All"
+
+msgctxt "esd.ui"
+msgid "Hazırda sizdən heç nə gözlənilmir."
+msgstr "Nothing is waiting for you right now."
+
+msgctxt "esd.ui"
+msgid "Hesabınızın parolu"
+msgstr "Your account password"
+
+msgctxt "esd.ui"
+msgid "Hələ addım yoxdur."
+msgstr "There are no steps yet."
+
+msgctxt "esd.ui"
+msgid "Hələ göndərdiyiniz sənəd yoxdur."
+msgstr "You have not sent any documents yet."
+
+msgctxt "esd.ui"
+msgid "Hələ yox"
+msgstr "Not yet"
+
+msgctxt "esd.ui"
+msgid "Hər fayl %(mb)s MB-dək."
+msgstr "Up to %(mb)s MB per file."
+
+msgctxt "esd.ui"
+msgid "Keçir"
+msgstr "Reassign"
+
+msgctxt "esd.ui"
+msgid "Ləğv edilmiş sənədi bərpa etmək olmur. Tarixçəsi qalır."
+msgstr "A cancelled document cannot be restored. Its history is kept."
+
+msgctxt "esd.ui"
+msgid "Marşrut"
+msgstr "Route"
+
+msgctxt "esd.ui"
+msgid "Marşrutda imza addımı var, amma əsas fayl PDF deyil. Faylı PDF kimi saxlayıb yenidən seçin."
+msgstr "The route has a signature step, but the main file is not a PDF. Save the file as a PDF and select it again."
+
+msgctxt "esd.ui"
+msgid "Marşrutda ən çoxu %(n)s addım ola bilər."
+msgstr "A route can have at most %(n)s steps."
+
+msgctxt "esd.ui"
+msgid "Mövzu"
+msgstr "Subject"
+
+msgctxt "esd.ui"
+msgid "Mövzunu yazın (ən azı 3 simvol)."
+msgstr "Enter the subject (at least 3 characters)."
+
+msgctxt "esd.ui"
+msgid "Müxbir (qurum və ya şəxs)"
+msgstr "Correspondent (organization or person)"
+
+msgctxt "esd.ui"
+msgid "Müəllif düzəliş edib yenidən göndərəcək, razılaşdırma əvvəldən başlayacaq."
+msgstr "The author will edit and send it again, and the approval will start over."
+
+msgctxt "esd.ui"
+msgid "Müəllif"
+msgstr "Author"
+
+msgctxt "esd.ui"
+msgid "Məndən gözlənilən"
+msgstr "Waiting for me"
+
+msgctxt "esd.ui"
+msgid "Mənim sənədlərim"
+msgstr "My documents"
+
+msgctxt "esd.ui"
+msgid "Məxfilik"
+msgstr "Confidentiality"
+
+msgctxt "esd.ui"
+msgid "Nömrə, mövzu və ya müxbir"
+msgstr "Number, subject or correspondent"
+
+msgctxt "esd.ui"
+msgid "Növ"
+msgstr "Type"
+
+msgctxt "esd.ui"
+msgid "Növbə sizdədir"
+msgstr "It is your turn"
+
+msgctxt "esd.ui"
+msgid "Nə edildiyini qısa yaza bilərsiniz."
+msgstr "You can briefly describe what was done."
+
+msgctxt "esd.ui"
+msgid "Nəticə: %(n)s"
+msgstr "Results: %(n)s"
+
+msgctxt "esd.ui"
+msgid "PDF və ya Word, %(mb)s MB-dək. İmza üçün yalnız PDF."
+msgstr "PDF or Word, up to %(mb)s MB. PDF only for signing."
+
+msgctxt "esd.ui"
+msgid "Parolunuzu yazın."
+msgstr "Enter your password."
+
+msgctxt "esd.ui"
+msgid "Qaralama kimi saxla"
+msgstr "Save as draft"
+
+msgctxt "esd.ui"
+msgid "Qaralama yadda saxlanıldı."
+msgstr "The draft has been saved."
+
+msgctxt "esd.ui"
+msgid "Qaralamalar"
+msgstr "Drafts"
+
+msgctxt "esd.ui"
+msgid "Qaralamanız yoxdur."
+msgstr "You have no drafts."
+
+msgctxt "esd.ui"
+msgid "Qaytar"
+msgstr "Return"
+
+msgctxt "esd.ui"
+msgid "Qeyd"
+msgstr "Note"
+
+msgctxt "esd.ui"
+msgid "Qeydiyyata al"
+msgstr "Register"
+
+msgctxt "esd.ui"
+msgid "Qeydiyyata alınıb"
+msgstr "Registered"
+
+msgctxt "esd.ui"
+msgid "Qoşmalar"
+msgstr "Attachments"
+
+msgctxt "esd.ui"
+msgid "Qoşmanı sil"
+msgstr "Remove attachment"
+
+msgctxt "esd.ui"
+msgid "Qurumun sənəd nömrəsi"
+msgstr "The organization's document number"
+
+msgctxt "esd.ui"
+msgid "Qurumun sənəd tarixi"
+msgstr "The organization's document date"
+
+msgctxt "esd.ui"
+msgid "Qısa məzmun"
+msgstr "Summary"
+
+msgctxt "esd.ui"
+msgid "Qərarınız yazıldı."
+msgstr "Your decision has been recorded."
+
+msgctxt "esd.ui"
+msgid "Razılaşdır"
+msgstr "Approve"
+
+msgctxt "esd.ui"
+msgid "Reyestr nömrəsi avtomatik verilir və sonra dəyişmir."
+msgstr "The registry number is assigned automatically and does not change afterwards."
+
+msgctxt "esd.ui"
+msgid "Reyestr"
+msgstr "Registry"
+
+msgctxt "esd.ui"
+msgid "Reyestrdə sənəd yoxdur."
+msgstr "There are no documents in the registry."
+
+msgctxt "esd.ui"
+msgid "Rədd edilmiş sənəd bağlanır və yenidən göndərilmir."
+msgstr "A rejected document is closed and cannot be sent again."
+
+msgctxt "esd.ui"
+msgid "Rədd et"
+msgstr "Reject"
+
+msgctxt "esd.ui"
+msgid "Seçdiyiniz şəxs hələ marşruta düşməyib: «Addım əlavə et» düyməsini basın və ya seçimi silin."
+msgstr "The person you selected is not on the route yet: press “Add step” or clear the selection."
+
+msgctxt "esd.ui"
+msgid "Seçin"
+msgstr "Select"
+
+msgctxt "esd.ui"
+msgid "Siyahıya qayıt"
+msgstr "Back to the list"
+
+msgctxt "esd.ui"
+msgid "Siz bu sənədin əvvəlki versiyasında iştirak etmisiniz. Sonrakı dəyişikliklər sizə göstərilmir."
+msgstr "You took part in an earlier version of this document. Later changes are not shown to you."
+
+msgctxt "esd.ui"
+msgid "Sizdən: %(action)s"
+msgstr "From you: %(action)s"
+
+msgctxt "esd.ui"
+msgid "Son tarix"
+msgstr "Due date"
+
+msgctxt "esd.ui"
+msgid "Status"
+msgstr "State"
+
+msgctxt "esd.ui"
+msgid "Səbəb"
+msgstr "Reason"
+
+msgctxt "esd.ui"
+msgid "Səbəbi yazın (ən azı %(n)s simvol)."
+msgstr "Enter the reason (at least %(n)s characters)."
+
+msgctxt "esd.ui"
+msgid "Sənəd bağlansın?"
+msgstr "Close the document?"
+
+msgctxt "esd.ui"
+msgid "Sənəd düzəlişə qaytarılsın?"
+msgstr "Return the document for changes?"
+
+msgctxt "esd.ui"
+msgid "Sənəd göndərildi."
+msgstr "The document has been sent."
+
+msgctxt "esd.ui"
+msgid "Sənəd göndərilsin?"
+msgstr "Send the document?"
+
+msgctxt "esd.ui"
+msgid "Sənəd haqqında"
+msgstr "About the document"
+
+msgctxt "esd.ui"
+msgid "Sənəd ləğv edilsin?"
+msgstr "Cancel the document?"
+
+msgctxt "esd.ui"
+msgid "Sənəd qeydiyyata alınsın?"
+msgstr "Register the document?"
+
+msgctxt "esd.ui"
+msgid "Sənəd rədd edilsin?"
+msgstr "Reject the document?"
+
+msgctxt "esd.ui"
+msgid "Sənəd siyahıları"
+msgstr "Document lists"
+
+msgctxt "esd.ui"
+msgid "Sənəd tapılmadı"
+msgstr "Document not found"
+
+msgctxt "esd.ui"
+msgid "Sənəd yoxdur və ya ona girişiniz bağlanıb."
+msgstr "The document does not exist or you no longer have access to it."
+
+msgctxt "esd.ui"
+msgid "Sənəd"
+msgstr "Document"
+
+msgctxt "esd.ui"
+msgid "Sənədi bağla"
+msgstr "Close document"
+
+msgctxt "esd.ui"
+msgid "Sənədi ilk olaraq alacaq:"
+msgstr "First to receive the document:"
+
+msgctxt "esd.ui"
+msgid "Sənədi imzalayırsınız"
+msgstr "You are signing the document"
+
+msgctxt "esd.ui"
+msgid "Sənədi ləğv et"
+msgstr "Cancel document"
+
+msgctxt "esd.ui"
+msgid "Sənədi razılaşdırırsınız?"
+msgstr "Approve the document?"
+
+msgctxt "esd.ui"
+msgid "Sənədin düzəlişi"
+msgstr "Edit document"
+
+msgctxt "esd.ui"
+msgid "Sənədin növünü seçin."
+msgstr "Select the document type."
+
+msgctxt "esd.ui"
+msgid "Sənədlə tanış oldunuz?"
+msgstr "Have you read the document?"
+
+msgctxt "esd.ui"
+msgid "Sənədlə və əlavələrlə tanış oldum"
+msgstr "I have read the document and its attachments"
+
+msgctxt "esd.ui"
+msgid "Tanış oldum"
+msgstr "I have read it"
+
+msgctxt "esd.ui"
+msgid "Tapşırıq icra olundu?"
+msgstr "Has the task been completed?"
+
+msgctxt "esd.ui"
+msgid "Tarix"
+msgstr "Date"
+
+msgctxt "esd.ui"
+msgid "Tarixdən"
+msgstr "From date"
+
+msgctxt "esd.ui"
+msgid "Tarixçə"
+msgstr "History"
+
+msgctxt "esd.ui"
+msgid "Tarixədək"
+msgstr "To date"
+
+msgctxt "esd.ui"
+msgid "Vaxtı keçib"
+msgstr "Overdue"
+
+msgctxt "esd.ui"
+msgid "Versiya %(n)s — %(date)s"
+msgstr "Version %(n)s — %(date)s"
+
+msgctxt "esd.ui"
+msgid "Xidməti yazılar, əmrlər və məktublar: razılaşdırma, imza, qeydiyyat və icra bir yerdə."
+msgstr "Memos, orders and letters: approval, signing, registration and execution in one place."
+
+msgctxt "esd.ui"
+msgid "Yaradılıb"
+msgstr "Created"
+
+msgctxt "esd.ui"
+msgid "Yeni sənəd"
+msgstr "New document"
+
+msgctxt "esd.ui"
+msgid "Yeni şəxs"
+msgstr "New person"
+
+msgctxt "esd.ui"
+msgid "Yeni şəxsi seçin."
+msgstr "Select the new person."
+
+msgctxt "esd.ui"
+msgid "Yuxarı"
+msgstr "Up"
+
+msgctxt "esd.ui"
+msgid "Yüklə"
+msgstr "Download"
+
+msgctxt "esd.ui"
+msgid "versiya %(n)s"
+msgstr "version %(n)s"
+
+msgctxt "esd.ui"
+msgid "İcra olundu"
+msgstr "Completed"
+
+msgctxt "esd.ui"
+msgid "İmtina"
+msgstr "Cancel"
+
+msgctxt "esd.ui"
+msgid "İmza sistemdə sizin adınızdan, tarix və vaxtla yazılır və geri götürülmür."
+msgstr "The signature is recorded in the system in your name with the date and time and cannot be withdrawn."
+
+msgctxt "esd.ui"
+msgid "İmzala"
+msgstr "Sign"
+
+msgctxt "esd.ui"
+msgid "İnternet bağlantısı yoxdur."
+msgstr "There is no internet connection."
+
+msgctxt "esd.ui"
+msgid "İstiqamət"
+msgstr "Direction"
+
+msgctxt "esd.ui"
+msgid "Şəxs"
+msgstr "Person"
+
+msgctxt "esd.ui"
+msgid "Şəxsi seçin."
+msgstr "Select a person."
+
+msgctxt "esd.ui"
+msgid "Əməl alınmadı. Bir az sonra yenidən yoxlayın."
+msgstr "The action did not go through. Try again a little later."
+
+msgctxt "esd.ui"
+msgid "Əməl"
+msgstr "Action"
+
+msgctxt "esd.ui"
+msgid "Ən çoxu %(n)s qoşma əlavə etmək olar."
+msgstr "You can add at most %(n)s attachments."
+
+msgctxt "esd.ui"
+msgid "Əsas fayl"
+msgstr "Main file"
+
+msgctxt "esd.ui"
+msgid "Əsas faylı seçin: marşrut fayl olmadan saxlanılmır."
+msgstr "Select the main file: the route cannot be saved without a file."
+
+msgctxt "esd.ui"
+msgid "Əvvəlcə sənədlə tanış olduğunuzu təsdiqləyin."
+msgstr "First confirm that you have read the document."
+
+msgctxt "esd.ui"
+msgid "Əvvəlki ilə eyni vaxtda"
+msgstr "At the same time as the previous step"
+
+msgctxt "esd.ui"
+msgid "Əvvəlki versiyalar"
+msgstr "Earlier versions"
+
+msgctxt "profile.sidebar"
+msgid "Sənəd dövriyyəsi"
+msgstr "Document flow"
