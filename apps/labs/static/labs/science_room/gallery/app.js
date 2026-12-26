@@ -7,6 +7,7 @@ import {createCompare} from "./compare.js";
 import {createExtras} from "./extras.js";
 import {createFind} from "./find.js";
 import {createGuide} from "./guide.js";
+import {createListen} from "./listen.js";
 import {createHall} from "./hall3d.js";
 import {createHunt} from "./hunt.js";
 import {step} from "./layout.js";
@@ -25,7 +26,7 @@ import {openWall} from "./wall.js";
 
 const STATUS = {pending: "Yoxlanılır", rejected: "Qəbul olunmayıb"};
 /** Hazır zalların giriş zalındakı sırası. */
-const TABS = ["heroes", "history", "sculpture", "painting", "architecture", "wonders", "space", "it", "ai", "illusions", "demo"];
+const TABS = ["heroes", "history", "sculpture", "painting", "architecture", "instruments", "wonders", "space", "it", "ai", "illusions", "demo"];
 const fold = s => String(s || "").toLocaleLowerCase("az");
 
 export function mountGallery(ctx) {
@@ -83,7 +84,7 @@ export function mountGallery(ctx) {
     const host = {
         ctx, root, main, el, calm, saved, readOnly: !!ctx.readOnly, base, builtin: TABS.map(id => BUILTIN[id]),
         hall: () => hall, works: () => works, at: () => at, scene: () => scene, show, hide, stopTour, openHall, openLobby,
-        picture: thumb, imageUrl: (work, small) => imageUrl(work, small), duck: on => music.duck(on), changed: () => ctx.changed(),
+        picture: thumb, imageUrl: (work, small) => imageUrl(work, small), duck: on => music.duck(on || Boolean(listen.playing)), changed: () => ctx.changed(),
         api: (url, {method, data} = {}) => ctx.api(url, method ? {method, data} : undefined),
     };
     const find = createFind(host), vote = createVote(host), tours = createTours(host), passport = createPassport(host);
@@ -92,7 +93,9 @@ export function mountGallery(ctx) {
     features.forEach(f => { if (f.button instanceof Node) explore.add(f.button); });
     /** Əsərin kartındakı əlavə düymələr (modul bu əsərə aid deyilsə boş qaytarır). */
     const cardTools = work => features.flatMap(f => (typeof f.button === "function" ? f.button(work) || [] : f.cardButton?.(work) || []));
-    const guide = createGuide(host);
+    // Alətin səsi və bələdçi eyni anda danışmır.
+    const listen = createListen({...host, stopTour: () => { stopTour(); guide.stop(); }});
+    const guide = createGuide({...host, duck: on => { if (on) listen.stop(); host.duck(on); }});
 
     // ── server ────────────────────────────────────────────────────────────
     const send = (path, data) => ctx.api(base + path, {method: "POST", data});
@@ -220,7 +223,7 @@ export function mountGallery(ctx) {
         at = index; help.hidden = true;
         const managed = hall.can_manage && !ctx.readOnly, mineWaiting = work.own && work.status !== "approved" && !ctx.readOnly;
         const act = (label, run, cls = "") => el(`button.gx-btn${cls}`, {onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await run(); } catch (err) { ctx.toast(err.message, {kind: "warn"}); b.disabled = false; } }}, label);
-        const facts = work.plaque ? [] : work.material ? [["Mənbə", work.author]] : [["Müəllif", work.role ? "" : work.author], ["Texnika", work.technique], ["İl", work.role ? "" : work.year], ["Ölçü", work.role ? "" : work.dims ?? `${work.width_cm} × ${Math.round(work.width_cm * work.ratio)} sm`], ["Harada", work.place], ["Göndərən", work.submitted_by]].filter(f => f[1]);
+        const builds = hall.id === "architecture", facts = work.facts ? work.facts : work.plaque ? [] : work.material ? [["Mənbə", work.author]] : [[builds ? "Memar" : "Müəllif", work.role ? "" : work.author], [builds ? "Üslub və material" : "Texnika", work.technique], ["İl", work.role ? "" : work.year], ["Ölçü", work.role ? "" : work.dims ?? `${work.width_cm} × ${Math.round(work.width_cm * work.ratio)} sm`], ["Harada", work.place], ["Göndərən", work.submitted_by]].filter(f => f[1]);
         const credit = creditOf(work.photo) || (work.sign ? {text: work.sign} : null), link = (href, label) => el("a", {href, target: "_blank", rel: "noopener noreferrer"}, label);
         const note = el("input", {maxLength: 300, placeholder: "Rəy (istəyə bağlı)", "aria-label": "Rəy", value: work.review_note || "", onkeydown: e => e.stopPropagation()});
         const judge = status => async () => { await send(`works/${work.id}/review/`, {status, note: note.value}); ctx.toast(status === "approved" ? "Əsər divara asıldı" : "Göndərənə bildiriş getdi", {kind: "ok"}); await refresh(work.id); };
@@ -229,7 +232,7 @@ export function mountGallery(ctx) {
             el("div.gx-card-top", {}, el("small", {}, `${index + 1} / ${works.length}`), el("button.gx-x", {"aria-label": "Kartı bağla", onclick: hide}, "×")),
             el("button.gx-photo", {"aria-label": `${work.title}: böyüt`, onclick: () => zoom(work)}, thumb(work)),
             STATUS[work.status] ? el(`p.gx-state.is-${work.status}`, {}, STATUS[work.status], work.review_note ? `: ${work.review_note}` : "") : "",
-            el("h3", {}, work.title), work.role || work.plaque ? el("p.gx-who", {}, [work.role, work.years].filter(Boolean).join(" · ")) : "", work.embed ? el("button.gx-btn.is-primary", {onclick: () => play(work)}, "▶ Videoya bax") : "", guide.cardButton(work), work.description ? el("p.gx-text", {}, work.description) : "",
+            el("h3", {}, work.title), work.role || work.plaque ? el("p.gx-who", {}, [work.role, work.years].filter(Boolean).join(" · ")) : "", work.embed ? el("button.gx-btn.is-primary", {onclick: () => play(work)}, "▶ Videoya bax") : "", listen.button(work) || "", guide.cardButton(work), work.description ? el("p.gx-text", {}, work.description) : "",
             work.wiki ? el("p.gx-credit", {}, "Mənbə: ", link(wikiUrl(work.wiki), "Vikipediya")) : "", work.source ? el("p.gx-credit", {}, `Mənbə: ${work.source}`) : "",
             credit ? el("p.gx-credit", {}, `Şəkil: ${credit.text}`, ...(credit.url ? [". Lisenziya: ", credit.licenseUrl ? link(credit.licenseUrl, credit.license) : credit.license, ". ", link(credit.url, credit.label || "Wikimedia Commons")] : [])) : "",
             el("dl", {}, facts.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))])),
@@ -396,8 +399,8 @@ export function mountGallery(ctx) {
     return {
         save: () => ({hunt: hunt.save(), find: find.save(), tours: tours.save(), passport: passport.save(), hall: lastHall, view, place: Math.round((scene?.place ?? lastPlace) * 1000) / 1000}),
         reset() { view = "walk"; mode.set("walk"); openLobby(); },
-        onPause: paused => { if (paused) { stopTour(); guide.stop(); } music.setPaused(paused || lobby.open); },
+        onPause: paused => { if (paused) { stopTour(); guide.stop(); listen.stop(); } music.setPaused(paused || lobby.open); },
         toggleSound: () => music.button.click(),       // sərgidə səsin tək düyməsi «Musiqi»dir
-        destroy() { dead = true; stopTour(); guide.destroy(); features.forEach(f => f.destroy()); explore.destroy(); more.destroy(); music.destroy(); scene?.destroy(); root.querySelectorAll("dialog").forEach(d => d.close()); root.remove(); },
+        destroy() { dead = true; stopTour(); guide.destroy(); listen.destroy(); features.forEach(f => f.destroy()); explore.destroy(); more.destroy(); music.destroy(); scene?.destroy(); root.querySelectorAll("dialog").forEach(d => d.close()); root.remove(); },
     };
 }

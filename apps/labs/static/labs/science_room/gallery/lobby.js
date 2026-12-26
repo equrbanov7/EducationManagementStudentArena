@@ -4,9 +4,10 @@ import {el} from "../shared/dom.js";
 /** Qapının arxasında görünən şəkil. Zalın öz əsərlərindəndir ki, qapı içəridəkini düzgün göstərsin. */
 const VIEWS = {
     history: ["portraits/natavan"], sculpture: ["museum/s_nike"], painting: ["museum/p_pearl"], it: ["portraits/ada"], ai: ["portraits/turing"],
-    carpet: ["museum/c_door"], architecture: ["museum/a_qizqalasi"], instruments: ["museum/i_door"],
+    carpet: ["museum/c_door"], architecture: ["museum/a_qizqalasi"],
     space: ["museum/k_door"],
     wonders: ["museum/w_door"],
+    instruments: ["museum/i_tar"],
 };
 export const MEMORIAL = "Xatirə zalı";
 const fileUrl = name => new URL(`./${name}.webp`, import.meta.url).href;

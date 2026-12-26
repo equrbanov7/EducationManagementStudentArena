@@ -1,0 +1,13 @@
+/* Əsərin öz səsi (listen.js): kartdakı «Səsini dinlə» bloku. */
+.gx-app .gx-listen { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem .75rem; padding: .7rem .8rem; border: 1px solid var(--gx-line); border-radius: .7rem; background: var(--gx-soft); }
+.gx-app button.gx-listen-play { min-width: 10.5rem; min-height: 2.75rem; }
+.gx-app button.gx-listen-play[aria-pressed="true"] { background: var(--gx-ink); border-color: var(--gx-ink); }
+.gx-app .gx-listen-bar { appearance: none; width: 100%; height: .4rem; border: 0; border-radius: 99px; background: var(--gx-line); overflow: hidden; }
+.gx-app .gx-listen-bar::-webkit-progress-bar { background: var(--gx-line); }
+.gx-app .gx-listen-bar::-webkit-progress-value { background: var(--gx-accent); }
+.gx-app .gx-listen-bar::-moz-progress-bar { background: var(--gx-accent); }
+.gx-app .gx-listen-time { color: var(--gx-muted); font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gx-app .gx-listen-status { grid-column: 1 / -1; color: #a01c12; font-weight: 600; font-size: .85rem; }
+.gx-app .gx-listen-status:empty { display: none; }
+.gx-app .gx-listen .gx-credit { grid-column: 1 / -1; }
+@media (max-width: 420px) { .gx-app button.gx-listen-play { min-width: 9rem; padding-inline: .7rem; } }

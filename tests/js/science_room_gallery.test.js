@@ -173,7 +173,7 @@ test("qayda: istifadəçi mətni HTML kimi yazılmır, native select və xarici 
     for (const file of FILES) {
         const code = fs.readFileSync(path.join(DIR, file), "utf8");
         // Mənbə və lisenziya keçidləri (Commons, Creative Commons, Vikipediya, universitet) istisnadır: onlar yalnız keçiddir, şəkil öz serverimizdən gəlir.
-        const own = code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\/|https:\/\/wcu\.edu\.az\//g, "").replaceAll("http://www.w3.org/2000/svg", "");   // SVG ad fəzası ünvan deyil, sorğu getmir
+        const own = code.replace(/https:\/\/(commons\.wikimedia|creativecommons|\$\{lang \|\| "az"\}\.wikipedia)\.org\/|https:\/\/(wcu\.edu\.az|freesound\.org)\//g, "").replaceAll("http://www.w3.org/2000/svg", "");   // SVG ad fəzası ünvan deyil, sorğu getmir
         assert.doesNotMatch(own, /innerHTML|insertAdjacentHTML|\beval\(|https?:\/\/|"select"/, file);
         assert.ok(code.split("\n").length <= 600, file);
     }

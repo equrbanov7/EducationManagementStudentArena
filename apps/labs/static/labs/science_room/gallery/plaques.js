@@ -23,6 +23,7 @@ const STYLE = {
     illusions: MUSEUM,
     wonders: MUSEUM,
     architecture: MUSEUM,
+    instruments: MUSEUM,
 };
 /** Sahibin qaydası: «Tariximizin simaları»nın girişində həmişə ilk iki lövhə durur, araya heç nə girmir. */
 const LEAD = {history: 2};
