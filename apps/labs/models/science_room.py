@@ -159,6 +159,9 @@ SCIENCE_EXPERIMENTS = (
     "pol_budget",
     "pol_game",
     "pol_coalition",
+    "agro_tree",
+    "agro_forest",
+    "agro_pond",
 )
 
 #: Dəhlizdəki qapılar — kartların ``data-subject`` dəyərləri ilə eynidir (dərin keçid: ``?room=<fənn>``).
@@ -185,6 +188,7 @@ SCIENCE_ROOMS = (
     "tourism",
     "philosophy",
     "politics",
+    "agro",
 )
 
 
