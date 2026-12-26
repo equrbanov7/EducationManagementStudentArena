@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 from functools import partial
+from io import StringIO
 
+from django.core.management import call_command
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.test import TestCase
+from django.urls import reverse
 
 import pytest
 
 from apps.digital_signatures.models import CertificateAuthority, RevocationList, SigningCertificate
+from apps.digital_signatures.public import Verdict, inspect_pdf, seal_pdf
 from apps.digital_signatures.services import authority
 from core.rls import bypass_rls
 
-from .world import BASE_URL, REASON, make_centre, make_organization
+from .world import BASE_URL, REASON, make_centre, make_organization, make_pdf
 
 pytestmark = pytest.mark.postgres
 
@@ -69,7 +73,17 @@ class RlsTest(_PostgresCase):
             cursor.execute(f"SET LOCAL ROLE {RLS_ROLE}")
             centre, _key = make_centre(organization)
             renewed = authority.renew_seal(organization=organization, base_url=BASE_URL)
+            sealed = seal_pdf(make_pdf(), organization=organization, reason="r")
+            own = inspect_pdf(sealed, organization=organization.pk)
+            foreign = inspect_pdf(sealed, organization=self.a.pk)
+            out = StringIO()
+            call_command("esd_ca_crl", "--organization", organization.slug, stdout=out)
+            chain = self.client.get(reverse("digital_signatures:chain", args=[organization.pk]))
             cursor.execute("RESET ROLE")
+        self.assertTrue(own.is_valid)
+        self.assertEqual(foreign.verdict, Verdict.UNKNOWN_SIGNER)
+        self.assertIn("Ləğv siyahısı", out.getvalue())
+        self.assertEqual(chain.status_code, 200)
         self.assertNotEqual(centre.seal.pk, renewed.pk)
 
 

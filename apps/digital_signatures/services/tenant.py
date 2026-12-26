@@ -1,7 +1,9 @@
-"""Verilən təşkilatın RLS konteksti — ``bypass_rls()`` İŞLƏDİLMİR.
+"""Verilən təşkilatın RLS konteksti.
 
 Publik səhifələrdə (sənəd yoxlaması, sertifikat ünvanları) sorğunun tenant-ı yoxdur, amma təşkilat məlumdur;
 ona görə yalnız HƏMİN təşkilatın sətirləri görünən dar kontekst açılır və çıxışda əvvəlki dəyər qaytarılır.
+RLS-i söndürən bayrağa toxunulmur; çağıran onu özü açıbsa belə, bu app-ın bütün sorğuları ``organization_id`` ilə
+açıq süzülür.
 """
 
 from __future__ import annotations
@@ -10,7 +12,7 @@ from contextlib import contextmanager
 
 from django.db import connection, transaction
 
-from core.rls import set_rls_bypass, set_rls_tenant
+from core.rls import set_rls_tenant
 
 
 def organization_id(organization):
@@ -26,15 +28,11 @@ def organization_context(organization):
             yield
             return
         with connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT current_setting('app.current_org_id', true), current_setting('app.bypass_rls', true)"
-            )
-            previous_org, previous_bypass = cursor.fetchone()
+            cursor.execute("SELECT current_setting('app.current_org_id', true)")
+            previous = cursor.fetchone()[0]
         set_rls_tenant(org_id, local=True)
-        set_rls_bypass(False, local=True)
         yield
-        set_rls_tenant(previous_org or "", local=True)
-        set_rls_bypass(previous_bypass == "on", local=True)
+        set_rls_tenant(previous or "", local=True)
 
 
 __all__ = ["organization_context", "organization_id"]
