@@ -48,7 +48,9 @@ from django.db import transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
 
-from apps.registrar import final_results_store, grade_audit, journal_cell_locks, journal_edit_windows
+from apps.registrar import final_results_store, grade_audit, journal_cell_locks
+from apps.registrar import journal_cleared_cells as cleared_cells
+from apps.registrar import journal_edit_windows
 from apps.registrar import journal_mark_version as mark_version
 from apps.registrar import lab_groups, rim_cell_locks, semester_start
 from apps.registrar.journal_late_change import backdate as late_backdate
@@ -194,7 +196,7 @@ def save_marks(
     cells = _requested_cells(entries)
     lessons, enrollments, existing = _load_targets(offering, cells) if cells else ({}, {}, {})
     corrected_ids = _corrected_mark_ids(existing)
-
+    revived = cleared_cells.revived(offering, cells, existing)  # RİM boşaldıb, köhnə nüsxə gec gəlir
     written = rejected = missing = 0
     touched: dict = {}
     prior_hours: dict = {}  # bildiriş keçidləri üçün yazıdan ƏVVƏLKİ qayıb saatları
@@ -207,10 +209,8 @@ def save_marks(
     now = timezone.now()
     # Yeni qeyd qaydası (dərs günü + gecikmiş yazı günləri + aktivləşdirmə pəncərəsi) — bir dəfə qurulur.
     entry_rule = journal_edit_windows.EntryRule.current(now=now) if enforce_day else None
-    blocked = 0
-    blocked_reason = ""
-    locked = 0
-    locked_reason = ""
+    blocked, blocked_reason = 0, ""
+    locked, locked_reason = 0, ""
     lock_window = journal_edit_windows.mark_edit_window()
     presence_window = journal_edit_windows.presence_edit_window()  # i/e müddəti (sahib 2026-11-21); söndürülü — None
     backdated_window = journal_edit_windows.backdated_edit_window()  # keçmiş tarixli dərs (sahib 2026-12-08)
@@ -230,7 +230,7 @@ def save_marks(
             continue
         mark = existing.get((lesson.id, enrollment.id))
         clearing = entry.get("status") == CLEAR
-        if entry.get("expected") is not None and not mark_version.accepts(mark, entry, by_user_id):
+        if (lesson_id, enrollment_id) in revived or not cleared_cells.accepts(mark, entry, by_user_id):
             if mark is not None and not clearing and not _differs(mark, entry, lesson):
                 unchanged += 1  # göndərilən dəyər onsuz da bazadakıdır (cavabı itən sorğunun təkrarı) — problem deyil
                 continue
@@ -318,7 +318,7 @@ def save_marks(
         if clearing:
             to_clear.append(mark)
             old = grade_audit.mark_repr(mark.status, mark.score)
-            full_changes.append(_change(enrollment, lesson, old, "—"))
+            full_changes.append(_change(enrollment, lesson, old, "—") | cleared_cells.tag(lesson, enrollment))
             watch_changes.append((lesson, enrollment, old, "—"))
             touched.setdefault(enrollment.id, enrollment)
             prior_hours.setdefault(enrollment.id, enrollment.absence_hours)
