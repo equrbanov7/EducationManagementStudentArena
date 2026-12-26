@@ -1,0 +1,32 @@
+// «Qədim dünya» zalının şəkilləri: [mənbə mətni, lisenziya, Wikimedia Commons faylı, [en, hündürlük]].
+// Fayl: museum/<açar>.webp. q_door zalın giriş qapısının şəklidir (Tutanxamonun maskası). Şəklin kəsildiyi mənbə mətnində yazılıb.
+const PD = "ictimai mülkiyyət", CC0 = "CC0", SA = "CC BY-SA 4.0", SA3 = "CC BY-SA 3.0", BY = "CC BY 4.0", BY3 = "CC BY 3.0";
+export const ANCIENT_PHOTOS = {
+    q_door: ["Roland Unger (kəsilib)", PD, "CairoEgMuseumTaaMaskMostlyPhotographed.jpg", [585, 900]],
+    q_yalli: ["Rəcəb Yaxşı (kəsilib)", SA, "67_nömrəli_daş_(1).jpg", [1091, 1100]],
+    q_qayiq: ["Antonio Kless (kəsilib)", SA, "Gobustan_Petroglyph_03.jpg", [871, 920]],
+    q_gemiqaya: ["Rəcəb Həsənbəyov (kəsilib)", SA, "Gəmiqaya_rəsmləri_(2).jpg", [920, 621]],
+    q_muncuq: ["Urek Meniashvili", SA3, "Agate_beads_with_the_name_Adad-nārārī_I_Mannean_period_from_Khojali.JPG", [939, 654]],
+    q_alban: ["Urek Meniashvili (kəsilib)", SA3, "Base_of_a_column_with_Albanian_inscription.JPG", [1100, 593]],
+    q_ishango: ["Ben2 (kəsilib)", SA3, "Os_d'Ishango_IRSNB.JPG", [507, 1100]],
+    q_urstandard: ["Geni, LeastCommonAncestor", SA3, "Standard_of_Ur_-_Peace.jpg", [1100, 504]],
+    q_urgame: ["BabelStone (kəsilib)", CC0, "British_Museum_Royal_Game_of_Ur.jpg", [1100, 394]],
+    q_indus: ["Metropoliten muzeyinin fotosu (kəsilib)", CC0, "Stamp_seal_and_modern_impression-_unicorn_and_incense_burner_(?)_MET_DP23101.jpg", [1100, 615]],
+    q_hammurabi: ["Mbzt", BY3, "F0182_Louvre_Code_Hammourabi_Bas-relief_Sb8_rwk.jpg", [833, 920]],
+    q_eanasir: ["Geni", SA, "Complaint_tablet_to_Ea-Nasir_2023.JPG", [615, 1100]],
+    q_rhind: ["Rind papirusunun surəti", PD, "Rhind_Mathematical_Papyrus.jpg", [750, 449]],
+    q_tut: ["Roland Unger", PD, "CairoEgMuseumTaaMaskMostlyPhotographed.jpg", [880, 1100]],
+    q_hittite: ["Iocanus (kəsilib)", BY3, "Treaty_of_Kadesh.jpg", [920, 773]],
+    q_oracle: ["Britaniya Kitabxanasının fotosu", CC0, "Chinese_oracle_bone_(16th-10th_C_BC)_-_BL_Or._7694.jpg", [1072, 1100]],
+    q_olmec: ["Olmec", SA3, "Cabeza_Colosal_nº1_del_Museo_Xalapa.jpg", [688, 920]],
+    q_worldmap: ["Osama Shukir Muhammed Amin (kəsilib)", SA, "The_Babylonian_map_of_the_world,_from_Sippar,_Mesopotamia..JPG", [914, 920]],
+    q_croesus: ["ArchaiOptix (kəsilib)", SA, "Lydia_-_king_Kroisos_-_561-546_BC_-_gold_stater_-_foreparts_of_lion_and_bull_-_two_quadrata_incusa_-_München_SMS.jpg", [1100, 925]],
+    q_cyrus: ["Prioryman (kəsilib)", SA3, "Cyrus_Cylinder_front.jpg", [1100, 566]],
+    q_bells: ["YouTable (kəsilib)", SA, "湖北博物館曾侯乙編鐘.jpg", [1100, 545]],
+    q_nok: ["Marie-Lan Nguyen (kəsilib)", PD, "Nok_sculpture_Louvre_70-1998-11-1.jpg", [683, 1100]],
+    q_nazca: ["Diego Delso", SA, "Líneas_de_Nazca,_Nazca,_Perú,_2015-07-29,_DD_52.JPG", [920, 559]],
+    q_rosetta: ["Hans Hillewaert", SA, "Rosetta_Stone.JPG", [786, 920]],
+    q_antikythera: ["Logg Tandy", BY, "Antikythera_Fragment_A_(Front).webp", [1100, 1100]],
+    q_vindolanda: ["Fæ", SA3, "Vindolanda_tablet_291.jpg", [1100, 478]],
+    q_dresden: ["Drezden kodeksinin surəti", PD, "Dresden_Codex_pp.58-62_78.jpg", [1100, 416]],
+};

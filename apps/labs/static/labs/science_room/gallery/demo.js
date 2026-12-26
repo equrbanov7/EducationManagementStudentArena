@@ -9,6 +9,7 @@ import {wondersHall, wondersWorks} from "./exhibit_wonders.js";
 import {architectureHall, architectureWorks} from "./exhibit_architecture.js";
 import {instrumentsHall, instrumentsWorks} from "./exhibit_instruments.js";
 import {natureHall, natureWorks} from "./exhibit_nature.js";
+import {ancientHall, ancientWorks} from "./exhibit_ancient.js";
 import {illusionsHall, illusionsWorks} from "./exhibit_illusions.js";
 import {itHall, itWorks} from "./exhibit_it.js";
 import {photoVersion} from "./photos.js";
@@ -135,7 +136,7 @@ const ready = (hall, works) => ({
     hall: {unit: "", curator: "", is_open: true, accepts_works: false, can_manage: false, pending: null, ...hall, works: works.length, builtin: true},
     works: works.map((w, i) => ({technique: "", author: w.role || "", year: w.years || null, video: "", embed: "", own: false, review_note: "", submitted_by: "", status: "approved", ...w, id: `${hall.id}-${w.key || i}`, ratio: w.size[1] / w.size[0]})),
 });
-export const BUILTIN = {nature: ready(natureHall, natureWorks), instruments: ready(instrumentsHall, instrumentsWorks), architecture: ready(architectureHall, architectureWorks), wonders: ready(wondersHall, wondersWorks), space: ready(spaceHall, spaceWorks), illusions: ready(illusionsHall, illusionsWorks), demo: ready(demo, demoList), history: ready(historyHall, historyWorks), heroes: ready(heroesHall, heroesWorks), sculpture: ready(sculptureHall, sculptureWorks), painting: ready(paintingHall, paintingWorks), it: ready(itHall, itWorks), ai: ready(aiHall, aiWorks)};
+export const BUILTIN = {ancient: ready(ancientHall, ancientWorks), nature: ready(natureHall, natureWorks), instruments: ready(instrumentsHall, instrumentsWorks), architecture: ready(architectureHall, architectureWorks), wonders: ready(wondersHall, wondersWorks), space: ready(spaceHall, spaceWorks), illusions: ready(illusionsHall, illusionsWorks), demo: ready(demo, demoList), history: ready(historyHall, historyWorks), heroes: ready(heroesHall, heroesWorks), sculpture: ready(sculptureHall, sculptureWorks), painting: ready(paintingHall, paintingWorks), it: ready(itHall, itWorks), ai: ready(aiHall, aiWorks)};
 const cache = new Map();
 /** Hazır əsərin kətanı (bir dəfə çəkilir). */
 export function demoCanvas(work) {
