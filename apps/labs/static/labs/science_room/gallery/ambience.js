@@ -223,9 +223,7 @@ export function createAmbience({el, calm = false, sound = null, track = null} = 
         const heard = on && !muted();                       // ümumi səs bağlıdırsa «açıq» yazmırıq: musiqi eşidilmir
         button.textContent = labelOf(heard);
         button.setAttribute("aria-pressed", String(heard));
-        button.title = heard ? `Zalın fon musiqisi: ${profile.label}. Bağlamaq üçün basın.`
-            : muted() ? "Zalın fon musiqisini açır. Laboratoriyanın səsi bağlıdır — o da açılacaq."
-                : "Zalın fon musiqisini açır. Musiqi brauzerdə yaradılır, səsi alçaqdır.";
+        button.title = heard ? `Zalın fon musiqisi: ${profile.label}. Bağlamaq üçün basın.` : "Zalın musiqisini açır.";
     }
     function choose(hall) {
         place = hall;

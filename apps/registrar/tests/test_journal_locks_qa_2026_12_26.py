@@ -170,6 +170,12 @@ class LessonTimeChange(QaBase):
         self.shift(minutes=150)
         self.assertEqual(self._post([(self.today, "present", "9", "present|5")]).status_code, 409)
 
+    def _later_slots(self):
+        """Son cədvəl saatı yalnız dərs ondan əvvəl bitibsə «daha gec»dir; gec axşam işləyəndə yalnız «saatsız» qalır."""
+        with bypass_rls():
+            self.today.refresh_from_db()
+        return ["20:10|21:30", ""] if self.today.end_time < dt.time(21, 30) else [""]
+
     def _refused(self, **data):
         before = self.today.end_time
         self.lesson_edit(self.today, **data)
@@ -181,9 +187,7 @@ class LessonTimeChange(QaBase):
 
     def test_later_or_removed_time_does_not_reopen_locked_score(self):
         self._locked_score()
-        with bypass_rls():
-            self.today.refresh_from_db()
-        for slot in ("20:10|21:30", ""):
+        for slot in self._later_slots():
             with self.subTest(slot=slot):
                 self._refused(lesson_time=slot, full_edit_reason="Saat səhv yazılıb")
 
@@ -194,7 +198,7 @@ class LessonTimeChange(QaBase):
         self.lesson_times(self.today, created_at=timezone.now() - timedelta(minutes=100))
         self._post([(self.today, "present", "5", "")])
         self.shift(minutes=30)
-        self._refused(lesson_time="20:10|21:30")
+        self._refused(lesson_time=self._later_slots()[0])
 
     def test_time_is_free_without_locked_cells_and_topic_with_own_time(self):
         self.ended_lesson(20)

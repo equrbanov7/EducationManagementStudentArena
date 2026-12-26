@@ -182,7 +182,7 @@ test("controller in a fake page: silent until the button is pressed, remembers t
     const silent = why => { flush(); assert.equal(m.playing, false, why); assert.equal(ctxs[0].running.size, 0, why); assert.equal(timers.size, 0, why); assert.equal(ctxs[0].state, "suspended", why); };
     m.setPaused(true); silent("fasilə"); m.setPaused(false); assert.equal(m.playing, true);
     doc.hidden = true; doc.fire("visibilitychange"); silent("gizli vərəq"); doc.hidden = false; doc.fire("visibilitychange"); assert.equal(m.playing, true);
-    sound.enabled = false; listeners.forEach(fn => fn(false)); silent("səs bağlıdır"); assert.match(m.button.title, /səsi bağlıdır/); assert.equal(m.on, true);
+    sound.enabled = false; listeners.forEach(fn => fn(false)); silent("səs bağlıdır"); assert.equal(m.button.textContent, "Musiqi: bağlı"); assert.equal(m.on, true);
     assert.equal(m.button.textContent, "Musiqi: bağlı", "eşidilmirsə «açıq» yazılmır"); assert.equal(m.button.getAttribute("aria-pressed"), "false");
     sound.enabled = true; listeners.forEach(fn => fn(true)); assert.equal(m.playing, true);
 
