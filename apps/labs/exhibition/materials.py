@@ -44,6 +44,7 @@ HALLS = (
     "instruments",
     "nature",
     "ancient",
+    "inventions",
 )
 FILE_TYPES = {
     ".pdf": "application/pdf",

@@ -1,0 +1,30 @@
+// «Dünyanı dəyişən ixtiralar» zalının şəkilləri: [mənbə mətni, lisenziya, Wikimedia Commons faylı, [en, hündürlük]] — photos_museum.js ilə eyni format.
+// Fayl: museum/<açar>.webp. Lisenziya hər faylın Commons səhifəsindəki qeyddən yoxlanıb (27.12.2026). Qapının şəkli (museum/x_door.webp) x_rocket-in kəsimidir.
+const PD = "ictimai mülkiyyət", CC0 = "CC0", SA = "CC BY-SA 4.0", SA3 = "CC BY-SA 3.0", BY = "CC BY 4.0", BY3 = "CC BY 3.0";
+export const INVENTION_PHOTOS = {
+    x_well: ["Naməlum fotoqraf, 1927, Spaarnestad kolleksiyası", PD, "Olie,_SFA022809179.jpg", [1000, 762]],
+    x_tanker: ["Naməlum fotoqraf, Texnika muzeyi, Stokholm (kəsilib)", CC0, "Världens_första_tankfartyg..jpg", [1000, 746]],
+    x_rocks: ["Interfase", PD, "Oil_Rocks_estacades.jpg", [1000, 561]],
+    x_wheel: ["Petar Milošević", SA, "Ljubljana_Marshes_Wheel_with_axle_(oldest_wooden_wheel_yet_discovered).jpg", [1000, 766]],
+    x_paper: ["Ytrottier", SA3, "Chinese_hemp_paper_western_han.jpg", [1000, 972]],
+    x_compass: ["Politikaner", SA3, "Chinesischer_Kompass_Überseemuseum_Bremen_001.JPG", [1000, 1000]],
+    x_astrolabe: ["Daderot", CC0, "Astrolabe,_Isfahan,_Persia,_brass,_ca._1620_(Safavid_Dynasty)_-_Peabody_Museum,_Harvard_University_-_DSC05807.JPG", [750, 1000]],
+    x_elephant: ["Əl-Cəzərinin kitabının əlyazması, 1315", PD, "Al-jazari_elephant_clock.png", [638, 1000]],
+    x_press: ["International Printing Museum", CC0, "Gutenberg_press.png", [750, 1000]],
+    x_telescope: ["Sailko", SA3, "Galileo_galilei,_telescopi_del_1609-10_ca..JPG", [1000, 478]],
+    x_microscope: ["Robert Huk, «Mikroqrafiya», 1665", PD, "Hooke-microscope.png", [625, 693]],
+    x_steam: ["Dsdugan", CC0, "15_23_1056_ford_museum.jpg", [667, 1000]],
+    x_battery: ["GuidoB", SA3, "VoltaBattery.JPG", [750, 1000]],
+    x_rocket: ["Benjamin Smith", SA, "York_-_National_Railway_Museum_-The_Rocket.jpg", [800, 1000]],
+    x_photo: ["Nisefor Nyepsin lövhəsi, Harri Ransom Mərkəzinin surəti, 2020", PD, "Untitled_(point_de_vue),_Niépce_1827_—_HRC_2020_(cropped).jpg", [1000, 841]],
+    x_phone: ["Aleksandr Bell, ABŞ Milli Arxivi", PD, "Alexander_Graham_Bell's_Telephone_Patent_Drawing_and_Oath_-_NARA_-_302052_(page_2).jpg", [720, 1000]],
+    x_lamp: ["Uilyam Hammer, 1904 (kəsilib)", PD, "Edison_incandescent_lights.jpg", [732, 379]],
+    x_car: ["Karl Bentsin təqdim etdiyi təsvir", PD, "Benz_Patent-Motorwagen_Nr_2.jpg", [1000, 672]],
+    x_cinema: ["Victorgrigas (kəsilib)", SA, "Institut_Lumière_-_CINEMATOGRAPHE_Camera.jpg", [720, 1000]],
+    x_xray: ["Vilhelm Rentgen, 1895", PD, "First_medical_X-ray_by_Wilhelm_Röntgen_of_his_wife_Anna_Bertha_Ludwig's_hand_-_18951222.jpg", [695, 1000]],
+    x_radio: ["Cardiff Council Flat Holm Project", BY3, "Post_Office_Engineers.jpg", [1000, 691]],
+    x_plane: ["Con Deniels, 1903", PD, "First_flight2.jpg", [1000, 648]],
+    x_penicillin: ["Wellcome Collection", BY, "Glass_phial_of_British_Standard_penicillin,_London,_England,_Wellcome_L0059573.jpg", [1000, 666]],
+    x_train: ["Steve F-E-Cameron", SA3, "089-SFEC-YORK-20070827.JPG", [1000, 666]],
+    x_quartz: ["Deutsches Uhrenmuseum", SA, "Seiko_Astron.jpg", [768, 1000]],
+};

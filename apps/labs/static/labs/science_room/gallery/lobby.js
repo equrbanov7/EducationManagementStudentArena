@@ -10,6 +10,7 @@ export const VIEWS = {
     instruments: ["museum/i_tar"],
     nature: ["museum/n_door"],
     ancient: ["museum/q_door"],
+    inventions: ["museum/x_door"],
 };
 export const MEMORIAL = "Xatirə zalı";
 const fileUrl = name => new URL(`./${name}.webp`, import.meta.url).href;
