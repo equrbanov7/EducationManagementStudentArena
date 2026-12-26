@@ -172,6 +172,14 @@
     font-size: .85rem; font-weight: 600; text-align: center; pointer-events: none; z-index: 2;
     box-shadow: 0 8px 20px -10px rgba(0,0,0,.5);
 }
+/* Göstəriş səhnəni örtmür (2026-12-26): üstündə öz sırası var — bütün otaqlarda eyni zolaq; hündürlüyü sabitdir ki, səhnə tullanmasın. */
+.sr-work:not([data-layout="wide"]) .sr-lab { grid-template-areas: "hint side" "stage side" "journal journal"; grid-template-rows: minmax(2.2rem, auto) minmax(0, 1fr) auto; row-gap: .7rem; }
+.sr-work:not([data-layout="wide"]) .sr-lab:fullscreen { grid-template-rows: minmax(2.2rem, auto) calc(100vh - 8rem) auto; }
+.sr-work:not([data-layout="wide"]) .sr-stage-hint {
+    grid-area: hint; align-self: stretch; justify-self: stretch; display: grid; align-items: center; margin: 0; max-width: none; padding: .35rem .9rem; border-radius: .7rem;
+    background: color-mix(in srgb, var(--subject, var(--sr-accent)) 10%, var(--sr-paper)); color: var(--sr-ink); font-weight: 600; text-align: left; box-shadow: none;
+}
+.sr-work:not([data-layout="wide"]) .sr-stage-hint[hidden] { display: none; }
 .sr-toasts { position: absolute; left: .75rem; bottom: .75rem; display: grid; gap: .4rem; z-index: 3; max-width: min(90%, 28rem); pointer-events: none; }
 .sr-toasts button { pointer-events: auto; }
 .sr-toast {
@@ -364,7 +372,7 @@
     /* Dar ekranda (planşet, telefon) göstəriş səhnəni örtmür: üstündə öz sırası var, hündürlüyü sabitdir ki, səhnə tullanmasın. */
     .sr-work:not([data-layout="wide"]) .sr-lab { grid-template-areas: "hint" "stage" "side" "journal"; grid-template-rows: minmax(2.6rem, auto); row-gap: .6rem; }
     .sr-work:not([data-layout="wide"]) .sr-lab:fullscreen { grid-template-rows: minmax(2.6rem, auto) calc((100vw - 2rem) * .6) auto auto; }
-    .sr-work:not([data-layout="wide"]) .sr-stage-hint { grid-area: hint; align-self: center; margin: 0; width: 100%; max-width: none; padding: .35rem .7rem; border-radius: .6rem; font-size: .78rem; line-height: 1.3; box-shadow: none; }
+    .sr-work:not([data-layout="wide"]) .sr-stage-hint { padding: .35rem .7rem; font-size: .8rem; line-height: 1.3; }
     .sr-inspector { contain: none; overflow: visible; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); align-items: start; }
     .sr-journal { grid-template-columns: minmax(0, 1fr); }
 }
