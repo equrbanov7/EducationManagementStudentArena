@@ -140628,3 +140628,71 @@ msgstr "Levhanın yerini seçin."
 msgctxt "labs.science_room"
 msgid "Bu materialın şəkli yoxdur."
 msgstr "Bu materyalin görseli yok."
+
+msgctxt "accounts.two_step"
+msgid "Sönülü"
+msgstr "Kapalı"
+
+msgctxt "accounts.two_step"
+msgid "2 addım"
+msgstr "2 adım"
+
+msgctxt "accounts.two_step"
+msgid "3 addım"
+msgstr "3 adım"
+
+msgctxt "accounts.two_step"
+msgid "Söndürülüb"
+msgstr "Kapalı"
+
+msgctxt "accounts.two_step"
+msgid "Aktivləşdir"
+msgstr "Etkinleştir"
+
+msgctxt "accounts.two_step"
+msgid "Dəyiş"
+msgstr "Değiştir"
+
+msgctxt "accounts.two_step"
+msgid "2 addımlı giriş"
+msgstr "2 adımlı giriş"
+
+msgctxt "accounts.two_step"
+msgid "3 addımlı giriş"
+msgstr "3 adımlı giriş"
+
+msgctxt "accounts.two_step"
+msgid "2 addımlı giriş aktivdir"
+msgstr "2 adımlı giriş etkin"
+
+msgctxt "accounts.two_step"
+msgid "3 addımlı giriş aktivdir"
+msgstr "3 adımlı giriş etkin"
+
+msgctxt "accounts.two_step"
+msgid "Üç addımlı giriş aktivləşdi."
+msgstr "Üç adımlı giriş etkinleşti."
+
+msgctxt "accounts.two_step"
+msgid "Addım %(n)s / %(total)s"
+msgstr "Adım %(n)s / %(total)s"
+
+msgctxt "accounts.two_step"
+msgid "Paroldan sonra e-poçtunuza gələn kod soruşulur."
+msgstr "Şifreden sonra e-postanıza gelen kod istenir."
+
+msgctxt "accounts.two_step"
+msgid "E-poçt kodundan sonra telefondakı Authenticator tətbiqinin kodu da soruşulur."
+msgstr "E-posta kodundan sonra telefondaki Authenticator uygulamasının kodu da istenir."
+
+msgctxt "accounts.two_step"
+msgid "Qoşulub. Hesabınızın rolu üçün məcburidir."
+msgstr "Açık. Hesabınızın rolü için zorunludur."
+
+msgctxt "accounts.two_step"
+msgid "Üçüncü addımdır: əvvəlcə e-poçt kodunu qoşun."
+msgstr "Bu üçüncü adımdır: önce e-posta kodunu açın."
+
+msgctxt "accounts.two_step"
+msgid "Əlavə kod yalnız universitet şəbəkəsindən kənardan girəndə soruşulur. Parolunuzu bilən kənar şəxs hesabınıza girə bilməyəcək."
+msgstr "Ek kod yalnızca üniversite ağı dışından girişte istenir. Şifrenizi bilen yabancı biri hesabınıza giremez."

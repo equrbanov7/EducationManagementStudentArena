@@ -27,3 +27,18 @@ def totp_card_state(context):
     except Exception:  # noqa: BLE001 — kart bölməni sındırmasın
         return {"eligible": False}
     return {"eligible": True, "enrolled": device is not None, "confirmed_at": getattr(device, "confirmed_at", None)}
+
+
+@register.simple_tag(takes_context=True)
+def two_step_level(context) -> int:
+    """Menyudakı yanılı / sönülü göstərici: 0, 2 və ya 3 (``two_step.login_level`` — girişdə sessiyaya yazılır)."""
+    from .. import two_step
+
+    request = context.get("request")
+    user = getattr(request, "user", None)
+    if not getattr(user, "is_authenticated", False) or getattr(request, "session", None) is None:
+        return 0
+    try:
+        return two_step.login_level(request, user)
+    except Exception:  # noqa: BLE001 — göstərici menyunu sındırmasın
+        return 0

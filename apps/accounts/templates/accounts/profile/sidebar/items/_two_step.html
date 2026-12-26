@@ -1,10 +1,13 @@
-{% load i18n nav_icons %}
+{% load i18n nav_icons totp_tags %}
 {# «İki addımlı giriş» — könüllü (sahib 2026-12-24: menyunun ən altında, istəyən özü qoşsun). Ayrıca səhifədir. #}
+{# Yanılı / sönülü göstərici (sahib 2026-12-26): 2 və ya 3 addım; sönülüdürsə keçid «Aktivləşdir» ekranını açır. #}
 {% if not request.is_view_as %}
+{% two_step_level as login_level %}
 <li class="sidebar-menu-item">
     <a href="{% url 'accounts:two_step' %}" class="sidebar-menu-link" data-two-step-link>
         {% nav_icon "shield-check" "sidebar-menu-icon" %}
         <span class="sidebar-menu-text">{% trans "İki addımlı giriş" context "accounts.two_step" %}</span>
+        <span class="sidebar-lamp{% if login_level %} sidebar-lamp--on{% endif %}" data-two-step-lamp="{{ login_level }}">{% if login_level == 3 %}{% trans "3 addım" context "accounts.two_step" %}{% elif login_level == 2 %}{% trans "2 addım" context "accounts.two_step" %}{% else %}{% trans "Sönülü" context "accounts.two_step" %}{% endif %}</span>
     </a>
 </li>
 {% endif %}

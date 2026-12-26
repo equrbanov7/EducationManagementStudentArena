@@ -1,0 +1,4 @@
+{% load i18n %}
+{# Hazırkı vəziyyət: yanılı / sönülü göstərici və qısa izah (``level``: 0, 2, 3). two_step.html daxil edir. #}
+<p class="two-step-level{% if level %} two-step-level--on{% endif %}" data-two-step-level="{{ level }}"><span class="two-step-level__lamp" aria-hidden="true"></span>{% if level == 3 %}{% trans "3 addımlı giriş aktivdir" context "accounts.two_step" %}{% elif level == 2 %}{% trans "2 addımlı giriş aktivdir" context "accounts.two_step" %}{% else %}{% trans "Söndürülüb" context "accounts.two_step" %}{% endif %}</p>
+<p class="auth-subheading">{% trans "Əlavə kod yalnız universitet şəbəkəsindən kənardan girəndə soruşulur. Parolunuzu bilən kənar şəxs hesabınıza girə bilməyəcək." context "accounts.two_step" %}</p>

@@ -139,3 +139,40 @@
     color: var(--ems-primary-600, #2563eb);
     font-weight: 600;
 }
+
+/* Hazırkı pillə və girişdəki addım sayğacı — sahib 2026-12-26 */
+.two-step-level {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    color: var(--ems-gray-600, #4b5563);
+    font-weight: 600;
+}
+
+.two-step-level__lamp {
+    width: 11px;
+    height: 11px;
+    box-sizing: border-box;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+}
+
+.two-step-level--on {
+    color: var(--ems-success-700, #15803d);
+}
+
+.two-step-level--on .two-step-level__lamp {
+    border-color: transparent;
+    background: var(--ems-success-500, #22c55e);
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+}
+
+.two-step-progress {
+    margin: 0 0 6px;
+    color: var(--ems-gray-600, #4b5563);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+}

@@ -141838,3 +141838,71 @@ msgstr "Выберите место для панели."
 msgctxt "labs.science_room"
 msgid "Bu materialın şəkli yoxdur."
 msgstr "У этого материала нет изображения."
+
+msgctxt "accounts.two_step"
+msgid "Sönülü"
+msgstr "Выкл."
+
+msgctxt "accounts.two_step"
+msgid "2 addım"
+msgstr "2 шага"
+
+msgctxt "accounts.two_step"
+msgid "3 addım"
+msgstr "3 шага"
+
+msgctxt "accounts.two_step"
+msgid "Söndürülüb"
+msgstr "Выключено"
+
+msgctxt "accounts.two_step"
+msgid "Aktivləşdir"
+msgstr "Включить"
+
+msgctxt "accounts.two_step"
+msgid "Dəyiş"
+msgstr "Изменить"
+
+msgctxt "accounts.two_step"
+msgid "2 addımlı giriş"
+msgstr "Вход в 2 шага"
+
+msgctxt "accounts.two_step"
+msgid "3 addımlı giriş"
+msgstr "Вход в 3 шага"
+
+msgctxt "accounts.two_step"
+msgid "2 addımlı giriş aktivdir"
+msgstr "Вход в 2 шага включён"
+
+msgctxt "accounts.two_step"
+msgid "3 addımlı giriş aktivdir"
+msgstr "Вход в 3 шага включён"
+
+msgctxt "accounts.two_step"
+msgid "Üç addımlı giriş aktivləşdi."
+msgstr "Вход в три шага включён."
+
+msgctxt "accounts.two_step"
+msgid "Addım %(n)s / %(total)s"
+msgstr "Шаг %(n)s из %(total)s"
+
+msgctxt "accounts.two_step"
+msgid "Paroldan sonra e-poçtunuza gələn kod soruşulur."
+msgstr "После пароля запрашивается код из письма на вашу эл. почту."
+
+msgctxt "accounts.two_step"
+msgid "E-poçt kodundan sonra telefondakı Authenticator tətbiqinin kodu da soruşulur."
+msgstr "После кода из письма запрашивается ещё и код приложения Authenticator на телефоне."
+
+msgctxt "accounts.two_step"
+msgid "Qoşulub. Hesabınızın rolu üçün məcburidir."
+msgstr "Включено. Обязательно для роли вашей учётной записи."
+
+msgctxt "accounts.two_step"
+msgid "Üçüncü addımdır: əvvəlcə e-poçt kodunu qoşun."
+msgstr "Это третий шаг: сначала включите код по эл. почте."
+
+msgctxt "accounts.two_step"
+msgid "Əlavə kod yalnız universitet şəbəkəsindən kənardan girəndə soruşulur. Parolunuzu bilən kənar şəxs hesabınıza girə bilməyəcək."
+msgstr "Дополнительный код запрашивается только при входе извне сети университета. Посторонний, знающий ваш пароль, не сможет войти в вашу учётную запись."

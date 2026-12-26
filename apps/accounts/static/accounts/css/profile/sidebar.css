@@ -349,3 +349,35 @@
         animation: none;
     }
 }
+
+/* Yanılı / sönülü göstərici («İki addımlı giriş», sahib 2026-12-26). Rəng tək siqnal deyil: yanında yazı var. */
+.sidebar-lamp {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    color: var(--sb-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sidebar-lamp::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    box-sizing: border-box;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+}
+
+.sidebar-lamp--on {
+    color: var(--ems-success-700, #15803d);
+}
+
+.sidebar-lamp--on::before {
+    border-color: transparent;
+    background: var(--ems-success-500, #22c55e);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+}

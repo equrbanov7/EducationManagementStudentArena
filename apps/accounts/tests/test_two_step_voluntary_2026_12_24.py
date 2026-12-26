@@ -21,7 +21,9 @@ from .test_view_as import PASSWORD, User, ViewAsTestBase, _add_member, _make_rol
 
 
 @override_settings(**BASE, NETWORK_ZONE_ENFORCED=True)
-class VoluntaryTwoStepTest(ViewAsTestBase):
+class TwoStepTestBase(ViewAsTestBase):
+    """Ortaq qurma (testsiz) — ``test_three_step_login_2026_12_26`` də istifadə edir."""
+
     def setUp(self):
         super().setUp()
         rate_limit_module._RATE_LIMIT_FALLBACK_CACHE.clear()
@@ -59,6 +61,8 @@ class VoluntaryTwoStepTest(ViewAsTestBase):
         response = self.get(self.profile, ip)
         return response.status_code == 302 and response["Location"].startswith(self.verify_url)
 
+
+class VoluntaryTwoStepTest(TwoStepTestBase):
     def test_off_by_default(self):
         self.login()
         self.assertFalse(self.gated())
@@ -103,6 +107,9 @@ class VoluntaryTwoStepTest(ViewAsTestBase):
         self.assertFalse(self.gated())
 
     def test_authenticator_method(self):
+        # Sahib 2026-12-26: e-poçtu olan hesabda Authenticator üçüncü addımdır; ünvansız hesab onu birbaşa qoşur.
+        User.objects.filter(pk=self.person.pk).update(email="")
+        self.person.refresh_from_db()
         self.login()
         self.unlock()
         self.assertContains(self.get(self.settings_url + "?m=totp"), "data:image/svg+xml")

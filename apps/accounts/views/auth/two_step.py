@@ -1,10 +1,12 @@
 """Könüllü iki addımlı giriş (sahib 2026-12-24): idarə səhifəsi və kənardan girişdə kod səhifəsi.
 
 ``two_step_settings_view`` — əvvəl hazırkı parol (10 dəqiqəlik təsdiq), sonra e-poçt kodu və / və ya Authenticator qoşulur:
-üsul YALNIZ düz kod daxil ediləndən sonra aktivləşir. İlk qoşulmada 10 ehtiyat kodu bir dəfə göstərilir. Məcburi
-Authenticator qapısındakı hesab (``outside_totp.requirement_for``) buradan söndürə bilmir. View-as altında açılmır.
+üsul YALNIZ düz kod daxil ediləndən sonra aktivləşir. Pillə (sahib 2026-12-26): e-poçt — 2 addım, sonra Authenticator —
+3 addım (e-poçtu olmayan hesab birbaşa Authenticator qoşur). İlk qoşulmada 10 ehtiyat kodu bir dəfə göstərilir. Məcburi
+Authenticator (``outside_totp.requirement_for``) buradan söndürülmür, üstünə e-poçt kodu qoşula bilər. View-as altında açılmır.
 
-``two_step_verify_view`` — qapı (``PrivilegedOTPGateMiddleware``) bura yönləndirir: Authenticator, e-poçt və ya ehtiyat kodu.
+``two_step_verify_view`` — qapı (``PrivilegedOTPGateMiddleware``) bura yönləndirir: gözlənilən addımın kodu və ya ehtiyat
+kodu; 3 addımlı girişdə e-poçtdan sonra Authenticator soruşulur.
 Sürət həddi ``totp.rate_limited`` (hesab+IP və hesab üzrə); audit ``accounts.outside_totp`` resursunda.
 """
 
@@ -70,6 +72,10 @@ def _email_context(user):
 # ── İdarə səhifəsi ──────────────────────────────────────────────────────────
 
 
+def _level(factors) -> int:
+    return len(factors) + 1 if factors else 0
+
+
 def _reauthenticated(request, user) -> bool:
     stamp = request.session.get(REAUTH_KEY)
     return (
@@ -87,6 +93,8 @@ def _check_password(request, user):
         return redirect("accounts:two_step")
     shared.clear_failures(request, user, SCOPE_PW, SCOPE_PW_USER)
     request.session[REAUTH_KEY] = [str(user.pk), int(time.time())]
+    if (user.email or "").strip() and not two_step.factors_for(user):  # «Aktivləşdir» → birbaşa e-poçt kodu
+        return redirect(f"{request.path}?m={two_step.METHOD_EMAIL}")
     return redirect("accounts:two_step")
 
 
@@ -94,7 +102,10 @@ def _enabled(request, user, method):
     codes = two_step.enable(user, method)
     two_step.mark_verified(request, user)
     shared.audit(request, user, action=AuditAction.CREATE, reason=f"two_step_{method}_enabled")
-    messages.success(request, pgettext(CTX, "İki addımlı giriş aktivləşdi."))
+    if len(two_step.factors_for(user)) > 1:
+        messages.success(request, pgettext(CTX, "Üç addımlı giriş aktivləşdi."))
+    else:
+        messages.success(request, pgettext(CTX, "İki addımlı giriş aktivləşdi."))
     return _show_codes(request, codes) if codes else redirect("accounts:two_step")
 
 
@@ -123,12 +134,17 @@ def _confirm(request, user, method):
     return _enabled(request, user, method)
 
 
-def _settings_post(request, user, *, has_email):
+def _can_add_totp(methods, *, has_email, required) -> bool:
+    """Authenticator üçüncü addımdır: əvvəl e-poçt kodu qoşulur (ünvanı olmayan hesab istisnadır)."""
+    return not required and two_step.METHOD_TOTP not in methods and (not has_email or two_step.METHOD_EMAIL in methods)
+
+
+def _settings_post(request, user, *, has_email, required):
     action = (request.POST.get("action") or "").strip()
     methods = two_step.methods_for(user)
     if action == "confirm_email" and has_email:
         return _confirm(request, user, two_step.METHOD_EMAIL)
-    if action == "confirm_totp" and two_step.METHOD_TOTP not in methods:
+    if action == "confirm_totp" and _can_add_totp(methods, has_email=has_email, required=required):
         return _confirm(request, user, two_step.METHOD_TOTP)
     if action == "send_email" and has_email:
         _send(request, user, announce=True)
@@ -136,7 +152,7 @@ def _settings_post(request, user, *, has_email):
     if action == "new_codes" and methods:
         shared.audit(request, user, action=AuditAction.UPDATE, reason="two_step_recovery_reissued")
         return _show_codes(request, two_step.issue_recovery_codes(user))
-    if action in ("disable_email", "disable_totp"):
+    if action in ("disable_email", "disable_totp") and action.removeprefix("disable_") in methods:
         method = action.removeprefix("disable_")
         two_step.disable(user, method)
         two_step.mark_verified(request, user)
@@ -151,22 +167,27 @@ def two_step_settings_view(request):
     user = outside_totp.actor(request)
     if getattr(request, "is_view_as", False):
         return redirect("accounts:profile")
-    if outside_totp.requirement_for(user)[0]:
+    required = outside_totp.requirement_for(user)[0]
+    if required and outside_totp.confirmed_device(user) is None:
         return render(request, "accounts/two_step.html", {"step": "required"})
     if not user.has_usable_password():
         return render(request, "accounts/two_step.html", {"step": "no_password"})
     if not _reauthenticated(request, user):
         if request.method == "POST" and request.POST.get("action") == "password":
             return _check_password(request, user)
-        return render(request, "accounts/two_step.html", {"step": "password", "methods": two_step.methods_for(user)})
+        context = {"step": "password", "level": _level(two_step.factors_for(user)), "required": required}
+        return render(request, "accounts/two_step.html", context)
     has_email = bool((user.email or "").strip())
     if request.method == "POST":
-        return _settings_post(request, user, has_email=has_email)
+        return _settings_post(request, user, has_email=has_email, required=required)
     pref = two_step.preference(user)
     methods = two_step.methods_for(user)
     context = {
         "step": "manage",
         "methods": methods,
+        "level": _level(two_step.factors_for(user, methods)),
+        "required": required,
+        "can_add_totp": _can_add_totp(methods, has_email=has_email, required=required),
         "has_email": has_email,
         "masked_email": masked_email(user.email),
         "codes_left": len(pref.recovery_hashes) if pref else 0,
@@ -176,7 +197,7 @@ def two_step_settings_view(request):
         if str(request.session.get(SENT_KEY, "")) != str(user.pk):
             _send(request, user, announce=False)
         context.update(step="email", **_email_context(user))
-    elif wanted == two_step.METHOD_TOTP and wanted not in methods:
+    elif wanted == two_step.METHOD_TOTP and context["can_add_totp"]:
         secret = pending_secret(user)
         uri = totp_math.provisioning_uri(secret, user.get_username())
         context.update(step="totp", qr_data_uri=totp_math.qr_svg_data_uri(uri), manual_key=totp_math.grouped(secret))
@@ -201,7 +222,7 @@ def _passes(user, method, code, request) -> bool:
     return passed
 
 
-def _verify(request, user, method):
+def _verify(request, user, method, factor):
     if shared.rate_limited(request, user, SCOPE, SCOPE_USER):
         return shared.locked_response(request, user)
     if not _passes(user, method, request.POST.get("code"), request):
@@ -210,9 +231,9 @@ def _verify(request, user, method):
         return redirect(f"{request.path}?m={method}")
     shared.clear_failures(request, user, SCOPE, SCOPE_USER)
     request.session.pop(SENT_KEY, None)
-    two_step.mark_verified(request, user)
+    finished = two_step.pass_step(request, user, factor)
     shared.audit(request, user, action=AuditAction.VERIFY, reason=f"two_step_{method}_verified")
-    return shared.redirect_next(request)
+    return shared.redirect_next(request) if finished else redirect("accounts:two_step_verify")
 
 
 @never_cache
@@ -224,17 +245,29 @@ def two_step_verify_view(request):
     if not two_step.required(request):
         return shared.redirect_next(request)
     methods = two_step.methods_for(user)
-    if not methods:  # qoşulma bu arada RİM-də sıfırlanıb
+    factors = two_step.factors_for(user, methods)
+    pending = two_step.pending_factors(request.session, user, factors)
+    if not methods or not pending:  # qoşulma bu arada dəyişib (söndürülüb və ya RİM-də sıfırlanıb)
         two_step.remember_at_login(request, user)
         return shared.redirect_next(request)
+    factor = pending[0]
     wanted = request.POST.get("method") or request.GET.get("m")
-    method = wanted if wanted in methods else methods[0]
+    method = wanted if wanted == two_step.METHOD_RECOVERY and wanted in methods else factor
+    if request.method == "POST" and wanted in factors and wanted != method:
+        return redirect("accounts:two_step_verify")  # köhnə səhifədən artıq keçilmiş addımın kodu gəlib
     if request.method == "POST":
         if request.POST.get("action") == "send" and method == two_step.METHOD_EMAIL:
             _send(request, user, announce=True)
             return redirect(f"{request.path}?m={method}")
-        return _verify(request, user, method)
-    context = {"step": "verify", "method": method, "methods": methods}
+        return _verify(request, user, method, factor)
+    context = {
+        "step": "verify",
+        "method": method,
+        "factor": factor,
+        "methods": methods,
+        "step_total": len(factors) + 1,
+        "step_number": len(factors) - len(pending) + 2,
+    }
     if method == two_step.METHOD_EMAIL:
         if str(request.session.get(SENT_KEY, "")) != str(user.pk):
             _send(request, user, announce=False)

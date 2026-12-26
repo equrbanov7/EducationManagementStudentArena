@@ -5,10 +5,12 @@ bal rolları; ``privileged_login_otp`` — rəhbərlər) dəyişmir və ƏVVƏL 
 təsdiqli sayılır, kod iki dəfə soruşulmur. Nə vaxt: məcburi qapılar kimi yalnız universitet şəbəkəsindən KƏNARDA —
 imtahan zalında və auditoriyada heç kim kod gözləyib qalmasın.
 
-Üsullar: Authenticator, e-poçt kodu, ehtiyat kodu (birdəfəlik). İkisi də qoşulubsa biri kifayətdir. Telefon itəndə —
-ehtiyat kodu, e-poçt kodu və ya RİM-də sıfırlama (``services.rim.two_step``).
+Pillələr (sahib 2026-12-26): e-poçt kodu — 2 addımlı giriş; üstünə Authenticator qoşulanda — 3 addımlı: parol, e-poçt
+kodu, tətbiqin kodu, HƏR İKİSİ soruşulur. Ehtiyat kodu (birdəfəlik) çatmayan bir addımı əvəz edir. Telefon itəndə —
+ehtiyat kodu və ya RİM-də sıfırlama (``services.rim.two_step``). Məcburi Authenticator qapısındakı hesab (RİM, bal
+rolları) e-poçt kodunu əlavə qoşa bilər: onda o da 3 addımlıdır.
 
-Qərar girişdə sessiyaya yazılır (:data:`SESSION_NEED`) və :data:`RECHECK_SECONDS` sonra yenilənir; WebSocket qapısı onu
+Qərar və menyudakı göstəricinin pilləsi girişdə sessiyaya yazılır (:data:`SESSION_NEED`) və :data:`RECHECK_SECONDS` sonra yenilənir; WebSocket qapısı onu
 DB-siz oxuyur (:func:`ws_pending`).
 """
 
@@ -24,7 +26,8 @@ from django.utils.crypto import constant_time_compare, salted_hmac
 from . import outside_totp, privileged_login_otp
 
 SESSION_VERIFIED = "two_step_verified_uid"
-SESSION_NEED = "two_step_need"
+SESSION_NEED = "two_step_need"  # [hesab, gözlənilən addım sayı, vaxt, pillə (0 / 2 / 3)]
+SESSION_STEPS = "two_step_steps"  # [hesab, [keçilmiş addımlar]] — 3 addımlı girişin yarısı
 RECHECK_SECONDS = 600
 METHOD_TOTP = "totp"
 METHOD_EMAIL = "email"
@@ -55,15 +58,40 @@ def methods_for(user) -> list[str]:
     return found
 
 
-def _remember(session, user) -> bool:
-    need = bool(methods_for(user))
-    session[SESSION_NEED] = [str(user.pk), need, int(time.time())]
-    return need
+def factors_for(user, methods=None) -> list[str]:
+    """Paroldan sonrakı addımlar, soruşulma sırası ilə: e-poçt, Authenticator (məcburi qoşulmuş cihaz da sayılır)."""
+    methods = methods_for(user) if methods is None else methods
+    found = [item for item in (METHOD_EMAIL, METHOD_TOTP) if item in methods]
+    if METHOD_TOTP not in found and has_required_totp(user):
+        found.append(METHOD_TOTP)
+    return found
+
+
+def has_required_totp(user) -> bool:
+    """Authenticator bu hesabın rolu üçün məcburidir və artıq qoşulub."""
+    return (
+        outside_totp.gate_enabled()
+        and outside_totp.requirement_for(user)[0]
+        and outside_totp.confirmed_device(user) is not None
+    )
+
+
+def _remember(session, user) -> list:
+    methods = methods_for(user)
+    factors = factors_for(user, methods)
+    # Yalnız məcburi Authenticator varsa, onu öz qapısı soruşur — burada gözlənilən addım yoxdur.
+    session[SESSION_NEED] = [
+        str(user.pk),
+        len(factors) if methods else 0,
+        int(time.time()),
+        len(factors) + 1 if factors else 0,
+    ]
+    return session[SESSION_NEED]
 
 
 def _cached(session, user):
     cached = session.get(SESSION_NEED) if session is not None else None
-    if isinstance(cached, list) and len(cached) == 3 and str(cached[0]) == str(getattr(user, "pk", "")):
+    if isinstance(cached, list) and len(cached) >= 3 and str(cached[0]) == str(getattr(user, "pk", "")):
         return cached
     return None
 
@@ -73,17 +101,55 @@ def remember_at_login(request, user) -> None:
         _remember(request.session, user)
 
 
+def login_level(request, user) -> int:
+    """Menyudakı göstərici: 0 — söndürülüb, 2 və ya 3 — addım sayı. Girişdə hesablanır, sonra sessiyadan oxunur."""
+    cached = _cached(request.session, user)
+    if cached is None or len(cached) < 4:
+        cached = _remember(request.session, user)
+    return int(cached[3])
+
+
+def passed_steps(session, user) -> set[str]:
+    """Bu sessiyada keçilmiş addımlar — məcburi qapılarda təsdiqlənən kod da sayılır (iki dəfə soruşulmur)."""
+    uid = str(getattr(user, "pk", ""))
+    stored = session.get(SESSION_STEPS)
+    done = set(stored[1]) if isinstance(stored, list) and len(stored) == 2 and str(stored[0]) == uid else set()
+    if str(session.get(outside_totp.SESSION_VERIFIED, "")) == uid:
+        done.add(METHOD_TOTP)
+    if str(session.get(privileged_login_otp.SESSION_VERIFIED, "")) == uid:
+        done.add(METHOD_EMAIL)
+    return done
+
+
 def is_verified_session(session, user) -> bool:
-    """Bu sessiya ikinci addımı (burada və ya məcburi qapıların birində) keçibmi."""
+    """Bu sessiya bütün əlavə addımları (burada və ya məcburi qapılarda) keçibmi."""
     if session is None or user is None:
         return False
-    uid = str(getattr(user, "pk", ""))
-    keys = (SESSION_VERIFIED, outside_totp.SESSION_VERIFIED, privileged_login_otp.SESSION_VERIFIED)
-    return any(str(session.get(key, "")) == uid for key in keys)
+    if str(session.get(SESSION_VERIFIED, "")) == str(getattr(user, "pk", "")):
+        return True
+    cached = _cached(session, user)
+    return len(passed_steps(session, user)) >= max(1, int(cached[1]) if cached else 1)
+
+
+def pending_factors(session, user, factors) -> list[str]:
+    done = passed_steps(session, user)
+    return [] if len(done) >= max(1, len(factors)) else [item for item in factors if item not in done]
+
+
+def pass_step(request, user, factor) -> bool:
+    """Bir addımı keçilmiş yazır; hamısı keçilibsə sessiya təsdiqlənir və ``True`` qayıdır."""
+    stored = request.session.get(SESSION_STEPS)
+    mine = stored[1] if isinstance(stored, list) and len(stored) == 2 and str(stored[0]) == str(user.pk) else []
+    request.session[SESSION_STEPS] = [str(user.pk), sorted({*mine, factor})]
+    if pending_factors(request.session, user, factors_for(user)):
+        return False
+    mark_verified(request, user)
+    return True
 
 
 def mark_verified(request, user) -> None:
     request.session[SESSION_VERIFIED] = str(user.pk)
+    request.session.pop(SESSION_STEPS, None)
     _remember(request.session, user)
 
 
@@ -92,12 +158,12 @@ def required(request) -> bool:
     user = outside_totp.actor(request)
     if user is None or not getattr(user, "is_authenticated", False) or not getattr(user, "is_active", False):
         return False
-    if not outside_totp.is_external(request) or is_verified_session(request.session, user):
+    if not outside_totp.is_external(request) or str(request.session.get(SESSION_VERIFIED, "")) == str(user.pk):
         return False
     cached = _cached(request.session, user)
-    if cached is not None and int(time.time()) - int(cached[2] or 0) < RECHECK_SECONDS:
-        return bool(cached[1])
-    return _remember(request.session, user)
+    if cached is None or int(time.time()) - int(cached[2] or 0) >= RECHECK_SECONDS:
+        cached = _remember(request.session, user)
+    return bool(cached[1]) and not is_verified_session(request.session, user)
 
 
 def ws_pending(session, user) -> bool:
@@ -190,10 +256,15 @@ __all__ = [
     "clear",
     "disable",
     "enable",
+    "factors_for",
+    "has_required_totp",
     "is_verified_session",
     "issue_recovery_codes",
+    "login_level",
     "mark_verified",
     "methods_for",
+    "pass_step",
+    "pending_factors",
     "preference",
     "remember_at_login",
     "required",
