@@ -8,6 +8,7 @@ from io import BytesIO
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
+from apps.digital_signatures.models import PersonalSignatureRequest
 from apps.digital_signatures.services import authority
 from apps.organizations.models import Organization
 from core.constants import OrganizationType
@@ -62,3 +63,27 @@ def edit_pdf(data: bytes) -> bytes:
     output = BytesIO()
     writer.write(output)
     return output.getvalue()
+
+
+def make_user(username: str):
+    return get_user_model().objects.create_user(username, f"{username}@example.org", "x")
+
+
+def make_approved_request(organization, applicant, *, fingerprint: str = "0" * 64):
+    """İki nəfərin təsdiqlədiyi, sertifikatı hələ verilməmiş müraciət (xam sətir; servis yox)."""
+    first, second = make_user(f"{applicant.username}_id"), make_user(f"{applicant.username}_hr")
+    now = timezone.now()
+    with bypass_rls():
+        row = PersonalSignatureRequest.objects.create(
+            organization=organization,
+            applicant=applicant,
+            full_name="Aysel Məmmədova",
+            public_key=b"x",
+            public_key_fingerprint=fingerprint,
+            key_blob=b"x",
+        )
+        row.status = "id_checked"
+        row.id_checked_by, row.id_checked_by_name, row.id_checked_at = first, "Birinci", now
+        row.approved_by, row.approved_by_name, row.approved_at = second, "İkinci", now
+        row.save()
+    return row

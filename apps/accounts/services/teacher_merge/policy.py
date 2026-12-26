@@ -248,6 +248,9 @@ _KEEP_PERSONAL = (
     # Authenticator (TOTP) cihazı hesaba bağlı ikinci faktordur — birləşdirmədə hədəfə KEÇMİR (2026-12-19).
     "accounts.TOTPDevice.user",
     "accounts.TwoStepPreference.user",
+    # Şəxsi imza açarı üçün qısamüddətli birdəfəlik əməliyyatlar (2026-12-26).
+    "digital_signatures.KeyChallenge.user",
+    "digital_signatures.SigningTransaction.user",
     # Tanınan giriş cihazları (2026-12-22) — hesaba bağlı təhlükəsizlik izi; birləşdirmədə hədəfə KEÇMİR.
     "accounts.KnownLoginDevice.user",
     # Şəbəkə istisnası hesaba bağlı təhlükəsizlik icazəsidir — birləşdirmədə səssizcə hədəfə KEÇMİR (lazımsa RİM
@@ -296,6 +299,16 @@ _KEEP_EVIDENCE = (
     "applications.ApplicationEvent.hidden_by",
     "audit.AuditLog.user",
     # ESD (2026-12-26) — müəlliflik, marşrut addımı və tarixçə hash zənciri ilə bağlı rəsmi izdir: mənbədə qalır.
+    # Elektron imza mərkəzi (2026-12-26) — sertifikat, təsdiq və imza qeydi adına verildiyi hesabda qalır (DB qoruyucusu).
+    "digital_signatures.CertificateAuthority.created_by",
+    "digital_signatures.PersonSignature.signer",
+    "digital_signatures.PersonalSignatureRequest.applicant",
+    "digital_signatures.PersonalSignatureRequest.approved_by",
+    "digital_signatures.PersonalSignatureRequest.id_checked_by",
+    "digital_signatures.PersonalSignatureRequest.refused_by",
+    "digital_signatures.SigningCertificate.created_by",
+    "digital_signatures.SigningCertificate.owner",
+    "digital_signatures.SigningCertificate.revoked_by",
     "esd.Document.author",
     "esd.Document.registered_by",
     "esd.DocumentAttachment.created_by",

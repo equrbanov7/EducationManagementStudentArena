@@ -6,6 +6,7 @@ eyni naxış: burada YALNIZ data, birləşmə ``permissions.py``-ın sonunda bir
 
 from django.utils.translation import pgettext_lazy
 
+from .permissions_digital_signatures import merge_esign_permissions
 from .permissions_esd import merge_esd_permissions
 from .permissions_exhibition import merge_exhibition_permissions
 from .permissions_tutor_circle import merge_tutor_circle_permissions
@@ -55,6 +56,7 @@ def merge_role_audit_permissions(categories: dict, category_labels: dict, permis
     merge_tutor_circle_permissions(categories, permission_labels)
     merge_exhibition_permissions(categories, category_labels, permission_labels)  # 2026-12-25 virtual sərgi
     merge_esd_permissions(categories, category_labels, permission_labels)  # 2026-12-26 sənəd dövriyyəsi
+    merge_esign_permissions(categories, category_labels, permission_labels)  # 2026-12-26 elektron imza mərkəzi
 
 
 __all__ = [

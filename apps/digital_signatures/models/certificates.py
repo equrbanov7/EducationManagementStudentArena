@@ -12,7 +12,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 
 from .authorities import CertificateAuthority
@@ -30,6 +30,23 @@ class CertificateStatus(models.TextChoices):
     SUSPENDED = "suspended", "Dayandırılıb"
     REVOKED = "revoked", "Ləğv edilib"
     EXPIRED = "expired", "Müddəti bitib"
+
+
+class RevocationType(models.TextChoices):
+    """Yalnız şəxsi imzada məna daşıyır (qurum möhürünün qaydası dəyişmir)."""
+
+    #: Açar etibarlı idi, sadəcə daha istifadə olunmur — əvvəl qeydə alınmış imzalar qüvvədə qalır.
+    ORDINARY = "ordinary", "Adi ləğv"
+    #: Açarı başqası istifadə edə bilərdi — yalnız ``compromised_from``-dan ƏVVƏLKİ imzalar qüvvədə qalır.
+    COMPROMISE = "compromise", "Başqası istifadə edə bilərdi"
+
+
+class RevocationCause(models.TextChoices):
+    LEFT = "left", "İşdən ayrılıb"
+    POSITION_CHANGED = "position_changed", "Vəzifəsi dəyişib"
+    PASSWORD_LOST = "password_lost", "İmza parolu unudulub"
+    RENEWED = "renewed", "Yenisi ilə əvəz olunub"
+    MISUSE = "misuse", "Başqası istifadə edə bilərdi"
 
 
 class SigningCertificate(ProtectedKeyFields):
@@ -59,6 +76,15 @@ class SigningCertificate(ProtectedKeyFields):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     revoke_reason = models.TextField(blank=True, default="")
+    revocation_type = models.CharField(max_length=16, choices=RevocationType.choices, blank=True, default="")
+    revocation_cause = models.CharField(max_length=24, choices=RevocationCause.choices, blank=True, default="")
+    #: ``compromise``: bu andan əvvəlki qeydli imzalar etibarlıdır; boşdursa heç biri etibarlı sayılmır.
+    compromised_from = models.DateTimeField(null=True, blank=True)
+    #: Şəxsin öz dayandırması (geri qaytarılmır: açar silinir). ``suspected_from`` — onun DEDİYİ tarix; imzaların
+    #: taleyini o yox, mərkəzin ləğv qərarı həll edir (əks halda şəxs öz köhnə imzasından imtina edə bilərdi).
+    suspended_at = models.DateTimeField(null=True, blank=True)
+    suspension_cause = models.CharField(max_length=24, choices=RevocationCause.choices, blank=True, default="")
+    suspected_from = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
@@ -77,6 +103,25 @@ class SigningCertificate(ProtectedKeyFields):
                 fields=["organization"],
                 condition=Q(kind="org_seal", key_wrap="server"),
                 name="dsig_cert_one_seal_key",
+            ),
+            #: Bir şəxsin təşkilatda imza atmağa qadir yalnız BİR sertifikatı ola bilər.
+            models.UniqueConstraint(
+                fields=["organization", "owner"],
+                condition=Q(kind="person", key_wrap="passphrase"),
+                name="dsig_cert_one_person_key",
+            ),
+            models.CheckConstraint(
+                condition=Q(kind="person") | Q(revocation_type="", suspended_at__isnull=True),
+                name="dsig_cert_person_revocation",
+            ),
+            models.CheckConstraint(
+                condition=Q(revocation_type="", compromised_from__isnull=True)
+                | Q(status="revoked", revocation_type="ordinary", compromised_from__isnull=True)
+                | (
+                    Q(status="revoked", revocation_type="compromise")
+                    & (Q(compromised_from__isnull=True) | Q(compromised_from__lte=F("revoked_at")))
+                ),
+                name="dsig_cert_revocation_type",
             ),
             models.CheckConstraint(
                 condition=Q(kind="person") | Q(owner__isnull=True), name="dsig_cert_owner_only_for_person"
@@ -112,9 +157,28 @@ class SigningCertificate(ProtectedKeyFields):
             return CertificateStatus.EXPIRED
         return CertificateStatus.ACTIVE
 
+    def signature_stands(self, recorded_at: dt.datetime) -> bool:
+        """ŞƏXSİ imza ``recorded_at`` anında (serverin öz qeydi) atılıbsa bu gün də qüvvədədirmi.
+
+        Növü yazılmamış ləğv, tarixsiz «başqası istifadə edə bilərdi» və buraxan mərkəzin ləğvi — «yox».
+        """
+        if not self.not_before <= recorded_at <= self.not_after or self.issuer.revoked_at is not None:
+            return False
+        if self.suspended_at is not None and recorded_at >= self.suspended_at:
+            return False
+        if self.status == CertificateStatus.SUSPENDED:
+            return self.suspended_at is not None
+        if self.revoked_at is None:
+            return True
+        if recorded_at >= self.revoked_at:
+            return False
+        if self.revocation_type == RevocationType.ORDINARY:
+            return True
+        return self.compromised_from is not None and recorded_at < self.compromised_from
+
     @property
     def current_status(self) -> str:
         return self.status_at(timezone.now())
 
 
-__all__ = ["CertificateKind", "CertificateStatus", "SigningCertificate"]
+__all__ = ["CertificateKind", "CertificateStatus", "RevocationCause", "RevocationType", "SigningCertificate"]
