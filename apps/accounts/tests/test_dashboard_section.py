@@ -412,7 +412,8 @@ class DashboardRenderTest(DashboardSectionBase):
                 html = self.panel_html(role_name)
                 self.assertNotIn('style="', html)
                 self.assertNotIn("<style", html)
-                self.assertNotIn("<script", html)
+                # Xarici fayl və JSON data bloku olar (CLAUDE.md); inline icra olunan skript — yox.
+                self.assertNotRegex(html, r'<script(?![^>]*(?:\ssrc=|type="application/json"))')
 
     def test_widget_keys_and_links_survive_the_redesign(self):
         for role_name in self.RENDERED_ROLES:
