@@ -9,9 +9,10 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone, translation
 
-from apps.registrar import gradebook, journal_full_edit
+from apps.registrar import gradebook
 from apps.registrar import journal_cell_locks as locks
 from apps.registrar import journal_edit_windows as windows
+from apps.registrar import journal_full_edit
 from apps.registrar import journal_unwritten_notes as notes
 from apps.registrar.models import LessonKind, LessonMark
 from apps.registrar.tests.test_journal_rules import _setup_offering
