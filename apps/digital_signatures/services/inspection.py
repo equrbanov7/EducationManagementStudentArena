@@ -8,13 +8,18 @@
 
 Fayl yalnız o halda ``VALID``-dir ki, bütün imzalar etibarlıdır VƏ sonuncusu faylın hamısını əhatə edir. Möhürdən
 sonra əlavə edilən hər şey (hətta forma / qeyd / yad şəxsin görünən imzası) nəticəni pisləşdirir: belə
-əlavələrlə səhifənin üstünə başqa mətn çəkmək olur.
+əlavələrlə səhifənin üstünə başqa mətn çəkmək olur. Bir neçə şəxs və sonda möhür olanda əvvəlki imzalar yalnız
+sonrakı dəyişikliklər görünməyən imzalardan ibarətdirsə qüvvədədir (``services.later_changes``).
+
+ŞƏXSİ imzanın nə vaxt atıldığını PDF yox, serverin ``PersonSignature`` qeydi deyir: həmin qeyd varsa, sonradan
+adi qaydada ləğv edilmiş sertifikatla atılmış köhnə imza qüvvədə qalır. Qeyd yoxdursa əvvəlki sərt qayda işləyir.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import enum
+import hashlib
 import logging
 from dataclasses import dataclass
 from io import BytesIO
@@ -33,7 +38,15 @@ from pyhanko.sign.validation.pdf_embedded import EmbeddedPdfSignature
 from pyhanko.sign.validation.status import SignatureCoverageLevel
 from pyhanko_certvalidator import CertificateValidator, ValidationContext
 
-from ..models import AuthorityKind, CertificateAuthority, CertificateStatus, SigningCertificate
+from ..models import (
+    AuthorityKind,
+    CertificateAuthority,
+    CertificateKind,
+    CertificateStatus,
+    PersonSignature,
+    SigningCertificate,
+)
+from .later_changes import LATER_SIGNATURES_ONLY
 from .sealing import run_coroutine, to_asn1
 from .tenant import organization_context, organization_id
 
@@ -86,6 +99,8 @@ class SignatureReport:
     status_at_signing: str | None = None
     valid_from: dt.datetime | None = None
     valid_until: dt.datetime | None = None
+    #: Şəxsi imzanın SERVERDƏ qeydə alınmış vaxtı; ``None`` — belə qeyd yoxdur.
+    recorded_time: dt.datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -155,20 +170,38 @@ class _TrustStore:
         return True
 
 
+def _evidence(embedded: EmbeddedPdfSignature, data: bytes, row: SigningCertificate) -> PersonSignature | None:
+    """Məhz BU imzanın serverdəki qeydi: sertifikat, imzanın qiyməti, imzalanmış xüsusiyyətlər və faylın o anki
+    baytları birlikdə uyğun gəlməlidir."""
+    if row.kind != CertificateKind.PERSON:
+        return None
+    start, _first, tail, length = (int(value) for value in embedded.byte_range)
+    signed_attributes = embedded.signer_info["signed_attrs"].untag().dump()
+    if start != 0:
+        return None
+    return PersonSignature.objects.filter(
+        organization_id=row.organization_id,
+        certificate=row,
+        signature_sha256=hashlib.sha256(embedded.signer_info["signature"].native).hexdigest(),
+        signed_attributes_sha256=hashlib.sha256(signed_attributes).hexdigest(),
+        output_sha256=hashlib.sha256(data[: tail + length]).hexdigest(),
+    ).first()
+
+
 def _aware(moment):
     if moment is not None and timezone.is_naive(moment):
         return moment.replace(tzinfo=dt.timezone.utc)
     return moment
 
 
-def _report(reader, name: str, field, trust: _TrustStore, now: dt.datetime) -> SignatureReport:
+def _report(reader, name: str, field, trust: _TrustStore, now: dt.datetime, data: bytes) -> SignatureReport:
     """Bir imzanın hesabatı. Zədələnmiş imza bütün faylı «oxunmur» etmir — ``MODIFIED`` kimi görünür."""
     try:
         embedded = EmbeddedPdfSignature(reader, field, name)
         subfilter = str(embedded.sig_object.get("/SubFilter", ""))
         if str(embedded.sig_object_type) != "/Sig" or subfilter not in _SUPPORTED_SUBFILTERS:
             return SignatureReport(verdict=Verdict.UNKNOWN_SIGNER, field_name=str(name)[:100])
-        return _evaluate(embedded, trust, now)
+        return _evaluate(embedded, trust, now, data)
     except (DatabaseError, PdfDecodeLimitError):
         raise
     except Exception as exc:  # noqa: BLE001 — imza sahəsi düşmən girişidir
@@ -176,8 +209,8 @@ def _report(reader, name: str, field, trust: _TrustStore, now: dt.datetime) -> S
         return SignatureReport(verdict=Verdict.MODIFIED, field_name=str(name)[:100])
 
 
-def _evaluate(embedded: EmbeddedPdfSignature, trust: _TrustStore, now: dt.datetime) -> SignatureReport:
-    embedded.compute_integrity_info()
+def _evaluate(embedded: EmbeddedPdfSignature, trust: _TrustStore, now: dt.datetime, data: bytes) -> SignatureReport:
+    embedded.compute_integrity_info(diff_policy=LATER_SIGNATURES_ONLY)
     coverage = embedded.summarise_integrity_info()["coverage"]
     level = getattr(embedded.diff_result, "modification_level", ModificationLevel.OTHER)
     modified_after = coverage < SignatureCoverageLevel.ENTIRE_REVISION or level not in _MODIFICATION_ALLOWED
@@ -195,12 +228,15 @@ def _evaluate(embedded: EmbeddedPdfSignature, trust: _TrustStore, now: dt.dateti
     if row is not None:
         status_now = str(row.status_at(now))
         status_then = str(row.status_at(claimed_time or now))
+    evidence = _evidence(embedded, data, row) if trusted and intact else None
     # Vaxtı kənar mərkəz təsdiqləmir, ona görə ləğv edilmiş sertifikatın «əvvəlki tarixli» imzasına da inanılmır.
     revoked = {CertificateStatus.REVOKED.value, CertificateStatus.SUSPENDED.value}
     if not intact or modified_after:
         verdict = Verdict.MODIFIED
     elif not trusted:
         verdict = Verdict.UNKNOWN_SIGNER
+    elif evidence is not None and row.signature_stands(evidence.signed_at):
+        verdict = Verdict.VALID
     elif status_now in revoked:
         verdict = Verdict.REVOKED
     elif status_then != CertificateStatus.ACTIVE.value:
@@ -221,6 +257,7 @@ def _evaluate(embedded: EmbeddedPdfSignature, trust: _TrustStore, now: dt.dateti
         status_at_signing=status_then,
         valid_from=row.not_before if row is not None else None,
         valid_until=row.not_after if row is not None else None,
+        recorded_time=evidence.signed_at if evidence is not None else None,
     )
 
 
@@ -238,7 +275,7 @@ def _inspect(data: bytes, organization) -> PdfInspection:
     now = timezone.now()
     with organization_context(organization):
         trust = _TrustStore(organization)
-        reports = tuple(_report(reader, name, field, trust, now) for name, field in fields)
+        reports = tuple(_report(reader, name, field, trust, now, data) for name, field in fields)
     verdicts = {report.verdict for report in reports}
     if not any(report.covers_whole_file for report in reports):
         verdicts.add(Verdict.MODIFIED)
