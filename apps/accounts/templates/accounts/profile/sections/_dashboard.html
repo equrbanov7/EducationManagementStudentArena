@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static yolka %}
 {% comment %}
 «Ana səhifə» — kabinetin default bölməsi (2026-09-09 yenidən qurulub, 2026-09-25
 tələbə/müəllim kartları fənn-fənn aydınlaşdırılıb).
@@ -31,8 +31,6 @@ swap-da da gəlsin).  Inline üslub/skript YOXDUR (CLAUDE.md / CSP).
          data-source-url="{{ profile_base_url }}?section=dashboard">
   <link rel="stylesheet" href="{% static 'accounts/css/profile/dashboard_cards.css' %}?v=20260925-1">
 
-  {% if role_capabilities.is_student %}{% include "partials/_result_reconciliation_notice.html" with introductory=True %}{% endif %}
-
   <div class="dash-top">
     {% include "partials/ems_ui/_content_header.html" with header_subtitle=sec.greeting %}
     {% if sec.role_label or sec.period_label or sec.today_label %}
@@ -51,6 +49,9 @@ swap-da da gəlsin).  Inline üslub/skript YOXDUR (CLAUDE.md / CSP).
     </p>
     {% endif %}
   </div>
+
+  {# «Yeni il yolkası» (1 dekabr – 31 yanvar): kiçik yolka + böyük otağa keçid; bağlıdırsa heç nə yazılmır. #}
+  {% yolka_teaser %}
 
   {% if sec.kpi_tiles %}
   <div class="dash-kpis">

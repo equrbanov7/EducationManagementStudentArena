@@ -19,6 +19,7 @@ GROUP = ("labs", pgettext_lazy(_CTX, "Laboratoriya otağı"))
 KEY_CODE_RUNNER_ENABLED = "labs.code_runner_enabled"
 KEY_RACE_ENABLED = "labs.race_enabled"
 KEY_HISTORY_MAP_ENABLED = "labs.history_map_enabled"
+KEY_YOLKA_ENABLED = "labs.yolka_enabled"
 
 
 def default_code_runner_enabled() -> bool:
@@ -32,6 +33,10 @@ def default_race_enabled() -> bool:
 def default_history_map_enabled() -> bool:
     """Açıq gəlir (sahib 2026-12-25). Tarix kafedrası səhv tapsa, tənzimləmədən dərhal söndürülür."""
     return bool(getattr(settings, "LAB_HISTORY_MAP_ENABLED", True))
+
+
+def default_yolka_enabled() -> bool:
+    return bool(getattr(settings, "LAB_YOLKA_ENABLED", True))
 
 
 def build_specs(spec_cls) -> tuple:
@@ -64,6 +69,16 @@ def build_specs(spec_cls) -> tuple:
                 "Tarix kafedrası səhv tapsa, düzəldilənə qədər söndürün; söndürülü ikən otaqda heç kimə görünmür.",
             ),
         ),
+        spec_cls(
+            KEY_YOLKA_ENABLED, GROUP[0], "bool", default_yolka_enabled,
+            pgettext_lazy(_CTX, "Yeni il yolkası"),
+            pgettext_lazy(
+                _CTX,
+                "Laboratoriyadakı yolka otağı və ana səhifədəki kiçik yolka (1 dekabr – 31 yanvar). Hər kəs bir oyuncaq "
+                "asır; içindəki arzunu yalnız RİM rəhbəri oxuyur. Söndürüləndə yolka heç kimdə görünmür, asılmış "
+                "oyuncaqlar və arzular qalır.",
+            ),
+        ),
     )  # fmt: skip
 
 
@@ -79,6 +94,7 @@ __all__ = [
     "GROUP",
     "KEY_CODE_RUNNER_ENABLED",
     "KEY_RACE_ENABLED",
+    "KEY_YOLKA_ENABLED",
     "build_specs",
     "default_code_runner_enabled",
     "register",

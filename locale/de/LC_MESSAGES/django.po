@@ -143012,3 +143012,362 @@ msgstr "Diese Zellen sind jetzt geschlossen, Ihre Eingaben wurden nicht ins Jour
 msgctxt "core.offline"
 msgid "Oxudum, bağla"
 msgstr "Gelesen, schließen"
+msgctxt "core.runtime_settings"
+msgid "Yeni il yolkası"
+msgstr "Neujahrsbaum"
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriyadakı yolka otağı və ana səhifədəki kiçik yolka (1 dekabr – 31 yanvar). Hər kəs bir oyuncaq asır; içindəki arzunu yalnız RİM rəhbəri oxuyur. Söndürüləndə yolka heç kimdə görünmür, asılmış oyuncaqlar və arzular qalır."
+msgstr "Der Baumraum im Labor und der kleine Baum auf der Startseite (1. Dezember – 31. Januar). Jeder hängt einen Schmuck auf; den Wunsch darin liest nur die Leitung des Zentrums für digitale Entwicklung. Ausgeschaltet sieht niemand den Baum; Schmuck und Wünsche bleiben erhalten."
+
+msgctxt "labs.yolka"
+msgid "Yeni il yolkası"
+msgstr "Neujahrsbaum"
+
+msgctxt "labs.yolka"
+msgid "Yeni il yolkası %(year)s"
+msgstr "Neujahrsbaum %(year)s"
+
+msgctxt "labs.yolka"
+msgid "Yolka"
+msgstr "Baum"
+
+msgctxt "labs.yolka"
+msgid "1. Oyuncaq"
+msgstr "1. Schmuck"
+
+msgctxt "labs.yolka"
+msgid "2. Rəng"
+msgstr "2. Farbe"
+
+msgctxt "labs.yolka"
+msgid "3. Yer"
+msgstr "3. Platz"
+
+msgctxt "labs.yolka"
+msgid "4. Arzu (istəyə görə)"
+msgstr "4. Wunsch (optional)"
+
+msgctxt "labs.yolka"
+msgid "Alınmadı. Bir az sonra yenidən cəhd edin."
+msgstr "Das hat nicht geklappt. Bitte versuchen Sie es etwas später erneut."
+
+msgctxt "labs.yolka"
+msgid "Arzular"
+msgstr "Wünsche"
+
+msgctxt "labs.yolka"
+msgid "Arzuları göstər"
+msgstr "Wünsche anzeigen"
+
+msgctxt "labs.yolka"
+msgid "Arzunuzu yalnız siz və RİM rəhbəri görür; başqa heç kimə göstərilmir."
+msgstr "Ihren Wunsch sehen nur Sie und die Leitung des Zentrums für digitale Entwicklung; sonst niemand."
+
+msgctxt "labs.yolka"
+msgid "Başqa istifadəçinin adından baxırsınız: yolkada heç nə dəyişmir və arzu göstərilmir."
+msgstr "Sie sehen als anderer Benutzer: am Baum ändert sich nichts und es wird kein Wunsch angezeigt."
+
+msgctxt "labs.yolka"
+msgid "Başqa istifadəçinin adından baxarkən yolkada heç nə dəyişmir."
+msgstr "In der Ansicht als anderer Benutzer ändert sich am Baum nichts."
+
+msgctxt "labs.yolka"
+msgid "Bu siyahını yalnız RİM rəhbəri görür."
+msgstr "Diese Liste sieht nur die Leitung des Zentrums für digitale Entwicklung."
+
+msgctxt "labs.yolka"
+msgid "Arzuları yalnız RİM rəhbəri oxuya bilər."
+msgstr "Die Wünsche kann nur die Leitung des Zentrums für digitale Entwicklung lesen."
+
+msgctxt "labs.yolka"
+msgid "Kürə"
+msgstr "Kugel"
+
+msgctxt "labs.yolka"
+msgid "Zınqırov"
+msgstr "Glöckchen"
+
+msgctxt "labs.yolka"
+msgid "Şirniyyat çubuğu"
+msgstr "Zuckerstange"
+
+msgctxt "labs.yolka"
+msgid "Qar dənəciyi"
+msgstr "Schneeflocke"
+
+msgctxt "labs.yolka"
+msgid "Hədiyyə qutusu"
+msgstr "Geschenkbox"
+
+msgctxt "labs.yolka"
+msgid "Fənər"
+msgstr "Laterne"
+
+msgctxt "labs.yolka"
+msgid "Nar"
+msgstr "Granatapfel"
+
+msgctxt "labs.yolka"
+msgid "Büllur ulduz"
+msgstr "Kristallstern"
+
+msgctxt "labs.yolka"
+msgid "Qırmızı"
+msgstr "Rot"
+
+msgctxt "labs.yolka"
+msgid "Qızılı"
+msgstr "Gold"
+
+msgctxt "labs.yolka"
+msgid "Mavi"
+msgstr "Blau"
+
+msgctxt "labs.yolka"
+msgid "Yaşıl"
+msgstr "Grün"
+
+msgctxt "labs.yolka"
+msgid "Bənövşəyi"
+msgstr "Violett"
+
+msgctxt "labs.yolka"
+msgid "Gümüşü"
+msgstr "Silber"
+
+msgctxt "labs.yolka"
+msgid "Hamı üçün"
+msgstr "Für alle"
+
+msgctxt "labs.yolka"
+msgid "Əməkdaşlar üçün"
+msgstr "Für Mitarbeitende"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 51 və yuxarı"
+msgstr "Durchschnitt 51 und höher"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 71 və yuxarı"
+msgstr "Durchschnitt 71 und höher"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 81 və yuxarı"
+msgstr "Durchschnitt 81 und höher"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 91 və yuxarı"
+msgstr "Durchschnitt 91 und höher"
+
+msgctxt "labs.yolka"
+msgid "bağlıdır"
+msgstr "gesperrt"
+
+msgctxt "labs.yolka"
+msgid "Dəyişiklik yadda saxlanıldı."
+msgstr "Die Änderung wurde gespeichert."
+
+msgctxt "labs.yolka"
+msgid "Dəyişikliyi saxla"
+msgstr "Änderung speichern"
+
+msgctxt "labs.yolka"
+msgid "Hələ heç kim arzu yazmayıb."
+msgstr "Noch hat niemand einen Wunsch geschrieben."
+
+msgctxt "labs.yolka"
+msgid "Hələ oyuncaq asmamısınız. Hər kəs yolkadan bir oyuncaq asa bilər."
+msgstr "Sie haben noch keinen Schmuck aufgehängt. Jeder darf einen Schmuck an den Baum hängen."
+
+msgctxt "labs.yolka"
+msgid "Kabinetə qayıt"
+msgstr "Zurück zum Kabinett"
+
+msgctxt "labs.yolka"
+msgid "Laboratoriyalara qayıt"
+msgstr "Zurück zu den Laboren"
+
+msgctxt "labs.yolka"
+msgid "Növbəti"
+msgstr "Weiter"
+
+msgctxt "labs.yolka"
+msgid "Əvvəlki"
+msgstr "Zurück"
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız (ÜMG): <strong>%(average)s</strong>. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Ihr Durchschnitt: <strong>%(average)s</strong>. Je höher der Durchschnitt, desto schönerer Schmuck wird freigeschaltet."
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncağı açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Ihr Durchschnitt ist noch nicht berechnet: der Schmuck der ersten Stufe ist offen. Je höher der Durchschnitt, desto schönerer Schmuck wird freigeschaltet."
+
+msgctxt "labs.yolka"
+msgid "Otağa daxil ol"
+msgstr "Raum betreten"
+
+msgctxt "labs.yolka"
+msgid "Oyuncaq asmaq üçün brauzerdə JavaScript-i aktiv edin."
+msgstr "Aktivieren Sie JavaScript im Browser, um Schmuck aufzuhängen."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağı as"
+msgstr "Schmuck aufhängen"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağı yolkanın budaqlarından birinə asın."
+msgstr "Hängen Sie den Schmuck an einen der Zweige des Baums."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağımı götür"
+msgstr "Meinen Schmuck abnehmen"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağın növünü və rəngini seçin."
+msgstr "Wählen Sie Art und Farbe des Schmucks."
+
+msgctxt "labs.yolka"
+msgid "Bu oyuncaq sizin üçün hələ açıq deyil."
+msgstr "Dieser Schmuck ist für Sie noch nicht freigeschaltet."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız və içindəki arzu yolkadan götürülsün?"
+msgstr "Ihren Schmuck und den Wunsch darin vom Baum nehmen?"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadadır. Yolkada %(total)s oyuncaq var."
+msgstr "Ihr Schmuck hängt am Baum. Am Baum hängen %(total)s Schmuckstücke."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadadır: onu dəyişə və ya başqa budağa köçürə bilərsiniz."
+msgstr "Ihr Schmuck hängt am Baum: Sie können ihn ändern oder an einen anderen Zweig hängen."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadan asıldı."
+msgstr "Ihr Schmuck hängt am Baum."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadan götürüldü."
+msgstr "Ihr Schmuck wurde abgenommen."
+
+msgctxt "labs.yolka"
+msgid "Səhifə {page} / {pages}"
+msgstr "Seite {page} / {pages}"
+
+msgctxt "labs.yolka"
+msgid "Təsadüfi yer seç"
+msgstr "Zufälligen Platz wählen"
+
+msgctxt "labs.yolka"
+msgid "Ulduz yolkanın başına taxıldı. Təbrik edirik!"
+msgstr "Der Stern sitzt auf der Spitze des Baums. Glückwunsch!"
+
+msgctxt "labs.yolka"
+msgid "Ulduz artıq taxılıb."
+msgstr "Der Stern wurde bereits aufgesetzt."
+
+msgctxt "labs.yolka"
+msgid "Ulduzu tax"
+msgstr "Stern aufsetzen"
+
+msgctxt "labs.yolka"
+msgid "Ulduzu taxdı: {name}"
+msgstr "Stern aufgesetzt von: {name}"
+
+msgctxt "labs.yolka"
+msgid "Ulduzu yalnız ən yüksək ortalamalı tələbə taxa bilər."
+msgstr "Den Stern kann nur die oder der Studierende mit dem höchsten Durchschnitt aufsetzen."
+
+msgctxt "labs.yolka"
+msgid "Ulduzu ən yüksək ortalamalı tələbə taxır (ən azı %(credits)s kreditlik nəticəsi olan). Ortalamalar bərabərdirsə krediti çox olan, o da bərabərdirsə ilk taxan."
+msgstr "Den Stern setzt die oder der Studierende mit dem höchsten Durchschnitt auf (mit Ergebnissen für mindestens %(credits)s Credits). Bei gleichem Durchschnitt entscheidet die höhere Creditzahl, ist auch sie gleich, wer zuerst aufsetzt."
+
+msgctxt "labs.yolka"
+msgid "Yeni ildən arzunuzu oyuncağın içinə yazın…"
+msgstr "Schreiben Sie Ihren Wunsch für das neue Jahr in den Schmuck…"
+
+msgctxt "labs.yolka"
+msgid "Arzu çox uzundur: ən çoxu %(max)s işarə yazın."
+msgstr "Der Wunsch ist zu lang: höchstens %(max)s Zeichen."
+
+msgctxt "labs.yolka"
+msgid "Yer seçildi. Ox düymələri ilə dəqiqləşdirə bilərsiniz."
+msgstr "Platz gewählt. Mit den Pfeiltasten können Sie ihn feiner einstellen."
+
+msgctxt "labs.yolka"
+msgid "Yolka hazırda yığışdırılıb. O, hər il dekabrın 1-dən yanvarın 31-dək qurulur."
+msgstr "Der Baum ist derzeit abgebaut. Er steht jedes Jahr vom 1. Dezember bis zum 31. Januar."
+
+msgctxt "labs.yolka"
+msgid "Yolka hazırda bağlıdır."
+msgstr "Der Baum ist derzeit geschlossen."
+
+msgctxt "labs.yolka"
+msgid "Yolka. Yer seçmək üçün budağa toxunun və ya ox düymələrindən istifadə edin."
+msgstr "Baum. Tippen Sie auf einen Zweig oder nutzen Sie die Pfeiltasten, um einen Platz zu wählen."
+
+msgctxt "labs.yolka"
+msgid "Yolkada %(total)s oyuncaq var. Siz də öz oyuncağınızı asın və arzunuzu yazın."
+msgstr "Am Baum hängen %(total)s Schmuckstücke. Hängen Sie auch Ihren auf und schreiben Sie Ihren Wunsch."
+
+msgctxt "labs.yolka"
+msgid "Yolkada istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+msgstr "Tippen Sie auf einen beliebigen Zweig. Mit der Tastatur: Baum fokussieren und den Platz mit den Pfeiltasten verschieben (mit Shift größere Schritte)."
+
+msgctxt "labs.yolka"
+msgid "Yolkada {count} oyuncaq var"
+msgstr "{count} Schmuckstücke am Baum"
+
+msgctxt "labs.yolka"
+msgid "Yolkadan ilk oyuncağı siz asın və arzunuzu yazın."
+msgstr "Hängen Sie den ersten Schmuck auf und schreiben Sie Ihren Wunsch."
+
+msgctxt "labs.yolka"
+msgid "Yolkadan öz oyuncağınızı asın və arzunuzu yazın"
+msgstr "Hängen Sie Ihren eigenen Schmuck auf und schreiben Sie Ihren Wunsch"
+
+msgctxt "labs.yolka"
+msgid "Yolkanın ulduzu"
+msgstr "Der Stern des Baums"
+
+msgctxt "labs.yolka"
+msgid "Yolkanın ulduzunu siz taxmısınız."
+msgstr "Sie haben den Stern des Baums aufgesetzt."
+
+msgctxt "labs.yolka"
+msgid "Yolkaya get"
+msgstr "Zum Baum"
+
+msgctxt "labs.yolka"
+msgid "ortalama {average}"
+msgstr "Durchschnitt {average}"
+
+msgctxt "labs.yolka"
+msgid "{count} arzu"
+msgstr "{count} Wünsche"
+
+msgctxt "labs.yolka"
+msgid "Əvvəlcə yolkada yer seçin: budağa toxunun."
+msgstr "Wählen Sie zuerst einen Platz am Baum: Tippen Sie auf einen Zweig."
+
+msgctxt "labs.yolka"
+msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
+msgstr "Sie senden zu häufig Anfragen. Warten Sie eine Minute."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur."
+msgstr "Ihren Schmuck und Ihren Namen sehen alle. Ihren Wunsch lesen nur Sie und die Leitung des Zentrums für digitale Entwicklung."
+
+msgctxt "labs.yolka"
+msgid "Asdı: {name}"
+msgstr "Aufgehängt von: {name}"
+
+msgctxt "labs.yolka"
+msgid "Asanın adı qeyd olunmayıb"
+msgstr "Der Name ist nicht hinterlegt"
+
+msgctxt "labs.yolka"
+msgid "Son oyuncağı asdı: %(name)s"
+msgstr "Zuletzt geschmückt von: %(name)s"

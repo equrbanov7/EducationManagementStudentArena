@@ -374,3 +374,6 @@ __all__.append("load_row_journal_retire")
 from .student_group_read import active_student_group  # noqa: E402,F401
 
 __all__.append("active_student_group")
+from .uomg_overall import student_averages  # noqa: E402,F401
+
+__all__.append("student_averages")

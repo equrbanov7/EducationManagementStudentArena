@@ -140232,3 +140232,362 @@ msgstr "Bu xanalar artıq bağlıdır, yazdığınız jurnala düşməyib. Dəy�
 msgctxt "core.offline"
 msgid "Oxudum, bağla"
 msgstr "Oxudum, bağla"
+msgctxt "core.runtime_settings"
+msgid "Yeni il yolkası"
+msgstr "Yeni il yolkası"
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriyadakı yolka otağı və ana səhifədəki kiçik yolka (1 dekabr – 31 yanvar). Hər kəs bir oyuncaq asır; içindəki arzunu yalnız RİM rəhbəri oxuyur. Söndürüləndə yolka heç kimdə görünmür, asılmış oyuncaqlar və arzular qalır."
+msgstr "Laboratoriyadakı yolka otağı və ana səhifədəki kiçik yolka (1 dekabr – 31 yanvar). Hər kəs bir oyuncaq asır; içindəki arzunu yalnız RİM rəhbəri oxuyur. Söndürüləndə yolka heç kimdə görünmür, asılmış oyuncaqlar və arzular qalır."
+
+msgctxt "labs.yolka"
+msgid "Yeni il yolkası"
+msgstr "Yeni il yolkası"
+
+msgctxt "labs.yolka"
+msgid "Yeni il yolkası %(year)s"
+msgstr "Yeni il yolkası %(year)s"
+
+msgctxt "labs.yolka"
+msgid "Yolka"
+msgstr "Yolka"
+
+msgctxt "labs.yolka"
+msgid "1. Oyuncaq"
+msgstr "1. Oyuncaq"
+
+msgctxt "labs.yolka"
+msgid "2. Rəng"
+msgstr "2. Rəng"
+
+msgctxt "labs.yolka"
+msgid "3. Yer"
+msgstr "3. Yer"
+
+msgctxt "labs.yolka"
+msgid "4. Arzu (istəyə görə)"
+msgstr "4. Arzu (istəyə görə)"
+
+msgctxt "labs.yolka"
+msgid "Alınmadı. Bir az sonra yenidən cəhd edin."
+msgstr "Alınmadı. Bir az sonra yenidən cəhd edin."
+
+msgctxt "labs.yolka"
+msgid "Arzular"
+msgstr "Arzular"
+
+msgctxt "labs.yolka"
+msgid "Arzuları göstər"
+msgstr "Arzuları göstər"
+
+msgctxt "labs.yolka"
+msgid "Arzunuzu yalnız siz və RİM rəhbəri görür; başqa heç kimə göstərilmir."
+msgstr "Arzunuzu yalnız siz və RİM rəhbəri görür; başqa heç kimə göstərilmir."
+
+msgctxt "labs.yolka"
+msgid "Başqa istifadəçinin adından baxırsınız: yolkada heç nə dəyişmir və arzu göstərilmir."
+msgstr "Başqa istifadəçinin adından baxırsınız: yolkada heç nə dəyişmir və arzu göstərilmir."
+
+msgctxt "labs.yolka"
+msgid "Başqa istifadəçinin adından baxarkən yolkada heç nə dəyişmir."
+msgstr "Başqa istifadəçinin adından baxarkən yolkada heç nə dəyişmir."
+
+msgctxt "labs.yolka"
+msgid "Bu siyahını yalnız RİM rəhbəri görür."
+msgstr "Bu siyahını yalnız RİM rəhbəri görür."
+
+msgctxt "labs.yolka"
+msgid "Arzuları yalnız RİM rəhbəri oxuya bilər."
+msgstr "Arzuları yalnız RİM rəhbəri oxuya bilər."
+
+msgctxt "labs.yolka"
+msgid "Kürə"
+msgstr "Kürə"
+
+msgctxt "labs.yolka"
+msgid "Zınqırov"
+msgstr "Zınqırov"
+
+msgctxt "labs.yolka"
+msgid "Şirniyyat çubuğu"
+msgstr "Şirniyyat çubuğu"
+
+msgctxt "labs.yolka"
+msgid "Qar dənəciyi"
+msgstr "Qar dənəciyi"
+
+msgctxt "labs.yolka"
+msgid "Hədiyyə qutusu"
+msgstr "Hədiyyə qutusu"
+
+msgctxt "labs.yolka"
+msgid "Fənər"
+msgstr "Fənər"
+
+msgctxt "labs.yolka"
+msgid "Nar"
+msgstr "Nar"
+
+msgctxt "labs.yolka"
+msgid "Büllur ulduz"
+msgstr "Büllur ulduz"
+
+msgctxt "labs.yolka"
+msgid "Qırmızı"
+msgstr "Qırmızı"
+
+msgctxt "labs.yolka"
+msgid "Qızılı"
+msgstr "Qızılı"
+
+msgctxt "labs.yolka"
+msgid "Mavi"
+msgstr "Mavi"
+
+msgctxt "labs.yolka"
+msgid "Yaşıl"
+msgstr "Yaşıl"
+
+msgctxt "labs.yolka"
+msgid "Bənövşəyi"
+msgstr "Bənövşəyi"
+
+msgctxt "labs.yolka"
+msgid "Gümüşü"
+msgstr "Gümüşü"
+
+msgctxt "labs.yolka"
+msgid "Hamı üçün"
+msgstr "Hamı üçün"
+
+msgctxt "labs.yolka"
+msgid "Əməkdaşlar üçün"
+msgstr "Əməkdaşlar üçün"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 51 və yuxarı"
+msgstr "Ortalama 51 və yuxarı"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 71 və yuxarı"
+msgstr "Ortalama 71 və yuxarı"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 81 və yuxarı"
+msgstr "Ortalama 81 və yuxarı"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 91 və yuxarı"
+msgstr "Ortalama 91 və yuxarı"
+
+msgctxt "labs.yolka"
+msgid "bağlıdır"
+msgstr "bağlıdır"
+
+msgctxt "labs.yolka"
+msgid "Dəyişiklik yadda saxlanıldı."
+msgstr "Dəyişiklik yadda saxlanıldı."
+
+msgctxt "labs.yolka"
+msgid "Dəyişikliyi saxla"
+msgstr "Dəyişikliyi saxla"
+
+msgctxt "labs.yolka"
+msgid "Hələ heç kim arzu yazmayıb."
+msgstr "Hələ heç kim arzu yazmayıb."
+
+msgctxt "labs.yolka"
+msgid "Hələ oyuncaq asmamısınız. Hər kəs yolkadan bir oyuncaq asa bilər."
+msgstr "Hələ oyuncaq asmamısınız. Hər kəs yolkadan bir oyuncaq asa bilər."
+
+msgctxt "labs.yolka"
+msgid "Kabinetə qayıt"
+msgstr "Kabinetə qayıt"
+
+msgctxt "labs.yolka"
+msgid "Laboratoriyalara qayıt"
+msgstr "Laboratoriyalara qayıt"
+
+msgctxt "labs.yolka"
+msgid "Növbəti"
+msgstr "Növbəti"
+
+msgctxt "labs.yolka"
+msgid "Əvvəlki"
+msgstr "Əvvəlki"
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız (ÜMG): <strong>%(average)s</strong>. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Ortalamanız (ÜMG): <strong>%(average)s</strong>. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncağı açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncağı açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+
+msgctxt "labs.yolka"
+msgid "Otağa daxil ol"
+msgstr "Otağa daxil ol"
+
+msgctxt "labs.yolka"
+msgid "Oyuncaq asmaq üçün brauzerdə JavaScript-i aktiv edin."
+msgstr "Oyuncaq asmaq üçün brauzerdə JavaScript-i aktiv edin."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağı as"
+msgstr "Oyuncağı as"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağı yolkanın budaqlarından birinə asın."
+msgstr "Oyuncağı yolkanın budaqlarından birinə asın."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağımı götür"
+msgstr "Oyuncağımı götür"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağın növünü və rəngini seçin."
+msgstr "Oyuncağın növünü və rəngini seçin."
+
+msgctxt "labs.yolka"
+msgid "Bu oyuncaq sizin üçün hələ açıq deyil."
+msgstr "Bu oyuncaq sizin üçün hələ açıq deyil."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız və içindəki arzu yolkadan götürülsün?"
+msgstr "Oyuncağınız və içindəki arzu yolkadan götürülsün?"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadadır. Yolkada %(total)s oyuncaq var."
+msgstr "Oyuncağınız yolkadadır. Yolkada %(total)s oyuncaq var."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadadır: onu dəyişə və ya başqa budağa köçürə bilərsiniz."
+msgstr "Oyuncağınız yolkadadır: onu dəyişə və ya başqa budağa köçürə bilərsiniz."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadan asıldı."
+msgstr "Oyuncağınız yolkadan asıldı."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadan götürüldü."
+msgstr "Oyuncağınız yolkadan götürüldü."
+
+msgctxt "labs.yolka"
+msgid "Səhifə {page} / {pages}"
+msgstr "Səhifə {page} / {pages}"
+
+msgctxt "labs.yolka"
+msgid "Təsadüfi yer seç"
+msgstr "Təsadüfi yer seç"
+
+msgctxt "labs.yolka"
+msgid "Ulduz yolkanın başına taxıldı. Təbrik edirik!"
+msgstr "Ulduz yolkanın başına taxıldı. Təbrik edirik!"
+
+msgctxt "labs.yolka"
+msgid "Ulduz artıq taxılıb."
+msgstr "Ulduz artıq taxılıb."
+
+msgctxt "labs.yolka"
+msgid "Ulduzu tax"
+msgstr "Ulduzu tax"
+
+msgctxt "labs.yolka"
+msgid "Ulduzu taxdı: {name}"
+msgstr "Ulduzu taxdı: {name}"
+
+msgctxt "labs.yolka"
+msgid "Ulduzu yalnız ən yüksək ortalamalı tələbə taxa bilər."
+msgstr "Ulduzu yalnız ən yüksək ortalamalı tələbə taxa bilər."
+
+msgctxt "labs.yolka"
+msgid "Ulduzu ən yüksək ortalamalı tələbə taxır (ən azı %(credits)s kreditlik nəticəsi olan). Ortalamalar bərabərdirsə krediti çox olan, o da bərabərdirsə ilk taxan."
+msgstr "Ulduzu ən yüksək ortalamalı tələbə taxır (ən azı %(credits)s kreditlik nəticəsi olan). Ortalamalar bərabərdirsə krediti çox olan, o da bərabərdirsə ilk taxan."
+
+msgctxt "labs.yolka"
+msgid "Yeni ildən arzunuzu oyuncağın içinə yazın…"
+msgstr "Yeni ildən arzunuzu oyuncağın içinə yazın…"
+
+msgctxt "labs.yolka"
+msgid "Arzu çox uzundur: ən çoxu %(max)s işarə yazın."
+msgstr "Arzu çox uzundur: ən çoxu %(max)s işarə yazın."
+
+msgctxt "labs.yolka"
+msgid "Yer seçildi. Ox düymələri ilə dəqiqləşdirə bilərsiniz."
+msgstr "Yer seçildi. Ox düymələri ilə dəqiqləşdirə bilərsiniz."
+
+msgctxt "labs.yolka"
+msgid "Yolka hazırda yığışdırılıb. O, hər il dekabrın 1-dən yanvarın 31-dək qurulur."
+msgstr "Yolka hazırda yığışdırılıb. O, hər il dekabrın 1-dən yanvarın 31-dək qurulur."
+
+msgctxt "labs.yolka"
+msgid "Yolka hazırda bağlıdır."
+msgstr "Yolka hazırda bağlıdır."
+
+msgctxt "labs.yolka"
+msgid "Yolka. Yer seçmək üçün budağa toxunun və ya ox düymələrindən istifadə edin."
+msgstr "Yolka. Yer seçmək üçün budağa toxunun və ya ox düymələrindən istifadə edin."
+
+msgctxt "labs.yolka"
+msgid "Yolkada %(total)s oyuncaq var. Siz də öz oyuncağınızı asın və arzunuzu yazın."
+msgstr "Yolkada %(total)s oyuncaq var. Siz də öz oyuncağınızı asın və arzunuzu yazın."
+
+msgctxt "labs.yolka"
+msgid "Yolkada istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+msgstr "Yolkada istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+
+msgctxt "labs.yolka"
+msgid "Yolkada {count} oyuncaq var"
+msgstr "Yolkada {count} oyuncaq var"
+
+msgctxt "labs.yolka"
+msgid "Yolkadan ilk oyuncağı siz asın və arzunuzu yazın."
+msgstr "Yolkadan ilk oyuncağı siz asın və arzunuzu yazın."
+
+msgctxt "labs.yolka"
+msgid "Yolkadan öz oyuncağınızı asın və arzunuzu yazın"
+msgstr "Yolkadan öz oyuncağınızı asın və arzunuzu yazın"
+
+msgctxt "labs.yolka"
+msgid "Yolkanın ulduzu"
+msgstr "Yolkanın ulduzu"
+
+msgctxt "labs.yolka"
+msgid "Yolkanın ulduzunu siz taxmısınız."
+msgstr "Yolkanın ulduzunu siz taxmısınız."
+
+msgctxt "labs.yolka"
+msgid "Yolkaya get"
+msgstr "Yolkaya get"
+
+msgctxt "labs.yolka"
+msgid "ortalama {average}"
+msgstr "ortalama {average}"
+
+msgctxt "labs.yolka"
+msgid "{count} arzu"
+msgstr "{count} arzu"
+
+msgctxt "labs.yolka"
+msgid "Əvvəlcə yolkada yer seçin: budağa toxunun."
+msgstr "Əvvəlcə yolkada yer seçin: budağa toxunun."
+
+msgctxt "labs.yolka"
+msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
+msgstr "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur."
+msgstr "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur."
+
+msgctxt "labs.yolka"
+msgid "Asdı: {name}"
+msgstr "Asdı: {name}"
+
+msgctxt "labs.yolka"
+msgid "Asanın adı qeyd olunmayıb"
+msgstr "Asanın adı qeyd olunmayıb"
+
+msgctxt "labs.yolka"
+msgid "Son oyuncağı asdı: %(name)s"
+msgstr "Son oyuncağı asdı: %(name)s"

@@ -1,0 +1,21 @@
+/* Ana səhifədəki «Yeni il yolkası» bloku. Qar YALNIZ bu blokun içindədir (kətan blokdan kənara çıxmır). */
+.yk-teaser { position: relative; display: flex; align-items: center; gap: 16px; margin: 0 0 16px; padding: 14px 18px; overflow: hidden; border-radius: 16px;
+    background: linear-gradient(120deg, #10264a 0%, #1d3f73 60%, #23508f 100%); color: #f1f6fc; text-decoration: none; isolation: isolate; }
+.yk-teaser:hover, .yk-teaser:focus-visible { color: #fff; box-shadow: 0 6px 22px rgba(16, 38, 74, .32); }
+.yk-teaser:focus-visible { outline: 3px solid #ffd84a; outline-offset: 2px; }
+.yk-teaser-snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.yk-teaser-tree { position: relative; z-index: 2; flex: 0 0 116px; width: 116px; height: 116px; }
+.yk-teaser-ornaments { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.yk-teaser-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.yk-teaser-title { font-size: 1.12rem; font-weight: 700; }
+.yk-teaser-text { font-size: .92rem; opacity: .92; }
+/* Blok kənarları kəsir — ad oyuncağın sağında çıxır. */
+.yk-teaser .yk-tip { transform: translate(12px, -50%); }
+.yk-teaser-last { font-size: .82rem; opacity: .85; }
+.yk-teaser-go { position: relative; z-index: 1; margin-left: auto; padding: 8px 16px; border-radius: 999px; background: #ffd84a; color: #12233b; font-weight: 700; white-space: nowrap; }
+@media (max-width: 600px) {
+    .yk-teaser { flex-wrap: wrap; gap: 10px; padding: 12px; }
+    .yk-teaser-tree { flex-basis: 84px; width: 84px; height: 84px; }
+    .yk-teaser-body { flex: 1 1 0; }
+    .yk-teaser-go { margin-left: 0; width: 100%; text-align: center; }
+}

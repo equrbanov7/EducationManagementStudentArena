@@ -373,11 +373,8 @@ def summary(rows) -> dict:
 # ── ÜMG reytinqi ────────────────────────────────────────────────────────────
 
 
-def top_uomg(datasets, flt: Filters, *, limit=10) -> list:
-    """Ən yüksək ÜMG — tələbə filtrləri (fakültə, ixtisas, qrup, kurs, forma, axtarış) ilə; fənn / növ / status
-    filtrləri tələbənin ortalamasını təhrif etməsin deyə NƏZƏRƏ ALINMIR. ÜMG = Σ(yekun × kredit) / Σ(kredit),
-    yalnız qiymətlənmiş (keçdi / kəsildi) və ÜMG-yə daxil sətirlər (``exam_eligibility.uomg_from`` düsturu)."""
-    scope = flt.without("subject", "kind", "status", "chair")
+def _uomg_totals(datasets, scope: Filters) -> dict:
+    """``{tələbə_id: cəmlər}`` — ÜMG-nin TƏK toplayıcısı (reytinq və :func:`uomg_scores` eyni rəqəmi versin)."""
     acc: dict = {}
     for data in datasets:
         for row in filter_rows(data, scope):
@@ -401,8 +398,15 @@ def top_uomg(datasets, flt: Filters, *, limit=10) -> list:
             item["credits"] += credit
             item["subjects"] += 1
             item["fails"] += 1 if row[IDX["status"]] == "failed" else 0
+    return acc
+
+
+def top_uomg(datasets, flt: Filters, *, limit=10) -> list:
+    """Ən yüksək ÜMG — tələbə filtrləri (fakültə, ixtisas, qrup, kurs, forma, axtarış) ilə; fənn / növ / status
+    filtrləri tələbənin ortalamasını təhrif etməsin deyə NƏZƏRƏ ALINMIR. ÜMG = Σ(yekun × kredit) / Σ(kredit),
+    yalnız qiymətlənmiş (keçdi / kəsildi) və ÜMG-yə daxil sətirlər (``exam_eligibility.uomg_from`` düsturu)."""
     ranked = []
-    for item in acc.values():
+    for item in _uomg_totals(datasets, flt.without("subject", "kind", "status", "chair")).values():
         if item["credits"] <= 0:
             continue
         ranked.append(
@@ -418,6 +422,15 @@ def top_uomg(datasets, flt: Filters, *, limit=10) -> list:
         )
     ranked.sort(key=lambda entry: (-entry["uomg"], -entry["credits"], entry["name"].casefold()))
     return ranked[:limit]
+
+
+def uomg_scores(datasets) -> dict:
+    """``{tələbə_id: (ÜMG, kredit)}`` — verilən semestr dəstləri üzrə filtrsiz; düstur :func:`top_uomg` ilə EYNİdir."""
+    return {
+        student_id: (round(item["points"] / item["credits"], 2), item["credits"])
+        for student_id, item in _uomg_totals(datasets, Filters()).items()
+        if item["credits"] > 0
+    }
 
 
 # ── Seçimlər (kaskad) ───────────────────────────────────────────────────────
@@ -497,4 +510,5 @@ __all__ = [
     "status_label",
     "summary",
     "top_uomg",
+    "uomg_scores",
 ]

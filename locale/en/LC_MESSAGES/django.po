@@ -141119,3 +141119,362 @@ msgstr "These cells are now closed, so what you typed was not saved to the journ
 msgctxt "core.offline"
 msgid "Oxudum, bağla"
 msgstr "Got it, close"
+msgctxt "core.runtime_settings"
+msgid "Yeni il yolkası"
+msgstr "New Year tree"
+
+msgctxt "core.runtime_settings"
+msgid "Laboratoriyadakı yolka otağı və ana səhifədəki kiçik yolka (1 dekabr – 31 yanvar). Hər kəs bir oyuncaq asır; içindəki arzunu yalnız RİM rəhbəri oxuyur. Söndürüləndə yolka heç kimdə görünmür, asılmış oyuncaqlar və arzular qalır."
+msgstr "The tree room in the laboratory and the small tree on the home page (1 December – 31 January). Everyone hangs one ornament; only the head of the Digital Development Centre reads the wish inside. When switched off, nobody sees the tree; the ornaments and wishes are kept."
+
+msgctxt "labs.yolka"
+msgid "Yeni il yolkası"
+msgstr "New Year tree"
+
+msgctxt "labs.yolka"
+msgid "Yeni il yolkası %(year)s"
+msgstr "New Year tree %(year)s"
+
+msgctxt "labs.yolka"
+msgid "Yolka"
+msgstr "Tree"
+
+msgctxt "labs.yolka"
+msgid "1. Oyuncaq"
+msgstr "1. Ornament"
+
+msgctxt "labs.yolka"
+msgid "2. Rəng"
+msgstr "2. Colour"
+
+msgctxt "labs.yolka"
+msgid "3. Yer"
+msgstr "3. Spot"
+
+msgctxt "labs.yolka"
+msgid "4. Arzu (istəyə görə)"
+msgstr "4. Wish (optional)"
+
+msgctxt "labs.yolka"
+msgid "Alınmadı. Bir az sonra yenidən cəhd edin."
+msgstr "That did not work. Please try again a little later."
+
+msgctxt "labs.yolka"
+msgid "Arzular"
+msgstr "Wishes"
+
+msgctxt "labs.yolka"
+msgid "Arzuları göstər"
+msgstr "Show wishes"
+
+msgctxt "labs.yolka"
+msgid "Arzunuzu yalnız siz və RİM rəhbəri görür; başqa heç kimə göstərilmir."
+msgstr "Only you and the head of the Digital Development Centre see your wish; it is shown to nobody else."
+
+msgctxt "labs.yolka"
+msgid "Başqa istifadəçinin adından baxırsınız: yolkada heç nə dəyişmir və arzu göstərilmir."
+msgstr "You are viewing as another user: nothing changes on the tree and no wish is shown."
+
+msgctxt "labs.yolka"
+msgid "Başqa istifadəçinin adından baxarkən yolkada heç nə dəyişmir."
+msgstr "Nothing changes on the tree while viewing as another user."
+
+msgctxt "labs.yolka"
+msgid "Bu siyahını yalnız RİM rəhbəri görür."
+msgstr "Only the head of the Digital Development Centre sees this list."
+
+msgctxt "labs.yolka"
+msgid "Arzuları yalnız RİM rəhbəri oxuya bilər."
+msgstr "Only the head of the Digital Development Centre can read the wishes."
+
+msgctxt "labs.yolka"
+msgid "Kürə"
+msgstr "Bauble"
+
+msgctxt "labs.yolka"
+msgid "Zınqırov"
+msgstr "Bell"
+
+msgctxt "labs.yolka"
+msgid "Şirniyyat çubuğu"
+msgstr "Candy cane"
+
+msgctxt "labs.yolka"
+msgid "Qar dənəciyi"
+msgstr "Snowflake"
+
+msgctxt "labs.yolka"
+msgid "Hədiyyə qutusu"
+msgstr "Gift box"
+
+msgctxt "labs.yolka"
+msgid "Fənər"
+msgstr "Lantern"
+
+msgctxt "labs.yolka"
+msgid "Nar"
+msgstr "Pomegranate"
+
+msgctxt "labs.yolka"
+msgid "Büllur ulduz"
+msgstr "Crystal star"
+
+msgctxt "labs.yolka"
+msgid "Qırmızı"
+msgstr "Red"
+
+msgctxt "labs.yolka"
+msgid "Qızılı"
+msgstr "Gold"
+
+msgctxt "labs.yolka"
+msgid "Mavi"
+msgstr "Blue"
+
+msgctxt "labs.yolka"
+msgid "Yaşıl"
+msgstr "Green"
+
+msgctxt "labs.yolka"
+msgid "Bənövşəyi"
+msgstr "Violet"
+
+msgctxt "labs.yolka"
+msgid "Gümüşü"
+msgstr "Silver"
+
+msgctxt "labs.yolka"
+msgid "Hamı üçün"
+msgstr "For everyone"
+
+msgctxt "labs.yolka"
+msgid "Əməkdaşlar üçün"
+msgstr "For staff"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 51 və yuxarı"
+msgstr "Average 51 and above"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 71 və yuxarı"
+msgstr "Average 71 and above"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 81 və yuxarı"
+msgstr "Average 81 and above"
+
+msgctxt "labs.yolka"
+msgid "Ortalama 91 və yuxarı"
+msgstr "Average 91 and above"
+
+msgctxt "labs.yolka"
+msgid "bağlıdır"
+msgstr "locked"
+
+msgctxt "labs.yolka"
+msgid "Dəyişiklik yadda saxlanıldı."
+msgstr "The change was saved."
+
+msgctxt "labs.yolka"
+msgid "Dəyişikliyi saxla"
+msgstr "Save the change"
+
+msgctxt "labs.yolka"
+msgid "Hələ heç kim arzu yazmayıb."
+msgstr "Nobody has written a wish yet."
+
+msgctxt "labs.yolka"
+msgid "Hələ oyuncaq asmamısınız. Hər kəs yolkadan bir oyuncaq asa bilər."
+msgstr "You have not hung an ornament yet. Everyone may hang one ornament on the tree."
+
+msgctxt "labs.yolka"
+msgid "Kabinetə qayıt"
+msgstr "Back to the cabinet"
+
+msgctxt "labs.yolka"
+msgid "Laboratoriyalara qayıt"
+msgstr "Back to the laboratories"
+
+msgctxt "labs.yolka"
+msgid "Növbəti"
+msgstr "Next"
+
+msgctxt "labs.yolka"
+msgid "Əvvəlki"
+msgstr "Previous"
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız (ÜMG): <strong>%(average)s</strong>. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Your average (GPA): <strong>%(average)s</strong>. The higher the average, the nicer the ornaments that open."
+
+msgctxt "labs.yolka"
+msgid "Ortalamanız hələ hesablanmayıb: birinci pillənin oyuncağı açıqdır. Ortalama yüksəldikcə daha gözəl oyuncaqlar açılır."
+msgstr "Your average has not been calculated yet: the first-tier ornament is open. The higher the average, the nicer the ornaments that open."
+
+msgctxt "labs.yolka"
+msgid "Otağa daxil ol"
+msgstr "Enter the room"
+
+msgctxt "labs.yolka"
+msgid "Oyuncaq asmaq üçün brauzerdə JavaScript-i aktiv edin."
+msgstr "Enable JavaScript in your browser to hang an ornament."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağı as"
+msgstr "Hang the ornament"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağı yolkanın budaqlarından birinə asın."
+msgstr "Hang the ornament on one of the tree's branches."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağımı götür"
+msgstr "Take my ornament down"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağın növünü və rəngini seçin."
+msgstr "Choose the kind and colour of the ornament."
+
+msgctxt "labs.yolka"
+msgid "Bu oyuncaq sizin üçün hələ açıq deyil."
+msgstr "This ornament is not open for you yet."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız və içindəki arzu yolkadan götürülsün?"
+msgstr "Take your ornament and the wish inside it down from the tree?"
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadadır. Yolkada %(total)s oyuncaq var."
+msgstr "Your ornament is on the tree. There are %(total)s ornaments on the tree."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadadır: onu dəyişə və ya başqa budağa köçürə bilərsiniz."
+msgstr "Your ornament is on the tree: you can change it or move it to another branch."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadan asıldı."
+msgstr "Your ornament is on the tree."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınız yolkadan götürüldü."
+msgstr "Your ornament was taken down."
+
+msgctxt "labs.yolka"
+msgid "Səhifə {page} / {pages}"
+msgstr "Page {page} / {pages}"
+
+msgctxt "labs.yolka"
+msgid "Təsadüfi yer seç"
+msgstr "Pick a random spot"
+
+msgctxt "labs.yolka"
+msgid "Ulduz yolkanın başına taxıldı. Təbrik edirik!"
+msgstr "The star is on top of the tree. Congratulations!"
+
+msgctxt "labs.yolka"
+msgid "Ulduz artıq taxılıb."
+msgstr "The star has already been placed."
+
+msgctxt "labs.yolka"
+msgid "Ulduzu tax"
+msgstr "Place the star"
+
+msgctxt "labs.yolka"
+msgid "Ulduzu taxdı: {name}"
+msgstr "Star placed by: {name}"
+
+msgctxt "labs.yolka"
+msgid "Ulduzu yalnız ən yüksək ortalamalı tələbə taxa bilər."
+msgstr "Only the student with the highest average can place the star."
+
+msgctxt "labs.yolka"
+msgid "Ulduzu ən yüksək ortalamalı tələbə taxır (ən azı %(credits)s kreditlik nəticəsi olan). Ortalamalar bərabərdirsə krediti çox olan, o da bərabərdirsə ilk taxan."
+msgstr "The star is placed by the student with the highest average (with results for at least %(credits)s credits). If averages are equal, the one with more credits; if those are equal too, whoever places it first."
+
+msgctxt "labs.yolka"
+msgid "Yeni ildən arzunuzu oyuncağın içinə yazın…"
+msgstr "Write your wish for the New Year inside the ornament…"
+
+msgctxt "labs.yolka"
+msgid "Arzu çox uzundur: ən çoxu %(max)s işarə yazın."
+msgstr "The wish is too long: write at most %(max)s characters."
+
+msgctxt "labs.yolka"
+msgid "Yer seçildi. Ox düymələri ilə dəqiqləşdirə bilərsiniz."
+msgstr "Spot chosen. You can fine-tune it with the arrow keys."
+
+msgctxt "labs.yolka"
+msgid "Yolka hazırda yığışdırılıb. O, hər il dekabrın 1-dən yanvarın 31-dək qurulur."
+msgstr "The tree is packed away for now. It is put up every year from 1 December to 31 January."
+
+msgctxt "labs.yolka"
+msgid "Yolka hazırda bağlıdır."
+msgstr "The tree is closed for now."
+
+msgctxt "labs.yolka"
+msgid "Yolka. Yer seçmək üçün budağa toxunun və ya ox düymələrindən istifadə edin."
+msgstr "Tree. Tap a branch or use the arrow keys to choose a spot."
+
+msgctxt "labs.yolka"
+msgid "Yolkada %(total)s oyuncaq var. Siz də öz oyuncağınızı asın və arzunuzu yazın."
+msgstr "There are %(total)s ornaments on the tree. Hang yours too and write your wish."
+
+msgctxt "labs.yolka"
+msgid "Yolkada istədiyiniz budağa toxunun. Klaviatura ilə: yolkanı seçin və ox düymələri ilə yeri dəyişin (Shift ilə daha iri addım)."
+msgstr "Tap any branch of the tree. With the keyboard: focus the tree and move the spot with the arrow keys (hold Shift for bigger steps)."
+
+msgctxt "labs.yolka"
+msgid "Yolkada {count} oyuncaq var"
+msgstr "{count} ornaments on the tree"
+
+msgctxt "labs.yolka"
+msgid "Yolkadan ilk oyuncağı siz asın və arzunuzu yazın."
+msgstr "Be the first to hang an ornament and write your wish."
+
+msgctxt "labs.yolka"
+msgid "Yolkadan öz oyuncağınızı asın və arzunuzu yazın"
+msgstr "Hang your own ornament on the tree and write your wish"
+
+msgctxt "labs.yolka"
+msgid "Yolkanın ulduzu"
+msgstr "The star of the tree"
+
+msgctxt "labs.yolka"
+msgid "Yolkanın ulduzunu siz taxmısınız."
+msgstr "You placed the star of the tree."
+
+msgctxt "labs.yolka"
+msgid "Yolkaya get"
+msgstr "Go to the tree"
+
+msgctxt "labs.yolka"
+msgid "ortalama {average}"
+msgstr "average {average}"
+
+msgctxt "labs.yolka"
+msgid "{count} arzu"
+msgstr "{count} wishes"
+
+msgctxt "labs.yolka"
+msgid "Əvvəlcə yolkada yer seçin: budağa toxunun."
+msgstr "Choose a spot on the tree first: tap a branch."
+
+msgctxt "labs.yolka"
+msgid "Çox tez-tez sorğu göndərirsiniz. Bir dəqiqə gözləyin."
+msgstr "You are sending requests too often. Wait a minute."
+
+msgctxt "labs.yolka"
+msgid "Oyuncağınızı və adınızı hamı görür. Arzunuzu isə yalnız siz və RİM rəhbəri oxuyur."
+msgstr "Everyone sees your ornament and your name. Only you and the head of the Digital Development Centre read your wish."
+
+msgctxt "labs.yolka"
+msgid "Asdı: {name}"
+msgstr "Hung by: {name}"
+
+msgctxt "labs.yolka"
+msgid "Asanın adı qeyd olunmayıb"
+msgstr "The name is not recorded"
+
+msgctxt "labs.yolka"
+msgid "Son oyuncağı asdı: %(name)s"
+msgstr "Latest ornament hung by: %(name)s"

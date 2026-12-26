@@ -50,6 +50,7 @@ from .final_results_store import (  # noqa: F401 — fasad: yazı qarmaqları + 
     ensure,
     invalidate,
     is_stale,
+    peek,
     touch_enrollments,
     touch_offerings,
     updating,

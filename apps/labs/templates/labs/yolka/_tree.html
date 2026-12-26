@@ -1,0 +1,19 @@
+{# Yolkanın rəsmi (öz SVG-miz). `art` — apps.accounts.views.science_room_yolka.tree_art(); `star_lit` — ulduz taxılıbmı. #}
+<svg class="yk-art" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="yk-leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb57a"/><stop offset="1" stop-color="#0c5236"/></linearGradient>
+    <linearGradient id="yk-trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3a22"/><stop offset=".5" stop-color="#8a5c38"/><stop offset="1" stop-color="#4a2e1a"/></linearGradient>
+    <radialGradient id="yk-glow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".34"/><stop offset=".6" stop-color="#ffe9a8" stop-opacity=".08"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="yk-star-glow"><stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="500" cy="500" r="480" fill="url(#yk-glow)"/>
+  <ellipse class="yk-art-ground" cx="500" cy="955" rx="440" ry="38"/>
+  <rect x="462" y="862" width="76" height="92" rx="8" fill="url(#yk-trunk)"/>
+  {% for d in art.layers %}<path class="yk-art-shade" d="{{ d }}" transform="translate(0 14)"/><path class="yk-art-layer" d="{{ d }}" fill="url(#yk-leaf)"/>
+  {% endfor %}
+  {% for light in art.lights %}<circle class="yk-light yk-light--{{ light.tone }}" cx="{{ light.x }}" cy="{{ light.y }}" r="9"/>{% endfor %}
+  <g class="yk-art-star{% if star_lit %} is-lit{% endif %}" data-yolka-star>
+    <circle class="yk-art-star-glow" cx="500" cy="92" r="120" fill="url(#yk-star-glow)"/>
+    <polygon points="{{ art.star }}"/>
+  </g>
+</svg>
